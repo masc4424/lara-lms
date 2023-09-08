@@ -1,0 +1,1158 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Course;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
+use DB;
+use Image;
+use Auth;
+use Redirect;
+use Session;
+use Cookie;
+use Validator;
+use DataTables;
+use App\Setting;
+
+
+use App\common\Utils;
+
+use App\ChapterModel;
+use App\ModuleModel;
+use App\SubjectModel;
+use App\TopicModel;
+use App\QuestionDifficultyModel;
+use App\QuestionTypeModel;
+
+use App\QuestionModel;
+use App\QuestionOptionModel;
+use App\MatchingOptionModel;
+use App\ParagraphContainModel;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ChancellorExport;
+
+use App\QuestionTaggingModel;
+use App\LibraryIntegrateQuestionModel;
+use App\LibraryModel;
+use App\ExaminationNameModel;
+use App\QuestionCategoriesModel;
+
+
+use App\ProgramModel;
+use App\CourseTemplateModel;
+use App\CourseStructureModel;
+
+
+
+
+
+
+
+class QuestionController extends Controller
+{
+    
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+
+
+    public function index(Request $request)
+    {
+
+
+      if ($request->ajax()) {
+        /*$programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)
+                                ->selectRaw("program_id, name as question, is_active, 'Semister II +5 more' AS question_type")
+                                ->get();*/
+
+        $questions = new QuestionModel;
+              $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+              $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+
+              $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
+
+              $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
+             from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
+
+              $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id')->get();
+
+        return DataTables::of($programs)
+                ->addIndexColumn()
+                ->addColumn('action', function($row){
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">
+                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                                <div class="dropdown-divider"></div>
+                                <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->question_id).'" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>
+                              </div>
+                            </div>';
+                    $btn.= '<a href="'.route('question.edit',$row->question_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    return $btn;
+                })
+                 ->addColumn('checkbox', function($row){
+                    $btn = '<input type="checkbox" name="">';
+                    
+                    return $btn;
+                })
+                ->addColumn('question', function($row){
+                    $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
+                    
+                    return $btn;
+                })
+                ->rawColumns(['action','checkbox','question'])
+                ->make(true);
+        } else {
+        if(!(Gate::check('All Permission') || Gate::check('question.index')))
+        {
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+        $this->data['courses'] = Course::all();
+        return view(view_admin.'.question_bank.index', $this->data);
+      }
+
+
+    }
+
+
+    
+    public function Create(Request $request)
+    {
+
+
+
+      $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
+      $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
+      $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+
+       
+
+      $this->data['course_list'] = Course::getInfo();
+
+      $this->data['course_difficulty_count'] = 1;
+      $this->data['course_difficulty'] = NULL;
+
+      $this->data['course_question_difficulty_html'] = view(view_admin.'.question.course_question_difficulty_create', $this->data)->render();
+
+      
+      $this->data['library_id'] =$request->input('library_id') ? $request->input('library_id') : null;
+      $this->data['paragraph_contain_id'] = null;
+      if($request->input('paragraph_contain_id'))
+      {
+        $this->data['paragraph_contain_id'] = $request->input('paragraph_contain_id');
+        $this->data['contain_info'] = ParagraphContainModel::find($this->data['paragraph_contain_id']);
+
+        //dd($this->data['contain_info']->contain);
+        
+      }
+      
+      
+      $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
+      return view(view_admin.'.question_bank.create',$this->data);
+    }
+
+    public function previousContain(Request $request)
+    {
+
+
+      $this->data['all_data'] = QuestionModel::getInfo();
+      $columnSort = array();
+      $columnSort[0] =  [ 'targets' => 0, 'orderable'=> 0 ];
+      $columnSort[1] =  [ 'targets' => 1, 'orderable'=> 1 ];
+      
+      
+ 
+      $this->data['datatable_listing'] = 1;
+      $this->data['dt_ordering'] = 1;
+      $this->data['order'] =  1;
+      $this->data['order_type'] = 'asc';
+      $this->data['dt_fixed_columns'] = 1;
+      $this->data['dt_ajax_url'] = route('question.containAjax');
+      $this->data['columnSort'] =  $columnSort;
+      $this->data['course_list'] = Course::getSelectOptionQBank();
+      $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
+
+      $QuestionCount = QuestionModel::count();
+
+      $this->data['create_assignment_btn'] =  '';
+
+      $this->data['create_assignment_btn_new'] = '';
+
+      return view('admin.question.previous_contain',$this->data);
+
+    }
+
+    public function containAjax(Request $request)
+    {
+
+      if($request->ajax()) {
+
+            $column_list = [
+                "1" => 'paragraph_contain_id',
+                
+                ];
+    
+            $order = (isset($_REQUEST['order']))?$_REQUEST['order'][0]:['column'=>1, 'dir'=>'desc'];
+            //if($order['column']==1) $order['column'] = 2; // skip actions column while ordering
+            $orderColumn = $column_list[$order['column']];
+    
+            $records = array();
+            $records["data"] = array();
+    
+            /* 
+             * Custom Actions
+             */
+            if ($request->input('customActionType') == "group_action") {
+                $records["customActionStatus"] = "OK";
+                $records["customActionMessage"] = "Group action has been successfully completed. Well done!";
+            }
+    
+            $questions = new ParagraphContainModel;
+           
+            $preXhrDt = array();
+             
+            $questions1 = $questions->get();
+    
+            $iTotalRecords = count($questions1);
+            $iDisplayLength = intval($request->input('length'));
+            $iDisplayLength = $iDisplayLength < 0 ? $iTotalRecords : $iDisplayLength; 
+            $iDisplayStart = intval($request->input('start'));
+            $sEcho = intval($request->input('draw'));
+    
+            $end = $iDisplayStart + $iDisplayLength;
+            $end = $end > $iTotalRecords ? $iTotalRecords : $end; 
+
+
+            $preXhrDt['order'] = $request->order[0]['column'];
+            $preXhrDt['order_type'] = $request->order[0]['dir'];
+            $preXhrDt['start'] = $request->start;
+            $preXhrDt['length'] = $request->length;
+
+
+            $queryString = http_build_query($preXhrDt);
+    
+           
+            $questions = $questions->orderBy($orderColumn, $order['dir'])->limit($iDisplayLength)->offset($iDisplayStart)->get();
+
+            //print_r($questions);die;
+            $i = $iDisplayStart;
+            $status_list = [
+            'on' => ['color'=>'green','label'=>'Active'],
+            'off' => ['color'=>'red','label'=>'Inactive'],
+            ];
+
+            foreach ($questions as $key => $question) {
+
+                $actions = "";
+                $add = "";
+                
+                $status = $status_list[$question->status];
+                
+
+                  $add .='<a  class="btn btn-success btn-sm" href="'.route('question.create',["paragraph_contain_id"=>1]).'">
+                   <i class="fa fa-plus" aria-hidden="true"></i></a>';
+
+                 
+
+                  
+                $records["data"][] = [ 
+                  $key+1,
+                  '<div class="math-equation">'.Utils::getReadModeStrOnly(strip_tags($question->contain)).'</div>',
+                  
+                  
+                  $add
+                ];
+            }
+    
+            $records["draw"] = $sEcho;
+            $records["recordsTotal"] = $iTotalRecords;
+            $records["recordsFiltered"] = $iTotalRecords;
+
+
+           return response()->json($records);
+        }
+    }
+
+    public function store(Request $request)
+    {
+
+
+      $validator = Validator::make($request->all(), [
+      
+      'question_type_id'=>'required',
+      'question_txt'=>'required',
+
+      ]);
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json([
+            'error' => $validator->errors()->all()
+          ]);
+        }
+        else
+        {
+          return redirect()
+          ->back()
+          ->withErrors($validator)
+          ->withInput();
+        }
+      }
+        // echo '<pre>';
+        // print_r($request->input());
+        // echo '</pre>';
+      DB::beginTransaction();
+      try {
+
+        
+        
+        $paragraph_contain_id = $request->paragraph_contain_id;
+        /* check contain allready exit */
+        if($request->categories == 'gq' && $request->paragraph_contain_id ==null)
+        {
+          
+          
+          /*Insert paragraph data*/
+          $paragraphData = [
+            'contain'=>$request->input('passage'),
+            'created_by'=>Auth::User()->id
+          ];
+          $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
+          
+        }
+
+
+        /* Insert Data in adm_tran_question*/
+        $saveData=[
+          'question_type_id'=>$request->question_type_id,
+          'question_txt'=>trim($request->question_txt),
+          'question_hint_txt'=>trim($request->question_hint),
+          'created_by'=>Auth::User()->id,
+          'paragraph_contain_id' => $paragraph_contain_id
+        ];
+        if($request->categories == 'gq')
+        {
+          $saveData['is_group_question'] ='y';
+        }
+
+        $insertId = QuestionModel::insertGetId($saveData);
+
+        /* Insert Data in adm_tran_question_option */
+        $option_array = $request->input('option');
+        $is_correct = $request->input('is_correct') ? $request->input('is_correct') : 1;
+        $correct_array = array();
+        $option_sequence = 1;
+        if($request->question_type_id == 3)
+        {
+          /* Save Matching option value */
+          $loption_array = $request->input('loption');
+          $roption_array = $request->input('roption');
+
+          
+          $sequence_number_match = 0;
+          foreach ($loption_array as $mat_key => $mat_value) {
+            $sequence_number_match +=1;
+            $matOptionData[] = [
+              'question_id'=>$insertId,
+              'sequence_number'=>$sequence_number_match,
+              'left_option'=>$mat_value,
+              'right_option'=>$roption_array[$mat_key],
+              'created_by'=>Auth::User()->id
+            ];  
+          } 
+          $ismatOptionInsert = MatchingOptionModel::insert($matOptionData);
+
+
+
+        }
+        if($request->question_type_id != 6)
+        {
+          foreach ($option_array as $key => $value) 
+          {
+            switch ($request->question_type_id) {
+
+              case($request->question_type_id == 1 || $request->question_type_id == 4 || $request->question_type_id == 3):
+                $correct_array[$key] = ($is_correct == $key+1) ? 'on' : 'off';
+              break;
+
+              case 2:
+                if($is_correct ==1)
+                {
+                  $correct_array[0] ='on';  
+                }
+                else
+                {
+                  $correct_array[$key] = isset($is_correct[$key+1]) ? 'on' : 'off';
+                }
+              break;
+                
+              default:
+                $correct_array[$key] = 'on';
+              break;
+            }
+            $saveoptData[] = [
+              'question_id'=>$insertId,
+              'option_sequence'=>$option_sequence,
+              'option_value'=>$value,
+              'is_correct'=>isset($correct_array[$key]) ? $correct_array[$key] : 'off',
+              'created_by'=>Auth::User()->id,
+            ];
+            $option_sequence++;
+          }
+          $is_option_inser = QuestionOptionModel::insert($saveoptData);
+        }
+
+        /* Insert difficalty level*/
+        $courses_id_array = $request->input('courses_id');
+        $question_difficulty_id_array = $request->input('question_difficulty_id');
+       
+        $marks_array = $request->input('marks');
+        $examination_array = $request->input('examination');
+        $question_categories_array = $request->input('question_categories');
+        $saveoptData = array();
+        $is_difficalty_level = 0;
+        foreach ($courses_id_array as $key => $value) {
+
+          $label_array = isset($request->input('label')[$key]) ? $request->input('label')[$key] : [];
+         
+
+
+          $saveoptData[] = [
+          'question_difficulty_id'=>$question_difficulty_id_array[$key],
+
+          'label-0'=>isset($label_array[0]) ? $label_array[0] :null,
+          'label-1'=>isset($label_array[1]) ? $label_array[1] :null,
+          'label-2'=>isset($label_array[2]) ? $label_array[2] :null,
+          'label-3'=>isset($label_array[3]) ? $label_array[3] :null,
+          'label-4'=>isset($label_array[4]) ? $label_array[4] :null,
+          'label-5'=>isset($label_array[5]) ? $label_array[5] :null,
+          'label-6'=>isset($label_array[6]) ? $label_array[6] :null,
+          'label-7'=>isset($label_array[7]) ? $label_array[7] :null,
+          
+          'marks'=>$marks_array[$key],
+          'examination_name_id'=>$examination_array[$key],
+          'question_categories_id'=>$question_categories_array[$key],
+          'courses_id'=>$value,
+          'question_id'=>$insertId,
+          'created_by'=>Auth::User()->id,
+          ];
+        }
+        if(!empty($saveoptData))
+        {
+          $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
+        }
+        if($request->input('library_id'))
+        {
+          $saveData=[
+            'library_id'=>$request->input('library_id'),
+            'question_id'=>$insertId,
+            'client_id'=>Auth::User()->client_id, 
+            'created_by'=>Auth::User()->id
+          ];
+          $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
+        }
+        DB::commit();
+
+
+        
+        if($request->categories == 'gq')
+        {
+          return response()->json([
+            'paragraph_contain_id' =>$paragraph_contain_id,
+            'error' => NULL
+          ]);
+        }
+        else
+        {
+          return response()->json([
+            'paragraph_contain_id' =>null,
+            'error' => NULL
+          ]);
+        }
+        
+      }
+      catch(\Throwable  $e){ 
+
+        dd($e);
+      
+        DB::rollback(); 
+        return back();
+      }  
+    }
+
+    public function edit(Request $request,$question_id)
+    {
+
+
+
+      $this->data['question_header'] = QuestionModel::getInfo($question_id);
+
+    
+
+
+      $this->data['paragraph_contain_id'] = $this->data['question_header']->paragraph_contain_id;
+      if($this->data['paragraph_contain_id'])
+      {
+        $this->data['paragraph_contain_id'] =$this->data['paragraph_contain_id'];
+        $this->data['contain_info'] = ParagraphContainModel::find($this->data['paragraph_contain_id']);
+        
+      }
+
+
+      $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
+
+
+
+
+
+      $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
+      $this->data['course_list'] = Course::getInfo();
+      $this->data['course_difficulty_count'] = QuestionTaggingModel::where('question_id',$question_id)->count();
+
+      $this->data['course_difficulty'] = QuestionTaggingModel::where('question_id',$question_id)->get();
+
+
+      /*course structure data*/
+      
+
+      foreach ($this->data['course_difficulty'] as $key => $value)
+      {
+
+
+          $course = Course::find($value->courses_id);
+          //dd($course);
+
+          $this->data['course_structure'][$key] = CourseTemplateModel::leftJoin('adm_tran_course_template as ct','ct.parent_course_template_id','adm_tran_course_template.course_template_id')
+          ->where('adm_tran_course_template.course_template_header_id',$course->course_template_header_id)
+          ->orderBy('adm_tran_course_template.parent_course_template_id')
+          ->select('adm_tran_course_template.*')
+          ->selectRaw('COALESCE(ct.course_template_id,0) as child_id')
+
+          ->get(); 
+
+          $label = 0;
+          foreach ($this->data['course_structure'][$key] as $key1 => $value1) {
+            
+              $lavel_option = CourseStructureModel::where('course_id',$value->courses_id)
+              ->where('course_template_id',$value1->course_template_id);
+
+              if($value1->parent_course_template_id!=0)
+              {
+                $label_col='label-'.$label;
+                $lavel_option = $lavel_option->where('parent_course_structure_id',$value->$label_col);
+                $label =$label+1;   
+              }
+              
+
+
+              $lavel_option = $lavel_option->get();
+
+              $this->data['course_structure_opt'][$key][$key1] = $lavel_option;
+          }
+      }
+
+
+  
+
+      
+      $position_pf_correct_ans = '';
+
+      $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
+
+      $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+
+
+      $this->data['course_question_difficulty_html'] = view(view_admin.'.question.course_question_difficulty', $this->data)->render();
+
+      return view(view_admin.'.question_bank.edit',$this->data);
+    }
+
+    public function updatestore(Request $request,$question_id)
+    {
+      $validator = Validator::make($request->all(), [
+      'question_type_id'=>'required',
+      'question_txt'=>'required',
+
+      ]);
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json([
+            'error' => $validator->errors()->all()
+          ]);
+        }
+        else
+        {
+          return redirect()
+          ->back()
+          ->withErrors($validator)
+          ->withInput();
+        }
+      }
+        // echo '<pre>';
+        // print_r($request->input());
+        // echo '</pre>';
+      DB::beginTransaction();
+      try {
+
+        //dd($request->input());
+        /* check contain allready exit */
+        if($request->question_type_id == 4)
+        {
+          $question_header = QuestionModel::getInfo($question_id);
+          $ParagraphContainModel_obj = ParagraphContainModel::where('contain',$request->input('paragraph_txt'));
+          if($ParagraphContainModel_obj->count() >0)
+          {
+            $paragraph_contain_id = $ParagraphContainModel_obj->first()->paragraph_contain_id;
+          }
+          else
+          {
+            /*Insert paragraph data*/
+            $paragraphData = [
+              'contain'=>$request->input('paragraph_txt'),
+              'created_by'=>Auth::User()->id
+            ];
+            if($question_header->paragraph_contain_id) {
+              $paragraph_contain_id = ParagraphContainModel::where('paragraph_contain_id',$question_header->paragraph_contain_id)->update($paragraphData);
+              $paragraph_contain_id = $question_header->paragraph_contain_id;
+            } else {
+              $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
+            }
+          }
+        }
+
+        /* Update Data in adm_tran_question*/
+        $saveData=[
+          'question_type_id'=>$request->question_type_id,
+          'question_txt'=>trim($request->question_txt),
+          'question_hint_txt'=>trim($request->question_hint),
+          'updated_by'=>Auth::User()->id,
+          'paragraph_contain_id' => ($request->question_type_id == 4) ? $paragraph_contain_id : NULL
+        ];
+
+        $isUpdate = QuestionModel::where('question_id',$question_id)->update($saveData);
+
+        /* Insert Data in adm_tran_question_option */
+        $option_array = $request->input('option');
+        $is_correct = $request->input('is_correct') ? $request->input('is_correct') : 1;
+
+        $correct_array = array();
+        $option_sequence = 1;
+        if($request->question_type_id == 3)
+        {
+          /* Trancate all previous entered question matching */
+          //$ispreviousrecodeDeleted = MatchingOptionModel::where('question_id',$question_id)->delete();
+
+          /* Save Matching option value */
+          $loption_array = $request->input('loption');
+          $roption_array = $request->input('roption');
+          $sequence_number_match = 0;
+
+          $matOptionData = array();
+
+          //dd($loption_array);
+
+          foreach ($loption_array as $mat_key => $mat_value) {
+            $sequence_number_match +=1;
+
+            if(MatchingOptionModel::where('sequence_number',$sequence_number_match)->where('question_id',$question_id)->count())
+            {
+              $updateData = [
+              'question_id'=>$question_id,
+              'sequence_number'=>$sequence_number_match,
+              'left_option'=>$mat_value,
+              'right_option'=>$roption_array[$mat_key],
+              'created_by'=>Auth::User()->id
+            ];
+
+           
+            MatchingOptionModel::where('sequence_number',$sequence_number_match)->where('question_id',$question_id)->update($updateData); 
+
+            }
+            else
+            {
+              $matOptionData[] = [
+                'question_id'=>$question_id,
+                'sequence_number'=>$sequence_number_match,
+                'left_option'=>$mat_value,
+                'right_option'=>$roption_array[$mat_key],
+                'created_by'=>Auth::User()->id
+              ]; 
+
+            }
+
+             
+          }
+
+          if(!empty($matOptionData))
+          {
+            
+            $ismatOptionInsert = MatchingOptionModel::insert($matOptionData);
+            
+          }
+
+          $is_delete = MatchingOptionModel::where('sequence_number','>',$sequence_number_match)->where('question_id',$question_id)->delete();
+
+          
+        }
+        if($request->question_type_id != 6)
+        {
+          /* Trancate all previous entered question options */
+          //$ispreviousrecodeDeleted = QuestionOptionModel::where('question_id',$question_id)->delete();
+
+
+          //dd($request->input());
+          $saveoptData = array();
+
+          foreach ($option_array as $key => $value) 
+          {
+            switch ($request->question_type_id) {
+
+              case($request->question_type_id == 1 || $request->question_type_id == 4 ||  $request->question_type_id == 3):
+                $correct_array[$key] = ($is_correct == $key+1) ? 'on' : 'off';
+              break;
+
+              case 2:
+                if($is_correct ==1)
+                {
+                  $correct_array[0] ='on';  
+                }
+                else
+                {
+                  $correct_array[$key] = isset($is_correct[$key+1]) ? 'on' : 'off';
+                }
+                
+              break;
+                
+              default:
+                $correct_array[$key] = 'on';
+              break;
+            }
+            if(QuestionOptionModel::where('option_sequence',$option_sequence)->where('question_id',$question_id)->count())
+            {
+              $updateData = [
+              'question_id'=>$question_id,
+              'option_sequence'=>$option_sequence,
+              'option_value'=>$value,
+              'is_correct'=>isset($correct_array[$key]) ? $correct_array[$key] : 'off',
+              'created_by'=>Auth::User()->id,
+            ];
+
+              $is_delete = QuestionOptionModel::where('option_sequence',$option_sequence)->where('question_id',$question_id)->update($updateData);
+
+            }
+            else
+            {
+
+              $saveoptData[] = [
+              'question_id'=>$question_id,
+              'option_sequence'=>$option_sequence,
+              'option_value'=>$value,
+              'is_correct'=>isset($correct_array[$key]) ? $correct_array[$key] : 'off',
+              'created_by'=>Auth::User()->id,
+              ];
+
+            }
+          
+            $option_sequence++;
+          }
+          if(!empty($saveoptData))
+          {
+            $is_option_inser = QuestionOptionModel::insert($saveoptData);
+            $option_sequence = $option_sequence+1;
+          }
+        
+            /* Remove Option */
+            QuestionOptionModel::where('option_sequence','>',$option_sequence-1)->where('question_id',$question_id)->delete();
+          
+        }
+
+
+       
+
+        
+        /* Trancate all previous entered question tagging */
+        $CourseQuestionDifficultyIsDeleted = QuestionTaggingModel::where('question_id',$question_id)->delete();
+
+        /* Insert difficalty level*/
+        $courses_id_array = $request->input('courses_id');
+        $question_difficulty_id_array = $request->input('question_difficulty_id');
+       
+        $marks_array = $request->input('marks');
+        $examination_array = $request->input('examination');
+        $question_categories_array = $request->input('question_categories');
+       
+
+        $saveoptData = array();
+        $is_difficalty_level = 0;
+        foreach ($courses_id_array as $key => $value) {
+
+          $label_array = isset($request->input('label')[$key]) ? $request->input('label')[$key] : [];
+
+          $saveoptData[] = [
+          'question_difficulty_id'=>$question_difficulty_id_array[$key],
+
+          'label-0'=>isset($label_array[0]) ? $label_array[0] :null,
+          'label-1'=>isset($label_array[1]) ? $label_array[1] :null,
+          'label-2'=>isset($label_array[2]) ? $label_array[2] :null,
+          'label-3'=>isset($label_array[3]) ? $label_array[3] :null,
+          'label-4'=>isset($label_array[4]) ? $label_array[4] :null,
+          'label-5'=>isset($label_array[5]) ? $label_array[5] :null,
+          'label-6'=>isset($label_array[6]) ? $label_array[6] :null,
+          'label-7'=>isset($label_array[7]) ? $label_array[7] :null,
+          
+
+          
+          'marks'=>$marks_array[$key],
+          'examination_name_id'=>$examination_array[$key],
+          'question_categories_id'=>$question_categories_array[$key],
+          'courses_id'=>$value,
+          'question_id'=>$question_id,
+          'created_by'=>Auth::User()->id,
+          ];
+        }
+        if(!empty($saveoptData))
+        {
+          $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
+        }
+        if($request->input('library_id'))
+        {
+          $saveData=[
+            'library_id'=>$request->input('library_id'),
+            'question_id'=>$question_id,
+            'client_id'=>Auth::User()->client_id, 
+            'created_by'=>Auth::User()->id
+          ];
+          $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
+        }
+        DB::commit();
+        return true;
+      }
+      catch(\Throwable  $e){ 
+        dd($e);
+        DB::rollback(); 
+        return back();
+      }
+    } 
+
+    public function export(Request $request)
+    {
+
+
+      //dd($request->input());
+      /*
+      $details = DB::table('t_rel_chancellor_portal_details')
+      ->select('application_no','form_no','chancellor_portal_reg_no', 'remarks')
+      ->where('t_mst_chancellor_portal_header_id', $id)
+      ->where('remarks', '!=', '')
+      ->get()->toArray();
+
+
+      $details = [];
+      */
+      $csv_name = '';
+      //$ch=0;
+      if($request->input('subject_id'))
+      {
+        //$csv_name .= $ch==1 ? '-':'';
+        $csv_name .= str_pad($request->input('subject_id'), 4, "0", STR_PAD_LEFT).'-'; 
+        //$ch = 1; 
+      }
+      else
+      {
+        $csv_name .= str_pad(0, 4, "0", STR_PAD_LEFT).'-'; 
+      }
+
+      if($request->input('module_id'))
+      {
+        //$csv_name .= $ch==1 ? '-':'';
+        $csv_name .= str_pad($request->input('module_id'), 4, "0", STR_PAD_LEFT).'-'; 
+        //$ch = 1; 
+      }
+      else
+      {
+        $csv_name .= str_pad(0, 4, "0", STR_PAD_LEFT).'-'; 
+      }
+
+      if($request->input('topic_id'))
+      {
+        //$csv_name .= $ch==1 ? '-':'';
+        $csv_name .= str_pad($request->input('topic_id'), 4, "0", STR_PAD_LEFT).'-'; 
+        //$ch = 1; 
+      }
+      else
+      {
+        $csv_name .= str_pad(0, 4, "0", STR_PAD_LEFT).'-'; 
+      }
+
+      if($request->input('question_type_id'))
+      {
+        //$csv_name .= $ch==1 ? '-':'';
+        $csv_name .= str_pad($request->input('question_type_id'), 4, "0", STR_PAD_LEFT).'-'; 
+        //$ch = 1; 
+      }
+      else
+      {
+        $csv_name .= str_pad(0, 4, "0", STR_PAD_LEFT).'-'; 
+      }
+
+      if($request->input('question_difficulty_id'))
+      {
+        //$csv_name .= $ch==1 ? '-':'';
+        $csv_name .= str_pad($request->input('question_difficulty_id'), 4, "0", STR_PAD_LEFT).'-'; 
+        //$ch = 1; 
+      }
+      else
+      {
+        $csv_name .= str_pad(0, 4, "0", STR_PAD_LEFT).'-'; 
+      }
+
+      if($request->input('i'))
+      {
+        //$csv_name .= $ch==1 ? '-':'';
+        $csv_name .= str_pad($request->input('i'), 4, "0", STR_PAD_LEFT).'-'; 
+        //$ch = 1; 
+        $i = $request->input('i');
+      }
+      else
+      {
+        $csv_name .= str_pad(4, 4, "0", STR_PAD_LEFT).'-';
+        $i = 4; 
+      }
+      if($request->input('i_match'))
+      {
+
+        $csv_name .= str_pad($request->input('i_match'), 4, "0", STR_PAD_LEFT); 
+        //$ch = 1; 
+        $i_match = $request->input('i_match');
+
+      }
+      else
+      {
+        $csv_name .= str_pad(4, 4, "0", STR_PAD_LEFT);
+        $i_match = 4;
+      }
+
+      $details = [];
+      $data = array();
+
+
+      /*set Templete*/
+      $data = [];
+
+      switch ($request->input('question_type_id')) {
+        case (1):
+          $data=[
+              'question'=>'Question',
+              'question_hint'=>'Question Hint'
+          ];
+          for($j=1;$j<=$i;$j++)
+          {
+            $data['option'.$j] = 'Option-'.$j;
+            $data['is_correct'.$j] = 'Is Correct-'.$j;
+          }
+
+          break;
+
+        case (2):
+          $data=[
+              'question'=>'Question',
+              'question_hint'=>'Question Hint'
+          ];
+          for($j=1;$j<=$i;$j++)
+          {
+            $data['option'.$j] = 'Option-'.$j;
+            $data['is_correct'.$j] = 'Is Correct-'.$j;
+          }
+
+          break; 
+        
+        case (3):
+          $data=[
+              'question'=>'Question',
+              'question_hint'=>'Question Hint'
+          ];
+          for($j=1;$j<=$i_match;$j++)
+          {
+            $data['left_option'.$j] = 'Left Option-'.$j;
+            $data['right_option'.$j] = 'Right Option-'.$j;
+          }
+          for($j=1;$j<=$i;$j++)
+          {
+            $data['option'.$j] = 'Option-'.$j;
+            $data['is_correct'.$j] = 'Is Correct-'.$j;
+          }
+
+          break;
+
+        case (4):
+            $data=[
+              'paragraph_id'=>'Pragraph Id',
+              'question'=>'Question',
+              'question_hint'=>'Question Hint'
+          ];
+          for($j=1;$j<=$i;$j++)
+          {
+            $data['option'.$j] = 'Option-'.$j;
+            $data['is_correct'.$j] = 'Is Correct-'.$j;
+          }
+          break; 
+
+        case (5):
+            $data=[
+              
+              'question'=>'Question',
+              'question_hint'=>'Question Hint'
+          ];
+          for($j=1;$j<=$i;$j++)
+          {
+            $data['option'.$j] = 'Option-'.$j;
+            
+          }
+          break;
+
+        case (6):
+            $data=[
+              
+              'question'=>'Question',
+              'question_hint'=>'Question Hint'
+          ];
+          break;      
+        
+        default:
+            $data=[
+
+          ];
+          break;
+      }
+
+      //$data = ['question'=>'Question', 'question_hint'=>'Question Hint','option1'=>'Option-1 ', 'is_correct1'=>'Is Correct-1','option2'=>'Option-2', 'is_correct2'=>'Is Correct-2','option3'=>'Option-3', 'is_correct3'=>'Is Correct-3','option4'=>'Option-4', 'is_correct4'=>'Is Correct-4'];
+
+      //dd($data);
+      
+      array_unshift($details,$data);
+     
+      return Excel::download(new ChancellorExport($details), '001-001-001-001-001.csv');
+    }
+
+    public function delete(Request $request,$question_id)
+    {
+      
+      if($request->submit)
+      {
+
+        
+        DB::beginTransaction();
+        try {
+          $is_delete = QuestionModel::deleteQuestion($question_id);
+
+          if($is_delete)
+          {
+            DB::commit();
+
+            if($request->ajax())
+            {
+              return true;
+            }
+            else
+            {
+              Session::flash('success',trans('flash.DeletedSuccessfully'));
+              return redirect(Route('question.index'));
+            }
+          }
+          else
+          {
+            Session::flash('error',trans('flash.DeletedError'));
+            return redirect(Route('question.index'));
+          }  
+
+        }
+        catch(\Throwable  $e){ 
+          dd($e);
+          DB::rollback(); 
+          return back();
+        }
+      }
+      else
+      {
+        Session::flash('error',trans('flash.DeletedError'));
+        return redirect(Route('question.index'));
+      }
+
+    }
+
+    public function move(Request $request,$question_id)
+    {
+      if ($request->isMethod('post')) {
+        $validator = Validator::make($request->all(), [
+          'question_id' => 'required',
+          'select_library'=>'required'
+        ]);
+
+        if ($validator->fails()) {
+
+          if($request->ajax())
+          {
+            return response()->json([
+
+              'error' => $validator->errors()->all()
+
+            ]);
+          }
+        }
+
+        DB::beginTransaction();
+        try {
+          
+          $select_library_array = $request->input('select_library');
+          $saveData = array();
+          foreach ($select_library_array as $key => $value) {
+
+            $saveData[]=[
+            'library_id'=>$value,
+            'question_id'=>$request->input('question_id'),
+            'client_id'=>1, 
+            'created_by'=>Auth::User()->id
+            ];
+            
+          }
+
+          $deleteId = LibraryIntegrateQuestionModel::where('question_id',$request->input('question_id'))->delete();
+          
+          $insertId = LibraryIntegrateQuestionModel::insert($saveData);
+
+          if($insertId)
+          {
+            DB::commit();
+
+            if($request->ajax())
+            {
+              return true;
+            }
+          }
+          else
+          {
+            if($request->ajax())
+            {
+              return false;
+            }
+          }
+        }catch(\Throwable  $e){ 
+
+          DB::rollback(); 
+          return false;
+        }  
+      }
+      $this->data['question_id'] = $question_id;
+      $this->data['library_list'] = LibraryModel::getQuestionLibrary($question_id);
+      return view('admin.library.move_question',$this->data);
+    }
+       
+}

@@ -1,0 +1,436 @@
+<?php
+
+
+use App\FaqStudent;
+use App\FaqInstructor;
+use App\User;
+use App\Setting;
+use App\CourseClass;
+use App\Course;
+
+
+   
+
+
+    Route::view('/accessdenied','accessdenied')->name('inactive');
+    Route::get('/offline','GuestController@offlineview');
+
+    //Installer Routes
+    Route::get('/install/proceed/Eula','InstallerController@eula')->name('installer');
+    Route::post('/install/proceed/Eula','InstallerController@storeeula')->name('store.eula');
+    Route::get('/install/proceed/servercheck','InstallerController@serverCheck')->name('servercheck');
+    Route::post('/install/proceed/servercheck','InstallerController@storeserver')->name('store.server');
+    Route::get('verifylicense','InstallerController@verifylicense')->name('verifylicense');
+    Route::get('install/proceed/verifyapp','InstallerController@verify')->name('verifyApp');
+    Route::post('verifycode','InitializeController@verify');
+    Route::get('/install/proceed/step1','InstallerController@index')->name('installApp');
+    Route::post('store/step1','InstallerController@step1')->name('store.step1');
+    Route::get('get/step2','InstallerController@getstep2')->name('get.step2');
+    Route::post('store/step2','InstallerController@step2')->name('store.step2');
+    Route::get('get/step3','InstallerController@getstep3')->name('get.step3');
+    Route::post('store/step3','InstallerController@storeStep3')->name('store.step3');
+    Route::get('get/step4','InstallerController@getstep4')->name('get.step4');
+    Route::post('store/step4','InstallerController@storeStep4')->name('store.step4');
+    Route::get('get/step5','InstallerController@getstep5')->name('get.step5');
+    Route::post('store/step5','InstallerController@storeStep5')->name('store.step5');
+    Route::get('bigblue/api/callback','BigBlueController@logout');
+
+
+    /*Question Paper*/
+        Route::prefix('question_paper')->group(function (){
+
+            Route::get('/','QuestionPaperController@index')->name('question_paper');
+            Route::any('/create','QuestionPaperController@create')->name('question_paper.create');
+            Route::any('/edit/{id}','QuestionPaperController@edit')->name('question_paper.edit');
+            Route::any('/delete/{id}','QuestionPaperController@delete')->name('question_paper.delete');
+
+            Route::any('/integrated-question/{id}','QuestionPaperController@integratedQuestion')->name('question_paper.integrated-question');
+
+            Route::any('/integratedQuestionGetAjax/{id}','QuestionPaperController@integratedQuestionGetAjax')->name('question_paper.integratedQuestionGetAjax');
+
+            Route::any('/remove-integrated-question/{id}','QuestionPaperController@removeIntegratedQuestion')->name('question_paper.remove-integrated-question');
+
+            Route::any('/integrated-formate/{id}','QuestionPaperController@integratedFormate')->name('question_paper.integrated-formate');
+
+            Route::any('/removeQuestionPaperQuestion/{id}','QuestionPaperController@removeQuestionPaperQuestion')->name('question_paper.removeQuestionPaperQuestion');
+
+            Route::any('/generate-question-paper/{id}','QuestionPaperController@generateQuestionPaper')->name('question_paper.generate-question-paper');
+        });
+
+
+
+    //Updater Routes
+    Route::get('/ota/update', 'OtaUpdateController@getotaview')->name('ota.update');
+    Route::post('/ota/proccess', 'OtaUpdateController@update')->name('update.proccess');
+    Route::get('update/process', 'OtaUpdateController@updateprocess')->name('update.process');
+    Route::post('/change-domain','AdminController@changedomain');
+
+    Route::view('/ipblock','ipblock')->name('ip.block');
+
+
+    Route::get('show/comingsoon','ComingSoonController@comingsoonpage')
+        ->name('comingsoon.show');
+
+    Route::get('getsecretkey', 'GenerateApiController@getkey')->name('get.api.key')->middleware('is_admin');
+    Route::post('createkey', 'GenerateApiController@createKey')->middleware('is_admin')->name('apikey.create');
+
+    Route::post('/verify-2fa','TwoFactorAuthController@verify')->middleware('auth');
+
+
+
+
+    Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(function () {
+
+        // Auth Routes
+        Route::get('auth/{provider}', 'Auth\AuthController@redirectToProvider');
+        Route::get('auth/{provider}/callback', 'Auth\AuthController@handleProviderCallback');
+
+
+        Route::middleware(['is_verified'])->group(function () {
+
+            Route::get('/', 'Auth\LoginController@authenticated');
+
+
+        });
+
+        Auth::routes(['verify' => true]);
+
+        Route::get('email/verify', 'Auth\VerificationController@show')->name('verification.notice');
+        Route::get('email/verify/{id}/{hash}', 'Auth\VerificationController@verify')->name('verification.verify');
+        Route::get('email/resend', 'Auth\VerificationController@resend')->name('verification.resend');
+     
+
+       
+
+        
+        Route::middleware(['is_verified', '2fa'])->group(function () {
+
+            Route::resource('requestinstructor', 'InstructorRequestController');
+            Route::get('instructor/{id}/{name}', 'InstructorSettingController@instructorprofile')->name('instructor.profile');
+
+            Route::post('rating/show/{id}','ReviewratingController@rating')->name('course.rating');
+            Route::post('reports/insert/{id}','ReportReviewController@store')->name('report.review');
+            Route::get('/course/{id}/{slug}','CourseController@CourseDetailPage')->name('user.course.show');
+            Route::get('all/blog','BlogController@blogpage')->name('blog.all');
+            Route::get('about/show','AboutController@aboutpage')->name('about.show');
+            
+            Route::get('show/careers','CareersController@careerpage')->name('careers.show');
+            Route::get('detail/blog/{id}','BlogController@blogdetailpage')->name('blog.detail');
+            Route::get('gotomycourse', 'CourseController@mycoursepage')->name('mycourse.show');
+
+            Route::get('show/help', function(){
+            $data = FaqStudent::first();
+            $item = FaqInstructor::first();
+            return view('front.help.faq',compact('data', 'item')); 
+            })->name('help.show');
+
+            Route::get('pages/{slug}','PageController@showpage')->name('page.show');
+
+            Route::post('show/wishlist/{id}','WishlistController@wishlist');
+            Route::post('remove/wishlist/{id}','WishlistController@removewishlist');
+
+            Route::get('enroll/show/{id}', 'EnrollmentController@enroll')->name('show.enroll');
+
+            Route::get('/coursecontent/{id}/{slug}', 'CourseController@CourseContentPage')->name('course.content');
+
+            Route::post('addquestion/{id}','QuestionanswerController@question');
+            Route::post('addanswer/{id}','AnswerController@answer');
+
+            Route::get('all/wishlist', 'WishlistController@wishlistpage')->name('wishlist.show');
+            Route::post('delete/wishlist/{id}', 'WishlistController@deletewishlist');
+
+            Route::post('addtocart', 'CartController@addtocart')->name('addtocart');
+            Route::post('removefromcart/{id}','CartController@removefromcart')
+              ->name('remove.item.cart');
+            Route::get('all/cart', 'CartController@cartpage')->name('cart.show');
+            Route::post('gotocheckout', 'CheckoutController@checkoutpage');
+            
+            Route::get('notifications/{id}', 'NotificationController@markAsRead')
+            ->name('markAsRead');
+            Route::get('delete/notifications', 'NotificationController@delete')
+            ->name('deleteNotification');
+
+            Route::get('/view', 'DownloadController@getDownload');
+            Route::get('/download/{id}', 'DownloadController@getDownload')->name('downloadPdf')->middleware('auth');
+
+            
+            
+
+            Route::post('apply/instructor', 'InstructorRequestController@instructor')
+            ->name('apply.instructor');
+
+            Route::get('search', 'SearchController@index')->name('search');
+
+            Route::get('/user/movie/time/{endtime}/{movie_id}/{user_id}','TimeHistoryController@movie_time');
+
+            Route::get('all/purchase', 'OrderController@purchasehistory')->name('purchase.show');
+            Route::get('invoice/show/{id}', 'OrderController@invoice')->name('invoice.show');
+            
+            Route::get('profile/show/{id}', 'UserProfileController@userprofilepage')->name('profile.show');
+            Route::put('/edit/{id}','UserProfileController@userprofile')->name('user.profile');
+
+            Route::post('course/reports/{id}','CourseReportController@store')->name('course.report');
+
+            Route::get('watch/course/{id}', 'WatchController@watch')->name('watchcourse');
+            Route::get('watch/courseclass/{id}', 'WatchController@watchclass')->name('watchcourseclass');
+            Route::get('audio/courseclass/{id}', 'WatchController@audioclass')->name('audiocourseclass');
+
+            Route::get('language-switch/{local}', 'LanguageSwitchController@languageSwitch')->name('languageSwitch');
+
+            Route::get("country/dropdown","CountryController@upload_info");
+            Route::get("country/gcity","CountryController@gcity");
+
+            Route::view('terms_condition', 'terms_condition');
+            Route::view('privacy_policy', 'privacy_policy');
+
+            Route::get('detail/faq/{id}','HelpController@faqstudentpage')->name('faq.detail');
+            Route::get('faqinstructor/detail/{id}','HelpController@faqinstructorpage')->name('faqinstructor.detail');
+
+            Route::view('user_contact', 'front.contact');
+            Route::post('contact/user', 'ContactUsController@usermessage')
+            ->name('contact.user');
+
+            Route::get('tabcontent/{id}','TabController@show');
+
+            Route::post('paywithpaypal', 'PaypalController@payWithpaypal')->name('payWithpaypal');
+            Route::get('getpaymentstatus', 'PaypalController@getPaymentStatus')->name('status');
+
+            Route::get('event', 'InstaMojoController@index');
+            Route::post('pay', 'InstaMojoController@pay');
+            Route::get('pay-success', 'InstaMojoController@success');
+
+            Route::get('stripe', 'StripePaymentController@stripe');
+            Route::post('paytostripe', 'StripePaymentController@payStripe')->name('stripe.pay');
+
+            
+
+            Route::get('razorpay', 'RazorpayController@pay')->name('pay');
+            Route::post('dopayment', 'RazorpayController@dopayment')->name('dopayment');
+
+            Route::post('/paywithpaystack', 'PayStackController@redirectToGateway')->name('paywithpaystack');
+            Route::get('callback', 'PayStackController@handleGatewayCallback')->name('paystack.callback'); 
+
+            Route::post('/paywithpayment', 'PaytmController@order')->name('paywithpayment');
+            Route::post('payment/status', 'PaytmController@paymentCallback');
+
+            Route::post('process/banktransfer', 'BankTransferController@banktransfer');
+
+            Route::post('apply/coupon', 'ApplyCouponController@applycoupon');
+
+            Route::post('removecoupon/{id}','ApplyCouponController@remove')
+              ->name('remove.coupon');
+            
+            Route::get('watchcourse/in/frame/{url}/{course_id}', 'WatchController@view')->name('watchinframe');
+
+            Route::get('start_quiz/{id}', 'QuizStartController@quizstart')->name('start_quiz');
+            Route::post('/start_quiz/store/{id}','QuizStartController@store')->name('start.quiz.store');
+            Route::get('finish/{id}','QuizStartController@show')->name('start.quiz.show');
+
+            Route::get('invoice/download/{id}', 'OrderController@pdfdownload')->name('invoice.download');
+
+            Route::get('watch/lightbox/{id}', 'WatchController@lightbox')->name('lightbox');
+
+            Route::post('question/reports/{id}','QuestionReportController@store')->name('question.report');
+
+            Route::get('cirtificate/{id}', 'CertificateController@show')->name('cirtificate.show');
+
+            Route::get('cirtificate/download/{id}', 'CertificateController@pdfdownload')->name('cirtificate.download');
+
+            Route::get('answersheet/{id}', 'QuizTopicController@delete')->name('answersheet');
+            Route::get('tryagain/{id}', 'QuizStartController@tryagain')->name('tryagain');
+
+            Route::get('admin/instructor/settings', 'InstructorSettingController@view')->name('instructor.settings');
+            Route::post('admin/instructor/update', 'InstructorSettingController@update')->name('instructor.update');
+            Route::get('add/settings', 'InstructorSettingController@instructor')->name('instructor.pay');
+            Route::post('instructor/payout/{id}', 'InstructorSettingController@settings')->name('instructor.payout');
+            Route::get('pending/payout', 'PayoutController@pending')->name('pending.payout');
+            Route::get('admin/instructor', 'AdminPayoutController@index')->name('admin.instructor');
+            Route::get('admin/pending/{id}', 'AdminPayoutController@pending')->name('admin.pending');
+            Route::get('admin/paid/{id}', 'AdminPayoutController@paid')->name('admin.paid');
+            Route::post('admin/payout/bulk_payout/{id}', 'AdminPayoutController@bulk_payout');
+
+            Route::post('admin/paypal/{id}', 'PaymentController@paypal')->name('admin.paypal');
+            Route::post('admin/banktransfer/{id}', 'PaymentController@banktransfer')->name('admin.banktransfer');
+            Route::post('admin/paytm/{id}', 'PaymentController@paytm')->name('admin.paytm');
+
+            Route::get('admin/completed/payout', 'CompletedPayoutController@show')->name('admin.completed');
+            Route::get('payout/completed/view/{id}', 'CompletedPayoutController@view')->name('completed.view');
+
+            Route::get('admin/meeting/show', 'MeetingController@index')->name('meeting.show');
+            Route::delete('destroy/meeting/{id}','MeetingController@destroy')->name('zoom.destroy');
+
+            Route::post('course/checked/{id}', 'CourseProgressController@checked');
+
+            Route::post('bundle/cart/{id}', 'BundleCourseController@addtocart')->name('bundlecart');
+            Route::get('bundle/detail/{id}', 'BundleCourseController@detailpage')->name('bundle.detail');
+            Route::get('bundle/enroll/{id}', 'BundleCourseController@enroll')->name('bundle.enroll');
+
+            Route::get('bbl/detail/{id}', 'BigBlueController@detailpage')->name('bbl.detail');
+
+            Route::get('join/meeting/{meetingid}','BigBlueController@joinview')->name('bbluserjoin');
+            Route::post('api/join/meeting','BigBlueController@apiJoin')->name('bbl.api.join');
+
+            Route::post('course/assignment/{id}', 'AssignmentController@submit')->name('assignment.submit');
+            Route::post('assignment/delete/{id}', 'AssignmentController@delete');
+
+            Route::post('course/appointment/{id}', 'AppointmentController@request')->name('appointment.request');
+            Route::post('appointment/delete/{id}', 'AppointmentController@delete');
+
+            Route::get('/activestatus', 'WatchCourseController@active');
+
+            Route::get('active/courses', 'WatchCourseController@watchlist')->name('active.courses');
+            Route::post('active/delete/{id}', 'WatchCourseController@delete')->name('active.delete');
+
+            // payment routes
+            Route::post('paywithpayu', 'PayUController@pay')->name('paywithpayu');
+            Route::get('payu/payment/success', 'PayUController@success')->name('payu.success');
+
+            Route::post('pay/via/cashfree', 'CashFreeController@pay')->name('cashfree.pay');
+            Route::post('payviacashfree/success', 'CashFreeController@success');
+
+            Route::post('payvia/moli/payment', 'MoliController@pay')->name('moli.pay');
+            Route::get('/payviamoli/success', 'MoliController@success')->name('moli.pay.success');
+
+            Route::post('payvia/skrill/payment', 'SkrillController@pay')->name('skrill.pay');
+            Route::get('payvia/skrill/success', 'SkrillController@success');
+
+            Route::post('payvia/rave/payment', 'RaveController@pay')->name('rave.pay');
+            Route::get('/payvia/rave/success', 'RaveController@success')->name('rave.callback');
+
+            Route::post('pay/via/omise', 'OmiseController@pay')->name('pay.via.omise');
+
+            Route::post('payment/notify', 'PayHereController@notifyUrl' )->name('payhere.notifyUrl');
+            Route::get ('payment/cancelUrl', 'PayHereController@cancelUrl')->name('payhere.cancelUrl');
+            Route::get( 'payment/returnUrl', 'PayHereController@returnUrl' )->name('payhere.returnUrl');
+
+            Route::get('zoom/detail/{id}', 'ZoomController@detailpage')->name('zoom.detail');
+
+            Route::get('refund/proceed/{id}', 'OrderController@refundview')->name('refund.proceed');
+            Route::post('refund/request/{id}', 'OrderController@refundrequest')->name('refund.request');
+
+            Route::resource('bankdetail','UserBankController');
+
+            Route::post('iyzico/izy/payment', 'IyzController@pay')->name('izy.pay');
+            Route::post('return/izy/success', 'IyzController@callback')->name('izy.callback');
+
+            Route::get('confirmation', 'OrderController@confirmation' )->name('confirmation');
+
+            Route::get('browse/', 'CategoriesController@categorypage')->name('category.page');
+            Route::get('browse/subcategory/', 'CategoriesController@subcategorypage')->name('subcategory.page');
+            Route::get('browse/childcategory/', 'CategoriesController@childcategorypage')->name('childcategory.page');
+
+            Route::post('cancelsubscription', 'StripePaymentController@cancelSubscription')->name('stripe.cancelsubscription');
+
+            Route::get('batch/detail/{id}', 'BatchController@detailpage')->name('batch.detail');
+            Route::post('batch/cart/{id}', 'BatchController@batchcart')->name('batchcart');
+
+            Route::post('/payvia/sslcommerze', 'SslCommerzPaymentController@index')->name('payvia.sslcommerze');
+            Route::post('payvia/sslcommerze/success', 'SslCommerzPaymentController@success');
+            Route::post('payvia/sslcommerze/fail', 'SslCommerzPaymentController@fail');
+            Route::post('payvias/sslcommerze/cancel', 'SslCommerzPaymentController@cancel');
+            Route::post('/payvia/sslcommerze/ipn', 'SslCommerzPaymentController@ipn');
+
+            Route::post('review/helpful/{id}', 'ReviewHelpfulController@store')->name('helpful');
+
+            Route::get('/watchcourse/{user}/{code}/{id}','WatchApiController@watch_course');
+            Route::get('/watchclass/{user}/{code}/{id}','WatchApiController@watch_class');
+
+            Route::post('manualpay/pay', 'ManualPaymentController@checkout')->name('manualpay.checkout');
+
+            Route::post('payment/success', 'AamarPayController@paymentSuccess')->name('payment.success');
+            Route::post('payment/failed', 'AamarPayController@paymentFailed')->name('payment.failed');
+            Route::get('payment/cancel', 'AamarPayController@paymentCancel')->name('payment.cancel');
+
+            Route::post('/checkout', 'BraintreeController@payment')->name('payment.braintree');
+
+            Route::get('sub_start_quiz/{id}', 'QuizStartController@subquizstart')->name('sub_start_quiz');
+            Route::post('/sub_start_quiz/store/{id}','QuizStartController@sub_store')->name('sub.start.quiz.store');
+            Route::get('sub_finish/{id}','QuizStartController@sub_show')->name('sub.start.quiz.show');
+
+            Route::get('sub_tryagain/{id}', 'QuizStartController@subtryagain')->name('sub.tryagain');
+
+
+            Route::get('plan/instructor/subscription', 'InstructorPlanController@planpage')->name('plan.page');
+            Route::post('plan/checkout', 'InstructorPlanController@checkout')->name('plan.checkout');
+            Route::post('subscribewithpaypal', 'PlanSubscribeController@paypal')->name('subscribewithpaypal');
+            Route::get('callback/subscribewithpaypal', 'PlanSubscribeController@paypalcallback')->name('callbackpaypal');
+
+            Route::post('plan/subscribe/paytm', 'PlanSubscribeController@paytm')->name('plansubscribepaytm');
+            Route::get('/subscribeinstructor/status', 'PlanSubscribeController@paymentsubscribe');
+
+
+            // ====== jisti meeting start ==========
+            Route::get('meetup-conferencing/{meetup}','JitsiController@joinMeetup')->name('jitsi.meet');
+            Route::get('jitsi/detail/{id}', 'JitsiController@jitsidetailpage')->name('jitsipage.detail');
+            // ====== jisti meeting end =============
+
+            // ==== google meet route start ===================
+            Route::get('googlemeet/detail/{id}', 'GoogleMeetController@googlemeetdetailpage')->name('googlemeetdetailpage.detail');
+            // ==== google meet route end =====================
+
+            Route::group(['prefix'=>'2fa'], function(){
+                Route::get('/','TwoFactorAuthController@show2faForm')->name('2fa.show');
+                Route::post('/generateSecret','TwoFactorAuthController@generate2faSecret')->name('generate2faSecret');
+                Route::post('/enable2fa','TwoFactorAuthController@enable2fa')->name('enable2fa');
+                Route::post('/disable2fa','TwoFactorAuthController@disable2fa')->name('disable2fa');
+
+            });
+
+
+            Route::post('payvia/payflexi/payment', 'PayFlexiController@redirectToGateway')->name('payflexi.pay');
+            Route::get('/payvia/payflexi/callback', 'PayFlexiController@callback')->name('payflexi.callback');
+            Route::post('payvia/payflexi/webhook', 'PayFlexiController@webhook')->name('payflexi.webhook');
+            
+
+
+
+            
+        });
+
+    });
+
+
+
+/*Ajax Controller*/
+Route::any('/getQuestionTemplate', 'AjaxController@getQuestionTemplate')->name('ajax.getQuestionTemplate');
+
+Route::any('/getQuestionEditTemplate/{id}', 'AjaxController@getQuestionEditTemplate')->name('ajax.getQuestionEditTemplate');
+
+Route::any('/getQuestionRowTemplate', 'AjaxController@getQuestionRowTemplate')->name('ajax.getQuestionRowTemplate');
+
+Route::any('/getMatchingQuestionRowTemplateAnswerOption', 'AjaxController@getMatchingQuestionRowTemplateAnswerOption')->name('ajax.getMatchingQuestionRowTemplateAnswerOption');
+
+Route::any('/getMatchingOptionRowTemplate', 'AjaxController@getMatchingOptionRowTemplate')->name('ajax.getMatchingOptionRowTemplate');
+
+
+
+
+
+Route::any('/todayAddQuestion', 'AjaxController@todayAddQuestion')->name('ajax.todayAddQuestion');
+Route::any('/viewQuestion', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
+
+Route::any('/passageView', 'AjaxController@passageView')->name('ajax.passageView');
+
+Route::any('/pragraphContain', 'AjaxController@pragraphContain')->name('ajax.pragraphContain');
+
+Route::any('/viewIntegratedQuestionPaper', 'AjaxController@viewIntegratedQuestionPaper')->name('ajax.viewIntegratedQuestionPaper');
+
+Route::any('/getDefficultyRow', 'AjaxController@getDefficultyRow')->name('ajax.getDefficultyRow');
+
+Route::any('/getDefaultQuestionPaperFormate', 'AjaxController@getDefaultQuestionPaperFormate')->name('ajax.getDefaultQuestionPaperFormate');
+
+
+Route::any('/getHierarchTagging', 'AjaxController@getHierarchTagging')->name('ajax.getHierarchTagging');
+
+Route::any('/getCourseStructChildOpt', 'AjaxController@getCourseStructChildOpt')->name('ajax.getCourseStructChildOpt');
+
+Route::any('/getGroupStructure', 'AjaxController@getGroupStructure')->name('ajax.getGroupStructure');
+
+Route::any('/getCourseSubject', 'AjaxController@getCourseSubject')->name('ajax.getCourseSubject');
+Route::any('/getCourseSubjectEdit', 'AjaxController@getCourseSubjectEdit')->name('ajax.getCourseSubjectEdit');
+
+Route::any('/viewExamTemplate', 'AjaxController@viewExamTemplate')->name('ajax.viewExamTemplate');
+
+Route::any('/ckeditor-upload', 'AjaxController@ckeditor_upload')->name('ckeditor.upload');
+Route::any('/image-uploader', 'AjaxController@image_uploader')->name('ckeditor.image_uploader');
+

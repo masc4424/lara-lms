@@ -1,0 +1,91 @@
+<?php
+
+namespace App;
+use DB;
+
+use Illuminate\Database\Eloquent\Model;
+
+class AcademicStructModel extends Model
+{
+    protected $table = 'adm_tran_academic_struct';
+    protected $fillable = ['academic_group_id','academic_type_id','parent_academic_struct_id','depth','client_id','code', 'name','details', 'is_active', 'created_by','updated_by'];
+    protected $primaryKey = 'academic_struct_id';
+    
+    public Static function get_structures($client_id,$group_id=NULL)
+    {
+        $maximum_depth = AcademicStructModel::where('client_id',$client_id)->max('depth');
+
+        $sql_obj = "SELECT as1.*, ag.name as group_name, concat( ";
+
+        for($i=$maximum_depth; $i>1; $i--)
+        {
+            $sql_obj .= "if(as".$i.".name is not null,concat(as".$i.".name,' / '),''), ";
+        }
+
+        $sql_obj .= "as1.name,' (',at.type_name,')') as struct_name ";
+
+        $sql_obj .= "FROM `adm_tran_academic_struct` AS as1 ";
+
+        for($i=2; $i<=$maximum_depth; $i++)
+        {
+            $sql_obj .= "LEFT JOIN adm_tran_academic_struct AS as".$i." ON (as".$i.".`academic_struct_id` = as".($i-1).".`parent_academic_struct_id`) ";
+        }
+
+        $sql_obj .= "LEFT JOIN adm_tran_academic_group AS ag ON (as1.`academic_group_id` = ag.`academic_group_id`) ";
+
+        $sql_obj .= "LEFT JOIN adm_mst_academic_type AS at ON (as1.`academic_type_id` = at.`academic_type_id`) ";
+
+        $sql_obj .= "WHERE as1.`client_id` = '".$client_id."' AND ag.`client_id` = '".$client_id."' ";
+
+        if($group_id)
+        {
+            $sql_obj .= "AND ag.`academic_group_id` = '".$group_id."' ";
+        }
+
+        $sql_obj .= "ORDER BY struct_name, as1.parent_academic_struct_id";
+
+
+        return  DB::select($sql_obj);
+        
+    }
+
+    public static function generate_unique_code()
+    {
+        $code = '';
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $charactersNumber = strlen($characters);
+        $codeLength = 2;
+
+        while (strlen($code) < $codeLength) {
+            $position = rand(0, $charactersNumber - 1);
+            $character = $characters[$position];
+            $code = $code.$character;
+        }
+
+        $characters = '0123456789';
+        $charactersNumber = strlen($characters);
+        $codeLength = 5;
+
+        while (strlen($code) < $codeLength) {
+            $position = rand(0, $charactersNumber - 1);
+            $character = $characters[$position];
+            $code = $code.$character;
+        }
+
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $charactersNumber = strlen($characters);
+        $codeLength = 6;
+
+        while (strlen($code) < $codeLength) {
+            $position = rand(0, $charactersNumber - 1);
+            $character = $characters[$position];
+            $code = $code.$character;
+        }
+        
+        if (AcademicStructModel::where('code', $code)->exists()) {
+            AcademicStructModel::generate_unique_code();
+        }
+        
+        return $code;
+    }
+}

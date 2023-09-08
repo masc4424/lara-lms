@@ -1,0 +1,280 @@
+<?php
+
+namespace App\Http\Controllers\Student;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+use DB;
+use DataTables;
+use Auth;
+
+use App\Course;
+use App\AcademicGroupModel;
+use App\AcademicStructModel;
+use App\CourseTemplateHeaderModel;
+use App\CourseTemplateModel;
+use App\CourseStructureModel;
+use App\CourseContentModel;
+use App\CourseStructureContentSessionModel;
+use App\SectionModel;
+use App\CourseUser;
+use App\CoursePageModel;
+use App\MediaTypeModel;
+
+
+
+
+class CourseController extends Controller
+{
+    
+  /**
+   * Display a listing of the resource.
+   *
+   * @return \Illuminate\Http\Response
+  */
+
+  public function index(Request $request)
+  {
+    if ($request->ajax()) {
+      $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                  ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                  ->leftJoin('users as u','cu.user_id','u.id')
+                  ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                  ->groupBy('courses.id')
+                  ->get();
+      return DataTables::of($courses)
+            ->addIndexColumn()
+            ->addColumn('instructors', function($row) {
+              return '<div class="d-flex justify-content-start align-items-center">
+                        <div class="avatar-wrapper">
+                          <div class="avatar me-2">
+                            <img src="'.asset(theme.'assets/img/avatars/3.png').'" alt="Avatar" class="rounded-circle">
+                          </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                          <span class="emp_name text-truncate">Abhilash Dubey</span>
+                        </div>
+                      </div>';
+            })
+            ->addColumn('action', function($row){
+                $btn = '<a href="'.route("student.course.content",$row->id).'" class="btn btn-sm btn-primary btn-icon item-edit"><i class="ti ti-chevron-right"></i></a>';
+                return $btn;
+            })
+            ->rawColumns(['instructors','action'])
+            ->make(true);
+    } else {
+    return view(view_student.'.course.index');
+    }
+  }
+
+  public function content(Request $request, $id)
+  {
+    if ($request->ajax()) {
+      $course = Course::find($id);
+      $course_template_id = $request->input('template_id');
+      $course_structure_id = $request->input('struct_id');
+
+      $template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
+                                     ->where('course_template_id', '=' ,$course_template_id)->first();
+
+      $parent_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
+                                            ->where('parent_course_template_id', '=' ,$course_template_id)->first();
+
+      if($template && $template->is_leaf_node == 'y')
+      {
+        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                      ->where('course_structure_id', '=' ,$course_structure_id)
+                                                      ->where('term_id', '=', 1)->get();
+        $html  = '';
+        foreach ($contents as $key => $content) 
+        {
+          $media_type = MediaTypeModel::where('media_type_id', '=', $content->media_type_id)->first();
+          $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
+          $html .= '<div class="card accordion-item border">
+                        <h2 class="accordion-header d-flex align-items-center">
+                          <i class="ti ti-grip-vertical ti-sm ms-3"></i>
+                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" target="_blank">
+                          <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
+                          '.$content->media_title.'
+                          </a>';
+            $html .= '</h2>
+            </div>';
+          }
+      }
+      else
+      {
+        $child_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
+                                             ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
+        $html = '';
+        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get();
+        foreach ($structures as $key => $structure) {
+          $html .= '<div class="card accordion-item border">
+                      <h2 class="accordion-header d-flex align-items-center">
+                        <i class="ti ti-grip-vertical ti-sm ms-3"></i>
+                        <button
+                          type="button"
+                          class="accordion-button px-2 radio-course-structure collapsed"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#collapse'.$structure->course_structure_id.'"
+                          aria-expanded="true" 
+                          data-id="courseStructure'.$structure->course_structure_id.'"
+                          data-course-id="'.$id.'"
+                          data-template-id="'.$structure->course_template_id.'" 
+                          data-struct-id="'.$structure->course_structure_id.'" 
+                          data-structure-name="'.$structure->title.'">
+                          '.$structure->title.'
+                        </button>';
+          $html .= '</h2>
+            <div id="collapse'.$structure->course_structure_id.'" class="accordion-collapse collapse">
+              <div class="accordion-body">
+                <div class="accordion mt-3 '.(empty($child_template->course_template_id) ? 'accordion-without-arrow' : '') .'" id="courseStructure'.$structure->course_structure_id.'"></div>
+              </div>
+            </div>
+          </div>';
+        }
+      }
+      return \Response::json(['html'=>$html]);
+    } else {
+      $this->data['row'] = Course::find($id);
+      $this->data['title'] = __('adminstaticword.Contents');
+      $templates = CourseTemplateModel::where('course_template_header_id',$this->data['row']->course_template_header_id)->orderBy("parent_course_template_id");
+      $this->data['template_names'] = '';
+      if($templates->count()>0)
+      {
+        $template_names = $templates->pluck('name')->toArray();
+        $this->data['template_names'] = implode(', ',$template_names);
+      }
+      $this->data['templates'] = $templates->get();
+      $this->data['custom_js'] = 'course_contents.js';
+      $this->data['tab_content'] = view(view_student.'.course.tabs.contents', $this->data)->render();
+      return view(view_student.'.course.form', $this->data);
+    }
+  }
+
+  public function view_content(Request $request, $id, $cid)
+  {
+    $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                          ->where('course_structure_content_session_id', '=' ,$cid)
+                          ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+
+    $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
+    $parent_course_structure_id = $structure->parent_course_structure_id;
+    $structure_hierarchy[] = $structure->title;
+    while($parent_course_structure_id>0) {
+      $temp_structure = CourseStructureModel::find($parent_course_structure_id);
+      $parent_course_structure_id = $temp_structure->parent_course_structure_id;
+      $structure_hierarchy[] = $temp_structure->title;
+    }    
+    $this->data['row'] = Course::find($id);
+    $this->data['title'] = __('adminstaticword.Contents');
+    $this->data['course'] = Course::find($structure->course_id);
+    $this->data['breadcrumbs'] = array_reverse($structure_hierarchy);
+    $this->data['course_structure_content_session'] = $course_structure_content_session;
+    $this->data['custom_js'] = 'course_contents.js';
+    $this->data['tab_content'] = view(view_student.'.course.tabs.view_content', $this->data)->render();
+    return view(view_student.'.course.form', $this->data);
+  }
+
+  public function announcement(Request $request, $id)
+  {
+    if ($request->ajax()) {
+      $pages = DB::table('adm_tran_announcements as ca')
+                      ->join('users as u','u.id','ca.created_by')
+                      ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
+                      ->where('ca.client_id', Auth::User()->client_id)
+                      ->where('ca.course_id', $id)
+                      ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
+                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
+      if(isset($request->sortby) && $request->sortby) {
+        if($request->sortby == 'id_desc') {
+          $pages = $pages->orderBy('cp.course_page_id', 'desc');
+        } else if($request->sortby == 'date_asc') {
+          $pages = $pages->orderBy('cp.publish_on', 'asc');
+        } else {
+          $pages = $pages->orderBy('cp.publish_on', 'desc');
+        }
+      }
+      $pages = $pages->get();
+      return DataTables::of($pages)
+            ->addIndexColumn()
+            ->addColumn('action', function($row){
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <div class="dropdown-divider"></div>
+                            <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->announcements_id).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            </form>
+                        </div>
+                        </div>';
+                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->announcements_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Announcement').'"><i class="text-primary ti ti-pencil"></i></a>';
+                return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    } else {
+      $this->data['row'] = Course::find($id);
+      $this->data['title'] = __('adminstaticword.Announcements');
+      $this->data['custom_js'] = 'course_announcements.js';
+      $this->data['tab_content'] = view(view_student.'.course.tabs.announcements', $this->data)->render();
+      return view(view_student.'.course.form', $this->data);
+    }
+  }
+
+  /**
+   * Show the form for editing the specified resource.
+   *
+   * @param  $id
+   * @return \Illuminate\Http\Response
+  */
+
+  public function page(Request $request, $id)
+  {
+    if ($request->ajax()) {
+      $pages = DB::table('adm_trn_course_page as cp')
+                      ->join('users as u','u.id','cp.created_by')
+                      ->where('cp.client_id', Auth::User()->client_id)
+                      ->where('cp.course_id', $id)
+                      ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active'])
+                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
+      if(isset($request->sortby) && $request->sortby) {
+        if($request->sortby == 'id_desc') {
+          $pages = $pages->orderBy('cp.course_page_id', 'desc');
+        } else if($request->sortby == 'date_asc') {
+          $pages = $pages->orderBy('cp.publish_on', 'asc');
+        } else {
+          $pages = $pages->orderBy('cp.publish_on', 'desc');
+        }
+      }
+      $pages = $pages->get();
+      return DataTables::of($pages)
+            ->addIndexColumn()
+            ->addColumn('action', function($row){
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <div class="dropdown-divider"></div>
+                            <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->course_page_id).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            </form>
+                        </div>
+                        </div>';
+                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
+                return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    } else {
+      $this->data['row'] = Course::find($id);
+      $this->data['title'] = __('adminstaticword.Pages');
+      $this->data['custom_js'] = 'course_pages.js';
+      $this->data['tab_content'] = view(view_student.'.course.tabs.pages', $this->data)->render();
+      return view(view_student.'.course.form', $this->data);
+    }
+  }
+}

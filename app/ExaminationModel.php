@@ -1,0 +1,125 @@
+<?php
+
+namespace App;
+
+use Illuminate\Database\Eloquent\Model;
+use Spatie\Translatable\HasTranslations;
+use DB;
+
+class ExaminationModel extends Model
+{
+	use HasTranslations;
+    
+  public $translatable = ['title', 'short_detail', 'detail', 'requirement'];
+	protected $table = 'adm_tran_examination';
+	protected $primaryKey = 'examination_id';
+
+
+	protected $fillable = [
+	'name'
+	];
+
+	public Static function getExamCourse($examination_id){
+        $sql = ExaminationModel::join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','adm_tran_examination.exam_configuration_id') 
+        ->leftJoin('courses as c',function($join){
+        	$join->on('c.id','ecd.course_id')
+        	->orWhereNull('ecd.course_id');
+
+        })
+        ->where('adm_tran_examination.examination_id',$examination_id)
+        ->groupBy('c.id')
+        ->select('c.*')
+        ->get();
+        return $sql;
+    } 
+
+
+	public Static function getInfo($examination_id =null)
+	{
+		$sqlobj = DB::table('adm_tran_examination as qpm')
+					->select('qpm.*');
+		$sqlobj = $sqlobj->where('qpm.status','on');			
+		if($examination_id)
+		{
+			$sqlobj = $sqlobj->where('qpm.examination_id',$examination_id);
+			$result =$sqlobj->first();
+		}	
+		else{
+			$result =$sqlobj->orderBy('qpm.examination_id','DESC')->get();
+		}		
+		
+		return $result;			
+	} 
+
+
+	public Static function deleteExamination($examination_id)
+	{
+
+		/*
+			left JOIN adm_tran_question_option AS t2 ON t1.question_id = t2.question_id
+			left JOIN adm_tran_matching_option AS t3 ON t1.question_id = t3.question_id 
+			left JOIN adm_tran_course_question_difficulty AS t4 ON t1.question_id = t4.question_id
+		*/
+		$sql = "delete t1.*,t2.*,t3.*
+		FROM adm_tran_examination AS t1 
+		join adm_mst_examination_configuration as t2 on t2.examination_configuration_id  = t1.exam_configuration_id
+		join adm_mst_examination_configuration_details as t3 on t3.examination_configuration_id =t2.examination_configuration_id 
+	
+		WHERE t1.examination_id = ".$examination_id;
+		$is_delete = DB::select($sql);
+
+		//dd();
+
+		return true;
+	}
+
+	public Static function getUserExamination($user_id)
+	{
+		$result = ExaminationModel::join('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+			->where('aet.teacher_id',$user_id)
+			->select('adm_tran_examination.examination_id','adm_tran_examination.name')
+			->get();
+		return $result;	
+	}
+
+	public Static function getResultSummaryDetails($assign_exam_student_id)
+	{
+
+		$sql = "SELECT
+    ecd.group_name,
+    ec.configuration_name,
+    sum(COALESCE(rd.weightage)) as get_marks,
+    if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+    sum(if(rd.answer_status='c',1,0)) as get_correct,
+    sum(if(se.is_student_answered ='n',1,0)) as not_attempted,
+    ecd.max_attempt_question as total_question,
+   	
+   	sum(if(se.is_student_answered ='y',1,0)) - sum(if(rd.answer_status='c',1,0)) as get_incorrect,
+
+    ecd.pass_marks,
+    
+    rd.examination_configuration_details_id
+FROM
+    `adm_tran_result_details` as rd
+    
+    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
+    JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
+    JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
+    JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
+WHERE
+rd.`assign_exam_student_id` = ".$assign_exam_student_id."
+GROUP BY rd.examination_configuration_details_id";
+	$result = DB::select($sql);
+	return $result;
+
+	} 
+
+
+
+	public function examinationNameModel()
+    {
+    	return $this->belongsTo('App\ExaminationNameModel','examination_name_id','examination_name_id');
+    }
+
+
+}

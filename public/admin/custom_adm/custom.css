@@ -1,0 +1,190 @@
+body{
+  /* font-family: 'Poppins', sans-serif !important; */
+  /* font-family: 'Montserrat' !important; */
+  font-size: 13px;
+}
+
+/* h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: 'Montserrat' !important;
+} */
+
+.progressbar li .progressbar a {
+  font-family: 'Roboto' !important;
+}
+
+.content-header>h1 {
+  font-size: 18px;
+}
+
+.skin-blue .sidebar-menu>li:hover>a{
+  background: none; color: #ffffff;
+}
+
+.sidebar-menu>li>a:hover>.fa,.sidebar-menu>li.active>a>.fa{
+  color: #ffffff
+}
+
+.language .btn-primary {
+    background-color: #f3f5ff;
+    color: #506fe4;
+    border-radius: 0;
+}
+
+div.dt-buttons {
+    position: relative;
+    float: left; text-align: left; opacity: 1;
+    width: 50%; border-radius:0; max-width: 100%; border: 0;
+}
+
+.btn-primary{
+  background-color:#2a6583;
+  border-color:#34799c
+}
+
+.btn-danger.btn-sm {
+  padding: 4.2px 8px;
+}
+
+.btn-danger.btn-custom-sm {
+  padding: 4.2px 11px;
+}
+
+.box.box-primary {
+  border-top-color: #2e6da5 !important;
+}
+
+button.dt-button, div.dt-button, a.dt-button{
+     padding: 4px 15px !important;
+    background-image: none;
+    background: #000000;
+    border: 1px solid #000 !important;
+    color: #fff;
+    opacity: 1;
+}
+
+button.dt-button:hover, div.dt-button:hover, a.dt-button:hover{
+   background: #000000 !important;
+}
+
+.skin-blue .sidebar a{
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.nav-stacked>li>a{
+  /* background: #efdede; */
+}
+
+.hvr-box-shadow-outset:active, .hvr-box-shadow-outset:focus, .hvr-box-shadow-outset:hover {
+    box-shadow: 2px 2px 2px rgb(0 0 0 / 20%);
+}
+.nav-stacked>li{
+    border-bottom: 1px solid #dbcbcb;
+    /* background: #efdede; */
+}
+
+.nav-stacked>li.active>a, .nav-stacked>li.active>a:hover {
+  color: #3c8dbc;
+}
+
+a:focus {
+  outline: none;
+}
+
+a.btn-sm{
+      font-size: 13px; 
+      /* border-radius: 0; */
+}
+
+td .btn-success, td .btn-primary, td form .btn-danger{
+  margin-right: 5px;
+}
+
+.btn-info:hover, .btn-info {
+    background-color: #2098D1!important;
+    color: #FFF!important;
+    border-color: #2098D1;
+}
+
+
+.skin-blue .sidebar-menu>li.active > a , .skin-blue .sidebar-menu>li.menu-open > a{
+  background: #2098D1; color: #ffffff;
+}
+
+.skin-blue .sidebar-menu .treeview-menu>li>a{
+  font-size: 13px;
+}
+
+table.table-bordered.dataTable tbody th, table.table-bordered.dataTable tbody td{
+  font-size: 14px; 
+}
+
+/* table.dataTable.nowrap th, table.dataTable.nowrap td {
+  white-space: inherit;
+} */
+
+table.dataTable thead>tr>th.sorting_asc, table.dataTable thead>tr>th.sorting_desc, table.dataTable thead>tr>th.sorting, table.dataTable thead>tr>td.sorting_asc, table.dataTable thead>tr>td.sorting_desc, table.dataTable thead>tr>td.sorting
+{
+  background: #56839b; 
+  /* background: #2098D1; */
+  color: #fff !important;
+}
+
+table.dataTable thead>tr>th.sorting_disabled {
+  background: #56839b; 
+  /* background: #2098D1; */
+  color: #fff !important;
+  font-weight: 400 !important;
+  font-size: 14px;
+}
+
+table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, table.dataTable thead .sorting_desc:after, table.dataTable thead .sorting_asc_disabled:after, table.dataTable thead .sorting_desc_disabled:after
+{
+  opacity: 1; 
+}
+
+div.dataTables_wrapper div.dataTables_filter input{
+  border: 1px solid #2098D1;
+}
+
+
+.pagination>.active>a, .pagination>.active>a:focus, .pagination>.active>a:hover, .pagination>.active>span, .pagination>.active>span:focus, .pagination>.active>span:hover
+{
+  background: #2098D1;
+}
+
+.skin-blue .sidebar-menu>li>.treeview-menu {
+    background-color: #eeeeef;
+    padding: 10px 0;
+}
+
+/* .form-control{border-color: #2098d1;} */
+.form-control {
+  border-color: #d2d6de;
+}
+
+.main-sidebar .user-panel {
+    background: #eeeeef;
+}
+
+table.dataTable thead{
+  border: 1px solid #2a6583; border-bottom: 0;
+}
+
+table.dataTable tbody{
+  border: 1px solid #c7dae3; border-bottom: 0;
+}
+
+table.table-bordered.dataTable tbody th, table.table-bordered.dataTable tbody td{
+ border-bottom: 1px solid #c7dae3 !important;
+}
+
+.table-striped>tbody>tr:nth-of-type(odd) {
+    background-color: #eaeeff;
+}
+
+.btn-group-sm>.btn, .btn-sm {
+    
+    font-size: 14px;
+ 
+}

@@ -1,0 +1,216 @@
+body{
+    font-family:'Raleway',sans-serif;
+    font-size:14px;
+    background-color:#ecedef;
+    font-weight:400;
+    height:100%
+}
+h1,h2,h3,h4,h5,h6{
+    font-weight:700;
+    margin-top:0;
+    margin-bottom:10px
+}
+h2{
+    font-size:1.714em
+}
+h3{
+    font-size:1.429em
+}
+h4{
+    font-size:1.143em
+}
+.navbar{
+    margin-bottom:0
+}
+.margin-o{
+    margin:0
+}
+@media(min-width:768px){
+    .navbar-custom{
+        font-size:16px
+    }
+}
+@media(min-width:992px){
+    .navbar-custom{
+        font-size:24px
+    }
+}
+.navbar-custom{
+    height:80px;
+    padding:15px 0;
+    background-color:#fff
+}
+.room_name, .time-box h3, .time-box h4{
+    margin:0;
+    color:#003d79;
+    text-transform:uppercase;
+    font-family:'Futura'
+}
+.room_name{
+    height:60px;
+    font-size:1.25em;
+    color:#003d79;
+    font-weight:300;
+    line-height: .8;
+    text-transform:uppercase
+}
+.room_name span{
+    font-size:0.59em;
+    text-transform:capitalize
+}
+.time-box h3{
+    font-size:1.083em;
+    font-weight:500;
+    text-transform:uppercase
+}
+.time-box h4{
+    font-size:1em;
+    font-weight:300
+}
+.sobrato-logo{
+    padding:5px 0
+}
+.main-container{
+    margin-top:80px
+}
+.box-meeting{
+    padding:40px;
+    position:absolute;
+    top:0;
+    bottom:0;
+    left:0;
+    right:0
+}
+.meeting-details{
+    position:absolute;
+    left:0;
+    right:0;
+    top:50%;
+    transform:translateY(-50%)
+}
+.heighlight-title{
+    display:inline-block;
+    padding:10px 60px;
+    color:#fff;
+    background-color:#e91d27;
+    border-radius:40px
+}
+.current-meeting{
+    margin-bottom:50px
+}
+.bg-light{
+    background-color:#ecedef
+}
+.text-light{
+    font-weight:400
+}
+.text-red{
+    color:#e91d27
+}
+.text-blue{
+    color:#003d79
+}
+.box-padding-20{
+    padding:20px
+}
+.meeting-list{
+    overflow:auto
+}
+.meeting-list ul{
+    margin:0;
+    padding:0;
+    list-style:none
+}
+.meeting-list ul li{
+    padding:20px 0;
+    position:relative
+}
+.meeting-list ul li:after{
+    content:"";
+    border-bottom:1px dashed #e91d27;
+    position:absolute;
+    left:0;
+    bottom:0;
+    right:0
+}
+.meeting-list ul li:last-child:after{
+    border-bottom:0
+}
+.meeting-list ul li h4{
+    margin-top:0
+}
+.meeting-list ul li p{
+    margin-bottom:5px
+}
+.room-list{
+    padding:40px 15px 0 0
+}
+.room-list ul{
+    margin:0;
+    padding:0;
+    list-style:none
+}
+.room-list li{
+    padding-bottom:10px
+}
+.room-head{
+    position:relative;
+    text-transform:uppercase
+}
+.room-head:after{
+    content:"";
+    height:1px;
+    background-color:#e91d27;
+    position:absolute;
+    top:50%;
+    left:0;
+    right:0;
+    transform:translateY(-50%)
+}
+.room-title{
+    /*width:390px;*/
+    margin:0;
+    padding:8px 15px;
+    font-size:1.714em;
+    color:#fff;
+    border-radius:0 20px 20px 0;
+    background-color:#e91d27;
+    position:relative;
+    z-index:1
+}
+.room-body{
+    padding:10px 0;
+    text-transform:uppercase
+}
+.room-body .clearfix{
+    padding:5px 0
+}
+.custom-col-md-7{
+    width:58.33333333%;
+    top:80px;
+    left:0;
+    bottom:0;
+    position:fixed;
+    background-color:#e7e8ea
+}
+.custom-col-md-5{
+    width:41.66666667%;
+    margin-left:58.33333333%;
+    position:relative
+}
+.item_wraper{
+    margin-bottom:20px
+}
+.item_wraper h3:last-child{
+    margin-bottom:0
+}
+.resource_name{
+    height:16px;
+    font-size:0.571em;
+    color:#fff;
+    background-color:#e91d27;
+    border-radius:20px;
+    padding:2px 8px;
+    margin-top:-10px;
+    margin-right:5px
+}

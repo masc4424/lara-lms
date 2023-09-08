@@ -1,0 +1,279 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+Use Auth;
+use Redirect;
+use DB;
+use Validator;
+use Session;
+
+use App\User;
+use App\ProgramModel;
+use App\AcademicGroupModel;
+use App\Course;
+use App\SectionModel;
+use Carbon\Carbon;
+use App\RoutineHeaderModel;
+
+
+class RoutineController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+      $this->data['holidays'] = array();
+      $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
+      $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
+      $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+
+      $this->data['courses'] = Course::getClientCourse();
+      $this->data['sections'] = SectionModel::getClientSection();
+
+
+
+
+      return view(view_admin.'.routine.index',$this->data);
+
+    }
+
+    public function fetch_events(Request $request)
+    {
+      $calendar_events = DB::table('adm_tran_routine as routine')
+                            ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                            ->join('users as u', 'u.id', 'routine_head.user_id');
+
+
+
+                            if($request->programId)
+                            {
+                             
+                              $calendar_events =  $calendar_events->where('routine.program_id',$request->programId);
+
+                            }
+                            if($request->teacher)
+                            {
+
+                              $calendar_events =  $calendar_events->where('routine.user_id',$request->teacher);
+
+                            }
+                            if($request->course)
+                            {
+
+                              $calendar_events =  $calendar_events->where('routine.course_id',$request->course);
+
+                            }
+                            if($request->section)
+                            {
+                             
+                              $calendar_events =  $calendar_events->where('routine.section_id',$request->section);
+
+                            }
+                            if(Auth::User()->user_type != 'c')
+                            {
+                              $calendar_events =  $calendar_events->where('routine.user_id',Auth::User()->id);
+                            }
+
+
+
+                          $calendar_events =  $calendar_events->selectRaw("
+                              routine.routine_id as id,
+                              routine_head.description as title,
+                              CONCAT(routine.date, 'T', routine_head.start_time)  as start,
+                              CONCAT(routine.date, 'T', routine_head.end_time)  as end,
+                              concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
+                              routine_head.routine_categories
+                          ")->get();
+      $calendar_events = $calendar_events->map(function($calendar_event){
+        if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
+          $array = array('calendar' => 'Classes');
+          $calendar_event->extendedProps = $array;
+        }
+        return $calendar_event;
+      });
+      return \Response::json(['events' => $calendar_events]);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create(Request $request)
+    {
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['programs'] = ProgramModel::getClientProgram();
+      $this->data['courses'] = Course::getClientCourse();
+      $this->data['sections'] = SectionModel::getClientSection();
+      $this->data['users'] = User::getUser(Auth::User()->client_id);
+      if($request->create_routine == 'save'){
+        /*Validation*/
+        $data = [
+          'program_id' => 'required',
+          'course_id' => 'required',
+          'section_id'=>'required',
+          'instructor_id'=>'required',
+          'class_mode' => 'required',
+          'start_date'=>'required',
+          'begin_at'=>'required',
+          'duration'=>'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        $description = Course::find($request->course_id)->title;
+        //dd($request->input());
+        $time = strtotime(date("H:i", strtotime($request->input('begin_at'))));
+        DB::beginTransaction();
+        try {
+        $saveData=[
+          'routine_type'=>$request->class_mode,
+          'routine_categories'=>'Classes',
+          'program_id'=>$request->program_id,
+          'course_id'=>$request->course_id,
+          'section_id'=>$request->section_id,
+          'user_id'=>$request->instructor_id,
+          'is_repeat'=>$request->isRepetition ? 'y' : 'n',
+          'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
+          'end_date'=>$request->end_date ? Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
+          'start_time'=>date("H:i", strtotime($request->input('begin_at'))),
+          'end_time'=>date("H:i", strtotime('+'.$request->input('duration').' minutes', $time)),
+          'duration'=>$request->input('duration'),
+          'location'=>$request->input('location'),
+          'description'=>$description,
+          'client_id'=>Auth::User()->client_id,
+          'created_by'=>Auth::User()->id,
+        ];
+
+
+        if($request->isRepetition)
+        {
+          $saveData['sun']=$request->input('sun') == 'y' ? 'y' : 'n';
+          $saveData['mon']=$request->input('mon') == 'y' ? 'y' : 'n';
+          $saveData['tue']=$request->input('tue') == 'y' ? 'y' : 'n';
+          $saveData['wed']=$request->input('wed') == 'y' ? 'y' : 'n';
+          $saveData['thu']=$request->input('thu') == 'y' ? 'y' : 'n';
+          $saveData['fri']=$request->input('fri') == 'y' ? 'y' : 'n';
+          $saveData['sat']=$request->input('sat') == 'y' ? 'y' : 'n';
+        }
+        else
+        {
+          $saveData['sun']='y';
+          $saveData['mon']='y';
+          $saveData['tue']='y';
+          $saveData['wed']='y';
+          $saveData['thu']='y';
+          $saveData['fri']='y';
+          $saveData['sat']='y';
+        }
+        $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
+        if($routineInsertId)
+        {
+          DB::commit();
+          /* Insert Routine data */
+          DB::statement("
+          INSERT INTO adm_tran_routine(
+
+
+              routine_header_id
+
+
+              ,routine_type
+              ,routine_categories
+              ,program_id
+              ,course_id
+              ,section_id
+              ,user_id
+              ,location
+              ,description
+              ,client_id
+
+
+              ,date
+              ,start_time
+              ,end_time
+              ,created_by
+
+         
+          )
+          SELECT t1.routine_header_id
+
+          ,t1.routine_type
+          ,t1.routine_categories
+          ,t1.program_id
+          ,t1.course_id
+          ,t1.section_id
+          ,t1.user_id
+          ,t1.location
+          ,t1.description
+          ,t1.client_id
+
+
+          ,t1.dt
+          ,t1.start_time
+          ,t1.end_time
+          ,t1.created_by FROM
+          ( 
+          SELECT 
+              t1.routine_header_id
+              
+
+
+              ,t1.routine_type
+              ,t1.routine_categories
+              ,t1.program_id
+              ,t1.course_id
+              ,t1.section_id
+              ,t1.user_id
+              ,t1.location
+              ,t1.description
+              ,t1.client_id
+
+
+              ,date_add(start_date, interval (t2.id-1) day) as dt
+              ,t1.start_time
+              ,t1.end_time
+              ,t1.created_by
+              ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
+              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 0 and t1.mon = 'y' then 1
+              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 1 and t1.tue = 'y' then 1
+              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 2 and t1.wed = 'y' then 1
+              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 3 and t1.thu = 'y' then 1
+              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 4 and t1.fri = 'y' then 1
+              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 5 and t1.sat = 'y' then 1
+              else 0
+              end  as active_day
+              FROM `adm_tran_routine_header` as t1
+              join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
+              WHERE t1.routine_header_id=".$routineInsertId."
+              ) as t1 where active_day=1;"
+          );
+          Session::flash('success',trans('flash.Added'));
+          return redirect()->route('routine.index');
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+      }
+      catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+      } 
+    }
+    $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Routine');
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
+    //return view('admin.routine.create',$this->data);
+    return view(view_admin.'.routine.form',$this->data);
+  }
+}

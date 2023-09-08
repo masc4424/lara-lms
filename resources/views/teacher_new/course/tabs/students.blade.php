@@ -1,0 +1,44 @@
+@if(count($course_sections)>0)
+
+  <div class="col-xl-12 mt-3">
+    <div class="nav-align-top nav-tabs-shadow">
+      <ul class="nav nav-tabs" role="tablist">
+        @foreach($course_sections as $key => $course_user)
+        <li class="nav-item" role="presentation">
+          <a href="{{route('teacher.course.section_student',[$row->id, $course_user->section_id])}}" class="nav-link @if($active_section->section_id==$course_user->section_id) active @endif" role="tab">
+            {{$course_user->name}} ({{$course_user->total_student}})
+          </a>
+        </li>
+        @endforeach
+      </ul>
+    </div>
+  </div>
+
+  @if(!empty($active_section->section_id))
+  <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+    <a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="{{$active_section->teachers}}" data-bs-original-title="Teachers" aria-describedby="popover841226">
+      <i class="ti ti-chalkboard me-1"></i>
+    </a>
+    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-section">
+      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
+    </a>
+  </div>
+  <div class="card">
+      <div class="card-datatable table" data-action="{{route('course.section_student',[$row->id, $active_section->section_id])}}">
+        <table class="datatables-ajax table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
+              <th>{{ __('adminstaticword.Email') }}</th>
+              <th>Unique id</th>
+              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
+  @endif
+
+@endif
+

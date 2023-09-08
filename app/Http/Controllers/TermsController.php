@@ -1,0 +1,254 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
+use App\Terms;
+use App\AcademicGroupModel;
+use App\AcademicStructModel;
+
+use DataTables;
+use DB;
+use Auth;
+use Validator;
+
+class TermsController extends Controller
+{
+	public function index(Request $request)
+	{
+		if ($request->ajax()) {
+			$terms = Terms::where('client_id', '=' , Auth::User()->client_id)
+									->get(['term_id','term_serial_id','term_name','end_date','is_active']);
+			return DataTables::of($terms)
+						->addIndexColumn()
+						->addColumn('action', function($row){
+								$btn = '<div class="d-inline-block">
+												<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+												<div class="dropdown-menu dropdown-menu-end m-0">
+														<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->term_id.'" data-action="'.route('terms.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+														<div class="dropdown-divider"></div>
+														<form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term_name.'" action="'.route("terms.delete",$row->term_id).'" method="post">
+														'.csrf_field().'
+														<button type="submit" class="dropdown-item text-danger">Delete</button>
+														</form>
+												</div>
+												</div>';
+								$btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("terms.update",$row->term_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Term').'"><i class="text-primary ti ti-pencil"></i></a>';
+								return $btn;
+						})
+						->rawColumns(['action'])
+						->make(true);
+		} else {
+				// if(!(Gate::check('All Permission') || Gate::check('term.index')))
+				// {
+				// 		return redirect()->back()->withErrors(trans('flash.NoPermission'));
+				// }
+				$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+				return view(view_admin.'.terms.index', $this->data);
+		}      
+	}
+
+	/**
+   * Term Create
+   * 
+   * @param  \Illuminate\Http\Request  $request
+   * @return json response
+   */
+
+	public function create(Request $request)
+	{
+		
+		if($request->isMethod('post')) {
+			$rule  =  array(
+				'term_name' => 'required',
+				'academic_group_id' => 'required',
+				'academic_struct_id' => 'required',
+				'start_date' => 'required',
+				'end_date' => 'required'
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+					$term_serial_id = Terms::where('client_id', '=' , Auth::User()->client_id)->max('term_serial_id');
+					$term_serial_id = ($term_serial_id) ? $term_serial_id : 1000;
+					$input = array(
+						'term_name'        		=> $request->term_name,
+						'academic_group_id' 	=> $request->academic_group_id,
+						'academic_struct_id' 	=> $request->academic_struct_id,
+						'term_serial_id'			=> ($term_serial_id+1),	
+						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
+						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
+						'client_id'						=> Auth::User()->client_id,
+						'created_by'					=> Auth::User()->id	
+					);
+					$data = Terms::create($input);
+					$data->save();
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->term_name])]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+		} else {
+			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+			$formHtml = view(view_admin.'.terms.form', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
+		}
+	}
+
+	/**
+   * Term Update
+   * 
+   * @param  \Illuminate\Http\Request  $request
+   * @return json response
+   */
+
+	public function update(Request $request, $id)
+	{
+		// if(!(Gate::check('All Permission') || Gate::check('term.update')))
+		// {
+		// 	return response()->json(['error' => trans('flash.NoPermission')]);
+		// }
+		if($request->isMethod('post')) {
+			$rule  =  array(
+				'term_name' => 'required',
+				'academic_group_id' => 'required',
+				'academic_struct_id' => 'required',
+				'start_date' => 'required',
+				'end_date' => 'required'
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+					$data = Terms::findOrFail($id);
+					$input = array(
+						'term_name'        		=> $request->term_name,
+						'academic_group_id' 	=> $request->academic_group_id,
+						'academic_struct_id' 	=> $request->academic_struct_id,
+						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
+						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
+						'updated_by'					=> Auth::User()->id	
+					);
+					$data->update($input);
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->term_name])]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+		} else {
+			$this->data['row'] = Terms::findOrFail($id);
+			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+			$this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
+			$formHtml = view(view_admin.'.terms.form', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);
+		}
+	}
+
+	/**
+   * Change Status : Active / Inactive
+   * @param Request
+   * @return JSON [success]
+   */
+  public function change_status(Request $request)
+  {
+		// if(!(Gate::check('All Permission') || Gate::check('term.update')))
+		// {
+		// 	return response()->json(['error' => trans('flash.NoPermission')]);
+		// }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = Terms::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+	/**
+   * Delete
+   * @param Request
+   * @return JSON [success]
+   */
+  public function delete(Request $request, $id)
+  {
+		// if(!(Gate::check('All Permission') || Gate::check('term.delete')))
+		// {
+		// 	return response()->json(['error' => trans('flash.NoPermission')]);
+		// }
+    if($request->ajax()) {
+      DB::beginTransaction();
+			try {
+					$data = Terms::findOrFail($id);
+					$old_data = $data;
+					$data->delete();
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->term_name])]);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
+    }
+  }
+
+
+    public function show()
+    {
+    	$items = Terms::first();
+		return view('admin.terms.terms',compact('items'));
+    }
+
+    public function showpolicy()
+    {
+        $items = Terms::first();
+        return view('admin.terms.policy',compact('items'));
+    }
+
+    public function updatepolicy(Request $request)
+    {
+        $data = Terms::first();
+        $input = $request->all();
+
+        if(isset($data))
+        {
+            $data->update($input);
+        }
+        else
+        {
+            $data = Terms::create($input);
+          
+            $data->save();
+        }
+
+        return back()->with('success',trans('flash.UpdatedSuccessfully'));
+    }
+}

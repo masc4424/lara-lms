@@ -1,0 +1,14 @@
+<div class="row">
+  <div class="col-md-12">
+    <div class="form-group mb-3">
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.name') }} <span class="text-danger">*</span></label>
+      <input type="text" id="name" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.name') }}" name="name" />
+    </div>
+  </div>
+  <div class="col-md-12">
+    <div class="form-group mb-3">
+      <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
+      <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="description"></textarea>
+    </div>
+  </div>
+</div>

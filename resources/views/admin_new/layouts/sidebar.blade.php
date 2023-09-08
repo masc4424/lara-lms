@@ -1,0 +1,156 @@
+<ul class="menu-inner py-1">
+  <!-- Dashboards -->
+  <li class="menu-item {{ Nav::isRoute('admin.index') }}">
+    <a href="{{route('admin.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-dashboard"></i>
+      <div data-i18n="{{ __('adminstaticword.Dashboard') }}">{{ __('adminstaticword.Dashboard') }}</div>
+    </a>
+  </li>
+
+  <!-- Master Setup -->
+  @if(Gate::check('client.index') || Gate::check('All Permission'))
+  <!-- <li class="menu-item {{ Nav::hasSegment('master-setup') }}">
+    <a href="{{route('master_setup.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-settings"></i>
+      <div data-i18n="{{ __('adminstaticword.master_setup') }}">{{ __('adminstaticword.master_setup') }}</div>
+    </a>
+  </li> -->
+  @endif
+
+  <!-- Academic Structure -->
+  @if(Gate::check('academic_structure.index')||Gate::check('academic_structure.group.index')||Gate::check('academic_structure.level.index'))
+  <li class="menu-item {{ Nav::hasSegment('academic-structure') }}">
+    <a href="{{route('academic_structure.group.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-sitemap"></i>
+      <div data-i18n="{{ __('adminstaticword.AcademicStructure') }}">{{ __('adminstaticword.AcademicStructure') }}</div>
+    </a>
+  </li>
+  @endif
+
+  <!-- User -->
+  @if(Gate::check('user.index') || Gate::check('adminteacher.index') || Gate::check('student.index') || Gate::check('All Permission'))
+  <li class="menu-item {{ Nav::hasSegment(['user-admin','user-teacher','user-student'], 1, 'active open') }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
+      <i class="menu-icon tf-icons ti ti-users"></i>
+      <div data-i18n="{{ __('adminstaticword.Users') }}">{{ __('adminstaticword.Users') }}</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item {{ Nav::hasSegment('user-admin') }}">
+        <a href="{{route('user.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Admin') }}">{{ __('adminstaticword.Admin') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::hasSegment('user-teacher') }}">
+        <a href="{{route('adminteacher.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Teacher') }}">{{ __('adminstaticword.Teacher') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::hasSegment('user-student') }}">
+        <a href="{{route('student.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Student') }}">{{ __('adminstaticword.Student') }}</div>
+        </a>
+      </li>
+    </ul>
+  </li>
+  @endif
+
+  <!-- Role & Permissions -->
+  @if(Gate::check('role.index') || Gate::check('All Permission'))
+  <li class="menu-item {{ Nav::isResource('role') }}">
+    <a href="{{route('role.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-click"></i>
+      <div data-i18n="{{ __('adminstaticword.RolesAndPermissions') }}">{{ __('adminstaticword.RolesAndPermissions') }}</div>
+    </a>
+  </li>
+  @endif
+
+  <!-- Program -->
+  @if(Gate::check('course.program.index') || Gate::check('All Permission'))
+  <li class="menu-item {{ Nav::hasSegment('course-program') }}">
+    <a href="{{route('courseprogram.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-stack-2"></i>
+      <div data-i18n="{{ __('adminstaticword.Programs') }}">{{ __('adminstaticword.Programs') }}</div>
+    </a>
+  </li>
+  @endif
+  
+  <!-- Term -->
+  @if(Gate::check('term.index') || Gate::check('course.templates.index') || Gate::check('All Permission'))
+  <li class="menu-item {{ Nav::hasSegment(['terms','course-template','course-mgt','course-structure'], 1, 'active open') }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
+      <i class="menu-icon tf-icons ti ti-writing"></i>
+      <div data-i18n="{{ __('adminstaticword.Curriculum') }}">{{ __('adminstaticword.Curriculum') }}</div>
+    </a>
+    <ul class="menu-sub">
+      <!-- Term -->
+      <li class="menu-item {{ Nav::hasSegment('terms') }}">
+        <a href="{{route('terms.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Terms') }}">{{ __('adminstaticword.Terms') }}</div>
+        </a>
+      </li>
+      <!-- Course Template -->
+      @if(Gate::check('course.templates.index'))
+      <li class="menu-item {{ Nav::hasSegment('course-template') }}">
+        <a href="{{route('coursetemplate.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Template') }}">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Template') }}</div>
+        </a>
+      </li>
+      @endif
+      <!-- Course List -->
+      @if(Gate::check('course.index'))
+      <li class="menu-item {{ Nav::hasSegment(['course-mgt','course-structure']) }}">
+        <a href="{{route('course.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.list') }}">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.list') }}</div>
+        </a>
+      </li>
+      @endif
+    </ul>
+  </li>
+  @endif
+
+  <!-- Routine -->
+  <li class="menu-item {{ Nav::isRoute('routine.index') }}">
+    <a href="{{route('routine.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-calendar"></i>
+      <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+    </a>
+  </li>
+
+
+  <!-- User -->
+  @if(Gate::check('question.index') || Gate::check('library') )
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam_setup'], 1, 'active open') }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
+      <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
+      <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item {{ Nav::hasSegment('question') }}">
+        <a href="{{route('question.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Bank') }}">{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Bank') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::hasSegment('library') }}">
+        <a href="{{route('library')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Libraries') }}">{{ __('adminstaticword.Libraries') }}</div>
+        </a>
+      </li>
+
+     
+      <li class="menu-item {{ Nav::hasSegment('exam_template') }}">
+        <a href="{{route('exam_template')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }}">{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }}</div>
+        </a>
+      </li>
+
+      <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
+        <a href="{{route('exam_setup')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+        </a>
+      </li>
+
+    </ul>
+  </li>
+  @endif
+  
+</ul>

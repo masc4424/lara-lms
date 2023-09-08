@@ -1,0 +1,48 @@
+<ul class="menu-inner py-1">
+  <!-- Dashboards -->
+
+  <li class="menu-item {{ Nav::isRoute('admin.index') }}">
+    <a href="{{route('admin.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-dashboard"></i>
+      <div data-i18n="{{ __('adminstaticword.Dashboard') }}">{{ __('adminstaticword.Dashboard') }}</div>
+    </a>
+  </li>
+  
+
+  <li class="menu-item {{ Nav::isRoute('student.course.index') }}">
+    <a href="{{route('student.course.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-book" aria-hidden="true"></i>
+      <div data-i18n="{{  __('adminstaticword.Course') }}">{{ __('adminstaticword.Course') }}</div>
+    </a>
+  </li>
+
+  <li class="menu-item {{ Nav::isRoute('myexams.show') }}">
+    <a href="{{route('myexams.show')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
+    </a>
+  </li>
+
+  <li class="menu-item {{ Nav::isRoute('student.routine.index') }}">
+    <a href="{{route('student.routine.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+    </a>
+  </li>
+
+  <li class="menu-item {{ Nav::isRoute('student.holiday.index') }}">
+    <a href="{{route('student.holiday.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-calendar" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.Holiday') }}">{{ __('adminstaticword.Holiday') }}</div>
+    </a>
+  </li>
+
+  <li class="menu-item {{ Nav::isRoute('student.announcement.index') }}">
+    <a href="{{route('student.announcement.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-speakerphone" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.Announcement') }}">{{ __('adminstaticword.Announcement') }}</div>
+    </a>
+  </li>
+
+  
+</ul>

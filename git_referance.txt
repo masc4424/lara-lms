@@ -1,0 +1,20 @@
+git clone https://github.com/satyajitadamastech/lms.git
+
+git add .
+
+git commit -m "init commit"
+
+git pull
+
+git push
+
+
+
+https://github.com/Adamas-Tech-Consulting/Learning-Management-System.git
+
+
+
+
+
+
+

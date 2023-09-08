@@ -1,0 +1,58 @@
+<?php
+
+
+use App\FaqStudent;
+use App\FaqInstructor;
+use App\User;
+use App\Setting;
+use App\CourseClass;
+use App\Course;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
+|
+*/
+
+
+Route::middleware(['web'])->group(function () {
+    
+
+    require_once('common.php');
+
+    require_once('admin.php');
+
+    require_once('student.php');
+
+    require_once('teacher.php');
+
+
+});
+
+
+
+
+Route::post('/twocheckout', 'TwoCheckoutPaymentController@twocheckout')->name('two.checkout');
+Route::get('/twocheckout/callback', 'TwoCheckoutPaymentController@callback');
+
+
+Route::get('view/verify','TwoFactorAuthController@view')->name('verify.view');
+
+
+
+
+
+
+
+
+
+
+
+
+
+

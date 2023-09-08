@@ -1,0 +1,232 @@
+@extends(view_admin.'/layouts.master')
+@section('parent_url', $route_list)
+@section('parent_title', $parent_title)
+@section('title', $title)
+@section('body')
+
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
+      <h5 class="card-header">{{$title}}</h5>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <form id="validation-form" class="g-3" method="post">
+      {{ csrf_field() }}
+      <div class="card">
+        <!-- <h5 class="card-header">FormValidation</h5> -->
+        <div class="card-body">
+          <div class="col-12">
+            <h6 class="mt-2 mb-4">Basic Information</h6>
+            <hr class="mt-2" />
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
+                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Program') }}">
+                  <option value="">{{ __('adminstaticword.Program') }}</option>
+                  @foreach($programs as $value)
+                  <option value="{{$value->program_id}}">{{$value->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
+                <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}">
+                  <option value="">{{ __('adminstaticword.Course') }}</option>
+                  @foreach($courses as $value)
+                  <option value="{{$value->id}}">{{$value->title}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
+                <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Section') }}">
+                  <option value="">{{ __('adminstaticword.Section') }}</option>
+                  @foreach($sections as $value)
+                  <option value="{{$value->section_id}}">{{$value->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
+                <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Teacher') }}">
+                  <option value="">{{ __('adminstaticword.Teacher') }}</option>
+                  @foreach($users as $value)
+                  <option value="{{$value->id}}">{{$value->full_name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-body">
+          <div class="col-12">
+            <h6 class="mt-2 mb-4">Plan the Routine</h6>
+            <hr class="mt-2" />
+          </div>
+          
+          <div class="row">
+            <div class="col-md-3">
+              <div class="form-group mb-4">
+                <div class="form-check form-check-inline mt-1">
+                  <input class="form-check-input" type="radio" name="class_mode" id="offline" value="off" checked>
+                  <label class="form-check-label" for="offline">Offline</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="class_mode" id="online" value="on" disabled>
+                  <label class="form-check-label" for="online">Online</label>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <label class="switch">
+                <input type="checkbox" class="switch-input" name="isRepetition" id="isRepetition" value="1" checked>
+                <span class="switch-label px-0">Repetitions</span>
+                <span class="switch-toggle-slider mx-1">
+                  <span class="switch-on"></span>
+                  <span class="switch-off"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row online-fields d-none">
+            <div class="col-md-1 mb-md-0 mb-2">
+              <div class="form-check custom-option custom-option-image custom-option-image-radio mb-3 checked">
+                <label class="form-check-label custom-option-content" for="customRadioImg1">
+                  <span class="custom-option-body">
+                    <img class="h-px-50" src="{{ asset('images/videocall/zoom.svg') }}" alt="radioImg">
+                  </span>
+                </label>
+                <input name="customRadioImage" class="form-check-input" type="radio" value="customRadioImg1" id="customRadioImg1" checked="">
+              </div>
+            </div>
+            <div class="col-md-1 mb-md-0 mb-2">
+              <div class="form-check custom-option custom-option-image custom-option-image-radio">
+                <label class="form-check-label custom-option-content" for="customRadioImg2">
+                  <span class="custom-option-body">
+                    <img class="h-px-50 p-3" src="{{ asset('images/videocall/teams.svg') }}" alt="radioImg">
+                  </span>
+                </label>
+                <input name="customRadioImage" class="form-check-input" type="radio" value="customRadioImg2" id="customRadioImg2">
+              </div>
+            </div>
+            <div class="col-md-1">
+              <div class="form-check custom-option custom-option-image custom-option-image-radio">
+                <label class="form-check-label custom-option-content" for="customRadioImg3">
+                  <span class="custom-option-body h-px-100">
+                    <img class="h-px-50 p-1" src="{{ asset('images/videocall/google-meet.svg') }}" alt="radioImg">
+                  </span>
+                </label>
+                <input name="customRadioImage" class="form-check-input" type="radio" value="customRadioImg3" id="customRadioImg3">
+              </div>
+            </div>
+          </div>
+
+          <div class="row repetition-fields">
+            @foreach($weekdays as $key => $weekday)
+            <div class="col-md mb-md-0">
+              <div class="form-check custom-option custom-option-icon mb-2">
+                <label class="form-check-label custom-option-content" for="customCheckboxIcon{{$key}}">
+                  <span class="custom-option-body">
+                    <span class="custom-option-title"> {{ucfirst($weekday)}} </span>
+                  </span>
+                  <input class="form-check-input" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}" checked="">
+                </label>
+              </div>
+            </div>
+            @endforeach
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-2">
+              <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
+              <div class="form-group">
+                <input type="text" id="start_date" name="start_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="">
+              </div>
+            </div>
+            <div class="col-md-6 mb-2 repetition-fields">
+              <label for="end_date" class="form-label">End Date</label>
+              <div class="form-group">
+                <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="">
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md mb-md-0 mb-2">
+              <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
+              <div class="form-group">
+                <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="">
+              </div>
+            </div>
+            <div class="col-md mb-md-0 mb-2">
+              <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
+              <div class="form-group">
+                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="60">
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md mb-md-0 mt-2 mb-3 offline-fields">
+              <label class="form-label" for="location">{{ __('adminstaticword.Location') }}</label>
+              <textarea rows="3" class="form-control" placeholder="Please provide a location" id="location" name="location"></textarea>
+            </div>
+            <div class="col-md mb-md-0 mt-2 mb-3">
+              <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
+              <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="detail"></textarea>
+            </div>  
+          </div>
+
+        </div>
+      </div>
+
+      <div class="col-12">
+        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit" name="create_routine" value="save">
+          Save
+        </button>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+@endsection
+
+@section('scripts')
+<script>
+var page = "{{ $parent_title }}",
+    ajaxUrl = "{{ $route_list }}";
+</script>
+<script src='{{asset(theme."assets/page/routine.js")}}'></script>
+@endsection

@@ -1,0 +1,729 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\User;
+use App\Allstate;
+use App\Allcity;
+use App\Allcountry;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Hash;
+use Session;
+use Image;
+use Auth;
+use DB;
+use Validator;
+use App\Wishlist;
+use App\Cart;
+use App\Order;
+use App\ReviewRating;
+use App\Question;
+use App\Answer;
+use App\State;
+use App\City;
+use App\Country;
+use App\Course;
+use App\Meeting;
+use App\BundleCourse;
+use App\BBL;
+use App\Instructor;
+use App\CourseProgress;
+use App\RoleModel;
+use App\ModelHasRolesModel;
+use App\EmployeeDetailsModel;
+use App\ProgramModel;
+use App\ProgramStudentModel;
+use Carbon\Carbon;
+use DataTables;
+
+class UserController extends Controller
+{
+
+    public function __construct()
+    {
+      return $this->middleware('auth');
+    }
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+
+    public function index(Request $request)
+    {
+      if(!(Gate::check('All Permission') || Gate::check('user.index')))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      if ($request->ajax()) {
+        $users = User::getUser(Auth::User()->client_id);
+        return DataTables::of($users)
+                ->addIndexColumn()
+                ->addColumn('full_name', function($row){
+                  return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
+                })
+                ->addColumn('email', function($row){
+                  return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
+                })
+                ->addColumn('action', function($row){
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">
+                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>
+                                <div class="dropdown-divider"></div>
+                                <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>
+                              </div>
+                            </div>';
+                    $btn.= '<a href="'.route('user.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    return $btn;
+                })
+                ->rawColumns(['full_name','email','action'])
+                ->make(true);
+      } else {
+        if(!(Gate::check('All Permission') || Gate::check('user.index')))
+        {
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+        $this->data['title'] = __('adminstaticword.Admin');
+        $this->data['route_list'] = route('user.index');
+        $this->data['route_create'] = route('user.create');
+        $this->data['route_change_status'] = route('user.change_status');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = true;
+        return view(view_admin.'.user.index',$this->data);
+      }
+      //$users = User::getUser(Auth::User()->client_id);
+      //return view('admin.user.index', compact('users'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+
+    public function create(Request $request)
+    {
+      if($request->isMethod('post')) {
+        $data = [
+          'fname' => 'required',
+          'lname' => 'required',
+          'employee_id'=>'required',
+          'email'=>'required',
+          'mobile' => 'required|regex:/[0-9]{9}/',
+          'role'=>'required',
+          'dob'=>'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        /* Check unique account */
+        if($request->dob)
+        {
+          if(User::where('email',$request->email)->where('dob',Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d'))->count())
+          {
+            $validator->after(function ($validator){
+              $validator->errors()->add('Dubplicate Account', trans('adminstaticword.AllReadyHaveAccount'));
+            });
+          }
+        }
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          //dd($input);
+          $password = str_replace('-','',$request->dob);
+          $insertData['fname'] = $request->fname;
+          $insertData['mname'] = $request->mname;
+          $insertData['lname'] = $request->lname;
+          $insertData['email'] = $request->email;
+          $insertData['mobile'] = $request->mobile;
+          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+          $insertData['gender'] = $request->gender;
+          $insertData['address'] = $request->address;
+          $insertData['country_id'] = $request->country_id;
+          $insertData['state_id'] = $request->state_id;
+          $insertData['city_id'] = $request->city_id;
+          $insertData['pin_code'] = $request->pin_code;
+          $insertData['raddress'] = $request->raddress;
+          $insertData['rcountry_id'] = $request->rcountry_id;
+          $insertData['rstate_id'] = $request->rstate_id;
+          $insertData['rcity_id'] = $request->rcity_id;
+          $insertData['rpin_code'] = $request->rpin_code;
+          $insertData['password'] = Hash::make($password);
+          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+          $insertData['client_id'] = Auth::user()->client_id;
+          $insertData['user_type'] = 'op'; 
+          $insertData['role']=null;
+          $insertData['status'] = isset($request->status) ? 1 : 0; 
+          $insertData['verified'] = isset($request->verified) ? 1 : 0;
+          $insertData['detail'] = $request->detail;
+          $data = User::create($insertData);
+          $data->save();
+          $insertId = $data->id;
+          $role_array = $request->input('role');
+
+          /* Employee Details */
+          $employeeData['employee_id']=$request->employee_id;
+          $employeeData['availability']=$request->availability;
+          $employeeData['user_id']=$insertId;
+          $employeeData['created_by']= Auth::user()->id;
+          $employee_insert = EmployeeDetailsModel::insertGetId($employeeData);
+          if($request->input('role'))
+          {
+            foreach ($role_array as $key => $value) {
+              /*Assign role*/
+              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
+            }
+          }
+          if($insertId)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Admin')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
+            return redirect()->route('user.index');
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      } else {
+        $this->data['cities'] = City::all();
+        $this->data['states'] = State::all();
+        $this->data['countries'] = Country::all();
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+        $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Admin');
+        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['route_list'] = route('user.index');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = true;
+        return view(view_admin.'.user.form',$this->data);
+      }
+      //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(Request $request, $id)
+    {
+      if($request->isMethod('post')) {
+        //dd($request->all());
+        $user = User::where('id', $id)->first();
+        $data = [
+          'fname' => 'required',
+          'lname' => 'required',
+          'employee_id'=>'required',
+          'email'=>'required',
+          'mobile' => 'required|regex:/[0-9]{9}/',
+          'role'=> ($user->user_type == 'op') ? 'required' : '',
+          'dob'=>'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) { 
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          $insertData['fname'] = $request->fname;
+          $insertData['mname'] = $request->mname;
+          $insertData['lname'] = $request->lname;
+          $insertData['email'] = $request->email;
+          $insertData['mobile'] = $request->mobile;
+          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+          $insertData['gender'] = $request->gender;
+          $insertData['address'] = $request->address;
+          $insertData['country_id'] = $request->country_id;
+          $insertData['state_id'] = $request->state_id;
+          $insertData['city_id'] = $request->city_id;
+          $insertData['pin_code'] = $request->pin_code;
+          $insertData['raddress'] = $request->raddress;
+          $insertData['rcountry_id'] = $request->rcountry_id;
+          $insertData['rstate_id'] = $request->rstate_id;
+          $insertData['rcity_id'] = $request->rcity_id;
+          $insertData['rpin_code'] = $request->rpin_code;
+          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+          $insertData['client_id'] = Auth::user()->client_id;
+          $insertData['role']=null;
+          $insertData['status'] = isset($request->status) ? 1 : 0;
+          $insertData['verified'] = isset($request->verified) ? 1 : 0;
+          $insertData['detail'] = $request->detail;
+          $isUpdate = $user->where('id',$id)->update($insertData);
+          $insertId = $id;
+
+          /* Employee Details */
+          $employeeData['employee_id']=$request->employee_id;
+          $employeeData['availability']=$request->availability;
+          $employeeData['updated_by']= Auth::user()->id;
+          $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
+          ModelHasRolesModel::where('model_id',$id)->where('role_id','!=',$user->role)->delete();
+          $role_array = $request->input('role');
+          if($request->input('role'))
+          {
+            foreach ($role_array as $key => $value) {
+              /*Assign role*/
+              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
+            }
+          }
+          if($request->file('user_img')) {
+            $file = $request->file('user_img');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/profile_img/';
+            // Upload file
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($user->user_img)){
+              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+              }
+            }
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'updated_by' => Auth::user()->id
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
+          }
+          if($isUpdate||$employee_update)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Admin')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            return redirect()->route('user.index');
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } else {
+        $this->data['cities'] = City::all();
+        $this->data['states'] = State::all();
+        $this->data['countries'] = Country::all();
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
+        $this->data['row'] = User::findorfail($id);
+        //dd($this->data['row']->toArray());
+        $this->data['user_roles'] = array();
+        $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
+        if($user_role)
+        {
+          $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
+        }        
+        $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
+        $this->data['title'] = $this->data['row']->full_name;
+        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['route_list'] = route('user.index');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        return view(view_admin.'.user.form',$this->data);
+        //return view('admin.user.edit',$this->data);
+      }
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function profile(Request $request, $id)
+    {
+      if($request->isMethod('post')) 
+      {
+        $user = User::where('id', $id)->first();
+        $data = [
+          'fname' => 'required',
+          'lname' => 'required',
+          'employee_id'=>'required',
+          'email'=>'required',
+          'mobile' => 'required|regex:/[0-9]{9}/',
+          'role'=> ($user->user_type == 'op') ? 'required' : '',
+          'dob'=>'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) { 
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          $insertData['fname'] = $request->fname;
+          $insertData['mname'] = $request->mname;
+          $insertData['lname'] = $request->lname;
+          $insertData['email'] = $request->email;
+          $insertData['mobile'] = $request->mobile;
+          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+          $insertData['gender'] = $request->gender;
+          $insertData['address'] = $request->address;
+          $insertData['country_id'] = $request->country_id;
+          $insertData['state_id'] = $request->state_id;
+          $insertData['city_id'] = $request->city_id;
+          $insertData['pin_code'] = $request->pin_code;
+          $insertData['raddress'] = $request->raddress;
+          $insertData['rcountry_id'] = $request->rcountry_id;
+          $insertData['rstate_id'] = $request->rstate_id;
+          $insertData['rcity_id'] = $request->rcity_id;
+          $insertData['rpin_code'] = $request->rpin_code;
+          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+          $insertData['client_id'] = Auth::user()->client_id;
+          $insertData['detail'] = $request->detail;
+          $isUpdate = $user->where('id',$id)->update($insertData);
+          $insertId = $id;
+
+          /* Employee Details */
+          $employeeData['employee_id']=$request->employee_id;
+          $employeeData['availability']=$request->availability;
+          $employeeData['updated_by']= Auth::user()->id;
+          $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
+          if($request->file('user_img')) {
+            $file = $request->file('user_img');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/profile_img/';
+            // Upload file
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($user->user_img)){
+              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+              }
+            }
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'updated_by' => Auth::user()->id
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
+          }
+          if($isUpdate||$employee_update)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Profile')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            return redirect()->route('user.profile', $id);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      } else {
+        $this->data['cities'] = City::all();
+        $this->data['states'] = State::all();
+        $this->data['countries'] = Country::all();
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
+        $this->data['row'] = User::findorfail($id);
+        //dd($this->data['row']->toArray());
+        $this->data['user_roles'] = array();
+        $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
+        if($user_role)
+        {
+          $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
+        }        
+        $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
+        $this->data['title'] = $this->data['row']->full_name;
+        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['route_list'] = route('user.index');
+        $this->data['route_delete'] = route('user.delete', $id);
+        $this->data['route_security'] = route('user.security', $id);
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        return view(view_admin.'.user.profile',$this->data);
+      }
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function security(Request $request, $id)
+    {
+      if($request->isMethod('post')) 
+      {
+        $data = [
+          'current_password' => 'required',
+          'new_password' => 'required|min:8',
+          'confirm_password'=>'required_with:new_password|same:new_password|min:8',
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if(!(Hash::check($request->current_password, Auth::user()->password))) {
+          $validator->after(function ($validator){
+            $validator->errors()->add('Password Mismatch', 'Your current password does not match');
+          });
+        }
+        if($validator->fails()) { 
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $user = User::where('id', $id)->first();
+          $input = array(
+            'password' => Hash::make($request->confirm_password),
+            'updated_by' => Auth::user()->id
+          );
+          $isUpdate = $user->update($input);
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            return redirect()->route('user.security', $id);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      } else {
+        $this->data['row'] = User::findorfail($id);
+        $this->data['title'] = $this->data['row']->full_name;
+        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['route_list'] = route('user.index');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        return view(view_admin.'.user.security',$this->data);
+      }
+    }
+
+    /**
+     * Change Status : Active / Inactive
+     * @param Request
+     * @return JSON [success]
+     */
+    public function change_status(Request $request)
+    {
+      if(!(Gate::check('All Permission') || Gate::check('user.edit')))
+      {
+        return response()->json(['error' => trans('flash.NoPermission')]);
+      }
+      if($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required',
+        ]);
+        if($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = User::findOrFail($request->id);
+                $data->status = $request->status;
+                $data->save();
+                DB::commit();
+                $status_change = ['module'=>__('adminstaticword.Admin'),'title'=>$data->full_name];
+                return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
+      }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function delete(Request $request, $id)
+    {
+      if(!(Gate::check('All Permission') || Gate::check('user.delete')))
+      {
+        return response()->json(['error' => trans('flash.NoPermission')]);
+      }
+      DB::beginTransaction();
+      try {
+        $data = User::findOrFail($request->id);
+        if ($data->user_img != null)
+        { 
+          if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
+            unlink(AWS_PATH.'/profile_img/'.$data->user_img);
+          }
+        }
+        $data->user_img = NULL;
+        $data->is_deleted = 'y';
+        $data->save();
+        DB::commit();
+        Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Admin')]));
+        Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
+        return redirect()->route('user.index');
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    } 
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function my_profile(Request $request)
+    {
+      $id = Auth::user()->id;
+      if($request->isMethod('post')) 
+      {
+        //dd($request->all());
+        $user = User::where('id', $id)->first();
+        $data = [
+          'mobile' => 'required|regex:/[0-9]{9}/',
+          'dob'=>'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) { 
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          // $insertData['fname'] = $request->fname;
+          // $insertData['mname'] = $request->mname;
+          // $insertData['lname'] = $request->lname;
+          // $insertData['email'] = $request->email;
+          $insertData['mobile'] = $request->mobile;
+          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+          $insertData['gender'] = $request->gender;
+          $insertData['address'] = $request->address;
+          $insertData['country_id'] = $request->country_id;
+          $insertData['state_id'] = $request->state_id;
+          $insertData['city_id'] = $request->city_id;
+          $insertData['pin_code'] = $request->pin_code;
+          $insertData['raddress'] = $request->raddress;
+          $insertData['rcountry_id'] = $request->rcountry_id;
+          $insertData['rstate_id'] = $request->rstate_id;
+          $insertData['rcity_id'] = $request->rcity_id;
+          $insertData['rpin_code'] = $request->rpin_code;
+          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+          $insertData['client_id'] = Auth::user()->client_id;
+          $insertData['detail'] = $request->detail;
+          $isUpdate = $user->where('id',$id)->update($insertData);
+          $insertId = $id;
+
+          /* Employee Details */
+          // $employeeData['employee_id']=$request->employee_id;
+          // $employeeData['availability']=$request->availability;
+          // $employeeData['updated_by']= Auth::user()->id;
+          // $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
+          if($request->file('user_img')) {
+            $file = $request->file('user_img');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/profile_img/';
+            // Upload file
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($user->user_img)){
+              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+              }
+            }
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'updated_by' => Auth::user()->id
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
+          }
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Profile')]));
+            return redirect()->route('user.my_profile');
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      } else {
+        $this->data['cities'] = City::all();
+        $this->data['states'] = State::all();
+        $this->data['countries'] = Country::all();
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
+        $this->data['row'] = User::findorfail($id);
+        $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+        $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
+        //dd($this->data['row']->toArray());
+        $this->data['user_roles'] = array();
+        $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
+        if($user_role)
+        {
+          $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
+        }        
+        $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
+        $this->data['title'] = $this->data['row']->full_name;
+        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['route_list'] = route('user.index');
+        $this->data['route_delete'] = route('user.delete', $id);
+        $this->data['is_student'] = ($this->data['row']->user_type == 's') ? true : false;
+        $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        if($this->data['row']->user_type=='s') {
+          return view(view_student.'.user.my_profile',$this->data);
+        } else if($this->data['row']->user_type=='t') {
+          return view(view_teacher.'.user.my_profile',$this->data);
+        } else {
+          return view(view_admin.'.user.my_profile',$this->data);
+        }
+      }
+    }
+}

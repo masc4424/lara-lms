@@ -1,0 +1,24 @@
+body{
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.garden{
+    width: 100%;
+    max-width: 400px;
+    display: block;
+}
+
+.garden *{
+    transition: all 0.15s ease-in-out;
+}
+
+.garden .garden_fill_block{
+    cursor: pointer;
+}
+
+.garden .garden_fill_block:hover{
+    fill: #0f0 !important;
+}

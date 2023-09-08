@@ -1,0 +1,484 @@
+@extends(view_admin.'/layouts.master')
+@section('title', __('adminstaticword.Dashboard'))
+@section('body')
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+
+<div class="row">
+  <div class="col-9">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mt-2">
+      <div class="card col-md mb-4">
+        <div class="card-widget-separator-wrapper">
+          <div class="card-body">
+            <div class="row gy-4 gy-sm-1">
+              <div class="col-sm-12 col-lg-12">
+                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <div>
+                    <h4 class="mb-2">{{$student}}</h4>
+                    <p class="mb-0 fw-medium">Students</p>
+                  </div>
+                  <span class="avatar">
+                    <span class="avatar-initial bg-label-primary rounded-pill">
+                      <i class="ti-md ti ti-users text-body"></i>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card col-md mb-4">
+        <div class="card-widget-separator-wrapper">
+          <div class="card-body">
+            <div class="row gy-4 gy-sm-1">
+              <div class="col-sm-12 col-lg-12">
+                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <div>
+                    <h4 class="mb-2">{{$teachers}}</h4>
+                    <p class="mb-0 fw-medium">Teachers</p>
+                  </div>
+                  <span class="avatar">
+                    <span class="avatar-initial bg-label-primary rounded-pill">
+                      <i class="ti-md ti ti-users text-body"></i>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card col-md mb-4">
+        <div class="card-widget-separator-wrapper">
+          <div class="card-body">
+            <div class="row gy-4 gy-sm-1">
+              <div class="col-sm-12 col-lg-12">
+                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <div>
+                    <h4 class="mb-2">{{$admin}}</h4>
+                    <p class="mb-0 fw-medium">Academic Member</p>
+                  </div>
+                  <span class="avatar">
+                    <span class="avatar-initial bg-label-primary rounded-pill">
+                      <i class="ti-md ti ti-users text-body"></i>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>  
+    </div>
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-4">
+      <div class="card col-md mb-4">
+        <div class="card-widget-separator-wrapper">
+          <div class="card-body">
+            <div class="row gy-4 gy-sm-1">
+              <div class="col-sm-12 col-lg-12">
+                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <div>
+                    <h4 class="mb-2">{{$active_programmes}}</h4>
+                    <p class="mb-0 fw-medium">Active Programmes</p>
+                  </div>
+                  <span class="avatar">
+                    <span class="avatar-initial bg-label-success rounded-pill">
+                      <i class="ti-md ti ti-stack-2 text-body text-success"></i>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card col-md mb-4">
+        <div class="card-widget-separator-wrapper">
+          <div class="card-body">
+            <div class="row gy-4 gy-sm-1">
+              <div class="col-sm-12 col-lg-12">
+                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <div>
+                    <h4 class="mb-2">{{$active_courses}}</h4>
+                    <p class="mb-0 fw-medium">Active Courses</p>
+                  </div>
+                  <span class="avatar">
+                    <span class="avatar-initial bg-label-danger rounded-pill">
+                      <i class="ti-md ti ti-book text-body"></i>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card col-md mb-4">
+        <div class="card-widget-separator-wrapper">
+          <div class="card-body">
+            <div class="row gy-4 gy-sm-1">
+              <div class="col-sm-12 col-lg-12">
+                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <div>
+                    <h4 class="mb-2">{{$active_terms}}</h4>
+                    <p class="mb-0 fw-medium">Active Terms</p>
+                  </div>
+                  <span class="avatar">
+                    <span class="avatar-initial bg-label-primary rounded-pill">
+                      <i class="ti-md ti ti-calendar-plus text-body"></i>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>  
+    </div>
+
+    <!-- Line Chart -->
+    <div class="col-12 mb-4">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between">
+            <div>
+              <h5 class="card-title mb-0">Attendance</h5>
+              <!-- <small class="text-muted">Commercial networks & enterprises</small> -->
+            </div>
+            <div class="d-sm-flex d-none align-items-center">
+              <div class="col-md-12 col-12 mb-4">
+                <input type="text" id="bs-rangepicker-basic" class="form-control daterangepickr bg-label-secondary">
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="lineChart"></div>
+          </div>
+        </div>
+      </div>
+      <!-- /Line Chart -->
+
+    <div class="row">
+      <div class="col-12">
+        <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+          <h5 class="card-header">{{ __('adminstaticword.Announcement') }}</h5>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-datatable table-responsive">
+
+        {{-- 
+        <table class="datatables-ajax table">
+          <thead>
+            <tr>
+              <th>{{ __('adminstaticword.Announcement') }}</th>
+              <th>{{ __('adminstaticword.CreatedBy') }}</th>
+              <th>Program</th>
+              <th>Course</th>
+              <th>{{ __('adminstaticword.Status') }}</th>
+              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Min Attendance Policy</td>
+              <td>
+                <div>You</div>
+                <small class="text-muted">Publish on 17-Jul-2023</small>
+              </td>
+              <td>All</td>
+              <td>All</td>
+              <td><span class="badge  bg-label-success">Active</span></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Min Attendance Policy</td>
+              <td>
+                <div>You</div>
+                <small class="text-muted">Publish on 17-Jul-2023</small>
+              </td>
+              <td>Class 6 +1 more</td>
+              <td>All</td>
+              <td><span class="badge  bg-label-success">Active</span></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Min Attendance Policy</td>
+              <td>
+                <div>You</div>
+                <small class="text-muted">Publish on 17-Jul-2023</small>
+              </td>
+              <td>Class 6</td>
+              <td>Class 6 Math</td>
+              <td><span class="badge  bg-label-warning">Upcoming</span></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+        !--}}
+
+
+        <table class="datatables-ajax table">
+          <thead>
+            <tr>
+              <th>{{ __('adminstaticword.Announcement') }} {{ __('adminstaticword.Title') }}</th>
+              <th>{{ __('adminstaticword.CreatedBy') }}</th>
+              <th>Program</th>
+              <th>Course</th>
+              <th>{{ __('adminstaticword.Status') }}</th>
+              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            </tr>
+          </thead>
+        </table>
+
+
+      </div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
+      <h5 class="card-header">Teacher Activity</h5>
+
+      @foreach($today_list as $key=>$value)
+      <div class="card mt-2">
+        <div class="card-body">
+          <div class="dropdown">
+            <button class="btn p-0 show float-end" type="button" id="salesByCountryTabs" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+              <i class="ti ti-x ti-sm text-muted"></i>
+            </button>
+          </div>
+          <ul class="p-0 m-0">
+            <li class="d-flex align-items-center">
+              <img src="{{asset(theme.'assets/img/avatars/1.png')}}" alt="User" class="rounded-circle me-3" width="34">
+              <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
+                <div class="me-2">
+                  <div class="d-flex align-items-center">
+                    <h6 class="mb-0 me-1">{{$value->full_name}}</h6>
+                  </div>
+                  <small class="text-muted">Class - {{$value->total_class}}</small>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+      @endforeach
+     
+    </div>
+  </div>
+</div>
+
+@endsection
+
+@section('scripts')
+
+<script>
+
+  var page = "{{__('adminstaticword.Announcement')}}",
+  ajaxUrl = "{{route('admin.announcement.index')}}",
+  ajaxUpdateStatusUrl = "";
+  /**
+   * DataTables Basic
+   */
+
+   'use strict';
+
+  // datatable (jquery)
+  $(function () {
+    var dt_multilingual_table = $('.datatables-ajax');
+
+    // Multilingual DataTable
+    // --------------------------------------------------------------------
+    if (dt_multilingual_table.length) {
+      var table_language = dt_multilingual_table.DataTable({
+        columnDefs: [
+          {
+            // Actions
+            targets: -1,
+            title: 'Actions',
+            orderable: false,
+            searchable: false,
+            render: function (data, type, full, meta) {
+              return (
+                '<div class="d-inline-block">' +
+                '<a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown"><i class="text-primary ti ti-dots-vertical"></i></a>' +
+                '<div class="dropdown-menu dropdown-menu-end m-0">' +
+                '<a href="javascript:;" class="dropdown-item">Details</a>' +
+                '<a href="javascript:;" class="dropdown-item">Archive</a>' +
+                '<div class="dropdown-divider"></div>' +
+                '<a href="javascript:;" class="dropdown-item text-danger delete-record">Delete</a>' +
+                '</div>' +
+                '</div>'
+              );
+            }
+          }
+        ],
+      });
+    }
+
+    // Filter form control to default size
+    // ? setTimeout used for multilingual table initialization
+    setTimeout(() => {
+      $('.dataTables_filter .form-control').removeClass('form-control-sm');
+      $('.dataTables_length .form-select').removeClass('form-select-sm');
+    }, 300);
+  });
+
+  $(function () {
+    loadDateRangePicker();
+    let cardColor, headingColor, labelColor, borderColor, legendColor;
+
+    if (isDarkStyle) {
+      cardColor = config.colors_dark.cardColor;
+      headingColor = config.colors_dark.headingColor;
+      labelColor = config.colors_dark.textMuted;
+      legendColor = config.colors_dark.bodyColor;
+      borderColor = config.colors_dark.borderColor;
+    } else {
+      cardColor = config.colors.cardColor;
+      headingColor = config.colors.headingColor;
+      labelColor = config.colors.textMuted;
+      legendColor = config.colors.bodyColor;
+      borderColor = config.colors.borderColor;
+    }
+
+    // Color constant
+    const chartColors = {
+      column: {
+        series1: '#826af9',
+        series2: '#d2b0ff',
+        bg: '#f8d3ff'
+      },
+      donut: {
+        series1: '#fee802',
+        series2: '#3fd0bd',
+        series3: '#826bf8',
+        series4: '#2b9bf4'
+      },
+      area: {
+        series1: '#29dac7',
+        series2: '#60f2ca',
+        series3: '#a5f8cd'
+      }
+    };
+    // Line Chart
+    // --------------------------------------------------------------------
+    const lineChartEl = document.querySelector('#lineChart'),
+      lineChartConfig = {
+        chart: {
+          height: 400,
+          type: 'line',
+          parentHeightOffset: 0,
+          zoom: {
+            enabled: false
+          },
+          toolbar: {
+            show: false
+          }
+        },
+        series: [
+          {
+            data: [280, 200, 220, 180, 270, 250, 70, 90, 200, 150, 160, 100, 150, 100, 50]
+          }
+        ],
+        markers: {
+          strokeWidth: 7,
+          strokeOpacity: 1,
+          strokeColors: [cardColor],
+          colors: [config.colors.warning]
+        },
+        dataLabels: {
+          enabled: false
+        },
+        stroke: {
+          curve: 'straight'
+        },
+        colors: [config.colors.warning],
+        grid: {
+          borderColor: borderColor,
+          xaxis: {
+            lines: {
+              show: true
+            }
+          },
+          padding: {
+            top: -20
+          }
+        },
+        tooltip: {
+          custom: function ({ series, seriesIndex, dataPointIndex, w }) {
+            return '<div class="px-3 py-2">' + '<span>' + series[seriesIndex][dataPointIndex] + '%</span>' + '</div>';
+          }
+        },
+        xaxis: {
+          categories: [
+            '7/12',
+            '8/12',
+            '9/12',
+            '10/12',
+            '11/12',
+            '12/12',
+            '13/12',
+            '14/12',
+            '15/12',
+            '16/12',
+            '17/12',
+            '18/12',
+            '19/12',
+            '20/12',
+            '21/12'
+          ],
+          axisBorder: {
+            show: false
+          },
+          axisTicks: {
+            show: false
+          },
+          labels: {
+            style: {
+              colors: labelColor,
+              fontSize: '13px'
+            }
+          }
+        },
+        yaxis: {
+          labels: {
+            style: {
+              colors: labelColor,
+              fontSize: '13px'
+            }
+          }
+        }
+      };
+    if (typeof lineChartEl !== undefined && lineChartEl !== null) {
+      const lineChart = new ApexCharts(lineChartEl, lineChartConfig);
+      lineChart.render();
+    }
+  })
+
+
+
+</script>
+
+
+<script src='{{asset(theme."assets/page/announcements.js")}}'></script>
+@endsection

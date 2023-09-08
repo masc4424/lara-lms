@@ -1,0 +1,674 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\User;
+use App\Allstate;
+use App\Allcity;
+use App\Allcountry;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Hash;
+use Session;
+use Image;
+use Auth;
+use DB;
+use Validator;
+use App\Wishlist;
+use App\Cart;
+use App\Order;
+use App\ReviewRating;
+use App\Question;
+use App\Answer;
+use App\State;
+use App\City;
+use App\Country;
+use App\Course;
+use App\Meeting;
+use App\BundleCourse;
+use App\BBL;
+use App\Instructor;
+use App\CourseProgress;
+use App\ProgramModel;
+use App\ProgramCourseModel;
+use App\ProgramStudentModel;
+use App\CourseStudentModel;
+use App\RoleModel;
+use App\ModelHasRolesModel;
+use App\Batch;
+use App\BatchAllowedUsers;
+use App\StudentSessionModel;
+use App\SessionModel;
+use Carbon\Carbon;
+use Illuminate\Validation\Rule;
+
+use App\Terms;
+
+
+class StudentController extends Controller
+{
+
+    public function __construct()
+    {
+
+        return $this->middleware('auth');
+    }
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+
+    public function index(Request $request)
+    {
+      if(!(Gate::check('All Permission') || Gate::check('student.index')))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      if ($request->ajax()) {
+
+        $users = User::getStudent(Auth::User()->client_id);
+
+   
+        return DataTables::of($users)
+                ->addIndexColumn()
+                ->addColumn('action', function($row){
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">
+                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>
+                                <div class="dropdown-divider"></div>
+                                <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("student.delete",$row->id).'" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>
+                              </div>
+                            </div>';
+                    $btn.= '<a href="'.route('student.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    return $btn;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+      } else {
+        if(!(Gate::check('All Permission') || Gate::check('user.index')))
+        {
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+        $this->data['title'] = __('adminstaticword.Student');
+        $this->data['route_list'] = route('student.index');
+        $this->data['route_create'] = route('student.create');
+        $this->data['route_change_status'] = route('adminteacher.change_status');
+        $this->data['is_student'] = true;
+        $this->data['required_role'] = false;
+        return view(view_admin.'.user.index',$this->data);
+   
+        // $users = User::getStudent(Auth::User()->client_id);
+        // return view('admin.student.index', compact('users'));
+      }
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+
+    public function create(Request $request)
+    {
+
+      $cities = City::all();
+      $states = State::all();
+      $countries = Country::all();
+      $role = RoleModel::getClientRole(Auth::User()->client_id,null,'y');
+
+      //dd($role);
+      $batch = Terms::getClientTerms(Auth::User()->client_id);
+      //dd($batch);
+      $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+
+
+
+
+      return view('admin.student.adduser')->with(['cities' => $cities, 'states' => $states, 'countries' => $countries, 'programs' => $programs,'role'=>$role,'batch'=>$batch]);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+
+    public function store(Request $request)
+    {
+
+
+      $data = [
+        'fname' => 'required',
+        'lname' => 'required',
+       
+        'email'=>['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
+        'mobile' => 'required|regex:/[0-9]{9}/',
+       
+        'dob'=>'required'
+      ];
+
+      $validator = Validator::make($request->all(),$data, []);
+
+
+      /* Check unique account */
+      if($request->dob)
+      {
+
+        if(User::where('email',$request->email)->where('dob',Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d'))->count())
+
+        if($request->isMethod('post')) {
+          $data = [
+            'fname' => 'required',
+            'lname' => 'required',
+            'email'=>['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
+            'mobile' => 'required|regex:/[0-9]{9}/',
+            'dob'=>'required'
+          ];
+          $validator = Validator::make($request->all(),$data, []);
+            /* Check unique account */
+            if($request->dob)
+
+            {
+              if(User::where('email',$request->email)->where('dob',Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d'))->count())
+              {
+                $validator->after(function ($validator){
+                  $validator->errors()->add('Dubplicate Account', trans('adminstaticword.AllReadyHaveAccount'));
+                });
+              }
+            }
+            if($validator->fails()) {
+              return back()->withErrors($validator)->withInput();
+            }
+            DB::beginTransaction();
+            try {
+              $input = $request->all();
+              $password = str_replace('-','',$request->dob);
+              $insertData['fname'] = $request->fname;
+              $insertData['mname'] = $request->mname;
+              $insertData['lname'] = $request->lname;
+              $insertData['email'] = $request->email;
+              $insertData['mobile'] = $request->mobile;
+              $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+              $insertData['gender'] = $request->gender;
+              $insertData['address'] = $request->address;
+              $insertData['country_id'] = $request->country_id;
+              $insertData['state_id'] = $request->state_id;
+              $insertData['city_id'] = $request->city_id;
+              $insertData['pin_code'] = $request->pin_code;
+              $insertData['raddress'] = $request->raddress;
+              $insertData['rcountry_id'] = $request->rcountry_id;
+              $insertData['rstate_id'] = $request->rstate_id;
+              $insertData['rcity_id'] = $request->rcity_id;
+              $insertData['rpin_code'] = $request->rpin_code;
+              $insertData['password'] = Hash::make($password);
+              $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+              $insertData['client_id'] = Auth::user()->client_id;
+              $insertData['user_type'] = 's'; 
+              $insertData['role']=2;
+              $insertData['status'] = isset($request->status) ? 1 : 0; 
+              $insertData['verified'] = isset($request->verified) ? 1 : 0;
+              $insertData['detail'] = $request->detail;
+              $data = User::create($insertData);
+              $data->save();
+              $insertId = $data->id;
+              $role_array = $request->input('role');
+              $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>2,'model_type'=>'App\User','model_id'=>$insertId]);
+              if($request->input('role'))
+              {
+                foreach ($role_array as $key => $value) {
+                  /*Assign role*/
+                  ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
+                }
+              }
+              /*Get Active Session*/
+              $activeSessionid = SessionModel::where('is_active_admission_session','y')->first()->session_id;
+      
+              /*Save student session*/
+              $studentSession = array(
+                'student_id'=>$data->id,
+                'session_id'=>$activeSessionid,
+                'client_id'=>Auth::User()->client_id,
+                'created_by'=>Auth::User()->id
+              );
+      
+              $adm_trn_student_session = StudentSessionModel::insertGetId($studentSession);
+              
+              /*insert data to student program*/
+              $subinput = array(
+                'program_id'  => $request->program_id,
+                'user_id'     => $data->id,
+                'adm_trn_student_session'=>$adm_trn_student_session,
+                'roll_no'=>$request->roll_no,
+                'client_id'   => Auth::User()->client_id,
+                'is_active'   => 'y',
+                'created_by'  => Auth::User()->id
+              );
+              ProgramStudentModel::insert($subinput);
+      
+            
+      
+              /* Assign course to student */
+              CourseStudentModel::insertStudentCourse($data->id,$request->program_id,$activeSessionid);
+              if($insertId)
+              {
+                DB::commit();
+                Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
+                Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
+                return redirect()->route('student.index');
+                //return redirect()->route('student.assigned_program',$data->id);
+              }
+              else
+              {
+                Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+                DB::rollback();
+                return back()->withInput();
+              }
+      
+            }
+            catch(Exception $e) {
+              DB::rollback(); 
+              return back();
+            }
+        } else {
+          $this->data['cities'] = City::all();
+          $this->data['states'] = State::all();
+          $this->data['countries'] = Country::all();
+          $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,'y');
+          $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+          $this->data['batch'] = Batch::getClientBatch(Auth::User()->client_id);
+          $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Student');
+          $this->data['parent_title'] = __('adminstaticword.Student');
+          $this->data['route_list'] = route('student.index');
+          $this->data['is_student'] = true;
+          $this->data['required_role'] = false;
+          return view(view_admin.'.user.form',$this->data);
+          //return view('admin.student.adduser',$this->data);
+        }
+      }
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(Request $request, $id)
+    {
+      if($request->isMethod('post')) {
+        $user = User::where('id', $id)->first();
+        $data = [
+          'fname' => 'required',
+          'lname' => 'required',
+          'email'=>'required',
+          'mobile' => 'required|regex:/[0-9]{9}/',
+          'dob'=>'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+
+
+        DB::beginTransaction();
+
+        try {
+
+          $input = $request->all();
+          $insertData['fname'] = $request->fname;
+          $insertData['mname'] = $request->middle_name;
+          $insertData['lname'] = $request->lname;
+          $insertData['email'] = $request->email;
+          $insertData['mobile'] = $request->mobile;
+          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+          $insertData['gender'] = $request->gender;
+
+          $insertData['address'] = $request->address;
+          $insertData['country_id'] = $request->country_id;
+          $insertData['state_id'] = $request->state_id;
+          $insertData['city_id'] = $request->city_id;
+          $insertData['pin_code'] = $request->pin_code;
+          
+          $insertData['raddress'] = $request->raddress;
+          $insertData['rcountry_id'] = $request->rcountry_id;
+          $insertData['rstate_id'] = $request->rstate_id;
+          $insertData['rcity_id'] = $request->rcity_id;
+          $insertData['rpin_code'] = $request->rpin_code;
+
+    
+        
+        
+          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+          $insertData['client_id'] = Auth::user()->client_id;
+        
+
+
+          $insertData['status'] = isset($request->status) ? 1 : 0;
+          $insertData['verified'] = isset($request->verified) ? 1 : 0;
+          $insertData['detail'] = $request->detail;
+
+          $isUpdate = $user->where('id',$id)->update($insertData);
+          $insertId = $id;
+
+        
+
+      
+          $role_array = $request->input('role');
+
+          ModelHasRolesModel::where('model_id',$insertId)->where('role_id','!=',$user->role)->delete();
+          if($request->input('role'))
+          {
+            foreach ($role_array as $key => $value) {
+
+              /*Assign role*/
+              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
+            }
+          }
+
+
+
+          $program_students = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->get();
+
+
+          /*$user_programs = [];
+          foreach($program_students as $ps) {
+            if(isset($request->program_id) && $request->program_id && !in_array($ps->program_id,$request->program_id)) {
+              ProgramStudentModel::where('program_student_id', '=' , $ps->program_student_id)->delete();
+            } else {
+              $user_programs[] = $ps->program_id;
+            }
+          }*/
+
+          // if(isset($request->program_id) && $request->program_id)
+          // {
+          //   foreach($request->program_id as $program_id)
+          //   {
+          //     if(!in_array($program_id,$user_programs)) {
+
+
+
+          if($request->program_id != $request->hidden_program_id)
+          {
+
+
+
+            ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->delete();
+
+
+
+            $subinput = array(
+            'program_id'  => $request->program_id,
+            'user_id'     => $id,
+
+            'roll_no'=>$request->roll_no,
+            'client_id'   => Auth::User()->client_id,
+            'is_active'   => 'y',
+            'created_by'  => Auth::User()->id
+            );
+            ProgramStudentModel::insert($subinput);
+
+
+
+            $activeSessionid = SessionModel::where('is_active_admission_session','y')->first()->session_id;
+
+
+
+
+            //CourseStudentModel::where()->where()->delete();
+
+            if($request->hidden_program_id)
+            {
+              CourseStudentModel::deleteStudentCourse($id,$request->hidden_program_id,$activeSessionid);
+            }
+
+    
+
+
+
+            CourseStudentModel::insertStudentCourse($id,$request->program_id,$activeSessionid);
+
+          }
+
+          else
+          {
+            ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->update(['roll_no'=>$request->roll_no]);
+          }
+
+
+          // if($request->batch_id != $request->hidden_batch_id)
+          // {
+
+          //   BatchAllowedUsers::where('batch_id',$request->batch_id)->where('user_id',$id)->delete();
+
+          //   $subinput = array(
+          //   'batch_id'  => $request->batch_id,
+          //   'user_id'     => $id,
+          //   'client_id'   => Auth::User()->client_id,
+          //   'is_active'   => 'y',
+          //   'created_by'  => Auth::User()->id
+          //   );
+          //   BatchAllowedUsers::insert($subinput);
+          // }
+
+          if($isUpdate||$employee_update)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            return redirect()->route('student.index');
+            // Session::flash('success', trans('flash.AddedSuccessfully'));
+            // return redirect()->route('student.assigned_program',$id);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } else {
+        $this->data['cities'] = City::all();
+        $this->data['states'] = State::all();
+        $this->data['countries'] = Country::all();
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
+        $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+        $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
+        $this->data['batch_students'] = BatchAllowedUsers::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? BatchAllowedUsers::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first()->batch_id:'';
+        $this->data['batch'] = Batch::getClientBatch(Auth::User()->client_id);
+        $this->data['row'] = $this->data['user'] = User::findorfail($id);
+        $this->data['user_roles'] = array();
+        $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
+        if($user_role)
+        {
+          $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
+        }        
+        $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Student');
+        $this->data['parent_title'] = __('adminstaticword.Student');
+        $this->data['route_list'] = route('student.index');
+        $this->data['is_student'] = true;
+        $this->data['required_role'] = false;
+        return view(view_admin.'.user.form',$this->data);
+        //return view('admin.student.edit',$this->data);
+      }
+
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request,$id)
+    {
+
+      
+
+    }
+
+    /**
+     * Change Status : Active / Inactive
+     * @param Request
+     * @return JSON [success]
+     */
+    public function change_status(Request $request)
+    {
+      if(!(Gate::check('All Permission') || Gate::check('adminteacher.edit')))
+      {
+        return response()->json(['error' => trans('flash.NoPermission')]);
+      }
+      if($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required',
+        ]);
+        if($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = User::findOrFail($request->id);
+                $data->status = $request->status;
+                $data->save();
+                DB::commit();
+                $status_change = ['module'=>__('adminstaticword.Student'),'title'=>$data->full_name];
+                return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
+      }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function delete($id)
+    {
+
+        $user = User::find($id);
+
+        if(config('app.demolock') == 0){
+
+            if ($user->user_img != null)
+            {
+                    
+                $image_file = @file_get_contents(public_path().'/images/user_img/'.$user->user_img);
+
+                if($image_file)
+                {
+                    unlink(public_path().'/images/user_img/'.$user->user_img);
+                }
+            }
+
+            $value = $user->delete();
+            Course::where('user_id', $id)->delete();
+            Wishlist::where('user_id', $id)->delete();
+            Cart::where('user_id', $id)->delete();
+            Order::where('user_id', $id)->delete();
+            ReviewRating::where('user_id', $id)->delete();
+            Question::where('user_id', $id)->delete();
+            Answer::where('ans_user_id', $id)->delete();
+            Meeting::where('user_id', $id)->delete();
+            BundleCourse::where('user_id', $id)->delete();
+            BBL::where('instructor_id', $id)->delete();
+            Instructor::where('user_id', $id)->delete();
+            CourseProgress::where('user_id', $id)->delete();
+
+            if($value)
+            {
+                session()->flash('delete',trans('flash.DeletedSuccessfully'));
+                return redirect('user');
+            }
+        }
+        else
+        {
+            return back()->with('delete',trans('flash.DemoCannotupdate'));
+        }
+    }
+
+    /**
+     * Program and Courses for the User.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+
+    public function assignedProgram($id)
+    {
+      $users = User::findorfail($id);
+      $student_programs = ProgramStudentModel::join('adm_mst_program','adm_mst_program.program_id','=','adm_mst_program_student.program_id')
+                          ->where('adm_mst_program_student.client_id', '=' , Auth::User()->client_id)
+                          ->where('adm_mst_program_student.user_id', '=' , $id)
+                          ->get(['adm_mst_program_student.program_id','adm_mst_program.name']);
+      $program_array = [];
+      foreach($student_programs as $ps) {
+        $program_array[] = $ps->program_id;
+      }
+      $program_courses = Course::join('adm_mst_program_course','courses.id','=','adm_mst_program_course.course_id')
+                         ->whereIn('adm_mst_program_course.program_id', $program_array)
+                         ->get(['adm_mst_program_course.program_id','adm_mst_program_course.course_id','courses.title']);
+
+      $student_courses = CourseStudentModel::where('client_id', '=' , Auth::User()->client_id)
+                         ->where('user_id', '=' , $id)
+                         ->get();
+      $course_array = [];
+      foreach($student_courses as $sc) {
+        $course_array[] = $sc->course_id;
+      }
+      return view('admin.student.assigncourse',compact('users','student_programs','program_courses', 'course_array'));
+    }
+
+    public function assignCourse(Request $request,$id)
+    {
+
+      $course_student = CourseStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->get();
+      $user_courses = [];
+      foreach($course_student as $cs) {
+        if(isset($request->course_id) && $request->course_id && !in_array($cs->course_id,$request->course_id)) {
+          CourseStudentModel::where('course_student_id', '=' , $cs->course_student_id)->delete();
+        } else {
+          $user_courses[] = $cs->course_id;
+        }
+      }
+
+      if(isset($request->course_id) && count($request->course_id)>0)
+      {
+        $course_ids = array_unique($request->course_id);
+        foreach($course_ids as $course_id)
+        {
+          if(!in_array($course_id,$user_courses)) {
+            $subinput = array(
+              'course_id'   => $course_id,
+              'user_id'     => $id,
+              'client_id'   => Auth::User()->client_id,
+              'is_active'   => 'y',
+              'created_by'  => Auth::User()->id
+            );
+            CourseStudentModel::insert($subinput);
+          }
+        }
+      }
+      Session::flash('success', trans('flash.UpdatedSuccessfully'));
+      return redirect()->route('student.assigned_program',$id);
+    }
+}

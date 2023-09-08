@@ -1,0 +1,118 @@
+<?php
+
+namespace App;
+
+use Illuminate\Database\Eloquent\Model;
+use Spatie\Translatable\HasTranslations;
+
+use DB;
+
+class RoleModel extends Model
+{
+
+	//use HasTranslations;
+
+	protected $table = 'roles';
+	protected $primaryKey = 'id';
+
+	//public $translatable = ['name'];
+
+	protected $fillable = ['name', 'detail', 'guard_name', 'student_specific', 'client_role_id', 'client_id', 'created_by', 'updated_by'];
+
+	public static function getClientRole($client_id,$user_id=null,$student_spacific=null)
+	{
+		$result = RoleModel::join('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id');
+		if($user_id)
+		{
+
+			$result = $result->leftJoin('model_has_roles as hr',function($join) use($user_id){
+			$join->on('hr.role_id','roles.id')
+			->where('hr.model_id',$user_id);
+
+			});
+			$result = $result->select('hr.role_id as role_id','roles.*','cr.role_name');
+		}
+		else
+		{
+			$result = $result->selectRaw('"null" as role_id')->select('roles.*','cr.role_name');
+
+		}
+		if($student_spacific=='y')
+		{
+			$result = $result->where('roles.student_specific','y');
+		}
+		
+		
+		$result = $result->where('roles.client_id',$client_id)
+			->where('roles.system_create','n')
+			->select('roles.*','cr.role_name as name')
+			->get();
+
+		return $result;
+	}
+
+	public static function getClientRoleAll($client_id,$user_id=null)
+	{
+		$result = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id');
+		if($user_id)
+		{
+
+			$result = $result->leftJoin('model_has_roles as hr',function($join) use($user_id){
+			$join->on('hr.role_id','roles.id')
+			->where('hr.model_id',$user_id);
+
+			});
+			$result = $result->select('hr.role_id as role_id','roles.*','cr.role_name');
+		}
+		else
+		{
+			$result = $result->selectRaw('"null" as role_id')->select('roles.*','cr.role_name');
+
+		}
+
+		$result = $result->where(function($q) use($client_id){
+			$q->where('roles.client_id',$client_id)
+			 ->orWhereIn('roles.id',[3]);
+		});
+		
+		
+		//$result = $result->where('roles.client_id',$client_id)
+			
+		$result = $result->select('roles.*','cr.role_name')
+			->selectRaw('if(roles.client_role_id is not null,cr.role_name,roles.name) as name')
+			//->selectRaw('if(cr.client_role_id,cr.role_name,roles.name) as name')
+			->get();
+
+		return $result;
+	}
+
+
+	public static function deleteRole($role_id)
+	{
+
+
+
+		$sql = "delete t1.*,t2.*
+		FROM roles AS t1 
+		join adm_trn_client_role as t2 on t2.client_role_id  = t1.client_role_id
+		
+		WHERE t1.id  = ".$role_id;
+		//dd($sql);
+		$is_delete = DB::select($sql);
+
+		return true;
+
+
+	} 
+
+	
+
+
+
+	
+
+
+
+
+
+}

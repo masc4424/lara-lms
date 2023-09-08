@@ -1,0 +1,1072 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Course;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Hash;
+use DB;
+use Image;
+use Auth;
+use Redirect;
+use Session;
+use Cookie;
+use Validator;
+use App\Setting;
+use DataTables;
+
+use App\common\Utils;
+
+use App\ChapterModel;
+use App\ModuleModel;
+use App\SubjectModel;
+use App\TopicModel;
+use App\QuestionDifficultyModel;
+use App\QuestionTypeModel;
+
+use App\QuestionModel;
+use App\QuestionOptionModel;
+use App\MatchingOptionModel;
+use App\ParagraphContainModel;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ChancellorExport;
+use App\LibraryModel;
+use App\LibraryIntegrateQuestionModel;
+use App\QuestionPaperQuestionModel;
+use App\PaperStructureModel;
+use App\PaperStructureDetailsModel;
+
+use App\LibraryCourseModel;
+
+
+
+class LibraryController extends Controller
+{
+  
+  /*
+   * Display a listing of the resource.
+   *
+   * @return \Illuminate\Http\Response
+   */
+
+  public function index(Request $request)
+  {
+    $this->data['all_data'] = LibraryModel::getInfo();
+
+
+    if ($request->ajax()) {
+  
+    $exam_templates = new LibraryModel;
+    $exam_templates = $exam_templates->leftJoin('adm_tran_library_course as lcs','lcs.library_id','adm_mst_library.library_id');
+    if($request->courseId)
+    {
+      $exam_templates = $exam_templates->where('lcs.library_course_id',$request->courseId);
+    }
+    
+    $programs = $exam_templates->selectRaw("adm_mst_library.*")->get();
+                          
+      return DataTables::of($programs)
+              ->addIndexColumn()
+              ->addColumn('checkbox', function($row){
+                    $btn = '<input type="checkbox" name="">';
+                    
+                    return $btn;
+                })
+              ->addColumn('action', function($row){
+                  $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+                              <a href="'.route('library.integrated-question',$row->library_id).'" class="dropdown-item change-status" >Question</a>
+                              <div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_'.$row->library_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->library_id).'" method="post">
+                              '.csrf_field().'
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>
+                            </div>
+                          </div>';
+
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('library.edit',$row->library_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Libraries').'"><i class="text-primary ti ti-pencil"></i></a>';
+
+
+                  return $btn;
+              })
+              ->rawColumns(['action','checkbox'])
+              ->make(true);
+    }
+
+    else
+    {
+      $this->data['course_list'] = LibraryCourseModel::getCourseList();
+      //dd($this->data['course_list']);
+
+      $this->data['exam_config_ajax_url'] = route('library');
+
+      return view(view_admin.'.library.index',$this->data);
+
+    }
+
+  }
+
+  public function Create(Request $request)
+  {
+
+    $this->data['course_list'] = Course::getInfo();
+
+    //dd($request->input());
+   
+
+    if($request->submit){
+   
+      $validator = Validator::make($request->all(), [
+        'name' => ['required',Rule::unique('adm_mst_library')->where('client_id',Auth::User()->client_id)],
+       
+      ]);
+      if ($validator->fails()) {
+
+        if($request->ajax())
+        {
+          return response()->json([
+
+            'error' => $validator->errors()->all()
+
+          ]);
+        }
+        else
+        {
+
+
+
+          
+          return redirect()
+          ->back()
+          ->withErrors($validator)
+          ->withInput();
+          
+        }
+      }
+
+      
+      DB::beginTransaction();
+      try {
+
+
+       
+        $saveData=[
+          'name'=>trim($request->name),
+          'description'=>trim($request->description),
+          'client_id'=>Auth::User()->client_id, 
+          'created_by'=>Auth::User()->id
+        ];
+        $insertId = LibraryModel::insertGetId($saveData);
+
+
+        $courses_id_array = $request->input('courses_id');
+       
+
+        //dd($request->input());
+
+        foreach ($courses_id_array as $key => $value) {
+
+          $courseSubject[]=[
+            'library_id'=>$insertId,
+            'courses_id'=>$value,
+           
+            'client_id'=>Auth::User()->client_id,
+             'created_by'=>Auth::User()->id
+          ];
+        }
+        $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
+
+
+
+
+        if($insertId || $insertLibraryCourseSubject)
+        {
+          DB::commit();
+
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.AddedSuccessfully'));
+            return redirect(Route('library.integrated-question',$insertId));
+          }
+         
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('library'));
+        }
+
+      }
+      catch(\Throwable  $e){ 
+   
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('library'));
+      }
+    }
+    else {
+      
+      $formHtml = view(view_admin.'.library.create', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('library.create')]);
+    }
+
+    //$this->data['title']="Create new question bank";
+    //return view('admin.library.create',$this->data);
+  }
+
+ 
+  public function edit(Request $request,$library_id)
+  {
+
+
+
+    $this->data['per_info'] = LibraryModel::getInfo($library_id);
+
+    $this->data['course_subject'] = LibraryCourseModel::getInfo($library_id);
+
+
+   
+
+    $this->data['course_list'] = Course::getInfo();
+
+
+
+
+    if($request->submit) {
+
+
+   
+      $validator = Validator::make($request->all(), [
+        'name' => ['required',Rule::unique('adm_mst_library')->ignore($library_id,'library_id')->where('client_id',Auth::User()->client_id)],
+        'courses_id.*'=>'required'
+      ]);
+      if ($validator->fails()) {
+
+        if($request->ajax())
+        {
+          return response()->json([
+
+            'error' => $validator->errors()->all()
+
+          ]);
+        }
+        else
+        {
+          return redirect()
+          ->back()
+          ->withErrors($validator)
+          ->withInput();
+        }
+      }
+
+      
+      DB::beginTransaction();
+      try {
+
+        $saveData=[
+          'name'=>trim($request->name),
+          'description'=>trim($request->description),
+          
+          'updated_by'=>Auth::User()->id
+        ];
+        $insertId = LibraryModel::where('library_id',$library_id)->update($saveData);
+
+
+        $courses_id_array = $request->input('courses_id');
+
+
+        foreach ($courses_id_array as $key => $value) {
+          $courseSubject[]=[
+            'library_id'=>$library_id,
+            'courses_id'=>$value,
+           
+            'client_id'=>Auth::User()->client_id,
+             'created_by'=>Auth::User()->id
+          ];
+        }
+        LibraryCourseModel::preRecodeDelete($library_id);
+        $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
+
+
+        if($insertId||$insertLibraryCourseSubject)
+        {
+          DB::commit();
+
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.AddedSuccessfully'));
+            return redirect(Route('library'));
+          }
+         
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('library'));
+        }
+
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
+        dd($e);
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('library'));
+      }
+    }
+    else {
+      
+      $formHtml = view(view_admin.'.library.edit_pop', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('library.edit',$library_id)]);
+    }
+
+
+  
+    //return view('admin.library.edit',$this->data);
+  }
+
+  public function delete(Request $request,$library_id)
+  {
+    
+    if($request->submit)
+    {
+
+      DB::beginTransaction();
+      try {
+        $is_delete = LibraryModel::deleteQuestion($library_id);
+
+        if($is_delete)
+        {
+          DB::commit();
+
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.DeletedSuccessfully'));
+            return redirect(Route('library'));
+          }
+        }
+        else
+        {
+          Session::flash('error',trans('flash.DeletedError'));
+          return redirect(Route('library'));
+        }  
+
+      }
+      catch(\Throwable  $e){ 
+        dd($e);
+        DB::rollback(); 
+        return back();
+      }
+    }
+    else
+    {
+      Session::flash('error',trans('flash.DeletedError'));
+      return redirect(Route('library'));
+    }
+  }
+
+  public function integratedQuestion_back(Request $request,$library_id)
+  {
+
+    $this->data['per_info'] = LibraryModel::getInfo($library_id);
+
+    $this->data['course_list'] = Course::getLibraryCourse($library_id);
+
+
+
+
+    $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
+    $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
+
+    $this->data['question_info'] = QuestionModel::getLibraryIntregateQuestion($library_id);
+
+
+    
+
+    $this->data['total_question'] = QuestionModel::getLibraryIntregateQuestionCount($library_id,1);
+    
+   
+    if($request->submit)
+    {
+
+      $validator = Validator::make($request->all(), [
+        'question_id' => 'required',
+      ]);
+      if ($validator->fails()) {
+
+        if($request->ajax())
+        {
+          return response()->json([
+
+            'error' => $validator->errors()->all()
+
+          ]);
+        }
+        else
+        {
+
+          // Session::flash('error',trans('flash.AddErorr'));
+          // return redirect(Route('library'));
+
+          
+          return redirect()
+          ->back()
+          ->withErrors($validator)
+          ->withInput();
+          
+        }
+      }
+
+
+      DB::beginTransaction();
+      try {
+
+          $saveData=[
+          'library_id'=>$library_id,
+          'question_id'=>$request->input('question_id'),
+          'client_id'=>1, 
+          'created_by'=>Auth::User()->id
+        ];
+        $insertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
+
+
+        if($insertId)
+        {
+          DB::commit();
+
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.AddedSuccessfully'));
+            return redirect(Route('library.integrated-question',$library_id));
+          }
+         
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('library.integrated-question',$library_id));
+        }
+
+
+      }catch(\Throwable  $e){ 
+        dd($e);
+        DB::rollback(); 
+        return back();
+      }
+    }
+
+    $this->data['title']="Question Integrate in bank";
+    return view('admin.library.integrated_question',$this->data);
+
+  }
+
+  public function integratedQuestion(Request $request,$library_id)
+  {
+
+
+    $columnSort = array();
+    $columnSort[0] =  [ 'targets' => 0, 'orderable'=> 0 ];
+    $columnSort[1] =  [ 'targets' => 1, 'orderable'=> 1 ];
+    $columnSort[2] =  [ 'targets' => 2, 'orderable'=> 2 ];
+    $columnSort[3] =  [ 'targets' => 3, 'orderable'=> 3 ];
+
+    
+
+    $this->data['datatable_listing'] = 1;
+    $this->data['dt_ordering'] = 1;
+    $this->data['order'] =  1;
+    $this->data['order_type'] = 'asc';
+    $this->data['dt_fixed_columns'] = 1;
+    $this->data['dt_ajax_url'] = route('library.integrated-question-ajax',$library_id);
+    $this->data['columnSort'] =  $columnSort;
+    $this->data['course_list'] = Course::getSelectOptionQBank();
+
+    $QuestionCount = QuestionModel::count();
+
+    $this->data['create_assignment_btn'] =  '<div class="create-btn pull-right"><select name="action_type" class="form-control js-example-basic-single"><option value="add">Add</option><option value="delete">Delete</option></select> <button class="btn btn-primary"> '. __('adminstaticword.Bulk').' '. __('adminstaticword.Action').'</button></div>';
+
+    $this->data['create_assignment_btn_new'] = '';
+
+
+    $this->data['is_new'] = LibraryIntegrateQuestionModel::where('library_id',$library_id)->count() ? 'assing' : 'new';
+
+    $this->data['per_info'] = LibraryModel::find($library_id);
+
+
+    if($request->submit) {
+
+      if($request->input('submit') == 'delete')
+      {
+        $validator = Validator::make($request->all(), [
+    
+        'library_integrate_question_id'=>'required'
+      ]);
+      }
+      else
+      {
+        $validator = Validator::make($request->all(), [
+        
+        'question_id' => 'required',
+        
+      ]);
+
+      }
+
+      if ($validator->fails()) {
+
+        if($request->ajax())
+        {
+          return response()->json([
+
+            'error' => $validator->errors()->all()
+
+          ]);
+        }
+        else
+        {
+      
+          return redirect()
+          ->back()
+          ->withErrors($validator)
+          ->withInput();
+        }
+      }
+
+      
+     
+      try {
+
+
+        $saveData = array();
+        $insertId = 0;
+        $is_delete = 0;
+        $is_insert = 0;
+
+        
+        $question_id_array = $request->input('question_id');
+        $library_integrate_question_id_array = $request->input('library_integrate_question_id');
+        DB::beginTransaction();
+        $saveData = array();
+
+
+        if($request->input('submit') == 'delete')
+        {
+
+          foreach ($library_integrate_question_id_array as $key => $value) {
+
+          $deleteData = [
+         
+          
+          'library_integrate_question_id'=>$value,
+          
+          ];
+          $is_delete = LibraryIntegrateQuestionModel::where($deleteData)->delete();  
+        }
+
+             
+
+        }
+        else
+        {
+
+          foreach ($question_id_array as $key => $value) {
+
+            $saveData[] = [
+            'library_id'=>$library_id,
+            
+            'question_id'=>$value,
+
+            'client_id'=>Auth::User()->client_id,
+            'created_by'=>Auth::User()->id
+            ];
+          }    
+
+     
+
+          if(!empty($saveData))
+          {
+            $insertId = LibraryIntegrateQuestionModel::insert($saveData); 
+          }
+        }
+
+        
+
+
+
+        if($insertId||$is_delete)
+        {
+
+
+         
+          DB::commit();
+
+          if($request->ajax())
+          {
+          return true;
+          }
+          else
+          {
+          Session::flash('success',trans('flash.AddedSuccessfully'));
+          return redirect(Route('library.integrated-question',$library_id));
+          }
+        }
+     
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('library.integrated-question',$library_id));
+        }
+
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
+        dd($e);
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('library.integrated-question',$library_id));
+      }
+    }
+
+
+
+    $this->data['course_list'] = LibraryCourseModel::getCourseList($library_id);
+
+
+
+
+    $this->data['dt_ajax_url'] = route('library.integrated-question-ajax',[$library_id,'assing']);
+    $this->data['dt_ajax_url_new'] = route('library.integrated-question-ajax',[$library_id,'new']);
+
+
+
+ 
+    $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
+    $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
+    $this->data['library_id'] = $library_id;
+    return view(view_admin.'.library.integrated_question',$this->data);      
+  }
+
+  public function integratedQuestionAjax(Request $request,$library_id,$type=null)
+  {
+
+    if($request->ajax()) {
+
+      $column_list = [
+          "1" => 'question_id',
+          
+          ];
+
+      $order = (isset($_REQUEST['order']))?$_REQUEST['order'][0]:['column'=>1, 'dir'=>'desc'];
+      //if($order['column']==1) $order['column'] = 2; // skip actions column while ordering
+      $orderColumn = $column_list[$order['column']];
+
+      $records = array();
+      $records["data"] = array();
+
+      /* 
+       * Custom Actions
+       */
+      if ($request->input('customActionType') == "group_action") {
+          $records["customActionStatus"] = "OK";
+          $records["customActionMessage"] = "Group action has been successfully completed. Well done!";
+      }
+
+      $questions = new QuestionModel;
+
+
+     
+      $questions =$questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id')
+        ->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id')
+        ->Join('adm_tran_library_course as lcs',function($join) use ($library_id){
+            $join->on('lcs.courses_id','tqt.courses_id')
+          
+            ->where('lcs.library_id',$library_id);
+          })
+
+        ->leftJoin('adm_trn_library_integrate_question as qpiq',function($join) use ($library_id){
+            $join->on('qpiq.question_id','adm_tran_question.question_id')->where('qpiq.library_id',$library_id);
+          });
+
+
+      
+      if($request->input('question_difficulty_id'))
+      {
+        $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
+      }
+
+
+      if($request->input('courseId'))
+      {
+
+
+        $questions = $questions->where('lcs.courses_id',$request->input('courseId'));
+      }
+
+
+      if($request->input('question_type_id'))
+      {
+        $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
+      }
+
+      if($type == 'assing')
+      {
+        $questions =$questions->whereNotNull('qpiq.library_integrate_question_id'); 
+      }
+      else
+      {
+        $questions =$questions->whereNull('qpiq.library_integrate_question_id');
+      }
+
+      /*question label checking*/
+      if($request->input('label0'))
+      {
+        $questions =$questions->where('label-0',$request->input('label0'));
+      }
+      if($request->input('label1'))
+      {
+        $questions =$questions->where('label-1',$request->input('label1'));
+      }
+      if($request->input('label2'))
+      {
+        $questions =$questions->where('label-2',$request->input('label2'));
+      }
+      if($request->input('label3'))
+      {
+        $questions =$questions->where('label-3',$request->input('label3'));
+      }
+      if($request->input('label4'))
+      {
+        $questions =$questions->where('label-4',$request->input('label4'));
+      }
+      if($request->input('label5'))
+      {
+        $questions =$questions->where('label-5',$request->input('label5'));
+      }
+      if($request->input('label6'))
+      {
+        $questions =$questions->where('label-6',$request->input('label6'));
+      }
+      if($request->input('label7'))
+      {
+        $questions =$questions->where('label-7',$request->input('label7'));
+      }
+
+
+      $programs = $questions->selectRaw("adm_tran_question.question_id,adm_tran_question.question_txt as question_db,qutype.name as question_type,qpiq.library_integrate_question_id")->get();
+
+
+      if($type == 'assing')
+      {
+
+        return DataTables::of($programs)
+                ->addIndexColumn()
+                ->addColumn('checkbox', function($row){
+                      $btn = '<input type="checkbox" class="form-check-input all_select" name="library_integrate_question_id[]" value="'.$row->library_integrate_question_id.'">';
+
+
+                      
+                      return $btn;
+                  })
+                ->addColumn('question', function($row){
+                      $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
+                      
+                      return $btn;
+                  })
+                ->addColumn('action', function($row){
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              
+                            </div>';
+                    
+                    return $btn;
+                })
+                ->rawColumns(['action','checkbox','question'])
+                ->make(true);
+      }
+      else{
+
+        return DataTables::of($programs)
+                ->addIndexColumn()
+                ->addColumn('checkbox', function($row){
+                      $btn = '<input type="checkbox" class="form-check-input all_select" name="question_id[]" value="'.$row->question_id.'">';
+
+
+                      
+                      return $btn;
+                  })
+                ->addColumn('question', function($row){
+                      $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
+                      
+                      return $btn;
+                  })
+                ->addColumn('action', function($row){
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              
+                            </div>';
+                    
+                    return $btn;
+                })
+                ->rawColumns(['action','checkbox','question'])
+                ->make(true);
+
+      }        
+      
+
+      
+
+     return response()->json($records);
+
+     
+
+
+     return response()->json($records);
+    }
+  }
+
+  public function bulkAddRemove(Request $request,$library_id)
+  {
+
+   
+    if($request->action_type == 'add')
+    {
+     
+      $validator = Validator::make($request->all(), [
+        'per_option' => 'required',
+        //'abc'=>'required'
+      ]);
+      if ($validator->fails()) {
+    
+
+        if($request->ajax())
+        {
+          return response()->json([
+
+            'error' => $validator->errors()->all()
+
+          ]);
+        }
+        else
+        {
+          return redirect()
+          ->back()
+          ->withErrors($validator)
+          ->withInput();
+          
+        }
+      }
+
+
+      DB::beginTransaction();
+      try {
+        
+
+          $question_id_array = $request->input('per_option');
+          $saveData = array();
+          foreach ($question_id_array as $key => $value) {
+            $checkData=[
+              'library_id'=>$library_id,
+              'question_id'=>$value,
+            ];
+            $have_data = LibraryIntegrateQuestionModel::where($checkData)->count();
+
+            if($have_data == 0)
+            {
+              $saveData[]=[
+                'library_id'=>$library_id,
+                'question_id'=>$value,
+                'client_id'=>1, 
+                'created_by'=>Auth::User()->id
+              ];
+            }
+           
+          }
+          $insertId = 0;
+          if(!empty($saveData))
+          {
+            $insertId = LibraryIntegrateQuestionModel::insert($saveData);
+          }
+         
+        
+
+
+        if($insertId)
+        {
+          DB::commit();
+
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.AddedSuccessfully'));
+            return redirect(Route('library.integrated-question',$library_id));
+          }
+         
+        }
+        else
+        {
+
+          Session::flash('delete',trans('flash.AddErorr'));
+          return redirect(Route('library.integrated-question',$library_id));
+        }
+
+
+      }catch(\Throwable  $e){ 
+        dd($e);
+        DB::rollback(); 
+        return back();
+      }
+    }
+
+    else if($request->action_type == 'delete')
+    {
+     
+      $validator = Validator::make($request->all(), [
+        'per_option' => 'required',
+        //'abc'=>'required'
+      ]);
+      if ($validator->fails()) {
+    
+
+        if($request->ajax())
+        {
+          return response()->json([
+
+            'error' => $validator->errors()->all()
+
+          ]);
+        }
+        else
+        {
+          return redirect()
+          ->back()
+          ->withErrors($validator)
+          ->withInput();
+          
+        }
+      }
+
+
+      DB::beginTransaction();
+      try {
+        
+
+          $question_id_array = $request->input('per_option');
+          $saveData = array();
+          foreach ($question_id_array as $key => $value) {
+            $checkData=[
+              'library_id'=>$library_id,
+              'question_id'=>$value,
+            ];
+            $is_delete = LibraryIntegrateQuestionModel::where($checkData)->delete();
+          }
+
+         
+        
+
+
+        if($is_delete)
+        {
+          DB::commit();
+
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.DeletedSuccessfully'));
+            return redirect(Route('library.integrated-question',$library_id));
+          }
+         
+        }
+        else
+        {
+          
+          Session::flash('delete',trans('flash.DeletedError'));
+          return redirect(Route('library.integrated-question',$library_id));
+        }
+
+
+      }catch(\Throwable  $e){ 
+        dd($e);
+        DB::rollback(); 
+        return back();
+      }
+    }
+    else
+    {
+
+      Session::flash('delete',trans('flash.AddErorr'));
+      return redirect(Route('library.integrated-question',$library_id));
+
+    }
+  }
+
+  public function removeIntegratedQuestion(Request $request,$library_integrate_question_id)
+  {
+
+    if($request->submit)
+    {
+      $per_info=LibraryIntegrateQuestionModel::find($library_integrate_question_id);
+      DB::beginTransaction();
+      try {
+        $is_delete = LibraryIntegrateQuestionModel::deleteIntegrate($library_integrate_question_id);
+
+        if($is_delete)
+        {
+          DB::commit();
+
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.DeletedSuccessfully'));
+            return redirect(Route('library.integrated-question',$per_info->library_id));
+
+          }
+        }
+        else
+        {
+          Session::flash('error',trans('flash.DeletedError'));
+          return redirect(Route('library.integrated-question',$per_info->library_id));
+        }  
+
+      }
+      catch(\Throwable  $e){ 
+        dd($e);
+        DB::rollback(); 
+        return back();
+      }
+    }
+    else
+    {
+      Session::flash('error',trans('flash.DeletedError'));
+      return redirect(Route('library'));
+    };
+
+  }
+
+
+       
+}

@@ -1,0 +1,40 @@
+<?php
+
+namespace App;
+
+use Illuminate\Database\Eloquent\Model;
+use Auth;
+
+class ExaminationNameModel extends Model
+{
+
+    protected $table = 'adm_mst_examination_name';
+    protected $primaryKey = 'examination_name_id';
+    protected $fillable = ['name','description', 'client_id', 'is_active', 'created_by', 'updated_by']; 
+
+
+    public static function getClientExaminationName()
+    {
+    	$client_id = Auth::User()->client_id;
+       
+    	$sql = ExaminationNameModel::where('client_id',$client_id)->get();
+    	return $sql;
+    }
+
+    public static function getClientExaminationNameActive()
+    {
+    	$client_id = Auth::User()->client_id;
+       
+    	$sql = ExaminationNameModel::where('is_active','y')->where('client_id',$client_id)->get();
+    	return $sql;
+    }
+
+
+    public function examinationModel()
+    {
+        return $this->hasMany('App\ExaminationModel','examination_name_id');
+    }
+
+
+
+}

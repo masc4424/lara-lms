@@ -1,0 +1,68 @@
+<?php
+
+namespace App;
+
+use DB;
+
+use Illuminate\Database\Eloquent\Model;
+
+class AssignExamTeacherModel extends Model
+{
+
+
+    protected $table = 'adm_tran_assign_exam_teacher';
+    protected $primaryKey = 'assign_exam_teacher_id';
+
+    protected $fillable = [
+        
+    ]; 
+
+    public static function getExamTeacherStudentCount($examination_id,$teacher_id=null){
+    	$sql = AssignExamTeacherModel::join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_teacher.examination_id')
+    	->join('users as u','u.id','adm_tran_assign_exam_teacher.teacher_id')
+    	->leftJoin('adm_tran_assign_exam_teacher_student as aets','aets.assign_exam_teacher__id','adm_tran_assign_exam_teacher.assign_exam_teacher_id')
+    	->where('e.examination_id',$examination_id);
+        
+        if($teacher_id)
+        {
+            $sql = $sql->where('aets.assign_exam_teacher__id',$teacher_id);
+        }
+
+
+    	$sql =$sql->groupBy('adm_tran_assign_exam_teacher.assign_exam_teacher_id')
+    	->select('adm_tran_assign_exam_teacher.assign_exam_teacher_id','u.fname','u.lname','u.email','u.id','aets.assign_exam_teacher_student_id',DB::raw('sum(IF(aets.assign_exam_teacher_student_id,1,0)) as student_count'));
+
+        if($teacher_id)
+        {
+            $sql = $sql->first();
+        }
+        else
+        {
+          $sql =$sql->get();  
+        }
+    	
+    	
+    	return $sql;
+    }
+
+
+
+    public static function deleteAssignTeacherData($assign_exam_teacher_id)
+    {
+    	//dd($assign_exam_teacher_id);
+    	$sql = "delete t1.*,t2.*
+		FROM adm_tran_assign_exam_teacher AS t1 
+		left join adm_tran_assign_exam_teacher_student as t2 on t1.assign_exam_teacher_id  = t2.assign_exam_teacher__id
+		
+		WHERE t1.assign_exam_teacher_id  = ".$assign_exam_teacher_id;
+		//dd($sql);
+		$is_delete = DB::select($sql);
+
+		return true;
+
+    }
+
+
+
+
+}

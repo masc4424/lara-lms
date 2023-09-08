@@ -1,0 +1,771 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\User;
+use App\Allstate;
+use App\Allcity;
+use App\Allcountry;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Hash;
+use Session;
+use Image;
+use Auth;
+
+use Cookie;
+use Validator;
+use App\Setting;
+
+use App\common\Utils;
+
+use DB;
+
+use App\ClientModel;
+use App\PackageModel;
+use App\ClientPackageModel;
+use App\PermissionsModel;
+use App\ModuleModel;
+use Carbon\Carbon;
+use App\RoleModel;
+
+
+
+
+
+
+class ClientController extends Controller
+{
+
+  public function __construct()
+  {
+    return $this->middleware('auth');
+  }
+  
+
+
+
+  public function index(Request $request)
+  {
+
+    if(!(Gate::check('All Permission') || Gate::check('client.index')))
+    {
+
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      
+    }
+    
+
+    $columnSort = array();
+    $columnSort[0] =  [ 'targets' => 0, 'orderable'=> 0 ];
+    $columnSort[1] =  [ 'targets' => 1, 'orderable'=> 1 ];
+    $columnSort[2] =  [ 'targets' => 2, 'orderable'=> 2 ];
+    $columnSort[3] =  [ 'targets' => 3, 'orderable'=> 3 ];
+    $columnSort[4] =  [ 'targets' => 4, 'orderable'=> 4 ];
+    $columnSort[5] =  [ 'targets' => 5, 'orderable'=> 5 ];
+    
+
+    $this->data['datatable_listing'] = 1;
+    $this->data['dt_ordering'] = 1;
+    $this->data['order'] =  1;
+    $this->data['order_type'] = 'asc';
+    $this->data['dt_fixed_columns'] = 1;
+    $this->data['dt_ajax_url'] = route('client.getAjax');
+    $this->data['columnSort'] =  $columnSort;
+
+    $clientCount = ClientModel::where('parent_client_id',Auth::User()->client_id)->count();
+    $this->data['create_btn'] = $clientCount ? '<div class="create-btn pull-right"><a href="'.route('client.create').'" class="btn btn-primary"><i class="fa fa-user-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Client').'</a></div>' : '';
+    return view('admin.client.index',$this->data);      
+  }
+
+
+  public function getAjax(Request $request)
+  {
+
+    if($request->ajax()) {
+          $column_list = [
+              "1" => 'client_id',
+          ];
+          $order = (isset($_REQUEST['order']))?$_REQUEST['order'][0]:['column'=>1, 'dir'=>'desc'];
+          //if($order['column']==1) $order['column'] = 2; // skip actions column while ordering
+          $orderColumn = $column_list[$order['column']];
+  
+          $records = array();
+          $records["data"] = array();
+  
+          /* 
+           * Custom Actions
+           */
+          if ($request->input('customActionType') == "group_action") {
+              $records["customActionStatus"] = "OK";
+              $records["customActionMessage"] = "Group action has been successfully completed. Well done!";
+          }
+  
+          $client = new ClientModel;
+
+          //$clientList = $client->where('code',)
+         
+          $preXhrDt = array();
+
+
+          $client = $client->where('parent_client_id',Auth::User()->client_id);
+           
+          $clientInfo = $client->get();
+
+  
+          $iTotalRecords = count($clientInfo);
+          $iDisplayLength = intval($request->input('length'));
+          $iDisplayLength = $iDisplayLength < 0 ? $iTotalRecords : $iDisplayLength; 
+          $iDisplayStart = intval($request->input('start'));
+          $sEcho = intval($request->input('draw'));
+  
+          $end = $iDisplayStart + $iDisplayLength;
+          $end = $end > $iTotalRecords ? $iTotalRecords : $end; 
+
+
+          $preXhrDt['order'] = $request->order[0]['column'];
+          $preXhrDt['order_type'] = $request->order[0]['dir'];
+          $preXhrDt['start'] = $request->start;
+          $preXhrDt['length'] = $request->length;
+
+
+          $queryString = http_build_query($preXhrDt);
+  
+         
+          $clientInfoList = $client->orderBy($orderColumn, $order['dir'])->limit($iDisplayLength)->offset($iDisplayStart)->get();
+
+          //print_r($questions);die;
+          $i = $iDisplayStart;
+          $status_list = [
+            'y' => ['color'=>'green','label'=>'<span class="label label-success">Active</span>'],
+            'n' => ['color'=>'red','label'=>'<span class="label label-danger">Inactive</span>'],
+          ];
+
+
+          foreach ($clientInfoList as $key => $listRecode) {
+
+              $actions = "";
+
+              $edit ="";
+              $delete = "";
+           
+              $status = $status_list[$listRecode->is_active];
+              
+                $edit .= '<a class="btn btn-primary" href="'.route('client.edit',$listRecode->client_id ) .'">
+                <i class="glyphicon glyphicon-pencil"></i></a>';
+
+                $delete .= '<form  method="post" action="'.route('client.delete',$listRecode->question_id).'" data-parsley-validate class="form-horizontal form-label-left">
+                 '.csrf_field().' 
+                <button  type="submit" name="submit" value="submit" class="btn btn-danger" onclick="return confirm("Delete This Question..?") ><i class="fa fa-trash-o"></i></button>
+                </form>';
+
+
+              
+
+                
+              $records["data"][] = [ 
+               
+
+                $listRecode->client_id,
+               
+                $listRecode->name,
+
+                $listRecode->code,
+
+
+                $listRecode->active_from ? Carbon::createFromFormat('Y-m-d H:i:s',$listRecode->active_from)->format('d-m-Y H:i:s') : null,
+
+                $listRecode->active_to ? Carbon::createFromFormat('Y-m-d H:i:s',$listRecode->active_to)->format('d-m-Y H:i:s') : null,
+
+                $status_list[$listRecode->is_active]['label'],
+                
+                //Utils::getReadModeStr($question->question_txt),
+                //$question->qutype_name,
+                //'<span class="bg-'.$status["color"].' bg-font-'.$status["color"].'">'.$status["label"].'</span>',               
+
+               
+                $edit.' '.$delete
+              ];
+          }
+  
+          $records["draw"] = $sEcho;
+          $records["recordsTotal"] = $iTotalRecords;
+          $records["recordsFiltered"] = $iTotalRecords;
+
+          //dd($records);
+  
+         // echo json_encode($records);
+
+         return response()->json($records);
+      }
+  }
+
+
+  public function create(Request $request)
+  {
+
+    $this->data['cities'] = Allcity::all();
+    $this->data['states'] = Allstate::all();
+    $this->data['countries'] = Allcountry::all();
+
+    if($request->submit) {
+
+      $validator = Validator::make($request->all(), [
+        'name' => 'required',
+        'active_from' => 'required',
+
+        
+      ]);
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json([
+            'error' => $validator->errors()->all()
+          ]);
+        }
+        else
+        {
+          return redirect()->back()->withErrors($validator)->withInput();
+        }
+      }
+      DB::beginTransaction();
+      try {
+
+        // dd($request->input());
+
+
+
+        $getCode = $this->getCode(Auth::User()->client_id);
+
+        $saveData = [
+          'parent_client_id'=>Auth::User()->client_id,
+          'code'=>$getCode,
+          'name'=>$request->input('name'),
+
+          'is_active'=>$request->input('status') == 1 ? 'y' : 'n',
+
+          'active_from'=>$request->active_from ? Carbon::createFromFormat('d-m-Y H:i',$request->active_from)->format('Y-m-d H:i:0') : null,
+
+          'active_to'=>$request->active_to ? Carbon::createFromFormat('d-m-Y H:i',$request->active_to)->format('Y-m-d H:i:0') : null,
+
+          'details'=>$request->input('detail'),
+          'completed_step' =>1,
+          'created_by'=>Auth::User()->id
+        ];
+        //Insert exam configuration data and return insert id
+        $insertId = ClientModel::insertGetId($saveData);
+
+       
+       
+        if($insertId)
+        {
+          DB::commit();
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.AddedSuccessfully'));
+            if(Auth::User()->client_id ==1)
+            {
+              return redirect(Route('client.package',$insertId));
+            }
+            else
+            {
+              return redirect(Route('client.user',$insertId));
+            }
+            
+          }
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('client.created'));
+        }
+      }
+      catch(\Throwable  $e){ 
+        dd($e);
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('client.index'));
+      }
+    }
+
+   
+
+    return view('admin.client.add')->with($this->data);
+  }
+
+  public function edit(Request $request,$client_id)
+  {
+    $this->data['cities'] = Allcity::all();
+    $this->data['states'] = Allstate::all();
+    $this->data['countries'] = Allcountry::all();
+
+    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+    $this->data['active_tab'] = 1;
+
+    if($request->submit) {
+
+
+
+      $validator = Validator::make($request->all(), [
+        'name' => 'required',
+        'active_from' => 'required',
+        
+      ]);
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json([
+            'error' => $validator->errors()->all()
+          ]);
+        }
+        else
+        {
+          return redirect()->back()->withErrors($validator)->withInput();
+        }
+      }
+      DB::beginTransaction();
+      try {
+
+        //dd($request->input());
+
+        $getCode = $this->getCode(Auth::User()->client_id);
+
+        $saveData = [
+          'parent_client_id'=>Auth::User()->client_id,
+          //'code'=>$getCode,
+          'name'=>$request->input('name'),
+
+          'is_active'=>$request->input('status') == 1 ? 'y' : 'n',
+
+          'active_from'=>$request->active_from ? Carbon::createFromFormat('d-m-Y H:i',$request->active_from)->format('Y-m-d H:i:0') : null,
+
+          'active_to'=>$request->active_to ? Carbon::createFromFormat('d-m-Y H:i',$request->active_to)->format('Y-m-d H:i:0') : null,
+
+          'details'=>$request->input('detail'),
+          'completed_step' =>1,
+          'created_by'=>Auth::User()->id
+        ];
+
+
+        //Insert exam configuration data and return insert id
+        $insertId = ClientModel::where('client_id',$client_id)->update($saveData);
+
+
+
+       
+       
+        if($insertId)
+        {
+          DB::commit();
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.AddedSuccessfully'));
+            if(Auth::User()->role ==1)
+            {
+              return redirect(Route('client.package',$client_id));
+            }
+            else
+            {
+              return redirect(Route('client.user',$client_id));
+            }
+            
+          }
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('client.created'));
+        }
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('client.index'));
+      }
+    }
+    
+    return view('admin.client.edit',$this->data);
+
+  }
+
+  public function package(Request $request,$client_id)
+  {
+
+    $this->data['PackageList'] = PackageModel::clientList($client_id);
+
+    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+
+    $this->data['active_tab'] = 2;
+
+    if($request->submit) {
+
+      $validator = Validator::make($request->all(), [
+        'package_option' => 'required',
+        
+      ]);
+
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json([
+            'error' => $validator->errors()->all()
+          ]);
+        }
+        else
+        {
+          return redirect()->back()->withErrors($validator)->withInput();
+        }
+      }
+
+      DB::beginTransaction();
+      try {
+
+        /*delete All client data package*/
+        $isDelete =ClientPackageModel::where('client_id',$client_id)->delete();
+
+
+        $package_option_array =$request->package_option;
+
+        foreach ($package_option_array as $key => $value) {
+          
+       
+          $saveData[] = [
+           
+            'client_id'=>$client_id,
+
+            'package_id'=>$value,
+
+            'created_by'=>Auth::User()->id
+          ];
+
+        }
+        //Insert exam configuration data and return insert id
+        $insertId = ClientPackageModel::insert($saveData);
+
+        ClientModel::where('client_id',$client_id)->update(['completed_step'=>2]);
+
+
+
+       
+       
+        if($insertId)
+        {
+          DB::commit();
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.AddedSuccessfully'));
+            return redirect(Route('client.user',$client_id));
+          }
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('client.package',$client_id));
+        }
+      }
+      catch(\Throwable  $e){ 
+        dd($e);
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('client.index'));
+      }
+    }
+
+
+    return view('admin.client.package')->with($this->data);
+
+  }
+
+  public function user(Request $request,$client_id)
+  {
+
+
+    $this->data['cities'] = Allcity::all();
+    $this->data['states'] = Allstate::all();
+    $this->data['countries'] = Allcountry::all();
+    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+
+    $this->data['user_info'] = User::getClientUser($client_id);
+
+
+    
+    $this->data['active_tab'] = 3;
+
+
+    if($request->submit) {
+
+
+
+      $validator = Validator::make($request->all(), [
+        'fname' => 'required',
+        'lname' => 'required',
+        'mobile' => 'required|regex:/[0-9]{9}/',
+        // 'email' => 'required|unique:users,email',
+        // 'password' => 'required|min:6|max:20'
+        
+      ]);
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json([
+            'error' => $validator->errors()->all()
+          ]);
+        }
+        else
+        {
+          return redirect()->back()->withErrors($validator)->withInput();
+        }
+      }
+      DB::beginTransaction();
+      try {
+
+
+        
+
+
+
+        
+
+        $insertId= 0;
+
+        if($this->data['user_info'])
+        {
+
+          $input['fname']=$request->input('fname');
+          $input['lname']=$request->input('lname');
+          $input['email']=$request->input('email');
+          $input['mobile']=$request->input('mobile');
+          $input['address']=$request->input('address');
+          $input['country_id']=$request->input('country_id');
+          $input['state_id']=$request->input('state_id');
+          $input['city_id']=$request->input('city_id');
+          $input['pin_code']=$request->input('pin_code');
+          $input['detail']=$request->input('detail');
+
+          $data = User::where('id',$this->data['user_info']->id)->update($input);
+
+
+          /*Update user */
+          if($data)
+          {
+
+
+            DB::commit();
+
+
+            if($request->ajax())
+            {
+              return true;
+            }
+            else
+            {
+              Session::flash('success',trans('flash.AddedSuccessfully'));
+              return redirect(Route('client.accessPermission',$client_id));
+            }
+          }
+          else
+          {
+            Session::flash('error',trans('flash.AddErorr'));
+            return redirect(Route('client.user',$client_id));
+          }
+
+          /*End*/
+
+          
+        }
+        else
+        {
+
+          $input = $request->all();
+
+          $input['password'] = Hash::make($request->password);
+          $input['detail'] = $request->detail;
+
+          $input['client_id'] = $client_id;
+          $input['user_type'] = 'c';
+
+          $input['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+
+
+          $data = User::create($input);
+          $insertId = $data->save();
+          $insertId = $data->id;
+
+          /*New user create*/
+          if($insertId)
+          {
+
+            
+
+            $role = RoleModel::create(['name' => $client_id,'guard_name'=>'web','system_create'=>'y','client_id'=>$client_id]);
+
+            $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$insertId);
+
+            User::where('id',$insertId)->update(['role'=>$role->id]);
+
+            DB::commit();
+
+
+            if($request->ajax())
+            {
+              return true;
+            }
+            else
+            {
+              Session::flash('success',trans('flash.AddedSuccessfully'));
+              return redirect(Route('client.accessPermission',$client_id));
+            }
+          }
+          else
+          {
+            Session::flash('error',trans('flash.AddErorr'));
+            return redirect(Route('client.user',$client_id));
+          }
+
+          /*End*/
+
+        }
+        
+      }
+      catch(\Throwable  $e){ 
+       
+        DB::rollback();
+        dd($e); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('client.index'));
+      }
+    }
+
+
+
+    return view('admin.client.user')->with($this->data);
+     
+  }
+
+  public function getCode($client_id)
+  {
+    $resultCode = ClientModel::selectRaw("concat('L',lpad(max(cast(RIGHT(`code`,5) as unsigned))+1,5,0)) as code")->get()->first()->code;
+
+    return $resultCode;
+  }
+
+  public function accessPermission(Request $request,$client_id)
+  {
+
+    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+
+    $this->data['getUperInfo'] = User::where('client_id',$client_id)->first();
+
+    if(Auth::User()->client_id == 1)
+    {
+      $this->data['package_model'] = ModuleModel::getModel(1);
+    }
+    else
+    {
+      $this->data['package_model'] = ModuleModel::getModel(Auth::User()->role);
+    }
+
+    
+
+    $this->data['active_tab'] = 4;
+    
+
+    if($request->submit) {
+
+
+
+      $validator = Validator::make($request->all(), [
+        'fname' => 'required',
+        'lname' => 'required',
+        'mobile' => 'required|regex:/[0-9]{9}/',
+        'email' => 'required|unique:users,email',
+        'password' => 'required|min:6|max:20'
+        
+      ]);
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json([
+            'error' => $validator->errors()->all()
+          ]);
+        }
+        else
+        {
+          return redirect()->back()->withErrors($validator)->withInput();
+        }
+      }
+      DB::beginTransaction();
+      try {
+
+
+        
+
+
+
+        $input = $request->all();
+
+        $input['password'] = Hash::make($request->password);
+        $input['detail'] = $request->detail;
+        $input['role']=$client_id;
+        $input['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+
+
+        $data = User::create($input);
+        $insertId = $data->save();
+
+
+
+
+        if($insertId)
+        {
+
+          $role = Role::create(['name' => $client_id,'guard_name'=>'web','system_create'=>'y']);
+
+          $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$insertId);
+
+          DB::commit();
+
+
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.AddedSuccessfully'));
+            return redirect(Route('client.accessPermission',$client_id));
+          }
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('client.user',$client_id));
+        }
+
+
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('client.index'));
+      }
+    }
+
+
+    return view('admin.client.permission')->with($this->data);
+    
+  }
+    
+}

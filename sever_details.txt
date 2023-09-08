@@ -1,0 +1,72 @@
+
+Production Server                 
++===================================+
+ Domain: arivoo.in
+ Ip: 162.240.48.121 (n)
+ HasCgi: y
+ UserName: arivoo
+ PassWord: GM_sMqOhV;~P
+ CpanelMod: paper_lantern
+ HomeRoot: /home
+ Quota: unlimited
+ NameServer1: ns1.atcdemo.in
+ NameServer2: ns2.atcdemo.in
+ NameServer3: 
+ NameServer4: 
+ Contact Email: farooque.alikhan@adamastech.in
+ Package: default
+ Feature List: default
+ Account Enhancements: None
+ Language: en
+
+
+
+Development Server                 
++===================================+
+ Domain: dev.arivoo.in
+ Ip: 162.240.48.121 (n)
+ HasCgi: y
+ UserName: devarivowsdfc
+ PassWord: yxT@!Kg]+yk,
+ CpanelMod: paper_lantern
+ HomeRoot: /home
+ Quota: unlimited
+ NameServer1: ns1.atcdemo.in
+ NameServer2: ns2.atcdemo.in
+ NameServer3: 
+ NameServer4: 
+ Contact Email: farooque.alikhan@adamastech.in
+ Package: default
+ Feature List: default
+ Account Enhancements: None
+ Language: en
+
+
+
+
+Development Server                 
++===================================+
+ Domain: pp.arivoo.in
+ Ip: 162.240.48.121 (n)
+ HasCgi: y
+ UserName: pparivoodfgvcx
+ PassWord: GJYBz~4F^4{I
+ CpanelMod: paper_lantern
+ HomeRoot: /home
+ Quota: unlimited
+ NameServer1: ns1.atcdemo.in
+ NameServer2: ns2.atcdemo.in
+ NameServer3: 
+ NameServer4: 
+ Contact Email: farooque.alikhan@adamastech.in
+ Package: default
+ Feature List: default
+ Account Enhancements: None
+ Language: en
+
+
+
+
+
+
+
