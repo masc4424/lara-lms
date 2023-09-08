@@ -2,5 +2,5 @@
 .htaccess
 index.php
 server.php
-public/index.php
-public/.htaccess
+/public/index.php
+/public/.htaccess
