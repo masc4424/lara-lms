@@ -1,0 +1,6 @@
+.env
+.htaccess
+index.php
+server.php
+public/index.php
+public/.htaccess
