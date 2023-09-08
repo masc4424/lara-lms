@@ -769,134 +769,30 @@ class StudentController extends Controller
      */
     public function security(Request $request, $id)
     {
-      if($request->isMethod('post')) {
-        $user = User::where('id', $id)->first();
+      if($request->isMethod('post')) 
+      {
         $data = [
-          'fname' => 'required',
-          'lname' => 'required',
-          'email'=>'required',
-          'mobile' => 'required|regex:/[0-9]{9}/',
-          'dob'=>'required'
+          'new_password' => 'required|min:8',
+          'confirm_password'=>'required_with:new_password|same:new_password|min:8',
         ];
         $validator = Validator::make($request->all(),$data, []);
-
-        if($validator->fails()) {
+        if($validator->fails()) { 
           return back()->withErrors($validator)->withInput();
         }
         DB::beginTransaction();
         try {
-          $input = $request->all();
-          $insertData['fname'] = $request->fname;
-          $insertData['mname'] = $request->middle_name;
-          $insertData['lname'] = $request->lname;
-          $insertData['email'] = $request->email;
-          $insertData['mobile'] = $request->mobile;
-          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-          $insertData['gender'] = $request->gender;
-
-          $insertData['address'] = $request->address;
-          $insertData['country_id'] = $request->country_id;
-          $insertData['state_id'] = $request->state_id;
-          $insertData['city_id'] = $request->city_id;
-          $insertData['pin_code'] = $request->pin_code;
-          
-          $insertData['raddress'] = $request->raddress;
-          $insertData['rcountry_id'] = $request->rcountry_id;
-          $insertData['rstate_id'] = $request->rstate_id;
-          $insertData['rcity_id'] = $request->rcity_id;
-          $insertData['rpin_code'] = $request->rpin_code;
-          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
-          $insertData['client_id'] = Auth::user()->client_id;
-          $insertData['status'] = isset($request->status) ? 1 : 0;
-          $insertData['verified'] = isset($request->verified) ? 1 : 0;
-          $insertData['detail'] = $request->detail;
-          $isUpdate = $user->where('id',$id)->update($insertData);
-          $insertId = $id;
-          $role_array = $request->input('role');
-          ModelHasRolesModel::where('model_id',$insertId)->where('role_id','!=',$user->role)->delete();
-          if($request->input('role'))
-          {
-            foreach ($role_array as $key => $value) {
-              /*Assign role*/
-              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-            }
-          }
-
-          if($request->file('user_img')) {
-            $file = $request->file('user_img');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/profile_img/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($user->user_img)){
-              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-              }
-            }
-            //Update DB Data
-            $update_data = array(
-              'user_img' => $filename,
-              'updated_by' => Auth::user()->id
-            );
-            //Update Query
-            $user->where('id',$id)->update($update_data);
-          }
-          $program_students = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->get();
-          if($request->program_id != $request->hidden_program_id)
-          {
-            ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->delete();
-            $subinput = array(
-            'program_id'  => $request->program_id,
-            'user_id'     => $id,
-            'roll_no'=>$request->roll_no,
-            'client_id'   => Auth::User()->client_id,
-            'is_active'   => 'y',
-            'created_by'  => Auth::User()->id
-            );
-            ProgramStudentModel::insert($subinput);
-            $activeSessionid = SessionModel::where('is_active_admission_session','y')->first()->session_id;
-            //CourseStudentModel::where()->where()->delete();
-            if($request->hidden_program_id)
-            {
-              CourseStudentModel::deleteStudentCourse($id,$request->hidden_program_id,$activeSessionid);
-            }
-            CourseStudentModel::insertStudentCourse($id,$request->program_id,$activeSessionid);
-          }
-
-          else
-          {
-            ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->update(['roll_no'=>$request->roll_no]);
-          }
-
-
-          // if($request->batch_id != $request->hidden_batch_id)
-          // {
-
-          //   BatchAllowedUsers::where('batch_id',$request->batch_id)->where('user_id',$id)->delete();
-
-          //   $subinput = array(
-          //   'batch_id'  => $request->batch_id,
-          //   'user_id'     => $id,
-          //   'client_id'   => Auth::User()->client_id,
-          //   'is_active'   => 'y',
-          //   'created_by'  => Auth::User()->id
-          //   );
-          //   BatchAllowedUsers::insert($subinput);
-          // }
-
-          if($isUpdate||$employee_update)
+          $user = User::where('id', $id)->first();
+          $input = array(
+            'password' => Hash::make($request->confirm_password),
+            'updated_by' => Auth::user()->id
+          );
+          $isUpdate = $user->update($input);
+          if($isUpdate)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
-            return redirect()->route('student.profile', $id);
-            // Session::flash('success', trans('flash.AddedSuccessfully'));
-            // return redirect()->route('student.assigned_program',$id);
+            return redirect()->route('student.security', $id);
           }
           else
           {
@@ -904,39 +800,21 @@ class StudentController extends Controller
             DB::rollback();
             return back()->withInput();
           }
-
         }
         catch(Exception $e) {
-        
           DB::rollback(); 
           return back();
         }
       } else {
-        $this->data['cities'] = City::all();
-        $this->data['states'] = State::all();
-        $this->data['countries'] = Country::all();
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
-        $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
-        $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
-        $this->data['row'] = $this->data['user'] = User::findorfail($id);
-        $this->data['user_roles'] = array();
-        $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
-        if($user_role)
-        {
-          $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
-        }        
+        $this->data['row'] = User::findorfail($id);
         $this->data['title'] = $this->data['row']->full_name;
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
-        $this->data['route_delete'] = route('student.delete', $id);
-        $this->data['route_security'] = route('student.security', $id);
         $this->data['route_profile'] = route('student.profile', $id);
         $this->data['is_student'] = true;
-        $this->data['required_role'] = false;
+        $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         return view(view_admin.'.user.security',$this->data);
-        //return view('admin.student.edit',$this->data);
       }
-
     }
 
     /**

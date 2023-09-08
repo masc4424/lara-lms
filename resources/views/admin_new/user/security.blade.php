@@ -39,7 +39,7 @@
     <ul class="nav nav-pills" role="tablist">
       <li class="nav-item" role="presentation">
         <a class="nav-link" 
-          href="{{route('user.profile',$row->id)}}" 
+          href="{{$route_profile}}" 
           aria-selected="true">
           <i class="tf-icons ti ti-users ti-xs me-1"></i>
           {{ __('adminstaticword.Account') }}
@@ -67,22 +67,6 @@
           <div class="col-12">
             <h6 class="mt-2 mb-4">Change Password</h6>
             <hr class="mt-2" />
-          </div>
-          <div class="row">
-            <div class="mb-3 col-md-6 form-password-toggle">
-              <label class="form-label" for="currentPassword">Current Password</label>
-              <div class="form-group">
-                <div class="input-group input-group-merge">
-                  <input
-                    class="form-control"
-                    type="password"
-                    name="current_password"
-                    id="currentPassword"
-                    placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" />
-                  <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
-                </div>
-              </div>
-            </div>
           </div>
           <div class="row">
             <div class="mb-3 col-md-6 form-password-toggle">
