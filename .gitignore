@@ -4,4 +4,5 @@ index.php
 server.php
 /public/index.php
 /public/.htaccess
+/public/lms_media
 /vendor
