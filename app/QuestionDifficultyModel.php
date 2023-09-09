@@ -10,8 +10,8 @@ class QuestionDifficultyModel extends Model
 
 
     protected $table = 'adm_mst_question_difficulty'; 
-
     protected $primaryKey = 'question_difficulty_id';
+    protected $fillable = ['name','description', 'client_id', 'is_active', 'created_by', 'updated_by']; 
 
 
 

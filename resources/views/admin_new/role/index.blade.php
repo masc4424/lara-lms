@@ -37,7 +37,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.RolesAndPermissions')}}</h5>
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('role.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Role') }}">
-        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }} {{ __("adminstaticword.Role") }}
+        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Role") }}
       </a>
     </div>
   </div>

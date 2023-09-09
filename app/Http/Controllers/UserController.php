@@ -728,8 +728,9 @@ class UserController extends Controller
    * @param  \App\User  $user
    * @return \Illuminate\Http\Response
    */
-  public function my_security(Request $request, $id)
+  public function my_security(Request $request)
   {
+    $id = Auth::user()->id;
     if($request->isMethod('post')) 
     {
       $data = [

@@ -12,6 +12,7 @@ use Redirect;
 use Session;
 use Cookie;
 use Validator;
+use DataTables;
 use App\Setting;
 use App\CategoryModel;
 use App\CategoryDetailsModel;
@@ -28,589 +29,206 @@ class MasterSetupController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function index()
+    public function index(Request $request)
     {
+      // $this->data['exam_data'] = ExaminationNameModel::getClientExaminationName();
+      // $this->data['difficalty_data'] = QuestionDifficultyModel::getClientDifficaltyName();
+      // $this->data['question_ccategories_data'] = QuestionCategoriesModel::getCategoriesName();
+      // return view('admin.master_setup.show',$this->data);
 
-      $this->data['exam_data'] = ExaminationNameModel::getClientExaminationName();
-      $this->data['difficalty_data'] = QuestionDifficultyModel::getClientDifficaltyName();
-      $this->data['question_ccategories_data'] = QuestionCategoriesModel::getCategoriesName();
-      return view('admin.master_setup.show',$this->data);
-    }
-
-    /*======  Subject ======*/
-    public function examNameCreate(Request $request)
-    {
+      if ($request->ajax()) {
+        $header_code = $request->header_code;
+        $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+        $model_name = $master_setup->model_name;
+        $primary_key = app("App\\".$model_name)->getKeyName();
+        $examinations = app("App\\".$model_name)::where('client_id',Auth::user()->client_id)->get();
+          return DataTables::of($examinations)
+                ->addIndexColumn()
+                ->addColumn('action', function($row) use($primary_key, $master_setup){
+                  $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                      <div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                      '.csrf_field().'
+                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>
+                  </div>';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                  return $btn;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+      } else {
       
-      if($request->submit || $request->ajax()) {
-
-
-     
-        $validator = Validator::make($request->all(), [
-          'name' => 'required',
-        ]);
-
-        $name = $request->input('name');
-        $validator->after(function ($validator) use($name) {
-
-          $allreadyDataExisit =  ExaminationNameModel::where('name',$name)->where('client_id',Auth::User()->client_id)->count();
-         
-         if($allreadyDataExisit)
-         {
-            
-            $validator->errors()->add('name', 'This Examination Name allready exisit');
-         }
-
-        });
-
-        if ($validator->fails()) {
-
-          if($request->ajax())
-          {
-            return response()->json([
-
-              'error' => $validator->errors()->all()
-
-            ]);
-          }
-          else
-          {
-            return redirect()
-            ->back()
-            ->withErrors($validator)
-            ->withInput();
-          }
-          
-        }
-
-        
-        DB::beginTransaction();
-        try {
-
-        
-
-          $saveData=[
-            'name'=>$request->name,
-           
-            'description'=>$request->detail,
-           
-            'client_id'=>Auth::User()->client_id,
-            'created_by'=>Auth::User()->id
-          ];
-          $insertId = ExaminationNameModel::insertGetId($saveData);
-
-
-
-
-          if($insertId)
-          {
-            DB::commit();
-
-            if($request->ajax())
-            {
-              return true;
-            }
-            else
-            {
-              Session::flash('success',trans('flash.AddedSuccessfully'));
-              return redirect(Route('master_setup.index'));
-            }
-           
-          }
-          else
-          {
-            Session::flash('error',trans('flash.AddErorr'));
-            return redirect(Route('master_setup.index'));
-          }
-
-        }
-        catch(\Throwable  $e){ 
-
-          dd($e);
-          DB::rollback(); 
-          return back();
-        }
-      }
-    }
-
-    public function examNameEdit(Request $request,$id)
-    {
-
-      $examination_info = ExaminationNameModel::find($id);
-
-
-
-      if($request->submit) {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-        ]);
-
-        $name = $request->input('name');
-        $validator->after(function ($validator) use($name,$id) {
-
-          $allreadyDataExisit =  ExaminationNameModel::where('name',$name)->where('client_id',Auth::User()->client_id)->where('examination_name_id','!=',$id)->count();
-         
-         if($allreadyDataExisit)
-         {
-            
-            $validator->errors()->add('name', 'This Examination Name allready exisit');
-         }
-
-        });
-
-
-        if ($validator->fails()) {
-          return redirect()
-            ->back()
-            ->withErrors($validator)
-            ->withInput();
-        }
-
-        DB::beginTransaction();
-
-        try {
-
-
-          $saveData=[
-          'name'=>$request->name,
-
-          'description'=>$request->detail,
-          'is_active'=>$request->status == 'on' ? 'y' : 'n',
-          'client_id'=>Auth::User()->client_id,
-          'updated_by'=>Auth::User()->id
-          ];
-          //dd($saveData);
-          $isUpdate = ExaminationNameModel::where('examination_name_id', $id)->update($saveData);
-          if($isUpdate)
-          {
-            DB::commit();
-            Session::flash('success',trans('flash.UpdateSuccessfully'));
-            return redirect(Route('master_setup.index'));
-          }
-          else
-          {
-            Session::flash('error',trans('flash.UpdateErorr'));
-            return redirect(Route('master_setup.index'));
-          }
-        }
-        catch(\Throwable  $e){  
-          DB::rollback(); 
-          return back();
-        }
-      }  
-
-
-      return view('admin.master_setup.examination.edit',compact('examination_info'));  
-    }
-
-
-    public function examNameDelete(Request $request,$id)
-    {
-
-
-      $SubjectModel = ExaminationNameModel::where('examination_name_id',$id);
-      $value = $SubjectModel->delete();
-      return back()->with('success',trans('flash.DeletedSuccessfully'));
-
-
-      /* Chack Data delete is prosible */
-
-
-      if(restrickted_delete =='y')
-      {
-
-        $isHaveData = ExaminationNameModel::leftJoin('adm_tran_examination as ex','ex.examination_name_id','adm_mst_examination_name.examination_name_id')
-        ->leftJoin('adm_mst_examination_configuration as ex_con','ex_con.examination_name_id','adm_mst_examination_name.examination_name_id')
-        ->leftJoin('adm_tran_question_tagging as qt','qt.examination_name_id','adm_mst_examination_name.examination_name_id')
-
-        ->select('adm_mst_examination_name.examination_name_id','ex.examination_name_id as ex_examination_name_id','ex_con.examination_name_id as ex_con_examination_name_id','qt.examination_name_id as qt_examination_name_id')
-
-        ->where('adm_mst_examination_name.examination_name_id',$id);
-
-        $isHaveDataVal = $isHaveData->count() > 1 ? true : false;
-
-
-        if($isHaveDataVal)
-        {
-          Session::flash('delete',trans('flash.DeletedErrorHaveTanData'));
-          return redirect(Route('master_setup.index'));
-
-        }
-        else
-        {
-          $isHaveDataVal = $isHaveData->first();
-
-          //dd($isHaveDataVal);
-          if($isHaveDataVal->ex_examination_name_id || $isHaveDataVal->ex_con_examination_name_id || $isHaveDataVal->qt_examination_name_id)
-          {
-            Session::flash('delete',trans('flash.DeletedErrorHaveTanData'));
-            return redirect(Route('master_setup.index'));
-
-          }
-        }
-
+        $this->data['headers'] = DB::table('master_setup_header')->where('is_active','y')->get();
+        return view(view_admin.'.master_setup.index',$this->data);
       }
 
-
-
- 
+      
     }
 
 
-    /*======  Question difficalty ======*/
-    public function questionTypeCreate(Request $request)
-    {
-      
-      if($request->submit || $request->ajax()) {
+    /**
+   * Master Setup Create
+   * 
+   * @param  \Illuminate\Http\Request  $request
+   * @return json response
+   */
 
+	public function create(Request $request)
+	{
+    $header_code = $request->header_code;
+		if($request->isMethod('post')) {
+			$rule  =  array(
+				'name' => 'required',
+        'header_code' => 'required'
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+					$input = array(
+						'name'        		    => $request->name,
+						'client_id'						=> Auth::User()->client_id,
+						'created_by'					=> Auth::User()->id	
+					);
+          $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+          $model_name = $master_setup->model_name;
+					$data = app("App\\".$model_name)::create($input);
+					$data->save();
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$master_setup->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+		} else {
+			$this->data['header_code'] = $header_code;
+			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create')]);
+		}
+	}
 
-     
-        $validator = Validator::make($request->all(), [
-          'name' => 'required',
-        ]);
+  /**
+   * Master Setup Update
+   * 
+   * @param  \Illuminate\Http\Request  $request
+   * @return json response
+  */
 
-        $name = $request->input('name');
-        $validator->after(function ($validator) use($name) {
+	public function update(Request $request, $id)
+	{
+    $header_code = $request->header_code;
+    $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+    $model_name = $master_setup->model_name;
+		if($request->isMethod('post')) {
+			$rule  =  array(
+				'name' => 'required',
+        'header_code' => 'required'
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+					$data = app("App\\".$model_name)::findOrFail($id);
+					$input = array(
+						'name'        		    => $request->name,
+						'updated_by'					=> Auth::User()->id	
+					);
+					$data->update($input);
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$master_setup->name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+		} else {
+			$this->data['row'] = app("App\\".$model_name)::findOrFail($id);
+      $this->data['header_code'] = $header_code;
+			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
+		}
+	}
 
-          $allreadyDataExisit =  QuestionDifficultyModel::where('name',$name)->where('client_id',Auth::User()->client_id)->count();
-         
-         if($allreadyDataExisit)
-         {
-            
-            $validator->errors()->add('name', 'This Question Type allready exisit');
-         }
-
-        });
-
-        if ($validator->fails()) {
-
-          if($request->ajax())
-          {
-            return response()->json([
-
-              'error' => $validator->errors()->all()
-
-            ]);
+  /**
+   * Change Status : Active / Inactive
+   * @param Request
+   * @return JSON [success]
+   */
+  public function change_status(Request $request)
+  {
+		// if(!(Gate::check('All Permission') || Gate::check('term.update')))
+		// {
+		// 	return response()->json(['error' => trans('flash.NoPermission')]);
+		// }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+          'header_code' => 'required'
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $header_code = $request->header_code;
+              $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+              $model_name = $master_setup->model_name;
+              $data = app("App\\".$model_name)::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+							$status_change = ['module'=>$master_setup->name,'title'=>$data->name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
           }
-          else
-          {
-            return redirect()
-            ->back()
-            ->withErrors($validator)
-            ->withInput();
-          }
-          
-        }
-
-        
-        DB::beginTransaction();
-        try {
-
-        
-
-          $saveData=[
-            'name'=>$request->name,
-           
-            'description'=>$request->detail,
-           
-            'client_id'=>Auth::User()->client_id,
-            'created_by'=>Auth::User()->id
-          ];
-          $insertId = QuestionDifficultyModel::insertGetId($saveData);
-
-
-
-
-          if($insertId)
-          {
-            DB::commit();
-
-            if($request->ajax())
-            {
-              return true;
-            }
-            else
-            {
-              Session::flash('success',trans('flash.AddedSuccessfully'));
-              return redirect(Route('master_setup.index'));
-            }
-           
-          }
-          else
-          {
-            Session::flash('error',trans('flash.AddErorr'));
-            return redirect(Route('master_setup.index'));
-          }
-
-        }
-        catch(\Throwable  $e){ 
-
-          DB::rollback(); 
-          return back();
-        }
       }
     }
+  }
 
-    public function questionTypeEdit(Request $request,$id)
-    {
-
-      $question_difficalty_info = QuestionDifficultyModel::find($id);
-
-
-
-      if($request->submit) {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-        ]);
-
-        $name = $request->input('name');
-        $validator->after(function ($validator) use($name,$id) {
-
-          $allreadyDataExisit =  QuestionDifficultyModel::where('name',$name)->where('client_id',Auth::User()->client_id)->where('question_difficulty_id','!=',$id)->count();
-         
-         if($allreadyDataExisit)
-         {
-            
-            $validator->errors()->add('name', 'This Question Type allready exisit');
-         }
-
-        });
-
-
-        if ($validator->fails()) {
-          return redirect()
-            ->back()
-            ->withErrors($validator)
-            ->withInput();
-        }
-
-        DB::beginTransaction();
-
-        try {
-
-
-          $saveData=[
-          'name'=>$request->name,
-
-          'description'=>$request->detail,
-          'status'=>$request->status == 'on' ? 'on' : 'off',
-          'client_id'=>Auth::User()->client_id,
-          'updated_by'=>Auth::User()->id
-          ];
-         // dd($saveData);
-          $isUpdate = QuestionDifficultyModel::where('question_difficulty_id', $id)->update($saveData);
-          if($isUpdate)
-          {
-            DB::commit();
-            Session::flash('success',trans('flash.UpdateSuccessfully'));
-            return redirect(Route('master_setup.index'));
-          }
-          else
-          {
-            Session::flash('error',trans('flash.UpdateErorr'));
-            return redirect(Route('master_setup.index'));
-          }
-        }
-        catch(\Throwable  $e){  
-          DB::rollback(); 
-          return back();
-        }
-      }       
-      return view('admin.master_setup.question_difficulty.edit',compact('question_difficalty_info'));  
+  /**
+   * Delete
+   * @param Request
+   * @return JSON [success]
+   */
+  public function delete(Request $request, $id)
+  {
+		// if(!(Gate::check('All Permission') || Gate::check('term.delete')))
+		// {
+		// 	return response()->json(['error' => trans('flash.NoPermission')]);
+		// }
+    if($request->ajax()) {
+      DB::beginTransaction();
+			try {
+        $header_code = $request->header_code;
+        $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+        $model_name = $master_setup->model_name;
+        $data = app("App\\".$model_name)::findOrFail($request->id);
+        $old_data = $data;
+        $data->delete();
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>$master_setup->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
     }
-
-
-    public function questionTypeDelete(Request $request,$id)
-    {
-      $SubjectModel = QuestionDifficultyModel::where('question_difficulty_id',$id);
-      $value = $SubjectModel->delete();
-      return back()->with('delete',trans('flash.DeletedSuccessfully')); 
-    }
-
-
-
-    /*====== Question Question Categories ======*/
-    public function questionCategoriesCreate(Request $request)
-    {
-      
-      if($request->submit || $request->ajax()) {
-
-
-     
-        $validator = Validator::make($request->all(), [
-          'name' => 'required',
-        ]);
-
-        $name = $request->input('name');
-        $validator->after(function ($validator) use($name) {
-
-          $allreadyDataExisit =  QuestionCategoriesModel::where('name',$name)->where('client_id',Auth::User()->client_id)->count();
-         
-         if($allreadyDataExisit)
-         {
-            
-            $validator->errors()->add('name', 'This Question Categories allready exisit');
-         }
-
-        });
-
-        if ($validator->fails()) {
-
-          if($request->ajax())
-          {
-            return response()->json([
-
-              'error' => $validator->errors()->all()
-
-            ]);
-          }
-          else
-          {
-            return redirect()
-            ->back()
-            ->withErrors($validator)
-            ->withInput();
-          }
-          
-        }
-
-        
-        DB::beginTransaction();
-        try {
-
-        
-
-          $saveData=[
-            'name'=>$request->name,
-           
-            'description'=>$request->detail,
-           
-            'client_id'=>Auth::User()->client_id,
-            'created_by'=>Auth::User()->id
-          ];
-          $insertId = QuestionCategoriesModel::insertGetId($saveData);
-
-
-
-
-          if($insertId)
-          {
-            DB::commit();
-
-            if($request->ajax())
-            {
-              return true;
-            }
-            else
-            {
-              Session::flash('success',trans('flash.AddedSuccessfully'));
-              return redirect(Route('master_setup.index'));
-            }
-           
-          }
-          else
-          {
-            Session::flash('error',trans('flash.AddErorr'));
-            return redirect(Route('master_setup.index'));
-          }
-
-        }
-        catch(\Throwable  $e){ 
-
-          dd($e);
-          DB::rollback(); 
-          return back();
-        }
-      }
-    }
-
-    public function questionCategoriesEdit(Request $request,$id)
-    {
-
-      $question_categories_info = QuestionCategoriesModel::find($id);
-
-
-
-      if($request->submit) {
-
- 
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-        ]);
-
-        $name = $request->input('name');
-        $validator->after(function ($validator) use($name,$id) {
-
-          $allreadyDataExisit =  QuestionCategoriesModel::where('name',$name)->where('client_id',Auth::User()->client_id)->where('question_categories_id','!=',$id)->count();
-         
-         if($allreadyDataExisit)
-         {
-            
-            $validator->errors()->add('name', 'This Question Categories allready exisit');
-         }
-
-        });
-
-
-        if ($validator->fails()) {
-          return redirect()
-            ->back()
-            ->withErrors($validator)
-            ->withInput();
-        }
-
-        DB::beginTransaction();
-
-        try {
-
-
-          $saveData=[
-          'name'=>$request->name,
-
-          'description'=>$request->detail,
-          'status'=>$request->status == 'on' ? 'on' : 'off',
-          'client_id'=>Auth::User()->client_id,
-          'updated_by'=>Auth::User()->id
-          ];
-         // dd($saveData);
-          $isUpdate = QuestionCategoriesModel::where('question_categories_id', $id)->update($saveData);
-          if($isUpdate)
-          {
-            DB::commit();
-            Session::flash('success',trans('flash.UpdateSuccessfully'));
-            return redirect(Route('master_setup.index'));
-          }
-          else
-          {
-            Session::flash('error',trans('flash.UpdateErorr'));
-            return redirect(Route('master_setup.index'));
-          }
-        }
-        catch(\Throwable  $e){  
-          DB::rollback(); 
-          return back();
-        }
-      }       
-      return view('admin.master_setup.question_categories.edit',compact('question_categories_info'));  
-    }
-
-
-    public function questionCategoriesDelete(Request $request,$id)
-    {
-      $SubjectModel = QuestionCategoriesModel::where('question_categories_id',$id);
-      $value = $SubjectModel->delete();
-      return back()->with('delete',trans('flash.DeletedSuccessfully')); 
-    }
-
-    public function ums_api(Request $request)
-    {
-
-      
-      dd($request->input());
-
-    }
-
-
-   
-
-       
+  }      
 }

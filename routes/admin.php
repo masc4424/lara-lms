@@ -153,20 +153,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
          /*==== Master Setup ===*/
         Route::prefix('master-setup')->group(function (){
             Route::any('/','MasterSetupController@index')->name('master_setup.index');
-            /*Examination Name*/
-            Route::any('exam_name/create','MasterSetupController@examNameCreate')->name('exam_name.create');
-            Route::any('exam_name/edit/{id}','MasterSetupController@examNameEdit')->name('exam_name.edit');
-            Route::any('exam_name/delete/{id}','MasterSetupController@examNameDelete')->name('exam_name.delete');
-
-            /*Question Type*/
-            Route::any('question_type/create','MasterSetupController@questionTypeCreate')->name('question_type.create');
-            Route::any('question_type/edit/{id}','MasterSetupController@questionTypeEdit')->name('question_type.edit');
-            Route::any('question_type/delete/{id}','MasterSetupController@questionTypeDelete')->name('question_type.delete');
-
-            /*Question Question Categories*/
-            Route::any('question_categories/create','MasterSetupController@questionCategoriesCreate')->name('question_categories.create');
-            Route::any('question_categories/edit/{id}','MasterSetupController@questionCategoriesEdit')->name('question_categories.edit');
-            Route::any('question_categories/delete/{id}','MasterSetupController@questionCategoriesDelete')->name('question_categories.delete');
+            Route::any('/create','MasterSetupController@create')->name('master_setup.create');
+            Route::any('/edit/{id}','MasterSetupController@update')->name('master_setup.update');
+            Route::any('/delete/{id}','MasterSetupController@delete')->name('master_setup.delete');
+            Route::post('/change-status','MasterSetupController@change_status')->name('master_setup.change_status');
         });
 
 

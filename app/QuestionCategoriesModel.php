@@ -10,7 +10,7 @@ class QuestionCategoriesModel extends Model
 
     protected $table = 'adm_mst_question_categories';
     protected $primaryKey = 'question_categories_id';
-    //protected $fillable = ['name','description', 'client_id', 'is_active', 'created_by', 'updated_by']; 
+    protected $fillable = ['name','description', 'client_id', 'is_active', 'created_by', 'updated_by']; 
 
 
     public static function getCategoriesName()
