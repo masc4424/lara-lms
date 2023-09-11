@@ -127,7 +127,7 @@
 }
 
 /*
-* Swal Popup
+* Custom Css
 ******************************************************************************/
 
 .light-style .swal2-popup .swal2-title {
@@ -141,4 +141,8 @@
 
 .dataTables_scrollBody {
   position: inherit !important;
+}
+
+.text-lms {
+  color: #5E3FB8;
 }
