@@ -127,10 +127,10 @@ $met = App\Setting::first();
                     {{ $gsetting->cpy_txt }}
                 </div>
                 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-                    <a href="{{ route('admin.index') }}" class="text-light">
+                    <a href="{{ route('admin.index') }}" class="text-light text-decoration-underline">
                         Terms of Service
                     </a> 
-                    <a href="{{ route('admin.index') }}" class="text-light">
+                    <a href="{{ route('admin.index') }}" class="text-light text-decoration-underline">
                         Privacy Policy
                     </a> 
                 </div>
