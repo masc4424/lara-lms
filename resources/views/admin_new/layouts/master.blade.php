@@ -107,7 +107,7 @@ $met = App\Setting::first();
               <span class="app-brand-logo demo">
                 <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo_mini) }}" alt="{{ $project_title }}"/>
               </span>
-              <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt=""/></span>
+              <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/></span>
             </a>
 
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -434,7 +434,7 @@ $met = App\Setting::first();
                       </a>
                     </li>
                     <li>
-                      <a class="dropdown-item" href="{{route('user.my_profile')}}">
+                      <a class="dropdown-item" href="{{route('user.my_security')}}">
                         <i class="ti ti-lock me-2 ti-sm"></i>
                         <span class="align-middle">Security</span>
                       </a>

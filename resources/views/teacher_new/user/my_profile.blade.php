@@ -47,7 +47,7 @@
       </li>
       <li class="nav-item" role="presentation">
         <a class="nav-link" 
-          href="{{route('user.security',$row->id)}}" 
+          href="{{route('user.my_security')}}" 
           aria-selected="true" 
           tabindex="-1">
           <i class="tf-icons ti ti-lock ti-xs me-1"></i>
