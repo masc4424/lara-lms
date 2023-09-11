@@ -35,6 +35,7 @@ return [
     'Donothaveanaccount' => 'Do not have an account',
     'StartLearning' => 'Sign Up and Start Learning',
     'Alreadyhaveanaccount' => 'Already have an account',
+    'ForgotPassword' => 'Forgot Password',
     'ResetPassword' => 'Reset Password',
     'E-MailAddress' => 'E-Mail Address',
     'Password' => 'Password',
