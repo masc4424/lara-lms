@@ -14,4 +14,4 @@ jobs:
         target-server: pp.arivoo.in
         username: pparivoodfgvcx
         password: ${{ secrets.FTP_PASSWORD }}
-        destination-path: /public_html
+        server-dir: /public_html
