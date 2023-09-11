@@ -13,6 +13,6 @@ jobs:
       with:
         server: pp.arivoo.in
         username: pparivoodfgvcx
-        password: ${{ secrets.FTP_PASSWORD }}
+        password: ${{ secrets.SSH_PRIVATE_KEY }}
         server-dir: /public_html/
         port: 22
