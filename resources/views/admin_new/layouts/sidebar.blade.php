@@ -9,12 +9,12 @@
 
   <!-- Master Setup -->
   @if(Gate::check('client.index') || Gate::check('All Permission'))
-  <!-- <li class="menu-item {{ Nav::hasSegment('master-setup') }}">
-    <a href="{{route('master_setup.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-settings"></i>
-      <div data-i18n="{{ __('adminstaticword.master_setup') }}">{{ __('adminstaticword.master_setup') }}</div>
-    </a>
-  </li> -->
+    <li class="menu-item {{ Nav::hasSegment('master-setup') }}">
+      <a href="{{route('master_setup.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-settings"></i>
+        <div data-i18n="{{ __('adminstaticword.master_setup') }}">{{ __('adminstaticword.master_setup') }}</div>
+      </a>
+    </li>
   @endif
 
   <!-- Academic Structure -->
