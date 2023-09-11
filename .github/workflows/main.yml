@@ -11,7 +11,7 @@ jobs:
     - name: 📂 Sync files
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
       with:
-        server: pp.arivoo.in
+        server: ftp.pp.arivoo.in
         username: pparivoodfgvcx
         password: ${{ secrets.SSH_PRIVATE_KEY }}
         server-dir: /public_html/
