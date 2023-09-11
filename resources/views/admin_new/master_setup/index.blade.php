@@ -36,7 +36,7 @@
     <div class="tab-pane fade @if($key==0) active show @endif" id="{{$header->code}}" role="tabpanel">
       <div class="row">
         <div class="col-12">
-          <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+          <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
             <h5 class="card-header">{{$header->name}}</h5>
             <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
               <i class="ti ti-plus me-1"></i>{{$header->name}}
