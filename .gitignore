@@ -6,3 +6,4 @@ server.php
 /public/.htaccess
 /public/lms_media
 /vendor
+.github/workflows
