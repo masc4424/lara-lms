@@ -723,6 +723,32 @@ class CourseController extends Controller
     }
   }
 
+  public function remove_students_by_section(Request $request, $id, $sid)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'course_student_id' => 'required|array',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $data = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)
+                                    ->whereIn('course_student_id', $request->course_student_id);
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> count($request->course_student_id). ' students has been removed.']);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    }
+  }
+
   public function section_student(Request $request, $id, $sid)
   {
     if ($request->ajax()) {
