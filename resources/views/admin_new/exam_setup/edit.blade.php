@@ -45,7 +45,7 @@
 				<a href="{{route('exam_setup.assignQuestionSelection',$per_info->examination_id)}}" class="step-trigger" aria-selected="false">
 					<span class="bs-stepper-circle">2</span>
 					<span class="bs-stepper-label">
-						<span class="bs-stepper-title">{{ __('adminstaticword.question_selection') }}</span>
+						<span class="bs-stepper-title">{{ __('adminstaticword.add_questions') }}</span>
 						<span class="bs-stepper-subtitle">Add Questions to exam paper</span>
 					</span>
 				</a>
