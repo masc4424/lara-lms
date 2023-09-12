@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
+use App\Course;
 
 use DB;
 
@@ -35,7 +36,7 @@ class LibraryCourseModel extends Model
 	public Static function getCourseList($library_id=null)
 	{
 
-		$sql = new course();
+		$sql = new Course();
 		$sql = $sql->leftJoin('adm_tran_library_course as lcs','lcs.courses_id','courses.id');
 		if($library_id)
 		{
