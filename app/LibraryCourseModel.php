@@ -5,6 +5,8 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
+use App\course;
+
 use DB;
 
 class LibraryCourseModel extends Model
