@@ -64,7 +64,7 @@ class LibraryController extends Controller
       $exam_templates = $exam_templates->where('lcs.library_course_id',$request->courseId);
     }
     
-    $programs = $exam_templates->selectRaw("adm_mst_library.*")->get();
+    $programs = $exam_templates->selectRaw("adm_mst_library.*")->groupBy('lcs.library_id')->get();
                           
       return DataTables::of($programs)
               ->addIndexColumn()
@@ -116,7 +116,7 @@ class LibraryController extends Controller
     //dd($request->input());
    
 
-    if($request->submit){
+    if($request->isMethod('post')){
    
       $validator = Validator::make($request->all(), [
         'name' => ['required',Rule::unique('adm_mst_library')->where('client_id',Auth::User()->client_id)],
@@ -238,7 +238,7 @@ class LibraryController extends Controller
 
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
 
    
