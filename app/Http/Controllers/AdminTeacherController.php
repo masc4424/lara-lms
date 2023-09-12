@@ -140,7 +140,7 @@ class AdminTeacherController extends Controller
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-          $insertData['gender'] = $request->gender;
+          $insertData['gender_id'] = $request->gender;
           $insertData['address'] = $request->address;
           $insertData['country_id'] = $request->country_id;
           $insertData['state_id'] = $request->state_id;
@@ -255,7 +255,7 @@ class AdminTeacherController extends Controller
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-          $insertData['gender'] = $request->gender;
+          $insertData['gender_id'] = $request->gender;
           $insertData['address'] = $request->address;
           $insertData['country_id'] = $request->country_id;
           $insertData['state_id'] = $request->state_id;
@@ -389,7 +389,7 @@ class AdminTeacherController extends Controller
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-          $insertData['gender'] = $request->gender;
+          $insertData['gender_id'] = $request->gender;
           $insertData['address'] = $request->address;
           $insertData['country_id'] = $request->country_id;
           $insertData['state_id'] = $request->state_id;

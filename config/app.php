@@ -267,7 +267,7 @@ return [
         'SEO' => Artesaos\SEOTools\Facades\SEOTools::class,
         'GetPermissionLabeHelperl' => App\Helpers\GetPermissionLabeHelperl::class,
         'SeoHelper' => App\Helpers\SeoHelper::class,
-
+        'GenderHelper' => App\Helpers\GenderHelper::class,
         'Tracker' => App\Helpers\Tracker::class,
         'Vimeo' => Vimeo\Laravel\Facades\Vimeo::class,
         'Youtube' => Alaouy\Youtube\Facades\Youtube::class,
