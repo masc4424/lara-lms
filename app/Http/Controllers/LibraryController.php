@@ -6,6 +6,8 @@ use App\Course;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
+
 use DB;
 use Image;
 use Auth;
@@ -63,7 +65,7 @@ class LibraryController extends Controller
     {
       $exam_templates = $exam_templates->where('lcs.library_course_id',$request->courseId);
     }
-    
+    $exam_templates = $exam_templates->where('adm_mst_library.client_id',Auth::User()->client_id);
     $programs = $exam_templates->selectRaw("adm_mst_library.*")->groupBy('lcs.library_id')->get();
                           
       return DataTables::of($programs)
@@ -77,9 +79,11 @@ class LibraryController extends Controller
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="'.route('library.integrated-question',$row->library_id).'" class="dropdown-item change-status" >Question</a>
+                              <a href="'.route('library.integrated-question',$row->library_id).'" class="dropdown-item change-status">Assign Questions</a>
                               <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->library_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->library_id).'" method="post">
+                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->library_id.'" data-action="'.route('library.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                              <div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_'.$row->library_id.'" data-title="'.$row->name.'" action="'.route("library.delete",$row->library_id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>
@@ -332,6 +336,42 @@ class LibraryController extends Controller
 
   
     //return view('admin.library.edit',$this->data);
+  }
+
+  /**
+   * Change Status : Active / Inactive
+   * @param Request
+   * @return JSON [success]
+   */
+  public function change_status(Request $request)
+  {
+    if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
+		{
+			//return response()->json(['error' => trans('flash.NoPermission')]);
+		}
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = LibraryModel::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Library'),'title'=>$data->name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
   }
 
   public function delete(Request $request,$library_id)

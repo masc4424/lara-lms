@@ -2,33 +2,40 @@
 
 $(function () {
 
-  var dt_ajax_table1 = '.datatables-ajax-1';
-  var dt_ajax_table2 = '.datatables-ajax-2';
+  var dt_ajax_table1 = '.datatables-ajax-1',
+      page1 = $('.card-datatable-1').data('page'),
+      ajaxUrl1 = $('.card-datatable-1').data('ajax-url');
+
+  var dt_ajax_table2 = '.datatables-ajax-2',
+      page2 = $('.card-datatable-2').data('page'),
+      ajaxUrl2 = $('.card-datatable-2').data('ajax-url');
   
   if (dt_ajax_table1.length) {
     var config1 = {
-      url: ajaxUrl,
+      url: ajaxUrl1,
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search "+page1.toLowerCase()+" here",
       },
       columns: [
-        {data: 'checkbox', name: 'checkbox', width: '10%'},
-
+        {data: 'library_integrate_question_id', name: 'library_integrate_question_id', width: '10%'},
         {data: 'question', name: 'question', width: '40%'},
-        
         {data: 'question_type', name: 'question_type', width: '25%'},
-
-        {data: 'action', name: 'action', width: '25%'},
-        
-
-        // {data: 'name', name: 'name', width: '25%'},
-        // {data: 'is_active', name: 'is_active', width: '20%'},
-        // {data: 'terms', name: 'terms', width: '30%'},
-        // {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
-
+        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"},
       ],
       columnDefs  : [
-        
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="library_integrate_question_id[]" data-tab="#navs-justified-home" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-home">'
+          }
+        },
         { 
           targets: 3, 
           orderable:  false,
@@ -39,22 +46,28 @@ $(function () {
      var config2 = {
       url: ajaxUrl2,
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search "+page2.toLowerCase()+" here",
       },
       columns: [
-        
-
-        {data: 'checkbox', name: 'checkbox', width: '10%'},
-
+        {data: 'question_id', name: 'question_id', width: '10%'},
         {data: 'question', name: 'question', width: '40%'},
-        
         {data: 'question_type', name: 'question_type', width: '25%'},
-
-        {data: 'action', name: 'action', width: '25%'},
-        
+        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"},
       ],
       columnDefs  : [
-        
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="question_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
+          }
+        },
         { 
           targets: 3, 
           orderable:  false,
@@ -76,17 +89,39 @@ $(function () {
     
   }
 
+  loadSelect2();
 
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-    var table = $(e.target).data("table")
+    var table = $(e.target).data("table");
+    var currentTab = $(e.target).data("bs-target");
     if(table==2) {
       loadDT(dt_ajax_table2, config2);
     } else {
       loadDT(dt_ajax_table1, config1);
     }
-    
+    btnEnableDisable(currentTab);
   });
+
+  $(document).on('change','.form-check-input', function() {
+    var currentTab = $(this).data('tab');
+    btnEnableDisable(currentTab);
+  })
+  
+  function btnEnableDisable(currentTab)
+  {
+    if($(currentTab).find('input.dt-checkboxes:checked').length>0) {
+      if($(currentTab).find('button').hasClass('btn-secondary')) {
+        $(currentTab).find('button').removeClass('btn-secondary').addClass('btn-primary');
+      }
+      $(currentTab).find('button').prop('disabled', false);
+    } else {
+      if($(currentTab).find('button').hasClass('btn-primary')) {
+        $(currentTab).find('button').removeClass('btn-primary').addClass('btn-secondary');
+      }
+      $(currentTab).find('button').prop('disabled', true);
+    }
+  }
 
   $(document).on('change', '.filter_data', function() {
 

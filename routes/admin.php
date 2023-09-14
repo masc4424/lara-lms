@@ -209,7 +209,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::get('/','LibraryController@index')->name('library');
             Route::any('/create','LibraryController@create')->name('library.create');
             Route::any('/edit/{id}','LibraryController@edit')->name('library.edit');
-            
+            Route::post('/change-status','LibraryController@change_status')->name('library.change_status');
 
             Route::any('/delete/{id}','LibraryController@delete')->name('library.delete');
 

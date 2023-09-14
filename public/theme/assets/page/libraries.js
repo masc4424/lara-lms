@@ -1,23 +1,37 @@
 'use strict';
 
 $(function () {
-  var dt_ajax_table = '.datatables-ajax';
   
+  var dt_ajax_table = '.datatables-ajax',
+      page = $('.card-datatable').data('page'),
+      ajaxUrl = $('.card-datatable').data('ajax-url');
   if (dt_ajax_table.length) {
     var config = {
       url: ajaxUrl,
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        emptyTable: "<div class='mt-4 mb-3'>No "+page.toLowerCase()+" added yet. Click on the button below to add new one</div><div class='mb-4'>"+$('.create-button').html()+"</div>",
       },
       columns: [
-         {data: 'checkbox', name: 'checkbox', width: '10%'},
+        {data: 'library_id', name: 'library_id', width: '10%'},
         {data: 'name', name: 'name', width: '45%'},
-
         {data: 'is_active', name: 'is_active', width: '10%'},
-        
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
-      columnDefs  : [
+      columnDefs: [
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="library_id[]" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
         {
           targets: 2,
           render: function (data, type, full, meta) {
@@ -35,15 +49,55 @@ $(function () {
           }
         },
         { 
-          targets: 2, 
+          targets: 3, 
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      },
+      fnDrawCallback: function (settings) {
+        if($(dt_ajax_table).find('.dataTables_empty').length==0) {
+          $(".create-button").removeClass('d-none')
+        } else {
+          $(".create-button").addClass('d-none')
+        }
+      },
     };
     loadDT(dt_ajax_table, config);
   }
+  loadSelect2();
 
+  // Change Status
+  $(document).on('click', '.change-status', function() {
+    var id = $(this).data('id'),
+        status = $(this).data('inverse-status'),
+        ajaxUpdateStatusUrl = $(this).data('action');
+    if(id && status)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateStatusUrl,
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  })
 
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();

@@ -2,14 +2,14 @@
   <div class="mb-3">
     <div class="form-group">
       <label for="term_name" class="form-label">{{ __('adminstaticword.name') }} <span class="text-danger">*</span></label>
-      <input type="text" id="name" name="name" class="form-control" placeholder="Enter the title for the term" value="{{$per_info->name}}" required>
+      <input type="text" id="name" name="name" class="form-control" placeholder="Enter the name of the library" value="{{$per_info->name}}" required>
     </div>
   </div>
 
   <div class="mb-3">
     <div class="form-group">
       <label for="term_name" class="form-label">{{ __('adminstaticword.Description') }} </label>
-      <input type="text" id="description" name="description" class="form-control" placeholder="Enter the title for the term" value="{{$per_info->description}}">
+      <input type="text" id="description" name="description" class="form-control" placeholder="Enter description here" value="{{$per_info->description}}">
     </div>
   </div>
 

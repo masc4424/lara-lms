@@ -29,6 +29,10 @@ document.addEventListener('DOMContentLoaded', function (e) {
               },
               emailAddress: {
                 message: 'Please enter valid email address'
+              },
+              stringLength: {
+                max: 64,
+                message: 'Your email address should not exceed more than 64 charecters'
               }
             }
           },
@@ -49,8 +53,9 @@ document.addEventListener('DOMContentLoaded', function (e) {
                 message: 'Please enter your password'
               },
               stringLength: {
-                min: 6,
-                message: 'Password must be more than 6 characters'
+                min: 8,
+                max: 12,
+                message: 'Password must be atleast 8 and not more than 12 characters'
               }
             }
           },
