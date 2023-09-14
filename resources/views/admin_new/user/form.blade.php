@@ -67,19 +67,19 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.FirstName') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="fname" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.FirstName') }}" name="fname" @if(!empty($row->fname)) value="{{$row->fname}}" @endif />
+                <input type="text" id="fname" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.FirstName') }}" name="fname" @if(!empty($row->fname)) value="{{$row->fname}}" @else value="{{old('fname')}}" @endif />
               </div>
             </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.MiddleName') }} </label>
-                <input type="text" id="mname" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.MiddleName') }}" name="mname" @if(!empty($row->mname)) value="{{$row->mname}}" @endif />
+                <input type="text" id="mname" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.MiddleName') }}" name="mname" @if(!empty($row->mname)) value="{{$row->mname}}" @else value="{{old('mname')}}" @endif />
               </div>
             </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.LastName') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="lname" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}" name="lname" @if(!empty($row->lname)) value="{{$row->lname}}" @endif />
+                <input type="text" id="lname" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}" name="lname" @if(!empty($row->lname)) value="{{$row->lname}}" @else value="{{old('lname')}}" @endif />
               </div>
             </div>
           </div>
@@ -90,8 +90,9 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  </label>
                 <select id="gender" name="gender" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                   <option value="">Select</option>
+                  @php $selected_gender = isset($row->gender_id) ? $row->gender_id : old('gender'); @endphp
                   @foreach(GenderHelper::get() as  $gender)
-                  <option value="{{$gender->gender_id}}" {{(isset($row) && ($row->gender_id==$gender->gender_id)) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
+                  <option value="{{$gender->gender_id}}" {{($selected_gender==$gender->gender_id) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -99,13 +100,13 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }}  <span class="text-danger">*</span></label>
-                <input type="email" id="email" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="email" @if(!empty($row->email)) value="{{$row->email}}" @endif />
+                <input type="email" id="email" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="email" @if(!empty($row->email)) value="{{$row->email}}" @else value="{{old('email')}}" @endif />
               </div>
             </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Mobile') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="mobile" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" @if(!empty($row->mobile)) value="{{$row->mobile}}" @endif />
+                <input type="text" id="mobile" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" @if(!empty($row->mobile)) value="{{$row->mobile}}" @else value="{{old('mobile')}}" @endif />
               </div>
             </div>
           </div>
@@ -138,7 +139,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.rollNo') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="roll_no" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="roll_no" @if(!empty($program_students->roll_no)) value="{{$program_students->roll_no}}" @endif />
+                <input type="text" id="roll_no" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="roll_no" @if(!empty($program_students->roll_no)) value="{{$program_students->roll_no}}" @else value="{{old('roll_no')}}" @endif />
               </div>
             </div>
             <div class="col-md-4">

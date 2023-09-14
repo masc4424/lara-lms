@@ -12,29 +12,34 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'checkbox', name: 'checkbox', width: '25%'},
-
-        {data: 'name', name: 'name', width: '25%'},
-        
-        {data: 'email', name: 'email', width: '25%'},
-
+        {data: 'assign_exam_student_id', name: 'assign_exam_student_id', width: '5%'},
+        {data: 'name', name: 'name', width: '30%'},
+        {data: 'email', name: 'email', width: '40%'},
         {data: 'mobile', name: 'mobile', width: '25%'},
-        
-
-        // {data: 'name', name: 'name', width: '25%'},
-        // {data: 'is_active', name: 'is_active', width: '20%'},
-        // {data: 'terms', name: 'terms', width: '30%'},
-        // {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
-
       ],
       columnDefs  : [
-        
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="assign_exam_student_id[]" data-tab="#nav-assigned-student" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-assigned-student">'
+          }
+        },
         { 
           targets: 3, 
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
      var config2 = {
       url: ajaxUrl2,
@@ -42,24 +47,34 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'checkbox', name: 'checkbox', width: '25%'},
-        
-     
-        {data: 'name', name: 'name', width: '25%'},
-        
-        {data: 'email', name: 'email', width: '25%'},
-
+        {data: 'user_id', name: 'user_id', width: '5%'},
+        {data: 'name', name: 'name', width: '30%'},
+        {data: 'email', name: 'email', width: '40%'},
         {data: 'mobile', name: 'mobile', width: '25%'},
-        
       ],
       columnDefs  : [
-        
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" data-tab="#nav-new-assign" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-new-assign">'
+          }
+        },
         { 
           targets: 3, 
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
 
 
@@ -78,12 +93,13 @@ $(function () {
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     var table = $(e.target).data("table")
+    var currentTab = $(e.target).data("bs-target");
     if(table==2) {
       loadDT(dt_ajax_table2, config2);
     } else {
       loadDT(dt_ajax_table1, config1);
     }
-    
+    btnEnableDisable(currentTab);
   });
 
   // Change Status
@@ -206,6 +222,26 @@ $(function () {
     
   })
 });
+
+$(document).on('change','.form-check-input', function() {
+  var currentTab = $(this).data('tab');
+  btnEnableDisable(currentTab);
+})
+
+function btnEnableDisable(currentTab)
+{
+  if($(currentTab).find('input.dt-checkboxes:checked').length>0) {
+    if($(currentTab).find('button').hasClass('btn-secondary')) {
+      $(currentTab).find('button').removeClass('btn-secondary').addClass('btn-primary');
+    }
+    $(currentTab).find('button').prop('disabled', false);
+  } else {
+    if($(currentTab).find('button').hasClass('btn-primary')) {
+      $(currentTab).find('button').removeClass('btn-primary').addClass('btn-secondary');
+    }
+    $(currentTab).find('button').prop('disabled', true);
+  }
+}
 
 // validation
 $(function () {

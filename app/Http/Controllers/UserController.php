@@ -113,22 +113,12 @@ class UserController extends Controller
           'fname' => 'required',
           'lname' => 'required',
           'employee_id'=>'required',
-          'email'=>'required',
+          'email'=>'required|email|unique:users',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'role'=>'required',
           'dob'=>'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
-        /* Check unique account */
-        if($request->dob)
-        {
-          if(User::where('email',$request->email)->where('dob',Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d'))->count())
-          {
-            $validator->after(function ($validator){
-              $validator->errors()->add('Dubplicate Account', trans('adminstaticword.AllReadyHaveAccount'));
-            });
-          }
-        }
         if($validator->fails()) {
           return back()->withErrors($validator)->withInput();
         }

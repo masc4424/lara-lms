@@ -69,31 +69,46 @@ $(function () {
         toastr.error("Please select atleast one student");
         return false;
       } else {
-        var data = $(form).serialize();
-        $.ajax({
-          url: $(form).attr('action'),
-          data: data,
-          type: 'POST',
-          success: function(response) {
-            if(response.errors) {
-              Swal.fire({
-                title: 'Warning',
-                html:  ajaxError(response.errors),
-                icon: 'warning',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              });
-            } else {
-              loadDT(dt_ajax_table, config);
-              toastr.success(response.success);
-            }
+        Swal.fire({
+          title: 'Are you sure you want to remove students ?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes',
+          cancelButtonText: 'No',
+          customClass: {
+            confirmButton: 'btn btn-primary me-3',
+            cancelButton: 'btn btn-label-secondary'
           },
-          error: function(XMLHttpRequest, textStatus, errorThrown) {
-            toastr.error("Something went wrong! Please try again");
+          buttonsStyling: false
+        }).then(function (result) {
+          if (result.value) {
+            var data = $(form).serialize();
+            $.ajax({
+              url: $(form).attr('action'),
+              data: data,
+              type: 'POST',
+              success: function(response) {
+                if(response.errors) {
+                  Swal.fire({
+                    title: 'Warning',
+                    html:  ajaxError(response.errors),
+                    icon: 'warning',
+                    customClass: {
+                      confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                  });
+                } else {
+                  loadDT(dt_ajax_table, config);
+                  toastr.success(response.success);
+                }
+              },
+              error: function(XMLHttpRequest, textStatus, errorThrown) {
+                toastr.error("Something went wrong! Please try again");
+              }
+            });
           }
-        });
+        })
       }
     }
   });
