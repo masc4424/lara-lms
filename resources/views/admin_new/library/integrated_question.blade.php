@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_url', route('library'))
 @section('parent_title', __('adminstaticword.Libraries'))
-@section('title', __('adminstaticword.Assign'))
+@section('title',$per_info->name)
 @section('body')
 
 @if ($errors->any())
@@ -17,14 +17,6 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{__('adminstaticword.Question')}}</h5>
-    </div>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-12">
     <div class="card">
     <!-- <h5 class="card-header">FormValidation</h5> -->
       <div class="card-body">
@@ -33,7 +25,7 @@
 
      
         <div class="nav-align-top  mb-4">
-          <ul class="nav nav-tabs nav-fill" role="tablist">
+          <ul class="nav nav-tabs nav-fill me-0 ms-0" role="tablist">
             <li class="nav-item">
 
               <button
@@ -45,7 +37,7 @@
                 data-table="1"
                 aria-controls="navs-justified-home"
                 aria-selected="true">
-                <i class="tf-icons ti ti-home ti-xs me-1"></i> {{ __('adminstaticword.Already') }} {{ __('adminstaticword.Assign')}}
+                Assigned Questions
               </button>
             </li>
 
@@ -59,49 +51,31 @@
                 data-table="2"
                 aria-controls="navs-justified-profile"
                 aria-selected="false">
-                <i class="tf-icons ti ti-user ti-xs me-1"></i> {{ __('adminstaticword.New') }} {{ __('adminstaticword.Assign') }}
+                Select new questions
               </button>
             </li>
             
           </ul>
-          <div class="tab-content">
+          <div class="tab-content px-0">
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="navs-justified-home" role="tabpanel">
-
-
               <form id="exam_configuration_form" method="post" action="{{route('library.integrated-question',$per_info->library_id)}}">
-              {{csrf_field()}}
-
-        
-
-
-                <div class="card-datatable table-responsive border">
+                {{csrf_field()}}
+                <div class="d-flex justify-content-end mb-2">
+                  <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
+                    {{ __("adminstaticword.remove") }} {{ __("adminstaticword.Question") }}
+                  </button>
+                </div>
+                <div class="card-datatable card-datatable-1 table-responsive border" data-ajax-url="{{route('library.integrated-question-ajax',[$library_id,'assing'])}}" data-page="{{__('adminstaticword.Question')}}">
                   <table class="datatables-ajax-1 table">
                     <thead>
-
-              
-
-
                       <tr>
-                        
-
-                         <th><input type="checkbox" name=""></th>
-
+                         <th></th>
                           <th>{{ __('adminstaticword.Question') }}</th>
                           <th>{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Type') }} </th>
                           <th>{{ __('adminstaticword.Action') }}</th>
-
                       </tr>
                     </thead>
                   </table>
-                </div>
-
-                <div class="demo-inline-spacing mb-3 float-end">
-
-
-                <a href="" class="btn btn-outline-primary waves-effect"> {{ __('adminstaticword.Reset') }}</a>&nbsp;
-                <button name="submit" value="delete" class="btn btn-label-danger" > {{ __('adminstaticword.remove') }}</button>
-
-
                 </div>
 
 
@@ -123,7 +97,7 @@
 
                       <div class="col-md-2">
 
-                        <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+                        <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course" style="width:100%">
                           <option value="">Course</option>
                            @foreach($course_list as $key=>$value)
 
@@ -148,13 +122,13 @@
                 <form id="exam_configuration_form" method="post" action="{{route('library.integrated-question',$per_info->library_id)}}">
                 {{csrf_field()}}
 
-                  <div class="card-datatable table-responsive border">
+                  <div class="card-datatable card-datatable-2 table-responsive border" data-ajax-url="{{route('library.integrated-question-ajax',[$library_id,'new'])}}" data-page="{{__('adminstaticword.Question')}}">
                     <table class="datatables-ajax-2 table">
                       <thead>
                         <tr>
                           
 
-                          <th><input type="checkbox" name=""></th>
+                          <th></th>
 
                           <th>{{ __('adminstaticword.Question') }}</th>
                           <th>{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Type') }} </th>
@@ -165,11 +139,11 @@
                     </table>
                   </div>
 
-                  <div class="demo-inline-spacing mb-3 float-end">
+                  <div class="mt-3 mb-3 float-end">
                     <a href=""  class="btn btn-outline-primary waves-effect">
                       Clear All
                     </a>
-                    <button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect">Save Question</button>
+                    <button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Save Question</button>
                   </div>
                 </form>
 
@@ -195,21 +169,9 @@
 
 @section('scripts')
 <script>
-var page = "{{__('adminstaticword.Program')}}",
-    //ajaxUrl = "{{route('courseprogram.index')}}",
-    ajaxUrl = "{!! $dt_ajax_url !!}",
-    ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
-    is_new = "{!! $is_new !!}"
-    ajaxUpdateStatusUrl = "";
-    
+  var is_new = "{!! $is_new !!}";
 </script>
-<script src='{{asset(theme."assets/page/libraries_integrated_question.js")}}'></script>
-<script type="text/javascript">
-
-
-  
-
-</script>
+<script src='{{asset(theme."assets/page/libraries_integrated_question.js?v=".time())}}'></script>
 @endsection  
 
 

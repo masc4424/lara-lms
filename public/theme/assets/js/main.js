@@ -450,8 +450,9 @@ if (document.getElementById('layout-menu')) {
     $("[data-bs-toggle='popover']").popover('hide'); 
   });
 
-
-
+  $(document).on('hide.bs.modal','#backDropModal', function () {
+    loadSelect2();
+  });
 })();
 
 // ! Removed following code if you do't wish to use jQuery. Remember that navbar search functionality will stop working on removal.
@@ -759,6 +760,7 @@ function loadDT(table_id, config)
 {
   if(typeof config.data === "undefined") config.data = {datatable:true};
   if(typeof config.select === "undefined") config.select = [];
+  if(typeof config.searching === "undefined") config.searching = true;
   
   dtTable = $(table_id).dataTable({
     ajax: {
@@ -772,18 +774,17 @@ function loadDT(table_id, config)
     processing    : true,
     serverSide    : true,
     scrollX       : true,
-    scrollY:        false,
+    scrollY       : false,
     paging        : true,
     searchDelay   : 100,
+    searching     : config.searching,        
     order         : config.order,
     language      : config.language,
     columns       : config.columns,
     columnDefs    : config.columnDefs,
     select        : config.select,
     bDestroy      : true,
-    fnDrawCallback: function () {
-      loadPophover();
-    },
+    fnDrawCallback: config.fnDrawCallback,
   });
 }
 

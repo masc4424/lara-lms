@@ -15,30 +15,53 @@
   </div>
 
   @if(!empty($active_section->section_id))
+  <form id="validation-form" method="post" action="{{route('course.remove_students_by_section',[$row->id, $active_section->section_id])}}">
+  {{ csrf_field() }}
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
     <a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="{{$active_section->teachers}}" data-bs-original-title="Teachers" aria-describedby="popover841226">
       <i class="ti ti-chalkboard me-1"></i>
     </a>
-    <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-primary waves-effect waves-light form-section">
-      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
-    </a>
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+      <button type="submit" class="btn btn-label-danger waves-effect waves-light remove-student">
+        <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ __("adminstaticword.Students") }}
+      </button>
+      <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-primary waves-effect waves-light">
+        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
+      </a>
+    </div>
   </div>
   <div class="card">
-      <div class="card-datatable table" data-action="{{route('course.section_student',[$row->id, $active_section->section_id])}}">
-        <table class="datatables-ajax table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
-              <th>{{ __('adminstaticword.Email') }}</th>
-              <th>Unique id</th>
-              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-            </tr>
-          </thead>
-        </table>
+    <div class="card-datatable table" data-action="{{route('course.section_student',[$row->id, $active_section->section_id])}}">
+      <table class="datatables-ajax table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
+            <th>{{ __('adminstaticword.Email') }}</th>
+            <th>Unique id</th>
+            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
+  </div>
+  </form>
+  @endif
+
+@else
+
+  <div class="row mt-5 mb-5 justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card text-center mb-3">
+        <div class="card-body">
+          <h5 class="card-title">In order to enroll students, please create sections first</h5>
+          <a href="{{route('course.section',$row->id)}}" class="btn btn-primary waves-effect waves-light mt-4">
+            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Section") }}
+          </a>
+        </div>
       </div>
     </div>
-  @endif
+  </div>
 
 @endif
 

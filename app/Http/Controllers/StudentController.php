@@ -125,22 +125,23 @@ class StudentController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
-          'email'=>['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
+          'email'=> 'required|email|unique:users',
+          //'email'=> ['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
           /* Check unique account */
-          if($request->dob)
+          // if($request->dob)
 
-          {
-            if(User::where('email',$request->email)->where('dob',Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d'))->count())
-            {
-              $validator->after(function ($validator){
-                $validator->errors()->add('Dubplicate Account', trans('adminstaticword.AllReadyHaveAccount'));
-              });
-            }
-          }
+          // {
+          //   if(User::where('email',$request->email)->where('dob',Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d'))->count())
+          //   {
+          //     $validator->after(function ($validator){
+          //       $validator->errors()->add('Dubplicate Account', trans('adminstaticword.AllReadyHaveAccount'));
+          //     });
+          //   }
+          // }
           if($validator->fails()) {
             return back()->withErrors($validator)->withInput();
           }

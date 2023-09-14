@@ -1,8 +1,6 @@
 
 <!DOCTYPE html>
 
-<!DOCTYPE html>
-
 @php
 $language = Session::get('changed_language'); //or 'english' //set the system language
 $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
@@ -90,6 +88,7 @@ $met = App\Setting::first();
                     name="email"
                     placeholder="Enter your email"
                     value="{{old('email')}}"
+                    maxlength="65"
                     autofocus />
                 </div>
                 <div class="mb-3 form-password-toggle">
@@ -101,6 +100,7 @@ $met = App\Setting::first();
                       class="form-control"
                       name="password"
                       placeholder="Enter your password"
+                      maxlength="13"
                       aria-describedby="password" />
                     <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
                   </div>
@@ -127,10 +127,10 @@ $met = App\Setting::first();
                     {{ $gsetting->cpy_txt }}
                 </div>
                 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-                    <a href="{{ route('admin.index') }}" class="text-light text-decoration-underline">
+                    <a href="javascript:void(0);" class="text-light text-decoration-underline">
                         Terms of Service
                     </a> 
-                    <a href="{{ route('admin.index') }}" class="text-light text-decoration-underline">
+                    <a href="javascript:void(0);" class="text-light text-decoration-underline">
                         Privacy Policy
                     </a> 
                 </div>
@@ -168,6 +168,6 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/js/main.js")}}'></script>
 
     <!-- Page JS -->
-    <script src='{{asset(theme."assets/js/pages-auth.js")}}'></script>
+    <script src='{{asset(theme."assets/js/pages-auth.js?v=".time())}}'></script>
   </body>
 </html>

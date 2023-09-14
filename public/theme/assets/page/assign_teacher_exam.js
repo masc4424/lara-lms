@@ -1,6 +1,7 @@
 'use strict';
 
 $(function () {
+  loadSelect2();
   var dt_ajax_table1 = '.datatables-ajax-1';
   //var dt_ajax_table2 = '.datatables-ajax-2';
   
@@ -11,28 +12,34 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'checkbox', name: 'checkbox', width: '25%'},
-        
-        {data: 'user_id', name: 'user_id', width: '25%'},
-        {data: 'name', name: 'name', width: '25%'},
-        
-        {data: 'email', name: 'email', width: '30%'},
+        {data: 'user_id', name: 'user_id', width: '5%'},
+        {data: 'name', name: 'name', width: '30%'},
+        {data: 'email', name: 'email', width: '40%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
-
-        // {data: 'name', name: 'name', width: '25%'},
-        // {data: 'is_active', name: 'is_active', width: '20%'},
-        // {data: 'terms', name: 'terms', width: '30%'},
-        // {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
-
       ],
       columnDefs  : [
-        
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="teacher_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
+          }
+        },
         { 
           targets: 3, 
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
      
   }
@@ -40,10 +47,11 @@ $(function () {
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     var table = $(e.target).data("table")
-    
+      var currentTab = $(e.target).data("bs-target");
       loadDT(dt_ajax_table1, config1);
-    
-    
+      if(currentTab=='#navs-justified-profile') {
+        btnEnableDisable(currentTab);
+      }
   });
 
   // Change Status
@@ -165,6 +173,53 @@ $(function () {
     }
     
   })
+});
+
+$(document).on('change','.form-check-input', function() {
+  var currentTab = $(this).data('tab');
+  btnEnableDisable(currentTab);
+})
+
+function btnEnableDisable(currentTab)
+{
+  if($(currentTab).find('input.dt-checkboxes:checked').length>0) {
+    if($(currentTab).find('button').hasClass('btn-secondary')) {
+      $(currentTab).find('button').removeClass('btn-secondary').addClass('btn-primary');
+    }
+    $(currentTab).find('button').prop('disabled', false);
+  } else {
+    if($(currentTab).find('button').hasClass('btn-primary')) {
+      $(currentTab).find('button').removeClass('btn-primary').addClass('btn-secondary');
+    }
+    $(currentTab).find('button').prop('disabled', true);
+  }
+}
+
+$('.calculate_process').on('change',function(){
+  var calculate_process = $(this).val();
+  $('.assigned_student_amount').val('');
+  if(calculate_process == 'Automatic')
+  {
+
+    var student_count = Number($(this).attr('mata-student'));
+    var teacher_count = Number($(this).attr('mata-teacher'));
+    var remainder = student_count % teacher_count;
+    var devided_val = parseInt(student_count / teacher_count);
+    var lastRecode = devided_val + remainder;
+    var ch = 0;
+    $('.assigned_student_amount').each(function($i){
+      if(ch == 0)
+      {
+        $(this).val(lastRecode);
+      }
+      else
+      {
+        $(this).val(devided_val);
+      }
+      
+      $ch = 1;
+    });
+  }
 });
 
 // validation

@@ -684,6 +684,7 @@ return [
     'question_header'=>'Question Header',
     'view_question'=>'View Question',
     'add_question'=>'Add Question',
+    'add_questions'=>'Add Questions',
     'edit_question'=>'Edit Question',
     'view'=>'View',
     'edit'=>'Edit',

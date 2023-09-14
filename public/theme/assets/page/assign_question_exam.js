@@ -120,6 +120,8 @@ $(function () {
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
 
+  loadSelect2();
+
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
     var termText = $(this).data('title'),

@@ -20,6 +20,8 @@ return [
     'ScheduledSuccessfully'    => ':title is scheduled on :date',
     'PublishedSuccessfully'    => ':title is published on :date',
 
+    'DuplicateEmail' => 'Email already exists in this system. Please try with different Email',
+
     'CreatedSuccessfully' => 'Created Successfully',
     'NotCreatedSuccessfully' => 'Your Data Not Created Successfully',
     'DeletedError' => 'Not Deleted Please try again',

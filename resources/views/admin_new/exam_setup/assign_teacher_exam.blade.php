@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_url', route('exam_setup'))
-@section('parent_title', __('adminstaticword.Examination'))
-@section('title', __('adminstaticword.Assign'))
+@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
+@section('title',$per_info->name)
 @section('body')
 
 @if ($errors->any())
@@ -17,8 +17,8 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{__('adminstaticword.Teacher')}}</h5>
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
+      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Teachers')}}</h5>
     </div>
   </div>
 </div>
@@ -26,16 +26,10 @@
 <div class="row">
   <div class="col-12">
     <div class="card">
-    <!-- <h5 class="card-header">FormValidation</h5> -->
       <div class="card-body">
-
-
-
-     
-        <div class="nav-align-top nav-tabs-shadow mb-4">
-          <ul class="nav nav-tabs nav-fill" role="tablist">
+        <div class="nav-align-top mb-4">
+          <ul class="nav nav-tabs nav-fill me-0 ms-0" role="tablist">
             <li class="nav-item">
-
               <button
                 type="button"
                 class="nav-link active"
@@ -45,7 +39,7 @@
                 data-table="1"
                 aria-controls="navs-justified-home"
                 aria-selected="true">
-                <i class="tf-icons ti ti-home ti-xs me-1"></i> {{ __('adminstaticword.Already') }} {{ __('adminstaticword.Assign')}}
+                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.Teachers')}}
               </button>
             </li>
 
@@ -59,82 +53,50 @@
                 data-table="2"
                 aria-controls="navs-justified-profile"
                 aria-selected="false">
-                <i class="tf-icons ti ti-user ti-xs me-1"></i> {{ __('adminstaticword.New') }} {{ __('adminstaticword.Assign') }}
+                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Teachers') }}
               </button>
             </li>
-            
           </ul>
-          <div class="tab-content">
+          <div class="tab-content px-0">
             <div class="tab-pane fade show active" id="navs-justified-home" role="tabpanel">
-
-
-
-
-
-
-
-
               <div class="row">
                 <div class="col-md-12 col-xl-12">
-                  <div class="card shadow-none bg-transparent border border-primary mb-3">
+                  <div class="card shadow-none bg-transparent border mb-3">
                     <div class="card-body">
-                      
                       <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5>
-                      
-
-                   
-
-                      <div class="demo-inline-spacing mb-3">
-               
-                        <div class="switch mb-3">
-                          
-                          <input type="radio" class="calculate_process" name="season" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Manually">
-                          
-                          <span class="switch-label">Manually</span>
+                      <div class="form-group mb-3" id="exam_config_type_container">
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
+                          <label class="form-check-label" for="inlineRadio1">Manually</label>
                         </div>
-
-                        <div class="switch mb-3">
-                          
-                          <input type="radio" class="calculate_process" name="season" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
-                          
-                          <span class="switch-label">Automatic</span>
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio2" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
+                          <label class="form-check-label" for="inlineRadio2">Automatic</label>
                         </div>
                       </div>
-
-                  
                       <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignExamTeacherStudent',$per_info->examination_id)}}">
                       {{csrf_field()}}
                         <div class="table-responsive">
-                      
-                          
-
                           <table class="table">
-
                             <thead>
                               <tr>
-                                
                                 <th>Teacher Name</th>
                                 <th>No. OF STUDENT</th>
                                 <th>Action</th>
                               </tr>
-                              
-
                             </thead>
-
-                           
                             <tbody>
                               @foreach($teacher_info as $key=>$value)
                               <tr>
                                 <td>{{$value->fname}} {{$value->lname}} : [{{$value->id}}] <br>
                                   <small>{{$value->email}}</small>
                                 </td>
-                          
-                                <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="assigned_student_amount"></td>
+                                <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75"></td>
                                 <td>
                                   <div class="dropdown">
-                                    <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                    <a href="javascript:void(0);" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
                                       <i class="ti ti-dots-vertical"></i>
-                                    </button>
+                                    </a>
                                     <div class="dropdown-menu">
                                       <a class="dropdown-item" href="{{route('exam_setup.assignTeacherExamDetails',$value->assign_exam_teacher_id)}}"
                                         ><i class="ti ti-pencil me-1"></i> Edit</a
@@ -146,153 +108,80 @@
                                   </div>
                                 </td>
                               </tr>
-                              @endforeach
-
-                            
-                                    
+                              @endforeach   
                             </tbody>
                           </table>
-
-
-
-
-
-                            
                         </div>
-                        <br>
-
-
-                        <div class="float-end mb-3">
-
-                        <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}" class="btn btn-outline-primary waves-effect">{{ __('adminstaticword.Reset') }}</a>&nbsp;
-
-                        <button  type="submit" name="submit" value="submit" class="btn btn-label-primary" title=""> {{ __('adminstaticword.Integrated') }} {{__('adminstaticword.Teacher')}}  & {{__('adminstaticword.Student')}}</button>
-
-
+                        @if(count($teacher_info)>0)
+                        <div class="float-end mt-3 mb-3">
+                          <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
+                          <button  type="submit" name="submit" value="submit" class="btn btn-primary" title="">{{ __('adminstaticword.Save') }}</button>
                         </div>
+                        @endif
                       </form>
                     </div>
-
-                    
                   </div>
                 </div>
               </div>
-
-  
-
             </div>
 
-
-
-
-
             <div class="tab-pane fade" id="navs-justified-profile" role="tabpanel">
-
-               <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}">
+              <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}">
                 {{csrf_field()}}
-
-
-                                <div class="row">
-
+                <div class="row">
                   <div class="col-12">
-
-                    <div class="d-flex  gap-2 mb-3">
+                    <div class="d-flex gap-2 mb-3">
 
                       <div class="col-md-2">
-
-                        <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-
+                        <select id="term" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Term" style="width:100%">
                           <option value="">Term</option>
-
                         </select>
-
                       </div>
 
-
-
-                         <div class="col-md-2">
-
-                        <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-
+                      <div class="col-md-2">
+                        <select id="program" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Programme" style="width:100%">
                           <option value="">Programme</option>
-
                         </select>
-
                       </div>
 
-
-                         <div class="col-md-2">
-
-                        <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-
+                      <div class="col-md-2">
+                        <select id="course" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
                           <option value="">Course</option>
-
                         </select>
-
                       </div>
 
-
-                         <div class="col-md-2">
-
-                        <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-
+                      <div class="col-md-2">
+                        <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Section" style="width:100%">
                           <option value="">Section</option>
-
                         </select>
-
                       </div>
-
-
-
                     </div>
-
                   </div>
-
                 </div>
 
                 <div class="card-datatable table-responsive border">
                   <table class="datatables-ajax-1 table">
                     <thead>
                       <tr>
-                        
-
-                        <th><input type="checkbox" name=""></th>
-
-                        <th>{{ __('adminstaticword.UserId') }}</th>
+                        <th></th>
                         <th>{{ __('adminstaticword.Name') }}</th>
                         <th>{{ __('adminstaticword.EmailId') }} </th>
                         <th>{{ __('adminstaticword.Action') }}</th>
-
                       </tr>
                     </thead>
                   </table>
                 </div>
 
-                <div class="demo-inline-spacing mb-3 float-end">
+                <div class="mt-2 mb-3 float-end">
                   <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
                     Clear All
                   </a>
-                  <button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect">Save Question</button>
+                  <button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect">Assign</button>
                 </div>
-
-
             </div>
-
             {{-- End Next tab !--}}
-
-
-
-
-
-            
           </div>
         </div>
-           
-      
-
-
-
-
       </div>
     </div>
   </div>
@@ -327,90 +216,11 @@
 
 @section('scripts')
 <script>
-var page = "{{__('adminstaticword.Program')}}",
-
+var page = "{{__('adminstaticword.Teacher')}}",
     ajaxUrl = "{!! $dt_ajax_url_new !!}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/assign_teacher_exam.js")}}'></script>
-
-<script type="text/javascript">
-  $('.calculate_process').on('change',function(){
-  var calculate_process = $(this).val();
-  $('.assigned_student_amount').val('');
-
-  if(calculate_process == 'Automatic')
-  {
-
-    var student_count = Number($(this).attr('mata-student'));
-    var teacher_count = Number($(this).attr('mata-teacher'));
-    var remainder = student_count % teacher_count;
-    var devided_val = parseInt(student_count / teacher_count);
-    var lastRecode = devided_val + remainder;
-    var ch = 0;
-    $('.assigned_student_amount').each(function($i){
-      if(ch == 0)
-      {
-        $(this).val(lastRecode);
-      }
-      else
-      {
-        $(this).val(devided_val);
-      }
-      
-      $ch = 1;
-    });
-
-
-  }
-  
-  //console.log(calculate_process,',',student_count,',',teacher_count);
-
-});
-
-
-
-
-
-
-
-
-$(document).on('click', '.form-open', function() {
-    var title = $(this).data('title'),
-        ajaxFormUrl = $(this).data('action');
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"get",
-      url: ajaxFormUrl,
-      dataType : "json",
-      beforeSend:function(){ 
-        $('.modal[data-id="academicStructureModal"] .modal-title').html(title);
-        $('.modal[data-id="academicStructureModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-        $('.modal[data-id="academicStructureModal"] .modal-body').html(modal_ajax_loader);
-        $('.modal[data-id="academicStructureModal"]').modal('show');
-      },
-      success:function(data){
-        if(data.error) {
-          toastr.error(data.error);
-          $('.modal[data-id="academicStructureModal"]').modal('hide');
-        } else {
-          $('.modal[data-id="academicStructureModal"] form').attr('action',data.action)
-          $('.modal[data-id="academicStructureModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-          $('.modal[data-id="academicStructureModal"] .modal-body').html(data.html);
-          $('.modal[data-id="academicStructureModal"]').modal('show');
-          loadModalSelect2();
-        }
-
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        toastr.error("Something went wrong! Please try again");
-      }
-    });   
-  })
-
-</script>
 @endsection  
 
 

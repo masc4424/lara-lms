@@ -66,6 +66,7 @@ $(function () {
         return false;
       } else {
         var data = $(form).serialize();
+        var successURL = $(form).attr('success-url');
         $.ajax({
           url: $(form).attr('action'),
           data: data,
@@ -91,6 +92,10 @@ $(function () {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
+              }).then(function (result) {
+                if (result.value) {
+                  window.location.href = successURL;
+                }
               });
             }
           },

@@ -63,28 +63,55 @@ $(function () {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      if($(form).find('input[name="course_student_id[]"]:checked').length==0) {
+        toastr.error("Please select atleast one student");
+        return false;
+      } else {
+        Swal.fire({
+          title: 'Are you sure you want to remove students ?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes',
+          cancelButtonText: 'No',
+          customClass: {
+            confirmButton: 'btn btn-primary me-3',
+            cancelButton: 'btn btn-label-secondary'
+          },
+          buttonsStyling: false
+        }).then(function (result) {
+          if (result.value) {
+            var data = $(form).serialize();
+            $.ajax({
+              url: $(form).attr('action'),
+              data: data,
+              type: 'POST',
+              success: function(response) {
+                if(response.errors) {
+                  Swal.fire({
+                    title: 'Warning',
+                    html:  ajaxError(response.errors),
+                    icon: 'warning',
+                    customClass: {
+                      confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                  });
+                } else {
+                  loadDT(dt_ajax_table, config);
+                  toastr.success(response.success);
+                }
+              },
+              error: function(XMLHttpRequest, textStatus, errorThrown) {
+                toastr.error("Something went wrong! Please try again");
+              }
+            });
+          }
+        })
+      }
+    }
+  });
+  $('#validation-form').validate();
 });
 
-$('#validation-form').validate({
-  rules: {
-    "course_student_id[]": {
-      required: true,
-    }
-  },
-  messages: {
-    "course_student_id[]": {
-      required: "Please choose atleast one student",
-    }
-  },
-  errorElement: 'span',
-  errorPlacement: function (error, element) {
-    error.addClass('invalid-feedback');
-    element.closest('.form-group').append(error);
-  },
-  highlight: function (element, errorClass, validClass) {
-    $(element).addClass('is-invalid');
-  },
-  unhighlight: function (element, errorClass, validClass) {
-    $(element).removeClass('is-invalid');
-  }
-});
