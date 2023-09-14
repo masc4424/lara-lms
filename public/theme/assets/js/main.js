@@ -450,8 +450,9 @@ if (document.getElementById('layout-menu')) {
     $("[data-bs-toggle='popover']").popover('hide'); 
   });
 
-
-
+  $(document).on('hide.bs.modal','#backDropModal', function () {
+    loadSelect2();
+  });
 })();
 
 // ! Removed following code if you do't wish to use jQuery. Remember that navbar search functionality will stop working on removal.

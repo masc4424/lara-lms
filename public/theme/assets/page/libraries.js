@@ -185,7 +185,6 @@ $(function () {
           loadDatePicker();
           //loadSelect2();
         }
-
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         toastr.error("Something went wrong! Please try again");
