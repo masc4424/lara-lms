@@ -7,22 +7,18 @@ $grace_time = $have_grace_time == 'off' ? null : ($exam_info ? $exam_info->grace
 $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 @endphp
 
-<div class="card mt-3 py-2 px-3">
-	<div class="row">
+<div class="card mt-3 py-2 px-2">
+	<div class="row g-1">
 		<div class="col-md-4 col-xs-12">
 			<div class="card m-1">
-				<div class="card-body py-2">
-					<div class="row align-items-md-baseline">
-						<div class="col-md-7 col-xs-7">
-							<label class="form-label" for="question_navigation">{{ __('adminstaticword.question_navigation') }} <span class="text-danger">*</span></label>
-						</div>
-						<div class="col-md-5 col-xs-5">
-							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-								<input type="radio" class="btn-check" name="question_navigation" id="question_navigation1" value="y" checked="">
-								<label class="btn btn-outline-primary waves-effect" for="question_navigation1">{{ __('adminstaticword.Yes') }}</label>
-								<input type="radio" class="btn-check" name="question_navigation" id="question_navigation2" value="n">
-								<label class="btn btn-outline-primary waves-effect" for="question_navigation2">{{ __('adminstaticword.No') }}</label>
-							</div>
+				<div class="card-body px-2 py-2">
+					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+						<label class="form-label" for="question_navigation">{{ __('adminstaticword.question_navigation') }} <span class="text-danger">*</span></label>
+						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+							<input type="radio" class="btn-check" name="question_navigation" id="question_navigation1" value="y" checked="">
+							<label class="btn btn-outline-primary waves-effect" for="question_navigation1">{{ __('adminstaticword.Yes') }}</label>
+							<input type="radio" class="btn-check" name="question_navigation" id="question_navigation2" value="n">
+							<label class="btn btn-outline-primary waves-effect" for="question_navigation2">{{ __('adminstaticword.No') }}</label>
 						</div>
 					</div>
 				</div>
@@ -30,18 +26,14 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 		</div>
 		<div class="col-md-4 col-xs-12">
 			<div class="card m-1">
-				<div class="card-body py-2">
-					<div class="row align-items-md-baseline">
-						<div class="col-md-7 col-xs-7">
-							<label class="form-label" for="shuffle_question">{{ __('adminstaticword.shuffle_questions') }} <span class="text-danger">*</span></label>
-						</div>
-						<div class="col-md-5 col-xs-5">
-							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-								<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question1" checked="">
-								<label class="btn btn-outline-primary waves-effect" for="shuffle_question1">{{ __('adminstaticword.Yes') }}</label>
-								<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question2">
-								<label class="btn btn-outline-primary waves-effect" for="shuffle_question2">{{ __('adminstaticword.No') }}</label>
-							</div>
+				<div class="card-body px-2 py-2">
+					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+						<label class="form-label" for="shuffle_question">{{ __('adminstaticword.shuffle_questions') }} <span class="text-danger">*</span></label>
+						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+							<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question1" checked="">
+							<label class="btn btn-outline-primary waves-effect" for="shuffle_question1">{{ __('adminstaticword.Yes') }}</label>
+							<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question2">
+							<label class="btn btn-outline-primary waves-effect" for="shuffle_question2">{{ __('adminstaticword.No') }}</label>
 						</div>
 					</div>
 				</div>
@@ -49,18 +41,14 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 		</div>
 		<div class="col-md-4 col-xs-12">
 			<div class="card m-1">
-				<div class="card-body py-2">
-					<div class="row align-items-md-baseline">
-						<div class="col-md-7 col-xs-7">
-							<label class="form-label" for="template_name">{{ __('adminstaticword.exam_review_by_student') }} <span class="text-danger">*</span></label>
-						</div>
-						<div class="col-md-5 col-xs-5">
-							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-								<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student1" checked="">
-								<label class="btn btn-outline-primary waves-effect" for="exam_review_by_student1">{{ __('adminstaticword.Yes') }}</label>
-								<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student2">
-								<label class="btn btn-outline-primary waves-effect" for="exam_review_by_student2">{{ __('adminstaticword.No') }}</label>
-							</div>
+				<div class="card-body px-2 py-2">
+					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+						<label class="form-label" for="template_name">{{ __('adminstaticword.exam_review_by_student') }} <span class="text-danger">*</span></label>
+						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student1" checked="">
+							<label class="btn btn-outline-primary waves-effect" for="exam_review_by_student1">{{ __('adminstaticword.Yes') }}</label>
+							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student2">
+							<label class="btn btn-outline-primary waves-effect" for="exam_review_by_student2">{{ __('adminstaticword.No') }}</label>
 						</div>
 					</div>
 				</div>
@@ -82,18 +70,14 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 		<div class="row">
 			<div class="col-md-6 col-xs-12">
 				<div class="card m-1">
-					<div class="card-body py-2">
-						<div class="row align-items-md-baseline">
-							<div class="col-md-8 col-xs-7">
-								<label class="form-label" for="have_grace_time">{{ __('adminstaticword.HaveGraceTime') }} <span class="text-danger">*</span></label>
-							</div>
-							<div class="col-md-4 col-xs-5">
-								<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-									<input type="radio" class="btn-check" name="have_grace_time" id="have_grace_time1" value="on" {{$have_grace_time == 'on' ? 'checked' : ''}}>
-									<label class="btn btn-outline-primary waves-effect" for="have_grace_time1">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_grace_time" id="have_grace_time2"  value="off" {{$have_grace_time != 'on' ? 'checked' : ''}}>
-									<label class="btn btn-outline-primary waves-effect" for="have_grace_time2">{{ __('adminstaticword.No') }}</label>
-								</div>
+					<div class="card-body px-2 py-2">
+						<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+							<label class="form-label" for="have_grace_time">{{ __('adminstaticword.HaveGraceTime') }} <span class="text-danger">*</span></label>
+							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+								<input type="radio" class="btn-check" name="have_grace_time" id="have_grace_time1" value="on" {{$have_grace_time == 'on' ? 'checked' : ''}}>
+								<label class="btn btn-outline-primary waves-effect" for="have_grace_time1">{{ __('adminstaticword.Yes') }}</label>
+								<input type="radio" class="btn-check" name="have_grace_time" id="have_grace_time2"  value="off" {{$have_grace_time != 'on' ? 'checked' : ''}}>
+								<label class="btn btn-outline-primary waves-effect" for="have_grace_time2">{{ __('adminstaticword.No') }}</label>
 							</div>
 						</div>
 					</div>
@@ -104,18 +88,14 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 			</div>
 			<div class="col-md-6 col-xs-12">
 				<div class="card m-1">
-					<div class="card-body py-2">
-						<div class="row align-items-md-baseline">
-							<div class="col-md-8 col-xs-7">
-								<label class="form-label" for="template_name">{{__('adminstaticword.Is')}} {{__('adminstaticword.Fixed')}} {{__('adminstaticword.EndTime')}} <span class="text-danger">*</span></label>
-							</div>
-							<div class="col-md-4 col-xs-5">
-								<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-									<input type="radio" class="btn-check" name="is_fixed_end_time" id="is_fixed_end_time1" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
-									<label class="btn btn-outline-primary waves-effect" for="is_fixed_end_time1">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="is_fixed_end_time" id="is_fixed_end_time2" value="off" {{$is_fixed_end_time != 'on' ? 'checked' : ''}}>
-									<label class="btn btn-outline-primary waves-effect" for="is_fixed_end_time2">{{ __('adminstaticword.No') }}</label>
-								</div>
+					<div class="card- px-2 py-2">
+						<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+							<label class="form-label" for="template_name">{{__('adminstaticword.Is')}} {{__('adminstaticword.Fixed')}} {{__('adminstaticword.EndTime')}} <span class="text-danger">*</span></label>
+							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+								<input type="radio" class="btn-check" name="is_fixed_end_time" id="is_fixed_end_time1" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
+								<label class="btn btn-outline-primary waves-effect" for="is_fixed_end_time1">{{ __('adminstaticword.Yes') }}</label>
+								<input type="radio" class="btn-check" name="is_fixed_end_time" id="is_fixed_end_time2" value="off" {{$is_fixed_end_time != 'on' ? 'checked' : ''}}>
+								<label class="btn btn-outline-primary waves-effect" for="is_fixed_end_time2">{{ __('adminstaticword.No') }}</label>
 							</div>
 						</div>
 					</div>
@@ -151,7 +131,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 		<div class="card-body">
 			<div class="row px-1">
 				<div class="col-md-3 col-xs-12">
-					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}}<span class="text-danger">*</span></label>
+					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} <span class="text-danger">*</span></label>
 					<select id="course_id_0" name="course_id[0]" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
 						<option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
 						@foreach($client_course as $course)
@@ -175,18 +155,14 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 			<div class="row mt-4">
 				<div class="col-md-6 col-xs-12 negative-marks-container">
 					<div class="card m-1">
-						<div class="card-body py-2">
-							<div class="row align-items-md-baseline">
-								<div class="col-md-8 col-xs-7">
-									<label class="form-label" for="have_negative_marks">Negetive Marking (by %)</label>
-								</div>
-								<div class="col-md-4 col-xs-5">
-									<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
-										<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-										<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_negative_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
-									</div>
+						<div class="card-body px-2 py-2">
+							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+								<label class="form-label" for="have_negative_marks">Negetive Marking (by %)</label>
+								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
+									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
+									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_negative_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
 						</div>
@@ -197,18 +173,14 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 				</div>
 				<div class="col-md-6 col-xs-12 partial-marks-container">
 					<div class="card m-1">
-						<div class="card-body py-2">
-							<div class="row align-items-md-baseline">
-								<div class="col-md-8 col-xs-7">
-									<label class="form-label" for="have_partial_marks">Partial Marking (by %)</label>
-								</div>
-								<div class="col-md-4 col-xs-5">
-									<div class="btn-group have-partial-marks" role="group" aria-label="Basic radio toggle button group">
-										<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks0{{$i}}" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_partial_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-										<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks1{{$i}}" value="off" {{$is_fixed_end_time != 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_partial_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
-									</div>
+						<div class="card-body px-2 py-2">
+							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+								<label class="form-label" for="have_partial_marks">Partial Marking (by %)</label>
+								<div class="btn-group have-partial-marks" role="group" aria-label="Basic radio toggle button group">
+									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks0{{$i}}" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_partial_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
+									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks1{{$i}}" value="off" {{$is_fixed_end_time != 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_partial_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
 						</div>
@@ -221,18 +193,14 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 			<div class="row mt-4">
 				<div class="col-md-6 col-xs-12 same-marks-container">
 					<div class="card m-1">
-						<div class="card-body py-2">
-							<div class="row align-items-md-baseline">
-								<div class="col-md-8 col-xs-7">
-									<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
-								</div>
-								<div class="col-md-4 col-xs-5">
-									<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
-										<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-										<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks1{{$i}}"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_same_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
-									</div>
+						<div class="card-body px-2 py-2">
+							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+								<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
+								<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
+									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
+									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks1{{$i}}"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_same_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
 						</div>
@@ -272,7 +240,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 			</div>
 			<div class="row px-1">
 				<div class="{{($exam_template_type != 'snt') ? 'col-md-4' : 'col-md-3'}} col-xs-12">
-					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}}<span class="text-danger">*</span></label>
+					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} <span class="text-danger">*</span></label>
 					<select id="course_id_{{$i}}" name="course_id[{{$i}}]" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}">
 						<option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
 						@foreach($client_course as $course)
@@ -302,18 +270,14 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 			<div class="row mt-4">
 				<div class="col-md-6 col-xs-12 negative-marks-container">
 					<div class="card m-1">
-						<div class="card-body py-2">
-							<div class="row align-items-md-baseline">
-								<div class="col-md-8 col-xs-7">
-									<label class="form-label" for="have_negative_marks">Negetive Marking (by %) <span class="text-danger">*</span></label>
-								</div>
-								<div class="col-md-4 col-xs-5">
-									<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
-										<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-										<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_negative_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
-									</div>
+						<div class="card-body px-2 py-2">
+							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+								<label class="form-label" for="have_negative_marks">Negetive Marking (by %) <span class="text-danger">*</span></label>
+								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
+									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
+									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_negative_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
 						</div>
@@ -324,18 +288,14 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 				</div>
 				<div class="col-md-6 col-xs-12 partial-marks-container">
 					<div class="card m-1">
-						<div class="card-body py-2">
-							<div class="row align-items-md-baseline">
-								<div class="col-md-8 col-xs-7">
-									<label class="form-label" for="have_partial_marks">Partial Marking (by %) <span class="text-danger">*</span></label>
-								</div>
-								<div class="col-md-4 col-xs-5">
-									<div class="btn-group have-partial-marks" role="group" aria-label="Basic radio toggle button group">
-										<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks0{{$i}}" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_partial_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-										<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks1{{$i}}" value="off" {{$is_fixed_end_time != 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_partial_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
-									</div>
+						<div class="card-body px-2 py-2">
+							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+								<label class="form-label" for="have_partial_marks">Partial Marking (by %) <span class="text-danger">*</span></label>
+								<div class="btn-group have-partial-marks" role="group" aria-label="Basic radio toggle button group">
+									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks0{{$i}}" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_partial_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
+									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks1{{$i}}" value="off" {{$is_fixed_end_time != 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_partial_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
 						</div>
@@ -348,18 +308,14 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 			<div class="row mt-4">
 				<div class="col-md-6 col-xs-12 same-marks-container">
 					<div class="card m-1">
-						<div class="card-body py-2">
-							<div class="row align-items-md-baseline">
-								<div class="col-md-8 col-xs-7">
-									<label class="form-label" for="have_same_marks">Same marks for all questions</label>
-								</div>
-								<div class="col-md-4 col-xs-5">
-									<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
-										<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-										<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks1{{$i}}"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}}>
-										<label class="btn btn-outline-primary waves-effect" for="have_same_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
-									</div>
+						<div class="card-body px-2 py-2">
+							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+								<label class="form-label" for="have_same_marks">Same marks for all questions</label>
+								<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
+									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
+									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks1{{$i}}"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_same_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
 						</div>

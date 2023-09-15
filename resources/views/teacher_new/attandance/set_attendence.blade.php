@@ -1,7 +1,15 @@
 @extends(view_teacher.'/layouts.master')
 @section('title', 'Mark Attendance')
+@section('stylesheets')
+<style>
+.btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
+  color: #ffffff !important;
+  background-color: #7367f0 !important;
+  border-color: #7367f0 !important;
+}
+</style>
+@endsection
 @section('body')
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
