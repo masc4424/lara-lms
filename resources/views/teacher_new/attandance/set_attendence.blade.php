@@ -1,47 +1,7 @@
 @extends(view_teacher.'/layouts.master')
-
-@section('stylesheets')
-<style type="text/css">
-.switch .switch-toggle-slider {
-    width: 5.5rem;
-    height: 1.35rem;
-    font-size: 0.625rem;
-    line-height: 1.35rem;
-    border: 1px solid transparent;
-    top: 0;
-}
-
-.switch .switch-toggle-slider::after {
-    top: -1px;
-    margin: 0.25rem 0 0 0.25rem;
-    width: 0px;
-    height: 13px;
-}
-
-.switch .switch-toggle-slider {
-    width: 6.5rem;
-    height: 1.85rem;
-    font-size: 1.2rem;
-    line-height: 1.35rem;
-    border: 1px solid transparent;
-    top: 0;
-}
-
-.switch-off, .switch-on {
-    font-size: 15px;
-    height: 100%;
-    width: 100%;
-    text-align: center;
-    position: absolute;
-    top: 0;
-    transition-duration: 0.2s;
-    transition-property: left, right;
-}
-
-</style>
-
-@endsection
-
+@section('parent_url', route('library'))
+@section('parent_title', __('adminstaticword.Libraries'))
+@section('title', 'Mark Attendance')
 @section('body')
 
 @if(Session::has('success'))
@@ -62,6 +22,14 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">Mark Attendance</h5>
+    </div>
+  </div>
+</div>
 
 <div class="row">
 

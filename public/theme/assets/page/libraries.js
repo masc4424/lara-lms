@@ -61,7 +61,9 @@ $(function () {
         if($(dt_ajax_table).find('.dataTables_empty').length==0) {
           $(".create-button").removeClass('d-none')
         } else {
-          $(".create-button").addClass('d-none')
+          if($('.form-open').length>1) {
+            $(".create-button").addClass('d-none')
+          }
         }
       },
     };
