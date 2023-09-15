@@ -1,6 +1,4 @@
 @extends(view_admin.'/layouts.master')
-
-@section('parent_title', __('adminstaticword.Examination'))
 @section('title', __('adminstaticword.Libraries'))
 @section('body')
 

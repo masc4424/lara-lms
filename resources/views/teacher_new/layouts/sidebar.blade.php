@@ -20,7 +20,6 @@
 
 
   <!-- User -->
-  @if(Gate::check('question.index') || Gate::check('library') )
   <li class="menu-item {{ Nav::hasSegment(['question','exam_template','exam_setup'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
@@ -43,7 +42,6 @@
 
     </ul>
   </li>
-  @endif
 
   <li class="menu-item {{ Nav::isRoute('teacher.routine.index') }}">
     <a href="{{route('teacher.routine.index')}}" class="menu-link">
