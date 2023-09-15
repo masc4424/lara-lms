@@ -13,6 +13,7 @@ $(function () {
   if (dt_ajax_table1.length) {
     var config1 = {
       url: ajaxUrl1,
+      searching:false,
       language: {
         searchPlaceholder: "Search "+page1.toLowerCase()+" here",
       },

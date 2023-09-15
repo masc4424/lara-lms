@@ -912,6 +912,7 @@ return [
     'More'=>'More',
     'Security' => 'Security',
     'Login' => 'Login',
+    'Attendance' => 'Attendance',
 
     
 
