@@ -22,132 +22,106 @@
 @endif
 
 <div class="row">
-  <div class="col-9">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mt-2">
-      <div class="card col-md mb-4">
-        <div class="card-widget-separator-wrapper">
+  <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12">
+    <div class="row g-3">
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
+        <div class="card">
           <div class="card-body">
-            <div class="row gy-4 gy-sm-1">
-              <div class="col-sm-12 col-lg-12">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                  <div>
-                    <h4 class="mb-2">{{$student}}</h4>
-                    <p class="mb-0 fw-medium">Students</p>
-                  </div>
-                  <span class="avatar">
-                    <span class="avatar-initial bg-label-primary rounded-pill">
-                      <i class="ti-md ti ti-users text-body"></i>
-                    </span>
-                  </span>
-                </div>
+            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$student}}</h4>
+                <p class="mb-0 fw-medium">Students</p>
               </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-primary rounded-pill">
+                  <i class="ti-md ti ti-users text-body"></i>
+                </span>
+              </span>
             </div>
           </div>
         </div>
       </div>
-      <div class="card col-md mb-4">
-        <div class="card-widget-separator-wrapper">
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
+        <div class="card">
           <div class="card-body">
-            <div class="row gy-4 gy-sm-1">
-              <div class="col-sm-12 col-lg-12">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                  <div>
-                    <h4 class="mb-2">{{$teachers}}</h4>
-                    <p class="mb-0 fw-medium">Teachers</p>
-                  </div>
-                  <span class="avatar">
-                    <span class="avatar-initial bg-label-primary rounded-pill">
-                      <i class="ti-md ti ti-users text-body"></i>
-                    </span>
-                  </span>
-                </div>
+            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$teachers}}</h4>
+                <p class="mb-0 fw-medium">Teachers</p>
               </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-primary rounded-pill">
+                  <i class="ti-md ti ti-users text-body"></i>
+                </span>
+              </span>
             </div>
           </div>
         </div>
       </div>
-      <div class="card col-md mb-4">
-        <div class="card-widget-separator-wrapper">
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
+        <div class="card">
           <div class="card-body">
-            <div class="row gy-4 gy-sm-1">
-              <div class="col-sm-12 col-lg-12">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                  <div>
-                    <h4 class="mb-2">{{$admin}}</h4>
-                    <p class="mb-0 fw-medium">Academic Member</p>
-                  </div>
-                  <span class="avatar">
-                    <span class="avatar-initial bg-label-primary rounded-pill">
-                      <i class="ti-md ti ti-users text-body"></i>
-                    </span>
-                  </span>
-                </div>
+            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$admin}}</h4>
+                <p class="mb-0 fw-medium">Academic Member</p>
               </div>
-            </div>
-          </div>
-        </div>
-      </div>  
-    </div>
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-4">
-      <div class="card col-md mb-4">
-        <div class="card-widget-separator-wrapper">
-          <div class="card-body">
-            <div class="row gy-4 gy-sm-1">
-              <div class="col-sm-12 col-lg-12">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                  <div>
-                    <h4 class="mb-2">{{$active_programmes}}</h4>
-                    <p class="mb-0 fw-medium">Active Programmes</p>
-                  </div>
-                  <span class="avatar">
-                    <span class="avatar-initial bg-label-success rounded-pill">
-                      <i class="ti-md ti ti-stack-2 text-body text-success"></i>
-                    </span>
-                  </span>
-                </div>
-              </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-primary rounded-pill">
+                  <i class="ti-md ti ti-users text-body"></i>
+                </span>
+              </span>
             </div>
           </div>
         </div>
       </div>
-      <div class="card col-md mb-4">
-        <div class="card-widget-separator-wrapper">
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
+        <div class="card">
           <div class="card-body">
-            <div class="row gy-4 gy-sm-1">
-              <div class="col-sm-12 col-lg-12">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                  <div>
-                    <h4 class="mb-2">{{$active_courses}}</h4>
-                    <p class="mb-0 fw-medium">Active Courses</p>
-                  </div>
-                  <span class="avatar">
-                    <span class="avatar-initial bg-label-danger rounded-pill">
-                      <i class="ti-md ti ti-book text-body"></i>
-                    </span>
-                  </span>
-                </div>
+            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$active_programmes}}</h4>
+                <p class="mb-0 fw-medium">Active Programmes</p>
               </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-primary rounded-pill">
+                  <i class="ti-md ti ti-stack-2 text-body"></i>
+                </span>
+              </span>
             </div>
           </div>
         </div>
       </div>
-      <div class="card col-md mb-4">
-        <div class="card-widget-separator-wrapper">
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
+        <div class="card">
           <div class="card-body">
-            <div class="row gy-4 gy-sm-1">
-              <div class="col-sm-12 col-lg-12">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                  <div>
-                    <h4 class="mb-2">{{$active_terms}}</h4>
-                    <p class="mb-0 fw-medium">Active Terms</p>
-                  </div>
-                  <span class="avatar">
-                    <span class="avatar-initial bg-label-primary rounded-pill">
-                      <i class="ti-md ti ti-calendar-plus text-body"></i>
-                    </span>
-                  </span>
-                </div>
+            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$active_courses}}</h4>
+                <p class="mb-0 fw-medium">Active Courses</p>
               </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-danger rounded-pill">
+                  <i class="ti-md ti ti-book text-body"></i>
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$active_terms}}</h4>
+                <p class="mb-0 fw-medium">Active Terms</p>
+              </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-primary rounded-pill">
+                  <i class="ti-md ti ti-calendar-plus text-body"></i>
+                </span>
+              </span>
             </div>
           </div>
         </div>
@@ -155,25 +129,25 @@
     </div>
 
     <!-- Line Chart -->
-    <div class="col-12 mb-4">
-        <div class="card">
-          <div class="card-header d-flex justify-content-between">
-            <div>
-              <h5 class="card-title mb-0">Attendance</h5>
-              <!-- <small class="text-muted">Commercial networks & enterprises</small> -->
-            </div>
-            <div class="d-sm-flex d-none align-items-center">
-              <div class="col-md-12 col-12 mb-4">
-                <input type="text" id="bs-rangepicker-basic" class="form-control daterangepickr bg-label-secondary">
-              </div>
-            </div>
+    <div class="col-12 mt-3 mb-4">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between">
+          <div>
+            <h5 class="card-title mb-0">Attendance</h5>
+            <!-- <small class="text-muted">Commercial networks & enterprises</small> -->
           </div>
-          <div class="card-body">
-            <div id="lineChart"></div>
+          <div class="d-sm-flex d-none align-items-center">
+            <div class="col-md-12 col-12 mb-4">
+              <input type="text" id="bs-rangepicker-basic" class="form-control daterangepickr bg-label-secondary">
+            </div>
           </div>
         </div>
+        <div class="card-body">
+          <div id="lineChart"></div>
+        </div>
       </div>
-      <!-- /Line Chart -->
+    </div>
+    <!-- /Line Chart -->
 
     <div class="row">
       <div class="col-12">
@@ -254,10 +228,9 @@
       </div>
     </div>
   </div>
-  <div class="col-3">
+  <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
     <div class="align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
       <h5 class="card-header">Teacher Activity</h5>
-
       @foreach($today_list as $key=>$value)
       <div class="card mt-2">
         <div class="card-body">
