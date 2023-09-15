@@ -20,182 +20,134 @@
 
     <ul class="sidebar-menu" data-widget="tree">
       @if(Auth::user()->role != 2)
-      <li class="{{ Nav::isRoute('admin.index') }}"><a href="{{route('admin.index')}}" class="hvr-sweep-to-right"><i class="flaticon-home" aria-hidden="true"></i><span>{{ __('adminstaticword.Dashboard') }}</span></a></li>
 
-      @if(Gate::check('access_module.index') || Gate::check('access_module.view') || Gate::check('All Permission'))
-      <li class="{{ Nav::isRoute('access_module.index') }} {{ Nav::isRoute('access_module.view') }}""><a href="{{route('access_module.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.AccessModule') }}</span></a></li>
-      @endif
 
-      @if(Gate::check('package.index') || Gate::check('package.add') || Gate::check('package.edit') || Gate::check('All Permission'))
-      <li class="{{ Nav::isRoute('package.index') }} {{ Nav::isRoute('package.add') }} {{ Nav::isRoute('package.edit') }}"> <a href="{{route('package.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Package') }}</span></a></li>
-      @endif
+        <li class="{{ Nav::isRoute('admin.index') }}"><a href="{{route('admin.index')}}" class="hvr-sweep-to-right"><i class="flaticon-home" aria-hidden="true"></i><span>{{ __('adminstaticword.Dashboard') }}</span></a></li>
 
-      @if(Gate::check('client.index') || Gate::check('All Permission'))
-      <li class="{{ Nav::hasSegment('client') }}"><a href="{{route('client.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Client') }}</span></a></li>
-      @endif
+        @if(Gate::check('access_module.index') || Gate::check('access_module.view') || Gate::check('All Permission'))
+        <li class="{{ Nav::isRoute('access_module.index') }} {{ Nav::isRoute('access_module.view') }}"><a href="{{route('access_module.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.AccessModule') }}</span></a></li>
+        @endif
 
-      @if(Gate::check('client.index') || Gate::check('All Permission'))
-      <li class="{{ Nav::isRoute('master_setup.index') }}"><a href="{{route('master_setup.index')}}" class="hvr-sweep-to-right"><i class="flaticon-settings" aria-hidden="true"></i><span>{{ __('adminstaticword.master_setup') }}</span></a></li>
-      @endif
+        @if(Gate::check('package.index') || Gate::check('package.add') || Gate::check('package.edit') || Gate::check('All Permission'))
+        <li class="{{ Nav::isRoute('package.index') }} {{ Nav::isRoute('package.add') }} {{ Nav::isRoute('package.edit') }}"> <a href="{{route('package.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Package') }}</span></a></li>
+        @endif
+
+        @if(Gate::check('client.index') || Gate::check('All Permission'))
+        <li class="{{ Nav::hasSegment('client') }}"><a href="{{route('client.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Client') }}</span></a></li>
+        @endif
+
+        @if(Gate::check('client.index') || Gate::check('All Permission'))
+        <li class="{{ Nav::isRoute('master_setup.index') }}"><a href="{{route('master_setup.index')}}" class="hvr-sweep-to-right"><i class="flaticon-settings" aria-hidden="true"></i><span>{{ __('adminstaticword.master_setup') }}</span></a></li>
+        @endif
       
-      @if(Gate::check('academic_structure.index')||Gate::check('academic_structure.group.index')||Gate::check('academic_structure.level.index'))
-      <li class="{{ Nav::hasSegment('academic-structure') }}">
-        <a href="{{route('academic_structure.group.index')}}" class="hvr-sweep-to-right">
-          <i class="fa fa-sitemap" aria-hidden="true"></i><span>Academic Structure</span>
-        </a>
-      </li>
-      @endif
+        @if(Gate::check('academic_structure.index')||Gate::check('academic_structure.group.index')||Gate::check('academic_structure.level.index'))
+        <li class="{{ Nav::hasSegment('academic-structure') }}">
+          <a href="{{route('academic_structure.group.index')}}" class="hvr-sweep-to-right">
+            <i class="fa fa-sitemap" aria-hidden="true"></i><span>Academic Structure</span>
+          </a>
+        </li>
+        @endif
 
-      @if(Gate::check('user.index') || Gate::check('All Permission'))
-      <li class="{{ Nav::isRoute('user.index') }} {{ Nav::isRoute('user.create') }} {{ Nav::isRoute('user.edit') }}"><a href="{{route('user.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Users') }}</span></a></li>
-      @endif
-
-
-      @if(Gate::check('adminteacher.index') || Gate::check('adminteacher.create') || Gate::check('adminteacher.edit') || Gate::check('adminteacher.delete') || Gate::check('adminteacher.giveMultipleRole') )
-      <li class="{{ Nav::isRoute('adminteacher.index') }} {{ Nav::isRoute('adminteacher.create') }} {{ Nav::isRoute('adminteacher.edit') }} {{ Nav::isRoute('adminteacher.delete') }} {{ Nav::isRoute('adminteacher.giveMultipleRole') }}"><a href="{{route('adminteacher.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Teacher') }}</span></a></li>
-      @endif
-
-      @if(Gate::check('student.index') )
-      <li class="{{ Nav::isResource('admin/student') }}"><a href="{{route('student.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Student') }}</span></a></li>
-      @endif
-
-      @if(Gate::check('role.index') || Gate::check('All Permission'))
-      <li class="{{ Nav::isResource('role') }}"><a href="{{route('role.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.RolesAndPermissions') }}</span></a></li>
-      @endif
-
-      @if(Gate::check('course.program.index'))
-      <li class="{{ Nav::hasSegment('course-program') }}"><a href="{{route('courseprogram.index')}}" class="hvr-sweep-to-right"><i class="flaticon-interface" aria-hidden="true"></i>{{ __('adminstaticword.Program') }}</a></li>
-      @endif
+        @if(Gate::check('user.index') || Gate::check('All Permission'))
+        <li class="{{ Nav::isRoute('user.index') }} {{ Nav::isRoute('user.create') }} {{ Nav::isRoute('user.edit') }}"><a href="{{route('user.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Users') }}</span></a></li>
+        @endif
 
 
-      @if(Gate::check('course.templates.index') || Gate::check('course.index'))
-      <li class="{{ Nav::hasSegment(['course-template','course-mgt','course-structure'])}} treeview">
-        <a href="#" class="hvr-sweep-to-right">
-            <i class="flaticon-book"></i>{{ __('adminstaticword.Course') }}
+        @if(Gate::check('adminteacher.index') || Gate::check('adminteacher.create') || Gate::check('adminteacher.edit') || Gate::check('adminteacher.delete') || Gate::check('adminteacher.giveMultipleRole') )
+        <li class="{{ Nav::isRoute('adminteacher.index') }} {{ Nav::isRoute('adminteacher.create') }} {{ Nav::isRoute('adminteacher.edit') }} {{ Nav::isRoute('adminteacher.delete') }} {{ Nav::isRoute('adminteacher.giveMultipleRole') }}"><a href="{{route('adminteacher.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Teacher') }}</span></a></li>
+        @endif
+
+        @if(Gate::check('student.index') )
+        <li class="{{ Nav::isResource('admin/student') }}"><a href="{{route('student.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Student') }}</span></a></li>
+        @endif
+
+        @if(Gate::check('role.index') || Gate::check('All Permission'))
+        <li class="{{ Nav::isResource('role') }}"><a href="{{route('role.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.RolesAndPermissions') }}</span></a></li>
+        @endif
+
+        @if(Gate::check('course.program.index'))
+        <li class="{{ Nav::hasSegment('course-program') }}"><a href="{{route('courseprogram.index')}}" class="hvr-sweep-to-right"><i class="flaticon-interface" aria-hidden="true"></i>{{ __('adminstaticword.Program') }}</a></li>
+        @endif
+
+
+        @if(Gate::check('course.templates.index') || Gate::check('course.index'))
+        <li class="{{ Nav::hasSegment(['course-template','course-mgt','course-structure'])}} treeview">
+          <a href="#" class="hvr-sweep-to-right">
+              <i class="flaticon-book"></i>{{ __('adminstaticword.Course') }}
+              <i class="fa fa-angle-left pull-right"></i>
+          </a>                            
+
+          <ul class="treeview-menu">
+
+            @if(Gate::check('course.templates.index'))
+            <li class="{{ Nav::hasSegment('course-template') }}"><a href="{{route('coursetemplate.index')}}"><i class="flaticon-interface" aria-hidden="true"></i>{{ __('adminstaticword.Template') }}</a></li>
+            @endif
+
+            @if(Gate::check('course.index'))
+            <li class="{{ Nav::hasSegment(['course-mgt','course-structure']) }}"><a href="{{route('course.index')}}"><i class="flaticon-document" aria-hidden="true"></i><span>{{ __('adminstaticword.Course') }}</span></a></li>
+            @endif
+            
+          </ul>
+        </li>
+        @endif
+
+        @if(Gate::check('batch.index'))
+        <li class="{{ Nav::isResource('batch') }}"><a href="{{url('batch')}}" class="hvr-sweep-to-right"><i class="flaticon-interface" aria-hidden="true"></i><span>{{ __('adminstaticword.Batch') }}</span></a></li>
+        @endif
+
+
+        <li class="{{ Nav::isResource('holiday') }}"><a href="{{route('holiday.index')}}" class="hvr-sweep-to-right"><i class="flaticon-interface" aria-hidden="true"></i><span>{{ __('adminstaticword.Holiday') }}</span></a></li>
+
+        <li class="{{ Nav::isResource('routine') }}"><a href="{{route('routine.index')}}" class="hvr-sweep-to-right"><i class="flaticon-interface" aria-hidden="true"></i><span>{{ __('adminstaticword.Routine') }}</span></a></li>
+
+        @if(Gate::check('exam_management') || Gate::check('question.index')|| Gate::check('library') || Gate::check('exam_template')|| Gate::check('exam_setup'))
+        <li class="{{ Nav::hasSegment(['question','library','exam_template','exam_setup'])}} treeview">
+          <a href="#" class="hvr-sweep-to-right">
+            <i class="flaticon-document" aria-hidden="true"></i> <span>{{ __('adminstaticword.exam_management') }}</span>
+            <span class="pull-right-container">
             <i class="fa fa-angle-left pull-right"></i>
-        </a>                            
+            </span>
+          </a>
+          <ul class="treeview-menu">
 
-        <ul class="treeview-menu">
+            @if(Gate::check('question.index'))
+            <li class="{{ Nav::isResource('question') }}"><a href="{{route('question.index')}}"><i class="flaticon-document"></i>{{ __('adminstaticword.question_bank') }}</a></li>
+            @endif
+      
+            @if(Gate::check('library'))
+            <li class="{{ Nav::isResource('library') }}"><a href="{{route('library')}}"><i class="flaticon-document"></i>{{ __('adminstaticword.Library') }}</a></li>
+            @endif
 
-          @if(Gate::check('course.templates.index'))
-          <li class="{{ Nav::hasSegment('course-template') }}"><a href="{{route('coursetemplate.index')}}"><i class="flaticon-interface" aria-hidden="true"></i>{{ __('adminstaticword.Template') }}</a></li>
-          @endif
+            @if(Gate::check('exam_template'))
+            <li class="{{ Nav::isResource('exam_template') }}"><a href="{{route('exam_template')}}"><i class="flaticon-document"></i>{{ __('adminstaticword.question_paper') }}</a></li>
+            @endif
 
-          @if(Gate::check('course.index'))
-          <li class="{{ Nav::hasSegment(['course-mgt','course-structure']) }}"><a href="{{route('course.index')}}"><i class="flaticon-document" aria-hidden="true"></i><span>{{ __('adminstaticword.Course') }}</span></a></li>
-          @endif
+            @if(Gate::check('exam_setup'))
+            <li class="{{ Nav::isResource('exam_setup') }}"><a href="{{route('exam_setup')}}"><i class="flaticon-list"></i>{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Center') }}</a></li>
+            @endif
+
+          </ul>
+        </li>
+        @endif
+
+        @if(Gate::check('teacher.dashboard') || Gate::check('teacher.assessment') || Gate::check('teacher.reportsandanalytics'))  
+        <!-- <li class="{{ Nav::isRoute(['teacher.dashboard','teacher.assessment']) }}"><a href="{{route('teacher.dashboard')}}"  class="hvr-sweep-to-right"><i class="flaticon-web-browser" aria-hidden="true"></i><span>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Examination') }}</span></a></li> -->
           
-        </ul>
-      </li>
-      @endif
-
-      @if(Gate::check('batch.index'))
-      <li class="{{ Nav::isResource('batch') }}"><a href="{{url('batch')}}" class="hvr-sweep-to-right"><i class="flaticon-interface" aria-hidden="true"></i><span>{{ __('adminstaticword.Batch') }}</span></a></li>
-      @endif
-
-
-      <li class="{{ Nav::isResource('holiday') }}"><a href="{{route('holiday.index')}}" class="hvr-sweep-to-right"><i class="flaticon-interface" aria-hidden="true"></i><span>{{ __('adminstaticword.Holiday') }}</span></a></li>
-
-      <li class="{{ Nav::isResource('routine') }}"><a href="{{route('routine.index')}}" class="hvr-sweep-to-right"><i class="flaticon-interface" aria-hidden="true"></i><span>{{ __('adminstaticword.Routine') }}</span></a></li>
-
-      @if(Gate::check('exam_management') || Gate::check('question.index')|| Gate::check('library') || Gate::check('exam_template')|| Gate::check('exam_setup'))
-      <li class="{{ Nav::hasSegment(['question','library','exam_template','exam_setup'])}} treeview">
-        <a href="#" class="hvr-sweep-to-right">
-          <i class="flaticon-document" aria-hidden="true"></i> <span>{{ __('adminstaticword.exam_management') }}</span>
-          <span class="pull-right-container">
-          <i class="fa fa-angle-left pull-right"></i>
-          </span>
-        </a>
-        <ul class="treeview-menu">
-
-          @if(Gate::check('question.index'))
-          <li class="{{ Nav::isResource('question') }}"><a href="{{route('question.index')}}"><i class="flaticon-document"></i>{{ __('adminstaticword.question_bank') }}</a></li>
+          @if(Gate::check('teacher.reportsandanalytics_back'))  
+          <li class="{{ Nav::isRoute('teacher.reportsandanalytics') }}"><a href="{{route('teacher.reportsandanalytics')}}"  class="hvr-sweep-to-right"><i class="flaticon-report" aria-hidden="true"></i><span>{{ __('adminstaticword.ReportsAndAnalytics') }}</span></a></li>
           @endif
-    
-          @if(Gate::check('library'))
-          <li class="{{ Nav::isResource('library') }}"><a href="{{route('library')}}"><i class="flaticon-document"></i>{{ __('adminstaticword.Library') }}</a></li>
-          @endif
-
-          @if(Gate::check('exam_template'))
-          <li class="{{ Nav::isResource('exam_template') }}"><a href="{{route('exam_template')}}"><i class="flaticon-document"></i>{{ __('adminstaticword.question_paper') }}</a></li>
-          @endif
-
-          @if(Gate::check('exam_setup'))
-          <li class="{{ Nav::isResource('exam_setup') }}"><a href="{{route('exam_setup')}}"><i class="flaticon-list"></i>{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Center') }}</a></li>
-          @endif
-
-        </ul>
-      </li>
-      @endif
-
-      @if(Gate::check('teacher.dashboard') || Gate::check('teacher.assessment') || Gate::check('teacher.reportsandanalytics'))  
-      <!-- <li class="{{ Nav::isRoute(['teacher.dashboard','teacher.assessment']) }}"><a href="{{route('teacher.dashboard')}}"  class="hvr-sweep-to-right"><i class="flaticon-web-browser" aria-hidden="true"></i><span>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Examination') }}</span></a></li> -->
-      
-      @if(Gate::check('teacher.reportsandanalytics_back'))  
-      <li class="{{ Nav::isRoute('teacher.reportsandanalytics') }}"><a href="{{route('teacher.reportsandanalytics')}}"  class="hvr-sweep-to-right"><i class="flaticon-report" aria-hidden="true"></i><span>{{ __('adminstaticword.ReportsAndAnalytics') }}</span></a></li>
-      @endif
-      @endif
+        @endif
       @else
-      <li class="{{ Nav::isRoute('admin.index') }}"><a href="{{route('admin.index')}}" class="hvr-sweep-to-right"><i class="flaticon-web-browser" aria-hidden="true"></i><span>{{ __('adminstaticword.Dashboard') }}</span></a></li>
+        <li class="{{ Nav::isRoute('admin.index') }}"><a href="{{route('admin.index')}}" class="hvr-sweep-to-right"><i class="flaticon-web-browser" aria-hidden="true"></i><span>{{ __('adminstaticword.Dashboard') }}</span></a></li>
 
-      <li class="{{ Nav::isRoute('myexams.show') }}"><a href="{{route('myexams.show')}}" class="hvr-sweep-to-right"><i class="flaticon-web-browser" aria-hidden="true"></i><span>{{ __('frontstaticword.MyExams') }}</span></a></li>
+        <li class="{{ Nav::isRoute('myexams.show') }}"><a href="{{route('myexams.show')}}" class="hvr-sweep-to-right"><i class="flaticon-web-browser" aria-hidden="true"></i><span>{{ __('frontstaticword.MyExams') }}</span></a></li>
 
-      <li class="{{ Nav::isRoute('mycourse.list') }}"><a href="{{route('mycourse.list')}}" class="hvr-sweep-to-right"><i class="flaticon-web-browser" aria-hidden="true"></i><span>{{ __('adminstaticword.MyCourse') }}</span></a></li>
+        <li class="{{ Nav::isRoute('mycourse.list') }}"><a href="{{route('mycourse.list')}}" class="hvr-sweep-to-right"><i class="flaticon-web-browser" aria-hidden="true"></i><span>{{ __('adminstaticword.MyCourse') }}</span></a></li>
       @endif
     
        
-
-       
-
-
-
-
-      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         {{-- 
-
-
-
-        
-        
-
-
-
 
 
         <li class="{{ Nav::isRoute('meeting.create') }} {{ Nav::isRoute('zoom.show') }} {{ Nav::isRoute('zoom.edit') }} {{ Nav::isRoute('zoom.setting') }} {{ Nav::isRoute('zoom.index') }} {{ Nav::isRoute('meeting.show') }} {{ Nav::isRoute('bbl.setting') }} {{ Nav::isRoute('bbl.all.meeting') }} {{ Nav::isRoute('download.meeting') }} {{ Nav::isRoute('googlemeet.setting') }} {{ Nav::isRoute('googlemeet.index') }} {{ Nav::isRoute('googlemeet.allgooglemeeting') }} {{ Nav::isRoute('jitsi.dashboard') }} {{ Nav::isRoute('jitsi.create') }}  treeview">
@@ -537,12 +489,6 @@
         <li class="{{ Nav::isResource('directory') }}"><a href="{{url('directory')}}"><i class="flaticon-digital-marketing" aria-hidden="true"></i><span>{{ __('adminstaticword.Seo') }} {{ __('adminstaticword.Directory') }}</span></a></li>
 
         !--}}
-
-        
-
-
-        
-        
 
       </ul>
  

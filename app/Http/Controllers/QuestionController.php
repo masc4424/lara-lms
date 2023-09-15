@@ -162,7 +162,6 @@ class QuestionController extends Controller
     {
 
 
-      $this->data['all_data'] = QuestionModel::getInfo();
       $columnSort = array();
       $columnSort[0] =  [ 'targets' => 0, 'orderable'=> 0 ];
       $columnSort[1] =  [ 'targets' => 1, 'orderable'=> 1 ];
