@@ -25,7 +25,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">Mathematices (Today)</h5>
-      <h7 class="m-0 badge bg-label-primary"><a href=" javascript:void(0)">Total Student : 56</a></h7>
+      <h7 class="m-0 badge bg-label-primary"><a href=" javascript:void(0)">Total Student : 10</a></h7>
     </div>
   </div>
 </div>
@@ -34,7 +34,7 @@
     <div class="card-body">
       <div class="text-center">
         <label class="switch">
-          <input type="radio" class="switch-input" name="switches-square-stacked-radio">
+          <input type="radio" class="switch-input all-present" name="all_present_absent" value="1">
           <span class="switch-toggle-slider">
             <span class="switch-on"></span>
             <span class="switch-off"></span>
@@ -42,7 +42,7 @@
           <span class="switch-label">All Present</span>
         </label>
         <label class="switch">
-          <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
+          <input type="radio" class="switch-input all-absent" name="all_present_absent" value="0">
           <span class="switch-toggle-slider">
             <span class="switch-on"></span>
             <span class="switch-off"></span>
@@ -71,9 +71,9 @@
           </td>
           <td style="text-align: center;">
             <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-              <input type="radio" class="btn-check" name="attendance[{{$i}}]" id="attendance1{{$i}}">
+              <input type="radio" class="btn-check attendance present" name="attendance[{{$i}}]" id="attendance1{{$i}}" value="1">
               <label class="btn btn-outline-primary waves-effect" for="attendance1{{$i}}">Present</label>
-              <input type="radio" class="btn-check" name="attendance[{{$i}}]" id="attendance2{{$i}}">
+              <input type="radio" class="btn-check attendance absent" name="attendance[{{$i}}]" id="attendance2{{$i}}" value="0">
               <label class="btn btn-outline-primary waves-effect" for="attendance2{{$i}}">Absent</label>
             </div>
           </td>
@@ -94,6 +94,5 @@
 @endsection
 
 @section('scripts')
-<script>
-</script>
+<script src='{{asset(theme."assets/page/teacher/set_attendence.js?v=".time())}}'></script>
 @endsection
