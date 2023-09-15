@@ -667,6 +667,7 @@ return [
     'PayFlexiCallbackURL' => 'PayFlexi Callback URL',
     'question_master' => 'Question Master',
     'master_setup' => 'Master Setup',
+    'Master'=>'Master',
     'question_operation' => 'Question Operation',
     'question_type' => 'Question Type',
     'question_difficulty'=>'Question Difficulty',

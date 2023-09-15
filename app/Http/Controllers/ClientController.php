@@ -532,11 +532,6 @@ class ClientController extends Controller
       try {
 
 
-        
-
-
-
-        
 
         $insertId= 0;
 
@@ -663,6 +658,7 @@ class ClientController extends Controller
 
   public function accessPermission(Request $request,$client_id)
   {
+
 
     $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
 

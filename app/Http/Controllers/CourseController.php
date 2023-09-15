@@ -18,6 +18,7 @@ use Session;
 use Cookie;
 
 use App\Course;
+use App\MstCourse;
 use App\CourseInclude;
 use App\WhatLearn;
 use App\CourseChapter;
@@ -71,6 +72,9 @@ class CourseController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+
+
+ 
 
     public function index(Request $request)
     {

@@ -357,8 +357,20 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('/change-status','TermsController@change_status')->name('terms.change_status');
         });
 
+
+
         /* Course Management */
+
+        Route::prefix('course-mst')->group(function (){
+
+            Route::any('/','CourseMasterController@index')->name('course-mst.index');
+
+
+        });
+
         Route::prefix('course-mgt')->group(function (){
+            
+
             Route::any('/','CourseController@index')->name('course.index');
             Route::any('/create','CourseController@create')->name('course.create');
             Route::post('/store','CourseController@store')->name('course.store');
