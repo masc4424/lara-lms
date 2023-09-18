@@ -17,8 +17,8 @@ use Redirect;
 use Session;
 use Cookie;
 
-use App\Course;
-use App\MstCourse;
+
+
 use App\CourseInclude;
 use App\WhatLearn;
 use App\CourseChapter;
@@ -62,6 +62,10 @@ use App\CourseUser;
 use App\CoursePageModel;
 use App\MediaTypeModel;
 use App\CourseStudentModel;
+use App\Course;
+use App\MstCourse;
+use App\ProgramModel;
+use App\Terms;
 
 
 class CourseController extends Controller
@@ -78,6 +82,7 @@ class CourseController extends Controller
 
     public function index(Request $request)
     {
+
       if ($request->ajax()) {
 
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
@@ -88,6 +93,12 @@ class CourseController extends Controller
                     ->get();
         return DataTables::of($courses)
               ->addIndexColumn()
+
+              ->addColumn('programs', function($row){
+                $btn = '';
+                return $btn;
+              })
+
               ->addColumn('instructors', function($row){
                 $btn = '<a href="'.route('course.section',$row->id).'" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>';
                 return $btn;
@@ -107,17 +118,14 @@ class CourseController extends Controller
                   $btn.= '<a href="'.route("course.edit",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   return $btn;
               })
-              ->rawColumns(['instructors','action'])
+              ->rawColumns(['instructors','action','programs'])
               ->make(true);
       } else {
           if(!(Gate::check('All Permission') || Gate::check('course.index')))
           {
               return redirect()->back()->withErrors(trans('flash.NoPermission'));
           }
-          //$this->data['courses'] = Course::all();
-          //$this->data['gsettings'] = Setting::first();
-          //$this->data['create_btn'] = '<div class="create-btn pull-right"><a href="'.route('course.create').'" class="btn btn-primary" title="'.__('adminstaticword.Add').' '.__('adminstaticword.Course').'"><i class="fa fa-plus"></i> '. __('adminstaticword.Add').' '. __('adminstaticword.Course').'</a></div>';
-          //return view('admin.course.index', $this->data);
+      
           return view(view_admin.'.course.index');
       }
     }
@@ -172,6 +180,139 @@ class CourseController extends Controller
       // $academic_structure_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       // $templates = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();       
       // return view('admin.course.create',compact("academic_structure_group","templates")); 
+    }
+
+
+    public function chooseTerm(Request $request)
+    {
+      if($request->isMethod('post')) {
+        $rule  =  array(
+          'term' => 'required',
+     
+        );
+        $validator = Validator::make($request->all(),$rule);
+        if($validator->fails()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+     
+            $this->data['term']= $term_id = $request->input('term');
+
+            return redirect()->route('course.create_active_course', $term_id);
+        
+          
+        }
+      } else {
+        
+        $this->data['term_list'] = Terms::get();
+        $formHtml = view(view_admin.'.course.choose_term', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('course.choose_term')]);
+      }
+      
+    }
+
+
+    /*Create Active Course Index Page*/
+
+    public function createActiveCourse(Request $request,$term_id)
+    {
+
+     if ($request->ajax()) {
+
+        $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->leftJoin('users as u','cu.user_id','u.id')
+                    ->selectRaw('ROW_NUMBER() OVER (ORDER BY courses.id) as sl_no')
+                    ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                    ->selectRaw('"xyz" as assign_course')
+                    ->groupBy('courses.id')
+                    ->get();
+        return DataTables::of($courses)
+              ->addIndexColumn()
+
+              ->addColumn('programs', function($row){
+                $btn = '';
+                return $btn;
+              })
+
+           
+              ->addColumn('action', function($row){
+                  $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                          <div class="dropdown-menu dropdown-menu-end m-0">
+                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>
+                              <div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->id).'" method="post">
+                              '.csrf_field().'
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>
+                          </div>
+                          </div>';
+                  $btn.= '<a href="'.route("course.edit",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  return $btn;
+              })
+              ->rawColumns(['action','programs'])
+              ->make(true);
+      } 
+      else
+      {
+
+
+        $this->data['term_info'] = Terms::where('client_id',Auth::User()->client_id)->find($term_id);
+        //dd($this->data['term_info']);
+        return view(view_admin.'.course.create_active_course',$this->data);
+
+      }
+
+
+
+
+    }
+
+    /*Assign Tear ->program->course in popup*/
+
+    public function assignActiveCourse(Request $request,$term_id)
+    {
+
+      if($request->isMethod('post')) {
+        $rule  =  array(
+          'title' => 'required',
+          //'slug' => 'required|unique:courses,slug',
+          'academic_group_id' => 'required',
+          'academic_struct_id' => 'required',
+          'course_template_header_id' => 'required',
+        );
+        $validator = Validator::make($request->all(),$rule);
+        if($validator->fails()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+          DB::beginTransaction();
+          try {
+            $input = $request->all();
+            $input['client_id'] = Auth::User()->client_id;
+            if(!isset($request->featured)) {
+              $input['featured'] = 0;
+            }
+            $data = Course::create($input);
+            $data->save();
+            DB::commit();
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->title])]);
+          }
+          catch(Exception $e) {
+            DB::rollback(); 
+            return back();
+          }
+        }
+      } else {
+
+        $this->data['program_list'] = ProgramModel::get();
+        $this->data['course_list'] = MstCourse::get();
+
+       
+        $formHtml = view(view_admin.'.course.assign_active_course', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('course.assign_active_course',$term_id)]);
+      }
+
+
     }
 
     /**

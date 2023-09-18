@@ -913,7 +913,9 @@ return [
     'Security' => 'Security',
     'Login' => 'Login',
     'Attendance' => 'Attendance',
-    'SlNo'=>'SL No',
+    'SlNo'=>'SL No.',
+    'Choose'=>'Choose',
+    'Programme'=>'Programme',
 
     
 

@@ -207,6 +207,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('library')->group(function (){
 
             Route::get('/','LibraryController@index')->name('library');
+
             Route::any('/create','LibraryController@create')->name('library.create');
             Route::any('/edit/{id}','LibraryController@edit')->name('library.edit');
             Route::post('/change-status','LibraryController@change_status')->name('library.change_status');
@@ -382,6 +383,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             
 
             Route::any('/','CourseController@index')->name('course.index');
+            Route::any('/choose-term','CourseController@chooseTerm')->name('course.choose_term');
+            Route::any('/create_active_course/{term}','CourseController@createActiveCourse')->name('course.create_active_course');
+            Route::any('/assign_active_course/{term}','CourseController@assignActiveCourse')->name('course.assign_active_course');
             Route::any('/create','CourseController@create')->name('course.create');
             Route::post('/store','CourseController@store')->name('course.store');
             Route::any('/settings/{id}','CourseController@edit')->name('course.edit');

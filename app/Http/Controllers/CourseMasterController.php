@@ -98,7 +98,7 @@ class CourseMasterController extends Controller
 
               ->addColumn('title', function($row){
 
-                $title = '<a href="'.route("course.settings",$row->mst_courses_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->title.'</a>';
+                $title = '<a href="javascript:void(0);" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->title.'</a>';
 
                 return $title;
               })
@@ -272,11 +272,9 @@ class CourseMasterController extends Controller
           }
         }
       } else {
+
         $cor = Course::find($id);
-        // $academic_structure_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        // $academic_structure = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
-        // $templates = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-        // return view('admin.course.edit',compact('cor','academic_structure_group','academic_structure','templates'));
+ 
         $this->data['row'] = $cor;
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
