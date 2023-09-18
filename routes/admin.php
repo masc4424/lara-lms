@@ -365,6 +365,16 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/','CourseMasterController@index')->name('course-mst.index');
 
+            Route::any('/create','CourseMasterController@create')->name('course-mst.create');
+            Route::post('/store','CourseMasterController@store')->name('course-mst.store');
+            Route::any('/edit/{id}','CourseMasterController@edit')->name('course-mst.edit');
+
+
+            Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
+            Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
+
+            Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
+
 
         });
 

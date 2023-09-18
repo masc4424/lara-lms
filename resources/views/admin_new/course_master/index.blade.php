@@ -25,9 +25,17 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Course')}}</h5>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Course') }}">
+      <div class="float-end">
+
+      <a href="javascript:void(0);" class="btn btn-outline-primary waves-effect form-open" data-action="#" data-title="{{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Course') }}">
+        <i class="ti ti-upload me-1"></i>{{ __("adminstaticword.Bulk") }} {{ __("adminstaticword.Upload") }} {{ __("adminstaticword.Course") }}
+      </a>
+
+
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course-mst.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Course') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Course") }}
       </a>
+      </div>
     </div>
   </div>
 </div>
@@ -37,9 +45,10 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th>{{ __('adminstaticword.SlNo') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Instructors') }}</th>
+       
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
@@ -53,7 +62,7 @@
 <script>
 var page = "{{__('adminstaticword.Course')}}",
     ajaxUrl = "{{route('course-mst.index')}}",
-    ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
+    ajaxUpdateStatusUrl = "{{route('course-mst.change_status')}}";
 </script>
 <script src='{{asset(theme."assets/page/course_master.js")}}'></script>
 @endsection

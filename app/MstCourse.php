@@ -33,7 +33,9 @@ class MstCourse extends Model
     protected $primaryKey ='mst_courses_id'; 
 
     protected $fillable = [
+     'client_id', 'academic_group_id', 'academic_struct_id', 'course_template_header_id', 'user_id', 'title', 'course_code', 'short_detail', 'detail', 'course_credits', 'slug','is_active','preview_image','course_credits','is_elective_course'
     ];
+
 
     protected $casts = [
         'course_tags' => 'array'
