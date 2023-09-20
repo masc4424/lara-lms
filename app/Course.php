@@ -11,7 +11,7 @@ class Course extends Model
 {
     use HasTranslations;
     
-    public $translatable = ['title', 'short_detail', 'detail', 'requirement', 'text'];
+    public $translatable = [];
 
     /**
      * Convert the model instance to an array.

@@ -656,6 +656,7 @@ class CourseController extends Controller
 
     public function edit(Request $request, $id)
     {
+
       if($request->isMethod('post')) {
         $rule  =  array(
           'title' => 'required',
@@ -688,11 +689,11 @@ class CourseController extends Controller
         }
       } else {
         $cor = Course::find($id);
-        // $academic_structure_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        // $academic_structure = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
-        // $templates = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-        // return view('admin.course.edit',compact('cor','academic_structure_group','academic_structure','templates'));
+
+     
         $this->data['row'] = $cor;
+
+
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
@@ -1455,6 +1456,8 @@ class CourseController extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
+
+          dd($input);
           $input['client_id'] = Auth::User()->client_id;
           $input['term_id'] = 1;
           $input['created_by'] = Auth::User()->id;

@@ -89,8 +89,16 @@ $(function () {
 
   // validation
   $.validator.setDefaults({
+
     submitHandler: function(form){
       var data = $(form).serialize();
+
+      for(var instanceName in CKEDITOR.instances) {
+
+        CKEDITOR.instances[ instanceName ].updateElement();
+
+      }
+
       $.ajax({
         url: $(form).attr('action'),
         data: data,
