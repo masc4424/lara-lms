@@ -2,6 +2,15 @@
 @section('parent_url', route('exam_setup'))
 @section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
 @section('title', __('adminstaticword.New').' '. __('adminstaticword.Examination'))
+@section('stylesheets')
+<style>
+.btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
+  color: #ffffff !important;
+  background-color: #7367f0 !important;
+  border-color: #7367f0 !important;
+}
+</style>
+@endsection
 @section('body')
 
 @if ($errors->any())

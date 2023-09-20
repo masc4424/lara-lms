@@ -35,275 +35,210 @@
   </div>
 </div>
 
-<div class="row">
-  <div class="row mb-3">
-
-    <div class="col-md">
-      <div class="card mb-3">
-        <div class="row g-0">
-          <div class="col-md-2">
-          <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
-            <span class="badge bg-label-success rounded-circle p-2">
-              <i class="ti ti-user ti-lg"></i>
+<div class="row g-3">
+  <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12 mb-1">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+          <div>
+            <h5 class="mb-2 text-uppercase">Student Name</h5>
+            <p class="mb-0 fw-medium">{{$per_info->fname}} {{$per_info->lname}}</p>
+          </div>
+          <span class="avatar">
+            <span class="avatar-initial bg-label-primary rounded-pill">
+              <i class="ti-md ti ti-users text-body"></i>
             </span>
-          </div>
-          </div>
-          <div class="col-md-10">
-            <div class="card-body">
-              <h5 class="card-title">Student Name</h5>
-              <p class="card-text">
-               {{$per_info->fname}} {{$per_info->lname}}
-              </p>
-              
-            </div>
-          </div>
+          </span>
         </div>
       </div>
     </div>
-
-    <div class="col-md">
-      <div class="card mb-3">
-        <div class="row g-0">
-          <div class="col-md-2">
-          <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
-            <span class="badge bg-label-success rounded-circle p-2">
-              <i class="ti ti-book ti-lg"></i>
+  </div>
+  <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12 mb-1">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+          <div>
+            <h5 class="mb-2 text-uppercase">Course</h5>
+            <p class="mb-0 fw-medium">{{$per_info->course_title ? $per_info->course_title : 'All'}}</p>
+          </div>
+          <span class="avatar">
+            <span class="avatar-initial bg-label-primary rounded-pill">
+              <i class="ti-md ti ti-book text-body"></i>
             </span>
-          </div>
-          </div>
-          <div class="col-md-10">
-            <div class="card-body">
-              <h5 class="card-title">Course</h5>
-              <p class="card-text">
-               {{$per_info->course_title ? $per_info->course_title : '.'}}
-              </p>
-              
-            </div>
-          </div>
+          </span>
         </div>
       </div>
     </div>
-
-    <div class="col-md">
-      <div class="card mb-3">
-        <div class="row g-0">
-          <div class="col-md-2">
-          <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
-            <span class="badge bg-label-success rounded-circle p-2">
-              <i class="ti ti-clipboard-check ti-lg"></i>
+  </div>
+  <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12 mb-1">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+          <div>
+            <h5 class="mb-2 text-uppercase">Exam Name</h5>
+            <p class="mb-0 fw-medium">{{$per_info->exam_name }}</p>
+          </div>
+          <span class="avatar">
+            <span class="avatar-initial bg-label-primary rounded-pill">
+              <i class="ti-md ti ti-clipboard-check text-body"></i>
             </span>
-          </div>
-          </div>
-          <div class="col-md-10">
-            <div class="card-body">
-              <h5 class="card-title">Exam Name</h5>
-              <p class="card-text">
-               {{$per_info->exam_name }}
-              </p>
-              
-            </div>
-          </div>
+          </span>
         </div>
       </div>
     </div>
-
-    <div class="col-md">
-      <div class="card mb-3">
-        <div class="row g-0">
-          <div class="col-md-2">
-          <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
-            <span class="badge bg-label-success rounded-circle p-2">
-              <i class="ti ti-file-spreadsheet ti-lg"></i>
-
+  </div>
+  <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12 mb-1">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+          <div>
+            <h5 class="mb-2 text-uppercase">Total Marks</h5>
+            <p class="mb-0 fw-medium">{{$total_value->ecd_total_marks ? $total_value->ecd_total_marks : 'Not given'}}</p>
+          </div>
+          <span class="avatar">
+            <span class="avatar-initial bg-label-primary rounded-pill">
+              <i class="ti-md ti ti-file-spreadsheet text-body"></i>
             </span>
-          </div>
-          </div>
-          <div class="col-md-10">
-            <div class="card-body">
-              <h5 class="card-title">Total Marks</h5>
-              <p class="card-text">
-               {{$total_value->ecd_total_marks}}
-              </p>
-              
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>  
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6 col-md-12 col-sm-12 col-xs-12">
+    <div class="card mt-2 mb-4">
+      <div class="card-widget-separator-wrapper">
+        <div class="card-body card-widget-separator">
+          <div class="row gy-4 gy-sm-1">
+            <div class="col-sm-12 col-lg-4">
+              <div class="d-flex justify-content-between align-items-start card-widget-2 border-end pb-3 pb-sm-0">
+                <div>
+                  <h6 class="mb-2 text-uppercase text-primary">Total Questions</h6>
+                  <p class="mb-0 fw-medium">{{$total_value->ecd_max_attempt_question}}</p>
+                </div>
+              </div>
+              <hr class="d-none d-sm-block d-lg-none">
+            </div>
+            <div class="col-sm-12 col-lg-4">
+              <div class="d-flex justify-content-between align-items-start border-end pb-3 pb-sm-0 card-widget-2">
+                <div>
+                  <h6 class="mb-2 text-uppercase text-danger">To be Marked</h6>
+                  <p class="mb-0 fw-medium">{{$markd_question ? ($total_value->ecd_max_attempt_question - $markd_question) : 'All'}}</p>
+                </div>
+              </div>
+              <hr class="d-none d-sm-block d-lg-none">
+            </div>
+            <div class="col-sm-12 col-lg-4">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h6 class="mb-2 text-uppercase text-success">Questions Marked</h6>
+                  <p class="mb-0 fw-medium">{{$markd_question ? $markd_question : 'None'}}</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-  
-  <div class="row">
-    <div class="col-md-6">  
-
-      <div class="card-group mb-5">
-        <div class="card">
-          
-          <div class="card-body">
-            <h7>Total Questions</h7>
-            <p class="card-text">
-              {{$total_value->ecd_max_attempt_question}}
-            </p>
+  <div class="col-lg-6 col-md-12 col-sm-12 col-xs-12">
+    <div class="card mt-2 mb-4">
+      <div class="card-widget-separator-wrapper">
+        <div class="card-body card-widget-separator">
+          <div class="row gy-4 gy-sm-1">
+            <div class="col-sm-12 col-lg-6">
+              <div class="d-flex justify-content-between align-items-start pb-3 pb-sm-0 card-widget-2">
+                <div>
+                  <h6 class="mb-2 text-uppercase">Total Marks Obtained</h6>
+                  <p class="mb-0 fw-medium">{{$total_obtin_marks->total_obtin_marks}}</p>
+                </div>
+              </div>
+              <hr class="d-none d-sm-block d-lg-none">
+            </div>
+            <div class="col-sm-12 col-lg-6">
+              <div class="d-flex justify-content-md-end align-items-start">
+                <div>
+                  @if($total_value->ecd_max_attempt_question != $markd_question)
+                  <h4 class="m-0 badge bg-label-danger fs-6 rounded-pill"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{$markd_question ? $markd_question : 'No questions marked'}}</h4>
+                  @endif
+                </div>
+              </div>
+            </div>
           </div>
-         
-        </div>
-
-         <div class="card">
-          
-          <div class="card-body">
-            <h7>To Be Marked</h7>
-            <p class="card-text">
-             {{$markd_question ? ($total_value->ecd_max_attempt_question - $markd_question) : 'All'}}
-            </p>
-          </div>
-         
-        </div>
-
-         <div class="card">
-          
-          <div class="card-body">
-            <h7 style="font-size: 12px;">Questions Marked</h7>
-            <p class="card-text">
-             {{$markd_question ? $markd_question : 'None'}}
-            </p>
-          </div>
-         
         </div>
       </div>
     </div>
-
-    <div class="col-md-6">  
-
-      <div class="card-group mb-5">
-        <div class="card">
-          
-          <div class="card-body">
-            <h7>Total Marks Obtained</h7>
-            <p class="card-text">
-              {{$total_obtin_marks->total_obtin_marks}}
-            </p>
-          </div>
-         
-        </div>
-
-         <div class="card">
-          
-          <div class="card-body">
-           @if($total_value->ecd_max_attempt_question != $markd_question)
-                <span class="custom-badge text-danger"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{$markd_question ? $markd_question : 'No questions marked'}}  </span>
-                @endif
-          </div>
-         
-        </div>
-
-        
-      </div>
-    </div>
-    
   </div>
 </div>
 
-
-
 <div class="col-xl-12">
-  
-  <div class="nav-align-top nav-tabs-shadow mb-4">
-    <ul class="nav nav-tabs nav-fill" role="tablist">
+  <div class="nav-align-top mb-4">
+    <ul class="nav nav-pills nav-fill mb-2" role="tablist">
       <li class="nav-item">
         <button
           type="button"
-          class="nav-link active"
+          class="nav-link text-uppercase active"
           role="tab"
           data-bs-toggle="tab"
           data-bs-target="#navs-justified-home"
           aria-controls="navs-justified-home"
           aria-selected="true">
-          <i class="tf-icons ti ti-pencil ti-xs me-1"></i> Student Response
-          
+          Student Response
         </button>
       </li>
       
       <li class="nav-item">
         <button
           type="button"
-          class="nav-link"
+          class="nav-link text-uppercase"
           role="tab"
           data-bs-toggle="tab"
           data-bs-target="#navs-justified-messages"
           aria-controls="navs-justified-messages"
           aria-selected="false">
-          <i class="tf-icons ti ti-file-spreadsheet ti-xs me-1"></i> View Files
+          View Files
         </button>
       </li>
     </ul>
-    <div class="tab-content">
-
-
-
+    <div class="tab-content px-0">
       <div class="tab-pane fade show active" id="navs-justified-home" role="tabpanel">
-
         <form action="{{route('teacher.assessment-store',$per_info->assign_exam_teacher_student_id) }}" method="POST" id="myForm" enctype="multipart/form-data">
         {{ csrf_field() }}
           <div class="col-md-12 col-sm-12">
-            <div class="card overflow-hidden mb-4" style="height: 400px">
-
-            
-            
+            <div class="card overflow-hidden mb-4 shadow-none" style="height: 400px">
               <div class="card-body vertical-example" id="vertical-example">
                 @foreach($question_info as $key=>$value)
-                  
                   <div class="col-xl-12 col-md-12 col-12 mb-md-0 mb-4">
-                    <div
-                      class="d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column m-sm-3 m-0">
+                    <div class="d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column m-0">
                       <div class="mb-xl-0 mb-4">
-                
                         <h4 class="fw-medium mb-2">Question {{$key+1}} :</h4>
                         <p class="mb-2">{!! $value->question_txt !!}</p>
-                       
                       </div>
                       <div>
-                        
-                      <div class="d-flex mb-2 pt-1">
-
-                        <span class="input-group-text">Marks</span>
-                        <input type="text" aria-label="First name" class="form-control bg-gradient-light" type="text" name="weightage[{{$value->question_id}}]" value="{{$value->weightage}}" readonly>
-                     
-                      </div>
-
-                      <div class="d-flex mb-2 pt-1">
-                      
-                        <span class="input-group-text">Enter Marks Scored</span>
-                        <input type="text" aria-label="First name" class="form-control" type="text" name="scored[{{$value->question_id}}]" value="{{$value->marks}}">
-
-                      </div>
-                        
+                        <div class="input-group">
+                          <span class="input-group-text" id="basic-addon11">Marks</span>
+                          <input type="text" aria-label="First name" class="form-control bg-gradient-light" type="text" name="weightage[{{$value->question_id}}]" value="{{$value->weightage}}" readonly>
+                        </div>
+                        <div class="input-group mt-2">
+                          <span class="input-group-text" id="basic-addon11">Enter Marks Scored</span>
+                          <input type="text" aria-label="First name" class="form-control" type="text" name="scored[{{$value->question_id}}]" value="{{$value->marks}}">
+                        </div>
                       </div>
                     </div>
                   </div>
-
-
                   
-                  <div class="col-xl-12 col-md-12 col-12 mb-md-0 mb-4">
-                        
-                    <div class="float-end demo-inline-spacing">
-
-                     
+                  <div class="col-xl-12 col-md-12 col-12 mt-3 mb-4">   
+                    <div class="float-end">
                       <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.add_feedback',[$per_info->assign_exam_teacher_student_id,$value->question_id])}}" data-title="{!! $value->question_txt !!}">ADD A FEEDBACK</button>
-                      
                       <button type="button" class="btn btn-warning waves-effect waves-light">VIEW RUBRIC</button>
                     </div>
-
                     <div class="clearfix"></div>
-                    
-                    <div class="overflow-hidden border mt-3 mb-12 px-3" style="height: 400px">
+                    <div class="overflow-hidden border mt-3 px-3" style="height: 400px">
                       <p>{!! $value->desc_ans1 !!}</p>
                     </div>
                   </div>
-                            
-
-
-                  <hr class="my-0" />
-
-
                 @endforeach  
               </div>
 
@@ -320,20 +255,14 @@
             </div>
           </div>
         </form>
-
-      </div>
-
-
-
-           
+      </div>   
       <div class="tab-pane fade" id="navs-justified-messages" role="tabpanel">
-    
         <form action="{{route('teacher.assessment-store',$per_info->assign_exam_teacher_student_id) }}" method="POST" id="myFormpdf" enctype="multipart/form-data">
           {{ csrf_field() }}
-
-              <div class="row">
-                <div class="col-xl-12">
-                  
+          <div class="row">
+            <div class="col-xl-12">
+              <div class="card overflow-hidden mb-4 shadow-none">
+                <div class="card-body">
                   <div class="nav-align-top mb-4">
                     <ul class="nav nav-pills mb-3" role="tablist">
                       @foreach($question_info as $key=>$value)
@@ -352,71 +281,52 @@
                       @endforeach
                     
                     </ul>
-                    <div class="tab-content">
+                    <div class="tab-content px-0 shadow-none">
                       @foreach($question_info as $key=>$value)
                       <div class="tab-pane fade show {{$key == 0 ? 'active':''}}" id="Question_{{$key+1}}" role="tabpanel">
-
-
                         <div class="col-xl-12 col-md-12 col-12 mb-md-0 mb-4">
-                          <div
-                            class="d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column m-sm-3 m-0">
+                          <div class="d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column m-0">
                             <div class="mb-xl-0 mb-4">
-                      
                               <h4 class="fw-medium mb-2">Question {{$key+1}} :</h4>
                               <p class="mb-2">{!! $value->question_txt !!}</p>
-                             
                             </div>
                             <div>
-                              
-                            <div class="d-flex mb-2 pt-1">
-
-                              <span class="input-group-text">Marks</span>
-                              <input type="text" aria-label="First name" class="form-control bg-gradient-light" type="text" name="weightage[{{$value->question_id}}]" value="{{$value->weightage}}" readonly>
-                           
-                            </div>
-
-                            <div class="d-flex mb-2 pt-1">
-                            
-                              <span class="input-group-text">Enter Marks Scored</span>
-                              <input type="text" aria-label="First name" class="form-control" type="text" name="scored[{{$value->question_id}}]" value="{{$value->marks}}">
-
-                            </div>
-                              
+                              <div class="input-group">
+                                <span class="input-group-text" id="basic-addon11">Marks</span>
+                                <input type="text" aria-label="First name" class="form-control bg-gradient-light" type="text" name="weightage[{{$value->question_id}}]" value="{{$value->weightage}}" readonly>
+                              </div>
+                              <div class="input-group mt-2">
+                                <span class="input-group-text" id="basic-addon11">Enter Marks Scored</span>
+                                <input type="text" aria-label="First name" class="form-control" type="text" name="scored[{{$value->question_id}}]" value="{{$value->marks}}">
+                              </div>                              
                             </div>
                           </div>
                         </div>
 
-
-                        
-                        <div class="col-xl-12 col-md-12 col-12 mb-md-0 mb-4">
-                              
-                          <div class="float-end demo-inline-spacing">
+                        <div class="col-xl-12 col-md-12 col-12 mt-3 mb-4">    
+                          <div class="float-end">
                             <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.add_feedback',[$per_info->assign_exam_teacher_student_id,$value->question_id])}}" data-title="{!! $value->question_txt !!}">ADD A FEEDBACK</button>
-                            
                             <button type="button" class="btn btn-warning waves-effect waves-light">VIEW RUBRIC</button>
                           </div>
-
                           <div class="clearfix"></div>
-
-                        </div>  
-                       
+                        </div>
                       </div>
                       @endforeach
+                      <div class="border p-2">
                       <iframe
                       src="{{AWS_PATH_SHOW}}/{{$per_info->all_question_one_file_upload}}#toolbar=0&navpanes=0&scrollbar=0"
                       frameBorder="0"
                       scrolling="auto"
                       height="320px"
-                      width="100%">
-                        
+                      width="100%"> 
                       </iframe>
-                      
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-          
-
+            </div>
+          </div>
           <input type="hidden" name="action_type" id="action_type" value="">
           <div class="row">
             <div class="col-md-12">

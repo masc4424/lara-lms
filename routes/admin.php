@@ -207,6 +207,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('library')->group(function (){
 
             Route::get('/','LibraryController@index')->name('library');
+
             Route::any('/create','LibraryController@create')->name('library.create');
             Route::any('/edit/{id}','LibraryController@edit')->name('library.edit');
             Route::post('/change-status','LibraryController@change_status')->name('library.change_status');
@@ -344,6 +345,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/','ProgramController@index')->name('courseprogram.index');
             Route::any('/create','ProgramController@create')->name('courseprogram.create');
             Route::any('/update/{id}','ProgramController@update')->name('courseprogram.update');
+
+            Route::any('/assign_course_list/{id}','ProgramController@assignCourseList')->name('courseprogram.assign_course_list');
+            Route::any('/assign_course/{id}','ProgramController@assignCourse')->name('courseprogram.assign_course');
+            Route::any('/assign_course_update/{term_id}/{program_id}','ProgramController@assignCourseupdate')->name('courseprogram.assign_course_update');
+
             Route::post('/delete/{id}','ProgramController@delete')->name('courseprogram.delete');
             Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
         });
@@ -357,9 +363,38 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('/change-status','TermsController@change_status')->name('terms.change_status');
         });
 
+
+
         /* Course Management */
+
+        Route::prefix('course-mst')->group(function (){
+
+            Route::any('/','CourseMasterController@index')->name('course-mst.index');
+
+            Route::any('/create','CourseMasterController@create')->name('course-mst.create');
+            Route::post('/store','CourseMasterController@store')->name('course-mst.store');
+            Route::any('/edit/{id}','CourseMasterController@edit')->name('course-mst.edit');
+
+
+            Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
+            Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
+
+            Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
+
+
+        });
+
         Route::prefix('course-mgt')->group(function (){
+            
+
             Route::any('/','CourseController@index')->name('course.index');
+            Route::any('/choose-term','CourseController@chooseTerm')->name('course.choose_term');
+            Route::any('/create_active_course/{term}/{program_id?}','CourseController@createActiveCourse')->name('course.create_active_course');
+            Route::any('/assign_active_course/{term}','CourseController@assignActiveCourse')->name('course.assign_active_course');
+            Route::any('/edit_assign_active_course/{term}/{program_id}','CourseController@editAssignActiveCourse')->name('course.edit_assign_active_course');
+
+            Route::any('/discurd_active_course/{term}/{program_id}','CourseController@discurdActiveCourse')->name('course.discurd_active_course');
+
             Route::any('/create','CourseController@create')->name('course.create');
             Route::post('/store','CourseController@store')->name('course.store');
             Route::any('/settings/{id}','CourseController@edit')->name('course.edit');
@@ -379,11 +414,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             });
 
             Route::prefix('pages')->group(function (){
-                Route::any('/{id}','CourseController@page')->name('course.page')->where('id', '[0-9]+');
-                Route::any('/create/{id}','CourseController@create_page')->name('course.create_page');
-                Route::any('/update/{id}/{pid}','CourseController@update_page')->name('course.update_page');
-                Route::any('/delete/{id}/{pid}','CourseController@delete_page')->name('course.delete_page');
-                Route::post('/change-status','CourseController@page_change_status')->name('course.page_change_status');
+                Route::any('/{id}','CoursePageController@index')->name('course.page')->where('id', '[0-9]+');
+                Route::any('/create/{id}','CoursePageController@create')->name('course.create_page');
+                Route::any('/update/{id}/{pid}','CoursePageController@update')->name('course.update_page');
+                Route::any('/delete/{id}/{pid}','CoursePageController@delete')->name('course.delete_page');
+                Route::post('/change-status','CoursePageController@change_status')->name('course.page_change_status');
             });
 
             Route::prefix('announcement')->group(function (){

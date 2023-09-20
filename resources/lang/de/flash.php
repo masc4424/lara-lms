@@ -10,6 +10,9 @@ return array (
   'ReviewSuccessfully' => 'Erfolgreich überprüfen',
   'ReportSuccessfully' => 'Erfolgreich berichten',
   'RefundSuccessful' => 'Rückerstattung erfolgreich',
+
+  'Error' => 'No information updated',
+
   'AlreadyRequested' => 'Bereits angefragt',
   'RefundError' => 'Rückerstattungsfehler',
   'Pleaseselectpayout' => 'Bitte wählen Sie eine davon zur Auszahlung aus',

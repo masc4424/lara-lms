@@ -1,0 +1,106 @@
+<?php
+
+namespace App;
+
+use Illuminate\Database\Eloquent\Model;
+use Spatie\Translatable\HasTranslations;
+
+use Auth;
+
+class MstCourse extends Model
+{
+    use HasTranslations;
+    
+    public $translatable = ['title', 'short_detail', 'detail', 'requirement', 'text'];
+
+    /**
+     * Convert the model instance to an array.
+     *
+     * @return array
+     */
+    public function toArray()
+    {
+      $attributes = parent::toArray();
+      
+      foreach ($this->getTranslatableAttributes() as $name) {
+          $attributes[$name] = $this->getTranslation($name, app()->getLocale());
+      }
+      
+      return $attributes;
+    }
+
+    protected $table = 'adm_mst_courses'; 
+    protected $primaryKey ='mst_courses_id'; 
+
+    protected $fillable = [
+     'client_id', 'academic_group_id', 'academic_struct_id', 'course_template_header_id', 'user_id', 'title', 'course_code', 'short_detail', 'detail', 'course_credits', 'slug','is_active','preview_image','course_credits','is_elective_course'
+    ];
+
+
+    protected $casts = [
+        'course_tags' => 'array'
+    ];
+
+
+    public Static function getClientCourse()
+    {
+        $client_id = Auth::User()->client_id;
+
+        $result = Course::where('client_id',$client_id)->where('is_active','y')->get();
+
+        return $result;
+
+    }
+
+    public Static function getTeacherAssignCourse($user_id)
+    {
+        $result = Course::join('adm_tran_batch_allowed_courses as bac','bac.course_id','courses.id')
+                ->join('adm_tran_batch_allowed_users as bau','bau.batch_id','bac.batch_id')
+                ->join('users as u','u.id','bau.user_id')
+                ->where('u.id',$user_id)
+
+                ->groupBy('courses.id')
+                ->select('courses.id','courses.title')
+                ->get();
+        return $result;        
+    }
+
+
+
+    public Static function getSelectOptionQBank($course_id=null)
+    {
+        $result =  Course::where('courses.is_active','y')
+        ->join('adm_tran_question_tagging as tqt','tqt.courses_id','courses.id');
+        if($course_id)
+        {
+          $result = $result->where('courses.id',$course_id);  
+        }
+        
+
+        $result =$result->select('courses.id','courses.title')
+        ->groupBy('courses.id')
+        ->get();
+        return $result;
+    }
+
+    public Static function getInfo($id=null)
+    {
+        $result =  Course::where('is_active','y');
+        if($id != null)
+        {
+          $result = $result->where('id',$id);  
+          $result = $result->select('id as id','title')->first(); 
+        }
+        else
+        {
+            $result = $result->get(); 
+        
+        }
+
+
+        
+        return $result;
+    }
+
+    
+}
