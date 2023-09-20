@@ -75,8 +75,6 @@ $(function () {
   $.validator.setDefaults({
     submitHandler: function(form){
 
-      return true;
-      /*
       var data = $(form).serialize();
       $.ajax({
         url: $(form).attr('action'),
@@ -112,7 +110,7 @@ $(function () {
         }
       });
 
-      */
+      
     }
   });
   $('#validation-form').validate({
