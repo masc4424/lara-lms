@@ -213,15 +213,21 @@ class CourseController extends Controller
 
     /*Create Active Course Index Page*/
 
-    public function createActiveCourse(Request $request,$term_id)
+    public function createActiveCourse(Request $request,$term_id,$program_id=null)
     {
 
      if ($request->ajax()) {
 
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
                     ->leftJoin('adm_mst_program as p','courses.program_id','p.program_id')
+
+                    ->where('courses.term_id',$term_id);
+
+
+
+
                
-                    ->select(['courses.id', 'courses.course_code', 'courses.title','courses.is_active','p.program_id','courses.term_id'])
+        $courseSubject  =  $courses->select(['courses.id', 'courses.course_code', 'courses.title','courses.is_active','p.program_id','courses.term_id'])
                     ->selectRaw('GROUP_CONCAT(DISTINCT courses.title," ") AS assign_course,ROW_NUMBER() OVER (ORDER BY courses.id) as sl_no,p.name as programs')
                     ->groupBy('courses.program_id')
                     ->orderBy('p.program_id')
