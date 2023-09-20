@@ -88,19 +88,23 @@ class CourseController extends Controller
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
                     ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                     ->leftJoin('users as u','cu.user_id','u.id')
-                    ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                    ->select(['courses.id', 'course_code', 'title', 'courses.is_active', DB::raw('group_concat(DISTINCT u.user_img) as instructor_images')])
                     ->groupBy('courses.id')
                     ->get();
         return DataTables::of($courses)
               ->addIndexColumn()
-
-              ->addColumn('programs', function($row){
-                $btn = '';
-                return $btn;
-              })
-
               ->addColumn('instructors', function($row){
-                $btn = '<a href="'.route('course.section',$row->id).'" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>';
+                if($row->instructor_images) {
+                  $instructor_images = explode(',',$row->instructor_images);
+                  $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
+                  foreach($instructor_images as $instructor_image)
+                  {
+                    $btn .= '<div class="avatar avatar-sm"><img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_image.'" alt="Avatar" class="rounded-circle pull-up"></div>';
+                  }
+                  $btn .= '</div>';
+                } else {
+                  $btn = '<a href="'.route('course.section',$row->id).'" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>';
+                }
                 return $btn;
               })
               ->addColumn('action', function($row){
