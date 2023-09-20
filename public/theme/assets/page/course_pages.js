@@ -91,17 +91,12 @@ $(function () {
   $.validator.setDefaults({
 
     submitHandler: function(form){
-      var data = $(form).serialize();
-
       for(var instanceName in CKEDITOR.instances) {
-
         CKEDITOR.instances[ instanceName ].updateElement();
-
       }
-
       $.ajax({
         url: $(form).attr('action'),
-        data: data,
+        data: $(form).serialize(),
         type: 'POST',
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
