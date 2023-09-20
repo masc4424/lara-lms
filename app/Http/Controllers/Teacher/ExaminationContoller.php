@@ -367,7 +367,7 @@ class ExaminationContoller extends Controller
         tc_al.assign_exam_teacher_student_id
         ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
           ,tc_al.paper_checking_status as is_active
-          ,'' as rank
+          ,'' as ranking
           ,'' as marks
       FROM
           adm_tran_assign_exam_teacher_student AS tc_al
