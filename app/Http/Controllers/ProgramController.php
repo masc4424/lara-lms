@@ -16,6 +16,7 @@ use App\ProgramModel;
 use App\Course;
 use App\ProgramCourseModel;
 use App\Terms;
+use App\MstCourse;
 
 class ProgramController extends Controller
 {
@@ -33,12 +34,12 @@ class ProgramController extends Controller
       return DataTables::of($programs)
               ->addIndexColumn()
 
-             /* ->addColumn('title', function($row){
+              ->addColumn('name', function($row){
 
-                $title = '<a href="javascript:void(0);" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->title.'</a>';
+                $name = '<a href="'.route('courseprogram.assign_course_list',$row->program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
 
-                return $title;
-              })*/
+                return $name;
+              })
 
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
@@ -60,7 +61,7 @@ class ProgramController extends Controller
 
                   return $btn;
               })
-              ->rawColumns(['action'])
+              ->rawColumns(['action','name'])
               ->make(true);
     } else {
       if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
@@ -174,6 +175,409 @@ class ProgramController extends Controller
 
     }
   }
+
+
+
+
+
+  /*Create Active Course Index Page*/
+
+    public function assignCourseList(Request $request,$program_id)
+    {
+
+     if ($request->ajax()) {
+
+        $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                 
+
+                     ->leftJoin('adm_trn_term as t','courses.term_id','t.term_id')
+
+
+                    ->where('courses.program_id',$program_id);
+
+
+
+
+               
+        $courseSubject  =  $courses->select(['courses.is_active','courses.program_id','courses.term_id'])
+                    ->selectRaw('GROUP_CONCAT( DISTINCT concat( `courses`.`id`,"~~~",courses.title) SEPARATOR "###") AS assign_course,ROW_NUMBER() OVER (ORDER BY courses.id) as sl_no,t.term_name as term')
+                    ->groupBy('courses.term_id')
+                    ->orderBy('t.term_id')
+                    ->get();
+        return DataTables::of($courses)
+              ->addIndexColumn()
+
+
+              ->addColumn('assign_course', function($row){
+
+                $name = '';
+
+                $assign_course_array = explode("###",$row->assign_course); 
+                foreach($assign_course_array as $key=>$value)
+                {
+                  $assign_course_val = explode("~~~",$value);
+                   $name .= '<a href="'.route('course.edit',$assign_course_val[0]).'" class="me-2"  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$assign_course_val[1].'</a>';
+                }
+
+               
+
+                return $name;
+              })
+
+           
+
+           
+              ->addColumn('action', function($row){
+                  $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                          <div class="dropdown-menu dropdown-menu-end m-0">
+                             
+                              <form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term.'" action="'.route("course.discurd_active_course",[$row->term_id,$row->program_id]).'" method="post">
+                              '.csrf_field().'
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>
+                          </div>
+                          </div>';
+       
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("courseprogram.assign_course_update",[$row->term_id,$row->program_id]).'" data-title="'. __("adminstaticword.edit") .' '. __('adminstaticword.Assign').' '. __('adminstaticword.Course').'"><i class="text-primary ti ti-pencil"></i></a>';
+
+                  return $btn;
+              })
+              ->rawColumns(['action','assign_course'])
+              ->make(true);
+      } 
+      else
+      {
+
+
+        $this->data['programs_details'] = ProgramModel::where('client_id',Auth::User()->client_id)->find($program_id);
+        //dd($this->data['term_info']);
+        return view(view_admin.'.course_program.assign_course_list',$this->data);
+
+      }
+
+
+    }
+
+    /*Assign Tear ->program->course in popup*/
+
+    public function assignCourse(Request $request,$program_id)
+    {
+
+      if($request->isMethod('post')) {
+
+
+        $rule  =  array(
+          'term_id' => 'required',
+          //'slug' => 'required|unique:courses,slug',
+          'course_id' => 'required',
+
+        );
+        $validator = Validator::make($request->all(),$rule);
+        if($validator->fails()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+          DB::beginTransaction();
+          try {
+            $course_id_array = $request->input('course_id');
+            $programs_details = ProgramModel::find($program_id);
+
+            foreach($course_id_array as $key=>$value)
+            {
+              $course_mst_info  = MstCourse::find($value);
+
+              $saveData[] = array(
+
+                'mst_courses_id'=>$value,
+
+                'is_elective_course'=>$course_mst_info->is_elective_course,
+
+                'term_id'=>$request->input('term_id'),
+
+                'program_id'=>$program_id,
+
+                'client_id'=>Auth::user()->client_id,
+
+                'academic_group_id'=>$course_mst_info->academic_group_id,
+
+                'academic_struct_id'=>$course_mst_info->academic_struct_id,
+
+
+                'course_template_header_id'=>$course_mst_info->course_template_header_id,
+
+                'language_id'=>$course_mst_info->language_id,
+
+                'course_code'=>$course_mst_info->course_code,
+
+                'title'=>$course_mst_info->title,
+
+                'short_detail'=>$course_mst_info->short_detail,
+
+                'detail'=>$course_mst_info->detail,
+
+                'course_credits'=>$course_mst_info->course_credits,
+
+
+                'featured'=>$course_mst_info->featured,
+
+                'slug'=>$course_mst_info->slug,
+
+                'preview_image'=>$course_mst_info->preview_image,
+
+                'type'=>$course_mst_info->type,
+
+                'duration'=>$course_mst_info->duration,
+
+                'duration_type'=>$course_mst_info->duration_type,
+
+                'created_by'=>Auth::User()->id,
+
+
+
+
+              );
+            }
+
+
+            if(!empty($saveData))
+            {
+
+              $is_save_data = Course::insert($saveData);
+
+              DB::commit();
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$programs_details->name])]);
+
+
+            }
+            else
+            {
+
+              return \Response::json(['status' => 'false', 'errors'=> trans('flash.Error',['module'=>__('adminstaticword.Course').' '. __('adminstaticword.Course')]), 'success_details'=> trans('flash.Error',['title'=>$programs_details->name])]);
+            }
+
+           
+          }
+          catch(Exception $e) {
+
+            dd($e);
+            DB::rollback(); 
+            return back();
+          }
+        }
+      } else {
+
+        $this->data['disable']=0;
+
+        $this->data['term_list'] = Terms::
+        leftJoin('courses as c',function($join) use($program_id){
+          $join->on('c.term_id','adm_trn_term.term_id')
+          ->where('c.program_id',$program_id);
+        })
+        ->select('adm_trn_term.*')
+        ->whereNull('c.term_id')
+        ->get();
+
+        // dd($this->data['term_list']);
+
+        $this->data['course_list'] = MstCourse::get();
+        //dd($this->data['course_list']);
+
+       
+        $formHtml = view(view_admin.'.course_program.assign_course', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.assign_course',$program_id)]);
+      }
+
+
+    }
+
+
+    public function assignCourseupdate(Request $request,$term_id,$program_id)
+    {
+
+      if($request->isMethod('post')) {
+
+
+        //dd($request->input());
+
+
+        $rule  =  array(
+          'term_id' => 'required',
+          //'slug' => 'required|unique:courses,slug',
+          'course_id' => 'required',
+
+        );
+        $validator = Validator::make($request->all(),$rule);
+        if($validator->fails()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+          DB::beginTransaction();
+          try {
+            $course_id_array = $request->input('course_id');
+            $programs_details = ProgramModel::find($program_id);
+
+            /*field delete data*/
+            $pre_data = Course::where('program_id',$program_id)->where('term_id',$term_id)->get();
+            $is_delete = false;
+            $is_save_data = false;
+            foreach($pre_data as $key=>$value)
+            {
+              if(!in_array($value->mst_courses_id,$course_id_array))
+              {
+                $is_delete = Course::where('id',$value->id)->delete();
+              }
+
+            }
+
+            $saveData = array();
+            foreach($course_id_array as $key=>$value)
+            {
+              $course_mst_info  = MstCourse::find($value);
+              if(Course::where('program_id',$program_id)->where('term_id',$term_id)->where('mst_courses_id',$value)->count() == 0)
+              {
+
+          
+
+                $saveData[] = array(
+
+                  'mst_courses_id'=>$value,
+
+                  'is_elective_course'=>$course_mst_info->is_elective_course,
+
+                  'term_id'=>$term_id,
+
+                  'program_id'=>$program_id,
+
+                  'client_id'=>Auth::user()->client_id,
+
+                  'academic_group_id'=>$course_mst_info->academic_group_id,
+
+                  'academic_struct_id'=>$course_mst_info->academic_struct_id,
+
+
+                  'course_template_header_id'=>$course_mst_info->course_template_header_id,
+
+                  'language_id'=>$course_mst_info->language_id,
+
+                  'course_code'=>$course_mst_info->course_code,
+
+                  'title'=>$course_mst_info->title,
+
+                  'short_detail'=>$course_mst_info->short_detail,
+
+                  'detail'=>$course_mst_info->detail,
+
+                  'course_credits'=>$course_mst_info->course_credits,
+
+
+                  'featured'=>$course_mst_info->featured,
+
+                  'slug'=>$course_mst_info->slug,
+
+                  'preview_image'=>$course_mst_info->preview_image,
+
+                  'type'=>$course_mst_info->type,
+
+                  'duration'=>$course_mst_info->duration,
+
+                  'duration_type'=>$course_mst_info->duration_type,
+
+                  'created_by'=>Auth::User()->id,
+
+                );
+              }
+
+
+            }
+
+
+            if(!empty($saveData))
+            {
+
+              $is_save_data = Course::insert($saveData);
+
+              
+              
+
+            }
+
+            if($is_save_data||$is_delete)
+            {
+              DB::commit();
+
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$programs_details->name])]);
+
+
+            }
+
+            else
+            {
+
+              return \Response::json(['status' => 'false', 'errors'=> trans('flash.Error',['module'=>__('adminstaticword.Course').' '. __('adminstaticword.Course')]), 'success_details'=> trans('flash.Error',['title'=>$programs_details->name])]);
+            }
+
+           
+          }
+          catch(Exception $e) {
+
+            dd($e);
+            DB::rollback(); 
+            return back();
+          }
+        }
+      } else {
+
+        $this->data['disable']=1;
+
+        $this->data['term_list'] =   Terms::
+        leftJoin('courses as c',function($join) use($program_id){
+          $join->on('c.term_id','adm_trn_term.term_id')
+          ->where('c.program_id',$program_id);
+        })
+        ->select('adm_trn_term.*')
+        ->where(function($con) use($term_id){
+          $con->whereNull('c.term_id')
+          ->orWhere('c.term_id',$term_id);
+        })
+        ->groupBy('adm_trn_term.term_id')
+        ->get();
+
+
+
+
+
+
+        $this->data['course_list'] = MstCourse::get();
+
+        $this->data['select_term_id'] = $term_id;
+        $select_course_list=Course::where('program_id',$program_id)->where('term_id',$term_id)->select('mst_courses_id')->get();
+        $select_course_array = array();
+        foreach($select_course_list as $key=>$value)
+        {
+          $select_course_array[] = $value->mst_courses_id;
+
+        }
+
+        $this->data['select_course_array']=$select_course_array;
+       
+        $formHtml = view(view_admin.'.course_program.assign_course', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.assign_course_update',[$term_id,$program_id])]);
+      }
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
