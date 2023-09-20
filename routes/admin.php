@@ -384,7 +384,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/','CourseController@index')->name('course.index');
             Route::any('/choose-term','CourseController@chooseTerm')->name('course.choose_term');
-            Route::any('/create_active_course/{term}','CourseController@createActiveCourse')->name('course.create_active_course');
+            Route::any('/create_active_course/{term}/{program_id?}','CourseController@createActiveCourse')->name('course.create_active_course');
             Route::any('/assign_active_course/{term}','CourseController@assignActiveCourse')->name('course.assign_active_course');
             Route::any('/edit_assign_active_course/{term}/{program_id}','CourseController@editAssignActiveCourse')->name('course.edit_assign_active_course');
 

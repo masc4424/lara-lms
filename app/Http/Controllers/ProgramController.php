@@ -32,6 +32,14 @@ class ProgramController extends Controller
                               ->get();
       return DataTables::of($programs)
               ->addIndexColumn()
+
+             /* ->addColumn('title', function($row){
+
+                $title = '<a href="javascript:void(0);" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->title.'</a>';
+
+                return $title;
+              })*/
+
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -44,7 +52,12 @@ class ProgramController extends Controller
                               </form>
                             </div>
                           </div>';
-                  $btn.= '<a href="'.route('courseprogram.update',$row->program_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+
+
+                  
+
+
                   return $btn;
               })
               ->rawColumns(['action'])
@@ -91,25 +104,10 @@ class ProgramController extends Controller
           );
           $data = ProgramModel::create($input);
           $data->save();
-          // if(isset($request->course_id) && $request->course_id)
-          // {
-          //   foreach($request->course_id as $key => $course_id)
-          //   {
-          //     $subinput = array(
-          //       'program_id'  => $program_id,
-          //       'course_id'   => $course_id,
-          //       'client_id'   => Auth::User()->client_id,
-          //       'is_mandatory'=> isset($request->is_mandatory[$key]) ? $request->is_mandatory[$key] : 'n', 
-          //       'is_active'   => isset($request->is_active) ? 'y' : 'n',
-          //       'created_by'  => Auth::User()->id
-          //     );
-          //     ProgramCourseModel::insert($subinput);
-          //   }
-          // }
+          
           DB::commit();
-          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Program')]));
-          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->name]));
-          return redirect()->route('courseprogram.index');
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->title])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -117,10 +115,13 @@ class ProgramController extends Controller
         }
       }
     } else {
+
       $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Program');
       $this->data['row'] = array();
-      $this->data['terms'] = Terms::all();
-      return view(view_admin.'.course_program.form', $this->data);
+      $formHtml = view(view_admin.'.course_program.form', $this->data)->render();;
+      //dd($formHtml);
+     return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.create')]);
+
     }
   }
 
@@ -155,28 +156,9 @@ class ProgramController extends Controller
             'updated_by'  => Auth::User()->id
           );
           $data->update($input);
-          // if (ProgramCourseModel::where('program_id', '=', $program_id)->exists()) {
-          //   ProgramCourseModel::where('program_id', '=', $program_id)->delete();
-          // }
-          // if(isset($request->course_id) && $request->course_id)
-          // {
-          //   foreach($request->course_id as $key => $course_id)
-          //   {
-          //     $subinput = array(
-          //       'program_id'  => $program_id,
-          //       'course_id'   => $course_id,
-          //       'client_id'   => Auth::User()->client_id,
-          //       'is_mandatory'=> isset($request->is_mandatory[$key]) ? $request->is_mandatory[$key] : 'n',
-          //       'is_active'   => isset($request->is_active) ? 'y' : 'n',
-          //       'created_by'  => Auth::User()->id
-          //     );
-          //     ProgramCourseModel::insert($subinput);
-          //   }
-          // }
+          
           DB::commit();
-          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Program')]));
-          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->name]));
-          return redirect()->route('courseprogram.index');
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -186,8 +168,10 @@ class ProgramController extends Controller
     } else {
       $this->data['title'] = __('adminstaticword.Update').' '.__('adminstaticword.Program');
       $this->data['row'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('program_id',$id)->first();
-      $this->data['terms'] = Terms::all();
-      return view(view_admin.'.course_program.form', $this->data);
+      $formHtml = view(view_admin.'.course_program.form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.update',$id)]);
+
+
     }
   }
 

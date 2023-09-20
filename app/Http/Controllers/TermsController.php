@@ -23,6 +23,16 @@ class TermsController extends Controller
 									->get(['term_id','term_serial_id','term_name','end_date','is_active']);
 			return DataTables::of($terms)
 						->addIndexColumn()
+
+
+						->addColumn('term_name', function($row){
+
+                $title = '<a href="'.route('course.create_active_course',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
+
+                return $title;
+              })
+
+
 						->addColumn('action', function($row){
 								$btn = '<div class="d-inline-block">
 												<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -38,7 +48,7 @@ class TermsController extends Controller
 								$btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("terms.update",$row->term_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Term').'"><i class="text-primary ti ti-pencil"></i></a>';
 								return $btn;
 						})
-						->rawColumns(['action'])
+						->rawColumns(['action','term_name'])
 						->make(true);
 		} else {
 				// if(!(Gate::check('All Permission') || Gate::check('term.index')))

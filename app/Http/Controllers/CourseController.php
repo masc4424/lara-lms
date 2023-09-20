@@ -213,15 +213,21 @@ class CourseController extends Controller
 
     /*Create Active Course Index Page*/
 
-    public function createActiveCourse(Request $request,$term_id)
+    public function createActiveCourse(Request $request,$term_id,$program_id=null)
     {
 
      if ($request->ajax()) {
 
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
                     ->leftJoin('adm_mst_program as p','courses.program_id','p.program_id')
+
+                    ->where('courses.term_id',$term_id);
+
+
+
+
                
-                    ->select(['courses.id', 'courses.course_code', 'courses.title','courses.is_active','p.program_id','courses.term_id'])
+        $courseSubject  =  $courses->select(['courses.id', 'courses.course_code', 'courses.title','courses.is_active','p.program_id','courses.term_id'])
                     ->selectRaw('GROUP_CONCAT(DISTINCT courses.title," ") AS assign_course,ROW_NUMBER() OVER (ORDER BY courses.id) as sl_no,p.name as programs')
                     ->groupBy('courses.program_id')
                     ->orderBy('p.program_id')
@@ -656,6 +662,7 @@ class CourseController extends Controller
 
     public function edit(Request $request, $id)
     {
+
       if($request->isMethod('post')) {
         $rule  =  array(
           'title' => 'required',
@@ -688,11 +695,11 @@ class CourseController extends Controller
         }
       } else {
         $cor = Course::find($id);
-        // $academic_structure_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        // $academic_structure = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
-        // $templates = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-        // return view('admin.course.edit',compact('cor','academic_structure_group','academic_structure','templates'));
+
+     
         $this->data['row'] = $cor;
+
+
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();

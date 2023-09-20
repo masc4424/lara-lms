@@ -25,9 +25,12 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Program')}}</h5>
-      <a href="{{route('courseprogram.create')}}" class="btn btn-primary waves-effect waves-light">
+     
+
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('courseprogram.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Program") }}
       </a>
+
     </div>
   </div>
 </div>
