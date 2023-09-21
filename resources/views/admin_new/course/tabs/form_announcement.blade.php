@@ -30,8 +30,8 @@
     <div class="form-group">
       <label for="publish_on" class="form-label">Upload File</label>
       <div class="input-group">
-        <input type="file" class="form-control" id="inputGroupFile04" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
-        <button class="btn btn-outline-primary waves-effect" type="button" id="inputGroupFileAddon04">Button</button>
+        <input type="file" class="form-control" id="inputGroupFile04" name="file" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
+       
       </div>
     </div>
   </div>

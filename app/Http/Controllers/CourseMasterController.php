@@ -86,7 +86,7 @@ class CourseMasterController extends Controller
         $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
                     
                     ->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active'])
-                    ->selectRaw('ROW_NUMBER() OVER (ORDER BY adm_mst_courses.mst_courses_id) as Serial')
+                    ->selectRaw('adm_mst_courses.mst_courses_id as Serial')
           
                     ->get();
 
