@@ -146,9 +146,14 @@ $(function () {
     rules: {
       fname: {
         required: true,
+        lettersonly: true
+      },
+      mname: {
+        lettersonly: true
       },
       lname: {
         required: true,
+        lettersonly: true
       },
       email: {
         required: true,
@@ -175,10 +180,15 @@ $(function () {
     },
     messages: {
       fname: {
-        required: "Please enter first name",
+        required: "Please enter last name",
+        lettersonly: "Name field should allow only charecters"
+      },
+      mname: {
+        lettersonly: "Name field should allow only charecters"
       },
       lname: {
         required: "Please enter last name",
+        lettersonly: "Name field should allow only charecters"
       },
       email: {
         required: "Please enter email id",

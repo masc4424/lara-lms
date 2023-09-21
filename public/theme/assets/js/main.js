@@ -370,6 +370,36 @@ if (document.getElementById('layout-menu')) {
     }
   }
 
+  $(document).on('input', '.only-number', function() {
+    var value = $(this).val();
+    var dataLength = parseInt($(this).attr('data-length'));
+    var onlyNumberValue = value.replace(/[a-zA-Z`~!@#$%^&*()_|+\-=?;:'",.<>\{\}\[\]\\\/]/gi, '');
+    $(this).val(onlyNumberValue);
+  
+    if ($.trim($(this).val()).length >= dataLength) {
+        value = value.slice(0, dataLength);
+        $(this).val(value);
+    }
+  });
+  
+  $(document).on('input', '.only-text', function() {
+    var value = $(this).val();
+    var onlyTextValue = value.replace(/[0-9`~!@#$%^&*()_|+\-=?;:'",.<>\{\}\[\]\\\/]/gi, '');
+    $(this).val(onlyTextValue);
+  });
+  
+  $(document).on('input', '.only-text-number', function() {
+    var value = $(this).val();
+    var onlyTextValue = value.replace(/[`~!@#$%^&*()_|+\-=?;:'",.<>\{\}\[\]\\\/]/gi, '');
+    $(this).val(onlyTextValue);
+  });
+  
+  $(document).on('input', '.only-text-spl-char', function() {
+    var value = $(this).val();
+    var onlyTextValue = value.replace(/[0-9]/gi, '');
+    $(this).val(onlyTextValue);
+  });
+
   if($('#detail').length>0) {
     initCkeditor('detail');
   }
