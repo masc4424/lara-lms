@@ -55,6 +55,28 @@
           Quizzes & Assignments
         </button>
       </li> -->
+
+      {{--
+
+       <li class="nav-item">
+        <a href="{{route('course.examination',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/examination') }}" role="tab">
+          {{__('adminstaticword.Examination')}}
+        </a>
+      </li>
+
+       <li class="nav-item">
+        <a href="{{route('course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/quizzes') }}" role="tab">
+          {{__('adminstaticword.Quizzes')}}
+        </a>
+      </li>
+
+       <li class="nav-item">
+        <a href="{{route('course.assignment',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/assignment') }}" role="tab">
+          {{__('adminstaticword.Assignment')}}
+        </a>
+      </li>
+      !--}}  
+
       <li class="nav-item">
         <a href="{{route('course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/announcement') }}" role="tab">
           {{__('adminstaticword.Announcements')}}

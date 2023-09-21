@@ -431,6 +431,22 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/{id}','CourseController@section')->name('course.section');
                 Route::any('/create/{id}','CourseController@create_section')->name('course.create_section');
             });
+
+            Route::prefix('examination')->group(function (){
+                Route::any('/{id}','CourseExaminationController@index')->name('course.examination');
+                
+            });
+
+            Route::prefix('quizzes')->group(function (){
+                Route::any('/{id}','CourseQuizzesController@index')->name('course.quizzes');
+                
+            });
+
+            Route::prefix('assignment')->group(function (){
+                Route::any('/{id}','CourseAssignmentController@index')->name('course.assignment');
+                
+            });
+
             
             Route::post('/update/{id}','CourseController@update')->name('course.update');
             Route::any('/destroy/{id}','CourseController@destroy')->name('course.destroy');

@@ -200,7 +200,7 @@ class ProgramController extends Controller
 
                
         $courseSubject  =  $courses->select(['courses.is_active','courses.program_id','courses.term_id'])
-                    ->selectRaw('GROUP_CONCAT( DISTINCT concat( `courses`.`id`,"~~~",courses.title) SEPARATOR "###") AS assign_course,ROW_NUMBER() OVER (ORDER BY courses.id) as sl_no,t.term_name as term')
+                    ->selectRaw('GROUP_CONCAT( DISTINCT concat( `courses`.`id`,"~~~",courses.title) SEPARATOR "###") AS assign_course,courses.id as sl_no,t.term_name as term')
                     ->groupBy('courses.term_id')
                     ->orderBy('t.term_id')
                     ->get();
