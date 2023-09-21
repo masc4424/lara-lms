@@ -370,6 +370,36 @@ if (document.getElementById('layout-menu')) {
     }
   }
 
+  $(document).on('input', '.only-number', function() {
+    var value = $(this).val();
+    var dataLength = parseInt($(this).attr('data-length'));
+    var onlyNumberValue = value.replace(/[a-zA-Z`~!@#$%^&*()_|+\-=?;:'",.<>\{\}\[\]\\\/]/gi, '');
+    $(this).val(onlyNumberValue);
+  
+    if ($.trim($(this).val()).length >= dataLength) {
+        value = value.slice(0, dataLength);
+        $(this).val(value);
+    }
+  });
+  
+  $(document).on('input', '.only-text', function() {
+    var value = $(this).val();
+    var onlyTextValue = value.replace(/[0-9`~!@#$%^&*()_|+\-=?;:'",.<>\{\}\[\]\\\/]/gi, '');
+    $(this).val(onlyTextValue);
+  });
+  
+  $(document).on('input', '.only-text-number', function() {
+    var value = $(this).val();
+    var onlyTextValue = value.replace(/[`~!@#$%^&*()_|+\-=?;:'",.<>\{\}\[\]\\\/]/gi, '');
+    $(this).val(onlyTextValue);
+  });
+  
+  $(document).on('input', '.only-text-spl-char', function() {
+    var value = $(this).val();
+    var onlyTextValue = value.replace(/[0-9]/gi, '');
+    $(this).val(onlyTextValue);
+  });
+
   if($('#detail').length>0) {
     initCkeditor('detail');
   }
@@ -791,12 +821,28 @@ function loadDT(table_id, config)
 function loadDatePicker()
 {
   var datePicker = $('.datepicker')
+  var datePickerDob = $('.datepicker-dob');
   if(datePicker.length>0)
   {
     datePicker.each(function() {
       $(this).flatpickr({
         monthSelectorType: 'static',
-        dateFormat: 'd-m-Y'
+        dateFormat: 'd-m-Y',
+      });
+    })
+  }
+  if(datePickerDob.length>0)
+  {
+    datePickerDob.each(function() {
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        dateFormat: 'd-m-Y',
+        enable: [
+          {
+            from: "01-01-1980",
+            to: "today" // 7 days from now
+          }
+        ]
       });
     })
   }

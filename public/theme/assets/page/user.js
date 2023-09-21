@@ -146,9 +146,14 @@ $(function () {
     rules: {
       fname: {
         required: true,
+        lettersonly: true
+      },
+      mname: {
+        lettersonly: true
       },
       lname: {
         required: true,
+        lettersonly: true
       },
       email: {
         required: true,
@@ -172,13 +177,21 @@ $(function () {
       employee_id: {
         required: (!isStudent) ? true : false,
       },
+      pin_code: {
+        lettersonly: true
+      }
     },
     messages: {
       fname: {
-        required: "Please enter first name",
+        required: "Please enter last name",
+        lettersonly: "Name field should allow only charecters"
+      },
+      mname: {
+        lettersonly: "Name field should allow only charecters"
       },
       lname: {
         required: "Please enter last name",
+        lettersonly: "Name field should allow only charecters"
       },
       email: {
         required: "Please enter email id",
@@ -201,6 +214,9 @@ $(function () {
       },
       employee_id: {
         required: "Please enter an employee id",
+      },
+      pin_code: {
+        lettersonly: "Name field should allow only charecters"
       },
     },
     errorElement: 'span',
