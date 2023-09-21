@@ -177,6 +177,9 @@ $(function () {
       employee_id: {
         required: (!isStudent) ? true : false,
       },
+      pin_code: {
+        lettersonly: true
+      }
     },
     messages: {
       fname: {
@@ -211,6 +214,9 @@ $(function () {
       },
       employee_id: {
         required: "Please enter an employee id",
+      },
+      pin_code: {
+        lettersonly: "Name field should allow only charecters"
       },
     },
     errorElement: 'span',

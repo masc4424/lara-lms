@@ -821,12 +821,28 @@ function loadDT(table_id, config)
 function loadDatePicker()
 {
   var datePicker = $('.datepicker')
+  var datePickerDob = $('.datepicker-dob');
   if(datePicker.length>0)
   {
     datePicker.each(function() {
       $(this).flatpickr({
         monthSelectorType: 'static',
-        dateFormat: 'd-m-Y'
+        dateFormat: 'd-m-Y',
+      });
+    })
+  }
+  if(datePickerDob.length>0)
+  {
+    datePickerDob.each(function() {
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        dateFormat: 'd-m-Y',
+        enable: [
+          {
+            from: "01-01-1980",
+            to: "today" // 7 days from now
+          }
+        ]
       });
     })
   }
