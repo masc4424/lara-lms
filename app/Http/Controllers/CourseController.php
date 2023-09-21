@@ -207,7 +207,7 @@ class CourseController extends Controller
         }
       } else {
         
-        $this->data['term_list'] = Terms::get();
+        $this->data['term_list'] = Terms::where('client_id',Auth::User()->client_id)->get();
         $formHtml = view(view_admin.'.course.choose_term', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course.choose_term')]);
       }
@@ -231,13 +231,30 @@ class CourseController extends Controller
 
 
                
-        $courseSubject  =  $courses->select(['courses.id', 'courses.course_code', 'courses.title','courses.is_active','p.program_id','courses.term_id'])
-                    ->selectRaw('GROUP_CONCAT(DISTINCT courses.title," ") AS assign_course,ROW_NUMBER() OVER (ORDER BY courses.id) as sl_no,p.name as programs')
+        $courseSubject  =  $courses->select(['p.program_id','courses.term_id'])
+                    ->selectRaw('GROUP_CONCAT( DISTINCT concat( `courses`.`id`,"~~~",courses.title) SEPARATOR "###") AS assign_course,courses.id as sl_no,p.name as programs')
                     ->groupBy('courses.program_id')
                     ->orderBy('p.program_id')
                     ->get();
         return DataTables::of($courses)
               ->addIndexColumn()
+
+
+              ->addColumn('assign_course', function($row){
+
+                $name = '';
+
+                $assign_course_array = explode("###",$row->assign_course); 
+                foreach($assign_course_array as $key=>$value)
+                {
+                  $assign_course_val = explode("~~~",$value);
+                   $name .= '<a href="'.route('course.edit',$assign_course_val[0]).'" class="me-2"  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$assign_course_val[1].'</a>';
+                }
+
+               
+
+                return $name;
+              })
 
            
 
@@ -247,7 +264,7 @@ class CourseController extends Controller
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">
                              
-                              <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("course.discurd_active_course",[$row->term_id,$row->program_id]).'" method="post">
+                              <form class="form-delete" id="form_delete_'.$row->program_id.'" data-title="'.$row->programs.'" action="'.route("course.discurd_active_course",[$row->term_id,$row->program_id]).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>
@@ -258,7 +275,7 @@ class CourseController extends Controller
 
                   return $btn;
               })
-              ->rawColumns(['action'])
+              ->rawColumns(['action','assign_course'])
               ->make(true);
       } 
       else
@@ -390,6 +407,7 @@ class CourseController extends Controller
         })
         ->select('adm_mst_program.*')
         ->whereNull('c.program_id')
+        ->where('adm_mst_program.client_id',Auth::User()->client_id)
         ->get();
 
         $this->data['course_list'] = MstCourse::
@@ -400,6 +418,7 @@ class CourseController extends Controller
         ->where(function($con){
           $con->whereNull('c.id')->orWhere('adm_mst_courses.is_elective_course','y');
         })
+        ->where('adm_mst_courses.client_id',Auth::User()->client_id)
         ->select('adm_mst_courses.*')
         ->groupBy('adm_mst_courses.mst_courses_id')
         ->get();
@@ -559,6 +578,7 @@ class CourseController extends Controller
           $con->whereNull('c.program_id')
           ->orWhere('c.program_id',$program_id);
         })
+        ->where('adm_mst_program.client_id',Auth::User()->client_id)
         ->groupBy('adm_mst_program.program_id')
         ->get();
 
@@ -570,6 +590,7 @@ class CourseController extends Controller
         ->where(function($con) use($program_id){
           $con->whereNull('c.id')->orWhere('adm_mst_courses.is_elective_course','y')->orWhere('c.program_id',$program_id);
         })
+        ->where('adm_mst_courses.client_id',Auth::User()->client_id)
         ->select('adm_mst_courses.*')
         ->groupBy('adm_mst_courses.mst_courses_id')
         ->get();
@@ -1314,6 +1335,8 @@ class CourseController extends Controller
   public function create_announcement(Request $request, $id)
   {
     if($request->isMethod('post')) {
+
+      dd($request->all());
       $rule  =  array(
         'title' => 'required',
         'publish_on' => 'required',
@@ -1350,7 +1373,7 @@ class CourseController extends Controller
                                     ->select(['cu.course_user_id','cu.section_id','sec.name']);
       $this->data['course_sections'] = $course_sections->get();
       $formHtml = view(view_admin.'.course.tabs.form_announcement', $this->data)->render();
-      return \Response::json(['html'=>$formHtml, 'action'=>route('course.create_page', $id)]);
+      return \Response::json(['html'=>$formHtml, 'action'=>route('course.create_announcement', $id)]);
     }
   }
 

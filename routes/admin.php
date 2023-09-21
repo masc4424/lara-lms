@@ -345,6 +345,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/','ProgramController@index')->name('courseprogram.index');
             Route::any('/create','ProgramController@create')->name('courseprogram.create');
             Route::any('/update/{id}','ProgramController@update')->name('courseprogram.update');
+
+            Route::any('/assign_course_list/{id}','ProgramController@assignCourseList')->name('courseprogram.assign_course_list');
+            Route::any('/assign_course/{id}','ProgramController@assignCourse')->name('courseprogram.assign_course');
+            Route::any('/assign_course_update/{term_id}/{program_id}','ProgramController@assignCourseupdate')->name('courseprogram.assign_course_update');
+
             Route::post('/delete/{id}','ProgramController@delete')->name('courseprogram.delete');
             Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
         });
@@ -426,6 +431,22 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/{id}','CourseController@section')->name('course.section');
                 Route::any('/create/{id}','CourseController@create_section')->name('course.create_section');
             });
+
+            Route::prefix('examination')->group(function (){
+                Route::any('/{id}','CourseExaminationController@index')->name('course.examination');
+                
+            });
+
+            Route::prefix('quizzes')->group(function (){
+                Route::any('/{id}','CourseQuizzesController@index')->name('course.quizzes');
+                
+            });
+
+            Route::prefix('assignment')->group(function (){
+                Route::any('/{id}','CourseAssignmentController@index')->name('course.assignment');
+                
+            });
+
             
             Route::post('/update/{id}','CourseController@update')->name('course.update');
             Route::any('/destroy/{id}','CourseController@destroy')->name('course.destroy');
