@@ -207,7 +207,7 @@ class CourseController extends Controller
         }
       } else {
         
-        $this->data['term_list'] = Terms::get();
+        $this->data['term_list'] = Terms::where('client_id',Auth::User()->client_id)->get();
         $formHtml = view(view_admin.'.course.choose_term', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course.choose_term')]);
       }
@@ -407,6 +407,7 @@ class CourseController extends Controller
         })
         ->select('adm_mst_program.*')
         ->whereNull('c.program_id')
+        ->where('adm_mst_program.client_id',Auth::User()->client_id)
         ->get();
 
         $this->data['course_list'] = MstCourse::
@@ -417,6 +418,7 @@ class CourseController extends Controller
         ->where(function($con){
           $con->whereNull('c.id')->orWhere('adm_mst_courses.is_elective_course','y');
         })
+        ->where('adm_mst_courses.client_id',Auth::User()->client_id)
         ->select('adm_mst_courses.*')
         ->groupBy('adm_mst_courses.mst_courses_id')
         ->get();
@@ -576,6 +578,7 @@ class CourseController extends Controller
           $con->whereNull('c.program_id')
           ->orWhere('c.program_id',$program_id);
         })
+        ->where('adm_mst_program.client_id',Auth::User()->client_id)
         ->groupBy('adm_mst_program.program_id')
         ->get();
 
@@ -587,6 +590,7 @@ class CourseController extends Controller
         ->where(function($con) use($program_id){
           $con->whereNull('c.id')->orWhere('adm_mst_courses.is_elective_course','y')->orWhere('c.program_id',$program_id);
         })
+        ->where('adm_mst_courses.client_id',Auth::User()->client_id)
         ->select('adm_mst_courses.*')
         ->groupBy('adm_mst_courses.mst_courses_id')
         ->get();
