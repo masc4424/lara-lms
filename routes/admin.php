@@ -422,9 +422,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             });
 
             Route::prefix('announcement')->group(function (){
-                Route::any('/{id}','CourseController@announcement')->name('course.announcement')->where('id', '[0-9]+');
-                Route::any('/create/{id}','CourseController@create_announcement')->name('course.create_announcement');
-                Route::any('/update/{id}/{pid}','CourseController@update_announcement')->name('course.update_announcement');
+                Route::any('/{id}','CourseAnnouncementController@index')->name('course.announcement')->where('id', '[0-9]+');
+                Route::any('/create/{id}','CourseAnnouncementController@create')->name('course.create_announcement');
+                Route::any('/update/{id}/{pid}','CourseAnnouncementController@update')->name('course.update_announcement');
+                Route::any('/delete/{id}/{pid}','CourseAnnouncementController@delete')->name('course.delete_announcement');
+                Route::post('/change-status','CourseAnnouncementController@change_status')->name('course.announcement_change_status');
             });
             
             Route::prefix('sections')->group(function (){

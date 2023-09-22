@@ -15,99 +15,52 @@ $(function () {
   $.validator.setDefaults({
     submitHandler: function(form, event){
       event.preventDefault();
-      var media_type_id = $(form).find('input[name="media_type_id"]').val()
-      if(media_type_id==2)
-      {
-        for(var instanceName in CKEDITOR.instances) {
-          CKEDITOR.instances[ instanceName ].updateElement();
+      for(var instanceName in CKEDITOR.instances) {
+        CKEDITOR.instances[ instanceName ].updateElement();
+      }
+      var formData = new FormData(document.getElementById("validation-form"));
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: $(form).attr('action'),
+        data: formData,
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+            initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+              function(resHtml) {
+                $('#courseStructure'+globalStructId).html(resHtml);
+              }
+            );
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } 
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
         }
-        $.ajax({
-          headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-          },
-          url: $(form).attr('action'),
-          data: $(form).serialize(),
-          type: 'POST',
-          success: function(response) {
-            $('.modal[data-id="commonModal"]').modal('hide');
-            if(response.errors) {
-              Swal.fire({
-                title: 'Warning',
-                html:  ajaxError(response.errors),
-                icon: 'warning',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              });
-            } else {
-              initDataList(globalCourseId, globalTemplateId, globalStructId).then(
-                function(resHtml) {
-                  $('#courseStructure'+globalStructId).html(resHtml);
-                }
-              );
-              Swal.fire({
-                title: response.success,
-                text:  response.success_details,
-                icon: 'success',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              });
-            } 
-          },
-          error: function(XMLHttpRequest, textStatus, errorThrown) {
-            toastr.error("Something went wrong! Please try again");
-          }
-        });
-      }
-      else
-      {
-        var formData = new FormData(document.getElementById("validation-form"));
-        $.ajax({
-          headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-          },
-          url: $(form).attr('action'),
-          data: formData,
-          processData: false,
-          contentType: false,
-          type: 'POST',
-          success: function(response) {
-            $('.modal[data-id="commonModal"]').modal('hide');
-            if(response.errors) {
-              Swal.fire({
-                title: 'Warning',
-                html:  ajaxError(response.errors),
-                icon: 'warning',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              });
-            } else {
-              initDataList(globalCourseId, globalTemplateId, globalStructId).then(
-                function(resHtml) {
-                  $('#courseStructure'+globalStructId).html(resHtml);
-                }
-              );
-              Swal.fire({
-                title: response.success,
-                text:  response.success_details,
-                icon: 'success',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              });
-            } 
-          },
-          error: function(XMLHttpRequest, textStatus, errorThrown) {
-            toastr.error("Something went wrong! Please try again");
-          }
-        });
-      }
+      });
     }
   });
   $('#validation-form').validate({

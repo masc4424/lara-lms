@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+use Session;
 
 
 
@@ -14,9 +17,12 @@ class AttandanceController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function attandance()
+    public function attandance(Request $request)
     {
-
+      if($request->isMethod('post')) {
+        Session::flash('success', 'Attendance have been marked');
+        return redirect()->route('teacher.attandance');
+      }
       return view(view_teacher.'.attandance.set_attendence');
     }
 

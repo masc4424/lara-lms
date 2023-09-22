@@ -90,13 +90,17 @@ $(function () {
 
   // validation
   $.validator.setDefaults({
-
-    submitHandler: function(form){
-      return true;
-      var data = $(form).serialize();
+    submitHandler: function(form, event){
+      event.preventDefault();
+      for(var instanceName in CKEDITOR.instances) {
+        CKEDITOR.instances[ instanceName ].updateElement();
+      }
+      var formData = new FormData(document.getElementById("validation-form"));
       $.ajax({
         url: $(form).attr('action'),
-        data: data,
+        data: formData,
+        processData: false,
+        contentType: false,
         type: 'POST',
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
@@ -131,7 +135,10 @@ $(function () {
   });
   $('#validation-form').validate({
     rules: {
-      title: {
+      name: {
+        required: true,
+      },
+      section_id: {
         required: true,
       },
       publish_on: {
@@ -139,8 +146,11 @@ $(function () {
       },
     },
     messages: {
-      title: {
+      name: {
         required: "Please enter title",
+      },
+      section_id: {
+        required: "Please select a section",
       },
       publish_on: {
         required: "Please choose publish date",
