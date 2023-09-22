@@ -261,6 +261,7 @@
         <div class="card-body">
           <h5 class="card-title">Whoa!</h5>
           <p class="card-text">It seems that all the teachers are free today</p>
+          <a href="{{route('routine.create')}}" class="btn btn-primary waves-effect waves-light"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
         </div>
       </div>
       @endif
