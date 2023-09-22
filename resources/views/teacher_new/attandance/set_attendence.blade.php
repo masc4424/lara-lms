@@ -38,6 +38,7 @@
   </div>
 </div>
 <form id="validation-form" class="g-3" method="post">
+  @csrf
   <div class="card">                       
     <div class="card-body">
       <div class="text-center">
