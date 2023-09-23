@@ -27,85 +27,95 @@
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-              <div>
-                <h4 class="mb-2">{{$student}}</h4>
-                <p class="mb-0 fw-medium">Students</p>
-              </div>
-              <span class="avatar">
-                <span class="avatar-initial bg-label-primary rounded-pill">
-                  <i class="ti-md ti ti-users text-body"></i>
+            <a href="{{route('student.index')}}">
+              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div>
+                  <h4 class="mb-2">{{$student}}</h4>
+                  <p class="mb-0 fw-medium text-body">Students</p>
+                </div>
+                <span class="avatar">
+                  <span class="avatar-initial bg-label-primary rounded-pill">
+                    <i class="ti-md ti ti-users text-body"></i>
+                  </span>
                 </span>
-              </span>
-            </div>
+              </div>
+            </a>
           </div>
         </div>
       </div>
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-              <div>
-                <h4 class="mb-2">{{$teachers}}</h4>
-                <p class="mb-0 fw-medium">Teachers</p>
-              </div>
-              <span class="avatar">
-                <span class="avatar-initial bg-label-primary rounded-pill">
-                  <i class="ti-md ti ti-users text-body"></i>
+            <a href="{{route('adminteacher.index')}}">
+              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div>
+                  <h4 class="mb-2">{{$teachers}}</h4>
+                  <p class="mb-0 fw-medium text-body">Teachers</p>
+                </div>
+                <span class="avatar">
+                  <span class="avatar-initial bg-label-primary rounded-pill">
+                    <i class="ti-md ti ti-users text-body"></i>
+                  </span>
                 </span>
-              </span>
-            </div>
+              </div>
+            </a>
           </div>
         </div>
       </div>
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-              <div>
-                <h4 class="mb-2">{{$admin}}</h4>
-                <p class="mb-0 fw-medium">Academic Member</p>
-              </div>
-              <span class="avatar">
-                <span class="avatar-initial bg-label-primary rounded-pill">
-                  <i class="ti-md ti ti-users text-body"></i>
+            <a href="{{route('user.index')}}">
+              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div>
+                  <h4 class="mb-2">{{$admin}}</h4>
+                  <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Staff') }}</p>
+                </div>
+                <span class="avatar">
+                  <span class="avatar-initial bg-label-primary rounded-pill">
+                    <i class="ti-md ti ti-users text-body"></i>
+                  </span>
                 </span>
-              </span>
-            </div>
+              </div>
+            </a>
           </div>
         </div>
       </div>
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-              <div>
-                <h4 class="mb-2">{{$active_programmes}}</h4>
-                <p class="mb-0 fw-medium">Active Programmes</p>
-              </div>
-              <span class="avatar">
-                <span class="avatar-initial bg-label-primary rounded-pill">
-                  <i class="ti-md ti ti-stack-2 text-body"></i>
+            <a href="{{route('courseprogram.index')}}">
+              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div>
+                  <h4 class="mb-2">{{$active_programmes}}</h4>
+                  <p class="mb-0 fw-medium text-body">Active Programmes</p>
+                </div>
+                <span class="avatar">
+                  <span class="avatar-initial bg-label-primary rounded-pill">
+                    <i class="ti-md ti ti-stack-2 text-body"></i>
+                  </span>
                 </span>
-              </span>
-            </div>
+              </div>
+            </a>
           </div>
         </div>
       </div>
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-              <div>
-                <h4 class="mb-2">{{$active_courses}}</h4>
-                <p class="mb-0 fw-medium">Active Courses</p>
-              </div>
-              <span class="avatar">
-                <span class="avatar-initial bg-label-danger rounded-pill">
-                  <i class="ti-md ti ti-book text-body"></i>
+            <a href="{{route('course.index')}}">
+              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div>
+                  <h4 class="mb-2">{{$active_courses}}</h4>
+                  <p class="mb-0 fw-medium text-body">Active Courses</p>
+                </div>
+                <span class="avatar">
+                  <span class="avatar-initial bg-label-danger rounded-pill">
+                    <i class="ti-md ti ti-book text-body"></i>
+                  </span>
                 </span>
-              </span>
-            </div>
+              </div>
+            </a>
           </div>
         </div>
       </div>
@@ -276,7 +286,7 @@
 <script>
 
   var page = "{{__('adminstaticword.Announcement')}}",
-  ajaxUrl = "{{route('admin.announcement.index')}}",
+  ajaxUrl = "{{route('announcement.index')}}",
   ajaxUpdateStatusUrl = "";
   /**
    * DataTables Basic

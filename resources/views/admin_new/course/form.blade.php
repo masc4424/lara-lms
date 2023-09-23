@@ -56,8 +56,6 @@
         </button>
       </li> -->
 
-      {{--
-
        <li class="nav-item">
         <a href="{{route('course.examination',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/examination') }}" role="tab">
           {{__('adminstaticword.Examination')}}
@@ -75,7 +73,7 @@
           {{__('adminstaticword.Assignment')}}
         </a>
       </li>
-      !--}}  
+ 
 
       <li class="nav-item">
         <a href="{{route('course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/announcement') }}" role="tab">

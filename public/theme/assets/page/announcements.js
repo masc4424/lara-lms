@@ -3,12 +3,14 @@
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
-
-  if (dt_ajax_table.length>0) {
+  if($(dt_ajax_table).length>0) {
+    var page = $('.card-datatable').data('page'),
+        ajaxUrl = $('.card-datatable').data('ajax-url');
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search announcement here",
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        emptyTable: "<div class='mt-4 mb-3'>No "+page.toLowerCase()+" added yet. Click on the button below to add new one</div><div class='mb-4'>"+$('.create-button').html()+"</div>",
       },
       columns: [
         {data: 'title', name: 'title', width: '20%'},
@@ -40,9 +42,24 @@ $(function () {
           orderable:  false
         }
       ],
-      order: []
+      order: [],
+      fnDrawCallback: function (settings) {
+        if($(dt_ajax_table).find('.dataTables_empty').length==0) {
+          $(".create-button").removeClass('d-none')
+        } else {
+          if($('.form-open').length>1) {
+            $(".create-button").addClass('d-none')
+          }
+        }
+      },
     };
     loadDT(dt_ajax_table, config);
+  }
+  loadSelect2();
+  loadDatePicker();
+
+  if($("#academic_struct_id").val()) {
+    $("#academic_struct_id").change();
   }
 
   // Change Status
@@ -87,62 +104,33 @@ $(function () {
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
 
-  loadSelect2();
-
   // validation
   $.validator.setDefaults({
-    submitHandler: function(form){
-      var data = $(form).serialize();
-      $.ajax({
-        url: $(form).attr('action'),
-        data: data,
-        type: 'POST',
-        success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.errors) {
-            Swal.fire({
-              title: 'Warning',
-              html:  ajaxError(response.errors),
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          } else {
-            loadDT(dt_ajax_table, config);
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          } 
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
+    submitHandler: function(form,event){
+      return true;
     }
   });
   $('#validation-form').validate({
     rules: {
-      title: {
+      name: {
         required: true,
       },
       publish_on: {
+        required: true,
+      },
+      expires_on: {
         required: true,
       },
     },
     messages: {
-      title: {
+      name: {
         required: "Please enter title",
       },
       publish_on: {
         required: "Please choose publish date",
+      },
+      expires_on: {
+        required: "Please choose expiry date",
       },
     },
     errorElement: 'span',
@@ -157,43 +145,6 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-
-  // Get Form
-  $(document).on('click', '.form-open', function() {
-    var title = $(this).data('title'),
-        ajaxFormUrl = $(this).data('action');
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"get",
-      url: ajaxFormUrl,
-      dataType : "json",
-      beforeSend:function(){ 
-        $('.modal[data-id="commonModal"] .modal-title').html(title);
-        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
-        $('.modal[data-id="commonModal"]').modal('show');
-      },
-      success:function(data){
-        if(data.error) {
-          toastr.error(data.error);
-          $('.modal[data-id="commonModal"]').modal('hide');
-        } else {
-          $('.modal[data-id="commonModal"] form').attr('action',data.action)
-          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
-          $('.modal[data-id="commonModal"]').modal('show');
-          loadModalSelect2();
-          loadDatePicker();
-        }
-
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        toastr.error("Something went wrong! Please try again");
-      }
-    });   
-  })
 
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();

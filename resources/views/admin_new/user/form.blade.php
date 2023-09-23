@@ -73,13 +73,13 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.MiddleName') }} </label>
-                <input type="text" id="mname" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.MiddleName') }}" name="mname" maxlength="32" pattern="[a-zA-Z]" @if(!empty($row->mname)) value="{{$row->mname}}" @else value="{{old('mname')}}" @endif />
+                <input type="text" id="mname" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.MiddleName') }}" name="mname" maxlength="32" @if(!empty($row->mname)) value="{{$row->mname}}" @else value="{{old('mname')}}" @endif />
               </div>
             </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.LastName') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="lname" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}" name="lname" maxlength="32" pattern="[a-zA-Z]" @if(!empty($row->lname)) value="{{$row->lname}}" @else value="{{old('lname')}}" @endif />
+                <input type="text" id="lname" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}" name="lname" maxlength="32" @if(!empty($row->lname)) value="{{$row->lname}}" @else value="{{old('lname')}}" @endif />
               </div>
             </div>
           </div>

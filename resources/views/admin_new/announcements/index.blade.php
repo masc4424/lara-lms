@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.AcademicStructure'))
+@section('title', __('adminstaticword.Announcements'))
 @section('body')
 
 @if(Session::has('success'))
@@ -43,13 +43,17 @@
           <option value="date_desc">Date (Recent to Old)</option>
         </select>
       </div>
-     
+      <div class="create-button d-none">
+        <a href="{{route('announcement.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('announcement.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Announcement') }}">
+          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Announcement") }}
+        </a>
+      </div>
     </div>
   </div>
 </div>
 
 <div class="card">
-  <div class="card-datatable table-responsive">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('announcement.index')}}" data-page="{{__('adminstaticword.Announcement')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>
@@ -62,28 +66,10 @@
         </tr>
       </thead>
     </table>
-
   </div>
 </div>
-
-
-
-
-
-
-
-
-
 @endsection
 
-
-
-
 @section('scripts')
-<script>
-var page = "{{__('adminstaticword.Announcement')}}",
-    ajaxUrl = "{{route('admin.announcement.index')}}",
-    ajaxUpdateStatusUrl = "";
-</script>
-<script src='{{asset(theme."assets/page/announcements.js")}}'></script>
+<script src='{{asset(theme."assets/page/announcements.js?v=".time())}}'></script>
 @endsection
