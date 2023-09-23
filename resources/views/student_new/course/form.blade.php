@@ -71,11 +71,10 @@
 @section('scripts')
 <script>
 var ajaxPageUrl = "{{route('course.page',$row->id)}}";
-var ajaxAnnouncementUrl = "{{route('course.announcement',$row->id)}}";
-
+var ajaxAnnouncementUrl = "{{route('student.course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 var ajaxCreateSectionUrl = "{{route('course.create_section',$row->id)}}";
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
 </script>
-<script src='{{asset(theme."assets/page/student/".$custom_js)}}'></script>
+<script src='{{asset(theme."assets/page/student/".$custom_js."?v=".time())}}'></script>
 @endsection
