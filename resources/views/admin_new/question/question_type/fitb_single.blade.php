@@ -56,7 +56,7 @@
 											<tr>
 												<td>{{$option_number}}</td>
 												<td>
-													<textarean ame="option[]" id="editor{{$i+2}}" class="form-control editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
+													<textarea name="option[]" id="editor{{$i+2}}" class="form-control editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
 												</td>
 												
 											</tr>

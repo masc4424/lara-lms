@@ -4,7 +4,7 @@
                       <div class="form-group mb-3">
                         <label class="form-label" for="detail">{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></label>
                         
-                        <textarea id="editor1" name="question_txt" rows="2" class="form-control editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
+                        <textarea id="editor1" name="question_txt" rows="2" class="form-control editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {!! $question_header->question_txt !!} @endif</textarea>
                       </div>
                     </div>
 
@@ -48,7 +48,11 @@
 		                                <tbody class="table-border-bottom-0">
 
 											@if($question_array)
-											@php $option_number = 0; @endphp
+
+
+											@php 
+											//dd($question_array);
+											$option_number = 0; @endphp
 											@for($i=1;$i <= $question_array->maxoption;$i++)
 											@php 
 											$option_number = $option_number + 1;
@@ -58,7 +62,7 @@
 											<tr>
 												<td>{{$option_number}}</td>
 												<td>
-													<textarean ame="option[]" id="editor{{$i+2}}" class="form-control editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
+													<textarea name="option[]" id="editor{{$i+2}}" class="form-control editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{!! $question_array->$option !!}</textarea>
 												</td>
 												<td>
 				                                  <input
@@ -66,7 +70,7 @@
 				                                  type="radio"
 				                                  name="is_correct"
 				                                  id="inlineRadio1"
-				                                  value="iq"/>
+				                                  value="{{$option_number}}" {{$question_array->$correct == 'on' ? 'checked' : ''}} />
 				                                </td>
 											</tr>
 											@endfor
