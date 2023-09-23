@@ -7,8 +7,6 @@
     </a>
   </li>
 
-
-
   @if(Gate::check('access_module.index') || Gate::check('access_module.view') || Gate::check('All Permission'))
   <li class="menu-item {{ Nav::hasSegment('access_module-index') }}">
     <a href="{{route('access_module.index')}}" class="menu-link">
@@ -36,14 +34,6 @@
     </a>
   </li>
   @endif
-
-
-
-
-
-
-
-
 
   <!-- Master Setup -->
   @if(Gate::check('client.index') || Gate::check('All Permission'))
@@ -112,7 +102,7 @@
   </li>
   @endif
   
-  <!-- Term -->
+  <!-- Curriculum -->
   @if(Gate::check('term.index') || Gate::check('course.templates.index') || Gate::check('course-mst.index') || Gate::check('course.index') || Gate::check('All Permission') )
   <li class="menu-item {{ Nav::hasSegment(['terms','course-template','course-mgt','course-structure','course-mst'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -135,17 +125,11 @@
       </li>
       @endif
 
-
       <li class="menu-item {{ Nav::hasSegment(['course-mst']) }}">
         <a href="{{route('course-mst.index')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Master') }}">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Master') }}</div>
         </a>
       </li>
-
-
-
-
-
 
       <!-- Course List -->
       @if(Gate::check('course.index'))
@@ -203,5 +187,15 @@
     </ul>
   </li>
   @endif
+
+  <!-- Announcement -->
+  {{-- @if(Gate::check('announcement.index') || Gate::check('All Permission')) --}}
+  <li class="menu-item {{ Nav::hasSegment('announcement') }}">
+    <a href="{{route('announcement.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-speakerphone"></i>
+      <div data-i18n="{{ __('adminstaticword.Announcements') }}">{{ __('adminstaticword.Announcements') }}</div>
+    </a>
+  </li>
+  {{-- @endif --}}
   
 </ul>

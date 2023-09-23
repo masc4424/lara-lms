@@ -33,10 +33,6 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             return back();
         });
 
-
-
-        Route::get('/announcement','AnnouncementsContoller@index')->name('admin.announcement.index');
-
         /*Access Module*/
         Route::prefix('access_module')->group(function (){
             Route::get('/','AccessModuleController@index')->name('access_module.index');
@@ -368,36 +364,27 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /* Course Management */
 
         Route::prefix('course-mst')->group(function (){
-
             Route::any('/','CourseMasterController@index')->name('course-mst.index');
-
             Route::any('/create','CourseMasterController@create')->name('course-mst.create');
             Route::post('/store','CourseMasterController@store')->name('course-mst.store');
             Route::any('/edit/{id}','CourseMasterController@edit')->name('course-mst.edit');
-
-
             Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
             Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
-
             Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
-
-
         });
 
         Route::prefix('course-mgt')->group(function (){
-            
-
             Route::any('/','CourseController@index')->name('course.index');
             Route::any('/choose-term','CourseController@chooseTerm')->name('course.choose_term');
             Route::any('/create_active_course/{term}/{program_id?}','CourseController@createActiveCourse')->name('course.create_active_course');
             Route::any('/assign_active_course/{term}','CourseController@assignActiveCourse')->name('course.assign_active_course');
             Route::any('/edit_assign_active_course/{term}/{program_id}','CourseController@editAssignActiveCourse')->name('course.edit_assign_active_course');
-
             Route::any('/discurd_active_course/{term}/{program_id}','CourseController@discurdActiveCourse')->name('course.discurd_active_course');
-
             Route::any('/create','CourseController@create')->name('course.create');
             Route::post('/store','CourseController@store')->name('course.store');
             Route::any('/settings/{id}','CourseController@edit')->name('course.edit');
+            Route::any('/course-by-academic-structure','CourseController@getCoursesByAcademicStructure')->name('course.by_academic_structure');
+            Route::any('/section-by-course','CourseController@getSectionsByCourse')->name('course.section_by_course');
 
             Route::prefix('contents')->group(function (){
                 Route::any('/{id}','CourseController@content')->name('course.content')->where('id', '[0-9]+');
@@ -491,6 +478,15 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/', 'RoutineController@index')->name('routine.index');
             Route::any('/fetch-events', 'RoutineController@fetch_events')->name('routine.fetch_events');
             Route::any('/create', 'RoutineController@create')->name('routine.create');
+        });
+
+        Route::prefix('announcement')->group(function (){
+            Route::any('/','AnnouncementsContoller@index')->name('announcement.index');
+            Route::any('/create','AnnouncementsContoller@create')->name('announcement.create');
+            Route::any('/update/{id}','AnnouncementsContoller@update')->name('announcement.update');
+            Route::any('/delete/{id}','AnnouncementsContoller@delete')->name('announcement.delete');
+            Route::any('/view/{id}','AnnouncementsContoller@view')->name('announcement.view');
+            Route::post('/change-status','AnnouncementsContoller@change_status')->name('announcement.change_status');
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
