@@ -13,24 +13,14 @@ $(function () {
       columns: [
         {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'title', name: 'title', width: '25%'},
-        {data: 'instructors', name: 'instructors', width: '25%'},
+  
         {data: 'is_active', name: 'is_active', width: '15%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
+   
         {
           targets: 2,
-          render: function (data, type, full, meta) {
-            var $instructors = full['instructors'];
-            if($instructors == '') {
-              return '<a href="javascript:void(0);" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>'
-            } else {
-              return data
-            }
-          }
-        },
-        {
-          targets: 3,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -46,7 +36,7 @@ $(function () {
           }
         },
         { 
-          targets: 4, 
+          targets: 3, 
           orderable:  false
         }
       ],

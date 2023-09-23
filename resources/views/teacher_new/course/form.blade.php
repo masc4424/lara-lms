@@ -65,6 +65,8 @@
           {{__('adminstaticword.Pages')}}
         </a>
       </li>
+
+      {{--
       <li class="nav-item">
         <a href="{{route('teacher.course.edit',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/settings') }}" role="tab">
           {{__('adminstaticword.Settings')}}
@@ -75,6 +77,7 @@
           {{__('adminstaticword.Sections')}}
         </a>
       </li>
+       !--}}
     </ul>
   </div>
 </div>

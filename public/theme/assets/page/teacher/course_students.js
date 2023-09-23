@@ -6,6 +6,10 @@ $(function () {
   if (dt_ajax_table.length>0) {
     var config = {
       url: $(".card-datatable").data('action'),
+      data: {
+        datatable:true,
+        assigned:true
+      },
       language: {
         searchPlaceholder: "Search student here",
       },
@@ -22,8 +26,8 @@ $(function () {
           targets: 0,
           searchable: false,
           orderable: false,
-          render: function () {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input">';
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_student_id[]" value="'+data+'">';
           },
           checkboxes: {
             selectRow: true,
@@ -59,74 +63,55 @@ $(function () {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
-
-  loadSelect2();
-  for(var i=0; i<sectionRow; i++)
-  {
-    validateForm(i);
-  }
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      if($(form).find('input[name="course_student_id[]"]:checked').length==0) {
+        toastr.error("Please select atleast one student");
+        return false;
+      } else {
+        Swal.fire({
+          title: 'Are you sure you want to remove students ?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes',
+          cancelButtonText: 'No',
+          customClass: {
+            confirmButton: 'btn btn-primary me-3',
+            cancelButton: 'btn btn-label-secondary'
+          },
+          buttonsStyling: false
+        }).then(function (result) {
+          if (result.value) {
+            var data = $(form).serialize();
+            $.ajax({
+              url: $(form).attr('action'),
+              data: data,
+              type: 'POST',
+              success: function(response) {
+                if(response.errors) {
+                  Swal.fire({
+                    title: 'Warning',
+                    html:  ajaxError(response.errors),
+                    icon: 'warning',
+                    customClass: {
+                      confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                  });
+                } else {
+                  loadDT(dt_ajax_table, config);
+                  toastr.success(response.success);
+                }
+              },
+              error: function(XMLHttpRequest, textStatus, errorThrown) {
+                toastr.error("Something went wrong! Please try again");
+              }
+            });
+          }
+        })
+      }
+    }
+  });
+  $('#validation-form').validate();
 });
 
-$(document).on('click', '.form-section', function() {
-  sectionRow = sectionRow+1;
-  $.ajax({
-    headers: {
-    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"post",
-    url: ajaxCreateSectionUrl,
-    data: {row:sectionRow},
-    success:function(response){
-      if(response.error) {
-        toastr.error(response.error);
-      } else {
-        $("#section-container").append(response.html)
-        loadSelect2();
-        validateForm(sectionRow)
-      }
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      toastr.error("Something went wrong! Please try again");
-    }
-  });
-})
-
-$(document).on('click', '.item-edit', function() {
-  var row = $(this).data('row');
-  $('#section_id'+row).prop('disabled',false);
-  $('#teacher_id'+row).prop('disabled',false);
-  $('#action'+row).removeClass('d-none');
-})
-
-function validateForm(id)
-{
-  $('#validation-form-'+id).validate({
-    rules: {
-      section_id: {
-        required: true,
-      },
-      "teacher_id[]": {
-        required: true,
-      }
-    },
-    messages: {
-      section_id: {
-        required: "Please choose one section",
-      },
-      "teacher_id[]": {
-        required: "Please choose atleast one teacher",
-      }
-    },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
-    }
-  });
-}
