@@ -34,7 +34,6 @@ $met = App\Setting::first();
     <!-- Core CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/core.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/theme-default.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css")}}' />
 
     <!-- Vendors CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/node-waves/node-waves.css")}}' />
@@ -46,6 +45,7 @@ $met = App\Setting::first();
     <!-- Page CSS -->
     <!-- Page -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/page-auth.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
 
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.js")}}'></script>
