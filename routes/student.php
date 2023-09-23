@@ -44,6 +44,10 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         Route::any('/download-file/{id}','AnnouncementsContoller@download_file')->name('student.announcement.download');
     });
 
+    Route::prefix('reports')->group(function (){
+        Route::any('/exam','ReportsContoller@exam_report')->name('student.reports.exam');
+    });
+
 
       Route::prefix('course')->group(function (){
 

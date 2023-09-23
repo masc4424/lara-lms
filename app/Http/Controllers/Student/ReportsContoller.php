@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 
-
-
 class ReportsContoller extends Controller
 {
     
@@ -14,10 +12,9 @@ class ReportsContoller extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function index()
+    public function exam_report()
     {
-
-      return view(view_student.'.reports.index');
+      return view(view_student.'.reports.exam');
     }
 
 }
