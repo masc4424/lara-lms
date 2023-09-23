@@ -73,11 +73,14 @@ class CourseController extends Controller
 
     public function index(Request $request)
     {
+ 
       if ($request->ajax()) {
 
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
-                    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                    ->leftJoin('users as u','cu.user_id','u.id')
+                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->join('users as u','cu.user_id','u.id')
+                    ->where('cu.user_id',Auth::User()->id)
+
                     ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
                     ->selectRaw("'' as instructors")
                     ->groupBy('courses.id')
@@ -96,7 +99,7 @@ class CourseController extends Controller
                               </form>
                           </div>
                           </div>';
-                  $btn.= '<a href="'.route("teacher.course.edit",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="'.route("teacher.course.content",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   return $btn;
               })
               ->rawColumns(['action'])
@@ -406,7 +409,7 @@ class CourseController extends Controller
         foreach ($contents as $key => $content) 
         {
           $media_type = MediaTypeModel::where('media_type_id', '=', $content->media_type_id)->first();
-          $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('course.view_content',[$id,$content->course_structure_content_session_id]);
+          $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('teacher.course.view_content',[$id,$content->course_structure_content_session_id]);
           $html .= '<div class="card accordion-item border">
                         <h2 class="accordion-header d-flex align-items-center">
                           <i class="ti ti-grip-vertical ti-sm ms-3"></i>
@@ -427,7 +430,7 @@ class CourseController extends Controller
                         <div class="dropdown-menu dropdown-menu-end m-0">
                           <a href="javascript:void(0);" 
                             class="form-open dropdown-item" 
-                            data-action="'.route('course.content_data',[$id,$course_structure_id,$content->course_structure_content_session_id]).'"
+                            data-action="'.route('teacher.course.content_data',[$id,$course_structure_id,$content->course_structure_content_session_id]).'"
                             data-template-id="'.$template->course_template_id.'" 
                             data-parent-structure="'.$course_structure_id.'" 
                             data-parent-template-id="'.$template->course_template_id.'"
@@ -473,7 +476,7 @@ class CourseController extends Controller
           {
             $html .= '<button
                             type="button"
-                            class="btn btn-label-primary btn-sm me-1 form-open"
+                            class="btn btn-label-primary btn-sm me-1 form-open w-20"
                             data-action="'.route('course.content_structure',$id).'"
                             data-template-id="'.$child_template->course_template_id.'" 
                             data-parent-structure="'.$structure->course_structure_id.'" 
@@ -489,7 +492,7 @@ class CourseController extends Controller
           {
             $html .= '<button type="button"
                         class="btn btn-label-primary btn-sm me-1 form-open"
-                        data-action="'.route('course.content_data',[$id,$structure->course_structure_id]).'"
+                        data-action="'.route('teacher.course.content_data',[$id,$structure->course_structure_id]).'"
                         data-template-id="'.$parent_template->course_template_id.'" 
                         data-parent-structure="'.$structure->course_structure_id.'" 
                         data-parent-template-id="'.$parent_template->course_template_id.'"
@@ -637,7 +640,6 @@ class CourseController extends Controller
    * @param  $id
    * @return \Illuminate\Http\Response
   */
-
   public function student(Request $request, $id)
   {
     $this->data['row'] = Course::find($id);
@@ -646,6 +648,7 @@ class CourseController extends Controller
                                     ->join('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
                                     ->where('cu.course_id',$id)
+                                    ->where('cu.user_id',Auth::user()->id)
                                     ->groupBy('cu.section_id')
                                     ->select(['cu.course_user_id','cu.section_id','sec.name'])
                                     ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
@@ -661,40 +664,143 @@ class CourseController extends Controller
     return view(view_teacher.'.course.form', $this->data);
   }
 
+  public function assign_students_by_section(Request $request, $id, $sid)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'course_student_id' => 'required|array',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $term_id = 1;
+          foreach($request->course_student_id as $user_id)
+          {
+            $input = array(
+              'course_id' => $id,
+              'section_id' => $sid,
+              'user_id' => $user_id,
+              'term_id' => $term_id,
+              'client_id' => Auth::User()->client_id,
+              'created_by' => Auth::User()->id
+            );
+            $data = CourseStudentModel::create($input);
+            $data->save();
+          }
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->course_student_id)])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $this->data['row'] = Course::find($id);
+        $course_sections = DB::table('adm_trn_course_user as cu')
+                                      ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                                      ->join('users','users.id','cu.user_id')
+                                      ->where('cu.client_id',Auth::user()->client_id)
+                                      ->where('cu.course_id',$id)
+                                      ->groupBy('cu.section_id')
+                                      ->select(['cu.course_user_id','cu.section_id','sec.name'])
+                                      ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
+        $this->data['course_sections'] = $course_sections->get();
+        $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();
+        $this->data['sid'] = $sid;
+        $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
+        $this->data['custom_js'] = 'course_assign_students.js';
+        $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_student', $this->data)->render();
+        return view(view_teacher.'.course.form', $this->data);
+    }
+  }
+
+  public function remove_students_by_section(Request $request, $id, $sid)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'course_student_id' => 'required|array',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $data = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)
+                                    ->whereIn('course_student_id', $request->course_student_id);
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> count($request->course_student_id). ' students has been removed.']);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    }
+  }
+
   public function section_student(Request $request, $id, $sid)
   {
     if ($request->ajax()) {
-      $students = DB::table('adm_tran_course_student as cs')
+      if($request->assigned=='true')
+      {
+        $students = DB::table('adm_tran_course_student as cs')
+                      ->join('adm_trn_course_user as cu',function($join) use($sid){
+
+                        $join->on('cu.course_id','cs.course_id')
+                        ->where('cu.section_id',$sid);
+                      })
                       ->join('users as u','u.id','cs.user_id')
                       ->Join('adm_mst_section as s','s.section_id','cs.section_id')
                       ->Join('adm_tran_program_student as ps','ps.user_id','cs.user_id')
                       ->where('cs.client_id', Auth::User()->client_id)
+                      ->where('cu.user_id',Auth::User()->id)
                       ->where('cs.course_id', $id)
                       ->where('cs.section_id', $sid)
                       ->select(['course_student_id','email','roll_no'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
-      return DataTables::of($students)
-            ->addIndexColumn()
-            ->addColumn('action', function($row){
-                $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                            <form class="form-delete" id="form_delete_'.$row->course_student_id.'" data-title="'.$row->student_name.'" action="'.route("teacher.course.destroy",$row->course_student_id).'" method="post">
-                            '.csrf_field().'
-                            <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>
-                        </div>
-                        </div>';
-                return $btn;
-            })
-            ->rawColumns(['action'])
-            ->make(true);
+          return DataTables::of($students)
+          ->addIndexColumn()
+          ->addColumn('action', function($row){
+            $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+                        <form class="form-delete" id="form_delete_'.$row->course_student_id.'" data-title="'.$row->student_name.'" action="'.route("course.destroy",$row->course_student_id).'" method="post">
+                        '.csrf_field().'
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>
+                    </div>
+                    </div>';
+            return $btn;
+          })
+          ->rawColumns(['action'])
+          ->make(true);
+      } else {
+        $students = User::Join('adm_tran_program_student as ps','ps.user_id','users.id')
+                      ->where('users.client_id', Auth::User()->client_id)
+                      ->whereNotIn('users.id',function($query) use($id, $sid) {
+                        $query->select('cs.user_id')
+                              ->from('adm_tran_course_student as cs')
+                              ->where('cs.course_id',$id);
+                      })
+                      ->select(['users.id as student_id','email','roll_no'])
+                      ->selectRaw("CONCAT(users.fname, ' ', users.lname) AS student_name")->get();
+        return DataTables::of($students)
+              ->addIndexColumn()
+              ->make(true);
+      }
     } else {
       $this->data['row'] = Course::find($id);
       $course_sections = DB::table('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                     ->join('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
+                                    ->where('cu.user_id',Auth::user()->id)
                                     ->where('cu.course_id',$id)
                                     ->groupBy('cu.section_id')
                                     ->select(['cu.course_user_id','cu.section_id','sec.name'])
@@ -708,6 +814,7 @@ class CourseController extends Controller
       return view(view_teacher.'.course.form', $this->data);
     }
   }
+
 
   public function announcement(Request $request, $id)
   {
@@ -791,7 +898,7 @@ class CourseController extends Controller
                         <div class="dropdown-menu dropdown-menu-end m-0">
                             <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                             <div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("teacher.course.destroy",$row->course_page_id).'" method="post">
+                            <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("teacher.course.delete_page", [$row->course_id,$row->course_page_id]).'" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                             </form>
@@ -881,6 +988,28 @@ class CourseController extends Controller
       $formHtml = view(view_teacher.'.course.tabs.form_page', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.update_page', [$id, $pid])]);
     }
+  }
+
+  public function delete_page(Request $request, $id, $pid)
+  {
+
+    if($request->ajax()) 
+    {
+      DB::beginTransaction();
+      try {
+          $data = CoursePageModel::findOrFail($pid);
+         
+          $old_data = $data;
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Page')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+
   }
 
   /**

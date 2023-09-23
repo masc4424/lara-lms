@@ -63,10 +63,19 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				Route::any('view/{id}/{content_session_id}','CourseController@view_content')->name('teacher.course.view_content');
 		});
 
-		Route::prefix('students')->group(function (){
-				Route::any('/{id}','CourseController@student')->name('teacher.course.student')->where('id', '[0-9]+');
-				Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
-		});
+		// Route::prefix('students')->group(function (){
+		// 		Route::any('/{id}','CourseController@student')->name('teacher.course.student')->where('id', '[0-9]+');
+		// 		Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
+		// });
+
+
+	    Route::prefix('students')->group(function (){
+	        Route::any('/{id}','CourseController@student')->name('teacher.course.student')->where('id', '[0-9]+');
+	        Route::any('/{id}/assign-student/{sid}','CourseController@assign_students_by_section')->name('teacher.course.assign_students_by_section');
+	        Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('teacher.course.remove_students_by_section');
+	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
+	    });
+
 
 		Route::prefix('pages')->group(function (){
 				Route::any('/{id}','CourseController@page')->name('teacher.course.page')->where('id', '[0-9]+');
@@ -77,12 +86,16 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		});
 
 		Route::prefix('announcement')->group(function (){
-				Route::any('/{id}','CourseController@announcement')->name('teacher.course.announcement')->where('id', '[0-9]+');
-				Route::any('/create/{id}','CourseController@create_page')->name('teacher.course.create_page1');
-				Route::any('/update/{id}/{pid}','CourseController@update_page')->name('teacher.course.update_page2');
-				Route::any('/delete/{id}/{pid}','CourseController@delete_page')->name('teacher.course.delete_page3');
-				Route::post('/change-status','CourseController@page_change_status')->name('teacher.course.page_change_status4');
+				Route::any('/{id}','CourseAnnouncementController@index')->name('teacher.course.announcement')->where('id', '[0-9]+');
+				Route::any('/create/{id}','CourseAnnouncementController@create_page')->name('teacher.course.create_page1');
+				Route::any('/update/{id}/{pid}','CourseAnnouncementController@update_page')->name('teacher.course.update_page2');
+				Route::any('/delete/{id}/{pid}','CourseAnnouncementController@delete_page')->name('teacher.course.delete_page3');
+				Route::post('/change-status','CourseAnnouncementController@page_change_status')->name('teacher.course.page_change_status4');
 		});
+
+
+
+
 		
 		Route::prefix('sections')->group(function (){
 				Route::any('/{id}','CourseController@section')->name('teacher.course.section');

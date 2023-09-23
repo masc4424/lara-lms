@@ -237,6 +237,15 @@ class AnnouncementsContoller extends Controller
     return view(view_admin.'.announcements.view',$this->data);
   }
 
+  public function download(Request $request, $id)
+  {
+    $row = AnnouncementModel::findOrFail($id);
+    if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
+      $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
+      return \Response::download($filepath);
+    }
+  }
+
   public function delete(Request $request, $id) 
   {
     if($request->ajax()) 

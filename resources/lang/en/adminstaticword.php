@@ -918,6 +918,7 @@ return [
     'SlNo'=>'SL No.',
     'Choose'=>'Choose',
     'Programme'=>'Programme',
+    'view_announcement' => 'View Full Announcement'
 
     
 

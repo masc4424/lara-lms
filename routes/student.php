@@ -35,8 +35,15 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 
 Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 {
-      Route::get('/attandance','AttandanceController@attandance')->name('student.attandance');
-      Route::get('/announcement','AnnouncementsContoller@index')->name('student.announcement.index');
+    Route::get('/attandance','AttandanceController@attandance')->name('student.attandance');
+
+      
+    Route::prefix('announcement')->group(function (){
+        Route::any('/','AnnouncementsContoller@index')->name('student.announcement.index');
+        Route::any('/view/{id}','AnnouncementsContoller@view')->name('student.announcement.view');
+        Route::any('/download-file/{id}','AnnouncementsContoller@download_file')->name('student.announcement.download');
+    });
+
 
       Route::prefix('course')->group(function (){
 
@@ -51,7 +58,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         });
 
         Route::prefix('announcement')->group(function (){
-            Route::any('/{id}','CourseController@announcement')->name('student.course.announcement')->where('id', '[0-9]+');
+            Route::any('/{id}','CourseAnnouncementController@index')->name('student.course.announcement')->where('id', '[0-9]+');
         });
       });
 

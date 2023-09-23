@@ -1,0 +1,291 @@
+<?php
+
+namespace App\Http\Controllers\Teacher;
+
+use App\Http\Controllers\Controller;
+
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Artesaos\SEOTools\Facades\SEOTools;
+use Artesaos\SEOTools\Facades\SEOMeta;
+use Artesaos\SEOTools\Facades\OpenGraph;
+use Illuminate\Support\Facades\File;
+
+use DataTables;
+use Validator;
+use DB;
+use Image;
+use Auth;
+use Redirect;
+use Session;
+use Cookie;
+use Carbon\Carbon;
+
+use App\AnnouncementModel;
+use App\Course;
+use App\Terms;
+
+
+class CourseAnnouncementController extends Controller
+{
+  /**
+   * Show the form for editing the specified resource.
+   *
+   * @param  $id
+   * @return \Illuminate\Http\Response
+  */
+  public function __construct()
+  {
+    if(!file_exists(AWS_PATH.'/announcements')){
+      File::makeDirectory(AWS_PATH.'/announcements');
+    }
+  }
+
+  public function index(Request $request, $id)
+  {
+    if ($request->ajax()) {
+      $pages = DB::table('adm_tran_announcements as ca')
+                      ->join('users as u','u.id','ca.created_by')
+                      ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
+                      ->where('ca.client_id', Auth::User()->client_id)
+                      ->where('ca.course_id', $id)
+                      ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
+                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
+      if(isset($request->sortby) && $request->sortby) {
+        if($request->sortby == 'id_desc') {
+          $pages = $pages->orderBy('cp.course_page_id', 'desc');
+        } else if($request->sortby == 'date_asc') {
+          $pages = $pages->orderBy('cp.publish_on', 'asc');
+        } else {
+          $pages = $pages->orderBy('cp.publish_on', 'desc');
+        }
+      }
+      $pages = $pages->get();
+      return DataTables::of($pages)
+            ->addIndexColumn()
+            ->addColumn('action', function($row){
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.announcement_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <div class="dropdown-divider"></div>
+                            <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("course.delete_announcement",[$row->course_id,$row->announcements_id]).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            </form>
+                        </div>
+                        </div>';
+                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_announcement', [$row->course_id,$row->announcements_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Announcement').'"><i class="text-primary ti ti-pencil"></i></a>';
+                return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    } else {
+      $this->data['row'] = Course::find($id);
+      $this->data['title'] = __('adminstaticword.Announcements');
+      $this->data['custom_js'] = 'course_announcements.js';
+      $this->data['tab_content'] = view(view_teacher.'.course.tabs.announcements', $this->data)->render();
+      return view(view_teacher.'.course.form', $this->data);
+    }
+  }
+
+  public function create(Request $request, $id)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'name' => 'required',
+        'section_id' => 'required',
+        'publish_on' => 'required',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $active_term = Terms::where('is_active','y')
+                            ->where('client_id',Auth::User()->client_id)
+                            ->where('term_type','a')->first();
+          $input = $request->all();
+          $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
+          $input['client_id'] = Auth::User()->client_id;
+          $input['term_id'] = !empty($active_term) ? $active_term->term_id : NULL;
+          $input['created_by'] = Auth::User()->id;
+          $input['course_id'] = $id;
+          $data = AnnouncementModel::create($input);
+          $data->save();
+          if($request->file('announcement_file')) {
+            $file = $request->file('announcement_file');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/announcements/';
+            // Upload file
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($data->announcement_file)){
+              if(file_exists(AWS_PATH.'/announcements/'.$data->announcement_file)){
+                  unlink(AWS_PATH.'/announcements/'.$data->announcement_file);
+              }
+            }
+            //Update DB Data
+            $update_data = array(
+              'announcement_file' => $filename,
+              'updated_by' => Auth::user()->id
+            );
+            //Update Query
+            $data->update($update_data);
+          }
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $this->data['id'] = $id;
+      $course_sections = DB::table('adm_trn_course_user as cu')
+                                    ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                                    ->join('users','users.id','cu.user_id')
+                                    ->where('cu.client_id',Auth::user()->client_id)
+                                    ->where('cu.course_id',$id)
+                                    ->groupBy('cu.section_id')
+                                    ->select(['cu.course_user_id','cu.section_id','sec.name']);
+      $this->data['course_sections'] = $course_sections->get();
+      $formHtml = view(view_teacher.'.course.tabs.form_announcement', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('course.create_announcement', $id)]);
+    }
+  }
+
+  public function update(Request $request, $id, $pid)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'name' => 'required',
+        'section_id' => 'required',
+        'publish_on' => 'required',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $data = AnnouncementModel::findOrFail($pid);
+          $announcement_file = $data->announcement_file;
+          $input = $request->all();
+          $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
+          $input['client_id'] = Auth::User()->client_id;
+          $input['updated_by'] = Auth::User()->id;
+          $input['course_id'] = $id;
+          $data->update($input);
+          if($request->file('announcement_file')) {
+            $file = $request->file('announcement_file');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/announcements/';
+            // Upload file
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($announcement_file)){
+              if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
+                  unlink(AWS_PATH.'/announcements/'.$announcement_file);
+              }
+            }
+            //Update DB Data
+            $update_data = array(
+              'announcement_file' => $filename,
+            );
+            //Update Query
+            $data->update($update_data);
+          }
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $this->data['id'] = $id;
+      $course_sections = DB::table('adm_trn_course_user as cu')
+                                    ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                                    ->join('users','users.id','cu.user_id')
+                                    ->where('cu.client_id',Auth::user()->client_id)
+                                    ->where('cu.course_id',$id)
+                                    ->groupBy('cu.section_id')
+                                    ->select(['cu.course_user_id','cu.section_id','sec.name']);
+      $this->data['course_sections'] = $course_sections->get();
+      $this->data['row'] = AnnouncementModel::findOrFail($pid);
+      $formHtml = view(view_teacher.'.course.tabs.form_announcement', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('course.update_announcement', [$id, $pid])]);
+    }
+  }
+
+  public function delete(Request $request, $id, $pid) 
+  {
+    if($request->ajax()) 
+    {
+      DB::beginTransaction();
+			try {
+					$data = AnnouncementModel::findOrFail($pid);
+          // Remove if file exist
+          $announcement_file = $data->announcement_file;
+          if(!empty($announcement_file)){
+            if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
+                unlink(AWS_PATH.'/announcements/'.$announcement_file);
+            }
+          }
+					$old_data = $data;
+					$data->delete();
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
+    }
+  }
+
+  /**
+   * Change Status : Active / Inactive
+   * @param Request
+   * @return JSON [success]
+   */
+  public function change_status(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = AnnouncementModel::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+							$status_change = ['module'=>__('adminstaticword.Announcements'),'title'=>$data->name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }     
+}

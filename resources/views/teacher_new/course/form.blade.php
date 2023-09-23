@@ -65,6 +65,8 @@
           {{__('adminstaticword.Pages')}}
         </a>
       </li>
+
+      {{--
       <li class="nav-item">
         <a href="{{route('teacher.course.edit',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/settings') }}" role="tab">
           {{__('adminstaticword.Settings')}}
@@ -75,6 +77,7 @@
           {{__('adminstaticword.Sections')}}
         </a>
       </li>
+       !--}}
     </ul>
   </div>
 </div>
@@ -87,10 +90,9 @@
 <script>
 var ajaxPageUrl = "{{route('teacher.course.page',$row->id)}}";
 var ajaxAnnouncementUrl = "{{route('teacher.course.announcement',$row->id)}}";
-
 var ajaxUpdateStatusUrl = "{{route('teacher.course.change_status')}}";
 var ajaxCreateSectionUrl = "{{route('teacher.course.create_section',$row->id)}}";
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
 </script>
-<script src='{{asset(theme."assets/page/teacher/".$custom_js)}}'></script>
+<script src='{{asset(theme."assets/page/teacher/".$custom_js."?v=".time())}}'></script>
 @endsection

@@ -11,31 +11,12 @@ $(function () {
         searchPlaceholder: "Search announcement here",
       },
       columns: [
-        {data: 'title', name: 'title', width: '20%'},
-        {data: 'created_by', name: 'created_by', width: '20%'},
-        {data: 'section_name', name: 'section_name', width: '20%'},
-        {data: 'is_active', name: 'is_active', width: '20%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'title', name: 'title', width: '75%'},
+        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: ""}
       ],
       columnDefs: [
-        {
-          targets: 3,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
-            var $status = {
-              'y': { title: 'Active', class: ' bg-label-success' },
-              'n': { title: 'Inactive', class: ' bg-label-danger' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
-        },
         { 
-          targets: 4, 
+          targets: 1, 
           orderable:  false
         }
       ],
