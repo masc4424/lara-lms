@@ -19,10 +19,7 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Announcement') }} {{ __('adminstaticword.Title') }}</th>
-          <th>{{ __('adminstaticword.CreatedBy') }}</th>
-          <th>Sections Involved</th>
-          <th>{{ __('adminstaticword.Status') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
     </table>

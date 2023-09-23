@@ -147,7 +147,7 @@ $(document).on('click', '.radio-course-structure', function() {
 
 async function initDataList(courseId, templateId, structId)
 {
-  var ajaxUrl = APP_URL+"/course-mgt/contents/"+courseId+"?template_id="+templateId+"&struct_id="+structId;
+  var ajaxUrl = APP_URL+"/teacher/course-mgt/contents/"+courseId+"?template_id="+templateId+"&struct_id="+structId;
   return new Promise(function(resolve, reject) {
     $.ajax({
       headers: {

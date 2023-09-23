@@ -409,7 +409,7 @@ class CourseController extends Controller
         foreach ($contents as $key => $content) 
         {
           $media_type = MediaTypeModel::where('media_type_id', '=', $content->media_type_id)->first();
-          $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('course.view_content',[$id,$content->course_structure_content_session_id]);
+          $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('teacher.course.view_content',[$id,$content->course_structure_content_session_id]);
           $html .= '<div class="card accordion-item border">
                         <h2 class="accordion-header d-flex align-items-center">
                           <i class="ti ti-grip-vertical ti-sm ms-3"></i>
@@ -430,7 +430,7 @@ class CourseController extends Controller
                         <div class="dropdown-menu dropdown-menu-end m-0">
                           <a href="javascript:void(0);" 
                             class="form-open dropdown-item" 
-                            data-action="'.route('course.content_data',[$id,$course_structure_id,$content->course_structure_content_session_id]).'"
+                            data-action="'.route('teacher.course.content_data',[$id,$course_structure_id,$content->course_structure_content_session_id]).'"
                             data-template-id="'.$template->course_template_id.'" 
                             data-parent-structure="'.$course_structure_id.'" 
                             data-parent-template-id="'.$template->course_template_id.'"
@@ -476,7 +476,7 @@ class CourseController extends Controller
           {
             $html .= '<button
                             type="button"
-                            class="btn btn-label-primary btn-sm me-1 form-open"
+                            class="btn btn-label-primary btn-sm me-1 form-open w-20"
                             data-action="'.route('course.content_structure',$id).'"
                             data-template-id="'.$child_template->course_template_id.'" 
                             data-parent-structure="'.$structure->course_structure_id.'" 
@@ -492,7 +492,7 @@ class CourseController extends Controller
           {
             $html .= '<button type="button"
                         class="btn btn-label-primary btn-sm me-1 form-open"
-                        data-action="'.route('course.content_data',[$id,$structure->course_structure_id]).'"
+                        data-action="'.route('teacher.course.content_data',[$id,$structure->course_structure_id]).'"
                         data-template-id="'.$parent_template->course_template_id.'" 
                         data-parent-structure="'.$structure->course_structure_id.'" 
                         data-parent-template-id="'.$parent_template->course_template_id.'"
@@ -605,11 +605,6 @@ class CourseController extends Controller
 
   public function view_content(Request $request, $id, $cid)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.structure')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
-
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                           ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                           ->where('course_structure_content_session_id', '=' ,$cid)
