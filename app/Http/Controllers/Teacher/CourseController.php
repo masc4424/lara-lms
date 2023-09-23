@@ -605,11 +605,6 @@ class CourseController extends Controller
 
   public function view_content(Request $request, $id, $cid)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.structure')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
-
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                           ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                           ->where('course_structure_content_session_id', '=' ,$cid)
