@@ -104,12 +104,12 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                       <div class="form-check d-flex align-items-center mb-3">
                         <div class="col-md-12">
                           <label for="select2Basic" class="form-label">Question Type</label>
-                          <select name="question_type_id" id="question_type_id" class="select2 form-select form-select-lg" data-allow-clear="true" required>
+                          <select disabled  class="select2 form-select form-select-lg" data-allow-clear="true" required>
                             <option value="none" selected disabled hidden> 
                             Select a type of question
                             </option>
                             @foreach($question_type_option as $key=>$value)
-                            <option value="{{$value->id}}">{{$value->name}}</option>
+                            <option value="{{$value->id}}" {{$value->id == $question_header->question_type_id ? 'selected' : ''}}>{{$value->name}}</option>
                             @endforeach
                           </select>
                         </div>
@@ -234,7 +234,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                 <div class="col-12">
                  
                   <div class="demo-inline-spacing"> 
-                  <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit" disabled="disabled"><i class="fa fa-plus" aria-hidden="true"></i> {{ __('adminstaticword.Save') }}</button>&nbsp;
+                  <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit" ><i class="fa fa-plus" aria-hidden="true"></i> {{ __('adminstaticword.Save') }}</button>&nbsp;
 
                     <a href="{{ route('teacher.question.create') }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end"><i class="fa fa-refresh" aria-hidden="true"></i> {{ __('adminstaticword.Reset') }}</a>
                   </div>

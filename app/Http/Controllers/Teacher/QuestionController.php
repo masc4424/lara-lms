@@ -80,6 +80,8 @@ class QuestionController extends Controller
               $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
              from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
 
+              $questions = $questions->where('adm_tran_question.created_by',Auth::User()->id);
+
               $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id')->get();
 
         return DataTables::of($programs)
