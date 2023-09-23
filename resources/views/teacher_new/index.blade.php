@@ -53,7 +53,7 @@
 	    <div class="card-header">
 			<div class="flex-grow-1 row">
 			  <div class="col-sm-7">
-			    <h6 class="mb-0">09</h6>
+			    <h6 class="mb-0">{{$acive_course_count}}</h6>
 			    <small class="text-muted">Active Courses</small>
 			  </div>
 			  <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
@@ -101,193 +101,26 @@
                 </thead>
                 <tbody class="table-border-bottom-0">
 
-                  	<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
+                  @foreach($today_class as $key=>$value)
 
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
+              	  <tr>
+                    <td>
+                    <div>{{$value->title}}</div>
+                      <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
+                    </td>
 
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="{{route('teacher.attandance')}}" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
+                    <td><span class="badge bg-label-success me-1">Active</span></td>
+                    <td>{{$value->start_time}} </td>
 
-              		<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
+                    <td>{{$value->se_name}}</td>
+                    
+                    	
+                    <td>
+                     	<a class="btn btn-primary waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendence</a>
+                    </td>
+              	  </tr>
+                  @endforeach
 
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class=" waves-effect waves-light " href="javascript:void(0);" style="float: right">View Reporting</a>
-                        </td>
-                  	</tr>
-
-                  	<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-info waves-effect waves-light " href="javascript:void(0);" style="float: right">Join Hear</a>
-                        </td>
-                  	</tr>
-
-              		<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
-
-
-					<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
-
-              		<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class=" waves-effect waves-light " href="javascript:void(0);" style="float: right">View Reporting</a>
-                        </td>
-                  	</tr>
-
-                  	<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-info waves-effect waves-light " href="javascript:void(0);" style="float: right">Join Hear</a>
-                        </td>
-                  	</tr>
-
-              		<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
-
-					<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
-
-                  	<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
-
-					<tr>
-                        <td>
-                        <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
 
               		
 

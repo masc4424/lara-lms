@@ -36,8 +36,6 @@ class RoutineController extends Controller
       $this->data['sections'] = SectionModel::getClientSection();
 
 
-
-
       return view(view_admin.'.routine.index',$this->data);
 
     }

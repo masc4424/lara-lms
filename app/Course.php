@@ -83,7 +83,7 @@ class Course extends Model
 
     public Static function getInfo($id=null)
     {
-        $result =  Course::where('is_active','y');
+        $result =  Course::where('is_active','y')->where('client_id',Auth::User()->client_id);
         if($id != null)
         {
           $result = $result->where('id',$id);  

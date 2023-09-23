@@ -18,7 +18,9 @@ use Session;
 use Illuminate\Support\Facades\Gate;
 use App\ProgramModel;
 use App\Course;
+use App\CourseUser;
 use App\Terms;
+use App\RoutineModel;
 
 
 
@@ -189,8 +191,37 @@ class AdminController extends Controller
         if( Auth::User()->user_type == 't')
         {
 
+            $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
+            ->join('adm_trn_course_user as cu','cu.course_id','courses.id')
+
+            ->where('cu.user_id',Auth::User()->id)
+            ->where('t.start_date','<=',date('Y-m-d'))
+            ->where('t.end_date','>=',date('Y-m-d'));
             
-            return view(view_teacher.'.index');
+
+            $this->data['acive_course_count'] = $teacher_course->count();
+
+            $this->data['teacher_course'] = $teacher_course->get();
+
+
+
+            $this->data['today_class'] = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
+           ->join('adm_mst_program as p','p.program_id','c.program_id')
+           ->join('adm_trn_term as t','t.term_id','c.term_id')
+           ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+
+
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name')
+
+
+            ->where('user_id',Auth::User()->id)
+
+            ->where('date',date('Y-m-d'))
+            ->get();
+            //dd($this->data['today_class']);
+
+            //dd($this->data['teacher_course']);
+            return view(view_teacher.'.index',$this->data);
         }
         elseif(Auth::User()->user_type == 's')
         {

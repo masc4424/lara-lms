@@ -17,7 +17,7 @@ class AttandanceController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function attandance(Request $request)
+    public function attandance(Request $request,$course_id)
     {
       if($request->isMethod('post')) {
         Session::flash('success', 'Attendance have been marked');
