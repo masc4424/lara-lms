@@ -178,7 +178,10 @@ $(function () {
         required: (!isStudent) ? true : false,
       },
       pin_code: {
-        lettersonly: true
+        number: true
+      },
+      rpin_code: {
+        number: true
       }
     },
     messages: {
@@ -216,7 +219,10 @@ $(function () {
         required: "Please enter an employee id",
       },
       pin_code: {
-        lettersonly: "Name field should allow only charecters"
+        number: "Pincode should allow only number"
+      },
+      rpin_code: {
+        number: "Pincode should allow only number"
       },
     },
     errorElement: 'span',

@@ -331,7 +331,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pincode') }} </label>
-                <input type="text" id="rpin_code" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Pincode') }}" name="rpin_code" maxlength="10" @if(!empty($row->rpin_code)) value="{{$row->rpin_code}}" @endif />
+                <input type="text" id="rpin_code" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Pincode') }}" name="rpin_code" maxlength="6" @if(!empty($row->rpin_code)) value="{{$row->rpin_code}}" @endif />
               </div>
             </div>
           </div>
