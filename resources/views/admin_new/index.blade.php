@@ -231,6 +231,7 @@
   <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
     <div class="align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
       <h5 class="card-header">Teacher Activity</h5>
+      @if(count($today_list)>0)
       @foreach($today_list as $key=>$value)
       <div class="card mt-2">
         <div class="card-body">
@@ -255,7 +256,15 @@
         </div>
       </div>
       @endforeach
-     
+      @else
+      <div class="card mt-2 text-center">
+        <div class="card-body">
+          <h5 class="card-title">Whoa!</h5>
+          <p class="card-text">It seems that all the teachers are free today</p>
+          <a href="{{route('routine.create')}}" class="btn btn-primary waves-effect waves-light"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
+        </div>
+      </div>
+      @endif
     </div>
   </div>
 </div>
