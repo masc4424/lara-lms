@@ -1568,5 +1568,26 @@ class CourseController extends Controller
         $courses = Course::where('status', 1)->selectRaw('id, title as text')->get();
         return response()->json($courses);
     }
-       
+
+
+    public function getCoursesByAcademicStructure(Request $request)
+    {
+      $academic_struct_id = $request['structId'];
+      $courses =  Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                        ->where('is_active', 'y')
+                        ->where('academic_struct_id', $academic_struct_id)
+                        ->pluck('title','mst_courses_id')->all();
+      return response()->json($courses);
+    }  
+
+    public function getSectionsByCourse(Request $request)
+    {
+      $courseId = $request['courseId'];
+      $course_sections = DB::table('adm_trn_course_user as cu')
+                                    ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                                    ->where('cu.client_id',Auth::user()->client_id)
+                                    ->where('cu.course_id',$courseId)
+                                    ->pluck('sec.name','cu.section_id')->all();
+      return response()->json($course_sections);
+    }
 }

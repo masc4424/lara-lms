@@ -431,6 +431,71 @@ if (document.getElementById('layout-menu')) {
     }
   })
 
+  $(document).on('change', 'select#academic_struct_id', function() {
+    var nextElement = $('select#'+$(this).data('next-id')),
+        nextElementId = $(this).data('next-value'),
+        ajaxUrl = $(this).data('next-url');
+    if(nextElement.length>0 && $(this).val()) 
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: ajaxUrl,
+        dataType: "json",
+        data: {structId: $(this).val()},
+        success:function(data){
+          var html = "<option value=''>Select</option>";
+          $.each(data, function(id, value) {
+            html+= "<option value='"+id+"'"
+            if(nextElementId && id==nextElementId) {
+              html+= " selected"
+            }
+            html+= ">"+value+"</option>"
+          })
+          nextElement.html(html);
+          nextElement.change();
+        }
+      });
+    }
+    else
+    {
+      nextElement.empty();
+    }
+  })
+
+  $(document).on('change', 'select#course_id', function() {
+    var nextElement = $('select#'+$(this).data('next-id')),
+        nextElementId = $(this).data('next-value'),
+        ajaxUrl = $(this).data('next-url');
+    if(nextElement.length>0 && $(this).val()) 
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: ajaxUrl,
+        dataType: "json",
+        data: {courseId: $(this).val()},
+        success:function(data){
+          var html = "<option value=''>Select</option>";
+          $.each(data, function(id, value) {
+            html+= "<option value='"+id+"'"
+            if(nextElementId && id==nextElementId) {
+              html+= " selected"
+            }
+            html+= ">"+value+"</option>"
+          })
+          nextElement.html(html);
+        }
+      });
+    }
+    else
+    {
+      nextElement.empty();
+    }
+  })
+
   $(document).on('change', 'select.country-state-city', function() {
     var nextElement = $('select#'+$(this).data('next-id')),
         ajaxUrl = $(this).data('next-url');
