@@ -374,12 +374,13 @@ class ProgramController extends Controller
           ->where('c.program_id',$program_id);
         })
         ->select('adm_trn_term.*')
+        ->where('adm_trn_term.client_id',Auth::User()->client_id)
         ->whereNull('c.term_id')
         ->get();
 
         // dd($this->data['term_list']);
 
-        $this->data['course_list'] = MstCourse::get();
+        $this->data['course_list'] = MstCourse::where('adm_mst_courses.client_id',Auth::User()->client_id)->get();
         //dd($this->data['course_list']);
 
        
@@ -534,6 +535,7 @@ class ProgramController extends Controller
           ->where('c.program_id',$program_id);
         })
         ->select('adm_trn_term.*')
+        ->where('adm_trn_term.client_id',Auth::User()->client_id)
         ->where(function($con) use($term_id){
           $con->whereNull('c.term_id')
           ->orWhere('c.term_id',$term_id);
@@ -546,7 +548,7 @@ class ProgramController extends Controller
 
 
 
-        $this->data['course_list'] = MstCourse::get();
+        $this->data['course_list'] = MstCourse::where('adm_mst_courses.client_id',Auth::User()->client_id)->get();
 
         $this->data['select_term_id'] = $term_id;
         $select_course_list=Course::where('program_id',$program_id)->where('term_id',$term_id)->select('mst_courses_id')->get();
