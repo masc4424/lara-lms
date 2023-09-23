@@ -3,6 +3,7 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use Auth;
 use DB;
 
 class ExaminationConfigurationModel extends Model
@@ -12,7 +13,11 @@ class ExaminationConfigurationModel extends Model
 
 	public Static function getSelectOption()
     {
-    	$result =  ExaminationConfigurationModel::where('is_active','y')->where('is_template','y')->select('configuration_name as name','examination_configuration_id as id')->get();
+    	$result =  ExaminationConfigurationModel::where('is_active','y')
+    	->where('is_template','y')
+    	->where('client_id',Auth::User()->client_id)
+    	->select('configuration_name as name','examination_configuration_id as id')
+    	->get();
     	return $result;
     }
     public Static function deleteInfo($examination_configuration_id)

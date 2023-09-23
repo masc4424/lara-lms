@@ -72,6 +72,7 @@ class ExamSetupController extends Controller
                                       })
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
+                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id)
                                       ->select('adm_tran_examination.*')
                                       ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,count(DISTINCT aes.student_id) as total_student,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
@@ -313,7 +314,7 @@ class ExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
 
-    			'client_id'=>1,
+    			'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
     		];
         //Insert exam configuration data and return insert id
@@ -339,7 +340,7 @@ class ExamSetupController extends Controller
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
-    			'client_id'=>1,
+    			'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
     		];
 
@@ -383,7 +384,7 @@ class ExamSetupController extends Controller
 
     				'total_number_question'=>!empty($request->input('total_number_question')[$i])?$request->input('total_number_question')[$i]:NULL,
             		//'note'=>!empty($request->input('note')[$i])?$request->input('note')[$i]:NULL,
-    				'client_id'=>1,
+    				'client_id'=>Auth::User()->client_id,
     				'created_by'=>Auth::User()->id
     			];
     			//Insert exam configuration details data and return insert id
@@ -557,7 +558,7 @@ class ExamSetupController extends Controller
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
-          'client_id'=>1,
+          'client_id'=>Auth::User()->client_id,
                 'created_by'=>Auth::User()->id
         ];
       
@@ -599,7 +600,7 @@ class ExamSetupController extends Controller
 
             'total_number_question'=>!empty($request->input('total_number_question')[$i])?$request->input('total_number_question')[$i]:NULL,
             //'note'=>!empty($request->input('note')[$i])?$request->input('note')[$i]:NULL,
-            'client_id'=>1,
+            'client_id'=>Auth::User()->client_id,
             'created_by'=>Auth::User()->id
           ];
 
@@ -2063,6 +2064,7 @@ class ExamSetupController extends Controller
 
 
 				$questions = $questions->whereNull('eq.question_id');
+				$questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
 
 
 				if($request->input('question_difficulty_id'))

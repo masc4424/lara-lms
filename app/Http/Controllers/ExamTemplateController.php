@@ -76,6 +76,7 @@ class ExamTemplateController extends Controller
     {
       $exam_templates = $exam_templates->where('exam_template_type',$request->exam_template_type);
     }
+    $exam_templates = $exam_templates->where('client_id',Auth::User()->client_id);
     $programs = $exam_templates->selectRaw("adm_mst_examination_configuration.configuration_name as name,adm_mst_examination_configuration.examination_configuration_id,adm_mst_examination_configuration.is_active")->groupBy('adm_mst_examination_configuration.examination_configuration_id')->get();
                           
       return DataTables::of($programs)
@@ -164,7 +165,7 @@ class ExamTemplateController extends Controller
           'description'=>$request->input('description'),
 
 
-          'client_id'=>1,
+          'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
         ];
         //Insert exam configuration data and return insert id
