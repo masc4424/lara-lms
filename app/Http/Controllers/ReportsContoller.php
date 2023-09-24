@@ -219,11 +219,11 @@ class ReportsContoller extends Controller
   public function attendence_exam($examination_id)
   {
 
-    //dd($examination_id);
+   
     $this->data['title'] = "Student Attendence Log";
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id  ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id  WHERE c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time group by c.examination_id;");
+    $this->data['running_exam_list'] = DB::Select("SELECT es.start_time ,es.end_at ,if(es.start_time,if(es.end_at,'Complete','In-complete'),'Absent') as exam_status ,u.* FROM `adm_tran_assign_exam_student` as es JOIN users as u on es.student_id = u.id WHERE es.examination_id = ".$examination_id);
 
     //dd($this->data['running_exam_list']);
 
@@ -234,10 +234,12 @@ class ReportsContoller extends Controller
   public function marks_exam($examination_id)
   {
 
+
+
     $this->data['title'] = "Student Marks of Examination";
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id  ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id  WHERE c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time group by c.examination_id;");
+    $this->data['running_exam_list'] = DB::Select("SELECT u.id ,u.fname ,u.mname ,u.lname ,u.email ,er.* FROM `adm_tran_examination_result` as er JOIN users as u on u.id = er.student_id WHERE er.examination_id =".$examination_id);
 
     //dd($this->data['running_exam_list']);
 
