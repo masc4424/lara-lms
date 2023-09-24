@@ -257,7 +257,7 @@
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isResource('report/attendance', NULL, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
-          <div data-i18n="Attendance">Attendance</div>
+          <div data-i18n="Attendance">Course</div>
         </a>
         <ul class="menu-sub">
           <li class="menu-item {{ Nav::isRoute('reports.attendance.running_exam') }}">
