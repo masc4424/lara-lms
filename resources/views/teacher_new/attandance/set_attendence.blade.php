@@ -32,12 +32,12 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Mathematices (Today)</h5>
-      <h7 class="m-0 badge bg-label-primary"><a href=" javascript:void(0)">Total Student : 10</a></h7>
+      <h5 class="card-header">{{$routine_details->title}} [{{$routine_details->se_name}}] (Today)</h5>
+      <h7 class="m-0 badge bg-label-primary"><a href=" javascript:void(0)">Total Student : {{$course_student_count}}</a></h7>
     </div>
   </div>
 </div>
-<form id="validation-form" class="g-3" method="post">
+<form  id="validation-form" class="g-3" method="post">
   @csrf
   <div class="card">                       
     <div class="card-body">
@@ -70,24 +70,26 @@
         </tr>
         </thead>
         <tbody class="table-border-bottom-0">
-        @for($i=0; $i<10; $i++)
+        @foreach($course_student_list as $key=>$value)
         <tr>
           <td>
             <div class="d-flex flex-column">
-              <span class="emp_name text-truncate">Satyajit Jana</span>
-              <small class="emp_post text-truncate text-muted">Student ID : 100{{$i}}</small>
+              <span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}}</span>
+              <small class="emp_post text-truncate text-muted">Student ID : {{$value->roll_no}}</small>
             </div>
           </td>
           <td style="text-align: center;">
             <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-              <input type="radio" class="btn-check attendance present" name="attendance[{{$i}}]" id="attendance1{{$i}}" value="1">
-              <label class="btn btn-outline-primary waves-effect" for="attendance1{{$i}}">Present</label>
-              <input type="radio" class="btn-check attendance absent" name="attendance[{{$i}}]" id="attendance2{{$i}}" value="0">
-              <label class="btn btn-outline-primary waves-effect" for="attendance2{{$i}}">Absent</label>
+              <input type="radio" class="btn-check attendance present" name="attendance[{{$value->user_id}}]" id="attendance1{{$value->user_id}}" value="1" {{$value->attendence_type == 1 ? 'checked' :'' }}>
+              <label class="btn btn-outline-primary waves-effect" for="attendance1{{$value->user_id}}">Present</label>
+
+
+              <input type="radio" class="btn-check attendance absent" name="attendance[{{$value->user_id}}]" id="attendance2{{$value->user_id}}" value="0" {{$value->attendence_type == 0 ? 'checked' :'' }}>
+              <label class="btn btn-outline-primary waves-effect" for="attendance2{{$value->user_id}}" >Absent</label>
             </div>
           </td>
         </tr>
-        @endfor
+        @endforeach
         </tbody>
       </table>
     </div>

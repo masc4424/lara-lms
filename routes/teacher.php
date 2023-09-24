@@ -46,7 +46,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	});
 
 
-	Route::any('/attandance/{course_id}','AttandanceController@attandance')->name('teacher.attandance');
+	Route::any('/attandance/{routine_id}','AttandanceController@attandance')->name('teacher.attandance');
 
 	Route::get('/announcement','AnnouncementsContoller@index')->name('teacher.announcement.index');
 
