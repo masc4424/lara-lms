@@ -141,34 +141,26 @@ use Carbon\Carbon;
     <!-- Source Visit -->
     
     <div class="col-md-6 col-xl-4">
-
       @foreach($upcoming_task as $key=>$value)
 
-     	<div class="card  mb-3">
-        <div class="card-body">
-          <h5 class="card-title">{{$value->name}}</h5>
-          <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
+       	<div class="card  mb-3">
+          <div class="card-body">
+            <h5 class="card-title">{{$value->name}}</h5>
+            <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
 
-          @if($value->start_time)
+            @if($value->start_time)
 
-            <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y');}}</p>
+              <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y');}}</p>
 
-          @else
-            <p>Due Date : </p>
-          @endif
+            @else
+              <p>Due Date : </p>
+            @endif
 
-          <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
+            <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
 
-        </div>
-    	</div>
-
-     @endforeach 
-
-
-
-
-
-
+          </div>
+      	</div>
+      @endforeach 
     </div>
   
     <!--/ Source Visit -->
@@ -186,65 +178,36 @@ use Carbon\Carbon;
       </div>
       
     </div>
-    <div class="card-body">
-      	<div class="nav nav-tabs widget-nav-tabs pb-3 gap-4 mx-1 d-flex flex-nowrap" role="tablist">
+
+
+     <div class="card-body">
+        <div class="nav nav-tabs widget-nav-tabs pb-3 gap-4 mx-1 d-flex flex-nowrap" role="tablist">
+
+          @foreach($upcoming_course as $key=>$value)
 
 
             <div class="col-lg-3 col-sm-6 mb-4">
               <div class="card card-border-shadow-primary h-100">
-			    <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
+               <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
                 <div class="card-body">
-                  <h6 class="card-title">Mathematices</h6>
+                  <h6 class="card-title">{{$value->course_name}}</h6>
 
-                  <small class="text-muted">MCO123ON</small>
+                  <small class="text-muted">{{$value->course_code}}</small>
                 </div>
               </div>
             </div>
 
-            <div class="col-lg-3 col-sm-6 mb-4">
-              <div class="card card-border-shadow-primary h-100">
-			    <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
-                <div class="card-body">
-                  <h6 class="card-title">Mathematices</h6>
+          @endforeach  
 
-                  <small class="text-muted">MCO123ON</small>
-                
-                </div>
-
-              </div>
-            </div>
+          
 
 
-            <div class="col-lg-3 col-sm-6 mb-4">
-              <div class="card card-border-shadow-primary h-100">
-			    <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
-                <div class="card-body">
-                  <h6 class="card-title">Mathematices</h6>
+      
 
-                  <small class="text-muted">MCO123ON</small>
-                
-                </div>
-
-              </div>
-            </div>
-
-
-            <div class="col-lg-3 col-sm-6 mb-4">
-              <div class="card card-border-shadow-primary h-100">
-			    <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
-                <div class="card-body">
-                  <h6 class="card-title">Mathematices</h6>
-
-                  <small class="text-muted">MCO123ON</small>
-                
-                </div>
-
-              </div>
-            </div>
-
-      	</div>
+        </div>
       
     </div>
+    
 </div>
 
 
