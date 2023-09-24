@@ -489,6 +489,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/update/{id}','AnnouncementsContoller@update')->name('announcement.update');
             Route::any('/delete/{id}','AnnouncementsContoller@delete')->name('announcement.delete');
             Route::any('/view/{id}','AnnouncementsContoller@view')->name('announcement.view');
+            Route::any('/download-attachment/{id}','AnnouncementsContoller@download')->name('announcement.download');
             Route::post('/change-status','AnnouncementsContoller@change_status')->name('announcement.change_status');
         });
         /* Report Management */

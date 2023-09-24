@@ -189,14 +189,12 @@
   @endif
 
   <!-- Announcement -->
-  @if(Gate::check('announcement.index') || Gate::check('All Permission'))
   <li class="menu-item {{ Nav::hasSegment('announcement') }}">
     <a href="{{route('announcement.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-speakerphone"></i>
       <div data-i18n="{{ __('adminstaticword.Announcements') }}">{{ __('adminstaticword.Announcements') }}</div>
     </a>
   </li>
-  @endif
 
   <!-- Report -->
   <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">

@@ -241,8 +241,11 @@ class AnnouncementsContoller extends Controller
   {
     $row = AnnouncementModel::findOrFail($id);
     if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
-      $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
-      return \Response::download($filepath);
+      $filepath = url("/lms_media/announcements/".$row->announcement_file);
+      $headers = array(
+        'Content-Type: image/jpeg',
+      );
+      return Response::download($filepath, $row->announcement_file, $headers);
     }
   }
 
