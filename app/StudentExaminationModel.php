@@ -27,7 +27,7 @@ class StudentExaminationModel extends Model
 
 
 
-		$sql_obj = $sql_obj->selectRaw("CASE WHEN(/*asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at*/ 1=1) THEN 'yet_to_start'
+		$sql_obj = $sql_obj->selectRaw("CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'yet_to_start'
 		WHEN(exm_config.schedule_type = 'nt' AND asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'resume_exam'
 																				 WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)) THEN 'yet_to_start' 
 																				 WHEN(adm_tran_examination.start_time > '".$current_datetime."') THEN 'upcoming' 
