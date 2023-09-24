@@ -145,6 +145,10 @@ class AttandanceController extends Controller
 
 
 
+      
+
+
+
 
 
         return view(view_teacher.'.attandance.set_attendence',$this->data);

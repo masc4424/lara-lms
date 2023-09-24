@@ -1,6 +1,9 @@
 @extends(view_teacher.'/layouts.master')
 @section('title', __('adminstaticword.Dashboard'))
 @section('body')
+@php
+use Carbon\Carbon;
+@endphp
 
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -139,51 +142,32 @@
     
     <div class="col-md-6 col-xl-4">
 
-       	<div class="card  mb-3">
-            <div class="card-body">
-              <h5 class="card-title">Monthly Submission</h5>
-              <h6 class="card-subtitle text-muted">Physics</h6>
-              <p>Due Date 23-jul-2023</p>
+      @foreach($upcoming_task as $key=>$value)
 
-              <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
+     	<div class="card  mb-3">
+        <div class="card-body">
+          <h5 class="card-title">{{$value->name}}</h5>
+          <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
 
-            </div>
-      	</div>
+          @if($value->start_time)
 
+            <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y');}}</p>
 
-       	<div class="card  mb-3">
-            <div class="card-body">
-              <h5 class="card-title">Metempsychosis Quiz </h5>
-              <h6 class="card-subtitle text-muted">Biology</h6>
-              <p>Starts in 7 mins</p>
+          @else
+            <p>Due Date : </p>
+          @endif
 
-              <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">View Result </a>
+          <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
 
-            </div>
-      	</div>
+        </div>
+    	</div>
 
-		<div class="card  mb-3">
-			<div class="card-body">
-			  <h5 class="card-title">Number System Quiz </h5>
-			  <h6 class="card-subtitle text-muted">Methematices</h6>
-			  <p>Starts in 7 mins</p>
-
-			  <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">View Result </a>
-
-			</div>
-		</div>
+     @endforeach 
 
 
-		<div class="card  mb-3">
-			<div class="card-body">
-			  <h5 class="card-title">Lession-1 Quiz </h5>
-			  <h6 class="card-subtitle text-muted">English</h6>
-			  <p>Starts in 7 mins</p>
 
-			  <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">View Result </a>
 
-			</div>
-		</div>
+
 
     </div>
   

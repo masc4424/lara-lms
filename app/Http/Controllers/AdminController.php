@@ -36,156 +36,7 @@ class AdminController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    /*Backup*/
-    public function indexBackup()
-    {
-    
-
-
-        if(Auth::User()->first_login =='y')
-        {
-            return redirect()->route('reset_password');
-        }
-
-        if(Auth::User()->role != 2)
-        {
-            $userenroll = array(
-                Order::whereMonth('created_at', '01')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //January
-                Order::whereMonth('created_at', '02')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //Feb
-                Order::whereMonth('created_at', '03')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //March
-                Order::whereMonth('created_at', '04')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //April
-                Order::whereMonth('created_at', '05')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //May
-                Order::whereMonth('created_at', '06')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //June
-                Order::whereMonth('created_at', '07')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //July
-                Order::whereMonth('created_at', '08')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //August
-                Order::whereMonth('created_at', '09')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //September
-                Order::whereMonth('created_at', '10')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //October
-                Order::whereMonth('created_at', '11')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //November
-                Order::whereMonth('created_at', '12')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //December
-            );
-
-            $userEnrolled = new VisitorsChart;
-            $userEnrolled->labels(['January', 'Febuary', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
-            $userEnrolled->label('Enrolled Users')->title('Total Orders in ' . date('Y'))->dataset('Monthly Enrolled Users', 'area', $userenroll)->options([
-                'fill' => 'true',
-                'shadow' => true,
-                'borderWidth' => '2',
-                'color' => '#f9616d',
-               
-            ]);
-
-            
-           
-
-            $activeuser = array(
-                User::whereMonth('created_at', '01')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //January
-                User::whereMonth('created_at', '02')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //Feb
-                User::whereMonth('created_at', '03')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //March
-                User::whereMonth('created_at', '04')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //April
-                User::whereMonth('created_at', '05')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //May
-                User::whereMonth('created_at', '06')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //June
-                User::whereMonth('created_at', '07')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //July
-                User::whereMonth('created_at', '08')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //August
-                User::whereMonth('created_at', '09')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //September
-                User::whereMonth('created_at', '10')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //October
-                User::whereMonth('created_at', '11')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //November
-                User::whereMonth('created_at', '12')->where('status', '1')
-                    ->whereYear('created_at', date('Y'))
-                    ->count(), //December
-            );
-
-            $usersChart = new UserChart;
-            $usersChart->labels(['January', 'Febuary', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
-
-            $usersChart->title('Monthly Registered Users in ' . date('Y'))->dataset('Monthly Registered Users', 'bar', $activeuser)
-            ->backgroundColor("rgba(80,111,228,0.4)")
-            ->color("rgba(80,111,228,0.4)")
-            ->dashed([0])
-            ->fill(true)
-            ->linetension(0.1);
-
-            
-            $fillColors = [
-                "rgba(255, 205, 86, 0.2)",
-                "rgba(255, 99, 132, 0.2)",
-                "rgba(22,160,133, 0.2)",
-                
-            ];
-
-            $admin = User::where('role', '!=', 2)->count();
-            $instructor = User::where('role', '=', 'instructor')->count();
-            $user = User::where('role', '=', 'user')->count();
-
-            $data = [$admin, $instructor, $user];
-
-
-            $pieChart = new UserDistributionChart;
-            $pieChart->labels(['Admin', 'Instructor', 'User']);
-            $pieChart->minimalist(true);
-            $pieChart->title('User Distribution')->dataset('Users by trimester', 'doughnut', $data)
-            ->color($fillColors)
-            ->backgroundcolor($fillColors);
-             
-            return view('admin.dashboard', compact('userEnrolled', 'usersChart', 'pieChart'));
-        }
-
-
-       
-        else
-        {
-
-            
-            return view('student.dashboard');
-        }
-        
-    }
-
+   
     public function index()
     {
         if( Auth::User()->user_type == 't')
@@ -218,9 +69,27 @@ class AdminController extends Controller
 
             ->where('date',date('Y-m-d'))
             ->get();
-            //dd($this->data['today_class']);
 
-            //dd($this->data['teacher_course']);
+
+
+
+            $upcoming_task = DB::table('adm_tran_examination as e')
+            ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
+            ->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id')
+            ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
+            ->join('courses as c','c.id','ecd.course_id')
+
+            ->select('e.*','ec.configuration_name')
+            ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
+            ->where('aet.teacher_id',Auth::User()->id)
+           
+
+            ->where('e.start_time','>=',date('Y-m-d H:m:d'))
+            ->groupBy('e.examination_id')
+            ->get();
+
+
+            $this->data['upcoming_task'] = $upcoming_task;
             return view(view_teacher.'.index',$this->data);
         }
         elseif(Auth::User()->user_type == 's')
