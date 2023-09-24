@@ -490,6 +490,14 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/view/{id}','AnnouncementsContoller@view')->name('announcement.view');
             Route::post('/change-status','AnnouncementsContoller@change_status')->name('announcement.change_status');
         });
+        /* Report Management */
+        Route::prefix('report')->group(function (){
+            Route::prefix('exam')->group(function (){
+                Route::any('/running-exam','ReportsContoller@running_exam')->name('reports.exam.running');
+                Route::any('/todays-exam','ReportsContoller@todays_exam')->name('reports.exam.todays');
+                Route::any('/upcoming-exam','ReportsContoller@upcoming_exam')->name('reports.exam.upcoming');
+            });
+        });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
         Route::any('childcategory','ChildcategoryController@index')->name('childcategory.index');

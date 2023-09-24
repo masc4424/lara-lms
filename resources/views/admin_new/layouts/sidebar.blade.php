@@ -197,5 +197,37 @@
     </a>
   </li>
   @endif
+
+  <!-- Report -->
+  <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
+      <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
+      <div data-i18n="Reports">Reports</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item {{ Nav::hasSegment(['report','exam'], [1,2], 'active open') }}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+          <div data-i18n="Exam">Exam</div>
+        </a>
+        <ul class="menu-sub">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.running') }}">
+            <a href="{{route('reports.exam.running')}}" class="menu-link">
+              <div data-i18n="Running">Running</div>
+            </a>
+          </li>
+          <li class="menu-item {{ Nav::isRoute('reports.exam.todays') }}">
+            <a href="{{route('reports.exam.todays')}}" class="menu-link">
+              <div data-i18n="Today's">Today's</div>
+            </a>
+          </li>
+          <li class="menu-item {{ Nav::isRoute('reports.exam.upcoming') }}">
+            <a href="{{route('reports.exam.upcoming')}}" class="menu-link">
+              <div data-i18n="Upcoming">Upcoming</div>
+            </a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </li>
   
 </ul>

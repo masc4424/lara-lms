@@ -91,6 +91,7 @@ class AnnouncementsContoller extends Controller
 
   public function download_file(Request $request, $id)
   {
+    $this->data['row'] = AnnouncementModel::findOrFail($id);
     if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
       $filepath = AWS_PATH_SHOW.'/announcements/'.$row->announcement_file;
       return \Response::download($filepath);
