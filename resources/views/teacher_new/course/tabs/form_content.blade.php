@@ -53,7 +53,7 @@
     <div class="col-md-8">
       <div class="form-group mb-3">
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Document') }}: <span class="text-danger">* </span> (File type allowed: PDF, JPG / JPEG / PNG, TXT)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/*,.pdf,.txt">
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/*,application/pdf,text/plain">
       </div>
     </div>
     <div class="col-md-4">

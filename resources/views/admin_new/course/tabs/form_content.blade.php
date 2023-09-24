@@ -54,7 +54,7 @@
       <div class="form-group mb-3">
         @if($media_types->code=='document')
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{$media_types->name}}: <span class="text-danger">* </span> (File type allowed: PDF, JPG / PNG, TXT)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/*,.pdf,.txt">
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/*,application/pdf,text/plain">
         @elseif($media_types->code=='audio')
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Audio') }}: <span class="text-danger">* </span> (File type allowed: MP3)</label>
         <input class="form-control" type="file" id="formFile" name="media_path" accept="audio/*">

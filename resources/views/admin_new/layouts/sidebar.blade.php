@@ -57,15 +57,15 @@
 
   <!-- User -->
   @if(Gate::check('user.index') || Gate::check('adminteacher.index') || Gate::check('student.index') || Gate::check('All Permission'))
-  <li class="menu-item {{ Nav::hasSegment(['user-admin','user-teacher','user-student'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['user-staff','user-teacher','user-student'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-users"></i>
       <div data-i18n="{{ __('adminstaticword.Users') }}">{{ __('adminstaticword.Users') }}</div>
     </a>
     <ul class="menu-sub">
-      <li class="menu-item {{ Nav::hasSegment('user-admin') }}">
+      <li class="menu-item {{ Nav::hasSegment('user-staff') }}">
         <a href="{{route('user.index')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Admin') }}">{{ __('adminstaticword.Admin') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Staff') }}">{{ __('adminstaticword.Staff') }}</div>
         </a>
       </li>
       <li class="menu-item {{ Nav::hasSegment('user-teacher') }}">
