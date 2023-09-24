@@ -1,5 +1,9 @@
 @extends(view_student.'/layouts.master')
 
+@php
+use Carbon\Carbon;
+@endphp
+
 @section('body')
 
 @if(Session::has('success'))
@@ -53,7 +57,7 @@
 	    <div class="card-header">
 			<div class="flex-grow-1 row">
 			  <div class="col-sm-7">
-			    <h6 class="mb-0">09</h6>
+			    <h6 class="mb-0">{{$acive_course_count}}</h6>
 			    <small class="text-muted">Active Courses</small>
 			  </div>
 			  <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
@@ -99,200 +103,36 @@
                     
                   </tr>
                 </thead>
-                <tbody class="table-border-bottom-0">
 
-                  	<tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
+                 <tbody class="table-border-bottom-0">
 
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
+                  @foreach($today_class as $key=>$value)
 
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
+                  <tr>
+                    <td>
+                    <div>{{$value->title}}</div>
+                      <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
+                    </td>
 
-              		<tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
+                    <td><span class="badge bg-label-success me-1">Active</span></td>
+                    <td>{{$value->start_time}} </td>
 
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class=" waves-effect waves-light " href="javascript:void(0);" style="float: right">View Reporting</a>
-                        </td>
-                  	</tr>
-
-                  	<tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-info waves-effect waves-light " href="javascript:void(0);" style="float: right">Join Hear</a>
-                        </td>
-                  	</tr>
-
-              		<tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
+                    <td>{{$value->se_name}}</td>
+                    
+                      
+                    <td>
+                      <a class="btn btn-primary waves-effect waves-light " href="javascript::void(0)" style="float: right">Mark Attendence</a>
+                    </td>
+                  </tr>
+                  @endforeach
 
 
-					            <tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
-
-              		<tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class=" waves-effect waves-light " href="javascript:void(0);" style="float: right">View Reporting</a>
-                        </td>
-                  	</tr>
-
-                  	<tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-info waves-effect waves-light " href="javascript:void(0);" style="float: right">Join Hear</a>
-                        </td>
-                  	</tr>
-
-              		<tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
-
-					<tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
-
-                  	<tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
-
-					<tr>
-                        <td>
-                          <div>Mathematics</div>
-                          <small class="text-muted">Class-VI - 2023</small>
-                        </td>
-
-                        <td><span class="badge bg-label-success me-1">Active</span></td>
-                        <td>11:00 am</td>
-
-                        <td>Section B-1</td>
-                        
-                        	
-                        <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
-                        </td>
-                  	</tr>
-
-              		
+                  
 
 
                 </tbody>
+
+                
               </table>
             </div>
         </div>
@@ -303,56 +143,30 @@
 
 
     <!-- Source Visit -->
-    
+       
     <div class="col-md-6 col-xl-4">
+      @foreach($upcoming_task as $key=>$value)
 
-       	<div class="card  mb-3">
-            <div class="card-body">
-              <h5 class="card-title">Monthly Submission</h5>
-              <h6 class="card-subtitle text-muted">Physics</h6>
-              <p>Due Date 23-jul-2023</p>
+        <div class="card  mb-3">
+          <div class="card-body">
+            <h5 class="card-title">{{$value->name}}</h5>
+            <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
 
-              <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
+            @if($value->start_time)
 
-            </div>
-      	</div>
+              <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y');}}</p>
 
+            @else
+              <p>Due Date : </p>
+            @endif
 
-       	<div class="card  mb-3">
-            <div class="card-body">
-              <h5 class="card-title">Metempsychosis Quiz </h5>
-              <h6 class="card-subtitle text-muted">Biology</h6>
-              <p>Starts in 7 mins</p>
+            <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
 
-              <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">View Result </a>
-
-            </div>
-      	</div>
-
-		<div class="card  mb-3">
-			<div class="card-body">
-			  <h5 class="card-title">Number System Quiz </h5>
-			  <h6 class="card-subtitle text-muted">Methematices</h6>
-			  <p>Starts in 7 mins</p>
-
-			  <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">View Result </a>
-
-			</div>
-		</div>
-
-
-		<div class="card  mb-3">
-			<div class="card-body">
-			  <h5 class="card-title">Lession-1 Quiz </h5>
-			  <h6 class="card-subtitle text-muted">English</h6>
-			  <p>Starts in 7 mins</p>
-
-			  <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">View Result </a>
-
-			</div>
-		</div>
-
+          </div>
+        </div>
+      @endforeach 
     </div>
+  
   
     <!--/ Source Visit -->
 
@@ -372,58 +186,26 @@
     <div class="card-body">
       	<div class="nav nav-tabs widget-nav-tabs pb-3 gap-4 mx-1 d-flex flex-nowrap" role="tablist">
 
-
-            <div class="col-lg-3 col-sm-6 mb-4">
-              <div class="card card-border-shadow-primary h-100">
-			    <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
-                <div class="card-body">
-                  <h6 class="card-title">Mathematices</h6>
-
-                  <small class="text-muted">MCO123ON</small>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-3 col-sm-6 mb-4">
-              <div class="card card-border-shadow-primary h-100">
-			    <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
-                <div class="card-body">
-                  <h6 class="card-title">Mathematices</h6>
-
-                  <small class="text-muted">MCO123ON</small>
-                
-                </div>
-
-              </div>
-            </div>
+          @foreach($upcoming_course as $key=>$value)
 
 
             <div class="col-lg-3 col-sm-6 mb-4">
               <div class="card card-border-shadow-primary h-100">
-			    <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
+			         <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
                 <div class="card-body">
-                  <h6 class="card-title">Mathematices</h6>
+                  <h6 class="card-title">{{$value->course_name}}</h6>
 
-                  <small class="text-muted">MCO123ON</small>
-                
+                  <small class="text-muted">{{$value->course_code}}</small>
                 </div>
-
               </div>
             </div>
 
+          @endforeach  
 
-            <div class="col-lg-3 col-sm-6 mb-4">
-              <div class="card card-border-shadow-primary h-100">
-			    <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
-                <div class="card-body">
-                  <h6 class="card-title">Mathematices</h6>
+          
 
-                  <small class="text-muted">MCO123ON</small>
-                
-                </div>
 
-              </div>
-            </div>
+      
 
       	</div>
       

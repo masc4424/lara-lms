@@ -2,6 +2,11 @@
 @section('title', __('adminstaticword.Dashboard'))
 @section('body')
 
+
+@php
+use Carbon\Carbon;
+@endphp
+
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -228,10 +233,38 @@
               <th>{{ __('adminstaticword.CreatedBy') }}</th>
               <th>Program</th>
               <th>Course</th>
+              <th>Section</th>
               <th>{{ __('adminstaticword.Status') }}</th>
               <th class="text-center">{{ __('adminstaticword.Action') }}</th>
             </tr>
           </thead>
+          <tbody>
+
+            @foreach($announcement_list as $key=>$value)
+            <tr>
+              <td>{{$value->name}}</td>
+              <td>
+              <div>{{$value->created_by}}</div>
+              <small class="text-muted">Publish on 
+
+
+              @if($value->publish_on)
+
+              {{Carbon::createFromFormat('Y-m-d',$value->publish_on)->format('d-M-Y');}}
+              @endif
+
+              </small>
+              </td>
+              <td>All</td>
+              <td>{{$value->c_title}}</td>
+              <td>{{$value->section_name}}</td>
+              <td><span class="badge  bg-label-success">Active</span></td>
+              <td></td>
+            </tr>
+            @endforeach
+          </tbody>
+
+
         </table>
 
 
@@ -250,19 +283,7 @@
               <i class="ti ti-x ti-sm text-muted"></i>
             </button>
           </div>
-          <ul class="p-0 m-0">
-            <li class="d-flex align-items-center">
-              <img src="{{asset(theme.'assets/img/avatars/1.png')}}" alt="User" class="rounded-circle me-3" width="34">
-              <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
-                <div class="me-2">
-                  <div class="d-flex align-items-center">
-                    <h6 class="mb-0 me-1">{{$value->full_name}}</h6>
-                  </div>
-                  <small class="text-muted">Class - {{$value->total_class}}</small>
-                </div>
-              </div>
-            </li>
-          </ul>
+        
         </div>
       </div>
       @endforeach
