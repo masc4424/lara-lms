@@ -88,7 +88,7 @@ class UserController extends Controller
         {
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
-        $this->data['title'] = __('adminstaticword.Admin');
+        $this->data['title'] = __('adminstaticword.Staff');
         $this->data['route_list'] = route('user.index');
         $this->data['route_create'] = route('user.create');
         $this->data['route_change_status'] = route('user.change_status');
@@ -173,7 +173,7 @@ class UserController extends Controller
           if($insertId)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Admin')]));
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
             return redirect()->route('user.index');
           }
@@ -193,8 +193,8 @@ class UserController extends Controller
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-        $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Admin');
-        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Staff');
+        $this->data['parent_title'] = __('adminstaticword.Staff');
         $this->data['route_list'] = route('user.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = true;
@@ -297,7 +297,7 @@ class UserController extends Controller
           if($isUpdate||$employee_update)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Admin')]));
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
             return redirect()->route('user.index');
           }
@@ -329,7 +329,7 @@ class UserController extends Controller
         }        
         $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
         $this->data['title'] = $this->data['row']->full_name;
-        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['parent_title'] = __('adminstaticword.Staff');
         $this->data['route_list'] = route('user.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
@@ -450,7 +450,7 @@ class UserController extends Controller
         }        
         $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
         $this->data['title'] = $this->data['row']->full_name;
-        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['parent_title'] = __('adminstaticword.Staff');
         $this->data['route_list'] = route('user.index');
         $this->data['route_delete'] = route('user.delete', $id);
         $this->data['route_security'] = route('user.security', $id);
@@ -507,7 +507,7 @@ class UserController extends Controller
       } else {
         $this->data['row'] = User::findorfail($id);
         $this->data['title'] = $this->data['row']->full_name;
-        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['parent_title'] = __('adminstaticword.Staff');
         $this->data['route_list'] = route('user.index');
         $this->data['route_profile'] = route('user.profile', $id);
         $this->data['is_student'] = false;
@@ -541,7 +541,7 @@ class UserController extends Controller
                 $data->status = $request->status;
                 $data->save();
                 DB::commit();
-                $status_change = ['module'=>__('adminstaticword.Admin'),'title'=>$data->full_name];
+                $status_change = ['module'=>__('adminstaticword.Staff'),'title'=>$data->full_name];
                 return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
             }   
             catch(Exception $e) {   
@@ -577,7 +577,7 @@ class UserController extends Controller
         $data->is_deleted = 'y';
         $data->save();
         DB::commit();
-        Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Admin')]));
+        Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]));
         Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
         return redirect()->route('user.index');
       }   
@@ -697,7 +697,7 @@ class UserController extends Controller
       }        
       $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
       $this->data['title'] = $this->data['row']->full_name;
-      $this->data['parent_title'] = __('adminstaticword.Admin');
+      $this->data['parent_title'] = __('adminstaticword.Staff');
       $this->data['route_list'] = route('user.index');
       $this->data['route_delete'] = route('user.delete', $id);
       $this->data['is_student'] = ($this->data['row']->user_type == 's') ? true : false;
@@ -766,7 +766,7 @@ class UserController extends Controller
     } else {
       $this->data['row'] = User::findorfail($id);
       $this->data['title'] = $this->data['row']->full_name;
-      $this->data['parent_title'] = __('adminstaticword.Admin');
+      $this->data['parent_title'] = __('adminstaticword.Staff');
       $this->data['route_list'] = route('user.index');
       $this->data['is_student'] = false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;

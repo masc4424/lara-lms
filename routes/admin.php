@@ -87,7 +87,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('my-profile','UserController@my_profile')->name('user.my_profile');
         Route::any('my-security','UserController@my_security')->name('user.my_security');
 
-        Route::prefix('user-admin')->group(function (){
+        Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');
             Route::any('/create','UserController@create')->name('user.create');
             Route::any('update/{id}','UserController@edit')->name('user.edit');
@@ -393,6 +393,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/structure/{id}/{sid?}','CourseController@content_structure')->name('course.content_structure');
                 Route::any('/data/{id}/{sid}/{cid?}','CourseController@content_data')->name('course.content_data');
                 Route::any('view/{id}/{content_session_id}','CourseController@view_content')->name('course.view_content');
+                Route::any('delete/{id}/{content_session_id}','CourseController@delete_content')->name('course.delete_content');
             });
 
             Route::prefix('students')->group(function (){
