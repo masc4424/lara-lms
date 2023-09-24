@@ -5,30 +5,34 @@
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
-      <thead>
+      <thead class="bg-body bg-label-primary btn-gray">
         <tr>
           <th>Exam Name</th>
-          <th>Attended (Students)</th>
-          <th>Completed (Students)</th>
-          <th>In Progress (Students)</th>
-          <th>Incomplete (Students)</th>
+
+          <th>Exam TYpe</th>
+          <th>Start Time</th>
+          <th>End At</th>
+
+          <th>Expected (Student)</th>
+          <th>Status</th>
+          
         </tr>
       </thead>
       <tbody>
+
+        @foreach($running_exam_list as $key=>$value)
         <tr>
-          <td>Half Yearly Exam 2023</td>
-          <td>50</td>
-          <td>40</td>
-          <td>45</td>
-          <td>10</td>
+          <td>{{$value->name}}</td>
+          <td>{{$value->exam_type}}</td>
+          <td>{{$value->start_time}}</td>
+          <td>{{$value->end_at}}</td>
+
+          <td>{{$value->espacted_student}}</td>
+          <td>Not Start</td>
+     
         </tr>
-        <tr>
-          <td>Annual Exam 2023</td>
-          <td>50</td>
-          <td>40</td>
-          <td>45</td>
-          <td>10</td>
-        </tr>
+       @endforeach 
+       
       </tbody>
     </table>
   </div>
