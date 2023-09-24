@@ -223,6 +223,34 @@
               <div data-i18n="Upcoming">Upcoming</div>
             </a>
           </li>
+
+          <li class="menu-item {{ Nav::isRoute('reports.exam.completed') }}">
+            <a href="{{route('reports.exam.completed')}}" class="menu-link">
+              <div data-i18n="Completed">Completed</div>
+            </a>
+          </li>
+
+
+          <li class="menu-item {{ Nav::isRoute('reports.exam.list') }}">
+            <a href="{{route('reports.exam.list')}}" class="menu-link">
+              <div data-i18n="Examination Summary">Examination Summary</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::isRoute('reports.exam.list_attence') }}">
+            <a href="{{route('reports.exam.list_attence')}}" class="menu-link">
+              <div data-i18n="Attandence Log">Attandence Log</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::isRoute('reports.exam.list_marks') }}">
+            <a href="{{route('reports.exam.list_marks')}}" class="menu-link">
+              <div data-i18n="Student Marks">Student Marks</div>
+            </a>
+          </li>
+
+
+
         </ul>
       </li>
     </ul>

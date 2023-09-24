@@ -498,6 +498,19 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/running-exam','ReportsContoller@running_exam')->name('reports.exam.running');
                 Route::any('/todays-exam','ReportsContoller@todays_exam')->name('reports.exam.todays');
                 Route::any('/upcoming-exam','ReportsContoller@upcoming_exam')->name('reports.exam.upcoming');
+
+                Route::any('/completed-exam','ReportsContoller@completed_exam')->name('reports.exam.completed');
+                Route::any('/list-exam','ReportsContoller@list_exam')->name('reports.exam.list');
+
+                Route::any('/list-exam-attence','ReportsContoller@list_attence')->name('reports.exam.list_attence');
+                Route::any('/list-exam-marks','ReportsContoller@list_marks')->name('reports.exam.list_marks');
+
+                Route::any('/attendence-exam/{examination_id}','ReportsContoller@attendence_exam')->name('reports.exam.attendence');
+
+                Route::any('/marks_exam/{examination_id}','ReportsContoller@marks_exam')->name('reports.exam.marks_exam');
+
+                Route::any('/student_deatils/{examination_id}/{student_id}','ReportsContoller@student_deatils')->name('reports.exam.student_deatils');
+
             });
             Route::prefix('attendance')->group(function (){
                 Route::any('/running-exam','ReportsContoller@running_exam_attendance')->name('reports.attendance.running_exam');

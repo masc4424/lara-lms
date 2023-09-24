@@ -15,7 +15,7 @@ class ReportsContoller extends Controller
   public function running_exam()
   {
     $this->data['title'] = 'Running Exam';
-    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id  ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id LEFT JOIN adm_tran_assign_exam_student as temp_aes on temp_aes.examination_id = c.examination_id WHERE c.client_id = ".Auth::User()->client_id." AND now() BETWEEN c.start_time and c.end_at group by  c.examination_id;");
+    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id  ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id  WHERE c.client_id = ".Auth::User()->client_id." AND now() BETWEEN c.start_time and c.end_at group by  c.examination_id;");
 
     //dd($this->data['running_exam_list']);
   
@@ -28,7 +28,7 @@ class ReportsContoller extends Controller
     $this->data['title'] = "Today's Exam";
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student ,CURDATE() as c_date ,DATE_FORMAT(c.start_time,'%Y-%m-%d') as s_date FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id LEFT JOIN adm_tran_assign_exam_student as temp_aes on temp_aes.examination_id = c.examination_id WHERE c.client_id = ".Auth::User()->client_id." AND CURDATE() = DATE_FORMAT(c.start_time,'%Y-%m-%d') GROUP by c.examination_id;");
+    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student ,CURDATE() as c_date ,DATE_FORMAT(c.start_time,'%Y-%m-%d') as s_date FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id  WHERE c.client_id = ".Auth::User()->client_id." AND CURDATE() = DATE_FORMAT(c.start_time,'%Y-%m-%d') GROUP by c.examination_id;");
 
     return view(view_admin.'.reports.todays_exam', $this->data);
   }
@@ -38,13 +38,231 @@ class ReportsContoller extends Controller
     $this->data['title'] = "Upcoming Exam";
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id  ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id LEFT JOIN adm_tran_assign_exam_student as temp_aes on temp_aes.examination_id = c.examination_id WHERE c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time group by c.examination_id;");
+    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id  ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id  WHERE c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time group by c.examination_id;");
 
     //dd($this->data['running_exam_list']);
 
 
     return view(view_admin.'.reports.upcoming_exam', $this->data);
   }
+
+
+
+
+
+
+
+
+
+  public function completed_exam()
+  {
+    $this->data['title'] = "completed Exam";
+
+
+    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id  ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id  WHERE c.client_id = ".Auth::User()->client_id." AND now() >= c.end_at group by c.examination_id;");
+
+    //dd($this->data['running_exam_list']);
+
+
+    return view(view_admin.'.reports.completed_exam', $this->data);
+  }
+
+  public function list_exam()
+  {
+    $this->data['title'] = "Examination Summary";
+
+
+        $this->data['running_exam_list'] = DB::Select("
+
+          SELECT
+        c.examination_id,
+        IF(
+            c.exam_type = 'e',
+            'Examination',
+            IF(
+                c.exam_type = 'q',
+                'Quizze',
+                'Assessment'
+            )
+        ) AS exam_type,
+        c.start_time,
+        c.end_at,
+        c.name,
+        if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
+         if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
+         ec.duration,
+         sum(cd.pass_marks) as pass_marks,
+         sum(cd.total_marks) as total_marks,
+         sum(cd.max_attempt_question) as max_attempt_question,
+         sum(cd.total_number_question) as total_number_question 
+    FROM
+        adm_tran_examination AS c
+        JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
+        JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
+
+    WHERE
+        c.client_id = ".Auth::User()->client_id."
+    GROUP BY
+        c.examination_id
+
+
+          ");
+
+    //dd($this->data['running_exam_list']);
+
+
+    return view(view_admin.'.reports.list_exam', $this->data);
+  }
+
+
+  public function list_attence()
+  {
+
+
+        $this->data['title'] = "Attendance Log";
+
+
+        $this->data['running_exam_list'] = DB::Select("
+
+          SELECT
+        c.examination_id,
+        IF(
+            c.exam_type = 'e',
+            'Examination',
+            IF(
+                c.exam_type = 'q',
+                'Quizze',
+                'Assessment'
+            )
+        ) AS exam_type,
+        c.start_time,
+        c.end_at,
+        c.name,
+        if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
+         if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
+         ec.duration,
+         sum(cd.pass_marks) as pass_marks,
+         sum(cd.total_marks) as total_marks,
+         sum(cd.max_attempt_question) as max_attempt_question,
+         sum(cd.total_number_question) as total_number_question 
+    FROM
+        adm_tran_examination AS c
+        JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
+        JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
+
+    WHERE
+        c.client_id = ".Auth::User()->client_id."
+    GROUP BY
+        c.examination_id
+
+
+          ");
+
+        //dd($this->data['running_exam_list']);
+
+
+        return view(view_admin.'.reports.list_attence', $this->data);
+
+
+  }
+
+  public function list_marks()
+  {
+
+
+         $this->data['title'] = "Student Marks";
+
+
+        $this->data['running_exam_list'] = DB::Select("
+
+          SELECT
+        c.examination_id,
+        IF(
+            c.exam_type = 'e',
+            'Examination',
+            IF(
+                c.exam_type = 'q',
+                'Quizze',
+                'Assessment'
+            )
+        ) AS exam_type,
+        c.start_time,
+        c.end_at,
+        c.name,
+        if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
+         if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
+         ec.duration,
+         sum(cd.pass_marks) as pass_marks,
+         sum(cd.total_marks) as total_marks,
+         sum(cd.max_attempt_question) as max_attempt_question,
+         sum(cd.total_number_question) as total_number_question 
+    FROM
+        adm_tran_examination AS c
+        JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
+        JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
+
+    WHERE
+        c.client_id = ".Auth::User()->client_id."
+    GROUP BY
+        c.examination_id
+
+
+          ");
+
+        //dd($this->data['running_exam_list']);
+
+
+        return view(view_admin.'.reports.list_marks', $this->data);
+    
+  }
+
+  public function attendence_exam($examination_id)
+  {
+
+    //dd($examination_id);
+    $this->data['title'] = "Student Attendence Log";
+
+
+    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id  ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id  WHERE c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time group by c.examination_id;");
+
+    //dd($this->data['running_exam_list']);
+
+
+    return view(view_admin.'.reports.attendence_exam', $this->data);
+  }
+
+  public function marks_exam($examination_id)
+  {
+
+    $this->data['title'] = "Student Marks of Examination";
+
+
+    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id  ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id  WHERE c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time group by c.examination_id;");
+
+    //dd($this->data['running_exam_list']);
+
+
+    return view(view_admin.'.reports.marks_exam', $this->data);
+  }
+
+  public function student_deatils($examination_id,$student_id)
+  {
+    $this->data['title'] = "Student Examination Summary";
+
+
+    $this->data['running_exam_list'] = DB::Select("SELECT c.examination_id  ,if(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quizze','Assessment')) as exam_type ,c.start_time ,c.end_at ,c.name ,count(aes.student_id) as espacted_student ,count(aes.start_time) as attending_student ,count(aes.end_at) as complted_student FROM adm_tran_examination AS c JOIN adm_tran_assign_exam_student as aes on aes.examination_id = c.examination_id  WHERE c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time group by c.examination_id;");
+
+    //dd($this->data['running_exam_list']);
+
+
+    return view(view_admin.'.reports.student_deatils', $this->data);
+  }
+
+
+
+
+
+
 
   public function running_exam_attendance()
   {
