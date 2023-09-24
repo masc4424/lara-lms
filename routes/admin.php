@@ -497,6 +497,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/todays-exam','ReportsContoller@todays_exam')->name('reports.exam.todays');
                 Route::any('/upcoming-exam','ReportsContoller@upcoming_exam')->name('reports.exam.upcoming');
             });
+            Route::prefix('attendance')->group(function (){
+                Route::any('/running-exam','ReportsContoller@running_exam_attendance')->name('reports.attendance.running_exam');
+            });
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');

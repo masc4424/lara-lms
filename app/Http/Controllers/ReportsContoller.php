@@ -29,4 +29,10 @@ class ReportsContoller extends Controller
     $this->data['title'] = "Upcoming Exam";
     return view(view_admin.'.reports.upcoming_exam', $this->data);
   }
+
+  public function running_exam_attendance()
+  {
+    $this->data['title'] = 'Running Exam Attendance';
+    return view(view_admin.'.reports.running_exam', $this->data);
+  }
 }

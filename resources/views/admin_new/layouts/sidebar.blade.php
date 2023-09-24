@@ -205,7 +205,7 @@
       <div data-i18n="Reports">Reports</div>
     </a>
     <ul class="menu-sub">
-      <li class="menu-item {{ Nav::hasSegment(['report','exam'], [1,2], 'active open') }}">
+      <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Exam</div>
         </a>
@@ -223,6 +223,20 @@
           <li class="menu-item {{ Nav::isRoute('reports.exam.upcoming') }}">
             <a href="{{route('reports.exam.upcoming')}}" class="menu-link">
               <div data-i18n="Upcoming">Upcoming</div>
+            </a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    <ul class="menu-sub">
+      <li class="menu-item {{ Nav::isResource('report/attendance', NULL, 'active open') }}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+          <div data-i18n="Attendance">Attendance</div>
+        </a>
+        <ul class="menu-sub">
+          <li class="menu-item {{ Nav::isRoute('reports.attendance.running_exam') }}">
+            <a href="{{route('reports.attendance.running_exam')}}" class="menu-link">
+              <div data-i18n="Running">Running</div>
             </a>
           </li>
         </ul>
