@@ -68,6 +68,8 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
       Route::get('/examination','StudentExaminationController@index')->name('myexams.show');
 
+      
+
      
 
       //Route::get('/examination','ExaminationContoller@index')->name('student.examination.index');

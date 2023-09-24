@@ -36,6 +36,7 @@ class StudentExaminationController extends Controller
      */
     public function index()
     {
+
         if(Auth::user()->role != '2') {
             return redirect()->route('exam_setup');
         }
