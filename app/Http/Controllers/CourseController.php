@@ -1004,7 +1004,7 @@ class CourseController extends Controller
                           Edit
                         </a>
                         <div class="dropdown-divider"></div>
-                        <form class="form-delete" id="form_delete_'.$structure->course_structure_id.'" data-title="'.$parent_template->name.'" data-template-id="'.$parent_template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$course_template_id.'" data-course-structure="'.$structure->course_structure_id.'" action="'.route("course.delete_structure",[$id,$structure->course_structure_id]).'" method="post">
+                        <form class="form-delete" id="form_delete_'.$structure->course_structure_id.'" data-title="'.$structure->title.'" data-template-id="'.$parent_template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$course_template_id.'" data-course-structure="'.$structure->course_structure_id.'" action="'.route("course.delete_structure",[$id,$structure->course_structure_id]).'" method="post">
                           '.csrf_field().'
                           <button type="submit" class="dropdown-item text-danger">Delete</button>
                           </form>
@@ -1113,6 +1113,32 @@ class CourseController extends Controller
 
   public function delete_structure(Request $request, $id, $sid)
   {
+    $structure = CourseStructureModel::find($sid);
+    $template = CourseTemplateModel::where('course_template_id', '=' ,$structure->course_template_id)->first();
+    if($template->is_leaf_node=='y')
+    {
+      $countContent = CourseStructureContentSessionModel::where('course_structure_id', '=' ,$sid)->count();
+      if($countContent>0) {
+        return \Response::json(['error'=> 'Remove all content first']);
+      } else {
+        $old_data = $structure;
+        $structure->delete();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> $template->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->title])]);
+      }
+    }
+    else
+    {
+      $old_data = $structure;
+      $countChildStructure = CourseStructureModel::where('parent_course_structure_id', '=' ,$sid)->count();
+      if($countChildStructure>0) {
+        return \Response::json(['error'=> 'Remove all items from '.$old_data->title.' first']);
+      } else {
+        $structure->delete();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> $template->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->title])]);
+      }
+    }
+
+    dd($template->toArray());
     return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Content']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> 'Chapter'])]);
   }
 
