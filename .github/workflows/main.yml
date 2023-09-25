@@ -15,4 +15,4 @@ jobs:
         username: ubuntu
         password: ${{ secrets.SSH_PRIVATE_KEY }}
         server-dir: /home/ubuntu/
-        port: 22
+        port: 21
