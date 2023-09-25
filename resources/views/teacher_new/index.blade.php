@@ -24,158 +24,130 @@ use Carbon\Carbon;
 @php Session::forget('success'); @endphp
 @endif
 
-
 <div class="row">
-
-
-	<div class="col-lg-4 col-sm-6 mb-4">
-	  <div class="card">
-	    <div class="card-header">
-			<div class="flex-grow-1 row">
-			  <div class="col-sm-7">
-			    <h6 class="mb-0">84%</h6>
-			    <small class="text-muted">Attendance</small>
-			  </div>
-			  <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
-			    
-          <span class="badge bg-label-success rounded-circle p-2">
-            <i class="ti ti-school ti-sm"></i>
-          </span>
-			    
-			  </div>
-
-        
-			</div>
-	    </div>
-	  </div>
-	</div>
-
-
-	<div class="col-lg-4 col-sm-6 mb-4">
-	  <div class="card">
-	    <div class="card-header">
-			<div class="flex-grow-1 row">
-			  <div class="col-sm-7">
-			    <h6 class="mb-0">{{$acive_course_count}}</h6>
-			    <small class="text-muted">Active Courses</small>
-			  </div>
-			  <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
-			    
-			    <span class="badge bg-label-success rounded-circle p-2">
-            <i class="ti ti-book ti-sm"></i>
-          </span>
-			    
-			  </div>
-			</div>
-	    </div>
-	  </div>
-	</div>
-
-
-	<div class="col-lg-4 col-sm-6 mb-4">
-	
-		<a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a>
-
-		<label style="margin-top:40px;"><b>Upcoming Task</b></label>
-
-    <div class="card mt-2 text-center">
-        <div class="card-body">
-          <h5 class="card-title">No tasks lined up!</h5>
-          <p class="card-text">You're all free</p>
+  <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
+    <div class="row g-3">
+      <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
+        <div class="card">
+          <div class="card-body">
+            <a href="{{route('student.index')}}">
+              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div>
+                  <h4 class="mb-2">84%</h4>
+                  <p class="mb-0 fw-medium text-body">Attendance</p>
+                </div>
+                <span class="badge bg-label-success rounded-circle p-2">
+                  <i class="ti ti-school ti-sm"></i>
+                </span>
+              </div>
+            </a>
+          </div>
         </div>
       </div>
-		
-	</div>
-
-</div>
-
-
-<div class="row">
-
-    <!-- Projects table -->
-    <div class="col-12 col-xl-8 mb-4">
-
-    	<div class="card">
-            <h5 class="card-header">Your Classes</h5>
-            <div class="table-responsive text-nowrap">
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>TITLE</th>
-                    <th>STATUS</th>
-                    <th>TIME</th>
-                    <th>SECTION</th>
-                    <th>ACTION</th>
-                    
-                  </tr>
-                </thead>
-                <tbody class="table-border-bottom-0">
-
-                  @foreach($today_class as $key=>$value)
-
-              	  <tr>
-                    <td>
-                    <div>{{$value->title}}</div>
-                      <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
-                    </td>
-
-                    <td><span class="badge bg-label-success me-1">Active</span></td>
-                    <td>{{$value->start_time}} </td>
-
-                    <td>{{$value->se_name}}</td>
-                    
-                    	
-                    <td>
-                     	<a class="btn btn-primary waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
-                    </td>
-              	  </tr>
-                  @endforeach
-
-
-              		
-
-
-                </tbody>
-              </table>
-            </div>
-        </div>
-
-    </div>
-    <!--/ Projects table -->
-
-
-
-    <!-- Source Visit -->
-    
-    <div class="col-md-6 col-xl-4">
-      @foreach($upcoming_task as $key=>$value)
-
-       	<div class="card  mb-3">
+      <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
+        <div class="card">
           <div class="card-body">
-            <h5 class="card-title">{{$value->name}}</h5>
-            <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
-
-            @if($value->start_time)
-
-              <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y');}}</p>
-
-            @else
-              <p>Due Date : </p>
-            @endif
-
-            <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
-
+            <a href="{{route('student.index')}}">
+              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div>
+                  <h4 class="mb-2">{{$acive_course_count}}</h4>
+                  <p class="mb-0 fw-medium text-body">Active Courses</p>
+                </div>
+                <span class="badge bg-label-success rounded-circle p-2">
+                  <i class="ti ti-book ti-sm"></i>
+                </span>
+              </div>
+            </a>
           </div>
-      	</div>
-      @endforeach 
+        </div>
+      </div> 
     </div>
-  
-    <!--/ Source Visit -->
+    <div class="row mt-2">
+      <div class="col-12 col-xl-12 mb-4">
 
+        <div class="card">
+              <h5 class="card-header">Your Classes</h5>
+              <div class="table-responsive text-nowrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>TITLE</th>
+                      <th>STATUS</th>
+                      <th>TIME</th>
+                      <th>SECTION</th>
+                      <th>ACTION</th>
+                      
+                    </tr>
+                  </thead>
+                  <tbody class="table-border-bottom-0">
+
+                    @foreach($today_class as $key=>$value)
+
+                    <tr>
+                      <td>
+                      <div>{{$value->title}}</div>
+                        <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
+                      </td>
+
+                      <td><span class="badge bg-label-success me-1">Active</span></td>
+                      <td>{{$value->start_time}} </td>
+
+                      <td>{{$value->se_name}}</td>
+                      
+                        
+                      <td>
+                        <a class="btn btn-primary waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                      </td>
+                    </tr>
+                    @endforeach
+
+
+                    
+
+
+                  </tbody>
+                </table>
+              </div>
+          </div>
+
+      </div>
+      <div class="col-md-6 col-xl-4">
+        @foreach($upcoming_task as $key=>$value)
+
+          <div class="card  mb-3">
+            <div class="card-body">
+              <h5 class="card-title">{{$value->name}}</h5>
+              <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
+
+              @if($value->start_time)
+
+                <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y');}}</p>
+
+              @else
+                <p>Due Date : </p>
+              @endif
+
+              <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
+
+            </div>
+          </div>
+        @endforeach 
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
+    <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a>
+    <label style="margin-top:40px;"><b>Upcoming Task</b></label>
+    <div class="card mt-2 text-center">
+      <div class="card-body">
+        <h5 class="card-title">No tasks lined up!</h5>
+        <p class="card-text">You're all free</p>
+      </div>
+    </div>
+  </div>
 </div>
 
-
- <!-- Earning Reports Tabs-->
+<!-- Earning Reports Tabs-->
 <div class="col-12 col-xl-12 mb-4 order-1 order-lg-0">
 	
     <div class="card-header d-flex justify-content-between">
