@@ -148,7 +148,7 @@ use Carbon\Carbon;
       <div class="card">
         <div class="card-header d-flex justify-content-between">
           <div>
-            <h5 class="card-title mb-0">Student Attendance</h5>
+            <h5 class="card-title mb-0">Student Engagement</h5>
             <!-- <small class="text-muted">Commercial networks & enterprises</small> -->
           </div>
           <div class="d-sm-flex d-none align-items-center">

@@ -14,7 +14,7 @@
           <th>End At</th>
 
           <th>Expected (Student)</th>
-          <th>Attendaning (Student)</th>
+          <th>Attending (Student)</th>
           
         </tr>
       </thead>

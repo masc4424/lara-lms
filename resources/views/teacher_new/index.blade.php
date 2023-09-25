@@ -34,7 +34,7 @@ use Carbon\Carbon;
 			<div class="flex-grow-1 row">
 			  <div class="col-sm-7">
 			    <h6 class="mb-0">84%</h6>
-			    <small class="text-muted">Attendence</small>
+			    <small class="text-muted">Attendance</small>
 			  </div>
 			  <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
 			    
@@ -77,6 +77,13 @@ use Carbon\Carbon;
 		<a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a>
 
 		<label style="margin-top:40px;"><b>Upcoming Task</b></label>
+
+    <div class="card mt-2 text-center">
+        <div class="card-body">
+          <h5 class="card-title">No tasks lined up!</h5>
+          <p class="card-text">You're all free</p>
+        </div>
+      </div>
 		
 	</div>
 
@@ -98,7 +105,7 @@ use Carbon\Carbon;
                     <th>STATUS</th>
                     <th>TIME</th>
                     <th>SECTION</th>
-                    <th>LOCATION</th>
+                    <th>ACTION</th>
                     
                   </tr>
                 </thead>
@@ -119,7 +126,7 @@ use Carbon\Carbon;
                     
                     	
                     <td>
-                     	<a class="btn btn-primary waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendence</a>
+                     	<a class="btn btn-primary waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
                     </td>
               	  </tr>
                   @endforeach
@@ -173,7 +180,7 @@ use Carbon\Carbon;
 	
     <div class="card-header d-flex justify-content-between">
       <div class="card-title m-0">
-        <h5 class="mb-0">Upcomming Courses</h5>
+        <h5 class="mb-2">Ongoing Courses</h5>
         
       </div>
       
