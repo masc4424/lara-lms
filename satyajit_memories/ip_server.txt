@@ -4,9 +4,10 @@ server user: ubuntu
 SSH string: ssh -i "Trial-Server.pem" ubuntu@ec2-52-66-165-34.ap-south-1.compute.amazonaws.com
 
 
-database: pparivoodfgvcx_ppDB
+
 user: pparivoodfgvcx_pp
 pass: V2_wA]&Yf@BV
+database: pparivoodfgvcx_ppDB
 
 
 https://arivoo-demo.adamastech.in/
