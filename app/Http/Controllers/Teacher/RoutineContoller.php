@@ -18,6 +18,8 @@ use App\SectionModel;
 use Carbon\Carbon;
 use App\RoutineHeaderModel;
 
+use App\RoutineModel;
+
 
 
 class RoutineContoller extends Controller
@@ -92,6 +94,11 @@ class RoutineContoller extends Controller
       });
       return \Response::json(['events' => $calendar_events]);
     }
+
+
+
+
+
 
 
 }
