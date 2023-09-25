@@ -255,16 +255,38 @@
       </li>
     </ul>
     <ul class="menu-sub">
-      <li class="menu-item {{ Nav::isResource('report/attendance', NULL, 'active open') }}">
+      <li class="menu-item {{ Nav::isResource('report/course', NULL, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Course">Course</div>
         </a>
         <ul class="menu-sub">
-          <li class="menu-item {{ Nav::isRoute('reports.attendance.running_exam') }}">
-            <a href="{{route('reports.attendance.running_exam')}}" class="menu-link">
-              <div data-i18n="Running">Running</div>
+
+          <li class="menu-item {{ Nav::isRoute('reports.course.todays') }}">
+            <a href="{{route('reports.course.todays')}}" class="menu-link">
+              <div data-i18n="Today's">Today's</div>
             </a>
           </li>
+
+          <li class="menu-item {{ Nav::isRoute('reports.course.student') }}">
+            <a href="{{route('reports.course.student')}}" class="menu-link">
+              <div data-i18n="Student">Student</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::isRoute('reports.course.instractor') }}">
+            <a href="{{route('reports.course.instractor')}}" class="menu-link">
+              <div data-i18n="Teacher">Teacher</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::isRoute('reports.course.attendance_list') }}">
+            <a href="{{route('reports.course.attendance_list')}}" class="menu-link">
+              <div data-i18n="Student Attendence">Student Attendence</div>
+            </a>
+          </li>
+
+          
+
         </ul>
       </li>
     </ul>

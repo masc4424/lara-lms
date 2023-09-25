@@ -512,6 +512,19 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/student_deatils/{examination_id}/{student_id}','ReportsContoller@student_deatils')->name('reports.exam.student_deatils');
 
             });
+
+            Route::prefix('course')->group(function (){
+             
+                Route::any('/todays-course','ReportsContoller@todays_course')->name('reports.course.todays');
+                Route::any('/student-course','ReportsContoller@student_course')->name('reports.course.student');
+                Route::any('/instractor-course','ReportsContoller@instractor_course')->name('reports.course.instractor');
+                Route::any('/attendence-course-list','ReportsContoller@attendence_course_list')->name('reports.course.attendance_list');
+                Route::any('/attendence-course/{course_id}','ReportsContoller@attendence_course')->name('reports.course.attendance');
+
+                Route::any('/attendence-routine-course/{routine_id}','ReportsContoller@attendence_routine_course')->name('reports.course.routine_attendance');
+
+            });
+
             Route::prefix('attendance')->group(function (){
                 Route::any('/running-exam','ReportsContoller@running_exam_attendance')->name('reports.attendance.running_exam');
             });
