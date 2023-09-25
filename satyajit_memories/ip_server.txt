@@ -11,3 +11,17 @@ database: pparivoodfgvcx_ppDB
 
 
 https://arivoo-demo.adamastech.in/
+
+
+
+
+git branch
+
+git pull origin main
+
+get personal access token : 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
+
+
+
+git email :
+ password :s@1
