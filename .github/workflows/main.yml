@@ -14,5 +14,5 @@ jobs:
         server: 52.66.165.34
         username: ubuntu
         password: ${{ secrets.SSH_PRIVATE_KEY }}
-        server-dir: /home/ubuntu
+        server-dir: /home/ubuntu/
         port: 22
