@@ -64,11 +64,100 @@
     </a>
   </li>
 
-  <li class="menu-item {{ Nav::isRoute('teacher.reports.index') }}">
-    <a href="{{route('teacher.reports.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-chart-bar" aria-hidden="true"></i>
-      <div data-i18n="{{ __('adminstaticword.Report') }}">{{ __('adminstaticword.Report') }}</div>
+  <!-- Report -->
+  <li class="menu-item {{ Nav::isResource('teacher/report', null, 'active open') }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
+      <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
+      <div data-i18n="Reports">Reports</div>
     </a>
+    <ul class="menu-sub">
+      <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+          <div data-i18n="Exam">Exam</div>
+        </a>
+        <ul class="menu-sub">
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.exam.running') }}">
+            <a href="{{route('teacher.reports.exam.running')}}" class="menu-link">
+              <div data-i18n="Running">Running</div>
+            </a>
+          </li>
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.exam.todays') }}">
+            <a href="{{route('teacher.reports.exam.todays')}}" class="menu-link">
+              <div data-i18n="Today's">Today's</div>
+            </a>
+          </li>
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.exam.upcoming') }}">
+            <a href="{{route('teacher.reports.exam.upcoming')}}" class="menu-link">
+              <div data-i18n="Upcoming">Upcoming</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.exam.completed') }}">
+            <a href="{{route('teacher.reports.exam.completed')}}" class="menu-link">
+              <div data-i18n="Completed">Completed</div>
+            </a>
+          </li>
+
+
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.exam.list') }}">
+            <a href="{{route('teacher.reports.exam.list')}}" class="menu-link">
+              <div data-i18n="Examination Summary">Examination Summary</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.exam.list_attence') }}">
+            <a href="{{route('teacher.reports.exam.list_attence')}}" class="menu-link">
+              <div data-i18n="Attandence Log">Attandence Log</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.exam.list_marks') }}">
+            <a href="{{route('teacher.reports.exam.list_marks')}}" class="menu-link">
+              <div data-i18n="Student Marks">Student Marks</div>
+            </a>
+          </li>
+
+
+
+        </ul>
+      </li>
+    </ul>
+    <ul class="menu-sub">
+      <li class="menu-item {{ Nav::isResource('report/course', NULL, 'active open') }}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+          <div data-i18n="Course">Course</div>
+        </a>
+        <ul class="menu-sub">
+
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.course.todays') }}">
+            <a href="{{route('teacher.reports.course.todays')}}" class="menu-link">
+              <div data-i18n="Today's">Today's</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.course.student') }}">
+            <a href="{{route('teacher.reports.course.student')}}" class="menu-link">
+              <div data-i18n="Student">Student</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.course.instractor') }}">
+            <a href="{{route('teacher.reports.course.instractor')}}" class="menu-link">
+              <div data-i18n="Teacher">Teacher</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::isRoute('teacher.reports.course.attendance_list') }}">
+            <a href="{{route('teacher.reports.course.attendance_list')}}" class="menu-link">
+              <div data-i18n="Student Attendence">Student Attendence</div>
+            </a>
+          </li>
+
+          
+
+        </ul>
+      </li>
+    </ul>
   </li>
 
   
