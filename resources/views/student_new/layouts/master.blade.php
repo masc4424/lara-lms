@@ -419,7 +419,7 @@ $met = App\Setting::first();
                           </div>
                           <div class="flex-grow-1">
                             <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                            <small class="text-muted">Admin</small>
+                            <small class="text-muted">Student</small>
                           </div>
                         </div>
                       </a>
