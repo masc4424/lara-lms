@@ -164,7 +164,84 @@
           </div>
         </div>
         <div class="tab-pane fade" id="navs-top-profile" role="tabpanel">
-          
+          <div class="row">
+            <div class="col-12">
+              <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="me-4">
+                    <h5 class="mb-0"> My Result <span class="badge bg-label-success ms-1">Pass</span> </h5>
+                  </div>
+                  <div class="me-4">
+                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">5th</span> </h5>
+                  </div>
+                  <div class="me-4">
+                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">65<sub>/100</sub></span> </h5>
+                  </div>
+                  <div>
+                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">98<sub>/100</sub></span> </h5>
+                  </div>
+                </div>
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                  <i class="ti ti-download me-1"></i>Download Report
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="card-datatable table-responsive border">
+            <table class="datatables table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Student</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="d-flex justify-content-start align-items-center user-name">1st</div></td>
+                  <td>
+                    <div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="avatar-wrapper">
+                        <div class="avatar me-2"><img src='{{asset(theme."assets/img/avatars/2.png")}}' alt="Avatar" class="rounded-circle"></div>
+                      </div>
+                      <div class="d-flex flex-column">
+                        <span class="emp_name text-truncate">Student 1</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><div class="d-flex justify-content-start align-items-center user-name">98</div></td>
+                </tr>
+                <tr>
+                  <td><div class="d-flex justify-content-start align-items-center user-name">2nd</div></td>
+                  <td>
+                    <div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="avatar-wrapper">
+                        <div class="avatar me-2"><img src='{{asset(theme."assets/img/avatars/3.png")}}' alt="Avatar" class="rounded-circle"></div>
+                      </div>
+                      <div class="d-flex flex-column">
+                        <span class="emp_name text-truncate">Student 2</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><div class="d-flex justify-content-start align-items-center user-name">90</div></td>
+                </tr>
+                <tr>
+                  <td><div class="d-flex justify-content-start align-items-center user-name">3rd</div></td>
+                  <td>
+                    <div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="avatar-wrapper">
+                        <div class="avatar me-2"><img src='{{asset(theme."assets/img/avatars/4.png")}}' alt="Avatar" class="rounded-circle"></div>
+                      </div>
+                      <div class="d-flex flex-column">
+                        <span class="emp_name text-truncate">Student 3</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><div class="d-flex justify-content-start align-items-center user-name">88</div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

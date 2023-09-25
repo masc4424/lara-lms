@@ -2,6 +2,27 @@
 
 //Datatable
 $(function () {
+  var dt_ajax_table = '.datatables';
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    if($(e.target).data("bs-target")=='#navs-top-profile') {
+      $(dt_ajax_table).dataTable({
+        paging        : false,
+        searching     : true, 
+        lengthChange  : false,
+        bInfo         : false,    
+        order         : [],
+        language      : {
+                          searchPlaceholder: "Search student here",
+                        },
+        columns       : [
+                        {width: '10%'},
+                        {width: '80%'},
+                        {width: '10%'},
+                      ],
+        bDestroy      : true,
+      });
+    }
+  });
   loadSelect2();
 
   // Donut Chart
