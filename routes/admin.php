@@ -391,6 +391,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::prefix('contents')->group(function (){
                 Route::any('/{id}','CourseController@content')->name('course.content')->where('id', '[0-9]+');
                 Route::any('/structure/{id}/{sid?}','CourseController@content_structure')->name('course.content_structure');
+                Route::any('delete-structure/{id}/{sid}','CourseController@delete_structure')->name('course.delete_structure');
                 Route::any('/data/{id}/{sid}/{cid?}','CourseController@content_data')->name('course.content_data');
                 Route::any('view/{id}/{content_session_id}','CourseController@view_content')->name('course.view_content');
                 Route::any('delete/{id}/{content_session_id}','CourseController@delete_content')->name('course.delete_content');

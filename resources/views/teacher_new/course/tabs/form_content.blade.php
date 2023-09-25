@@ -48,62 +48,57 @@
       </div>
     </div>
   </div>
-  @elseif($media_types->code == 'document')
-  <div class="row g-2">
-    <div class="col-md-8">
-      <div class="form-group mb-3">
-        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Document') }}: <span class="text-danger">* </span> (File type allowed: PDF, JPG / JPEG / PNG, TXT)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/*,application/pdf,text/plain">
-      </div>
-    </div>
-    <div class="col-md-4">
-      <label for="formFile" class="form-label">Uploaded Document</label>
-      <div class="form-group mb-3 w-100">
-      @php
-      $file_name = '';
-      if(isset($row->media_path) && $row->media_path)
-      {
-        $media_path = basename($row->media_path); // To get file name
-        $ext = pathinfo($media_path, PATHINFO_EXTENSION); // To get extension
-        $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
-        if(in_array($ext,['jpg','png','jpeg']))
-        {
-          $file_name = '<img src="'.AWS_PATH_SHOW.'/'.$row->media_path.'" class="w-100">';
-        }
-      }
-      @endphp
-      {!! $file_name !!}
-      </div>
-    </div>
-  </div>
-  @elseif($media_types->code == 'video')
+  @elseif(in_array($media_types->code,['document','audio','video']))
   <div class="row g-2">
     <div class="col">
       <div class="form-group mb-3">
+        @if($media_types->code=='document')
+        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{$media_types->name}}: <span class="text-danger">* </span> (File type allowed: PDF, JPG / PNG, TXT)</label>
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/png,image/jpg,image/jpeg,application/pdf,text/plain">
+        @elseif($media_types->code=='audio')
+        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Audio') }}: <span class="text-danger">* </span> (File type allowed: MP3)</label>
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="audio/mp3">
+        @elseif($media_types->code=='video')
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Video') }}: <span class="text-danger">* </span> (File type allowed: MP4)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="mp4">
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="video/mp4">
+        @endif
       </div>
     </div>
-    <div class="col">
-      <label for="formFile" class="form-label">Uploaded Video</label>
-      @php
-      $file_name = '';
-      if(isset($row->media_path) && $row->media_path)
+    @php
+    $file_name = '';
+    if(isset($row->media_path) && $row->media_path)
+    {
+      $media_path = basename($row->media_path); // To get file name
+      $ext = pathinfo($media_path, PATHINFO_EXTENSION); // To get extension
+      $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
+      if(in_array($ext,['jpg','png','jpeg','jfif']))
       {
-        $media_path = basename($row->media_path); // To get file name
-        $ext = pathinfo($media_path, PATHINFO_EXTENSION); // To get extension
-        $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
-        if(in_array($ext,['mp4']))
-        { 
-          $file_name = '<video class="w-100" controls>
-            <source src="'.AWS_PATH_SHOW.'/'.$row->media_path.'" type="video/mp4">
-            Your browser does not support the video tag.
-          </video>';
-        }
+        $file_name = '<img src="'.AWS_PATH_SHOW.'/'.$row->media_path.'" class="w-100">';
       }
-      @endphp
-      {!! $file_name !!}
+      if(in_array($ext,['mp3']))
+      { 
+        $file_name = '<audio class="w-100" id="plyr-audio-player" controls>
+          <source src="'.AWS_PATH_SHOW.'/'.$row->media_path.'" type="audio/mp3">
+          Your browser does not support the video tag.
+        </audio>';
+      }
+      if(in_array($ext,['mp4']))
+      { 
+        $file_name = '<video class="w-100" controls>
+          <source src="'.AWS_PATH_SHOW.'/'.$row->media_path.'" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>';
+      }
+    }
+    @endphp
+    @if($file_name)
+    <div class="col">
+      <label for="formFile" class="form-label text-center">Uploaded {{$media_types->name}}</label>
+      <div class="form-group mb-3 w-100">
+        {!! $file_name !!}
+      </div>
     </div>
+    @endif
   </div>
   @elseif($media_types->code == 'link')
   <div class="row g-2">

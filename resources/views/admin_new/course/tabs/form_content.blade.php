@@ -54,13 +54,13 @@
       <div class="form-group mb-3">
         @if($media_types->code=='document')
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{$media_types->name}}: <span class="text-danger">* </span> (File type allowed: PDF, JPG / PNG, TXT)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/*,application/pdf,text/plain">
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/png,image/jpg,image/jpeg,application/pdf,text/plain">
         @elseif($media_types->code=='audio')
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Audio') }}: <span class="text-danger">* </span> (File type allowed: MP3)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="audio/*">
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="audio/mp3">
         @elseif($media_types->code=='video')
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Video') }}: <span class="text-danger">* </span> (File type allowed: MP4)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="video/*">
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="video/mp4">
         @endif
       </div>
     </div>
@@ -71,7 +71,7 @@
       $media_path = basename($row->media_path); // To get file name
       $ext = pathinfo($media_path, PATHINFO_EXTENSION); // To get extension
       $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
-      if(in_array($ext,['jpg','png','jpeg']))
+      if(in_array($ext,['jpg','png','jpeg','jfif']))
       {
         $file_name = '<img src="'.AWS_PATH_SHOW.'/'.$row->media_path.'" class="w-100">';
       }
