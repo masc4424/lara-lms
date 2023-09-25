@@ -148,7 +148,7 @@ use Carbon\Carbon;
       <div class="card">
         <div class="card-header d-flex justify-content-between">
           <div>
-            <h5 class="card-title mb-0">Attendance</h5>
+            <h5 class="card-title mb-0">Student Attendance</h5>
             <!-- <small class="text-muted">Commercial networks & enterprises</small> -->
           </div>
           <div class="d-sm-flex d-none align-items-center">
@@ -283,7 +283,19 @@ use Carbon\Carbon;
               <i class="ti ti-x ti-sm text-muted"></i>
             </button>
           </div>
-        
+          <ul class="p-0 m-0">
+            <li class="d-flex align-items-center">
+              <img src="{{asset(theme.'assets/img/avatars/1.png')}}" alt="User" class="rounded-circle me-3" width="34">
+              <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
+                <div class="me-2">
+                  <div class="d-flex align-items-center">
+                    <h6 class="mb-0 me-1">{{$value->full_name}}</h6>
+                  </div>
+                  <small class="text-muted">Class - {{$value->total_class}}</small>
+                </div>
+              </div>
+            </li>
+          </ul>
         </div>
       </div>
       @endforeach
