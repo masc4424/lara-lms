@@ -45,15 +45,20 @@
   </li>
 
   <!-- User -->
-  <li class="menu-item {{ Nav::hasSegment(['user-admin','user-teacher','user-student'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['reports'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
       <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
-      <li class="menu-item {{ Nav::hasSegment('user-admin') }}">
+      <li class="menu-item {{ Nav::isRoute('student.reports.exam') }}">
         <a href="{{route('student.reports.exam')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Exams') }}">{{ __('adminstaticword.Exams') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('student.reports.course') }}">
+        <a href="{{route('student.reports.course')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Course') }}">{{ __('adminstaticword.Course') }}</div>
         </a>
       </li>
     </ul>

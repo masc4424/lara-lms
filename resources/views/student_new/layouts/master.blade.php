@@ -48,6 +48,7 @@ $met = App\Setting::first();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.css")}}' />
@@ -565,6 +566,7 @@ $met = App\Setting::first();
 
     <!-- Vendors JS -->
     <script src='{{asset(theme."assets/vendor/libs/apex-charts/apexcharts.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/chartjs/chartjs.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/swiper/swiper.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/moment/moment.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js")}}'></script>

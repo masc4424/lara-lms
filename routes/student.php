@@ -46,6 +46,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
     Route::prefix('reports')->group(function (){
         Route::any('/exam','ReportsContoller@exam_report')->name('student.reports.exam');
+        Route::any('/course','ReportsContoller@course_report')->name('student.reports.course');
     });
 
 

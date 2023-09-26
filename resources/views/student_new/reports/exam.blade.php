@@ -134,7 +134,7 @@
                   </div>
                 </div>
                 <div class="card-body">
-                  <div id="donutChart"></div>
+                  <div id="analysisChart"></div>
                 </div>
               </div>
             </div>
@@ -146,7 +146,7 @@
                   </div>
                 </div>
                 <div class="card-body">
-                  <div id="expensesChart1"></div>
+                  <div id="accuracyChart"></div>
                 </div>
               </div>
 
@@ -157,7 +157,7 @@
                   </div>
                 </div>
                 <div class="card-body">
-                  <div id="expensesChart2"></div>
+                  <div id="percentileChart"></div>
                 </div>
               </div>
             </div>
@@ -242,15 +242,19 @@
               </tbody>
             </table>
           </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-
 @endsection
 
 @section('scripts')
+<script>
+  var chartData = JSON.parse('{!!$chartData!!}');
+  var columns = [0,1];
+</script>
 <script src='{{asset(theme."assets/page/student/report_exam.js?v=".time())}}'></script>
 @endsection
 
