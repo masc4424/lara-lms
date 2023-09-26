@@ -232,10 +232,54 @@ class ReportsContoller extends Controller
 
 
 
+
     $this->data['title'] = "Student Marks of Examination";
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT u.id ,u.fname ,u.mname ,u.lname ,u.email ,er.* FROM `adm_tran_examination_result` as er JOIN users as u on u.id = er.student_id WHERE er.examination_id =".$examination_id);
+    $this->data['running_exam_list'] = DB::Select("
+
+        SELECT
+    u.id ,u.fname ,u.mname ,u.lname ,u.email ,
+    ecd.group_name,
+    ec.configuration_name,
+    SUM(COALESCE(rd.weightage)) AS get_marks,
+    IF(
+        ecd.question_marks,
+        ecd.question_marks * ecd.max_attempt_question,
+        SUM(COALESCE(eq.weightage))
+    ) AS total_marks,
+    SUM(IF(rd.answer_status = 'c', 1, 0)) AS get_correct,
+    SUM(
+        IF(se.is_student_answered = 'n', 1, 0)
+    ) AS not_attempted,
+    ecd.max_attempt_question AS total_question,
+    SUM(
+        IF(se.is_student_answered = 'y', 1, 0)
+    ) - SUM(IF(rd.answer_status = 'c', 1, 0)) AS get_incorrect,
+    ecd.pass_marks,
+    rd.examination_configuration_details_id
+    ,rd.examination_id
+FROM
+    `adm_tran_result_details` AS rd
+JOIN adm_mst_examination_configuration_details AS ecd
+ON
+    ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+JOIN adm_mst_examination_configuration ec ON
+    ec.examination_configuration_id = ecd.examination_configuration_id
+JOIN adm_tran_examination_question AS eq
+ON
+    eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
+JOIN adm_tran_student_examination AS se
+ON
+    se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
+JOIN users as u on u.id=rd.student_id    
+WHERE
+    rd.examination_id = ".$examination_id."
+GROUP BY
+    rd.student_id
+
+
+        ");
 
     //dd($this->data['running_exam_list']);
 

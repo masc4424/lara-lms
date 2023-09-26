@@ -29,8 +29,8 @@
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
           <td>{{$value->email}} </td>
           <td>{{$value->total_question}}</td>
-          <td>{{$value->total_correct_ans}}</td>
-          <td>{{$value->total_weightage}}</td>       
+          <td>{{$value->get_correct}}</td>
+          <td>{{$value->get_marks}}</td>       
 
      
         </tr>
