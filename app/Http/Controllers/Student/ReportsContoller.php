@@ -7,18 +7,26 @@ use Illuminate\Http\Request;
 use Auth;
 
 use App\Course;
+use App\ProgramModel;
+use App\Terms;
 
 class ReportsContoller extends Controller
 {
     
     /**
-     * Display a listing of the resource.
+     * Display Exam Report
      *
      * @return \Illuminate\Http\Response
      */
-
-    public function exam_report()
+    public function exam_report(Request $request)
     {
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+      $this->data['exam_id'] = isset($request->exam_id) ? $request->exam_id : NULL;
+
+      $this->data['programs'] = ProgramModel::getStudentPrograms();
+      $this->data['terms'] = Terms::getStudentTerms();
       $chartData = array(
         'analysisChart' => array(
           'labels' => ['Correct 50%', 'Incorrect 10%', 'Not Attempted 40%'],
@@ -38,24 +46,13 @@ class ReportsContoller extends Controller
 
     public function course_report(Request $request)
     {
-      $courses = Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
-                        ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                        ->leftJoin('users as u','cu.user_id','u.id')
-                        ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
-                        ->groupBy('courses.id')
-                        ->where('courses.client_id', '=' , Auth::User()->client_id)
-                        ->where('cs.user_id', '=' , Auth::User()->id);
-      $this->data['courses'] = $courses->get();
-      if(!empty($request->id)) {
-        $courseId = (int)$request->id;
-      } else {
-        if($courses->count()>0) {
-          $courseId = $courses->first()->id;
-        } else {
-          $courseId = NULL;
-        }
-      }
-      $this->data['course_id'] = $courseId;
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+
+      $this->data['programs'] = ProgramModel::getStudentPrograms();
+      $this->data['terms'] = Terms::getStudentTerms();
+
       $chartData = array(
         'lineChart' => array(
           'maxMark' => 400,
@@ -77,6 +74,39 @@ class ReportsContoller extends Controller
       );
       $this->data['chartData'] = json_encode($chartData);
       return view(view_student.'.reports.course', $this->data);
+    }
+
+    public function exam_leaderboard_report(Request $request)
+    {
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+      
+      $this->data['programs'] = ProgramModel::getStudentPrograms();
+      $this->data['terms'] = Terms::getStudentTerms();
+      return view(view_student.'.reports.exam_leaderboard', $this->data);
+    }
+
+    public function term_report(Request $request)
+    {
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      
+      $this->data['programs'] = ProgramModel::getStudentPrograms();
+      $this->data['terms'] = Terms::getStudentTerms();
+
+      return view(view_student.'.reports.term', $this->data);
+    }
+
+    public function attendance_report(Request $request)
+    {
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      
+      $this->data['programs'] = ProgramModel::getStudentPrograms();
+      $this->data['terms'] = Terms::getStudentTerms();
+      
+      return view(view_student.'.reports.attendance', $this->data);
     }
 
 }

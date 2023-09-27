@@ -112,15 +112,59 @@ $(function () {
 
   loadSelect2();
 
-  $("#showReport").on('click', function() {
-    var url = $(this).data('action');
-    var course = $('#course').val();
-    if(course) {
-      window.location.href = url+'?id='+course;
-    } else {
-      toastr.error("Please choose one course");
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      window.location.href = $(form).attr('action')+'?'+data;
     }
-  })
+  });
+  $('#validation-form').validate({
+    rules: {
+      program_id: {
+        required: true,
+      },
+      course_id: {
+        required: true,
+      },
+      term_id: {
+        required: true,
+      },
+      exam_id: {
+        required: true,
+      },
+    },
+    messages: {
+      program_id: {
+        required: "Please select a program",
+      },
+      course_id: {
+        required: "Please select a course",
+      },
+      term_id: {
+        required: "Please select a term",
+      },
+      exam_id: {
+        required: "Please select a exam",
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
+  if($('#program_id').val()) {
+    $('#program_id').change()
+  } else if($('#term_id').val()) {
+    $('#term_id').change()
+  }
 
   // --------------------------------------------------------------------
   // Color Variables

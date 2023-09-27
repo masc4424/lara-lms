@@ -1,5 +1,7 @@
 @extends(view_student.'/layouts.master')
-@section('title', __('adminstaticword.MyExaminationPerformance'))
+@section('title', __('adminstaticword.My').' '.__('adminstaticword.ExaminationPerformance'))
+@section('parent_url', 'javascript:void(0);')
+@section('parent_title', 'Reports & Analytics')
 @section('body')
 
 @if(Session::has('success'))
@@ -24,42 +26,53 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.MyExaminationPerformance')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.My')}} {{__('adminstaticword.ExaminationPerformance')}}</h5>
     </div>
   </div>
 </div>
 
-<div class="row g-2">
+<form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.exam')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Programme">
+      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('student.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Programme">
         <option value="">Programme</option>
+        @foreach($programs as $program)
+        <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
+        @endforeach
       </select>
     </div>
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term" name="term" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Term">
+      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('student.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
         <option value="">Term</option>
+        @foreach($terms as $term)
+        <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
+        @endforeach
       </select>
     </div>
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course">
+      <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="exam_id" data-next-url="{{route('student.exam_by_course')}}" data-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="Course">
         <option value="">Course</option>
       </select>
     </div>
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="exam" name="exam" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Teacher">
+      <select id="exam_id" name="exam_id" class="form-select select2" data-allow-clear="true" data-placeholder="Exam">
         <option value="">Exam</option>
       </select>
     </div>
   </div>
-</div>
-
+  <div class="col-md-2 mb-3">
+    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+      <i class="ti ti-eye me-1"></i>Show Report
+    </button>
+  </div>
+</form>
+@if($exam_id)
 <div class="card text-center">
   <div class="card-body">
     <h4 class="card-title mb-0">Half Yearly Exam 2023</h4>
@@ -248,6 +261,14 @@
     </div>
   </div>
 </div>
+@else
+<div class="card mt-2 text-center">
+  <div class="card-body py-5">
+    <h5 class="card-title">No exam report lined up!</h5>
+    <p class="card-text">Please select a Programme, Term, Course & Exam to view your exam reports !</p>
+  </div>
+</div>
+@endif
 @endsection
 
 @section('scripts')

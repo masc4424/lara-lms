@@ -464,7 +464,7 @@ if (document.getElementById('layout-menu')) {
     }
   })
 
-  $(document).on('change', 'select#course_id', function() {
+  $(document).on('change', 'select.filter_data', function() {
     var nextElement = $('select#'+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),
         ajaxUrl = $(this).data('next-url');
@@ -476,7 +476,7 @@ if (document.getElementById('layout-menu')) {
         },
         url: ajaxUrl,
         dataType: "json",
-        data: {courseId: $(this).val()},
+        data: {id: $(this).val()},
         success:function(data){
           var html = "<option value=''>Select</option>";
           $.each(data, function(id, value) {
@@ -487,6 +487,44 @@ if (document.getElementById('layout-menu')) {
             html+= ">"+value+"</option>"
           })
           nextElement.html(html);
+          nextElement.change();
+        }
+      });
+    }
+    else
+    {
+      nextElement.empty();
+    }
+  })
+
+  $(document).on('change', 'select.filter_multi', function() {
+    var nextElement = $('select#'+$(this).data('next-id')),
+        nextElementId = $(this).data('next-value'),
+        ajaxUrl = $(this).data('next-url');
+    if(nextElement.length>0 && $(this).val()) 
+    {
+      var data = {};
+      $('.filter_multi').each(function() {
+        data[$(this).attr('id')] = $(this).val();
+      })
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: ajaxUrl,
+        dataType: "json",
+        data: data,
+        success:function(data){
+          var html = "<option value=''>Select</option>";
+          $.each(data, function(id, value) {
+            html+= "<option value='"+id+"'"
+            if(nextElementId && id==nextElementId) {
+              html+= " selected"
+            }
+            html+= ">"+value+"</option>"
+          })
+          nextElement.html(html);
+          nextElement.change();
         }
       });
     }

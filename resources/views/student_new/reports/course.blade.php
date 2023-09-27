@@ -1,5 +1,7 @@
 @extends(view_student.'/layouts.master')
-@section('title', __('adminstaticword.MyCoursePerformance'))
+@section('title', __('adminstaticword.My').' '.__('adminstaticword.CoursePerformance'))
+@section('parent_url', 'javascript:void(0);')
+@section('parent_title', 'Reports & Analytics')
 @section('body')
 
 @if(Session::has('success'))
@@ -24,34 +26,54 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.MyCoursePerformance')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.My')}} {{__('adminstaticword.CoursePerformance')}}</h5>
     </div>
   </div>
 </div>
-@if(count($courses)>=0)
-<div class="row g-2">
+<form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.course')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course">
-        @foreach($courses as $course)
-        <option value="{{$course->id}}" {{$course->id==$course_id ? 'selected' : ''}}>{{$course->title}}</option>
+      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('student.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Programme">
+        <option value="">Programme</option>
+        @foreach($programs as $program)
+        <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
         @endforeach
       </select>
     </div>
   </div>
   <div class="col-md-2 mb-3">
-    <button class="btn btn-primary waves-effect waves-light" type="button" id="showReport" data-action="{{route('student.reports.course')}}">
+    <div class="form-group">
+      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('student.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
+        <option value="">Term</option>
+        @foreach($terms as $term)
+        <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course">
+        <option value="">Course</option>
+      </select>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
       <i class="ti ti-eye me-1"></i>Show Report
     </button>
   </div>
-  <div class="col-md-3 offset-md-5 mb-3">
+  @if($course_id)
+  <div class="col-md-3 offset-md-1 mb-3">
     <div class="form-group float-end">
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
         <i class="ti ti-download me-1"></i>Download Report
       </a>
     </div>
   </div>
-</div>
+  @endif
+</form>
+@if($course_id)
 <div class="card text-center">
   <div class="card-body">
     <div class="card mb-3">
@@ -127,13 +149,12 @@
 @else
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
-    <h5 class="card-title">No courses lined up!</h5>
-    <p class="card-text">Report will be visible when you will assign to atleast one course</p>
+    <h5 class="card-title">No course report lined up!</h5>
+    <p class="card-text">Please select a Programme, Term & Course to view your exam reports !</p>
   </div>
 </div>
 @endif
 @endsection
-@if(count($courses)>=0)
 @section('scripts')
 <script>
   var chartData = JSON.parse('{!!$chartData!!}');
@@ -141,5 +162,4 @@
 </script>
 <script src='{{asset(theme."assets/page/student/report_course.js?v=".time())}}'></script>
 @endsection
-@endif
 

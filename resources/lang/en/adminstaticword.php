@@ -919,8 +919,11 @@ return [
     'Choose'=>'Choose',
     'Programme'=>'Programme',
     'view_announcement' => 'View Full Announcement',
-    'MyExaminationPerformance' => 'My Examination Performance',
-    'MyCoursePerformance' => 'My Course Performance',
+    'My' => 'My',
+    'ExaminationPerformance' => 'Examination Performance',
+    'CoursePerformance' => 'Course Performance',
+    'ExamLeaderboard' => 'Exam Leaderboard',
+    'TermPerformance' => 'Term Performance',
 
     
 
