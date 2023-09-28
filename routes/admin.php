@@ -511,6 +511,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
                 Route::any('/marks_exam/{examination_id}','ReportsContoller@marks_exam')->name('reports.exam.marks_exam');
 
+                Route::any('/exam_report/{examination_id}/{student}','ReportsContoller@exam_report')->name('reports.exam.exam_report');
+
+                
+
                 Route::any('/student_deatils/{examination_id}/{student_id}','ReportsContoller@student_deatils')->name('reports.exam.student_deatils');
 
             });
