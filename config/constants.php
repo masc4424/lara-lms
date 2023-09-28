@@ -5,6 +5,42 @@ if(!defined('NUMTOALPHACAP')) define('NUMTOALPHACAP',  ['1'=>'A','2'=>'B','3'=>'
 
 if(!defined('NUMTOALPHASAP')) define('NUMTOALPHASAP',  ['1'=>'a','2'=>'b','3'=>'c','4'=>'d','5'=>'e','6'=>'f','7'=>'g','8'=>'h','9'=>'i','10'=>'j','11'=>'k','12'=>'l','13'=>'m','14'=>'n','15'=>'o','16'=>'p','17'=>'q','18'=>'r','19'=>'s','20'=>'t','21'=>'u','22'=>'v','23'=>'w','24'=>'x','25'=>'y','26'=>'z']);
 
+if(!defined('lebale_color')) define('lebale_color',   [
+'a'=>'bg-label-danger',
+'c'=>'bg-label-success',
+'on_going'=>'bg-label-info',
+'na'=>'bg-label-dark',
+'In_com'=>'bg-label-warning',
+'N_start'=>'',
+'N_start_e'=>'bg-label-dark',
+'y'=>'bg-label-success',
+'n'=>'bg-label-danger',
+'com'=>'bg-label-success',
+'p'=>'bg-label-success',
+]);
+
+if(!defined('lable')) define('lable',   [
+'a'=>'Absent',
+'c'=>'Submitted',
+'on_going'=>'Running',
+'na'=>'Not Yeat Login',
+'In_com'=>'In complete',
+'N_start'=>'',
+'N_start_e'=>'Not Yeat Start',
+'y'=>'YES',
+'n'=>'No',
+'com'=>'Completed',
+'p'=>'Prasent',
+]);
+
+
+
+
+
+
+
+
+
 if(!defined('AWS_PATH')) define('AWS_PATH',public_path().'/lms_media');
 if(!defined('AWS_PATH_SHOW')) define('AWS_PATH_SHOW',asset("lms_media"));
 if(!defined('AWS_PATH_FOLDER')) define('AWS_PATH_FOLDER','student_ans_files');

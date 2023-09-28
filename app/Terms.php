@@ -30,4 +30,5 @@ class Terms extends Model
   {
     return \Carbon\Carbon::createFromFormat('Y-m-d', $this->end_date)->format('d-M-Y');
   }
+
 }
