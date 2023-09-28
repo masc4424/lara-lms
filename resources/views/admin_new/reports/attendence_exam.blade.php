@@ -94,7 +94,7 @@
 
 
 
-          <th>{{ __('adminstaticword.logged_in_time') }}</th>
+          <th>Logged out (Time)</th>
 
  
 
