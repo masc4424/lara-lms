@@ -75,7 +75,7 @@
 @if($exam_id)
 <div class="card text-center">
   <div class="card-body">
-    <h4 class="card-title mb-0">Half Yearly Exam 2023</h4>
+    <h4 class="card-title mb-0">{{$exam_info->name}}</h4>
     <div class="nav-align-top mb-4">
       <ul class="nav nav-tabs" role="tablist">
         <li class="nav-item" role="presentation">
@@ -96,16 +96,16 @@
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="me-4">
-                    <h5 class="mb-0"> My Result <span class="badge bg-label-success ms-1">Pass</span> </h5>
+                    <h5 class="mb-0"> My Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">23<sub>/60</sub></span> </h5>
+                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}<sub>/{{count($Rank_list)}}</sub></span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">65<sub>/100</sub></span> </h5>
+                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                   <div>
-                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">98<sub>/100</sub></span> </h5>
+                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
                 <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
@@ -128,12 +128,14 @@
               </thead>
               <tbody>
                 <tr>
-                  <td class="py-3">36</td>
-                  <td class="py-3">30<sub>/30</sub></td>
-                  <td class="py-3">26<sub>/30</sub></td>
-                  <td class="py-3">04<sub>/30</sub></td>
-                  <td class="py-3">00<sub>/30</sub></td>
-                  <td class="py-3">90 min<sub>/90 min</sub></td>
+                  <td class="py-3">{{$my_rank->pass_marks}}</td>
+
+                  <td class="py-3">{{ $my_rank->total_question -  $my_rank->not_attempted}}<sub>/{{$my_rank->total_question}}</sub></td>
+                  <td class="py-3">{{$my_rank->get_correct}}<sub>/{{$my_rank->total_question}}</sub></td>
+                  <td class="py-3">{{$my_rank->get_incorrect}}<sub>/{{$my_rank->total_question}}</sub></td>
+                  <td class="py-3">{{$my_rank->not_attempted}}<sub>/{{$my_rank->total_question}}</sub></td>
+
+                  <td class="py-3">5 min<sub>/{{$exam_info->duration}} min</sub></td>
                 </tr>
               </tbody>
             </table>
@@ -182,16 +184,16 @@
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="me-4">
-                    <h5 class="mb-0"> My Result <span class="badge bg-label-success ms-1">Pass</span> </h5>
+                    <h5 class="mb-0"> My Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">5th</span> </h5>
+                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}</span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">65<sub>/100</sub></span> </h5>
+                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                   <div>
-                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">98<sub>/100</sub></span> </h5>
+                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
                 <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
@@ -210,48 +212,24 @@
                 </tr>
               </thead>
               <tbody>
+
+                @foreach($Rank_list as $key=>$value)
                 <tr>
-                  <td><div class="d-flex justify-content-start align-items-center user-name">1st</div></td>
+                  <td><div class="d-flex justify-content-start align-items-center user-name">{{$value->student_rank}}</div></td>
                   <td>
                     <div class="d-flex justify-content-start align-items-center user-name">
                       <div class="avatar-wrapper">
                         <div class="avatar me-2"><img src='{{asset(theme."assets/img/avatars/2.png")}}' alt="Avatar" class="rounded-circle"></div>
                       </div>
                       <div class="d-flex flex-column">
-                        <span class="emp_name text-truncate">Student 1</span>
+                        <span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}} </span>
                       </div>
                     </div>
                   </td>
-                  <td><div class="d-flex justify-content-start align-items-center user-name">98</div></td>
+                  <td><div class="d-flex justify-content-start align-items-center user-name">{{$value->get_marks}}</div></td>
                 </tr>
-                <tr>
-                  <td><div class="d-flex justify-content-start align-items-center user-name">2nd</div></td>
-                  <td>
-                    <div class="d-flex justify-content-start align-items-center user-name">
-                      <div class="avatar-wrapper">
-                        <div class="avatar me-2"><img src='{{asset(theme."assets/img/avatars/3.png")}}' alt="Avatar" class="rounded-circle"></div>
-                      </div>
-                      <div class="d-flex flex-column">
-                        <span class="emp_name text-truncate">Student 2</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td><div class="d-flex justify-content-start align-items-center user-name">90</div></td>
-                </tr>
-                <tr>
-                  <td><div class="d-flex justify-content-start align-items-center user-name">3rd</div></td>
-                  <td>
-                    <div class="d-flex justify-content-start align-items-center user-name">
-                      <div class="avatar-wrapper">
-                        <div class="avatar me-2"><img src='{{asset(theme."assets/img/avatars/4.png")}}' alt="Avatar" class="rounded-circle"></div>
-                      </div>
-                      <div class="d-flex flex-column">
-                        <span class="emp_name text-truncate">Student 3</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td><div class="d-flex justify-content-start align-items-center user-name">88</div></td>
-                </tr>
+                @endforeach
+                
               </tbody>
             </table>
           </div>
