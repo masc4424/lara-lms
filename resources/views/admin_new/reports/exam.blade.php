@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.My').' '.__('adminstaticword.ExaminationPerformance'))
+@section('title', __('adminstaticword.ExaminationPerformance'))
 @section('parent_url', 'javascript:void(0);')
 @section('parent_title', 'Reports & Analytics')
 @section('body')
@@ -26,7 +26,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.My')}} {{__('adminstaticword.ExaminationPerformance')}}</h5>
+      <h5 class="card-header"> {{__('adminstaticword.ExaminationPerformance')}}</h5>
     </div>
   </div>
 </div>
@@ -35,7 +35,7 @@
 @if($exam_id)
 <div class="card text-center">
   <div class="card-body">
-    <h4 class="card-title mb-0">{{$exam_info->name}}</h4>
+    <h4 class="card-title mb-0">{{$user_info->fname}} {{$user_info->mname}} {{$user_info->lname}} ({{$exam_info->name}})</h4>
     <div class="nav-align-top mb-4">
       <ul class="nav nav-tabs" role="tablist">
         <li class="nav-item" role="presentation">
@@ -56,13 +56,13 @@
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="me-4">
-                    <h5 class="mb-0"> My Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
+                    <h5 class="mb-0"> Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}<sub>/{{count($Rank_list)}}</sub></span> </h5>
+                    <h5 class="mb-0"> Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}<sub>/{{count($Rank_list)}}</sub></span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                   <div>
                     <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
@@ -105,7 +105,7 @@
               <div class="card">
                 <div class="card-header d-flex align-items-center justify-content-between">
                   <div>
-                    <h5 class="card-title mb-0">My Response Analysis</h5>
+                    <h5 class="card-title mb-0">Response Analysis</h5>
                   </div>
                 </div>
                 <div class="card-body">
@@ -144,13 +144,13 @@
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="me-4">
-                    <h5 class="mb-0"> My Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
+                    <h5 class="mb-0"> Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}</span> </h5>
+                    <h5 class="mb-0"> Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}</span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                   <div>
                     <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>

@@ -14,6 +14,7 @@ use App\Course;
 use App\RoutineModel;
 use App\ProgramModel;
 use App\Terms;
+use App\User;
 
 class ReportsContoller extends Controller
 {
@@ -973,7 +974,7 @@ class ReportsContoller extends Controller
   {
 
 
-
+    $this->data['user_info'] = User::find($student_id);
 
       $this->data['exam_id'] = $examination_id;
 
