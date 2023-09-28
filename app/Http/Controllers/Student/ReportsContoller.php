@@ -78,7 +78,7 @@ class ReportsContoller extends Controller
 
          $this->data['Rank_list'] = DB::Select("
           select t1.*,
-          ROW_NUMBER() OVER(ORDER BY t1.total_marks desc) student_rank
+          ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
            from(
 
 
@@ -87,7 +87,8 @@ class ReportsContoller extends Controller
             u.id ,u.fname ,u.mname ,u.lname ,u.email ,
             ecd.group_name,
             ec.configuration_name,
-            SUM(COALESCE(rd.weightage)) AS get_marks,
+         
+            SUM(IF(rd.answer_status = 'c', 1, 0)) AS get_marks,
             IF(
                 ecd.question_marks,
                 ecd.question_marks * ecd.max_attempt_question,
@@ -128,12 +129,13 @@ class ReportsContoller extends Controller
 
         ");
 
+        
         if(count($this->data['Rank_list'])){
 
           $my_rank_sql = DB::Select("
           select t2.* from(
           select t1.*,
-          ROW_NUMBER() OVER(ORDER BY t1.total_marks desc) student_rank
+          ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
            from(
 
 
@@ -142,7 +144,8 @@ class ReportsContoller extends Controller
             u.id ,u.fname ,u.mname ,u.lname ,u.email ,
             ecd.group_name,
             ec.configuration_name,
-            SUM(COALESCE(rd.weightage)) AS get_marks,
+            
+            SUM(IF(rd.answer_status = 'c', 1, 0)) AS get_marks,
             IF(
                 ecd.question_marks,
                 ecd.question_marks * ecd.max_attempt_question,
