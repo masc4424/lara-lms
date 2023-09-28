@@ -30,7 +30,7 @@ if(!defined('lable')) define('lable',   [
 'y'=>'YES',
 'n'=>'No',
 'com'=>'Completed',
-'p'=>'Prasent',
+'p'=>'Present',
 ]);
 
 
