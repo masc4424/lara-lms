@@ -132,6 +132,58 @@ $(document).on('click', '.form-open', function() {
   });   
 })
 
+$(document).on('submit', '.form-delete', function(event) {
+  event.preventDefault();
+  var termText = $(this).data('title'),
+      data = $(this).serialize(),
+      action = $(this).attr('action'),
+      globalTemplateId = $(this).data('parent-template-id'),
+      globalStructId = $(this).data('parent-structure');
+  Swal.fire({
+    title: 'Are you sure you want to delete '+termText+' ?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes',
+    cancelButtonText: 'No',
+    customClass: {
+      confirmButton: 'btn btn-primary me-3',
+      cancelButton: 'btn btn-label-secondary'
+    },
+    buttonsStyling: false
+  }).then(function (result) {
+    if (result.value) {
+      $.ajax({
+        url: action,
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          if(response.error) {
+            toastr.error(response.error);
+          } else {
+            initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+              function(resHtml) {
+                $('#courseStructure'+globalStructId).html(resHtml);
+              }
+            );
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            }); 
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });    
+});
+
 $(document).on('click', '.radio-course-structure', function() {
   var thisObj = $(this);
   var courseId = $(this).data('course-id');

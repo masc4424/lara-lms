@@ -440,7 +440,8 @@ class CourseController extends Controller
                             Edit
                           </a>
                           <div class="dropdown-divider"></div>
-                          <form class="form-delete" method="post">
+                          <form class="form-delete" id="form_delete_'.$content->course_structure_content_session_id.'" data-title="'.$media_type->name.'" data-template-id="'.$template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'" data-course-structure="'.$course_structure_id.'" data-type="'.$content->code.'" action="'.route("teacher.course.delete_content",[$id,$content->course_structure_content_session_id]).'" method="post">
+                          '.csrf_field().'
                           <button type="submit" class="dropdown-item text-danger">Delete</button>
                           </form>
                         </div>
@@ -477,7 +478,7 @@ class CourseController extends Controller
             $html .= '<button
                             type="button"
                             class="btn btn-label-primary btn-sm me-1 form-open w-20"
-                            data-action="'.route('course.content_structure',$id).'"
+                            data-action="'.route('teacher.course.content_structure',$id).'"
                             data-template-id="'.$child_template->course_template_id.'" 
                             data-parent-structure="'.$structure->course_structure_id.'" 
                             data-parent-template-id="'.$parent_template->course_template_id.'"
@@ -517,7 +518,7 @@ class CourseController extends Controller
                       <div class="dropdown-menu dropdown-menu-end m-0">
                         <a href="javascript:void(0);" 
                           class="form-open dropdown-item" 
-                          data-action="'.route('course.content_structure',[$id,$structure->course_structure_id]).'"
+                          data-action="'.route('teacher.course.content_structure',[$id,$structure->course_structure_id]).'"
                           data-template-id="'.$parent_template->course_template_id.'" 
                           data-parent-structure="'.$course_structure_id.'" 
                           data-parent-template-id="'.$course_template_id.'"
@@ -527,9 +528,10 @@ class CourseController extends Controller
                           Edit
                         </a>
                         <div class="dropdown-divider"></div>
-                        <form class="form-delete" method="post">
-                        <button type="submit" class="dropdown-item text-danger">Delete</button>
-                        </form>
+                        <form class="form-delete" id="form_delete_'.$structure->course_structure_id.'" data-title="'.$structure->title.'" data-template-id="'.$parent_template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$course_template_id.'" data-course-structure="'.$structure->course_structure_id.'" action="'.route("teacher.course.delete_structure",[$id,$structure->course_structure_id]).'" method="post">
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>
                       </div>
                     </div>';
           
@@ -626,6 +628,68 @@ class CourseController extends Controller
     $this->data['custom_js'] = 'course_contents1.js';
     $this->data['tab_content'] = view(view_teacher.'.course.tabs.view_content', $this->data)->render();
     return view(view_teacher.'.course.form', $this->data);
+  }
+
+  public function delete_structure(Request $request, $id, $sid)
+  {
+    $structure = CourseStructureModel::find($sid);
+    $template = CourseTemplateModel::where('course_template_id', '=' ,$structure->course_template_id)->first();
+    if($template->is_leaf_node=='y')
+    {
+      $countContent = CourseStructureContentSessionModel::where('course_structure_id', '=' ,$sid)->count();
+      if($countContent>0) {
+        return \Response::json(['error'=> 'Remove all content first']);
+      } else {
+        $old_data = $structure;
+        $structure->delete();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> $template->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->title])]);
+      }
+    }
+    else
+    {
+      $old_data = $structure;
+      $countChildStructure = CourseStructureModel::where('parent_course_structure_id', '=' ,$sid)->count();
+      if($countChildStructure>0) {
+        return \Response::json(['error'=> 'Remove all items from '.$old_data->title.' first']);
+      } else {
+        $structure->delete();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> $template->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->title])]);
+      }
+    }
+
+    dd($template->toArray());
+    return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Content']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> 'Chapter'])]);
+  }
+
+  public function delete_content(Request $request, $id, $cid)
+  {
+    if($request->ajax()) 
+    {
+      DB::beginTransaction();
+			try {
+					$data = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                    ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                    ->where('course_structure_content_session_id', '=' ,$cid)
+                                                    ->first(['course_structure_content_session_id','adm_tran_course_content.course_content_id','media_title','media_path']);
+          $content_data = DB::table('adm_tran_course_content')->where('course_content_id', $data->course_content_id);
+          // Remove if file exist
+          $media_path = $data->media_path;
+          if(!empty($media_path)){
+            if(file_exists(AWS_PATH.'/'.$media_path)){
+                unlink(AWS_PATH.'/'.$media_path);
+            }
+          }
+					$old_data = $data;
+					$data->delete();
+          $content_data->delete();
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Content']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->media_title])]);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
+    }
   }
 
 
