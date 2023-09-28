@@ -29,7 +29,7 @@
               $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
             @endphp
             @if(in_array($ext,['jpg','png','jpeg','jfif']))
-              <img src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" style="width:auto; height:auto;">
+              <img src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
             @elseif(in_array($ext,['pdf','txt']))
               <iframe id="courseContent" src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}#toolbar=0&navpanes=0&scrollbar=0" frameBorder="0" scrolling="auto" width="100%" height="800px"></iframe>
             @elseif(in_array($ext,['mp4']))
