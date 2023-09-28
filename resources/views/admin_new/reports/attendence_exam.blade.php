@@ -151,7 +151,7 @@
 @section('scripts')
 <script>
   var title = '{{$title}}';
-  var columns = [0,1,2,3,4,5];
+  var columns = [0,1,2,3,4,5,6,7,8,9,10];
 </script>
 <script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
 @endsection
