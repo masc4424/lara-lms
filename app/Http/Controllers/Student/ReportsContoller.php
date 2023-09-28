@@ -28,48 +28,48 @@ class ReportsContoller extends Controller
 
       $this->data['programs'] = ProgramModel::getStudentPrograms();
       $this->data['terms'] = Terms::getStudentTerms();
-
+      $chartData = array();
       /*Data*/
-
       if($request->exam_id)
       {
         $exam_info = DB::select("
 
-          SELECT
-        c.examination_id,
-        IF(
-            c.exam_type = 'e',
-            'Examination',
+              SELECT
+            c.examination_id,
             IF(
-                c.exam_type = 'q',
-                'Quizze',
-                'Assessment'
-            )
-        ) AS exam_type,
-        c.start_time,
-        c.end_at,
-        c.name,
-        if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
-         if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
-         ec.duration,
-         sum(cd.pass_marks) as pass_marks,
-         sum(cd.total_marks) as total_marks,
-         sum(cd.max_attempt_question) as max_attempt_question,
-         sum(cd.total_number_question) as total_number_question 
-    FROM
-        adm_tran_examination AS c
-        JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
-        JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
+                c.exam_type = 'e',
+                'Examination',
+                IF(
+                    c.exam_type = 'q',
+                    'Quizze',
+                    'Assessment'
+                )
+            ) AS exam_type,
+            c.start_time,
+            c.end_at,
+            c.name,
+            if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
+            if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
+            ec.duration,
+            sum(cd.pass_marks) as pass_marks,
+            sum(cd.total_marks) as total_marks,
+            sum(cd.max_attempt_question) as max_attempt_question,
+            sum(cd.total_number_question) as total_number_question 
+            FROM
+            adm_tran_examination AS c
+            JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
+            JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
 
-        left JOIN courses as c1 on c1.id = cd.course_id
-        LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
+            left JOIN courses as c1 on c1.id = cd.course_id
+            LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
 
 
 
-    WHERE
-        c.examination_id = ".$request->exam_id." group by c.examination_id having c.examination_id is not null Limit 1"
-   
-          );
+            WHERE
+            c.examination_id = ".$request->exam_id."  group by c.examination_id having c.examination_id is not null Limit 1"
+                  
+        );
+      
         if(count($exam_info)){
 
           $this->data['exam_info'] = $exam_info[0];
@@ -126,16 +126,11 @@ class ReportsContoller extends Controller
 
         ORDER BY get_marks DESC) as t1 
 
-                ");
+        ");
 
+        if(count($this->data['Rank_list'])){
 
-       /*My rank*/
-
-
-
-
-
-         $my_rank_sql = DB::Select("
+          $my_rank_sql = DB::Select("
           select t2.* from(
           select t1.*,
           ROW_NUMBER() OVER(ORDER BY t1.total_marks desc) student_rank
@@ -191,8 +186,58 @@ class ReportsContoller extends Controller
          $this->data['my_rank'] = $my_rank = $my_rank_sql[0];
 
         //dd($this->data['my_rank']); 
+        /*Get persentage*/
+        $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $my_rank->total_marks * 100) : 0; 
+
+        /*Get Accuracy*/
+        $get_accuracy = ($my_rank->total_question - $my_rank->not_attempted) ? ($my_rank->get_correct * 100) / ($my_rank->total_question - $my_rank->not_attempted)  : 0; 
+
+        /*Correct Persentage*/
+        $correct_persentage = $my_rank->get_correct*100/$my_rank->total_question;
 
 
+
+        /*In correct Persentage*/
+        $incorrect_persentage = $my_rank->get_incorrect*100/$my_rank->total_question;
+
+
+        /*Not Attemp*/
+
+        $not_atm_persentage = $my_rank->not_attempted*100/$my_rank->total_question;
+
+        $chartData = array(
+          'analysisChart' => array(
+            'labels' => ['Correct '.$correct_persentage.'%', 'Incorrect '.$incorrect_persentage.'%', 'Not Attempted '.$not_atm_persentage.'%'],
+            'series' => [$correct_persentage, $incorrect_persentage, $not_atm_persentage],
+            'correctValue' => $correct_persentage
+          ),
+          'accuracyChart' => array(
+            'series' => [$get_accuracy],
+          ),
+
+          
+        
+          'percentileChart' => array(
+            'series' => [$get_persentage],
+          )
+        );
+
+
+
+        } 
+        else
+        {
+          $this->data['exam_id'] = null;
+        }
+
+
+       /*My rank*/
+
+
+
+
+
+         
 
 
 
@@ -202,47 +247,6 @@ class ReportsContoller extends Controller
           $this->data['exam_id'] = NULL;
         }
       }
-
-      
-
-
-      /*End*/
-
-      /*Get persentage*/
-      $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $my_rank->total_marks * 100) : 0; 
-
-      /*Get Accuracy*/
-      $get_accuracy = ($my_rank->total_question - $my_rank->not_attempted) ? ($my_rank->get_correct * 100) / ($my_rank->total_question - $my_rank->not_attempted)  : 0; 
-
-      /*Correct Persentage*/
-      $correct_persentage = $my_rank->get_correct*100/$my_rank->total_question;
-
-
-
-      /*In correct Persentage*/
-      $incorrect_persentage = $my_rank->get_incorrect*100/$my_rank->total_question;
-
-
-      /*Not Attemp*/
-
-      $not_atm_persentage = $my_rank->not_attempted*100/$my_rank->total_question;
-
-      $chartData = array(
-        'analysisChart' => array(
-          'labels' => ['Correct '.$correct_persentage.'%', 'Incorrect '.$incorrect_persentage.'%', 'Not Attempted '.$not_atm_persentage.'%'],
-          'series' => [$correct_persentage, $incorrect_persentage, $not_atm_persentage],
-          'correctValue' => $correct_persentage
-        ),
-        'accuracyChart' => array(
-          'series' => [$get_accuracy],
-        ),
-
-        
-       
-        'percentileChart' => array(
-          'series' => [$get_persentage],
-        )
-      );
       $this->data['chartData'] = json_encode($chartData);
       return view(view_student.'.reports.exam', $this->data);
     }
