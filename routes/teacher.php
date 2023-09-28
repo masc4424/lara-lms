@@ -123,42 +123,55 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	/* Report Management */
 	Route::prefix('report')->group(function (){
-		
-		Route::prefix('exam')->group(function (){
-		    Route::any('/running-exam','ReportsContoller@running_exam')->name('teacher.reports.exam.running');
-		    Route::any('/todays-exam','ReportsContoller@todays_exam')->name('teacher.reports.exam.todays');
-		    Route::any('/upcoming-exam','ReportsContoller@upcoming_exam')->name('teacher.reports.exam.upcoming');
+	    Route::prefix('exam')->group(function (){
+	        Route::any('/running-exam','ReportsContoller@running_exam')->name('teacher.reports.exam.running');
+	        Route::any('/todays-exam','ReportsContoller@todays_exam')->name('teacher.reports.exam.todays');
+	        Route::any('/upcoming-exam','ReportsContoller@upcoming_exam')->name('teacher.reports.exam.upcoming');
 
-		    Route::any('/completed-exam','ReportsContoller@completed_exam')->name('teacher.reports.exam.completed');
-		    Route::any('/list-exam','ReportsContoller@list_exam')->name('teacher.reports.exam.list');
+	        Route::any('/completed-exam','ReportsContoller@completed_exam')->name('teacher.reports.exam.completed');
+	        Route::any('/list-exam','ReportsContoller@list_exam')->name('teacher.reports.exam.list');
 
-		    Route::any('/list-exam-attence','ReportsContoller@list_attence')->name('teacher.reports.exam.list_attence');
-		    Route::any('/list-exam-marks','ReportsContoller@list_marks')->name('teacher.reports.exam.list_marks');
+	        Route::any('/list-exam-attence','ReportsContoller@list_attence')->name('teacher.reports.exam.list_attence');
+	        Route::any('/list-exam-marks','ReportsContoller@list_marks')->name('teacher.reports.exam.list_marks');
 
-		    Route::any('/attendence-exam/{examination_id}','ReportsContoller@attendence_exam')->name('teacher.reports.exam.attendence');
+	        Route::any('/attendence-exam/{examination_id}','ReportsContoller@attendence_exam')->name('teacher.reports.exam.attendence');
 
-		    Route::any('/marks_exam/{examination_id}','ReportsContoller@marks_exam')->name('teacher.reports.exam.marks_exam');
+	        Route::any('/marks_exam/{examination_id}','ReportsContoller@marks_exam')->name('teacher.reports.exam.marks_exam');
 
-		    Route::any('/student_deatils/{examination_id}/{student_id}','ReportsContoller@student_deatils')->name('teacher.reports.exam.student_deatils');
+	        Route::any('/student_deatils/{examination_id}/{student_id}','ReportsContoller@student_deatils')->name('teacher.reports.exam.student_deatils');
 
-		});
+	    });
 
-		Route::prefix('course')->group(function (){
-		 
-		    Route::any('/todays-course','ReportsContoller@todays_course')->name('teacher.reports.course.todays');
-		    Route::any('/student-course','ReportsContoller@student_course')->name('teacher.reports.course.student');
-		    Route::any('/instractor-course','ReportsContoller@instractor_course')->name('teacher.reports.course.instractor');
-		    Route::any('/attendence-course-list','ReportsContoller@attendence_course_list')->name('teacher.reports.course.attendance_list');
-		    Route::any('/attendence-course/{course_id}','ReportsContoller@attendence_course')->name('teacher.reports.course.attendance');
+	    Route::prefix('course')->group(function (){
+	     
+	        Route::any('/todays-course','ReportsContoller@todays_course')->name('teacher.reports.course.todays');
+	        Route::any('/student-course','ReportsContoller@student_course')->name('teacher.reports.course.student');
 
-		    Route::any('/attendence-routine-course/{routine_id}','ReportsContoller@attendence_routine_course')->name('teacher.reports.course.routine_attendance');
+	        Route::any('/student-course-list/{course_id}','ReportsContoller@student_course_list')->name('teacher.reports.course.student.list');
 
-		});
+	        Route::any('/instractor-course','ReportsContoller@instractor_course')->name('teacher.reports.course.instractor');
+	        
+	        Route::any('/attendence-course-list','ReportsContoller@attendence_course_list')->name('teacher.reports.course.attendance_list');
+	        Route::any('/attendence-course/{course_id}','ReportsContoller@attendence_course')->name('teacher.reports.course.attendance');
 
-		Route::prefix('attendance')->group(function (){
-		    Route::any('/running-exam','ReportsContoller@running_exam_attendance')->name('reports.attendance.running_exam');
-		});
+
+	        Route::any('/attendence-routine-course/{routine_id}','ReportsContoller@attendence_routine_course')->name('teacher.reports.course.routine_attendance');
+
+	    });
+
+	    /*
+	    Route::prefix('attendance')->group(function (){
+	        Route::any('/running-exam','ReportsContoller@running_exam_attendance')->name('reports.attendance.running_exam');
+	    });
+	    */
 	});
+
+
+
+
+
+
+
 
 
 });
