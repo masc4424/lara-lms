@@ -116,10 +116,10 @@
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
           <td>{{$value->email}} </td>
           <td>{{$value->start_time ? $value->start_time : '--'}}</td>
-          <td><span class="badge  bg-label-success">NO</span></td>
+          <td><span class="badge  bg-label-success">{{$value->start_time ? 'NO' : '--'}}</span></td>
 
-          <td><span class="badge  bg-label-danger">Not Yet</span></td>
-          <td><span class="badge  bg-label-success">None</span></td>
+          <td><span class="badge  bg-label-danger">{{$value->start_time ? 'Not yet' : '--'}}</span></td>
+          <td><span class="badge  bg-label-success">{{$value->start_time ? 'None' : '--'}}</span></td>
           
 
 
