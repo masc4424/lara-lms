@@ -63,7 +63,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="d-flex justify-content-between align-items-start">
         <div class="me-4">
-          <h5 class="mb-0"> 70% Complate </h5>
+          <h5 class="mb-0"> 70% Complete </h5>
         </div>
         <div class="chart-progress" data-color="success" data-series="70"></div>
       </div>

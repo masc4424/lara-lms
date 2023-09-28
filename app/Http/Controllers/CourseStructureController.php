@@ -165,10 +165,10 @@ class CourseStructureController extends Controller
 
   public function store(Request $request)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.structure.create') || Gate::check('course.structure.update')))
-    {
-      return response()->json(['status'=>0, 'message'=>trans('flash.NoPermission')]);
-    }
+    // if(!(Gate::check('All Permission') || Gate::check('course.structure.create') || Gate::check('course.structure.update')))
+    // {
+    //   return response()->json(['status'=>0, 'message'=>trans('flash.NoPermission')]);
+    // }
     $rule  =  array(
       'title' => 'required',
     );
@@ -204,10 +204,10 @@ class CourseStructureController extends Controller
 
   public function delete(Request $request)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.templates.delete')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
+    // if(!(Gate::check('All Permission') || Gate::check('course.templates.delete')))
+    // {
+    //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    // }
     Session::flash('success',trans('flash.DeletedSuccessfully'));
     return redirect()->route('coursetemplate.index');
   }
@@ -263,10 +263,10 @@ class CourseStructureController extends Controller
 
   public function view_content($content_session_id)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.structure')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
+    // if(!(Gate::check('All Permission') || Gate::check('course.structure')))
+    // {
+    //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    // }
 
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                           ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
@@ -289,10 +289,10 @@ class CourseStructureController extends Controller
 
   public function store_content(Request $request, $id)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.structure.create') || Gate::check('course.structure.update')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
+    // if(!(Gate::check('All Permission') || Gate::check('course.structure.create') || Gate::check('course.structure.update')))
+    // {
+    //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    // }
     $current_session = 1;
     $media_type = MediaTypeModel::where('media_type_id', '=', $request->media_type_id)->first();
     if(isset($request->course_structure_content_session_id)) {
