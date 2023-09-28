@@ -77,6 +77,7 @@
           <th>Total Question</th>
           <th>Total Correct Question</th>
           <th>Marks</th>
+          <th>View Report</th>
 
 
           
@@ -92,7 +93,11 @@
           <td>{{$value->email}} </td>
           <td>{{$value->total_question}}</td>
           <td>{{$value->get_correct}}</td>
-          <td>{{$value->get_marks}}</td>       
+          <td>{{$value->get_marks}}</td>
+
+          <td>
+            <a href="{{route('reports.exam.exam_report',[$examination_id,$value->id])}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+          </td>       
 
      
         </tr>
