@@ -106,7 +106,7 @@
           <th>Section</th>
           <th>Program</th>
           <th>Teacher Number</th>
-          <th>Teacher Name</th>
+          <th>Co-Teachers</th>
         
          
           
