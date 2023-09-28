@@ -107,7 +107,7 @@
 
           <th>Program</th>
           <th>Student Number</th>
-          <th>Student Attendence</th>
+          <th>View Students</th>
          
           
         </tr>

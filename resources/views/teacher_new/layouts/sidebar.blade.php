@@ -131,19 +131,19 @@
 
           <li class="menu-item {{ Nav::isRoute('teacher.reports.course.todays') }}">
             <a href="{{route('teacher.reports.course.todays')}}" class="menu-link">
-              <div data-i18n="Today's">Today's Classes</div>
+              <div data-i18n="Today's Classes">Today's Classes</div>
             </a>
           </li>
 
           <li class="menu-item {{ Nav::isRoute('teacher.reports.course.student') }}">
             <a href="{{route('teacher.reports.course.student')}}" class="menu-link">
-              <div data-i18n="Student">Student</div>
+              <div data-i18n="Enrolled Students">Enrolled Students</div>
             </a>
           </li>
 
           <li class="menu-item {{ Nav::isRoute('teacher.reports.course.instractor') }}">
             <a href="{{route('teacher.reports.course.instractor')}}" class="menu-link">
-              <div data-i18n="Teacher">Teacher</div>
+              <div data-i18n="Co-Teachers">Co-Teachers</div>
             </a>
           </li>
 

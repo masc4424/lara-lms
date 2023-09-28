@@ -94,7 +94,7 @@
 
 
 
-          <th>{{ __('adminstaticword.logged_in_time') }}</th>
+          <th>Logged out (Time)</th>
 
  
 
@@ -116,10 +116,10 @@
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
           <td>{{$value->email}} </td>
           <td>{{$value->start_time ? $value->start_time : '--'}}</td>
-          <td><span class="badge  bg-label-success">NO</span></td>
+          <td><span class="badge  bg-label-success">{{$value->start_time ? 'Yes' : '--'}}</span></td>
 
-          <td><span class="badge  bg-label-danger">Not Yet</span></td>
-          <td><span class="badge  bg-label-success">None</span></td>
+          <td><span class="badge  bg-label-danger">{{$value->start_time ? 'Not yet' : '--'}}</span></td>
+          <td><span class="badge  bg-label-success">{{$value->start_time ? 'None' : '--'}}</span></td>
           
 
 
@@ -129,7 +129,7 @@
           
           
 
-          <td><span class="badge  {{lebale_color[$value->exam_status=='c' ? 'y' : ($value->exam_status=='In_com' ? 'n' :'N_start')]}}">{{lable[$value->exam_status=='c' ? 'y': ($value->exam_status=='In_com' ? 'n' :'N_start')]}}</span></td>
+          <td><span class="badge bg-label-danger">Restricted</span></td>
 
           <td><span class="badge  {{lebale_color[$value->exam_status]}}">{{lable[$value->exam_status]}}</span></td>
 
