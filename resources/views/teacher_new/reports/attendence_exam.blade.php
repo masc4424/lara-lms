@@ -83,11 +83,24 @@
           <th>Email</th>
           <th>{{ __('adminstaticword.logged_in_time') }}</th>
 
-          <th>{{ __('adminstaticword.Submitted') }}</th>
+         
 
           <th>Early Exit</th>
+
+          <th>RESUMED STATUS</th>
+
           <th>Technical Issue</th>
-          <th>Resumed Status</th>
+
+
+
+
+          <th>Logged out (Time)</th>
+
+ 
+
+     
+    
+          
           <th>Exam Re-attempts</th>
           
 
@@ -102,13 +115,21 @@
           <td>{{$value->id}}</td>
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
           <td>{{$value->email}} </td>
-          <td>{{$value->start_time}}</td>
-          <td><span class="badge  bg-label-success">No</span></td>
-          <td><span class="badge  bg-label-success">None</span></td>
-          <td><span class="badge  bg-label-warning">Not allowed</span></td>
-          <td><span class="badge  bg-label-warning">Restricted</span></td>
+          <td>{{$value->start_time ? $value->start_time : '--'}}</td>
+          <td><span class="badge  bg-label-success">{{$value->start_time ? 'Yes' : '--'}}</span></td>
 
-          <td><span class="badge  {{lebale_color[$value->exam_status=='c' ? 'y' : ($value->exam_status=='In_com' ? 'n' :'N_start')]}}">{{lable[$value->exam_status=='c' ? 'y': ($value->exam_status=='In_com' ? 'n' :'N_start')]}}</span></td>
+          <td><span class="badge  bg-label-danger">{{$value->start_time ? 'Not yet' : '--'}}</span></td>
+          <td><span class="badge  bg-label-success">{{$value->start_time ? 'None' : '--'}}</span></td>
+          
+
+
+          <td>{{$value->end_at ? $value->end_at : '--'}}</td>
+        
+          
+          
+          
+
+          <td><span class="badge bg-label-danger">Restricted</span></td>
 
           <td><span class="badge  {{lebale_color[$value->exam_status]}}">{{lable[$value->exam_status]}}</span></td>
 

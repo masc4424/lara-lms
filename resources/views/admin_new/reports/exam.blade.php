@@ -1,4 +1,4 @@
-@extends(view_admin.'/layouts.master')
+@extends(view_teacher.'/layouts.master')
 @section('title', __('adminstaticword.ExaminationPerformance'))
 @section('parent_url', 'javascript:void(0);')
 @section('parent_title', 'Reports & Analytics')
