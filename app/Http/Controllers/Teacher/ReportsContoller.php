@@ -1008,7 +1008,7 @@ class ReportsContoller extends Controller
 
   public function todays_course(Request $request)
   {
-    $this->data['title'] = "Today's Course";
+    $this->data['title'] = "Today's Classes";
 
 
 
