@@ -984,9 +984,6 @@ class ReportsContoller extends Controller
     return view(view_admin.'.reports.student_deatils', $this->data);
   }
 
-
-
-
   /*Course Report*/
 
   public function todays_course(Request $request)
@@ -1354,15 +1351,6 @@ class ReportsContoller extends Controller
 
     return view(view_admin.'.reports.attendence_course_log', $this->data);
   }
-
-
-
-
-
-
-
-
-
 
 
 
