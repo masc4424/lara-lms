@@ -131,7 +131,7 @@
 
           <li class="menu-item {{ Nav::isRoute('teacher.reports.course.todays') }}">
             <a href="{{route('teacher.reports.course.todays')}}" class="menu-link">
-              <div data-i18n="Today's">Today's</div>
+              <div data-i18n="Today's">Today's Classes</div>
             </a>
           </li>
 
