@@ -1,5 +1,5 @@
 @extends(view_student.'/layouts.master')
-
+@section('title', __('adminstaticword.Dashboard'))
 @php
 use Carbon\Carbon;
 @endphp
@@ -35,17 +35,13 @@ use Carbon\Carbon;
 			<div class="flex-grow-1 row">
 			  <div class="col-sm-7">
 			    <h6 class="mb-0">84%</h6>
-			    <small class="text-muted">Attendence</small>
+			    <small class="text-muted">Attendance</small>
 			  </div>
 			  <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
-			    
           <span class="badge bg-label-success rounded-circle p-2">
             <i class="ti ti-school ti-sm"></i>
           </span>
-			    
 			  </div>
-
-        
 			</div>
 	    </div>
 	  </div>
@@ -99,7 +95,7 @@ use Carbon\Carbon;
                     <th>STATUS</th>
                     <th>TIME</th>
                     <th>SECTION</th>
-                    <th>LOCATION</th>
+                    <th>ACTION</th>
                     
                   </tr>
                 </thead>
