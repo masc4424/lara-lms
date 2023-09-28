@@ -920,12 +920,15 @@ class ReportsContoller extends Controller
             u.id ,u.fname ,u.mname ,u.lname ,u.email ,
             ecd.group_name,
             ec.configuration_name,
-            SUM(COALESCE(rd.weightage)) AS get_marks,
+    
+
+            SUM(IF(rd.answer_status = 'c', 1, 0)) AS get_marks,
             IF(
                 ecd.question_marks,
                 ecd.question_marks * ecd.max_attempt_question,
                 SUM(COALESCE(eq.weightage))
             ) AS total_marks,
+
             SUM(IF(rd.answer_status = 'c', 1, 0)) AS get_correct,
             SUM(
                 IF(se.is_student_answered = 'n', 1, 0)
@@ -960,7 +963,7 @@ class ReportsContoller extends Controller
                 ");
 
   
-
+   
 
 
     return view(view_admin.'.reports.marks_exam', $this->data);
