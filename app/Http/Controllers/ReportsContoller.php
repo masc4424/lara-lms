@@ -1220,7 +1220,7 @@ class ReportsContoller extends Controller
 
   public function todays_course(Request $request)
   {
-    $this->data['title'] = "Today's Course";
+    $this->data['title'] = "Today's Classes";
 
 
 
@@ -1264,7 +1264,7 @@ class ReportsContoller extends Controller
 
   public function student_course(Request $request)
   {
-    $this->data['title'] = "Course Student";
+    $this->data['title'] = "Enrolled Students";
 
 
 
@@ -1373,7 +1373,7 @@ class ReportsContoller extends Controller
 
   public function instractor_course(Request $request)
   {
-    $this->data['title'] = "Course Teacher";
+    $this->data['title'] = "Assigned Teachers";
 
 
    $costom_condition = '';

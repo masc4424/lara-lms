@@ -105,7 +105,7 @@
           <th>Course Name</th>
           <th>Section</th>
           <th>Program</th>
-          <th>Teacher Number</th>
+          <th>Number of teachers assigned</th>
           <th>Teacher Name</th>
         
          
