@@ -434,3 +434,5 @@ Route::any('/viewExamTemplate', 'AjaxController@viewExamTemplate')->name('ajax.v
 Route::any('/ckeditor-upload', 'AjaxController@ckeditor_upload')->name('ckeditor.upload');
 Route::any('/image-uploader', 'AjaxController@image_uploader')->name('ckeditor.image_uploader');
 
+Route::any('/program_term_course', 'AjaxController@programTearmCourse')->name('ajax.program_term_course');
+

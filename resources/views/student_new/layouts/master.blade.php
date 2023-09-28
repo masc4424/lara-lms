@@ -48,6 +48,7 @@ $met = App\Setting::first();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.css")}}' />
@@ -419,7 +420,7 @@ $met = App\Setting::first();
                           </div>
                           <div class="flex-grow-1">
                             <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                            <small class="text-muted">Admin</small>
+                            <small class="text-muted">Student</small>
                           </div>
                         </div>
                       </a>
@@ -565,6 +566,7 @@ $met = App\Setting::first();
 
     <!-- Vendors JS -->
     <script src='{{asset(theme."assets/vendor/libs/apex-charts/apexcharts.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/chartjs/chartjs.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/swiper/swiper.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/moment/moment.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js")}}'></script>
@@ -584,7 +586,7 @@ $met = App\Setting::first();
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
-    <script src='{{asset(theme."assets/js/main.js")}}'></script>
+    <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     <script type="text/javascript">
       var APP_URL = {!! json_encode(url('/')) !!};
     </script>

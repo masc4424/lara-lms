@@ -100,6 +100,27 @@ class Course extends Model
         return $result;
     }
 
+    public static function programTearmCourse($program_id = null,$term_id=null)
+    {
+
+        $sql = new Course();
+        if($program_id)
+        {
+            $sql = $sql->where('program_id',$program_id);
+
+        }
+        if($term_id)
+        {
+            $sql = $sql->where('term_id',$term_id);
+        }
+        $sql = $sql->where('client_id',Auth::User()->client_id);
+        $sql= $sql->select('id','title');
+        $result = $sql->get();
+        return $result;
+
+
+    }
+
      
 
 

@@ -928,6 +928,19 @@ class AjaxController extends Controller
         return response()->json(['status'=>1, 'url'=> $url]);
     }
 
+    public function programTearmCourse(Request $request)
+    {
+
+
+        $term_id =$request->input('term_id');
+        $program_id =$request->input('program_id');
+        $result = Course::programTearmCourse($program_id,$term_id);
+        return response()->json($result);
+
+
+
+    }
+
 } 
 
  

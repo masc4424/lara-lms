@@ -107,7 +107,7 @@
 
           <li class="menu-item {{ Nav::isRoute('teacher.reports.exam.list_attence') }}">
             <a href="{{route('teacher.reports.exam.list_attence')}}" class="menu-link">
-              <div data-i18n="Attandence Log">Attandence Log</div>
+              <div data-i18n="Attendance Log">Attendance Log</div>
             </a>
           </li>
 
@@ -149,7 +149,7 @@
 
           <li class="menu-item {{ Nav::isRoute('teacher.reports.course.attendance_list') }}">
             <a href="{{route('teacher.reports.course.attendance_list')}}" class="menu-link">
-              <div data-i18n="Student Attendence">Student Attendence</div>
+              <div data-i18n="Student Attendance">Student Attendance</div>
             </a>
           </li>
 

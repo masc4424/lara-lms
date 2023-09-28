@@ -565,6 +565,7 @@ $met = App\Setting::first();
 
     <!-- Vendors JS -->
     <script src='{{asset(theme."assets/vendor/libs/apex-charts/apexcharts.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/chartjs/chartjs.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/swiper/swiper.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/moment/moment.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js")}}'></script>

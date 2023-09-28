@@ -25,6 +25,60 @@ $(function () {
   });
   loadSelect2();
 
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      window.location.href = $(form).attr('action')+'?'+data;
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+      program_id: {
+        required: true,
+      },
+      course_id: {
+        required: true,
+      },
+      term_id: {
+        required: true,
+      },
+      exam_id: {
+        required: true,
+      },
+    },
+    messages: {
+      program_id: {
+        required: "Please select a program",
+      },
+      course_id: {
+        required: "Please select a course",
+      },
+      term_id: {
+        required: "Please select a term",
+      },
+      exam_id: {
+        required: "Please select a exam",
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
+  if($('#program_id').val()) {
+    $('#program_id').change()
+  } else if($('#term_id').val()) {
+    $('#term_id').change()
+  }
+
   // Donut Chart
   // --------------------------------------------------------------------
   // Color constant
@@ -38,14 +92,14 @@ $(function () {
       series3: '#e68f3c'
     },
   };
-  const donutChartEl = document.querySelector('#donutChart'),
+  const donutChartEl = document.querySelector('#analysisChart'),
   donutChartConfig = {
     chart: {
       height: 390,
       type: 'donut'
     },
-    labels: ['Correct 48%', 'Incorrect 14%', 'Not Attempted 38%'],
-    series: [48, 14, 38],
+    labels: chartData.analysisChart.labels,
+    series: chartData.analysisChart.series,
     colors: [
       chartColors.donut.series1,
       chartColors.donut.series2,
@@ -97,7 +151,7 @@ $(function () {
               color: headingColor,
               label: 'Correct',
               formatter: function (w) {
-                return '48%';
+                return chartData.analysisChart.correctValue+'%';
               }
             }
           }
@@ -183,7 +237,7 @@ $(function () {
   }
 
   // --------------------------------------------------------------------
-  const expensesRadialChartEl = document.querySelector('#expensesChart1'),
+  const expensesRadialChartEl = document.querySelector('#accuracyChart'),
   expensesRadialChartConfig = {
     chart: {
       height: 280,
@@ -194,7 +248,7 @@ $(function () {
       type: 'radialBar'
     },
     colors: [config.colors.warning],
-    series: [78],
+    series: chartData.accuracyChart.series,
     plotOptions: {
       radialBar: {
         offsetY: 0,
@@ -235,7 +289,7 @@ $(function () {
         breakpoint: 1442,
         options: {
           chart: {
-            height: 120
+            height: 235
           },
           plotOptions: {
             radialBar: {
@@ -328,7 +382,7 @@ $(function () {
     expensesRadialChart.render();
   }
 
-  const expensesRadialChartE2 = document.querySelector('#expensesChart2'),
+  const expensesRadialChartE2 = document.querySelector('#percentileChart'),
   expensesRadialChartConfig2 = {
     chart: {
       height: 280,
@@ -339,7 +393,7 @@ $(function () {
       type: 'radialBar'
     },
     colors: [config.colors.success],
-    series: [90],
+    series: chartData.percentileChart.series,
     plotOptions: {
       radialBar: {
         offsetY: 0,
@@ -380,7 +434,7 @@ $(function () {
         breakpoint: 1442,
         options: {
           chart: {
-            height: 120
+            height: 235
           },
           plotOptions: {
             radialBar: {

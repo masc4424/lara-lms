@@ -391,6 +391,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::prefix('contents')->group(function (){
                 Route::any('/{id}','CourseController@content')->name('course.content')->where('id', '[0-9]+');
                 Route::any('/structure/{id}/{sid?}','CourseController@content_structure')->name('course.content_structure');
+                
+                Route::any('delete-structure/{id}/{sid}','CourseController@delete_structure')->name('course.delete_structure');
                 Route::any('/data/{id}/{sid}/{cid?}','CourseController@content_data')->name('course.content_data');
                 Route::any('view/{id}/{content_session_id}','CourseController@view_content')->name('course.view_content');
                 Route::any('delete/{id}/{content_session_id}','CourseController@delete_content')->name('course.delete_content');
@@ -517,17 +519,24 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
              
                 Route::any('/todays-course','ReportsContoller@todays_course')->name('reports.course.todays');
                 Route::any('/student-course','ReportsContoller@student_course')->name('reports.course.student');
+
+                Route::any('/student-course-list/{course_id}','ReportsContoller@student_course_list')->name('reports.course.student.list');
+
                 Route::any('/instractor-course','ReportsContoller@instractor_course')->name('reports.course.instractor');
+                
                 Route::any('/attendence-course-list','ReportsContoller@attendence_course_list')->name('reports.course.attendance_list');
                 Route::any('/attendence-course/{course_id}','ReportsContoller@attendence_course')->name('reports.course.attendance');
+
 
                 Route::any('/attendence-routine-course/{routine_id}','ReportsContoller@attendence_routine_course')->name('reports.course.routine_attendance');
 
             });
 
+            /*
             Route::prefix('attendance')->group(function (){
                 Route::any('/running-exam','ReportsContoller@running_exam_attendance')->name('reports.attendance.running_exam');
             });
+            */
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');

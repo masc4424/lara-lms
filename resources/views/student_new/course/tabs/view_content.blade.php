@@ -28,10 +28,15 @@
               $ext = pathinfo($media_path, PATHINFO_EXTENSION); // To get extension
               $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
             @endphp
-            @if(in_array($ext,['jpg','png','jpeg']))
+            @if(in_array($ext,['jpg','png','jpeg','jfif']))
               <img src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" style="width:auto; height:auto;">
             @elseif(in_array($ext,['pdf','txt']))
-              <iframe id="courseContent" src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}#toolbar=0&navpanes=0&scrollbar=0" frameBorder="0" scrolling="auto" width="100%"></iframe>
+              <iframe id="courseContent" src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}#toolbar=0&navpanes=0&scrollbar=0" frameBorder="0" scrolling="auto" width="100%" height="800px"></iframe>
+            @elseif(in_array($ext,['mp3']))
+            <audio class="w-100" id="plyr-audio-player" controls>
+              <source src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" type="audio/mp3">
+              Your browser does not support the video tag.
+            </audio>
             @elseif(in_array($ext,['mp4']))
             <video class="w-50" controls>
               <source src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" type="video/mp4">

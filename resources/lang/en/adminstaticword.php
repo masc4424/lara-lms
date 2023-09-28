@@ -919,7 +919,18 @@ return [
     'Choose'=>'Choose',
     'Programme'=>'Programme',
     'view_announcement' => 'View Full Announcement',
+
     'MyExaminationPerformance' => 'My Examination Performance',
+    'logged_in_time' =>'Logged In (Time)',
+    'logged_out_time' =>'Logged Out (Time)',
+    'Submitted'=>'Submitted',
+
+    'My' => 'My',
+    'ExaminationPerformance' => 'Examination Performance',
+    'CoursePerformance' => 'Course Performance',
+    'ExamLeaderboard' => 'Exam Leaderboard',
+    'TermPerformance' => 'Term Performance',
+
 
     
 

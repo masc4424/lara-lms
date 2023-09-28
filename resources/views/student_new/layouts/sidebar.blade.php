@@ -45,15 +45,35 @@
   </li>
 
   <!-- User -->
-  <li class="menu-item {{ Nav::hasSegment(['user-admin','user-teacher','user-student'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['reports'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
       <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
-      <li class="menu-item {{ Nav::hasSegment('user-admin') }}">
+      <li class="menu-item {{ Nav::isRoute('student.reports.exam') }}">
         <a href="{{route('student.reports.exam')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Exams') }}">{{ __('adminstaticword.Exams') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('student.reports.course') }}">
+        <a href="{{route('student.reports.course')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.CoursePerformance') }}">{{ __('adminstaticword.CoursePerformance') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('student.reports.exam_leaderboard') }}">
+        <a href="{{route('student.reports.exam_leaderboard')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.ExamLeaderboard') }}">{{ __('adminstaticword.ExamLeaderboard') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('student.reports.term') }}">
+        <a href="{{route('student.reports.term')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Term') }}">{{ __('adminstaticword.Term') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('student.reports.attendance') }}">
+        <a href="{{route('student.reports.attendance')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Attendance') }}">{{ __('adminstaticword.Attendance') }}</div>
         </a>
       </li>
     </ul>
