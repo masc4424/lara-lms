@@ -38,8 +38,6 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 
 
-
-
 		Route::any('/export','QuestionController@export')->name('teacher.question.export');
 
 		Route::any('/delete/{id}','QuestionController@delete')->name('teacher.question.delete');
