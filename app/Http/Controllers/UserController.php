@@ -611,9 +611,9 @@ class UserController extends Controller
       DB::beginTransaction();
       try {
         $input = $request->all();
-        // $insertData['fname'] = $request->fname;
-        // $insertData['mname'] = $request->mname;
-        // $insertData['lname'] = $request->lname;
+        $insertData['fname'] = $request->fname;
+        $insertData['mname'] = $request->mname;
+        $insertData['lname'] = $request->lname;
         // $insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
