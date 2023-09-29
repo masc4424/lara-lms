@@ -58,14 +58,29 @@
   </div>
 </form>
 @if($program_id && $term_id)
+
+@php
+$overall_percentage = 0;
+$total_read_percentage = 0;
+$total_percentage = 0;
+foreach($reports_result as $key=>$value)
+{
+  $total_read_percentage = $total_read_percentage + $value->total_red_performance; 
+  $total_percentage = $total_percentage + $value->total_percentage; 
+}
+
+$overall_percentage = $total_read_percentage * 100 / $total_percentage;
+
+
+@endphp
 <div class="card">
   <div class="card-body pb-2">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="d-flex justify-content-between align-items-start">
         <div class="me-4">
-          <h5 class="mb-0"> 70% Complete </h5>
+          <h5 class="mb-0"> {{round($overall_percentage)}}% Complete </h5>
         </div>
-        <div class="chart-progress" data-color="success" data-series="70"></div>
+        <div class="chart-progress" data-color="success" data-series="{{round($overall_percentage)}}"></div>
       </div>
     </div>
   </div>
@@ -85,72 +100,32 @@
         </tr>
       </thead>
       <tbody>
+
+        @foreach($reports_result as $key=>$value)
         <tr>
           <td>
             <div class="d-flex justify-content-left align-items-center">
               <div class="d-flex flex-column">
-                <span class="text-truncate fw-medium">Media & Communication</span>
-                <small class="text-truncate text-muted">MX827</small>
+                <span class="text-truncate fw-medium">{{$value->title}}</span>
+                <small class="text-truncate text-muted">{{$value->course_code}}</small>
               </div>
             </div>
           </td>
           <td>
             <div class="d-flex align-items-center">
               <div class="progress w-100 me-3" style="height: 6px;">
-                <div class="progress-bar" style="width: 38%" aria-valuenow="38%" aria-valuemin="0" aria-valuemax="100"></div>
-              </div><span>38%</span>
+                <div class="progress-bar" style="width: {{round($value->total_red_performance_percentage)}}%" aria-valuenow="{{round($value->total_red_performance_percentage)}}%" aria-valuemin="0" aria-valuemax="100"></div>
+              </div><span>{{round($value->total_red_performance_percentage)}}%</span>
             </div>
           </td>
-          <td>23<sub>/60</sub></td>
-          <td>4<sub>/5</sub></td>
-          <td>9<sub>/12</sub></td>
-          <td>7<sub>/8</sub></td>
-          <td><a href="javascript:void(0);" class="btn btn-label-primary waves-effect">View Course</a></td>
+          <td>{{$value->contain_read_count}}<sub>/{{$value->total_content}}</sub></td>
+          <td>{{$value->total_attemp_exam}}<sub>/{{$value->total_attemp_exam}}</sub></td>
+          <td>{{$value->total_attemp_asessment}}<sub>/{{$value->total_asessment}}</sub></td>
+          <td>{{$value->total_attemp_quize}}<sub>/{{$value->total_quize}}</sub></td>
+          <td><a href="{{route('student.course.content',$value->course_id)}}" class="btn btn-label-primary waves-effect">View Course</a></td>
         </tr>
-        <tr>
-          <td>
-            <div class="d-flex justify-content-left align-items-center">
-              <div class="d-flex flex-column">
-                <span class="text-truncate fw-medium">Media & Communication</span>
-                <small class="text-truncate text-muted">MX827</small>
-              </div>
-            </div>
-          </td>
-          <td>
-            <div class="d-flex align-items-center">
-              <div class="progress w-100 me-3" style="height: 6px;">
-                <div class="progress-bar" style="width: 38%" aria-valuenow="38%" aria-valuemin="0" aria-valuemax="100"></div>
-              </div><span>38%</span>
-            </div>
-          </td>
-          <td>23<sub>/60</sub></td>
-          <td>4<sub>/5</sub></td>
-          <td>9<sub>/12</sub></td>
-          <td>7<sub>/8</sub></td>
-          <td><a href="javascript:void(0);" class="btn btn-label-primary waves-effect">View Course</a></td>
-        </tr>
-        <tr>
-          <td>
-            <div class="d-flex justify-content-left align-items-center">
-              <div class="d-flex flex-column">
-                <span class="text-truncate fw-medium">Media & Communication</span>
-                <small class="text-truncate text-muted">MX827</small>
-              </div>
-            </div>
-          </td>
-          <td>
-            <div class="d-flex align-items-center">
-              <div class="progress w-100 me-3" style="height: 6px;">
-                <div class="progress-bar" style="width: 38%" aria-valuenow="38%" aria-valuemin="0" aria-valuemax="100"></div>
-              </div><span>38%</span>
-            </div>
-          </td>
-          <td>23<sub>/60</sub></td>
-          <td>4<sub>/5</sub></td>
-          <td>9<sub>/12</sub></td>
-          <td>7<sub>/8</sub></td>
-          <td><a href="javascript:void(0);" class="btn btn-label-primary waves-effect">View Course</a></td>
-        </tr>
+        @endforeach
+     
       </tbody>
     </table>
   </div>
