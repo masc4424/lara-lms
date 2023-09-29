@@ -35,7 +35,62 @@ class ReportsContoller extends Controller
       return view(view_teacher.'.reports.index');
     }
 
+    public function course_activity(Request $request)
+    {
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+      $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+    
+      $this->data['terms'] = Terms::getStudentTerms();
+      return view(view_teacher.'.reports.course_activity', $this->data);
+    }
 
+    public function course_progress(Request $request)
+    {
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+      
+      $this->data['terms'] = Terms::getStudentTerms();
+      return view(view_teacher.'.reports.course_progress', $this->data);
+    }
+
+    public function examination_report(Request $request)
+    {
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+
+        $chartData = array(
+            'studentResponseChart' => array(
+              'labels' => ['Exam 1', 'Exam 2', 'Exam 3', 'Quiz 1', 'Assignment 1', 'Exam 4', 'Quiz 2', 'Assignment 2', 'Exam 4'],
+              'dataSet' => [275, 90, 55, 87, 127, 150, 230, 280, 390],
+              'maxValue' => 400,
+              'stepSize' => 50,
+            ),
+          );
+      
+        $this->data['terms'] = Terms::getStudentTerms();
+        $this->data['chartData'] = json_encode($chartData);
+        return view(view_teacher.'.reports.examination', $this->data);
+    }
+
+    public function term_report(Request $request)
+    {
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        
+        $this->data['terms'] = Terms::getStudentTerms();
+        return view(view_teacher.'.reports.term', $this->data);
+    }
+
+    public function attendance_report(Request $request)
+    {
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+      
+        $this->data['terms'] = Terms::getStudentTerms();
+        return view(view_teacher.'.reports.attendance', $this->data);
+    }
 
 
   public function running_exam(Request $request)
