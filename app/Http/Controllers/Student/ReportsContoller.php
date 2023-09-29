@@ -305,8 +305,7 @@ class ReportsContoller extends Controller
       $this->data['programs'] = ProgramModel::getStudentPrograms();
       $this->data['terms'] = Terms::getStudentTerms();
 
-      dd();
-
+    
       return view(view_student.'.reports.term', $this->data);
     }
 
