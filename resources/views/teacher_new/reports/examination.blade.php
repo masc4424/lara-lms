@@ -62,7 +62,7 @@
   </div>
 </form>
 @if(!$course_id)
-<div class="card mb-4">
+<div class="card mt-3 mb-3">
   <div class="card-widget-separator-wrapper">
     <div class="card-body card-widget-separator">
       <div class="row gy-4 gy-sm-1 align-items-md-center">

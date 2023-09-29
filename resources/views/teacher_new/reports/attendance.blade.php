@@ -62,7 +62,7 @@
   </div>
 </form>
 @if(!$course_id)
-<div class="card">
+<div class="card mt-3">
   <div class="card-body py-3">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column">
       <div>
