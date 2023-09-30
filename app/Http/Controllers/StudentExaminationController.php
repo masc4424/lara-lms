@@ -446,6 +446,8 @@ class StudentExaminationController extends Controller
     public function exam_result($assign_exam_student_id)
     {
 
+        
+
         $student_id = Auth::user()->id;
 
 
