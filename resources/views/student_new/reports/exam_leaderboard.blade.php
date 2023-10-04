@@ -70,10 +70,10 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="d-flex justify-content-between align-items-start">
         <div class="me-4">
-          <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">5th</span> </h5>
+          <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$result_my->student_rank}}</span> </h5>
         </div>
         <div class="me-4">
-          <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">65<sub>/100</sub></span> </h5>
+          <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$result_my->weightage}}<sub>/{{$result_my->total_marks}}</sub></span> </h5>
         </div>
       </div>
     </div>
@@ -90,27 +90,17 @@
         </tr>
       </thead>
       <tbody>
+
+        @foreach($result_list as $key=>$value)
         <tr>
-          <td><div class="d-flex justify-content-start align-items-center">1st</div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->student_rank}}</div></td>
           <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">GG</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Glyn Giacoppo</span></div></div>
+            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}}</span></div></div>
           </td>
-          <td><div class="d-flex justify-content-start align-items-center">98</div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->weightage}}</div></td>
         </tr>
-        <tr>
-          <td><div class="d-flex justify-content-start align-items-center">2nd</div></td>
-          <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">SO</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Student 1</span></div></div>
-          </td>
-          <td><div class="d-flex justify-content-start align-items-center">96</div></td>
-        </tr>
-        <tr>
-          <td><div class="d-flex justify-content-start align-items-center">3rd</div></td>
-          <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">ST</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Student 2</span></div></div>
-          </td>
-          <td><div class="d-flex justify-content-start align-items-center">92</div></td>
-        </tr>
+        @endforeach
+     
       </tbody>
     </table>
   </div>

@@ -130,18 +130,13 @@
         </tr>
       </thead>
       <tbody>
+        @foreach($result as $key=>$value)
         <tr>
-          <td>Exam 1</td>
-          <td>56%</td>
+          <td>{{$value->name}}</td>
+          <td>{{round($value->marks_percentage)}}%</td>
         </tr> 
-        <tr>
-          <td>Exam 2</td>
-          <td>57%</td>
-        </tr>
-        <tr>
-          <td>Exam 3</td>
-          <td>58%</td>
-        </tr>
+        @endforeach
+       
       </tbody>
     </table>
   </div>
