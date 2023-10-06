@@ -61,13 +61,13 @@
     </button>
   </div>
 </form>
-@if(!$course_id)
+@if($course_id)
 <div class="card mt-3">
   <div class="card-body py-3">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column">
       <div>
         <h6 class="mb-0"> Classes Taken</h6>
-        <h6 class="mb-0"> 36</h6>
+        <h6 class="mb-0"> {{$class_taken}}</h6>
       </div>
       <div>
         <h6 class="mb-0"> Required Attendance</h6>
@@ -75,7 +75,7 @@
       </div>
       <div>
         <h6 class="mb-0"> Student with low attendance</h6>
-        <h6 class="mb-0"> 11</h6>
+        <h6 class="mb-0"> {{$low_attendance}}</h6>
       </div>
     </div>
   </div>
@@ -91,27 +91,26 @@
         </tr>
       </thead>
       <tbody>
+        @foreach($report_data as $r_data)
         <tr>
           <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">GG</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Glyn Giacoppo</span><small class="emp_post text-truncate text-muted">12345</small></div></div>
+            <div class="d-flex justify-content-start align-items-center user-name">
+              <div class="avatar-wrapper">
+                <div class="avatar me-2">
+                  @if(!empty($r_data->student_image))
+                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$r_data->student_image}}" alt="Avatar" class="rounded-circle">
+                  @else
+                  <span class="avatar-initial rounded-circle bg-label-success">{{strtoupper($r_data->student_short_name)}}</span>
+                  @endif
+                </div>
+              </div>
+              <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$r_data->student_name}}</span><small class="emp_post text-truncate text-muted">{{$r_data->roll_no}}</small></div>
+            </div>
           </td>
-          <td><div class="d-flex justify-content-start align-items-center">18 <sub>/35</sub></div></td>
-          <td><div class="chart-progress me-3" data-color="success" data-series="80" data-progress_variant="true"></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$r_data->attendance}} <sub>/{{$class_taken}}</sub></div></td>
+          <td><div class="chart-progress me-3" data-color="success" data-series="{{(($r_data->attendance*100)/$class_taken)}}" data-progress_variant="true"></div></td>
         </tr>
-        <tr>
-          <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">GG</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Glyn Giacoppo</span><small class="emp_post text-truncate text-muted">12345</small></div></div>
-          </td>
-          <td><div class="d-flex justify-content-start align-items-center">18 <sub>/35</sub></div></td>
-          <td><div class="chart-progress me-3" data-color="warning" data-series="60" data-progress_variant="true"></div></td>
-        </tr>
-        <tr>
-          <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">GG</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Glyn Giacoppo</span><small class="emp_post text-truncate text-muted">12345</small></div></div>
-          </td>
-          <td><div class="d-flex justify-content-start align-items-center">18 <sub>/35</sub></div></td>
-          <td><div class="chart-progress me-3" data-color="danger" data-series="30" data-progress_variant="true"></div></td>
-        </tr>
+        @endforeach
       </tbody>
     </table>
   </div>

@@ -168,7 +168,86 @@ class ReportsContoller extends Controller
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
         $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
-      
+        $this->data['class_taken'] = 0;
+        $this->data['low_attendance'] = 'N/A';
+        $this->data['report_data'] = array();
+        if($request->course_id && $request->term_id)
+        {
+            $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
+                                    FROM `adm_trn_student_attendence` sa
+                                    INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
+                                    WHERE 
+                                        sa.teacher_id = ".Auth::User()->id." AND r.course_id = ".$request->course_id;
+            if($request->section_id)
+            {
+                $class_taken_query .= " AND r.section_id = ".$request->section_id;
+            }
+
+            $class_taken = DB::select($class_taken_query);
+            
+            if(isset($class_taken[0])) {
+                $total_class_taken = $class_taken[0]->total_class_taken;
+                $this->data['class_taken'] = $class_taken[0]->total_class_taken;
+                if($total_class_taken>0) {
+                    $low_attendance_query = "SELECT COUNT(*) as low_attendance FROM (
+                        SELECT
+                            sa.student_id,
+                            ROUND((SUM(IF(sa.attendence_type = '1', 1, 0))*100)/$total_class_taken) AS total
+                        FROM
+                            adm_trn_student_attendence sa
+                        INNER JOIN adm_tran_routine r ON
+                            r.routine_id = sa.routine_id
+                        WHERE
+                            sa.teacher_id = ".Auth::User()->id." AND r.course_id = ".$request->course_id;
+
+                    if($request->section_id)
+                    {
+                        $low_attendance_query .= " AND r.section_id = ".$request->section_id;
+                    }
+
+                    $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
+
+
+                    $low_attendance = DB::select($low_attendance_query);
+                    if(isset($low_attendance[0])) {
+                        $this->data['low_attendance'] = $low_attendance[0]->low_attendance;
+                    }
+                } 
+            }
+            $report_query = "SELECT t1.*, ps.roll_no
+                                FROM (
+                                SELECT
+                                    sa.student_id,
+                                    CONCAT(u.fname, ' ', u.lname) AS student_name,
+                                    CONCAT(
+                                        SUBSTRING(u.fname, 1, 1),
+                                        SUBSTRING(u.lname, 1, 1)
+                                    ) AS student_short_name,
+                                    u.user_img AS student_image,
+                                    SUM(
+                                        IF(sa.attendence_type = '1', 1, 0)
+                                    ) AS attendance
+                                FROM
+                                    adm_trn_student_attendence sa
+                                INNER JOIN adm_tran_routine r ON
+                                    r.routine_id = sa.routine_id
+                                INNER JOIN users u ON
+                                    u.id = sa.student_id
+                                WHERE
+                                    sa.teacher_id = ".Auth::User()->id." AND r.course_id = ".$request->course_id;
+            if($request->section_id) {
+                $report_query   .=  " AND r.section_id = ".$request->section_id;
+            }
+
+            $report_query .= " GROUP BY
+                                    sa.student_id) as t1
+                                INNER JOIN adm_tran_program_student ps ON
+                                    ps.user_id = t1.student_id";
+            
+            $this->data['report_data'] = DB::select($report_query);
+            
+            //dd($this->data['report_data']);
+        }
         $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
         return view(view_teacher.'.reports.attendance', $this->data);
     }

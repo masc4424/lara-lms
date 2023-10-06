@@ -19,7 +19,7 @@ class AjaxController extends Controller
 		$course = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
 											->where('cs.term_id', $term_id)
 											->where('courses.client_id', Auth::User()->client_id)
-											->where('courses.is_active', 'y')
+											//->where('courses.is_active', 'y')
 											->where('cs.user_id', Auth::User()->id)
 											->pluck('courses.title','courses.id')->all();
 		return response()->json($course);
