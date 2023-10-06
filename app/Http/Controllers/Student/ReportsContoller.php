@@ -27,7 +27,7 @@ class ReportsContoller extends Controller
       $this->data['exam_id'] = isset($request->exam_id) ? $request->exam_id : NULL;
 
       $this->data['programs'] = ProgramModel::getStudentPrograms();
-      $this->data['terms'] = Terms::getStudentTerms();
+      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
       $chartData = array();
       /*Data*/
       if($request->exam_id)
@@ -261,7 +261,7 @@ class ReportsContoller extends Controller
       $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
       $this->data['programs'] = ProgramModel::getStudentPrograms();
-      $this->data['terms'] = Terms::getStudentTerms();
+      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
 
       $chartData = array(
         'lineChart' => array(
@@ -293,7 +293,7 @@ class ReportsContoller extends Controller
       $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
       
       $this->data['programs'] = ProgramModel::getStudentPrograms();
-      $this->data['terms'] = Terms::getStudentTerms();
+      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
       return view(view_student.'.reports.exam_leaderboard', $this->data);
     }
 
@@ -303,7 +303,7 @@ class ReportsContoller extends Controller
       $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
       
       $this->data['programs'] = ProgramModel::getStudentPrograms();
-      $this->data['terms'] = Terms::getStudentTerms();
+      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
 
       $this->data['reports_result'] = null;
 
@@ -426,7 +426,7 @@ class ReportsContoller extends Controller
       $this->data['term_id'] = $term_id=  isset($request->term_id) ? $request->term_id : NULL;
       
       $this->data['programs'] = ProgramModel::getStudentPrograms();
-      $this->data['terms'] = Terms::getStudentTerms();
+      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
 
 
 

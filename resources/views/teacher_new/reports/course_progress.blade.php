@@ -30,10 +30,10 @@
     </div>
   </div>
 </div>
-<form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.exam_leaderboard')}}" enctype="multipart/form-data">
+<form class="row g-2" id="validation-form" method="get" action="{{route('teacher.reports.course_progress')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('student.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
+      <select id="term_id" name="term_id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('teacher.course_by_term')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
         <option value="">Term</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
@@ -54,44 +54,41 @@
     </button>
   </div>
 </form>
-@if(!$course_id)
+@if($course_id)
 <div class="card mt-3">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
       <thead>
         <tr>
           <th>Student</th>
-          <th>Exam 1</th>
-          <th>Exam 2</th>
-          <th>Exam 3</th>
-          <th>Quiz 1</th>
-          <th>Assignment 1</th>
-          <th>Assignment 2</th>
+          @foreach($report_header as $header)
+          <th>{{$header->name}}</th>
+          @endforeach
         </tr>
       </thead>
       <tbody>
+        @foreach($report_data as $r_data)
         <tr>
           <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">GG</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Glyn Giacoppo</span><small class="emp_post text-truncate text-muted">12345</small></div></div>
+            <div class="d-flex justify-content-start align-items-center user-name">
+              <div class="avatar-wrapper">
+                <div class="avatar me-2">
+                  @if(!empty($r_data->student_image))
+                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$r_data->student_image}}" alt="Avatar" class="rounded-circle">
+                  @else
+                  <span class="avatar-initial rounded-circle bg-label-success">{{strtoupper($r_data->student_short_name)}}</span>
+                  @endif
+                </div>
+              </div>
+              <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$r_data->student_name}}</span><small class="emp_post text-truncate text-muted">{{$r_data->roll_no}}</small></div>
+            </div>
           </td>
-          <td><div class="d-flex justify-content-start align-items-center">44%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">55%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">66%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">88%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">44%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">55%</div></td>
+          @foreach($report_header as $key => $header)
+          @php $field_name = 'exam_'.$key; @endphp
+          <td><div class="d-flex justify-content-start align-items-center">{{$r_data->$field_name}}</div></td>
+          @endforeach
         </tr>
-        <tr>
-          <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">GG</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Glyn Giacoppo</span><small class="emp_post text-truncate text-muted">12345</small></div></div>
-          </td>
-          <td><div class="d-flex justify-content-start align-items-center">44%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">55%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">66%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">88%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">55%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">66%</div></td>
-        </tr>
+        @endforeach
       </tbody>
     </table>
   </div>

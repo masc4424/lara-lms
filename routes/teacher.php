@@ -10,7 +10,8 @@ use App\Course;
 
 Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 {
-
+	Route::get('/get-course-by-term','AjaxController@getCourseByTerm')->name('teacher.course_by_term');
+	Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('teacher.section_by_course');
 
 	/* Question Bank */
 
