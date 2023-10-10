@@ -87,6 +87,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
     Route::prefix('routine')->group(function (){
         Route::any('/', 'RoutineContoller@index')->name('student.routine.index');
         Route::any('/fetch-events', 'RoutineContoller@fetch_events')->name('student.routine.fetch_events');
+        Route::any('/join-online-class/{routine_id}', 'RoutineContoller@join_online_class')->name('student.routine.join_online_class');
     });
 
 });

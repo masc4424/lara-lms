@@ -68,7 +68,7 @@
   <li class="menu-item {{ Nav::isResource('teacher/report', null, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
-      <div data-i18n="Reports">Reports</div>
+      <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isRoute('teacher.reports.course_activity') }}">

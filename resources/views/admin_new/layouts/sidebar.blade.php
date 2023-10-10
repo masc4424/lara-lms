@@ -200,9 +200,47 @@
   <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
-      <div data-i18n="Reports">Reports</div>
+      <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
+      <li class="menu-item {{ Nav::isResource('report/examinations') }}">
+          <a href="{{route('reports.examinations')}}" class="menu-link">
+            <div data-i18n="Examination Report">Examination Report</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('reports.student_activity') }}">
+          <a href="{{route('reports.student_activity')}}" class="menu-link">
+            <div data-i18n="Student Activity">Student Activity</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('reports.teacher_activity') }}">
+          <a href="{{route('reports.teacher_activity')}}" class="menu-link">
+            <div data-i18n="Teacher Activity">Teacher Activity</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('reports.student_marks') }}">
+          <a href="{{route('reports.student_marks')}}" class="menu-link">
+            <div data-i18n="Student Marks">Student Marks</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('reports.course_students') }}">
+          <a href="{{route('reports.course_students')}}" class="menu-link">
+            <div data-i18n="Course Students">Course Students</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('reports.course_teachers') }}">
+          <a href="{{route('reports.course_teachers')}}" class="menu-link">
+            <div data-i18n="Course Teachers">Course Teachers</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('reports.course_attendance') }}">
+          <a href="{{route('reports.course_attendance')}}" class="menu-link">
+            <div data-i18n="Course Attendance">Course Attendance</div>
+          </a>
+      </li>
+
+
+
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Exam</div>

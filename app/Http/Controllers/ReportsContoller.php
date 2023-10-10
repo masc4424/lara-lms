@@ -18,6 +18,57 @@ use App\User;
 
 class ReportsContoller extends Controller
 {
+    public function examinations(Request $request)
+    {
+        $this->data = array();
+        return view(view_admin.'.reports.examinations', $this->data);
+    }
+
+    public function examination_single(Request $request)
+    {
+        $this->data['title'] = 'Media and Communication';
+        return view(view_admin.'.reports.examination_single', $this->data);
+    }
+
+    public function student_activity(Request $request)
+    {
+        $this->data = array();
+        return view(view_admin.'.reports.student_activity', $this->data);
+    }
+
+    public function teacher_activity(Request $request)
+    {
+        $this->data = array();
+        return view(view_admin.'.reports.teacher_activity', $this->data);
+    }
+
+    public function student_marks(Request $request)
+    {
+        $this->data = array();
+        return view(view_admin.'.reports.student_marks', $this->data);
+    }
+
+    public function course_students(Request $request)
+    {
+        $this->data = array();
+        return view(view_admin.'.reports.course_students', $this->data);
+    }
+
+    public function course_teachers(Request $request)
+    {
+        $this->data = array();
+        return view(view_admin.'.reports.course_teachers', $this->data);
+    }
+
+    public function course_attendance(Request $request)
+    {
+        $this->data = array();
+        return view(view_admin.'.reports.course_attendance', $this->data);
+    }
+
+
+
+
   public function running_exam(Request $request)
   {
 

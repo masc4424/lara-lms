@@ -496,6 +496,17 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
         /* Report Management */
         Route::prefix('report')->group(function (){
+
+            Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
+            Route::any('/examinations/single/{id}','ReportsContoller@examination_single')->name('reports.examination_single');
+
+            Route::any('/student-activity','ReportsContoller@student_activity')->name('reports.student_activity');
+            Route::any('/teacher-activity','ReportsContoller@teacher_activity')->name('reports.teacher_activity');
+            Route::any('/student-marks','ReportsContoller@student_marks')->name('reports.student_marks');
+            Route::any('/course-students','ReportsContoller@course_students')->name('reports.course_students');
+            Route::any('/course-teachers','ReportsContoller@course_teachers')->name('reports.course_teachers');
+            Route::any('/course-attendance','ReportsContoller@course_attendance')->name('reports.course_attendance');
+
             Route::prefix('exam')->group(function (){
                 Route::any('/running-exam','ReportsContoller@running_exam')->name('reports.exam.running');
                 Route::any('/todays-exam','ReportsContoller@todays_exam')->name('reports.exam.todays');

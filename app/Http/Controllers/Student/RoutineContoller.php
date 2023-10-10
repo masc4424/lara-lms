@@ -63,4 +63,9 @@ class RoutineContoller extends Controller
       return \Response::json(['events' => $calendar_events]);
     }
 
+    public function join_online_class(Request $request, $id)
+    {
+      
+    }
+
 }

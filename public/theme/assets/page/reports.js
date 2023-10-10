@@ -105,6 +105,8 @@ $(function () {
     $('div.head-label').html('<h5 class="card-title mb-0">'+title+'</h5>');
   }
 
+  loadSelect2();
+
   // Delete Record
   $('.datatables-basic tbody').on('click', '.delete-record', function () {
     dt_basic.row($(this).parents('tr')).remove().draw();
