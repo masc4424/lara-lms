@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use Auth;
+use DB;
 
 class SectionModel extends Model
 {
@@ -21,6 +22,36 @@ class SectionModel extends Model
         $result = SectionModel::where('client_id',$client_id)->where('is_active','y')->get();
 
         return $result;
+
+    }
+
+    public static function courseSection($course_id = null)
+    {
+
+        $course_section = DB::table('adm_trn_course_user as cu')
+                                      ->join('adm_mst_section as s','s.section_id','cu.section_id')
+                                      
+                                      ->where('cu.course_id',$course_id)
+                                      ->groupBy('cu.section_id')
+                                      ->select(['cu.section_id','s.name'])
+                                      ->get();
+
+        return  $course_section;                             
+
+    }
+
+    public static function sectionTeacher($course_id=null,$section_id=null)
+    {
+        $course_users = DB::table('adm_trn_course_user as cu')
+        ->join('users','users.id','cu.user_id')
+        ->where('cu.client_id',Auth::user()->client_id)
+        ->where('cu.course_id',$course_id)
+        ->where('cu.section_id',$section_id)
+        ->groupBy('users.id')
+       
+        ->select('users.id')->selectRaw("concat(users.fname,' ',if(users.mname,users.mname,''),if(users.lname,users.lname,'')) as name")->get();
+
+        return $course_users;
 
     }
 }

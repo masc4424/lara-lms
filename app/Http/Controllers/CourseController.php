@@ -1357,6 +1357,8 @@ class CourseController extends Controller
 
   public function section(Request $request, $id)
   {
+
+
     if($request->isMethod('post')) {
       $rule  =  array(
         'section_id' => 'required',

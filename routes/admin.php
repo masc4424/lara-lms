@@ -158,7 +158,6 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
 
-
         /*==================  Question Bank ===================*/
 
 
@@ -485,6 +484,35 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/create', 'RoutineController@create')->name('routine.create');
         });
 
+        /* OMP Setup*/
+        Route::prefix('omp')->group(function (){
+            Route::any('/', 'OmpController@index')->name('omp.index');
+           
+
+            Route::any('/','OmpController@index')->name('omp.index');
+            Route::any('/create','OmpController@create')->name('omp.create');
+            Route::any('/update/{id}','OmpController@update')->name('omp.update');
+            Route::any('/delete/{id}','OmpController@delete')->name('omp.delete');
+            Route::any('/view/{id}','OmpController@view')->name('omp.view');
+            Route::any('/download-attachment/{id}','OmpController@download')->name('omp.download');
+            Route::post('/change-status','OmpController@change_status')->name('omp.change_status');
+
+
+        });
+
+
+        Route::prefix('zoom')->group(function (){
+            Route::get('setting','ZoomController@setting')->name('zoom.setting');
+            Route::get('dashboard','ZoomController@dashboard')->name('zoom.index');
+            Route::post('token/update','ZoomController@updateToken')->name('updateToken');
+            Route::get('create/meeting','ZoomController@create')->name('meeting.create');
+            Route::delete('delete/meeting/{id}','ZoomController@delete')->name('zoom.delete');
+            Route::post('store/new/meeting','ZoomController@store')->name('zoom.store');
+            Route::get('edit/meeting/{meetingid}','ZoomController@edit')->name('zoom.edit');
+            Route::post('update/meeting/{meetingid}','ZoomController@updatemeeting')->name('zoom.update');
+            Route::get('show/meeting/{meetingid}','ZoomController@show')->name('zoom.show');
+        });
+
         Route::prefix('announcement')->group(function (){
             Route::any('/','AnnouncementsContoller@index')->name('announcement.index');
             Route::any('/create','AnnouncementsContoller@create')->name('announcement.create');
@@ -622,6 +650,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('coursereview', 'CourseReviewController@index')->name('coursereview.index');
         Route::any('refundpolicy', 'RefundPolicyController@index')->name('refundpolicy.index');
         Route::any('refundorder', 'RefundController@index')->name('refundorder.index');
+
+
+
+
         
 
         require_once('admin_main.php');

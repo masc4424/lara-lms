@@ -16,6 +16,8 @@ use App\Course;
 use App\SectionModel;
 use Carbon\Carbon;
 use App\RoutineHeaderModel;
+use App\OMPDetailsModel;
+use App\Terms;
 
 
 class RoutineController extends Controller
@@ -42,6 +44,7 @@ class RoutineController extends Controller
 
     public function fetch_events(Request $request)
     {
+
       $calendar_events = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                             ->join('users as u', 'u.id', 'routine_head.user_id');
@@ -72,10 +75,10 @@ class RoutineController extends Controller
                               $calendar_events =  $calendar_events->where('routine.section_id',$request->section);
 
                             }
-                            if(Auth::User()->user_type != 'c')
-                            {
-                              $calendar_events =  $calendar_events->where('routine.user_id',Auth::User()->id);
-                            }
+                            // if(Auth::User()->user_type != 'c')
+                            // {
+                            //   $calendar_events =  $calendar_events->where('routine.user_id',Auth::User()->id);
+                            // }
 
 
 
@@ -106,10 +109,13 @@ class RoutineController extends Controller
     {
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['programs'] = ProgramModel::getClientProgram();
+      $this->data['term_list'] = Terms::getClientTerms(); 
       $this->data['courses'] = Course::getClientCourse();
       $this->data['sections'] = SectionModel::getClientSection();
       $this->data['users'] = User::getUser(Auth::User()->client_id);
       if($request->create_routine == 'save'){
+
+        //dd($request->input());
         /*Validation*/
         $data = [
           'program_id' => 'required',
@@ -130,9 +136,15 @@ class RoutineController extends Controller
         $time = strtotime(date("H:i", strtotime($request->input('begin_at'))));
         DB::beginTransaction();
         try {
+
+        /*OMP Details Id*/
+
+        $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->customRadioImage)->first()->omp_details_id;
+          
         $saveData=[
           'routine_type'=>$request->class_mode,
           'routine_categories'=>'Classes',
+
           'program_id'=>$request->program_id,
           'course_id'=>$request->course_id,
           'section_id'=>$request->section_id,
@@ -145,6 +157,7 @@ class RoutineController extends Controller
           'duration'=>$request->input('duration'),
           'location'=>$request->input('location'),
           'description'=>$description,
+          'omp_details_id'=>$omp_details_id,
           'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id,
         ];

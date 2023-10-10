@@ -36,14 +36,14 @@
   @endif
 
   <!-- Master Setup -->
-  @if(Gate::check('client.index') || Gate::check('All Permission'))
+ 
     <li class="menu-item {{ Nav::hasSegment('master-setup') }}">
       <a href="{{route('master_setup.index')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-settings"></i>
         <div data-i18n="{{ __('adminstaticword.master_setup') }}">{{ __('adminstaticword.master_setup') }}</div>
       </a>
     </li>
-  @endif
+
 
   <!-- Academic Structure -->
   @if(Gate::check('academic_structure.index')||Gate::check('academic_structure.group.index')||Gate::check('academic_structure.level.index'))
@@ -144,11 +144,28 @@
   @endif
 
   <!-- Routine -->
-  <li class="menu-item {{ Nav::isRoute('routine.index') }}">
-    <a href="{{route('routine.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-calendar"></i>
-      <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+
+  <li class="menu-item {{ Nav::hasSegment(['omp','routine'], 1, 'active open') }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
+      <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
+      <div data-i18n="{{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }}">{{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }}</div>
     </a>
+    <ul class="menu-sub">
+
+      <li class="menu-item {{ Nav::isRoute('omp.index') }}">
+        <a href="{{route('omp.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-calendar"></i>
+          <div data-i18n="OMP {{ __('adminstaticword.Details')}}">OMP {{ __('adminstaticword.Details')}}</div>
+        </a>
+      </li>
+
+      <li class="menu-item {{ Nav::isRoute('routine.index') }}">
+        <a href="{{route('routine.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-calendar"></i>
+          <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+        </a>
+      </li>
+    </ul>
   </li>
 
 

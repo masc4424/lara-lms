@@ -36,4 +36,7 @@ class ProgramModel extends Model
                         ->where('cs.user_id', '=' , Auth::User()->id)
 												->get();
     }
+
+
+    
 }

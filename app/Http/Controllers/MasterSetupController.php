@@ -31,6 +31,8 @@ class MasterSetupController extends Controller
 
     public function index(Request $request)
     {
+
+    
       // $this->data['exam_data'] = ExaminationNameModel::getClientExaminationName();
       // $this->data['difficalty_data'] = QuestionDifficultyModel::getClientDifficaltyName();
       // $this->data['question_ccategories_data'] = QuestionCategoriesModel::getCategoriesName();

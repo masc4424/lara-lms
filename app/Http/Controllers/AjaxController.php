@@ -30,6 +30,7 @@ use App\ExaminationNameModel;
 use App\CourseTemplateModel;
 use App\CourseStructureModel;
 use App\QuestionCategoriesModel;
+use App\SectionModel;
 
 
 class AjaxController extends Controller
@@ -928,18 +929,40 @@ class AjaxController extends Controller
         return response()->json(['status'=>1, 'url'=> $url]);
     }
 
+    
+
+
     public function programTearmCourse(Request $request)
     {
-
 
         $term_id =$request->input('term_id');
         $program_id =$request->input('program_id');
         $result = Course::programTearmCourse($program_id,$term_id);
         return response()->json($result);
 
+    }
 
+
+    public function courseSection(Request $request)
+    {
+
+        $course_id =$request->input('course_id');
+        $result = SectionModel::courseSection($course_id);
+        return response()->json($result);
 
     }
+
+    public function sectionTeacher(Request $request)
+    {
+
+ 
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+        $result = SectionModel::sectionTeacher($course_id,$section_id);
+        return response()->json($result);
+
+    }
+
 
 } 
 
