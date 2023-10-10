@@ -155,14 +155,16 @@ $( document ).ready(function() {
       bsAddEventSidebar.show();
       // For update event set offcanvas title text: Update Event
       if (offcanvasTitle) {
-        offcanvasTitle.innerHTML = 'Update Event';
+        offcanvasTitle.innerHTML = 'My Calendar';
       }
-      btnSubmit.innerHTML = 'Update';
-      btnSubmit.classList.add('btn-update-event');
-      btnSubmit.classList.remove('btn-add-event');
-      btnDeleteEvent.classList.remove('d-none');
+      // btnSubmit.innerHTML = 'Update';
+      // btnSubmit.classList.add('btn-update-event');
+      // btnSubmit.classList.remove('btn-add-event');
+      // btnDeleteEvent.classList.remove('d-none');
 
-      eventTitle.value = eventToUpdate.title;
+      eventTitle.innerHTML = eventToUpdate.title;
+      document.getElementById('eventUrl').href = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
+
       start.setDate(eventToUpdate.start, true, 'Y-m-d');
       eventToUpdate.allDay === true ? (allDaySwitch.checked = true) : (allDaySwitch.checked = false);
       eventToUpdate.end !== null

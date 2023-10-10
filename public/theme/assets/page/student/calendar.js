@@ -164,7 +164,7 @@ $( document ).ready(function() {
       //btnDeleteEvent.classList.remove('d-none');
 
       eventTitle.innerHTML = eventToUpdate.title;
-      document.getElementById('eventUrl').href = APP_URL+"/join-online-class/"+eventToUpdate.id;
+      document.getElementById('eventUrl').href = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
 
       start.setDate(eventToUpdate.start, true, 'Y-m-d');
       eventToUpdate.allDay === true ? (allDaySwitch.checked = true) : (allDaySwitch.checked = false);

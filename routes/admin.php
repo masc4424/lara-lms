@@ -482,6 +482,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/', 'RoutineController@index')->name('routine.index');
             Route::any('/fetch-events', 'RoutineController@fetch_events')->name('routine.fetch_events');
             Route::any('/create', 'RoutineController@create')->name('routine.create');
+            Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('routine.join_online_class');
         });
 
         /* OMP Setup*/

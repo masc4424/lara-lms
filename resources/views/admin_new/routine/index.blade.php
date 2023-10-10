@@ -178,7 +178,13 @@
             aria-label="Close"></button>
         </div>
         <div class="offcanvas-body pt-0">
-          <form class="event-form pt-0" id="eventForm" onsubmit="return false">
+          <div class="card-body p-0">
+            <h5 class="card-title" id="eventTitle"></h5>
+            <p class="card-text">10 October 2023 14:00 - 14:30</p>
+            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light" id="eventUrl">Join</a>
+            <p class="card-text mt-3"><i class="ti ti-map-pin ti-md"></i> Zoom Meeting</p>
+          </div>
+          <!-- <form class="event-form pt-0" id="eventForm" onsubmit="return false">
             <div class="mb-3">
               <label class="form-label" for="eventTitle">Title</label>
               <input
@@ -273,7 +279,7 @@
               </div>
               <div><button class="btn btn-label-danger btn-delete-event d-none">Delete</button></div>
             </div>
-          </form>
+          </form> -->
         </div>
       </div>
     </div>
@@ -574,5 +580,5 @@ let events = [];
 //   }
 // ]
 </script>
-<script src='{{asset(theme."assets/page/calendar.js")}}'></script>
+<script src='{{asset(theme."assets/page/calendar.js?v=".time())}}'></script>
 @endsection

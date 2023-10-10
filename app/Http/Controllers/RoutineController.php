@@ -287,4 +287,9 @@ class RoutineController extends Controller
     //return view('admin.routine.create',$this->data);
     return view(view_admin.'.routine.form',$this->data);
   }
+
+  public function join_online_class(Request $request, $routine_id)
+  {
+    dd('Satyajit');
+  }
 }
