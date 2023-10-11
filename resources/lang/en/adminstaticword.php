@@ -938,6 +938,7 @@ return [
     'AccountId'=>'Account Id',
     'ClientID'=>'Client ID',
     'ClientSecret'=>'Client Secret',
+    'OnlineClass'=>'Online Class',
 
 
 
