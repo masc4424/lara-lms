@@ -243,5 +243,5 @@ let events = [];
 
 
 </script>
-<script src='{{asset(theme."assets/page/calendar.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/calendar.js")}}'></script>
 @endsection

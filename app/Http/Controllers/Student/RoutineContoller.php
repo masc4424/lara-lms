@@ -17,6 +17,7 @@ use App\Course;
 use App\SectionModel;
 use Carbon\Carbon;
 use App\RoutineHeaderModel;
+use App\OMPRoutineModel;
 
 
 
@@ -31,6 +32,8 @@ class RoutineContoller extends Controller
 
     public function index()
     {
+
+
 
       $this->data['holidays'] = array();
       $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
@@ -65,6 +68,18 @@ class RoutineContoller extends Controller
 
     public function join_online_class(Request $request, $id)
     {
+
+      
+      $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
+
+      //dd($this->data['routine_details_info']);
+
+      $this->data['title'] = __('adminstaticword.OnlineClass');
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('routine.index');
+
+
+      return view(view_student.'.routine.join_online_class',$this->data);
       
     }
 

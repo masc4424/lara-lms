@@ -116,7 +116,16 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	Route::get('/holiday','HolidayContoller@index')->name('teacher.holiday.index');
 
-	Route::get('/routine','RoutineContoller@index')->name('teacher.routine.index');
+	//Route::get('/routine','RoutineContoller@index')->name('teacher.routine.index');
+
+
+	       /* Routine Management */
+        Route::prefix('routine')->group(function (){
+            Route::any('/', 'RoutineController@index')->name('teacher.routine.index');
+            Route::any('/fetch-events', 'RoutineController@fetch_events')->name('teacher.routine.fetch_events');
+            
+            Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('teacher.routine.join_online_class');
+        });
 
 	Route::get('/reports','ReportsContoller@index')->name('teacher.reports.index');
 
