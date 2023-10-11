@@ -157,10 +157,10 @@ $( document ).ready(function() {
       if (offcanvasTitle) {
         offcanvasTitle.innerHTML = 'My Calendar';
       }
-      // btnSubmit.innerHTML = 'Update';
-      // btnSubmit.classList.add('btn-update-event');
-      // btnSubmit.classList.remove('btn-add-event');
-      // btnDeleteEvent.classList.remove('d-none');
+      btnSubmit.innerHTML = 'Update';
+      btnSubmit.classList.add('btn-update-event');
+      btnSubmit.classList.remove('btn-add-event');
+      btnDeleteEvent.classList.remove('d-none');
 
       eventTitle.innerHTML = eventToUpdate.title;
       document.getElementById('eventUrl').href = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
@@ -182,11 +182,11 @@ $( document ).ready(function() {
         : null;
 
       // // Call removeEvent function
-      // btnDeleteEvent.addEventListener('click', e => {
-      //   removeEvent(parseInt(eventToUpdate.id));
-      //   // eventToUpdate.remove();
-      //   bsAddEventSidebar.hide();
-      // });
+      btnDeleteEvent.addEventListener('click', e => {
+        removeEvent(parseInt(eventToUpdate.id));
+        // eventToUpdate.remove();
+        bsAddEventSidebar.hide();
+      });
     }
 
     // Modify sidebar toggler
