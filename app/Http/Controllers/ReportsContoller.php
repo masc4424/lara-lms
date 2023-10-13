@@ -245,28 +245,40 @@ class ReportsContoller extends Controller
         return view(view_admin.'.reports.teacher_activity_course_performance', $this->data);
     }
 
-    public function student_marks(Request $request)
-    {
-        $this->data = array();
-        return view(view_admin.'.reports.student_marks', $this->data);
-    }
-
     public function course_students(Request $request)
     {
-        $this->data = array();
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
         return view(view_admin.'.reports.course_students', $this->data);
+    }
+
+    public function course_student_lists(Request $request, $course_id, $section_id=NULL)
+    {
+        $this->data['section_id'] = $section_id;
+        $this->data['course_sections'] = DB::table('adm_trn_course_user as cu')
+                                      ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                                      ->join('users','users.id','cu.user_id')
+                                      ->where('cu.client_id',Auth::user()->client_id)
+                                      ->where('cu.course_id',$course_id)
+                                      ->groupBy('cu.section_id')
+                                      ->select(['cu.section_id','sec.name'])
+                                      ->get();
+        return view(view_admin.'.reports.course_student_lists', $this->data);
     }
 
     public function course_teachers(Request $request)
     {
-        $this->data = array();
-        return view(view_admin.'.reports.course_teachers', $this->data);
-    }
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
-    public function course_attendance(Request $request)
-    {
-        $this->data = array();
-        return view(view_admin.'.reports.course_attendance', $this->data);
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        return view(view_admin.'.reports.course_teachers', $this->data);
     }
 
 

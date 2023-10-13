@@ -235,11 +235,6 @@
             <div data-i18n="Teacher Activity">Teacher Activity</div>
           </a>
       </li>
-      <li class="menu-item {{ Nav::isRoute('reports.student_marks') }}">
-          <a href="{{route('reports.student_marks')}}" class="menu-link">
-            <div data-i18n="Student Marks">Student Marks</div>
-          </a>
-      </li>
       <li class="menu-item {{ Nav::isRoute('reports.course_students') }}">
           <a href="{{route('reports.course_students')}}" class="menu-link">
             <div data-i18n="Course Students">Course Students</div>
@@ -250,12 +245,6 @@
             <div data-i18n="Course Teachers">Course Teachers</div>
           </a>
       </li>
-      <li class="menu-item {{ Nav::isRoute('reports.course_attendance') }}">
-          <a href="{{route('reports.course_attendance')}}" class="menu-link">
-            <div data-i18n="Course Attendance">Course Attendance</div>
-          </a>
-      </li>
-
 
 
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
