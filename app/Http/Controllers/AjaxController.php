@@ -963,6 +963,41 @@ class AjaxController extends Controller
 
     }
 
+    public function getCourseByProgramTerm(Request $request)
+	{
+		$program_id = $request['program_id'];
+		$term_id = $request['term_id'];
+		if($program_id || $term_id)
+		{
+			$course = Course::where('client_id', Auth::User()->client_id);
+			if($program_id && $term_id) {
+				$course = $course->where('program_id', $program_id);
+				$course = $course->where('term_id', $term_id);
+			}
+			else if($program_id && !$term_id) {
+				$course = $course->where('program_id', $program_id);
+			}
+			else {
+				$course = $course->where('term_id', $term_id);
+			}
+			$course = $course->where('is_active', 'y')
+                             ->pluck('title','id')->all();
+		}
+		return response()->json($course);
+	}
+
+    public function getSectionByCourse(Request $request)
+	{
+		$course_id = $request['id'];
+		$course = SectionModel::join('adm_trn_course_user as cs','cs.section_id','adm_mst_section.section_id')
+                                ->where('cs.course_id', $course_id)
+                                ->where('cs.client_id', Auth::User()->client_id)
+                                ->where('adm_mst_section.client_id', Auth::User()->client_id)
+                                ->where('adm_mst_section.is_active', 'y')
+                                ->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+		return response()->json($course);
+	}
+
 
 } 
 

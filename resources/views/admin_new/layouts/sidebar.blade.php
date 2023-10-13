@@ -225,13 +225,13 @@
             <div data-i18n="Examination Report">Examination Report</div>
           </a>
       </li>
-      <li class="menu-item {{ Nav::isRoute('reports.student_activity') }}">
-          <a href="{{route('reports.student_activity')}}" class="menu-link">
+      <li class="menu-item {{ Nav::isResource('report/student-activity') }}">
+          <a href="{{route('reports.student_activity_attandance')}}" class="menu-link">
             <div data-i18n="Student Activity">Student Activity</div>
           </a>
       </li>
-      <li class="menu-item {{ Nav::isRoute('reports.teacher_activity') }}">
-          <a href="{{route('reports.teacher_activity')}}" class="menu-link">
+      <li class="menu-item {{ Nav::isResource('report/teacher-activity') }}">
+          <a href="{{route('reports.teacher_activity_attandance')}}" class="menu-link">
             <div data-i18n="Teacher Activity">Teacher Activity</div>
           </a>
       </li>

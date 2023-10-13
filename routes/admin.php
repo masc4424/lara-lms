@@ -33,6 +33,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             return back();
         });
 
+        Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm')->name('course_by_programterm');
+        Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('section_by_course');
+
         /*Access Module*/
         Route::prefix('access_module')->group(function (){
             Route::get('/','AccessModuleController@index')->name('access_module.index');
@@ -527,10 +530,16 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('report')->group(function (){
 
             Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
-            Route::any('/examinations/single/{id}','ReportsContoller@examination_single')->name('reports.examination_single');
+            Route::any('/examinations/attendance/{id}','ReportsContoller@examination_attendance')->name('reports.examination_attendance');
+            Route::any('/examinations/score/{id}','ReportsContoller@examination_score')->name('reports.examination_score');
 
-            Route::any('/student-activity','ReportsContoller@student_activity')->name('reports.student_activity');
-            Route::any('/teacher-activity','ReportsContoller@teacher_activity')->name('reports.teacher_activity');
+            Route::any('/student-activity/attandance','ReportsContoller@student_activity_attandance')->name('reports.student_activity_attandance');
+            Route::any('/student-activity/course-performance','ReportsContoller@student_activity_course_performance')->name('reports.student_activity_course_performance');
+            
+            Route::any('/teacher-activity/attandance','ReportsContoller@teacher_activity_attandance')->name('reports.teacher_activity_attandance');
+            Route::any('/teacher-activity/course-performance','ReportsContoller@teacher_activity_course_performance')->name('reports.teacher_activity_course_performance');
+
+
             Route::any('/student-marks','ReportsContoller@student_marks')->name('reports.student_marks');
             Route::any('/course-students','ReportsContoller@course_students')->name('reports.course_students');
             Route::any('/course-teachers','ReportsContoller@course_teachers')->name('reports.course_teachers');
