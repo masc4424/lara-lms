@@ -9,6 +9,8 @@ use DB;
 use Validator;
 use Session;
 
+use DataTables;
+
 use App\User;
 use App\ProgramModel;
 use App\AcademicGroupModel;
@@ -24,120 +26,121 @@ use App\OMPRoutineModel;
 
 class RoutineController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Request $request)
-    {
-      $this->data['holidays'] = array();
-      $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
-      $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
-      $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+  /**
+   * Display a listing of the resource.
+   *
+   * @return \Illuminate\Http\Response
+   */
+  public function index(Request $request)
+  {
+    $this->data['holidays'] = array();
+    $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
+    $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
+    $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
 
-      $this->data['courses'] = Course::getClientCourse();
-      $this->data['sections'] = SectionModel::getClientSection();
-
-
-      return view(view_admin.'.routine.index',$this->data);
-
-    }
-
-    public function fetch_events(Request $request)
-    {
-
-      $calendar_events = DB::table('adm_tran_routine as routine')
-                            ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-                            ->join('users as u', 'u.id', 'routine_head.user_id');
+    $this->data['courses'] = Course::getClientCourse();
+    $this->data['sections'] = SectionModel::getClientSection();
 
 
+    return view(view_admin.'.routine.index',$this->data);
 
-                            if($request->programId)
-                            {
-                             
-                              $calendar_events =  $calendar_events->where('routine.program_id',$request->programId);
+  }
 
-                            }
-                            if($request->teacher)
-                            {
+  public function fetch_events(Request $request)
+  {
 
-                              $calendar_events =  $calendar_events->where('routine.user_id',$request->teacher);
-
-                            }
-                            if($request->course)
-                            {
-
-                              $calendar_events =  $calendar_events->where('routine.course_id',$request->course);
-
-                            }
-                            if($request->section)
-                            {
-                             
-                              $calendar_events =  $calendar_events->where('routine.section_id',$request->section);
-
-                            }
-                            // if(Auth::User()->user_type != 'c')
-                            // {
-                            //   $calendar_events =  $calendar_events->where('routine.user_id',Auth::User()->id);
-                            // }
+    $calendar_events = DB::table('adm_tran_routine as routine')
+                          ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                          ->join('users as u', 'u.id', 'routine_head.user_id');
 
 
 
-                          $calendar_events =  $calendar_events->selectRaw("
-                              routine.routine_id as id,
-                              routine_head.description as title,
-                              CONCAT(routine.date, 'T', routine_head.start_time)  as start,
-                              CONCAT(routine.date, 'T', routine_head.end_time)  as end,
-                              concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
-                              routine_head.routine_categories
-                          ")->get();
-      $calendar_events = $calendar_events->map(function($calendar_event){
-        if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
-          $array = array('calendar' => 'Classes');
-          $calendar_event->extendedProps = $array;
-        }
-        return $calendar_event;
-      });
-      return \Response::json(['events' => $calendar_events]);
-    }
+                          if($request->programId)
+                          {
+                           
+                            $calendar_events =  $calendar_events->where('routine.program_id',$request->programId);
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create(Request $request)
-    {
-      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['programs'] = ProgramModel::getClientProgram();
-      $this->data['term_list'] = Terms::getClientTerms(); 
-      $this->data['courses'] = Course::getClientCourse();
-      $this->data['sections'] = SectionModel::getClientSection();
-      $this->data['users'] = User::getUser(Auth::User()->client_id);
-      if($request->create_routine == 'save'){
+                          }
+                          if($request->teacher)
+                          {
 
-        //dd($request->input());
-        /*Validation*/
-        $data = [
-          'program_id' => 'required',
-          'course_id' => 'required',
-          'section_id'=>'required',
-          'instructor_id'=>'required',
-          'class_mode' => 'required',
-          'start_date'=>'required',
-          'begin_at'=>'required',
-          'duration'=>'required'
-        ];
-        $validator = Validator::make($request->all(),$data, []);
-        if($validator->fails()) {
-          return back()->withErrors($validator)->withInput();
-        }
-        $description = Course::find($request->course_id)->title;
-        //dd($request->input());
-        $time = strtotime(date("H:i", strtotime($request->input('begin_at'))));
-        DB::beginTransaction();
-        try {
+                            $calendar_events =  $calendar_events->where('routine.user_id',$request->teacher);
+
+                          }
+                          if($request->course)
+                          {
+
+                            $calendar_events =  $calendar_events->where('routine.course_id',$request->course);
+
+                          }
+                          if($request->section)
+                          {
+                           
+                            $calendar_events =  $calendar_events->where('routine.section_id',$request->section);
+
+                          }
+                          // if(Auth::User()->user_type != 'c')
+                          // {
+                          //   $calendar_events =  $calendar_events->where('routine.user_id',Auth::User()->id);
+                          // }
+
+
+
+                        $calendar_events =  $calendar_events->selectRaw("
+                            routine.routine_id as id,
+                            routine_head.description as title,
+                            CONCAT(routine.date, 'T', routine_head.start_time)  as start,
+                            CONCAT(routine.date, 'T', routine_head.end_time)  as end,
+                            concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
+                            routine_head.routine_categories
+                        ")->get();
+    $calendar_events = $calendar_events->map(function($calendar_event){
+      if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
+        $array = array('calendar' => 'Classes');
+        $calendar_event->extendedProps = $array;
+      }
+      return $calendar_event;
+    });
+    return \Response::json(['events' => $calendar_events]);
+  }
+
+  /**
+   * Show the form for creating a new resource.
+   *
+   * @return \Illuminate\Http\Response
+   */
+  public function create(Request $request)
+  {
+    $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+    $this->data['programs'] = ProgramModel::getClientProgram();
+    $this->data['term_list'] = Terms::getClientTerms(); 
+    $this->data['courses'] = Course::getClientCourse();
+    $this->data['sections'] = SectionModel::getClientSection();
+    $this->data['users'] = User::getUser(Auth::User()->client_id);
+    if($request->create_routine == 'save'){
+
+      //dd($request->input());
+      /*Validation*/
+      $data = [
+        'term_id'=>'required',
+        'program_id' => 'required',
+        'course_id' => 'required',
+        'section_id'=>'required',
+        'instructor_id'=>'required',
+        'class_mode' => 'required',
+        'start_date'=>'required',
+        'begin_at'=>'required',
+        'duration'=>'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      $description = Course::find($request->course_id)->title;
+      //dd($request->input());
+      $time = strtotime(date("H:i", strtotime($request->input('begin_at'))));
+      DB::beginTransaction();
+      try {
 
         /*OMP Details Id*/
 
@@ -146,6 +149,8 @@ class RoutineController extends Controller
         $saveData=[
           'routine_type'=>$request->class_mode,
           'routine_categories'=>'Classes',
+
+          'term_id'=>$request->term_id,
 
           'program_id'=>$request->program_id,
           'course_id'=>$request->course_id,
@@ -479,6 +484,127 @@ class RoutineController extends Controller
       
   }
 
+  public function routeSchedule(Request $request)
+  {
+
+
+    if ($request->ajax()) {
     
-  
+
+
+      $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
+                          ->join('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
+                          ->join('courses as c','c.id','adm_tran_routine_header.course_id')
+                          ->join('adm_mst_section as s','s.section_id','adm_tran_routine_header.section_id') 
+                          ->select('adm_tran_routine_header.*','t.term_name','p.name as p_name','c.title as c_title','s.name as s_name')
+                          ->get();
+
+                  
+
+
+
+
+      return DataTables::of($shedule_list)
+            ->addIndexColumn()
+
+
+        
+
+
+            ->addColumn('action', function($row){
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <div class="dropdown-divider"></div>
+                            <form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="'.$row->routine_header_id.'" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            </form>
+                        </div>
+                        </div>';
+        
+                return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    } else {
+        // if(!(Gate::check('All Permission') || Gate::check('term.index')))
+        // {
+        //    return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        // }
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        return view(view_admin.'.routine.shedule', $this->data);
+    }      
+
+  }
+
+
+
+  public function routeScheduleDelete(Request $request,$id)
+  {
+    // if(!(Gate::check('All Permission') || Gate::check('term.update')))
+    // {
+    //  return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+     
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = RoutineHeaderModel::findOrFail($request->id);
+              $data->is_deleted ='y';
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Schedule')];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+  /**
+   * Delete
+   * @param Request
+   * @return JSON [success]
+   */
+   public function schduleChangeStatus(Request $request)
+  {
+    // if(!(Gate::check('All Permission') || Gate::check('term.update')))
+    // {
+    //  return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = Terms::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+
+
 }

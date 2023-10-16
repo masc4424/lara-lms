@@ -275,7 +275,7 @@ class ReportsContoller extends Controller
         /*individual question*/
 
         $result = DB::select("
-select 
+        select 
         t2.examination_id
         ,t2.max_weightage
         ,t3.won_weightage
@@ -356,9 +356,6 @@ select
             $xLabels[] = $value->name;
             $highestMarks[] = $value->max_weightage;
             $myMarks[] = $value->won_weightage;
-
-
-
         }
 
 
@@ -368,14 +365,14 @@ select
         $result1= DB::select("
 
 
-            select 
-sum(t4.correct_answer) as correct_answer
-,sum(t4.in_correct_answer) as in_correct_answer
-,sum(t4.not_attem) as not_attem
-,sum(t4.total_number_question) as total_number_question
-FROM
-(
-select 
+        select 
+        sum(t4.correct_answer) as correct_answer
+        ,sum(t4.in_correct_answer) as in_correct_answer
+        ,sum(t4.not_attem) as not_attem
+        ,sum(t4.total_number_question) as total_number_question
+        FROM
+        (
+        select 
         t2.examination_id
         ,t2.student_id
         ,t2.max_weightage
@@ -439,11 +436,7 @@ select
         GROUP by t3.examination_id) as t4
         GROUP by t4.student_id;
 
-
-
-
-
-            ");
+        ");
 
       $Correct =  $result1[0]->total_number_question != 0 ? $result1[0]->correct_answer * 100/$result1[0]->total_number_question :0;
 
@@ -479,13 +472,9 @@ select
       } 
 
       else{
-
-
-            $this->data['program_id'] =  NULL;
-            $this->data['term_id'] = NULL;
-            $this->data['course_id'] = NULL;
-
-
+        $this->data['program_id'] =  NULL;
+        $this->data['term_id'] = NULL;
+        $this->data['course_id'] = NULL;
       } 
     }
 
