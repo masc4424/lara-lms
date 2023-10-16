@@ -35,8 +35,6 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 
 Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 {
-    Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm')->name('student.course_by_programterm');
-    Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('student.exam_by_course');
 
 
     Route::get('/attandance','AttandanceController@attandance')->name('student.attandance');

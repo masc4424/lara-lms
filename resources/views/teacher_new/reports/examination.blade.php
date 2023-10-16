@@ -33,7 +33,7 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.exam_leaderboard')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('student.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
+      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
         <option value="">Term</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
@@ -119,14 +119,7 @@
     </div>
   </div>
 </div>
-<div class="card">
-  <div class="card-header header-elements">
-    <h5 class="card-title mb-0">Student Correct Response Graph</h5>
-  </div>
-  <div class="card-body">
-    <canvas id="studentResponseChart" class="chartjs" data-height="400"></canvas>
-  </div>
-</div>
+
 <div class="card mt-3">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
@@ -168,8 +161,7 @@
 @endsection
 @section('scripts')
 <script>
-  var chartData = JSON.parse('{!!$chartData!!}');
-  var columns = [0,1,2];
+
 </script>
 <script src='{{asset(theme."assets/page/teacher/report_examination.js?v=".time())}}'></script>
 @endsection

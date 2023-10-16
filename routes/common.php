@@ -441,5 +441,11 @@ Route::any('/program_term_course', 'AjaxController@programTearmCourse')->name('a
 
 Route::any('/courseSection', 'AjaxController@courseSection')->name('ajax.courseSection');
 
-Route::any('/sectionTeacher', 'AjaxController@sectionTeacher')->name('ajax.sectionTeacher');
+Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm')->name('ajax.course_by_programterm');
+Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('ajax.exam_by_course');
+
+Route::get('/get-course-by-term','AjaxController@getCourseByTerm')->name('teacher.course_by_term');
+Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('teacher.section_by_course');
+
+
 

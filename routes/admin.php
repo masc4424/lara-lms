@@ -33,9 +33,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             return back();
         });
 
-        Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm')->name('course_by_programterm');
-        Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('section_by_course');
-
+       
         /*Access Module*/
         Route::prefix('access_module')->group(function (){
             Route::get('/','AccessModuleController@index')->name('access_module.index');
