@@ -13,6 +13,7 @@ use Validator;
 use App\Course;
 use App\RoutineModel;
 use App\ProgramModel;
+use App\ExaminationNameModel;
 use App\Terms;
 use App\User;
 
@@ -20,50 +21,264 @@ class ReportsContoller extends Controller
 {
     public function examinations(Request $request)
     {
-        $this->data = array();
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        $this->data['exam_type_id'] = isset($request->exam_type_id) ? $request->exam_type_id : NULL;
+        $this->data['status'] = isset($request->status) ? $request->status : NULL;
+
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $this->data['exam_types'] = ExaminationNameModel::where('is_active','y')->where('client_id',Auth::User()->client_id)->get(['examination_name_id','name']);
+        //dd($this->data['exam_types']->toArray());
+
         return view(view_admin.'.reports.examinations', $this->data);
     }
 
-    public function examination_single(Request $request)
+    public function examination_attendance(Request $request)
     {
         $this->data['title'] = 'Media and Communication';
-        return view(view_admin.'.reports.examination_single', $this->data);
+        return view(view_admin.'.reports.examination_attendance', $this->data);
     }
 
-    public function student_activity(Request $request)
+    public function examination_score(Request $request)
     {
-        $this->data = array();
-        return view(view_admin.'.reports.student_activity', $this->data);
+        $this->data['title'] = 'Media and Communication';
+        return view(view_admin.'.reports.examination_score', $this->data);
     }
 
-    public function teacher_activity(Request $request)
+    public function student_activity_attandance(Request $request)
     {
-        $this->data = array();
-        return view(view_admin.'.reports.teacher_activity', $this->data);
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+        $this->data['qparam'] = '';
+        if(isset($request->term_id) && isset($request->program_id) && isset($request->course_id)) {
+            $this->data['qparam'] = '?term_id='.$request->term_id.'&program_id='.$request->program_id.'&course_id='.$request->course_id;
+            if(isset($request->section_id)) {
+                $this->data['qparam'] .= '&section_id='.$request->section_id;
+            }
+        }
+        $this->data['class_taken'] = 0;
+        $this->data['low_attendance'] = 'N/A';
+        $this->data['report_data'] = array();
+        if($request->course_id && $request->term_id)
+        {
+            $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
+                                    FROM `adm_trn_student_attendence` sa
+                                    INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
+                                    WHERE r.course_id = ".$request->course_id;
+            if($request->section_id)
+            {
+                $class_taken_query .= " AND r.section_id = ".$request->section_id;
+            }
+
+            $class_taken = DB::select($class_taken_query);
+            
+            if(isset($class_taken[0])) {
+                $total_class_taken = $class_taken[0]->total_class_taken;
+                $this->data['class_taken'] = $class_taken[0]->total_class_taken;
+                if($total_class_taken>0) {
+                    $low_attendance_query = "SELECT COUNT(*) as low_attendance FROM (
+                        SELECT
+                            sa.student_id,
+                            ROUND((SUM(IF(sa.attendence_type = '1', 1, 0))*100)/$total_class_taken) AS total
+                        FROM
+                            adm_trn_student_attendence sa
+                        INNER JOIN adm_tran_routine r ON
+                            r.routine_id = sa.routine_id
+                        WHERE
+                            r.course_id = ".$request->course_id;
+
+                    if($request->section_id)
+                    {
+                        $low_attendance_query .= " AND r.section_id = ".$request->section_id;
+                    }
+
+                    $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
+
+
+                    $low_attendance = DB::select($low_attendance_query);
+                    if(isset($low_attendance[0])) {
+                        $this->data['low_attendance'] = $low_attendance[0]->low_attendance;
+                    }
+                } 
+            }
+            $report_query = "SELECT t1.*, ps.roll_no
+                                FROM (
+                                SELECT
+                                    sa.student_id,
+                                    CONCAT(u.fname, ' ', u.lname) AS student_name,
+                                    CONCAT(
+                                        SUBSTRING(u.fname, 1, 1),
+                                        SUBSTRING(u.lname, 1, 1)
+                                    ) AS student_short_name,
+                                    u.user_img AS student_image,
+                                    s.name as section_name,
+                                    SUM(
+                                        IF(sa.attendence_type = '1', 1, 0)
+                                    ) AS attendance
+                                FROM
+                                    adm_trn_student_attendence sa
+                                INNER JOIN adm_tran_routine r ON
+                                    r.routine_id = sa.routine_id
+                                INNER JOIN adm_mst_section s ON
+                                    s.section_id = r.section_id
+                                INNER JOIN users u ON
+                                    u.id = sa.student_id
+                                WHERE
+                                   r.course_id = ".$request->course_id;
+            if($request->section_id) {
+                $report_query   .=  " AND r.section_id = ".$request->section_id;
+            }
+
+            $report_query .= " GROUP BY
+                                    sa.student_id) as t1
+                                INNER JOIN adm_tran_program_student ps ON
+                                    ps.user_id = t1.student_id";
+            
+            $this->data['report_data'] = DB::select($report_query);
+            
+            //dd($this->data['report_data']);
+        }
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        return view(view_admin.'.reports.student_activity_attandance', $this->data);
     }
 
-    public function student_marks(Request $request)
+    public function student_activity_course_performance(Request $request)
     {
-        $this->data = array();
-        return view(view_admin.'.reports.student_marks', $this->data);
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+        $this->data['qparam'] = '';
+        if(isset($request->term_id) && isset($request->program_id) && isset($request->course_id)) {
+            $this->data['qparam'] = '?term_id='.$request->term_id.'&program_id='.$request->program_id.'&course_id='.$request->course_id;
+            if(isset($request->section_id)) {
+                $this->data['qparam'] .= '&section_id='.$request->section_id;
+            }
+        }
+        $this->data['class_taken'] = 0;
+        $this->data['low_attendance'] = 'N/A';
+        $this->data['report_data'] = array();
+        if($request->course_id && $request->term_id)
+        {
+            $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
+                                    FROM `adm_trn_student_attendence` sa
+                                    INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
+                                    WHERE r.course_id = ".$request->course_id;
+            if($request->section_id)
+            {
+                $class_taken_query .= " AND r.section_id = ".$request->section_id;
+            }
+
+            $class_taken = DB::select($class_taken_query);
+            
+            if(isset($class_taken[0])) {
+                $total_class_taken = $class_taken[0]->total_class_taken;
+                $this->data['class_taken'] = $class_taken[0]->total_class_taken;
+                if($total_class_taken>0) {
+                    $low_attendance_query = "SELECT COUNT(*) as low_attendance FROM (
+                        SELECT
+                            sa.student_id,
+                            ROUND((SUM(IF(sa.attendence_type = '1', 1, 0))*100)/$total_class_taken) AS total
+                        FROM
+                            adm_trn_student_attendence sa
+                        INNER JOIN adm_tran_routine r ON
+                            r.routine_id = sa.routine_id
+                        WHERE
+                            r.course_id = ".$request->course_id;
+
+                    if($request->section_id)
+                    {
+                        $low_attendance_query .= " AND r.section_id = ".$request->section_id;
+                    }
+
+                    $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
+
+
+                    $low_attendance = DB::select($low_attendance_query);
+                    if(isset($low_attendance[0])) {
+                        $this->data['low_attendance'] = $low_attendance[0]->low_attendance;
+                    }
+                } 
+            }
+        }
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        return view(view_admin.'.reports.student_activity_course_performance', $this->data);
+    }
+
+
+
+    public function teacher_activity_attandance(Request $request)
+    {
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['teacher_id'] = isset($request->teacher_id) ? $request->teacher_id : NULL;
+        $this->data['qparam'] = '';
+        if(isset($request->term_id) && isset($request->teacher_id)) {
+            $this->data['qparam'] = '?term_id='.$request->term_id.'&teacher_id='.$request->teacher_id;
+        }
+        $this->data['class_taken'] = 0;
+        $this->data['low_attendance'] = 'N/A';
+        $this->data['report_data'] = array();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+        return view(view_admin.'.reports.teacher_activity_attandance', $this->data);
+    }
+
+    public function teacher_activity_course_performance(Request $request)
+    {
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['teacher_id'] = isset($request->teacher_id) ? $request->teacher_id : NULL;
+        $this->data['qparam'] = '';
+        if(isset($request->term_id) && isset($request->teacher_id)) {
+            $this->data['qparam'] = '?term_id='.$request->term_id.'&teacher_id='.$request->teacher_id;
+        }
+        $this->data['class_taken'] = 0;
+        $this->data['low_attendance'] = 'N/A';
+        $this->data['report_data'] = array();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+        return view(view_admin.'.reports.teacher_activity_course_performance', $this->data);
     }
 
     public function course_students(Request $request)
     {
-        $this->data = array();
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
         return view(view_admin.'.reports.course_students', $this->data);
+    }
+
+    public function course_student_lists(Request $request, $course_id, $section_id=NULL)
+    {
+        $this->data['section_id'] = $section_id;
+        $this->data['course_sections'] = DB::table('adm_trn_course_user as cu')
+                                      ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                                      ->join('users','users.id','cu.user_id')
+                                      ->where('cu.client_id',Auth::user()->client_id)
+                                      ->where('cu.course_id',$course_id)
+                                      ->groupBy('cu.section_id')
+                                      ->select(['cu.section_id','sec.name'])
+                                      ->get();
+        return view(view_admin.'.reports.course_student_lists', $this->data);
     }
 
     public function course_teachers(Request $request)
     {
-        $this->data = array();
-        return view(view_admin.'.reports.course_teachers', $this->data);
-    }
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
-    public function course_attendance(Request $request)
-    {
-        $this->data = array();
-        return view(view_admin.'.reports.course_attendance', $this->data);
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        return view(view_admin.'.reports.course_teachers', $this->data);
     }
 
 

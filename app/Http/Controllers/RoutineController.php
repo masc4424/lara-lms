@@ -104,6 +104,7 @@ class RoutineController extends Controller
     return \Response::json(['events' => $calendar_events]);
   }
 
+
   /**
    * Show the form for creating a new resource.
    *

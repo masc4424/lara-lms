@@ -96,7 +96,7 @@
   </div>
 </div>
 
-<form class="row g-2" id="validation-form" method="get" action="{{route('reports.examinations')}}" enctype="multipart/form-data">
+<!-- <form class="row g-2" id="validation-form" method="get" action="{{route('reports.examinations')}}" enctype="multipart/form-data">
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
@@ -143,31 +143,29 @@
       </div>
     </div>
   </div>
-</form>
+</form> -->
 
 <div class="nav-align-top nav-tabs-shadow mt-3 mb-4">
   <ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item">
+      <a
+        href="{{route('reports.examination_attendance',1)}}"
+        class="nav-link"
+        role="tab"
+        aria-controls="navs-top-home"
+        aria-selected="false">
+        Attendance Details
+      </a>
+    </li>
     <li class="nav-item">
       <button
         type="button"
         class="nav-link active"
         role="tab"
         data-bs-toggle="tab"
-        data-bs-target="#navs-top-home"
-        aria-controls="navs-top-home"
-        aria-selected="true">
-        Attendance Details
-      </button>
-    </li>
-    <li class="nav-item">
-      <button
-        type="button"
-        class="nav-link"
-        role="tab"
-        data-bs-toggle="tab"
         data-bs-target="#navs-top-profile"
         aria-controls="navs-top-profile"
-        aria-selected="false">
+        aria-selected="true">
         Exam Score
       </button>
     </li>
@@ -178,37 +176,34 @@
         <table class="datatables-basic table">
           <thead>
             <tr>
-              <th>Student ID</th>
-              <th>Student Name</th>
-              <th>Status</th>
-              <th>Email</th>
-              <th>Log in time</th>
-              <th>Log out time</th>
+              <th>Rank</th>
+              <th>Student</th>
+              <th>Score</th>
+              <th>Correct</th>
+              <th>Incorrect</th>
+              <th>Accuracy</th>
+              <th>Time</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>12345</td>
-              <td>Floyed Bell</td>
-              <td><span class="badge bg-label-danger">Running</span></td>
-              <td>f.bell@gmail.com</td>
-              <td><div class="d-flex flex-column"><span class="emp_name text-truncate">3:00 PM</span><small class="emp_post text-truncate text-muted">on 23-Sep-2023</small></div></div></td>
-              <td><div class="d-flex flex-column"><span class="emp_name text-truncate">3:00 PM</span><small class="emp_post text-truncate text-muted">on 23-Sep-2023</small></div></div></td>
+              <td>1st</td>
+              <td>
+                <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">GG</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Glyn Giacoppo</span><small class="emp_post text-truncate text-muted">12345</small></div></div>
+              </td>
+              <td><div class="d-flex justify-content-start align-items-center">78.5 <sub>/90</sub></div></td>
+              <td><div class="d-flex justify-content-start align-items-center">26 <sub>/30</sub></div></td>
+              <td><div class="d-flex justify-content-start align-items-center">04 <sub>/30</sub></div></td>
+              <td><div class="d-flex justify-content-start align-items-center">78%</div></td>
+              <td><div class="d-flex justify-content-start align-items-center">90 min <sub>/90 min</sub></div></td>
+              <td>
+                <div class="d-inline-block"><a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown"><i class="text-primary ti ti-dots-vertical"></i></a><ul class="dropdown-menu dropdown-menu-end m-0"><li><a href="javascript:;" class="dropdown-item">View Exam Report</a></li></ul></div>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
-    <div class="tab-pane fade" id="navs-top-profile" role="tabpanel">
-      <p>
-        Donut dragée jelly pie halvah. Danish gingerbread bonbon cookie wafer candy oat cake ice
-        cream. Gummies halvah tootsie roll muffin biscuit icing dessert gingerbread. Pastry ice cream
-        cheesecake fruitcake.
-      </p>
-      <p class="mb-0">
-        Jelly-o jelly beans icing pastry cake cake lemon drops. Muffin muffin pie tiramisu halvah
-        cotton candy liquorice caramels.
-      </p>
     </div>
   </div>
 </div>

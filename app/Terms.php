@@ -59,6 +59,10 @@ class Terms extends Model
                     ->where('cs.user_id', '=' , Auth::User()->id)
                     //->groupBy('t.term_id')
                     ->get();
+    } else {
+      $sql = new Terms();
+      return $sql->where('client_id', '=' , Auth::User()->client_id)
+									->get(['term_id','term_name']);
     }
 
     

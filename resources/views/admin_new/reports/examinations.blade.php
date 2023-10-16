@@ -31,72 +31,66 @@
   </div>
 </div>
 <form class="row g-2" id="validation-form" method="get" action="{{route('reports.examinations')}}" enctype="multipart/form-data">
-  <div class="col-md-3 mb-2">
-    <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-      <option value="">Sort By</option>
-      <option value="id_desc">Relevance</option>
-      <option value="date_asc">Date (Old to Recent)</option>
-      <option value="date_desc">Date (Recent to Old)</option>
-    </select>
-  </div>
-  <div class="col-md-2 mb-2">
-    <div class="form-group">
-      <select id="exam_type" name="exam_type" class="form-select select2" data-allow-clear="true" data-placeholder="Exam Type">
-        <option value="">Exam Type</option>
-        <option value="1">Running</option>
-        <option value="2">Upcoming</option>
-        <option value="3">Completed</option>
-      </select>
-    </div>
-  </div>
-  <div class="col-md-2 mb-2">
-    <div class="form-group">
-      <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
-        <option value="">Status</option>
-        <option value="1">Running</option>
-        <option value="2">Upcoming</option>
-        <option value="3">Completed</option>
-      </select>
-    </div>
-  </div>
   <!-- <div class="col-md-2 mb-2">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
       <i class="ti ti-eye me-1"></i>Show Report
     </button>
   </div> -->
   <div class="accordion mt-2" id="accordionExample">
-    <div class="card accordion-item">
+    <div class="card accordion-item active">
       <h2 class="accordion-header" id="headingTwo">
         <button
           type="button"
-          class="accordion-button collapsed"
+          class="accordion-button"
           data-bs-toggle="collapse"
           data-bs-target="#accordionTwo"
-          aria-expanded="false"
+          aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search (Exams)
+          Advance Search
         </button>
       </h2>
       <div
         id="accordionTwo"
-        class="accordion-collapse collapse"
+        class="accordion-collapse collapse show"
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
-          <div class="row justify-content-center">
-            <div class="col-md-3 mb-2">
-              <select id="term" name="term" class="form-select select2" data-allow-clear="true" data-placeholder="Term" style="width:100%">
+          <div class="row justify-content-center1">
+            <div class="col-md-3 mb-3">
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
                 <option value="">Term</option>
+                @foreach($terms as $term)
+                <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
+                @endforeach
               </select>
             </div>
-            <div class="col-md-3 mb-2">
-              <select id="program" name="program" class="form-select select2" data-allow-clear="true" data-placeholder="Programme" style="width:100%">
+            <div class="col-md-3 mb-3">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Programme">
                 <option value="">Programme</option>
+                @foreach($programs as $program)
+                <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
+                @endforeach
               </select>
             </div>
-            <div class="col-md-3 mb-2">
-              <select id="course" name="course" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
+            <div class="col-md-3 mb-3">
+              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
                 <option value="">Course</option>
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="exam_type" name="exam_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Exam Type">
+                <option value="">Exam Type</option>
+                @foreach($exam_types as $exam_type)
+                <option value="{{$exam_type->examination_name_id}}" {{($exam_type->examination_name_id==$exam_type_id) ? 'selected' : ''}}>{{$exam_type->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+                <option value="">Status</option>
+                <option value="1">Running</option>
+                <option value="2">Upcoming</option>
+                <option value="3">Completed</option>
               </select>
             </div>
           </div>
@@ -136,7 +130,7 @@
           <td><div class="d-flex justify-content-start align-items-center">60 <sub>/60  </sub></div></td>
           <td><div class="d-flex justify-content-start align-items-center">09</div></td>
           <td>
-            <a href="{{route('reports.examination_single',1)}}" class="btn btn-icon btn-label-primary waves-effect">
+            <a href="{{route('reports.examination_attendance',1)}}" class="btn btn-icon btn-label-primary waves-effect">
               <span class="ti ti-arrow-right"></span>
             </a>
           </td>
@@ -150,7 +144,7 @@
           <td><div class="d-flex justify-content-start align-items-center">60 <sub>/60  </sub></div></td>
           <td><div class="d-flex justify-content-start align-items-center">09</div></td>
           <td>
-            <a href="{{route('reports.examination_single',1)}}" class="btn btn-icon btn-label-primary waves-effect">
+            <a href="{{route('reports.examination_attendance',1)}}" class="btn btn-icon btn-label-primary waves-effect">
               <span class="ti ti-arrow-right"></span>
             </a>
           </td>
@@ -164,7 +158,7 @@
           <td><div class="d-flex justify-content-start align-items-center">60 <sub>/60  </sub></div></td>
           <td><div class="d-flex justify-content-start align-items-center">09</div></td>
           <td>
-            <a href="{{route('reports.examination_single',1)}}" class="btn btn-icon btn-label-primary waves-effect">
+            <a href="{{route('reports.examination_attendance',1)}}" class="btn btn-icon btn-label-primary waves-effect">
               <span class="ti ti-arrow-right"></span>
             </a>
           </td>
