@@ -1,8 +1,6 @@
 
 <!DOCTYPE html>
 
-<!DOCTYPE html>
-
 @php
 $language = Session::get('changed_language'); //or 'english' //set the system language
 $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
@@ -72,8 +70,13 @@ $met = App\Setting::first();
                   <div class="text-lms fw-bold mt-2">Learning Management System</div>
                 </a>
               </div>
-							<h5 class="mb-1 pt-2 text-center">{{ __('frontstaticword.ForgotPassword') }} 🔒</h5>
-							<p class="mb-4 text-center">Enter your email and we'll send you instructions to reset your password</p>
+							<h5 class="mb-3 pt-2 text-center">{{ __('frontstaticword.ForgotPassword') }} 🔒</h5>
+							<!-- <p class="mb-4 text-center">Enter your email and we'll send you instructions to reset your password</p> -->
+              @if (session('status'))
+              <div class="alert alert-success align-items-center text-center" role="alert">
+                {{ session('status') }}
+              </div>
+              @endif
               <!-- /Logo -->
 							@if($errors->first('email'))
               <div class="alert alert-danger align-items-center text-center" role="alert">
@@ -81,6 +84,7 @@ $met = App\Setting::first();
 							</div>
 							@endif
 
+              @if(!session('status'))
               <form id="formAuthentication" class="mb-3" action="{{ route('password.email') }}" method="POST">
                 @csrf
                 <div class="mb-3">
@@ -98,7 +102,7 @@ $met = App\Setting::first();
                   <button class="btn btn-primary d-grid w-100" type="submit">{{ __('frontstaticword.SendPasswordResetLink') }}</button>
                 </div>
               </form>
-
+              @endif
 							<div class="text-center">
 								<a href="{{ route('admin.index') }}">
 									<i class="ti ti-chevron-left scaleX-n1-rtl"></i>

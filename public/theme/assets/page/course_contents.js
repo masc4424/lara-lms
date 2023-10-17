@@ -1,5 +1,5 @@
 'use strict';
-var globalCourseId, globalTemplateId, globalStructId;
+var globalCourseId, globalTemplateId=0, globalStructId=0;
 
 $(function () {
   globalCourseId = $('#courseStructure0').data('course-id');
@@ -137,6 +137,40 @@ $(document).on('click', '.form-open', function() {
       toastr.error("Something went wrong! Please try again");
     }
   });   
+})
+
+// Change Status
+$(document).on('click', '.change-status', function() {
+  var id = $(this).data('id'),
+      status = $(this).data('inverse-status'),
+      ajaxUpdateStatusUrl = $(this).data('action');
+  if(id && status)
+  {
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"post",
+      url: ajaxUpdateStatusUrl,
+      dataType : "json",
+      data: {id:id,status:status},
+      success:function(response){
+        if(response.error) {
+          toastr.error(response.error);
+        } else { 
+          toastr.success(response.success);
+          initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+            function(resHtml) {
+              $('#courseStructure'+globalStructId).html(resHtml);
+            }
+          );
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  }   
 })
 
 $(document).on('submit', '.form-delete', function(event) {
