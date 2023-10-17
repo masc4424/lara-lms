@@ -30,10 +30,22 @@
     </div>
   </div>
 </div>
-<form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.exam_leaderboard')}}" enctype="multipart/form-data">
+
+
+<form class="row g-2" id="validation-form" method="get" action="{{route('teacher.reports.examination')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
+      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Programme">
+        <option value="">Programme</option>
+        @foreach($programs as $program)
+        <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
         <option value="">Term</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
@@ -43,15 +55,15 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course">
+      <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="exam_id" data-next-url="{{route('ajax.exam_by_course')}}" data-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="Course">
         <option value="">Course</option>
       </select>
     </div>
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Section">
-        <option value="">Section</option>
+      <select id="exam_id" name="exam_id" class="form-select select2" data-allow-clear="true" data-placeholder="Exam">
+        <option value="">Exam</option>
       </select>
     </div>
   </div>
@@ -61,7 +73,8 @@
     </button>
   </div>
 </form>
-@if(!$course_id)
+
+@if($exam_id)
 <div class="card mt-3 mb-3">
   <div class="card-widget-separator-wrapper">
     <div class="card-body card-widget-separator">
@@ -73,7 +86,7 @@
                 <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                   <div>
                     <h6 class="mb-2">Total marks</h6>
-                    <p class="mb-0 fw-medium">120</p>
+                    <p class="mb-0 fw-medium">{{$exam_info->total_marks}}</p>
                   </div>
                 </div>
                 <hr class="d-none d-sm-block d-lg-none me-4">
@@ -82,7 +95,7 @@
                 <div class="d-flex justify-content-between align-items-start card-widget-2 pb-3 pb-sm-0">
                   <div>
                     <h6 class="mb-2">Total Question</h6>
-                    <p class="mb-0 fw-medium">36</p>
+                    <p class="mb-0 fw-medium">{{$exam_info->max_attempt_question}}</p>
                   </div>
                 </div>
                 <hr class="d-none d-sm-block d-lg-none">
@@ -91,7 +104,7 @@
                 <div class="d-flex justify-content-between align-items-start card-widget-2 pb-3 pb-sm-0">
                   <div>
                     <h6 class="mb-2">Duration</h6>
-                    <p class="mb-0 fw-medium">60 mins</p>
+                    <p class="mb-0 fw-medium">{{$exam_info->duration}} mins</p>
                   </div>
                 </div>
                 <hr class="d-none d-sm-block d-lg-none">
@@ -100,7 +113,7 @@
                 <div class="d-flex justify-content-between align-items-start">
                   <div>
                     <h6 class="mb-2">Passing Marks</h6>
-                    <p class="mb-0 fw-medium">28</p>
+                    <p class="mb-0 fw-medium">{{$exam_info->pass_marks}}</p>
                   </div>
                 </div>
               </div>
@@ -111,7 +124,7 @@
         <div class="col-sm-12 col-lg-6">
           <div class="d-flex align-items-md-center justify-content-between align-items-start card-widget-2 pb-3 pb-sm-0">
             <div>
-              <h6 class="mb-2">Question in which students performed least were 03,04,13,20</h6>
+             
             </div>
           </div>
         </div>
@@ -131,21 +144,23 @@
           <th>Correct</th>
           <th>Incorrect</th>
           <th>Accuracy</th>
-          <th>Time</th>
+          
         </tr>
       </thead>
       <tbody>
+        @foreach($Rank_list as $key=>$value)
         <tr>
           <td>1st</td>
           <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">GG</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Glyn Giacoppo</span><small class="emp_post text-truncate text-muted">12345</small></div></div>
+            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">{{$value->fname ? strtoupper(substr($value->fname,0,1)) : ''}} {{$value->lname ? strtoupper(substr($value->lname,0,1)) : ''}}</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}}</span><small class="emp_post text-truncate text-muted">{{$value->id}}</small></div></div>
           </td>
-          <td><div class="d-flex justify-content-start align-items-center">78.5 <sub>/90</sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">26 <sub>/30</sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">04 <sub>/30</sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">78%</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">90 min <sub>/90 min</sub></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->get_marks}} <sub>/{{$value->total_question}}</sub></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->get_correct}} <sub>/{{$value->total_question}}</sub></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->get_incorrect}} <sub>/{{$value->total_question}}</sub></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{round(100*$value->get_marks/$value->total_marks,2)}}%</div></td>
+          
         </tr>
+        @endforeach
       </tbody>
     </table>
   </div>

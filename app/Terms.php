@@ -57,7 +57,7 @@ class Terms extends Model
                     // ->where('courses.is_active', '=' , 'y')
                     // ->where('t.is_active', '=' , 'y')
                     ->where('cs.user_id', '=' , Auth::User()->id)
-                    //->groupBy('t.term_id')
+                    ->groupBy('t.term_id')
                     ->get();
     } else {
       $sql = new Terms();
