@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'signature' => env('MAIL_FROM_NAME', 'Laravel Team'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
