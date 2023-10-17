@@ -33,9 +33,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             return back();
         });
 
-        Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm')->name('course_by_programterm');
-        Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('section_by_course');
-
+       
         /*Access Module*/
         Route::prefix('access_module')->group(function (){
             Route::get('/','AccessModuleController@index')->name('access_module.index');
@@ -485,6 +483,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/', 'RoutineController@index')->name('routine.index');
             Route::any('/fetch-events', 'RoutineController@fetch_events')->name('routine.fetch_events');
             Route::any('/create', 'RoutineController@create')->name('routine.create');
+            
+            Route::any('/route_schedule', 'RoutineController@routeSchedule')->name('routine.route_schedule');
+            Route::post('/route_schedule/delete/{id}','RoutineController@routeScheduleDelete')->name('routine.routeScheduleDelete');
+            Route::post('/route_schedule/change-status','TermsController@schduleChangeStatus')->name('routine.schduleChangeStatus');
+
             Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('routine.join_online_class');
         });
 

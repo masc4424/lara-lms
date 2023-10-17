@@ -145,7 +145,7 @@
 
   <!-- Routine -->
 
-  <li class="menu-item {{ Nav::hasSegment(['omp','routine'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['omp','routine','route_schedule'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }}">{{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }}</div>
@@ -158,6 +158,14 @@
           <div data-i18n="OMP {{ __('adminstaticword.Details')}}">OMP {{ __('adminstaticword.Details')}}</div>
         </a>
       </li>
+
+      <li class="menu-item {{ Nav::isRoute('routine.route_schedule') }}">
+        <a href="{{route('routine.route_schedule')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-calendar"></i>
+          <div data-i18n="{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}">{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}</div>
+        </a>
+      </li>
+
 
       <li class="menu-item {{ Nav::isRoute('routine.index') }}">
         <a href="{{route('routine.index')}}" class="menu-link">

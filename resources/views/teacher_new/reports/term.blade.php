@@ -30,7 +30,7 @@
     </div>
   </div>
 </div>
-<form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.exam_leaderboard')}}" enctype="multipart/form-data">
+<form class="row g-2" id="validation-form" method="get" action="{{route('teacher.reports.term')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="Term">
