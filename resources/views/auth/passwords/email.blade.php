@@ -74,6 +74,7 @@ $met = App\Setting::first();
               </div>
 							<h5 class="mb-1 pt-2 text-center">{{ __('frontstaticword.ForgotPassword') }} 🔒</h5>
 							<p class="mb-4 text-center">Enter your email and we'll send you instructions to reset your password</p>
+              @include('admin.message')
               <!-- /Logo -->
 							@if($errors->first('email'))
               <div class="alert alert-danger align-items-center text-center" role="alert">
