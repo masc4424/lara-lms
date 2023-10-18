@@ -47,7 +47,7 @@
     </button>
   </div>
 </form>
-@if(!$term_id)
+@if(count($reports_result))
 <div class="card mt-3">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
@@ -64,30 +64,22 @@
         </tr>
       </thead>
       <tbody>
+
+        @foreach($reports_result as $key=>$value)
         <tr>
           <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">12345</small></div></div>
+            <div class="d-flex justify-content-start align-items-center user-name"><div class="d-flex flex-column"><span class="emp_name text-truncate">{{$value->title}}</span><small class="emp_post text-truncate text-muted">{{$value->course_code}}</small></div></div>
           </td>
-          <td><div class="d-flex justify-content-start align-items-center">18 <sub>/35</sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">18 <sub>/35</sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">18 <sub>/35</sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">03</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">06</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">09</div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->total_get_class}} <sub>/ {{$value->total_class}}</sub></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->total_publish}}<sub>/{{$value->total_content}}</sub></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->total_unpublish}} <sub>/{{$value->total_content}}</sub></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->total_exam}}</div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->total_quize}}</div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->total_asessment}}</div></td>
           <td><div class="d-flex justify-content-start align-items-center">1 day ago</div></td>
         </tr>
-        <tr>
-          <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">12345</small></div></div>
-          </td>
-          <td><div class="d-flex justify-content-start align-items-center">18 <sub>/35</sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">18 <sub>/35</sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">18 <sub>/35</sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">03</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">06</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">09</div></td>
-          <td><div class="d-flex justify-content-start align-items-center">1 day ago</div></td>
-        </tr>
+        @endforeach
+  
       </tbody>
     </table>
   </div>

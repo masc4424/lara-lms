@@ -448,5 +448,7 @@ Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('ajax.e
 Route::get('/get-course-by-term','AjaxController@getCourseByTerm')->name('teacher.course_by_term');
 Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('teacher.section_by_course');
 
+Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectionTeacher');
+
 
 

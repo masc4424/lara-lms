@@ -293,8 +293,8 @@ class ReportsContoller extends Controller
 
 
 
-        /*
-
+        
+        $this->data['reports_result'] = array();
 
         if($request->term_id)
         {
@@ -302,92 +302,145 @@ class ReportsContoller extends Controller
             $sql = DB::select("
 
                 SELECT
-                t3.`user_id`
-                ,t3.`term_id`
-                ,t3.course_id
-                ,t3.title
-                ,t3.course_code
-                ,COALESCE(t3.total_content,0) as total_content
+                t4.*
+                ,t5.total_class
+                ,t5.total_get_class
 
-                ,t3.exam_type
-                ,sum(t3.exam) as total_exam
-                ,sum(t3.attemp_exam) as total_attemp_exam
-                ,sum(t3.asessment) as total_asessment
-                ,sum(t3.attemp_asessment) as total_attemp_asessment
-                ,sum(t3.quize) as total_quize
-                ,sum(t3.attemp_quize) as total_attemp_quize
-                  
-                FROM
-                (
-
-                select
-                t1.*
-                ,t2.exam_type
-                ,if(t2.exam_type = 'e',1,0) as exam
-                ,if(t2.exam_type = 'a',1,0) as asessment
-                ,if(t2.exam_type = 'q',1,0) as quize
-                
-                      
-                ,t2.examination_id
-                ,t2.examination_name_id
-
-                ,t2.student_id
-                ,t2.start_time
-                ,t2.end_at
-                FROM
-                (
-
+                FROM(
                 SELECT
-                    
-                     cs.`course_student_id`
-                    ,cs.`course_id`
-                    ,cs.`section_id`
-                    ,cs.`user_id`
-                    ,cs.`term_id`
-                    ,c.title
-                    ,c.course_code
-                    ,count(cc.course_content_id) as total_content
-                   
-                    
-                    
+                t3.`term_id`,
+                t3.course_id,
+                t3.title,
+                t3.course_code,
+                COALESCE(t3.total_content, 0) AS total_content,
+                COALESCE(t3.total_publish, 0) AS total_publish,
+                COALESCE(t3.total_unpublish, 0) AS total_unpublish,
+                t3.exam_type,
+                SUM(t3.exam) AS total_exam,
+                SUM(t3.asessment) AS total_asessment,
+                SUM(t3.quize) AS total_quize
+
                 FROM
-                    `adm_tran_course_student` as cs
-                    JOIN courses as c on cs.course_id = c.id
-                    JOIN adm_tran_course_structure as cstr on cstr.course_id = c.id
-                    LEFT JOIN adm_tran_course_structure_content_session as cscs on cscs.course_structure_id = cstr.course_structure_id and cscs.course_content_id is not null
-                    left JOIN adm_tran_course_content as cc on cc.course_content_id = cscs.course_content_id
-                    -- LEFT JOIN adm_tran_course_student_performance as csp on csp.course_structure_content_session_id = cscs.course_structure_content_session_id and cs.user_id = csp.student_id
-                    
+                (
+                SELECT
+                t1.*,
+                t2.exam_type,
+                IF(t2.exam_type = 'e', 1, 0) AS exam,
+                IF(t2.exam_type = 'a', 1, 0) AS asessment,
+                IF(t2.exam_type = 'q', 1, 0) AS quize,
+                t2.examination_id,
+                t2.examination_name_id
+
+                FROM
+                (
+                SELECT
+                        cs.`course_id`,
+                        cs.`section_id`,
+                        cs.`term_id`,
+                        c.title,
+                        c.course_code,
+                        COUNT(cc.course_content_id) AS total_content,
+                        SUM(if(cscs.is_active = 'y',1,0)) as total_publish,
+                        SUM(if(cscs.is_active = 'n',1,0)) as total_unpublish
+                    FROM
+                        `adm_trn_course_user` AS cs
+                    JOIN courses AS c
+                    ON
+                        cs.course_id = c.id and cs.user_id=".Auth::User()->id."
+                    JOIN adm_tran_course_structure AS cstr
+                    ON
+                        cstr.course_id = c.id
+                    LEFT JOIN adm_tran_course_structure_content_session AS cscs
+                    ON
+                        cscs.course_structure_id = cstr.course_structure_id AND cscs.course_content_id IS NOT NULL
+                    LEFT JOIN adm_tran_course_content AS cc
+                    ON
+                        cc.course_content_id = cscs.course_content_id
+
                 WHERE
-                   
-                    c.term_id=".$request->term_id."
-                
-                   GROUP by cs.course_id) as t1
-                   
-                   left JOIN
-                   (
-                       SELECT
-                    e.exam_type
-                    ,e.examination_id
-                    ,e.examination_name_id
-                    ,ecd.course_id
-                  
+                c.term_id = ".$request->term_id." and cs.user_id = ".Auth::User()->id."
+                GROUP BY
+                cs.course_id
+                ) AS t1
+
+
+
+                LEFT JOIN(
+                SELECT
+                e.exam_type,
+                e.examination_id,
+                e.examination_name_id,
+                ecd.course_id
                 FROM
-                    `adm_tran_examination` as e
-                    JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id=ec.examination_configuration_id
-                    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id and ecd.course_id is not null
-                    -- JOIN adm_tran_assign_exam_student as aes on aes.examination_id = e.examination_id
-                       
-                    ) as t2 on t1.course_id = t2.course_id and t1.user_id = t2.student_id
-                      ) as t3 where t3.course_id is not null and t3.user_id is not null GROUP by t3.user_id,t3.exam_type,t3.course_id;
+                `adm_tran_examination` AS e
+                JOIN adm_mst_examination_configuration AS ec
+                ON
+                e.exam_configuration_id = ec.examination_configuration_id
+                JOIN adm_mst_examination_configuration_details AS ecd
+                ON
+                ecd.examination_configuration_id = ec.examination_configuration_id AND ecd.course_id IS NOT NULL
+                JOIN adm_tran_assign_exam_student AS aes
+                ON
+                aes.examination_id = e.examination_id
+                ) AS t2
+                ON
+                t1.course_id = t2.course_id
+
+                ) AS t3
+                WHERE
+                t3.course_id IS NOT NULL
+                GROUP BY
+
+                t3.exam_type,
+                t3.course_id) as t4
+
+
+                left JOIN(
+                select t1.*
+                ,sum(if(t2.id,1,0)) as total_get_class
+                FROM
+                (
+                SELECT
+                r.routine_id
+                ,COUNT(r.routine_id) as total_class
+                ,c.title
+                ,c.course_code
+                ,c.id   
+                ,r.date
+                FROM
+                `adm_tran_routine` as r
+                JOIN courses as c on c.id=r.course_id
+                WHERE
+                NOW() >= r.`date`
+
+                GROUP by c.id) as t1
+                LEFT JOIN(
+                SELECT
+
+                c.id
+
+
+                FROM
+                `adm_tran_routine` as r
+                JOIN courses as c on c.id=r.course_id
+                JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id
+
+                WHERE
+                NOW() >= r.`date`
+
+                GROUP by c.id,r.date) as t2 on t1.id = t2.id
+                GROUP by t1.id) as t5 on t5.id= t4.course_id;
 
             ");
 
+
                 
-            dd($sql);
+        
             $this->data['reports_result'] = $sql;
 
-        }*/
+            //dd( $this->data['reports_result']);
+
+        }
         return view(view_teacher.'.reports.term', $this->data);
     }
 

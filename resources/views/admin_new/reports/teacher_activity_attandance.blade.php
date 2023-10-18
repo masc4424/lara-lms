@@ -57,7 +57,7 @@
     </button>
   </div>
 </form>
-@if($teacher_id)
+@if(!empty($reports_result))
 <div class="nav-align-top nav-tabs-shadow mb-4">
   <ul class="nav nav-tabs" role="tablist">
     <li class="nav-item">
@@ -96,26 +96,20 @@
             </tr>
           </thead>
           <tbody>
+
+            @foreach($reports_result as $key=>$value)
             <tr>
               <td>
                 <div class="d-flex justify-content-start align-items-center user-name">
-                  <div class="d-flex flex-column"><span class="emp_name text-truncate">History</span><small class="emp_post text-truncate text-muted">MBA 2023-2024</small></div>
+                  <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$value->title}}</span><small class="emp_post text-truncate text-muted">{{$value->course_code}}</small></div>
                 </div>
               </td>
-              <td><div class="d-flex justify-content-start align-items-center">Section A</div></td>
-              <td><div class="d-flex justify-content-start align-items-center">09</div></td>
-              <td><div class="d-flex justify-content-start align-items-center">01</div></td>
+              <td><div class="d-flex justify-content-start align-items-center">{{$value->section_name}}</div></td>
+              <td><div class="d-flex justify-content-start align-items-center">{{$value->total_get_class}}</div></td>
+              <td><div class="d-flex justify-content-start align-items-center">{{$value->total_class - $value->total_get_class}}</div></td>
             </tr>
-            <tr>
-              <td>
-                <div class="d-flex justify-content-start align-items-center user-name">
-                  <div class="d-flex flex-column"><span class="emp_name text-truncate">History</span><small class="emp_post text-truncate text-muted">MBA 2023-2024</small></div>
-                </div>
-              </td>
-              <td><div class="d-flex justify-content-start align-items-center">Section A</div></td>
-              <td><div class="d-flex justify-content-start align-items-center">11</div></td>
-              <td><div class="d-flex justify-content-start align-items-center">01</div></td>
-            </tr>
+            @endforeach
+       
           </tbody>
         </table>
       </div>

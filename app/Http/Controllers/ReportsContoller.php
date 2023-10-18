@@ -226,6 +226,59 @@ class ReportsContoller extends Controller
         $this->data['report_data'] = array();
         $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+
+        $this->data['reports_result'] = array();
+        if($request->term_id && $request->teacher_id)
+        {
+            $sql = DB::select("
+
+
+                select t1.*
+                ,sum(if(t2.id,1,0)) as total_get_class
+                FROM
+                (
+                SELECT
+                r.routine_id
+                ,COUNT(r.routine_id) as total_class
+                ,c.title
+                ,c.course_code
+                ,c.id   
+                ,r.date
+                ,r.section_id 
+                ,se.name as section_name
+                FROM
+                `adm_tran_routine` as r
+                JOIN courses as c on c.id=r.course_id
+                JOIN adm_mst_section as se on se.section_id = r.section_id    
+                WHERE
+                NOW() >= r.`date` and c.term_id=".$request->term_id." and r.user_id=".$request->teacher_id."
+
+                GROUP by c.id) as t1
+                LEFT JOIN(
+                SELECT
+
+                c.id
+
+
+                FROM
+                `adm_tran_routine` as r
+                JOIN courses as c on c.id=r.course_id
+                JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id
+
+                WHERE
+                NOW() >= r.`date` and  c.term_id =".$request->term_id." and r.user_id =".$request->teacher_id."
+
+                GROUP by c.id,r.date) as t2 on t1.id = t2.id
+                GROUP by t1.id,t1.section_id;
+
+
+
+                ");
+
+            $this->data['reports_result'] = $sql;
+
+        }
+
         return view(view_admin.'.reports.teacher_activity_attandance', $this->data);
     }
 
@@ -242,6 +295,54 @@ class ReportsContoller extends Controller
         $this->data['report_data'] = array();
         $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+
+
+        $this->data['reports_result'] = array();
+        if($request->term_id && $request->teacher_id)
+        {
+            $sql = DB::select("
+
+
+                SELECT
+                cs.`course_id`,
+                cs.`section_id`,
+                cs.`term_id`,
+                c.title,
+                c.course_code,
+                COUNT(cc.course_content_id) AS total_content,
+                SUM(if(cscs.is_active = 'y',1,0)) as total_publish,
+                SUM(if(cscs.is_active = 'n',1,0)) as total_unpublish
+                FROM
+                `adm_trn_course_user` AS cs
+                JOIN courses AS c
+                ON
+                cs.course_id = c.id and cs.user_id=".$request->teacher_id."
+                JOIN adm_tran_course_structure AS cstr
+                ON
+                cstr.course_id = c.id
+                LEFT JOIN adm_tran_course_structure_content_session AS cscs
+                ON
+                cscs.course_structure_id = cstr.course_structure_id AND cscs.course_content_id IS NOT NULL
+                LEFT JOIN adm_tran_course_content AS cc
+                ON
+                cc.course_content_id = cscs.course_content_id
+
+                WHERE
+                c.term_id = ".$request->term_id." and cs.user_id = ".$request->teacher_id."
+                GROUP BY
+                cs.course_id
+
+
+
+                ");
+
+            $this->data['reports_result'] = $sql;
+
+           
+    
+        }
+
+
         return view(view_admin.'.reports.teacher_activity_course_performance', $this->data);
     }
 
