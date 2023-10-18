@@ -144,6 +144,11 @@ $(document).on('click', '.change-status', function() {
   var id = $(this).data('id'),
       status = $(this).data('inverse-status'),
       ajaxUpdateStatusUrl = $(this).data('action');
+      // if($(this).data('parent-template-id') && $(this).data('parent-structure'))
+      // {
+      //   globalTemplateId = $(this).data('parent-template-id');
+      //   globalStructId = $(this).data('parent-structure');
+      // }
   if(id && status)
   {
     $.ajax({
@@ -250,6 +255,7 @@ async function initDataList(courseId, templateId, structId)
       url: ajaxUrl,
       success:function(data){
         resolve(data.html);
+        console.log(globalTemplateId,globalStructId);
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         Swal.fire({title: 'Error!', text: errorThrown, icon: 'warning', confirmButtonText: 'Ok'})
