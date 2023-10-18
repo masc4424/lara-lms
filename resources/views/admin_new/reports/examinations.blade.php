@@ -57,7 +57,7 @@
         <div class="accordion-body">
           <div class="row justify-content-center1">
             <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
                 <option value="">Term</option>
                 @foreach($terms as $term)
                 <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
@@ -65,7 +65,7 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Programme">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Programme">
                 <option value="">Programme</option>
                 @foreach($programs as $program)
                 <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>

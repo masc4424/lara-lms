@@ -1006,9 +1006,14 @@ class AjaxController extends Controller
             }
            
             $course = $course->where('courses.client_id', Auth::User()->client_id)
-                                            ->where('courses.is_active', 'y')
-                                            ->where('cs.user_id', Auth::User()->id)
-                                            ->pluck('courses.title','courses.id')->all();
+            ->where('courses.is_active', 'y');
+            if(Auth::User()->type == 't')
+            {
+            $course = $course->where('cs.user_id', Auth::User()->id);
+            }
+
+
+            $course = $course->pluck('courses.title','courses.id')->all();
         }
         return response()->json($course);
     }
@@ -1058,9 +1063,14 @@ class AjaxController extends Controller
                                             ->where('cs.course_id', $course_id)
                                             ->where('cs.client_id', Auth::User()->client_id)
                                             ->where('adm_mst_section.client_id', Auth::User()->client_id)
-                                            ->where('adm_mst_section.is_active', 'y')
-                                            ->where('cs.user_id', Auth::User()->id)
-                                            ->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+                                            ->where('adm_mst_section.is_active', 'y');
+                                            if( Auth::User()->type == 't')
+                                            {
+                                            $course =  $course->where('cs.user_id', Auth::User()->id);  
+                                            }
+
+                                            
+                                            $course =  $course->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
         return response()->json($course);
     }
 

@@ -49,6 +49,7 @@ class ReportsContoller extends Controller
 
     public function student_activity_attandance(Request $request)
     {
+
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -144,6 +145,7 @@ class ReportsContoller extends Controller
         }
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+
         return view(view_admin.'.reports.student_activity_attandance', $this->data);
     }
 
@@ -338,7 +340,7 @@ class ReportsContoller extends Controller
 
             $this->data['reports_result'] = $sql;
 
-           
+
     
         }
 
