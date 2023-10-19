@@ -130,6 +130,6 @@
 <script>
   var columns = [0,1,2,3];
 </script>
-<script src='{{asset(theme."assets/page/teacher/report_attendance.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/report_teacher_activity.js?v=".time())}}'></script>
 @endsection
 
