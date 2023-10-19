@@ -939,6 +939,7 @@ return [
     'ClientID'=>'Client ID',
     'ClientSecret'=>'Client Secret',
     'OnlineClass'=>'Online Class',
+    'BulkAction' => 'Bulk Action',
 
 
 

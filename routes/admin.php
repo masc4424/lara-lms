@@ -595,6 +595,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             */
         });
 
+        /* Bulk import */
+        Route::prefix('bulk-import')->group(function (){
+            Route::any('/','BulkImportContoller@index')->name('bulkimport.index');
+        });
+
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
         Route::any('childcategory','ChildcategoryController@index')->name('childcategory.index');
         
