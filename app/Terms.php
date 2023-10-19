@@ -13,8 +13,6 @@ class Terms extends Model
   protected $fillable = [ 'client_id', 'academic_group_id', 'academic_struct_id', 'term_serial_id', 'term_name', 'start_date', 'end_date', 'is_active' ];
   protected $appends = ['expires_on'];
 
-
-
   public static function getClientTerms($client_id=null)
   {
     $sql = new Terms();
@@ -27,24 +25,47 @@ class Terms extends Model
       
   }
 
-
   public function getExpiresOnAttribute()
   {
     return \Carbon\Carbon::createFromFormat('Y-m-d', $this->end_date)->format('d-M-Y');
   }
 
-  public static function getStudentTerms()
+  public static function getUserTerms($user_type)
   {
-    return Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
-                      ->join('adm_trn_term as t','t.term_id','courses.term_id')
-                      ->join('users as u','cs.user_id','u.id')
-                      ->select(['t.term_id', 't.term_name'])
-                      ->where('courses.client_id', '=' , Auth::User()->client_id)
-                      ->where('t.client_id', '=' , Auth::User()->client_id)
-                      ->where('courses.is_active', '=' , 'y')
-                      ->where('t.is_active', '=' , 'y')
-                      ->where('cs.user_id', '=' , Auth::User()->id)
-                      ->get();
+    if($user_type == 's') 
+    {
+      return Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
+                    ->join('adm_trn_term as t','t.term_id','courses.term_id')
+                    ->join('users as u','cs.user_id','u.id')
+                    ->select(['t.term_id', 't.term_name'])
+                    ->where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->where('t.client_id', '=' , Auth::User()->client_id)
+                    ->where('courses.is_active', '=' , 'y')
+                    ->where('t.is_active', '=' , 'y')
+                    ->where('cs.user_id', '=' , Auth::User()->id)
+                    ->groupBy('t.term_id')
+                    ->get();
+    } 
+    else if($user_type == 't') 
+    {
+      return Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
+                    ->join('adm_trn_term as t','t.term_id','cs.term_id')
+                    ->join('users as u','cs.user_id','u.id')
+                    ->select(['t.term_id', 't.term_name'])
+                    // ->where('courses.client_id', '=' , Auth::User()->client_id)
+                    // ->where('t.client_id', '=' , Auth::User()->client_id)
+                    // ->where('courses.is_active', '=' , 'y')
+                    // ->where('t.is_active', '=' , 'y')
+                    ->where('cs.user_id', '=' , Auth::User()->id)
+                    ->groupBy('t.term_id')
+                    ->get();
+    } else {
+      $sql = new Terms();
+      return $sql->where('client_id', '=' , Auth::User()->client_id)
+									->get(['term_id','term_name']);
+    }
+
+    
   }
 
 }

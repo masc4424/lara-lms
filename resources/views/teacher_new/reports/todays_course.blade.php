@@ -102,7 +102,7 @@
     <table class="datatables-basic table">
       <thead class="bg-body bg-label-primary btn-gray">
         <tr>
-          <th>Course Name</th>
+          <th>Class Name</th>
 
           <th>Section</th>
 
@@ -112,7 +112,7 @@
 
           <th>Location</th>
           <th>Teacher</th>
-          <th>Student Attendence</th>
+          <th>View Students</th>
           
         </tr>
       </thead>

@@ -33,6 +33,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             return back();
         });
 
+       
         /*Access Module*/
         Route::prefix('access_module')->group(function (){
             Route::get('/','AccessModuleController@index')->name('access_module.index');
@@ -154,7 +155,6 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/delete/{id}','MasterSetupController@delete')->name('master_setup.delete');
             Route::post('/change-status','MasterSetupController@change_status')->name('master_setup.change_status');
         });
-
 
 
 
@@ -391,11 +391,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::prefix('contents')->group(function (){
                 Route::any('/{id}','CourseController@content')->name('course.content')->where('id', '[0-9]+');
                 Route::any('/structure/{id}/{sid?}','CourseController@content_structure')->name('course.content_structure');
-                
                 Route::any('delete-structure/{id}/{sid}','CourseController@delete_structure')->name('course.delete_structure');
+                Route::post('/change-structure-status','CourseController@change_structure_status')->name('course.structure_change_status');
                 Route::any('/data/{id}/{sid}/{cid?}','CourseController@content_data')->name('course.content_data');
                 Route::any('view/{id}/{content_session_id}','CourseController@view_content')->name('course.view_content');
                 Route::any('delete/{id}/{content_session_id}','CourseController@delete_content')->name('course.delete_content');
+                Route::post('/change-content-status','CourseController@change_content_status')->name('course.content_change_status');
             });
 
             Route::prefix('students')->group(function (){
@@ -483,6 +484,41 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/', 'RoutineController@index')->name('routine.index');
             Route::any('/fetch-events', 'RoutineController@fetch_events')->name('routine.fetch_events');
             Route::any('/create', 'RoutineController@create')->name('routine.create');
+            
+            Route::any('/route_schedule', 'RoutineController@routeSchedule')->name('routine.route_schedule');
+            Route::post('/route_schedule/delete/{id}','RoutineController@routeScheduleDelete')->name('routine.routeScheduleDelete');
+            Route::post('/route_schedule/change-status','TermsController@schduleChangeStatus')->name('routine.schduleChangeStatus');
+
+            Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('routine.join_online_class');
+        });
+
+        /* OMP Setup*/
+        Route::prefix('omp')->group(function (){
+            Route::any('/', 'OmpController@index')->name('omp.index');
+           
+
+            Route::any('/','OmpController@index')->name('omp.index');
+            Route::any('/create','OmpController@create')->name('omp.create');
+            Route::any('/update/{id}','OmpController@update')->name('omp.update');
+            Route::any('/delete/{id}','OmpController@delete')->name('omp.delete');
+            Route::any('/view/{id}','OmpController@view')->name('omp.view');
+            Route::any('/download-attachment/{id}','OmpController@download')->name('omp.download');
+            Route::post('/change-status','OmpController@change_status')->name('omp.change_status');
+
+
+        });
+
+
+        Route::prefix('zoom')->group(function (){
+            Route::get('setting','ZoomController@setting')->name('zoom.setting');
+            Route::get('dashboard','ZoomController@dashboard')->name('zoom.index');
+            Route::post('token/update','ZoomController@updateToken')->name('updateToken');
+            Route::get('create/meeting','ZoomController@create')->name('meeting.create');
+            Route::delete('delete/meeting/{id}','ZoomController@delete')->name('zoom.delete');
+            Route::post('store/new/meeting','ZoomController@store')->name('zoom.store');
+            Route::get('edit/meeting/{meetingid}','ZoomController@edit')->name('zoom.edit');
+            Route::post('update/meeting/{meetingid}','ZoomController@updatemeeting')->name('zoom.update');
+            Route::get('show/meeting/{meetingid}','ZoomController@show')->name('zoom.show');
         });
 
         Route::prefix('announcement')->group(function (){
@@ -496,6 +532,22 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
         /* Report Management */
         Route::prefix('report')->group(function (){
+
+            Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
+            Route::any('/examinations/attendance/{id}','ReportsContoller@examination_attendance')->name('reports.examination_attendance');
+            Route::any('/examinations/score/{id}','ReportsContoller@examination_score')->name('reports.examination_score');
+
+            Route::any('/student-activity/attandance','ReportsContoller@student_activity_attandance')->name('reports.student_activity_attandance');
+            Route::any('/student-activity/course-performance','ReportsContoller@student_activity_course_performance')->name('reports.student_activity_course_performance');
+            
+            Route::any('/teacher-activity/attandance','ReportsContoller@teacher_activity_attandance')->name('reports.teacher_activity_attandance');
+            Route::any('/teacher-activity/course-performance','ReportsContoller@teacher_activity_course_performance')->name('reports.teacher_activity_course_performance');
+
+            Route::any('/course-students','ReportsContoller@course_students')->name('reports.course_students');
+            Route::any('/course-students-list/{cid}','ReportsContoller@course_student_lists')->name('reports.course_student_lists');
+
+            Route::any('/course-teachers','ReportsContoller@course_teachers')->name('reports.course_teachers');
+
             Route::prefix('exam')->group(function (){
                 Route::any('/running-exam','ReportsContoller@running_exam')->name('reports.exam.running');
                 Route::any('/todays-exam','ReportsContoller@todays_exam')->name('reports.exam.todays');
@@ -510,6 +562,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/attendence-exam/{examination_id}','ReportsContoller@attendence_exam')->name('reports.exam.attendence');
 
                 Route::any('/marks_exam/{examination_id}','ReportsContoller@marks_exam')->name('reports.exam.marks_exam');
+
+                Route::any('/exam_report/{examination_id}/{student}','ReportsContoller@exam_report')->name('reports.exam.exam_report');
+
+                
 
                 Route::any('/student_deatils/{examination_id}/{student_id}','ReportsContoller@student_deatils')->name('reports.exam.student_deatils');
 
@@ -607,6 +663,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('coursereview', 'CourseReviewController@index')->name('coursereview.index');
         Route::any('refundpolicy', 'RefundPolicyController@index')->name('refundpolicy.index');
         Route::any('refundorder', 'RefundController@index')->name('refundorder.index');
+
+
+
+
         
 
         require_once('admin_main.php');

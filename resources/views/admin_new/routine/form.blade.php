@@ -35,6 +35,24 @@
             <hr class="mt-2" />
           </div>
 
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
+                <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Terms') }}">
+                  <option value="">{{ __('adminstaticword.Terms') }}</option>
+                  @foreach($term_list as $value)
+                  <option value="{{$value->term_id}}">{{$value->term_name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+          
+          </div>
+
+
+
           <div class="row">
             <div class="col-md-6">
               <div class="form-group mb-3">
@@ -102,7 +120,7 @@
                   <label class="form-check-label" for="offline">Offline</label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="class_mode" id="online" value="on" disabled>
+                  <input class="form-check-input" type="radio" name="class_mode" id="online" value="on">
                   <label class="form-check-label" for="online">Online</label>
                 </div>
               </div>
@@ -127,9 +145,11 @@
                     <img class="h-px-50" src="{{ asset('images/videocall/zoom.svg') }}" alt="radioImg">
                   </span>
                 </label>
-                <input name="customRadioImage" class="form-check-input" type="radio" value="customRadioImg1" id="customRadioImg1" checked="">
+                <input name="customRadioImage" class="form-check-input" type="radio" value="1" id="customRadioImg1" checked="">
               </div>
             </div>
+
+            {{-- 
             <div class="col-md-1 mb-md-0 mb-2">
               <div class="form-check custom-option custom-option-image custom-option-image-radio">
                 <label class="form-check-label custom-option-content" for="customRadioImg2">
@@ -150,6 +170,8 @@
                 <input name="customRadioImage" class="form-check-input" type="radio" value="customRadioImg3" id="customRadioImg3">
               </div>
             </div>
+
+            !--}}
           </div>
 
           <div class="row repetition-fields">
@@ -227,6 +249,123 @@
 <script>
 var page = "{{ $parent_title }}",
     ajaxUrl = "{{ $route_list }}";
+
+$('#term_id').on('change',function(){
+$('#program_id').val("").change();
+$('#course_id').val("").change();
+});
+
+$('#program_id').on('change',function(){
+$('#course_id').val("").change();
+var program_id = $('#program_id').val();
+var term_id = $('#term_id').val();
+if(program_id && term_id)
+{
+  $('#course_id').empty();
+  $('#course_id').append('<option value=""> Course</option>');
+  var urlLike = "{{route('ajax.program_term_course')}}";
+   
+
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"GET",
+
+      url: urlLike,
+      data: {program_id : program_id,term_id:term_id},
+      success:function(data){   
+     
+        $.each(data, function(id, title) {
+          $('#course_id').append('<option value="'+title.id+'">'+title.title+'</option>');
+        });
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        console.log(XMLHttpRequest);
+      }
+    });
+
+    
+
+}
+});
+
+$('#course_id').on('change',function(){
+var course_id = $('#course_id').val();
+if(course_id)
+{
+  $('#section_id').empty();
+
+
+  $('#section_id').append('<option value=""> Section</option>');
+  var urlLike = "{{route('ajax.courseSection')}}";
+   
+
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"GET",
+
+      url: urlLike,
+      data: {course_id : course_id},
+      success:function(data){   
+     
+        $.each(data, function(id, title) {
+          $('#section_id').append('<option value="'+title.section_id+'">'+title.name+'</option>');
+        });
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        console.log(XMLHttpRequest);
+      }
+    });
+
+
+}
+
+});
+
+
+
+
+
+$('#section_id').on('change',function(){
+var section_id = $('#section_id').val();
+var course_id = $('#course_id').val();
+if(course_id)
+{
+  $('#instructor_id').empty();
+
+
+  $('#instructor_id').append('<option value=""> Section</option>');
+  var urlLike = "{{route('ajax.sectionTeacher')}}";
+
+   //var urlLike = "{{route('ajax.courseSection')}}";
+   
+
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"GET",
+
+      url: urlLike,
+      data: {course_id : course_id,section_id:section_id},
+      success:function(data){   
+     
+        $.each(data, function(id, title) {
+          $('#instructor_id').append('<option value="'+title.id+'">'+title.name+'</option>');
+        });
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        console.log(XMLHttpRequest);
+      }
+    });
+
+
+}
+});
+
 </script>
 <script src='{{asset(theme."assets/page/routine.js")}}'></script>
 @endsection

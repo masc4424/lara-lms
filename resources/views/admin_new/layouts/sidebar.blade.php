@@ -36,14 +36,14 @@
   @endif
 
   <!-- Master Setup -->
-  @if(Gate::check('client.index') || Gate::check('All Permission'))
+ 
     <li class="menu-item {{ Nav::hasSegment('master-setup') }}">
       <a href="{{route('master_setup.index')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-settings"></i>
         <div data-i18n="{{ __('adminstaticword.master_setup') }}">{{ __('adminstaticword.master_setup') }}</div>
       </a>
     </li>
-  @endif
+
 
   <!-- Academic Structure -->
   @if(Gate::check('academic_structure.index')||Gate::check('academic_structure.group.index')||Gate::check('academic_structure.level.index'))
@@ -144,11 +144,36 @@
   @endif
 
   <!-- Routine -->
-  <li class="menu-item {{ Nav::isRoute('routine.index') }}">
-    <a href="{{route('routine.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-calendar"></i>
-      <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+
+  <li class="menu-item {{ Nav::hasSegment(['omp','routine','route_schedule'], 1, 'active open') }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
+      <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
+      <div data-i18n="{{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }}">{{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }}</div>
     </a>
+    <ul class="menu-sub">
+
+      <li class="menu-item {{ Nav::isRoute('omp.index') }}">
+        <a href="{{route('omp.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-calendar"></i>
+          <div data-i18n="OMP {{ __('adminstaticword.Details')}}">OMP {{ __('adminstaticword.Details')}}</div>
+        </a>
+      </li>
+
+      <li class="menu-item {{ Nav::isRoute('routine.route_schedule') }}">
+        <a href="{{route('routine.route_schedule')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-calendar"></i>
+          <div data-i18n="{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}">{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}</div>
+        </a>
+      </li>
+
+
+      <li class="menu-item {{ Nav::isRoute('routine.index') }}">
+        <a href="{{route('routine.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-calendar"></i>
+          <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+        </a>
+      </li>
+    </ul>
   </li>
 
 
@@ -200,9 +225,36 @@
   <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
-      <div data-i18n="Reports">Reports</div>
+      <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
+      <li class="menu-item {{ Nav::isResource('report/examinations') }}">
+          <a href="{{route('reports.examinations')}}" class="menu-link">
+            <div data-i18n="Examination Report">Examination Report</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isResource('report/student-activity') }}">
+          <a href="{{route('reports.student_activity_attandance')}}" class="menu-link">
+            <div data-i18n="Student Activity">Student Activity</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isResource('report/teacher-activity') }}">
+          <a href="{{route('reports.teacher_activity_attandance')}}" class="menu-link">
+            <div data-i18n="Teacher Activity">Teacher Activity</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('reports.course_students') }}">
+          <a href="{{route('reports.course_students')}}" class="menu-link">
+            <div data-i18n="Course Students">Course Students</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('reports.course_teachers') }}">
+          <a href="{{route('reports.course_teachers')}}" class="menu-link">
+            <div data-i18n="Course Teachers">Course Teachers</div>
+          </a>
+      </li>
+
+
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Exam</div>
@@ -263,19 +315,19 @@
 
           <li class="menu-item {{ Nav::isRoute('reports.course.todays') }}">
             <a href="{{route('reports.course.todays')}}" class="menu-link">
-              <div data-i18n="Today's">Today's</div>
+              <div data-i18n="Today's Classes">Today's Classes</div>
             </a>
           </li>
 
           <li class="menu-item {{ Nav::isRoute('reports.course.student') }}">
             <a href="{{route('reports.course.student')}}" class="menu-link">
-              <div data-i18n="Student">Student</div>
+              <div data-i18n="Enrolled Students">Enrolled Students</div>
             </a>
           </li>
 
           <li class="menu-item {{ Nav::isRoute('reports.course.instractor') }}">
             <a href="{{route('reports.course.instractor')}}" class="menu-link">
-              <div data-i18n="Teacher">Teacher</div>
+              <div data-i18n="Assigned Teachers">Assigned Teachers</div>
             </a>
           </li>
 

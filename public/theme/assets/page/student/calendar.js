@@ -148,6 +148,7 @@ $( document ).ready(function() {
     // Event click function
     function eventClick(info) {
       eventToUpdate = info.event;
+      console.log(eventToUpdate);
       if (eventToUpdate.url) {
         info.jsEvent.preventDefault();
         window.open(eventToUpdate.url, '_blank');
@@ -155,14 +156,16 @@ $( document ).ready(function() {
       bsAddEventSidebar.show();
       // For update event set offcanvas title text: Update Event
       if (offcanvasTitle) {
-        offcanvasTitle.innerHTML = 'Update Event';
+        offcanvasTitle.innerHTML = 'My Calendar';
       }
-      btnSubmit.innerHTML = 'Update';
-      btnSubmit.classList.add('btn-update-event');
-      btnSubmit.classList.remove('btn-add-event');
-      btnDeleteEvent.classList.remove('d-none');
+      // btnSubmit.innerHTML = 'Update';
+      // btnSubmit.classList.add('btn-update-event');
+      // btnSubmit.classList.remove('btn-add-event');
+      //btnDeleteEvent.classList.remove('d-none');
 
-      eventTitle.value = eventToUpdate.title;
+      eventTitle.innerHTML = eventToUpdate.title;
+      document.getElementById('eventUrl').href = APP_URL+"/student/routine/join-online-class/"+eventToUpdate.id;
+
       start.setDate(eventToUpdate.start, true, 'Y-m-d');
       eventToUpdate.allDay === true ? (allDaySwitch.checked = true) : (allDaySwitch.checked = false);
       eventToUpdate.end !== null
@@ -288,20 +291,20 @@ $( document ).ready(function() {
         return ['fc-event-' + colorName];
       },
       dateClick: function (info) {
-        let date = moment(info.date).format('YYYY-MM-DD');
-        resetValues();
-        bsAddEventSidebar.show();
+        // let date = moment(info.date).format('YYYY-MM-DD');
+        // resetValues();
+        // bsAddEventSidebar.show();
 
-        // For new event set offcanvas title text: Add Event
-        if (offcanvasTitle) {
-          offcanvasTitle.innerHTML = 'Add Event';
-        }
-        btnSubmit.innerHTML = 'Add';
-        btnSubmit.classList.remove('btn-update-event');
-        btnSubmit.classList.add('btn-add-event');
-        btnDeleteEvent.classList.add('d-none');
-        eventStartDate.value = date;
-        eventEndDate.value = date;
+        // // For new event set offcanvas title text: Add Event
+        // if (offcanvasTitle) {
+        //   offcanvasTitle.innerHTML = 'Add Event';
+        // }
+        // btnSubmit.innerHTML = 'Add';
+        // btnSubmit.classList.remove('btn-update-event');
+        // btnSubmit.classList.add('btn-add-event');
+        // btnDeleteEvent.classList.add('d-none');
+        // eventStartDate.value = date;
+        // eventEndDate.value = date;
       },
       eventClick: function (info) {
         eventClick(info);

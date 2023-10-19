@@ -8,6 +8,9 @@ use App\Allcity;
 use App\Allcountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\WelcomeUser;
+use App\Setting;
 use Hash;
 use Session;
 use Image;
@@ -157,6 +160,12 @@ class UserController extends Controller
           $insertId = $data->id;
           $role_array = $request->input('role');
 
+          $mail_data = [
+            'fname' => $insertData['fname'],
+            'email' => $insertData['email'],
+            'password' => $password
+          ];
+
           /* Employee Details */
           $employeeData['employee_id']=$request->employee_id;
           $employeeData['availability']=$request->availability;
@@ -173,6 +182,15 @@ class UserController extends Controller
           if($insertId)
           {
             DB::commit();
+            $setting = Setting::first();
+            if($setting->w_email_enable == 1){
+              try{
+                  Mail::to($insertData['email'])->send(new WelcomeUser($mail_data));
+              }
+              catch(\Swift_TransportException $e){
+  
+              }
+          }
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
             return redirect()->route('user.index');
@@ -611,9 +629,9 @@ class UserController extends Controller
       DB::beginTransaction();
       try {
         $input = $request->all();
-        // $insertData['fname'] = $request->fname;
-        // $insertData['mname'] = $request->mname;
-        // $insertData['lname'] = $request->lname;
+        $insertData['fname'] = $request->fname;
+        $insertData['mname'] = $request->mname;
+        $insertData['lname'] = $request->lname;
         // $insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');

@@ -16,6 +16,7 @@ use App\CourseTemplateModel;
 use App\CourseStructureModel;
 use App\CourseContentModel;
 use App\CourseStructureContentSessionModel;
+use App\CourseStudentPerformanceModel;
 use App\SectionModel;
 use App\CourseUser;
 use App\CoursePageModel;
@@ -155,6 +156,10 @@ class CourseController extends Controller
 
   public function view_content(Request $request, $id, $cid)
   {
+    //Add Performance Data to CourseStudentPerformance Table
+    CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
+    
+    //View Content
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                           ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                           ->where('course_structure_content_session_id', '=' ,$cid)

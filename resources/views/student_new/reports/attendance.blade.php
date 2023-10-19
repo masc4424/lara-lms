@@ -30,7 +30,7 @@
     </div>
   </div>
 </div>
-<form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.term')}}" enctype="multipart/form-data">
+<form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.attendance')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Programme">
@@ -57,15 +57,15 @@
     </button>
   </div>
 </form>
-@if($program_id && $term_id)
+@if($program_id && $term_id && $sql_overall->total_class)
 <div class="card">
   <div class="card-body pb-2">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="d-flex justify-content-between align-items-start">
         <div class="me-4">
-          <h5 class="mb-0"> 70% Overall </h5>
+          <h5 class="mb-0"> {{ $sql_overall->total_class ? round($sql_overall->prasent*100/$sql_overall->total_class) : 0}}% Overall </h5>
         </div>
-        <div class="chart-progress" data-color="success" data-series="70"></div>
+        <div class="chart-progress" data-color="success" data-series="{{round($sql_overall->prasent*100/$sql_overall->total_class)}}"></div>
       </div>
     </div>
   </div>
@@ -82,44 +82,29 @@
         </tr>
       </thead>
       <tbody>
+
+        @foreach($result_list as $key=>$value)
         <tr>
           <td>
             <div class="d-flex justify-content-left align-items-center">
               <div class="d-flex flex-column">
-                <span class="text-truncate fw-medium">Media & Communication</span>
-                <small class="text-truncate text-muted">MX827</small>
+                <span class="text-truncate fw-medium">{{$value->title}}</span>
+                <small class="text-truncate text-muted">{{$value->course_code}}</small>
               </div>
             </div>
           </td>
-          <td>23<sub>/60</sub></td>
+          <td>{{$value->prasent}}<sub>/{{$value->total_class}}</sub></td>
           <td>
             <div class="d-flex align-items-center">
               <div class="progress w-100 me-3" style="height: 6px;">
-                <div class="progress-bar" style="width: 38%" aria-valuenow="38%" aria-valuemin="0" aria-valuemax="100"></div>
-              </div><span>38%</span>
+                <div class="progress-bar" style="width: {{ $value->total_class ? $value->prasent*100/$value->total_class : 0}}%" aria-valuenow="{{ $value->total_class ? $value->prasent*100/$value->total_class : 0}}%" aria-valuemin="0" aria-valuemax="100"></div>
+              </div><span>{{ $value->total_class ? round($value->prasent*100/$value->total_class) : 0}}%</span>
             </div>
           </td>
           <td>75%</td>
         </tr>
-        <tr>
-          <td>
-            <div class="d-flex justify-content-left align-items-center">
-              <div class="d-flex flex-column">
-                <span class="text-truncate fw-medium">Physics</span>
-                <small class="text-truncate text-muted">MX828</small>
-              </div>
-            </div>
-          </td>
-          <td>23<sub>/60</sub></td>
-          <td>
-            <div class="d-flex align-items-center">
-              <div class="progress w-100 me-3" style="height: 6px;">
-                <div class="progress-bar" style="width: 38%" aria-valuenow="38%" aria-valuemin="0" aria-valuemax="100"></div>
-              </div><span>38%</span>
-            </div>
-          </td>
-          <td>75%</td>
-        </tr>
+        @endforeach
+     
       </tbody>
     </table>
   </div>

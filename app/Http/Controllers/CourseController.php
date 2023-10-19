@@ -880,7 +880,14 @@ class CourseController extends Controller
       {
         $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                                                       ->where('course_structure_id', '=' ,$course_structure_id)
-                                                      ->where('term_id', '=', 1)->get();
+                                                      ->where('term_id', '=', 1)->get(
+                                                        [
+                                                          'adm_tran_course_structure_content_session.*',
+                                                          'adm_tran_course_content.media_type_id',
+                                                          'adm_tran_course_content.media_title',
+                                                          'adm_tran_course_content.media_content',
+                                                          'adm_tran_course_content.media_path'
+                                                        ]);
         $html  = '';
         foreach ($contents as $key => $content) 
         {
@@ -895,11 +902,11 @@ class CourseController extends Controller
                           </a>';
             if($content->is_active=='y')
             {
-              $html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1"><i class="ti ti-check"></i></button>';
+              $html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" data-id="'.$content->course_structure_content_session_id.'" data-action="'.route('course.content_change_status').'" data-inverse-status="n" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'"><i class="ti ti-check"></i></button>';
             }
             else
             {
-              $html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1"><i class="ti ti-ban"></i></button>';
+              $html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1 change-status" data-id="'.$content->course_structure_content_session_id.'" data-action="'.route('course.content_change_status').'" data-inverse-status="y" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'"><i class="ti ti-ban"></i></button>';
             }
             $html .= '<div class="d-inline-block me-3">
                         <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
@@ -931,7 +938,7 @@ class CourseController extends Controller
         $child_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
         $html = '';
-        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get();
+        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get('adm_tran_course_structure.*');
         foreach ($structures as $key => $structure) {
           $html .= '<div class="card accordion-item border">
                       <h2 class="accordion-header d-flex align-items-center">
@@ -983,11 +990,11 @@ class CourseController extends Controller
 
           if($structure->is_active=='y')
           {
-            $html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1"><i class="ti ti-check"></i></button>';
+            $html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" data-id="'.$structure->course_structure_id.'" data-action="'.route('course.structure_change_status').'" data-inverse-status="n" data-parent-structure="'.$structure->course_structure_id.'" data-parent-template-id="'.$parent_template->course_template_id.'"><i class="ti ti-check"></i></button>';
           }
           else
           {
-            $html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1"><i class="ti ti-ban"></i></button>';
+            $html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1 change-status" data-id="'.$structure->course_structure_id.'" data-action="'.route('course.structure_change_status').'" data-inverse-status="y" data-parent-structure="'.$structure->course_structure_id.'" data-parent-template-id="'.$parent_template->course_template_id.'"><i class="ti ti-ban"></i></button>';
           }
           $html .= '<div class="d-inline-block me-3">
                       <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
@@ -1109,6 +1116,72 @@ class CourseController extends Controller
     $this->data['custom_js'] = 'course_contents1.js';
     $this->data['tab_content'] = view(view_admin.'.course.tabs.view_content', $this->data)->render();
     return view(view_admin.'.course.form', $this->data);
+  }
+
+  /**
+   * Change Status : Active / Inactive
+   * @param Request
+   * @return JSON [success]
+   */
+  public function change_structure_status(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = CourseStructureModel::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              $template = CourseTemplateModel::where('course_template_id', '=' ,$data->course_template_id)->first();
+              DB::commit();
+              $status_change = ['module'=> $template->name,'title'=>$data->title];
+              return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+  /**
+   * Change Status : Active / Inactive
+   * @param Request
+   * @return JSON [success]
+   */
+  public function change_content_status(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = CourseStructureContentSessionModel::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              $content = CourseContentModel::where('course_content_id', '=' ,$data->course_content_id)->first();
+              DB::commit();
+              $status_change = ['module'=> 'Content','title'=> $content->media_title];
+              return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
   }
 
   public function delete_structure(Request $request, $id, $sid)
@@ -1357,6 +1430,8 @@ class CourseController extends Controller
 
   public function section(Request $request, $id)
   {
+
+
     if($request->isMethod('post')) {
       $rule  =  array(
         'section_id' => 'required',

@@ -303,6 +303,9 @@ use App\Course;
             Route::get ('payment/cancelUrl', 'PayHereController@cancelUrl')->name('payhere.cancelUrl');
             Route::get( 'payment/returnUrl', 'PayHereController@returnUrl' )->name('payhere.returnUrl');
 
+
+            Route::get('zoom/dashboard', 'ZoomController@dashboard')->name('zoom.dashboard');
+
             Route::get('zoom/detail/{id}', 'ZoomController@detailpage')->name('zoom.detail');
 
             Route::get('refund/proceed/{id}', 'OrderController@refundview')->name('refund.proceed');
@@ -435,4 +438,17 @@ Route::any('/ckeditor-upload', 'AjaxController@ckeditor_upload')->name('ckeditor
 Route::any('/image-uploader', 'AjaxController@image_uploader')->name('ckeditor.image_uploader');
 
 Route::any('/program_term_course', 'AjaxController@programTearmCourse')->name('ajax.program_term_course');
+
+Route::any('/courseSection', 'AjaxController@courseSection')->name('ajax.courseSection');
+
+Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm')->name('ajax.course_by_programterm');
+Route::get('/get-course-by-program-term-user','AjaxController@getCourseByProgramTermUser')->name('ajax.course_by_programterm_user');
+Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('ajax.exam_by_course');
+
+Route::get('/get-course-by-term','AjaxController@getCourseByTerm')->name('teacher.course_by_term');
+Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('teacher.section_by_course');
+
+Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectionTeacher');
+
+
 

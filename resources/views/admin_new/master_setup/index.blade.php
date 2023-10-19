@@ -30,6 +30,7 @@
       </button>
     </li>
     @endforeach
+
   </ul>
   <div class="tab-content bg-transparent shadow-none py-0" style="width:80%">
     @foreach($headers as $key => $header)
@@ -59,6 +60,9 @@
       </div>
     </div>
     @endforeach
+
+
+
   </div>
 </div>
 </div>

@@ -74,6 +74,11 @@ class RoutineContoller extends Controller
                               $calendar_events =  $calendar_events->where('routine.section_id',$request->section);
 
                             }
+                            if(Auth::User()->user_type != 'c')
+                            {
+                              $calendar_events =  $calendar_events->where('routine.user_id',Auth::User()->id);
+                            }
+
 
 
 
@@ -94,6 +99,196 @@ class RoutineContoller extends Controller
       });
       return \Response::json(['events' => $calendar_events]);
     }
+
+
+  public function join_online_class(Request $request, $routine_id)
+  {
+
+    $routine_details = RoutineModel::join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
+    ->join('adm_tran_omp_details as od','od.omp_details_id','rh.omp_details_id')
+    ->join('adm_mst_omp as omp','omp.omp_id','od.omp_id')
+    ->where('adm_tran_routine.routine_id',$routine_id)
+    ->select('adm_tran_routine.*','od.zoom_account_id','od.zoom_client_id','od.zoom_client_secret','od.omp_id','od.omp_details_id');
+    
+
+    if($routine_details->count())
+    {
+
+      $routine_details= $routine_details->first();
+
+      DB::beginTransaction();
+      try 
+      {
+
+        if($routine_details->omp_id == 1)
+        {
+
+          $insert_id=0;
+          if(OMPRoutineModel::where('routine_id',$routine_id)->count() == 0)
+          {
+
+          $userSec = $routine_details->zoom_client_id.':'.$routine_details->zoom_client_secret;
+
+
+          //$client_id_client_secret = base64_encode('zWMpxqFJSem6BT_4N6wp_Q:e0hUckMlohR2BSH8P8uMp9Fk5G4g4JeW');
+
+          $client_id_client_secret = base64_encode($userSec);
+
+
+          $this->data['meeting_details'] = array();
+
+          
+
+
+          $curl = curl_init();
+
+          curl_setopt_array($curl, array(
+            CURLOPT_URL => 'https://zoom.us/oauth/token?grant_type=account_credentials&account_id='.$routine_details->zoom_account_id,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_HTTPHEADER => array(
+              'Authorization: Basic '.$client_id_client_secret,
+            ),
+          ));
+
+          $response = curl_exec($curl);
+
+          curl_close($curl);
+
+          $response=$response_temp = json_decode($response);
+
+          //dd($response);
+
+          //dd($response->access_token);
+
+          
+
+          $curl = curl_init();
+
+
+          curl_setopt_array($curl, array(
+            CURLOPT_URL => 'https://api.zoom.us/v2/users/me/meetings',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS =>'{
+              "topic": "The title of your zoom meeting",
+              "type": 2,
+              "start_time": "2023-07-10T11:00:00Z",
+              "duration": "45",
+              "timezone" : "Asia/Calcutta"
+             
+              
+              }',
+            CURLOPT_HTTPHEADER => array(
+              'Content-Type: application/json',
+              'Authorization: Bearer '.$response->access_token,
+              
+            ),
+          ));
+
+          $response = curl_exec($curl);
+
+          curl_close($curl);
+
+          $response = json_decode($response);
+
+          $omp_routine=[
+
+            'omp_details_id'=>$routine_details->omp_details_id,
+            'routine_id'=>$routine_details->routine_id,
+
+
+            'access_token'=>$response_temp->access_token,
+
+            'token_type'=>$response_temp->token_type,
+            'expires_in'=>$response_temp->expires_in,
+
+
+            'zoom_uuid'=>$response->uuid,
+
+            'zoom_id'=>$response->id,
+            'zoom_host_id'=>$response->host_id,
+            'zoom_host_email'=>$response->host_email,
+
+            'zoom_topic'=>$response->topic,
+            'zoom_type'=>$response->type,
+            'zoom_status'=>$response->status,
+            'zoom_start_time'=>$response->start_time,
+            'zoom_duration'=>$response->duration,
+            'zoom_timezone'=>$response->timezone,
+            
+            'zoom_created_at'=>$response->created_at,
+            'zoom_start_url'=>$response->start_url,
+            'zoom_join_url'=>$response->join_url,
+
+            'zoom_password'=>$response->password,
+            'zoom_h323_password'=>$response->h323_password,
+            'zoom_pstn_password'=>$response->pstn_password,
+            'zoom_encrypted_password'=>$response->encrypted_password,
+
+          ];
+
+            $insert_id = OMPRoutineModel::insertGetId($omp_routine);
+          }
+          
+
+          if($insert_id)
+          {
+            DB::commit();
+
+           
+          }
+        }
+        else
+        {
+
+          Session::flash('delete', "Some problem Try Again");
+
+          return back()->withInput();
+
+        }  
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      } 
+
+
+    }  
+    else
+    {
+
+
+
+
+      Session::flash('delete', "Some problem Try Again");
+     
+      return back()->withInput();
+    }
+
+    $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$routine_id)->first();
+
+    //dd($this->data['routine_details_info']);
+
+      $this->data['title'] = __('adminstaticword.OnlineClass');
+          $this->data['parent_title'] = __('adminstaticword.Routine');
+          $this->data['route_list'] = route('routine.index');
+          
+
+    return view(view_teacher.'.routine.join_online_class',$this->data);
+
+      
+  }
 
 
 

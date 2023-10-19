@@ -930,6 +930,16 @@ return [
     'CoursePerformance' => 'Course Performance',
     'ExamLeaderboard' => 'Exam Leaderboard',
     'TermPerformance' => 'Term Performance',
+    'CourseActivity' => 'Course Activity',
+    'CourseProgress' => 'Course Progress',
+    'TermProgrssionSoFar' => 'Term Progression so far',
+    'AttendanceSoFar' => 'Attendance so far',
+    'OMP'=>'Online Meeting Platforms',
+    'AccountId'=>'Account Id',
+    'ClientID'=>'Client ID',
+    'ClientSecret'=>'Client Secret',
+    'OnlineClass'=>'Online Class',
+
 
 
     

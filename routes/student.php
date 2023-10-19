@@ -35,8 +35,6 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 
 Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 {
-    Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm')->name('student.course_by_programterm');
-    Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('student.exam_by_course');
 
 
     Route::get('/attandance','AttandanceController@attandance')->name('student.attandance');
@@ -87,6 +85,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
     Route::prefix('routine')->group(function (){
         Route::any('/', 'RoutineContoller@index')->name('student.routine.index');
         Route::any('/fetch-events', 'RoutineContoller@fetch_events')->name('student.routine.fetch_events');
+        Route::any('/join-online-class/{routine_id}', 'RoutineContoller@join_online_class')->name('student.routine.join_online_class');
     });
 
 });

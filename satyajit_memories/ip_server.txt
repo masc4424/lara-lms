@@ -24,4 +24,54 @@ get personal access token : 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
 
 
 git email :
- password :s@1
+ password :S98314125@s
+
+
+
+
+ $2y$10$Bb.7W54pSxTLHBObhZRaGuwpPTIg1CmVm2CeN08IzkQAIz6.YWGHK
+ $2y$10$JCouS0DD.knI9JrVkmH/OOLFVK2D6NUrklbgyDf7NNgFjHhBMtbKy
+
+
+
+
+
+
+
+
+
+
+
+
+
+ =======================Zoom Meeting=====================
+
+ Client ID : NBMM_ELvTWKWpXQZVRfe5A
+ Client Secret : wTjYdWMFwboIrzodCd35MWt7fDIdEmxl
+
+
+
+
+ Client ID : P2VhM6IjTUav5ZGG8dz88A
+ Client Secret : YU0Qx0oBaQneWqwsImOBaNnBvdHvm6Yy
+
+
+
+
+ Secret Token : AR8LllnlQSitUMr0uk4Z1A
+ Verification Token : FCEvps6VTfmB7kiBdezb6A
+
+
+
+
+
+
+
+
+
+
+
+ Secret Token : rZH5dn2zRvGxJD01XjKWUw
+ Verification Token : volbxUB5Q8CzchWPL_CwPg
+
+ Testable Url : https://zoom.us/oauth/authorize?client_id=rPvcb0yeR32c62PH6I_wFQ&response_type=code&redirect_uri=https%3A%2F%2Farivoo-demo.adamastech.in%2Fdashboard 

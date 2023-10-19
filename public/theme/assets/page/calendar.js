@@ -25,8 +25,8 @@ $( document ).ready(function() {
       addEventSidebar = document.getElementById('addEventSidebar'),
       appOverlay = document.querySelector('.app-overlay'),
       calendarsColor = {
-        Classes: 'warning',
-        Exams: 'info',
+        on_classes: 'warning',
+        off_classes: 'primary',
         //Holiday: 'success',
       },
       offcanvasTitle = document.querySelector('.offcanvas-title'),
@@ -34,6 +34,7 @@ $( document ).ready(function() {
       btnSubmit = document.querySelector('button[type="submit"]'),
       btnDeleteEvent = document.querySelector('.btn-delete-event'),
       btnCancel = document.querySelector('.btn-cancel'),
+      eventTitleHtml = document.querySelector('#eventTitleHtml'),
       eventTitle = document.querySelector('#eventTitle'),
       eventStartDate = document.querySelector('#eventStartDate'),
       eventEndDate = document.querySelector('#eventEndDate'),
@@ -155,16 +156,18 @@ $( document ).ready(function() {
       bsAddEventSidebar.show();
       // For update event set offcanvas title text: Update Event
       if (offcanvasTitle) {
-        offcanvasTitle.innerHTML = 'Update Event';
+        offcanvasTitle.innerHTML = 'My Calendar';
       }
-      btnSubmit.innerHTML = 'Update';
-      btnSubmit.classList.add('btn-update-event');
-      btnSubmit.classList.remove('btn-add-event');
-      btnDeleteEvent.classList.remove('d-none');
-
+      // btnSubmit.innerHTML = 'Update';
+      // btnSubmit.classList.add('btn-update-event');
+      // btnSubmit.classList.remove('btn-add-event');
+      // btnDeleteEvent.classList.remove('d-none');
+      eventTitleHtml.innerHTML = eventToUpdate.title+' '+eventToUpdate.extendedProps.routine_type;
       eventTitle.value = eventToUpdate.title;
+      document.getElementById('eventUrl').href = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
+
       start.setDate(eventToUpdate.start, true, 'Y-m-d');
-      eventToUpdate.allDay === true ? (allDaySwitch.checked = true) : (allDaySwitch.checked = false);
+      //eventToUpdate.allDay === true ? (allDaySwitch.checked = true) : (allDaySwitch.checked = false);
       eventToUpdate.end !== null
         ? end.setDate(eventToUpdate.end, true, 'Y-m-d')
         : end.setDate(eventToUpdate.start, true, 'Y-m-d');
@@ -295,19 +298,24 @@ $( document ).ready(function() {
       },
       dateClick: function (info) {
         let date = moment(info.date).format('YYYY-MM-DD');
-        resetValues();
-        bsAddEventSidebar.show();
-
-        // For new event set offcanvas title text: Add Event
-        if (offcanvasTitle) {
-          offcanvasTitle.innerHTML = 'Add Event';
+        let createURL = APP_URL+'/routine/create?start-date='+date;
+        if (createURL) {
+          info.jsEvent.preventDefault();
+          window.open(createURL, '_blank');
         }
-        btnSubmit.innerHTML = 'Add';
-        btnSubmit.classList.remove('btn-update-event');
-        btnSubmit.classList.add('btn-add-event');
-        btnDeleteEvent.classList.add('d-none');
-        eventStartDate.value = date;
-        eventEndDate.value = date;
+        // resetValues();
+        // bsAddEventSidebar.show();
+
+        // // For new event set offcanvas title text: Add Event
+        // if (offcanvasTitle) {
+        //   offcanvasTitle.innerHTML = 'Add Event';
+        // }
+        // btnSubmit.innerHTML = 'Add';
+        // btnSubmit.classList.remove('btn-update-event');
+        // btnSubmit.classList.add('btn-add-event');
+        // btnDeleteEvent.classList.add('d-none');
+        // eventStartDate.value = date;
+        // eventEndDate.value = date;
       },
       eventClick: function (info) {
         eventClick(info);

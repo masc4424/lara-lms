@@ -1,0 +1,1 @@
+Invoke-WebRequest -Method POST -Uri https://zoom.us/oauth/token -ContentType 'application/x-www-form-urlencoded' -Body @{ grant_type='account_credentials'; account_id='QU3UrfTXT6aSRBycA__Lrg' } -Headers @{ Host='zoom.us'; Authorization='Basic eldNcHhxRkpTZW02QlRfNE42d3BfUTplMGhVY2tNbG9oUjJCU0g4UDh1TXA5Rms1RzRnNEplVw==' }

@@ -30,6 +30,7 @@ use App\ExaminationNameModel;
 use App\CourseTemplateModel;
 use App\CourseStructureModel;
 use App\QuestionCategoriesModel;
+use App\SectionModel;
 
 
 class AjaxController extends Controller
@@ -928,18 +929,151 @@ class AjaxController extends Controller
         return response()->json(['status'=>1, 'url'=> $url]);
     }
 
+    
+
+
     public function programTearmCourse(Request $request)
     {
-
 
         $term_id =$request->input('term_id');
         $program_id =$request->input('program_id');
         $result = Course::programTearmCourse($program_id,$term_id);
         return response()->json($result);
 
+    }
 
+
+    public function courseSection(Request $request)
+    {
+
+        $course_id =$request->input('course_id');
+        $result = SectionModel::courseSection($course_id);
+        return response()->json($result);
 
     }
+
+    public function sectionTeacher(Request $request)
+    {
+
+ 
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+        $result = SectionModel::sectionTeacher($course_id,$section_id);
+        return response()->json($result);
+
+    }
+
+    public function getCourseByProgramTerm(Request $request)
+    {
+        $program_id = $request['program_id'];
+        $term_id = $request['term_id'];
+        if($program_id || $term_id)
+        {
+            $course = Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
+                                            ->join('users as u','cs.user_id','u.id');
+            if($program_id && $term_id) {
+                $course = $course->where('courses.program_id', $program_id);
+                $course = $course->where('courses.term_id', $term_id);
+            }
+            else if($program_id && !$term_id) {
+                $course = $course->where('courses.program_id', $program_id);
+            }
+            else {
+                $course = $course->where('courses.term_id', $term_id);
+            }
+            $course = $course->where('courses.client_id', Auth::User()->client_id)
+                                            ->where('courses.is_active', 'y')
+                                            ->where('cs.user_id', Auth::User()->id)
+                                            ->pluck('courses.title','courses.id')->all();
+        }
+        return response()->json($course);
+    }
+
+    public function getCourseByProgramTermUser(Request $request)
+    {
+        $program_id = $request['program_id'];
+        $term_id = $request['term_id'];
+        if($program_id || $term_id)
+        {
+            $course = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
+                                            ->join('users as u','cs.user_id','u.id');
+            if($program_id) {
+                $course = $course->where('courses.program_id', $program_id);
+                $course = $course->where('courses.term_id', $term_id);
+            }
+            if($term_id) {
+                $course = $course->where('courses.program_id', $program_id);
+            }
+           
+            $course = $course->where('courses.client_id', Auth::User()->client_id)
+            ->where('courses.is_active', 'y');
+            if(Auth::User()->type == 't')
+            {
+            $course = $course->where('cs.user_id', Auth::User()->id);
+            }
+
+
+            $course = $course->pluck('courses.title','courses.id')->all();
+        }
+        return response()->json($course);
+    }
+
+    public function getExamByCourse(Request $request)
+    {
+            $id = $request['id'];
+            $exams = DB::table('adm_tran_examination as e')
+                                    ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
+                                    ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+                                    ->join('users as u','aes.student_id','u.id')
+                                    ->where('ed.course_id', $id)
+
+
+                                    ->where('e.client_id', Auth::User()->client_id)
+                                    ->where('e.is_active', 'y');
+
+                                    if(Auth::User()->user_type == 's')
+                                    {
+                                        $exams =  $exams->where('aes.student_id', Auth::User()->id);
+                                    }
+
+                                   
+
+                                    $exams =  $exams->pluck('e.name','e.examination_id')->all();
+            return response()->json($exams);
+    }
+
+
+
+    public function getCourseByTerm(Request $request)
+    {
+        $term_id = $request['id'];
+        $course = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
+                                            ->where('cs.term_id', $term_id)
+                                            ->where('courses.client_id', Auth::User()->client_id)
+                                            //->where('courses.is_active', 'y')
+                                            ->where('cs.user_id', Auth::User()->id)
+                                            ->pluck('courses.title','courses.id')->all();
+        return response()->json($course);
+    }
+
+    public function getSectionByCourse(Request $request)
+    {
+        $course_id = $request['id'];
+        $course = SectionModel::join('adm_trn_course_user as cs','cs.section_id','adm_mst_section.section_id')
+                                            ->where('cs.course_id', $course_id)
+                                            ->where('cs.client_id', Auth::User()->client_id)
+                                            ->where('adm_mst_section.client_id', Auth::User()->client_id)
+                                            ->where('adm_mst_section.is_active', 'y');
+                                            if( Auth::User()->type == 't')
+                                            {
+                                            $course =  $course->where('cs.user_id', Auth::User()->id);  
+                                            }
+
+                                            
+                                            $course =  $course->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+        return response()->json($course);
+    }
+
 
 } 
 

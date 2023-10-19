@@ -68,9 +68,34 @@
   <li class="menu-item {{ Nav::isResource('teacher/report', null, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
-      <div data-i18n="Reports">Reports</div>
+      <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
+      <li class="menu-item {{ Nav::isRoute('teacher.reports.course_activity') }}">
+        <a href="{{route('teacher.reports.course_activity')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.CourseActivity') }}">{{ __('adminstaticword.CourseActivity') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('teacher.reports.course_progress') }}">
+        <a href="{{route('teacher.reports.course_progress')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.CourseProgress') }}">{{ __('adminstaticword.CourseProgress') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('teacher.reports.examination') }}">
+        <a href="{{route('teacher.reports.examination')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('teacher.reports.term') }}">
+        <a href="{{route('teacher.reports.term')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Term') }}">{{ __('adminstaticword.Term') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('teacher.reports.attendance') }}">
+        <a href="{{route('teacher.reports.attendance')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Attendance') }}">{{ __('adminstaticword.Attendance') }}</div>
+        </a>
+      </li>
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Exam</div>
@@ -131,19 +156,19 @@
 
           <li class="menu-item {{ Nav::isRoute('teacher.reports.course.todays') }}">
             <a href="{{route('teacher.reports.course.todays')}}" class="menu-link">
-              <div data-i18n="Today's">Today's</div>
+              <div data-i18n="Today's Classes">Today's Classes</div>
             </a>
           </li>
 
           <li class="menu-item {{ Nav::isRoute('teacher.reports.course.student') }}">
             <a href="{{route('teacher.reports.course.student')}}" class="menu-link">
-              <div data-i18n="Student">Student</div>
+              <div data-i18n="Enrolled Students">Enrolled Students</div>
             </a>
           </li>
 
           <li class="menu-item {{ Nav::isRoute('teacher.reports.course.instractor') }}">
             <a href="{{route('teacher.reports.course.instractor')}}" class="menu-link">
-              <div data-i18n="Teacher">Teacher</div>
+              <div data-i18n="Co-Teachers">Co-Teachers</div>
             </a>
           </li>
 

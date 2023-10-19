@@ -36,9 +36,7 @@
         <li class="{{ Nav::hasSegment('client') }}"><a href="{{route('client.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.Client') }}</span></a></li>
         @endif
 
-        @if(Gate::check('client.index') || Gate::check('All Permission'))
-        <li class="{{ Nav::isRoute('master_setup.index') }}"><a href="{{route('master_setup.index')}}" class="hvr-sweep-to-right"><i class="flaticon-settings" aria-hidden="true"></i><span>{{ __('adminstaticword.master_setup') }}</span></a></li>
-        @endif
+     
       
         @if(Gate::check('academic_structure.index')||Gate::check('academic_structure.group.index')||Gate::check('academic_structure.level.index'))
         <li class="{{ Nav::hasSegment('academic-structure') }}">

@@ -59,10 +59,10 @@ document.addEventListener('DOMContentLoaded', function (e) {
               }
             }
           },
-          'confirm-password': {
+          'password_confirmation': {
             validators: {
               notEmpty: {
-                message: 'Please confirm password'
+                message: 'Please enter confirm password'
               },
               identical: {
                 compare: function () {
