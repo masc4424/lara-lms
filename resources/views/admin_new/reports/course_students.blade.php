@@ -57,6 +57,7 @@
     </button>
   </div>
 </form>
+@if($term_id && $program_id)
 <div class="card mt-3">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
@@ -69,30 +70,30 @@
         </tr>
       </thead>
       <tbody>
+        @foreach($report_data as $r_data)
         <tr>
-          <td>Media & Communication</td>
-          <td>Section A</td>
-          <td>30</td>
+          <td>{{$r_data->course_name}}</td>
+          <td>{{$r_data->section_name}}</td>
+          <td>{{$r_data->total_students}}</td>
           <td>
-            <a href="{{route('reports.course_student_lists',[34,2])}}" class="btn btn-icon btn-label-primary waves-effect">
+            <a href="{{route('reports.course_student_lists',[$r_data->course_id])}}?section_id={{$r_data->section_id}}" class="btn btn-icon btn-label-primary waves-effect">
               <span class="ti ti-arrow-right"></span>
             </a>
           </td>
         </tr>
-        <tr>
-          <td>Media & Communication</td>
-          <td>Section B</td>
-          <td>30</td>
-          <td>
-            <a href="{{route('reports.course_student_lists',[34,2])}}" class="btn btn-icon btn-label-primary waves-effect">
-              <span class="ti ti-arrow-right"></span>
-            </a>
-          </td>
-        </tr>
+        @endforeach
       </tbody>
     </table>
   </div>
 </div>
+@else
+<div class="card mt-2 text-center">
+  <div class="card-body py-5">
+    <h5 class="card-title">No Course report lined up!</h5>
+    <p class="card-text">Please select a Term & programme to view your exam reports !</p>
+  </div>
+</div>
+@endif
 @endsection
 @section('scripts')
 <script>

@@ -67,28 +67,25 @@
         </tr>
       </thead>
       <tbody>
+        @foreach($report_data as $r_data)
+        @php
+        $instructor_images = explode(',',$r_data->instructor_images);
+        $assign_teachers = '<div class="d-flex align-items-center avatar-group gap-1">';
+        foreach($instructor_images as $instructor_image)
+        {
+          if($instructor_image) {
+            $assign_teachers .= '<div class="avatar avatar-sm"><img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_image.'" alt="Avatar" class="rounded-circle pull-up"></div>';
+          }
+        }
+        $assign_teachers .= '</div>';
+        @endphp
         <tr>
-          <td>Media & Communication</td>
+          <td>{{$r_data->title}}</td>
           <td>
-            <div class="d-flex align-items-center avatar-group">
-              <div class="avatar avatar-sm"><img src="{{AWS_PATH_SHOW}}/profile_img/1697194250.jpg" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="Vinnie Mostowy" data-bs-original-title="Vinnie Mostowy"></div>
-              <div class="avatar avatar-sm"><img src="{{AWS_PATH_SHOW}}/profile_img/1697207536.png" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="Vinnie Mostowy" data-bs-original-title="Vinnie Mostowy"></div>
-              <div class="avatar avatar-sm"><img src="{{AWS_PATH_SHOW}}/profile_img/1697194250.jpg" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="Vinnie Mostowy" data-bs-original-title="Vinnie Mostowy"></div>
-              <div class="avatar avatar-sm"><img src="{{AWS_PATH_SHOW}}/profile_img/1697207536.png" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="Vinnie Mostowy" data-bs-original-title="Vinnie Mostowy"></div>
-            </div>
+            {!!$assign_teachers!!}
           </td>
         </tr>
-        <tr>
-          <td>Media & Communication</td>
-          <td>
-            <div class="d-flex align-items-center avatar-group">
-              <div class="avatar avatar-sm"><img src="{{AWS_PATH_SHOW}}/profile_img/1697194250.jpg" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="Vinnie Mostowy" data-bs-original-title="Vinnie Mostowy"></div>
-              <div class="avatar avatar-sm"><img src="{{AWS_PATH_SHOW}}/profile_img/1697207536.png" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="Vinnie Mostowy" data-bs-original-title="Vinnie Mostowy"></div>
-              <div class="avatar avatar-sm"><img src="{{AWS_PATH_SHOW}}/profile_img/1697194250.jpg" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="Vinnie Mostowy" data-bs-original-title="Vinnie Mostowy"></div>
-              <div class="avatar avatar-sm"><img src="{{AWS_PATH_SHOW}}/profile_img/1697207536.png" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="Vinnie Mostowy" data-bs-original-title="Vinnie Mostowy"></div>
-            </div>
-          </td>
-        </tr>
+        @endforeach
       </tbody>
     </table>
   </div>

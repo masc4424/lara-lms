@@ -30,7 +30,7 @@
     </div>
   </div>
 </div>
-<form class="row g-2" id="validation-form" method="get" action="{{route('reports.course_students')}}" enctype="multipart/form-data">
+<form class="row g-2" id="validation-form" method="get" action="{{route('reports.course_student_lists',$course_id)}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Section">
@@ -58,20 +58,26 @@
         </tr>
       </thead>
       <tbody>
+        @foreach($report_data as $r_data)
         <tr>
           <td>
             <div class="d-flex justify-content-start align-items-center user-name">
               <div class="avatar-wrapper">
                 <div class="avatar me-2">
-                  <img src="{{AWS_PATH_SHOW}}/profile_img/1697194250.jpg" alt="Avatar" class="rounded-circle">
+                  @if(!empty($r_data->student_image))
+                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$r_data->student_image}}" alt="Avatar" class="rounded-circle">
+                  @else
+                  <span class="avatar-initial rounded-circle bg-label-success">{{strtoupper($r_data->student_short_name)}}</span>
+                  @endif
                 </div>
               </div>
-              <div class="d-flex flex-column"><span class="emp_name text-truncate">Satyajit Jana</span><small class="emp_post text-truncate text-muted">12345</small></div>
+              <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$r_data->student_name}}</span><small class="emp_post text-truncate text-muted">{{$r_data->roll_no}}</small></div>
             </div>
           </td>
-          <td>s.jana@gmail.com</td>
-          <td>9999999999</td>
+          <td>{{$r_data->email}}</td>
+          <td>{{$r_data->mobile}}</td>
         </tr>
+        @endforeach
       </tbody>
     </table>
   </div>

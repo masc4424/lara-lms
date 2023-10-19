@@ -544,7 +544,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/teacher-activity/course-performance','ReportsContoller@teacher_activity_course_performance')->name('reports.teacher_activity_course_performance');
 
             Route::any('/course-students','ReportsContoller@course_students')->name('reports.course_students');
-            Route::any('/course-students-list/{cid}/{sid?}','ReportsContoller@course_student_lists')->name('reports.course_student_lists');
+            Route::any('/course-students-list/{cid}','ReportsContoller@course_student_lists')->name('reports.course_student_lists');
 
             Route::any('/course-teachers','ReportsContoller@course_teachers')->name('reports.course_teachers');
 

@@ -352,16 +352,39 @@ class ReportsContoller extends Controller
     {
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
-        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
-
+        $this->data['report_data'] = array();
+        if($request->term_id || $request->program_id) {
+            $this->data['report_data'] = DB::select("
+                SELECT
+                    cs.course_id,
+                    c.title as course_name,
+                    cs.section_id,
+                    s.name as section_name,
+                    COUNT(cs.user_id) AS total_students
+                FROM
+                    courses c
+                LEFT JOIN adm_tran_course_student cs ON
+                    c.id = cs.course_id
+                INNER JOIN adm_mst_section s ON
+                    s.section_id = cs.section_id
+                WHERE
+                    c.term_id = ".$request->term_id." AND c.program_id = ".$request->program_id."
+                GROUP BY
+                    c.id,
+                    cs.course_id,
+                    s.section_id,
+                    cs.section_id;
+        ");
+        } 
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
         return view(view_admin.'.reports.course_students', $this->data);
     }
 
-    public function course_student_lists(Request $request, $course_id, $section_id=NULL)
+    public function course_student_lists(Request $request, $course_id)
     {
-        $this->data['section_id'] = $section_id;
+        $this->data['course_id'] = $course_id;
+        $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
         $this->data['course_sections'] = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                       ->join('users','users.id','cu.user_id')
@@ -370,6 +393,27 @@ class ReportsContoller extends Controller
                                       ->groupBy('cu.section_id')
                                       ->select(['cu.section_id','sec.name'])
                                       ->get();
+        $report_query = "SELECT
+            CONCAT(u.fname, ' ', u.lname) AS student_name,
+            CONCAT(
+                SUBSTRING(u.fname, 1, 1),
+                SUBSTRING(u.lname, 1, 1)
+            ) AS student_short_name,
+            u.user_img AS student_image,
+            ps.roll_no,
+            u.email,
+            u.mobile
+        FROM
+            adm_tran_course_student cs
+        INNER JOIN users u ON
+            u.id = cs.user_id
+        INNER JOIN adm_tran_program_student ps ON
+            ps.user_id = cs.user_id
+        WHERE cs.course_id = ".$course_id;
+        if($request->section_id) {
+            $report_query .=  " AND cs.section_id = ".$request->section_id;
+        }
+        $this->data['report_data'] = DB::select($report_query);
         return view(view_admin.'.reports.course_student_lists', $this->data);
     }
 
@@ -377,8 +421,16 @@ class ReportsContoller extends Controller
     {
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
-        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
-
+        $this->data['report_data'] = array();
+        if($request->term_id || $request->program_id) {
+            $this->data['report_data'] = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->leftJoin('users as u','cu.user_id','u.id')
+                    ->select(['courses.id', 'course_code', 'title', 'courses.is_active', DB::raw('group_concat(DISTINCT u.user_img) as instructor_images')])    
+                    ->where('courses.term_id', $request->term_id)->where('courses.program_id', $request->program_id)    
+                    ->groupBy('courses.id')->get();
+        }
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
         return view(view_admin.'.reports.course_teachers', $this->data);
