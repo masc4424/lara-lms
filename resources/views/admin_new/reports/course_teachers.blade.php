@@ -96,5 +96,5 @@
   var columns = [0,1];
   var title = '';
 </script>
-<script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/report_course_teachers.js?v=".time())}}'></script>
 @endsection

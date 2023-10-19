@@ -61,16 +61,15 @@
 <div class="nav-align-top nav-tabs-shadow mb-4">
   <ul class="nav nav-tabs" role="tablist">
     <li class="nav-item">
-      <button
-        href="{{route('reports.teacher_activity_course_performance')}}{{$qparam}}"
+      <a
+        href="{{route('reports.teacher_activity_attandance')}}{{$qparam}}"
         class="nav-link"
         role="tab"
-        data-bs-toggle="tab"
         data-bs-target="#navs-top-home"
         aria-controls="navs-top-home"
         aria-selected="true">
         Attendance
-      </button>
+      </a>
     </li>
     <li class="nav-item">
       <button
@@ -130,6 +129,6 @@
 <script>
   var columns = [0,1,2,3];
 </script>
-<script src='{{asset(theme."assets/page/teacher/report_attendance.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/report_teacher_activity.js?v=".time())}}'></script>
 @endsection
 
