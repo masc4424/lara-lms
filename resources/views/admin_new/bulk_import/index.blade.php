@@ -1,6 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('title', __('adminstaticword.BulkAction'))
 @section('body')
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.css")}}' />
 
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">

@@ -5,6 +5,7 @@
 'use strict';
 
 let fv, offCanvasEl;
+var collapsedGroups = {};
 
 // datatable (jquery)
 $(function () {
@@ -13,13 +14,32 @@ $(function () {
 
   // DataTable with buttons
   // --------------------------------------------------------------------
-
   var groupColumn = 2;
   if (dt_row_grouping_table.length) {
     var groupingTable = dt_row_grouping_table.DataTable({
       order: [],
       dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 25,
+      rowGroup: {
+        // Uses the 'row group' plugin
+        dataSrc: 2,
+        startRender: function(rows, group) {
+          var collapsed = !!collapsedGroups[group];
+          rows.nodes().each(function(r) {
+            if (collapsed) {
+              r.style.display = 'none';
+            } else {
+              r.style.display = '';
+            }
+          });
+          var button = collapsed ? 'ti-chevron-right' : 'ti-chevron-down';
+          // Add category name to the <tr>. NOTE: Hardcoded colspan
+          return $('<tr/>')
+            .append('<td colspan="8"><button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect me-3"><span class="ti '+button+'"></span></button> ' + group + ' (' + rows.count() + ')</td>')
+            .attr('data-name', group)
+            .toggleClass('collapsed', collapsed);
+        }
+      },
       lengthMenu: [25, 50, 75, 100],
       searching:false,
       paging:false,
@@ -27,22 +47,22 @@ $(function () {
         { visible: false, targets: groupColumn },
       ],
       drawCallback: function (settings) {
-        var api = this.api();
-        var rows = api.rows({ page: 'current' }).nodes();
-        var last = null;
+        // var api = this.api();
+        // var rows = api.rows({ page: 'current' }).nodes();
+        // var last = null;
 
-        api
-          .column(groupColumn, { page: 'current' })
-          .data()
-          .each(function (group, i) {
-            if (last !== group) {
-              $(rows)
-                .eq(i)
-                .before('<tr class="group"><td colspan="8">' + group + '</td></tr>');
+        // api
+        //   .column(groupColumn, { page: 'current' })
+        //   .data()
+        //   .each(function (group, i) {
+        //     if (last !== group) {
+        //       $(rows)
+        //         .eq(i)
+        //         .before('<tr class="group"><td colspan="8">' + group + '</td></tr>');
 
-              last = group;
-            }
-          });
+        //       last = group;
+        //     }
+        //   });
       },
       responsive: {
         details: {
@@ -86,6 +106,12 @@ $(function () {
       } else {
         groupingTable.order([groupColumn, 'asc']).draw();
       }
+    });
+
+    $('.dt-row-grouping tbody').on('click', 'tr.dtrg-group', function() {
+      var name = $(this).data('name');
+      collapsedGroups[name] = !collapsedGroups[name];
+      groupingTable.draw(false);
     });
   }
 
