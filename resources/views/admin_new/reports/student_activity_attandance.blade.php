@@ -107,7 +107,7 @@
     </li>
     <li class="nav-item">
       <a
-        href="{{route('reports.student_activity_course_performance')}}{{$qparam}}"
+        {{-- href="{{route('reports.student_activity_course_performance')}}{{$qparam}}" !--}}
         class="nav-link"
         role="tab"
         aria-controls="navs-top-profile"

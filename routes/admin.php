@@ -549,11 +549,15 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/course-teachers','ReportsContoller@course_teachers')->name('reports.course_teachers');
 
             Route::prefix('exam')->group(function (){
+
+                
                 Route::any('/running-exam','ReportsContoller@running_exam')->name('reports.exam.running');
                 Route::any('/todays-exam','ReportsContoller@todays_exam')->name('reports.exam.todays');
                 Route::any('/upcoming-exam','ReportsContoller@upcoming_exam')->name('reports.exam.upcoming');
 
                 Route::any('/completed-exam','ReportsContoller@completed_exam')->name('reports.exam.completed');
+
+
                 Route::any('/list-exam','ReportsContoller@list_exam')->name('reports.exam.list');
 
                 Route::any('/list-exam-attence','ReportsContoller@list_attence')->name('reports.exam.list_attence');
