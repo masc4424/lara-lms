@@ -103,6 +103,7 @@ $met = App\Setting::first();
                     name="email"
                     placeholder="Enter your email"
                     value="{{ $email ?? old('email') }}"
+                    maxlength="65"
                     autofocus />
                 </div>
 								<div class="mb-3 form-password-toggle">
