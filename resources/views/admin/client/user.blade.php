@@ -248,6 +248,7 @@ $pin_code = old('pin_code') ? old('pin_code') : ($user_info ? $user_info->pin_co
 $state_id = old('state_id') ? old('state_id') : ($user_info ? $user_info->state_id : null);
 $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id : null);
 
+
 @endphp
 
 <section class="content-header">
@@ -332,6 +333,8 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
             </div>
             <br>
 
+
+
             <div class="row">
               <div class="col-md-3">
                 <label for="city_id">{{ __('adminstaticword.Country') }}: </label>
@@ -344,7 +347,9 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                   @endforeach
                 </select>
               </div>
-            
+
+
+
               <div class="col-md-3">
                 <label for="state_id">{{ __('adminstaticword.State') }}: </label>
                 <select id="upload_id" class="form-control js-example-basic-single" name="state_id">
@@ -359,6 +364,7 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                  
                 </select>
                </div>
+
 
               <div class="col-md-3">
                 <label for="city_id">{{ __('adminstaticword.City') }}: </label>

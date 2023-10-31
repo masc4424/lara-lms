@@ -5,6 +5,19 @@ if(!defined('NUMTOALPHACAP')) define('NUMTOALPHACAP',  ['1'=>'A','2'=>'B','3'=>'
 
 if(!defined('NUMTOALPHASAP')) define('NUMTOALPHASAP',  ['1'=>'a','2'=>'b','3'=>'c','4'=>'d','5'=>'e','6'=>'f','7'=>'g','8'=>'h','9'=>'i','10'=>'j','11'=>'k','12'=>'l','13'=>'m','14'=>'n','15'=>'o','16'=>'p','17'=>'q','18'=>'r','19'=>'s','20'=>'t','21'=>'u','22'=>'v','23'=>'w','24'=>'x','25'=>'y','26'=>'z']);
 
+if(!defined('AWS_PATH')) define('AWS_PATH','../../lms_media');
+if(!defined('AWS_PATH_SHOW')) define('AWS_PATH_SHOW','http://localhost/lms_media');
+if(!defined('AWS_PATH_FOLDER')) define('AWS_PATH_FOLDER','student_ans_files');
+
+if(!defined('GENDER')) define('GENDER',['Male'=>'Male','Female'=>'Female']);
+if(!defined('AVAILABILITY')) define('AVAILABILITY',['Permanent'=>'Permanent','Contractual'=>'Contractual','Remuneration'=>'Remuneration']);
+
+if(!defined('restrickted_delete')) define('restrickted_delete','y');
+
+if(!defined('dedublicate_api')) define('dedublicate_api','https://qms-test-milvus.ricesmart.in/');
+
+
+
 if(!defined('lebale_color')) define('lebale_color',   [
 'a'=>'bg-label-danger',
 'c'=>'bg-label-success',
@@ -19,7 +32,7 @@ if(!defined('lebale_color')) define('lebale_color',   [
 'p'=>'bg-label-success',
 ]);
 
-if(!defined('lable')) define('lable',   [
+if(!defined('lable_key')) define('lable_key',   [
 'a'=>'Absent',
 'c'=>'Submitted',
 'on_going'=>'Running',
@@ -33,12 +46,7 @@ if(!defined('lable')) define('lable',   [
 'p'=>'Present',
 ]);
 
-
-
-
-
-
-
+	
 
 
 if(!defined('AWS_PATH')) define('AWS_PATH',public_path().'/lms_media');
@@ -50,8 +58,12 @@ if(!defined('AVAILABILITY')) define('AVAILABILITY',['Permanent'=>'Permanent','Co
 
 if(!defined('restrickted_delete')) define('restrickted_delete','y');
 
-if(!defined('theme')) define('theme','theme/');
+if(!defined('theme')) define('theme','arivoo/public/theme/');
 
 if(!defined('view_admin')) define('view_admin','admin_new');
 if(!defined('view_teacher')) define('view_teacher','teacher_new');
 if(!defined('view_student')) define('view_student','student_new');
+
+
+
+

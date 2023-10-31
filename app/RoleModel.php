@@ -21,7 +21,22 @@ class RoleModel extends Model
 
 	public static function getClientRole($client_id,$user_id=null,$student_spacific=null)
 	{
-		$result = RoleModel::join('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id');
+		//$result = RoleModel::join('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id');
+		
+		
+		// $result = $result->where(function($join) use($client_id){
+
+		// 	$join->where('roles.client_id',$client_id)
+		// 	->orWhere('system_create','1');
+		// })
+		// ->where('roles.system_create','n')
+		// ->select('roles.*','cr.role_name as name')
+		// ->get();
+
+
+
+		$result =  RoleModel::leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id');
+
 		if($user_id)
 		{
 
@@ -42,11 +57,18 @@ class RoleModel extends Model
 			$result = $result->where('roles.student_specific','y');
 		}
 		
-		
-		$result = $result->where('roles.client_id',$client_id)
-			->where('roles.system_create','n')
-			->select('roles.*','cr.role_name as name')
-			->get();
+
+		$result = $result->where(function ($query) use ($client_id) {
+		$query->where(function ($subQuery) use ($client_id) {
+		$subQuery->where('roles.client_id', $client_id)
+		->orWhere('id',1);
+		})->orWhere(function ($subQuery) use ($client_id) {
+		$subQuery->where('roles.system_create', 'n')
+		->where('roles.client_id', $client_id);
+		});
+		})
+		->where('roles.is_hidden', 'n')
+		->get();
 
 		return $result;
 	}
