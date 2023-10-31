@@ -343,5 +343,13 @@
       </li>
     </ul>
   </li>
+
+  <!-- Program -->
+  <li class="menu-item {{ Nav::hasSegment('bulk-import') }}">
+    <a href="{{route('bulkimport.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-copy"></i>
+      <div data-i18n="{{ __('adminstaticword.BulkAction') }}">{{ __('adminstaticword.BulkAction') }}</div>
+    </a>
+  </li>
   
 </ul>

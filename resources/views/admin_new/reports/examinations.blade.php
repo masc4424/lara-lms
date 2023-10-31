@@ -121,20 +121,33 @@
         </tr>
       </thead>
       <tbody>
+
+        @foreach($running_exam_list as $key=>$value)
         <tr>
-          <td>Media & Communication</td>
-          <td>Half Yearly Exam</td>
-          <td><span class="badge bg-label-danger">Running</span></td>
-          <td><div class="d-flex flex-column"><span class="emp_name text-truncate">12:00 PM</span><small class="emp_post text-truncate text-muted">on 23-Sep-2023</small></div></div></td>
-          <td><div class="d-flex flex-column"><span class="emp_name text-truncate">3:00 PM</span><small class="emp_post text-truncate text-muted">on 23-Sep-2023</small></div></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">60 <sub>/60  </sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">09</div></td>
+          <td>{{$value->name}}</td>
+          <td>{{$value->exam_type}}</td>
+          <td><span class="badge bg-label-{{$value->status == 'Running' ? 'danger' : ($value->status== 'Upcoming' ? 'warning' : 'success')}}">{{$value->status}}</span></td>
+          <td><div class="d-flex flex-column"><span class="emp_name text-truncate">{{ (new DateTime($value->start_time))->format('H:i:s')
+
+            }}</span><small class="emp_post text-truncate text-muted">on {{ (new DateTime($value->start_time))->format('d:M:Y')
+
+            }}</small></div></div></td>
+          <td><div class="d-flex flex-column"><span class="emp_name text-truncate">{{ (new DateTime($value->end_at))->format('H:i:s')
+
+            }}</span><small class="emp_post text-truncate text-muted">on {{ (new DateTime($value->end_at))->format('d:M:Y')
+
+            }}</small></div></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->attendent_student}} <sub>/{{$value->total_student}}  </sub></div></td>
+          <td><div class="d-flex justify-content-start align-items-center">{{$value->submite_student}}</div></td>
           <td>
-            <a href="{{route('reports.examination_attendance',1)}}" class="btn btn-icon btn-label-primary waves-effect">
+            <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
               <span class="ti ti-arrow-right"></span>
             </a>
           </td>
         </tr>
+        @endforeach
+
+        {{-- 
         <tr>
           <td>Media & Communication</td>
           <td>Half Yearly Exam</td>
@@ -163,6 +176,8 @@
             </a>
           </td>
         </tr>
+
+        !--}}
       </tbody>
     </table>
   </div>

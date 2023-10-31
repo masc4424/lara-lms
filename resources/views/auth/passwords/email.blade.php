@@ -96,6 +96,7 @@ $met = App\Setting::first();
                     name="email"
                     placeholder="Enter your email"
                     value="{{old('email')}}"
+                    maxlength="65"
                     autofocus />
                 </div>
                 <div class="mb-4 mt-4">

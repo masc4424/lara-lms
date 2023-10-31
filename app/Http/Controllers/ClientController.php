@@ -492,6 +492,8 @@ class ClientController extends Controller
   {
 
 
+
+
     $this->data['cities'] = Allcity::all();
     $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
@@ -502,6 +504,8 @@ class ClientController extends Controller
 
     
     $this->data['active_tab'] = 3;
+
+
 
 
     if($request->submit) {
