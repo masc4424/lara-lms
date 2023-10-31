@@ -211,6 +211,8 @@ class UserController extends Controller
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+
+        //dd($this->data['role']);
         $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Staff');
         $this->data['parent_title'] = __('adminstaticword.Staff');
         $this->data['route_list'] = route('user.index');
