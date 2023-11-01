@@ -27,9 +27,7 @@ class AnnouncementsContoller extends Controller
 {
   public function __construct()
   {
-    if(!file_exists(AWS_PATH.'/announcements')){
-      File::makeDirectory(AWS_PATH.'/announcements');
-    }
+   
   }
   /**
    * Display a listing of the resource.
