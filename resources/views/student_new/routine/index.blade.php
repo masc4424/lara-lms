@@ -67,29 +67,20 @@
             <input
               class="form-check-input input-filter"
               type="checkbox"
-              id="select-classes"
-              data-value="classes"
+              id="select-onlineclasses"
+              data-value="on_classes"
               checked />
-            <label class="form-check-label" for="select-classes">Classes</label>
+            <label class="form-check-label" for="select-classes">Online Class</label>
           </div>
-          <div class="form-check form-check-info mb-2">
+          <div class="form-check mb-2">
             <input
               class="form-check-input input-filter"
               type="checkbox"
-              id="select-exams"
-              data-value="exams"
+              id="select-offlineclasses"
+              data-value="off_classes"
               checked />
-            <label class="form-check-label" for="select-exams">Exams</label>
+            <label class="form-check-label" for="select-classes">Offline Class</label>
           </div>
-          <!-- <div class="form-check form-check-success mb-2">
-            <input
-              class="form-check-input input-filter"
-              type="checkbox"
-              id="select-holiday"
-              data-value="holiday"
-              checked />
-            <label class="form-check-label" for="select-holiday">Holiday</label>
-          </div> -->
         </div>
       </div>
     </div>
