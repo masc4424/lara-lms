@@ -83,47 +83,63 @@ class CourseMasterController extends Controller
     {
       if ($request->ajax()) {
 
-        $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
-                    
-                    ->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active'])
-                    ->selectRaw('adm_mst_courses.mst_courses_id as Serial')
-          
-                    ->get();
+        try {
+
+          sleep(1);
+
+          $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
+
+          ->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active'])
+          ->selectRaw('adm_mst_courses.mst_courses_id as Serial')
+
+          ->get();
 
 
 
-        $sl = 1;            
-        return DataTables::of($courses,$sl)
-              ->addIndexColumn()
+          $sl = 1;            
+          return DataTables::of($courses,$sl)
+          ->addIndexColumn()
 
-              ->addColumn('title', function($row){
+          ->addColumn('title', function($row){
 
-                $title = '<a href="javascript:void(0);" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->title.'</a>';
+            $title = '<a href="javascript:void(0);" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->title.'</a>';
 
-                return $title;
-              })
+            return $title;
+          })
 
-              ->addColumn('sl_no', function($row){
+          ->addColumn('sl_no', function($row){
 
-                return $row->Serial;
-              })
-              ->addColumn('action', function($row){
-                  $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>
-                              <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->mst_courses_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->mst_courses_id).'" method="post">
-                              '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>
-                          </div>
-                          </div>';
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("course-mst.edit",$row->mst_courses_id).'" data-title="'. __("adminstaticword.edit") .' '. __('adminstaticword.Course').'"><i class="text-primary ti ti-pencil"></i></a>';
-                  return $btn;
-              })
-              ->rawColumns(['sl_no','action','title'])
-              ->make(true);
+            return $row->Serial;
+          })
+          ->addColumn('action', function($row){
+              $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">
+                          <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>
+                          <div class="dropdown-divider"></div>
+                          <form class="form-delete" id="form_delete_'.$row->mst_courses_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->mst_courses_id).'" method="post">
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>
+                      </div>
+                      </div>';
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("course-mst.edit",$row->mst_courses_id).'" data-title="'. __("adminstaticword.edit") .' '. __('adminstaticword.Course').'"><i class="text-primary ti ti-pencil"></i></a>';
+              return $btn;
+          })
+          ->rawColumns(['sl_no','action','title'])
+          ->make(true);
+
+
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }     
+
+
+
+
+
       } else {
           if(!(Gate::check('All Permission') || Gate::check('course.index')))
           {

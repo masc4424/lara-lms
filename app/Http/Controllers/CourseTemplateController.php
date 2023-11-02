@@ -18,27 +18,40 @@ class CourseTemplateController extends Controller
 {
     public function index(Request $request)
     {
+
+
       if($request->ajax()) {
-        $course_template = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-        return DataTables::of($course_template)
-                        ->addIndexColumn()
-                        ->addColumn('action', function($row){
-                          $btn = '<div class="d-inline-block">
-                                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                                    <div class="dropdown-menu dropdown-menu-end m-0">
-                                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_template_header_id.'" data-action="'.route('coursetemplate.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                                      <div class="dropdown-divider"></div>
-                                      <form class="form-delete" id="form_delete_'.$row->course_template_header_id.'" data-title="'.$row->name.'" action="'.route("coursetemplate.delete",$row->course_template_header_id).'" method="post">
-                                      '.csrf_field().'
-                                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                      </form>
-                                    </div>
-                                  </div>';
-                          $btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                          return $btn;
-                        })
-                        ->rawColumns(['action'])
-                        ->make(true);
+
+
+        try
+        {
+          sleep(1);
+        
+          $course_template = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+          return DataTables::of($course_template)
+          ->addIndexColumn()
+          ->addColumn('action', function($row){
+            $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">
+                        <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_template_header_id.'" data-action="'.route('coursetemplate.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                        <div class="dropdown-divider"></div>
+                        <form class="form-delete" id="form_delete_'.$row->course_template_header_id.'" data-title="'.$row->name.'" action="'.route("coursetemplate.delete",$row->course_template_header_id).'" method="post">
+                        '.csrf_field().'
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>
+                      </div>
+                    </div>';
+            $btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            return $btn;
+          })
+          ->rawColumns(['action'])
+          ->make(true);
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }  
       } else {
         // if(!(Gate::check('All Permission') || Gate::check('course.templates.index')))
         // {
