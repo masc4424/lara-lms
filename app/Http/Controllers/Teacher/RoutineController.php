@@ -92,11 +92,12 @@ class RoutineController extends Controller
                               CONCAT(routine.date, 'T', routine_head.start_time)  as start,
                               CONCAT(routine.date, 'T', routine_head.end_time)  as end,
                               concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
+                              routine_head.routine_type,
                               routine_head.routine_categories
                           ")->get();
       $calendar_events = $calendar_events->map(function($calendar_event){
         if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
-          $array = array('calendar' => 'Classes');
+          $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
           $calendar_event->extendedProps = $array;
         }
         return $calendar_event;
