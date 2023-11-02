@@ -19,10 +19,26 @@ class AttandanceController extends Controller
 
     public function attandance()
     {
-        dd('Hear working');
+
+
+        if(Auth::user()->role == "admin") 
+        {
+            $courses = Course::get();
+        }
+        else{
+            $courses = Course::where('user_id', Auth::user()->id)->get();
+        }
+
+        $attandance = Attandance::get();
+        return view('admin.attandance.index',compact('attandance', 'courses'));
+
+
+        
     }
     public function index()
     {
+
+    
         if(Auth::user()->role == "admin") 
         {
             $courses = Course::get();

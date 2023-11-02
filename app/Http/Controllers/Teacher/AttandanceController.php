@@ -131,12 +131,13 @@ class AttandanceController extends Controller
         })
         ->join('courses as c','c.id','r.course_id')
         ->join('users as u','u.id','adm_tran_course_student.user_id')
-        ->join('adm_tran_program_student as ps',function($join){
+        ->leftJoin('adm_tran_program_student as ps',function($join){
         $join->on('ps.user_id','adm_tran_course_student.user_id')
         ->on('ps.term_id','c.term_id');
         })
         ->select('adm_tran_course_student.*')
         ->selectRaw('u.fname,u.mname,u.lname,ps.roll_no,sa.attendence_type,c.title');
+
 
 
         $this->data['course_student_count'] = $course_student_list->count();
