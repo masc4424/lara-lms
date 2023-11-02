@@ -951,6 +951,27 @@ function loadDatePicker()
   }
 }
 
+
+function loadDatePickerEnd()
+{
+  var datePicker = $('#end_date')
+  var startDate = $('#start_date').val();
+  console.log(startDate);
+  
+  datePicker.flatpickr({
+    monthSelectorType: 'static',
+    dateFormat: 'd-m-Y',
+    enable: [
+      {
+        //from: startDate,
+        from: startDate,
+        to: "01-01-2070" // 7 days from now
+      }
+    ]
+
+  });
+}
+
 function loadDateTimePicker()
 {
   var dateTimePicker = $('.datetimepicker')

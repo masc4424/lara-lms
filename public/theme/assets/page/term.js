@@ -1,5 +1,7 @@
 'use strict';
 
+
+
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax',
@@ -86,7 +88,7 @@ $(function () {
   setTimeout(() => {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');
-  }, 200);
+  }, 500);
 
   // validation
   $.validator.setDefaults({
@@ -115,6 +117,7 @@ $(function () {
       });
     }
   });
+  
   $('#validation-form').validate({
     rules: {
       term_name: {

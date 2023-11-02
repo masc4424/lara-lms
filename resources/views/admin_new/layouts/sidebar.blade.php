@@ -25,7 +25,7 @@
   </li>
   @endif
 
-  @if(Gate::check('package.index') || Gate::check('All Permission'))
+  @if(Gate::check('client.index') || Gate::check('All Permission'))
 
   <li class="menu-item {{ Nav::hasSegment('client-index') }}">
     <a href="{{route('client.index')}}" class="menu-link">
