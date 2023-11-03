@@ -5,10 +5,6 @@ if(!defined('NUMTOALPHACAP')) define('NUMTOALPHACAP',  ['1'=>'A','2'=>'B','3'=>'
 
 if(!defined('NUMTOALPHASAP')) define('NUMTOALPHASAP',  ['1'=>'a','2'=>'b','3'=>'c','4'=>'d','5'=>'e','6'=>'f','7'=>'g','8'=>'h','9'=>'i','10'=>'j','11'=>'k','12'=>'l','13'=>'m','14'=>'n','15'=>'o','16'=>'p','17'=>'q','18'=>'r','19'=>'s','20'=>'t','21'=>'u','22'=>'v','23'=>'w','24'=>'x','25'=>'y','26'=>'z']);
 
-if(!defined('AWS_PATH')) define('AWS_PATH','../lms_media');
-if(!defined('AWS_PATH_SHOW')) define('AWS_PATH_SHOW','http://localhost/lms_media');
-if(!defined('AWS_PATH_FOLDER')) define('AWS_PATH_FOLDER','student_ans_files');
-
 if(!defined('GENDER')) define('GENDER',['Male'=>'Male','Female'=>'Female']);
 if(!defined('AVAILABILITY')) define('AVAILABILITY',['Permanent'=>'Permanent','Contractual'=>'Contractual','Remuneration'=>'Remuneration']);
 
