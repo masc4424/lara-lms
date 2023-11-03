@@ -298,6 +298,7 @@ class UserController extends Controller
             $filename = time().'.'.$extension;
             // File upload location
             $location = AWS_PATH.'/profile_img/';
+            dd($location);
             // Upload file
             $file->move($location,$filename);
             // Remove if file exist
