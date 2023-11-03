@@ -79,28 +79,29 @@ class RoutineController extends Controller
                             $calendar_events =  $calendar_events->where('routine.section_id',$request->section);
 
                           }
-                          // if(Auth::User()->user_type != 'c')
+                          // if(Auth::User()->user_type == 'c')
                           // {
                           //   $calendar_events =  $calendar_events->where('routine.user_id',Auth::User()->id);
                           // }
 
 
 
-                        $calendar_events =  $calendar_events->selectRaw("
-                            routine.routine_id as id,
-                            routine_head.description as title,
-                            CONCAT(routine.date, 'T', routine_head.start_time)  as start,
-                            CONCAT(routine.date, 'T', routine_head.end_time)  as end,
-                            concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
-                            routine_head.routine_categories
-                        ")->get();
-    $calendar_events = $calendar_events->map(function($calendar_event){
-      if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
-        $array = array('calendar' => 'Classes');
-        $calendar_event->extendedProps = $array;
-      }
-      return $calendar_event;
-    });
+                          $calendar_events =  $calendar_events->selectRaw("
+                          routine.routine_id as id,
+                          routine_head.description as title,
+                          CONCAT(routine.date, 'T', routine_head.start_time)  as start,
+                          CONCAT(routine.date, 'T', routine_head.end_time)  as end,
+                          concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
+                          routine_head.routine_type,
+                          routine_head.routine_categories
+                      ")->get();
+  $calendar_events = $calendar_events->map(function($calendar_event){
+    if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
+      $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
+      $calendar_event->extendedProps = $array;
+    }
+    return $calendar_event;
+  });
     return \Response::json(['events' => $calendar_events]);
   }
 
@@ -112,15 +113,18 @@ class RoutineController extends Controller
    */
   public function create(Request $request)
   {
+
+
+
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['programs'] = ProgramModel::getClientProgram();
     $this->data['term_list'] = Terms::getClientTerms(); 
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
-    if($request->create_routine == 'save'){
+    if($request->isMethod('post')){
 
-      //dd($request->input());
+    
       /*Validation*/
       $data = [
         'term_id'=>'required',
@@ -284,6 +288,8 @@ class RoutineController extends Controller
         }
       }
       catch(Exception $e) {
+
+
           DB::rollback(); 
           return back();
       } 

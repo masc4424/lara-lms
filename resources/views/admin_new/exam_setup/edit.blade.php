@@ -94,6 +94,16 @@
 								<input type="text" name="name" value="{{$per_info->name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
 							</div>
 						</div>
+
+
+						<div class="col-md-12">
+							<div class="form-group mb-3">
+								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
+								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="">
+							</div>
+						</div>
+
+
 						<div class="col-md-12">
 							<div class="form-group mb-2">
 								<label class="form-label" for="examination_name_id">{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>

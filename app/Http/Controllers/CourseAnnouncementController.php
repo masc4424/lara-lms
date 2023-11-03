@@ -34,9 +34,7 @@ class CourseAnnouncementController extends Controller
   */
   public function __construct()
   {
-    if(!file_exists(AWS_PATH.'/announcements')){
-      File::makeDirectory(AWS_PATH.'/announcements');
-    }
+   
   }
 
   public function index(Request $request, $id)

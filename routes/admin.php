@@ -11,6 +11,8 @@ use App\Course;
 
 
 
+Route::any('/test','TermsController@test')->name('terms.test');
+
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
 });
@@ -357,6 +359,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/update/{id}','TermsController@update')->name('terms.update');
             Route::post('/delete/{id}','TermsController@delete')->name('terms.delete');
             Route::post('/change-status','TermsController@change_status')->name('terms.change_status');
+
+
+            
+
         });
 
 

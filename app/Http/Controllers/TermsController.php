@@ -18,10 +18,19 @@ class TermsController extends Controller
 {
 	public function index(Request $request)
 	{
-		if ($request->ajax()) {
-			$terms = Terms::where('client_id', '=' , Auth::User()->client_id)
+
+		
+
+
+		if($request->ajax()) {
+
+			try {
+
+					sleep(1);
+
+					$terms = Terms::where('client_id', '=' , Auth::User()->client_id)
 									->get(['term_id','term_serial_id','term_name','end_date','is_active']);
-			return DataTables::of($terms)
+					return DataTables::of($terms)
 						->addIndexColumn()
 
 
@@ -50,6 +59,19 @@ class TermsController extends Controller
 						})
 						->rawColumns(['action','term_name'])
 						->make(true);
+
+			}
+
+			//catch exception
+			catch(Exception $e) {
+				return null;
+
+			  //echo 'Message: ' .$e->getMessage();
+			}
+
+
+
+
 		} else {
 				// if(!(Gate::check('All Permission') || Gate::check('term.index')))
 				// {
@@ -234,7 +256,7 @@ class TermsController extends Controller
     public function show()
     {
     	$items = Terms::first();
-		return view('admin.terms.terms',compact('items'));
+			return view('admin.terms.terms',compact('items'));
     }
 
     public function showpolicy()
@@ -260,5 +282,15 @@ class TermsController extends Controller
         }
 
         return back()->with('success',trans('flash.UpdatedSuccessfully'));
+    }
+
+
+    public function test()
+    {
+
+    	$this->data['titale'] = '';
+
+    	return view(view_admin.'.terms.test', $this->data);
+
     }
 }
