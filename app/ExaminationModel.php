@@ -85,6 +85,9 @@ class ExaminationModel extends Model
 	public Static function getResultSummaryDetails($assign_exam_student_id)
 	{
 
+
+		
+
 		$sql = "SELECT
     ecd.group_name,
     ec.configuration_name,
