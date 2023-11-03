@@ -55,7 +55,7 @@ if(!defined('AVAILABILITY')) define('AVAILABILITY',['Permanent'=>'Permanent','Co
 if(!defined('restrickted_delete')) define('restrickted_delete','y');
 
 //if(!defined('theme')) define('theme','theme/');
-if(!defined('theme')) define('theme','/theme');
+if(!defined('theme')) define('theme','/theme/');
 
 if(!defined('view_admin')) define('view_admin','admin_new');
 if(!defined('view_teacher')) define('view_teacher','teacher_new');
