@@ -28,9 +28,8 @@ class OmpController extends Controller
 {
   public function __construct()
   {
-    if(!file_exists(AWS_PATH.'/announcements')){
-      File::makeDirectory(AWS_PATH.'/announcements');
-    }
+
+   
   }
   /**
    * Display a listing of the resource.
@@ -39,6 +38,7 @@ class OmpController extends Controller
   */
   public function index(Request $request)
   {
+
     if ($request->ajax()) {
       $pages = DB::table('adm_tran_omp_details as od')
                       ->Join('adm_mst_omp as mo','mo.omp_id','od.omp_id')

@@ -1,4 +1,9 @@
 @extends(view_admin.'/layouts.master')
+
+@section('parent_title', __('adminstaticword.Curriculum'))
+@section('parent_url', __('#'))
+
+
 @section('title', __('adminstaticword.Terms'))
 @section('body')
 
@@ -54,4 +59,6 @@
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/term.js?v=".time())}}'></script>
+
+
 @endsection

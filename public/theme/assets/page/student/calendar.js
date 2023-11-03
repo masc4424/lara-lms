@@ -25,8 +25,8 @@ $( document ).ready(function() {
       addEventSidebar = document.getElementById('addEventSidebar'),
       appOverlay = document.querySelector('.app-overlay'),
       calendarsColor = {
-        Classes: 'warning',
-        Exams: 'info',
+        on_classes: 'warning',
+        off_classes: 'primary',
         //Holiday: 'success',
       },
       offcanvasTitle = document.querySelector('.offcanvas-title'),

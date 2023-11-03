@@ -67,6 +67,12 @@
 														<input type="text" name="name" value="{{$per_info->name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}" required >
 													</div>
 
+
+													<div class="form-group">
+														<label for="exampleInputDetails">Full Marks	 <span class="redstar">*</span> </label>
+														<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="" required >
+													</div>
+
 													<div class="form-group">
 														<label>{{ __('adminstaticword.Examination') }} <span class="redstar">*</span> </label>
 														<select class="form-control js-example-basic-single" name="examination_name_id" id="examination_name_id" style="width: 100%;">

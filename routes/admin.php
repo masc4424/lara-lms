@@ -11,6 +11,8 @@ use App\Course;
 
 
 
+Route::any('/test','TermsController@test')->name('terms.test');
+
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
 });
@@ -87,6 +89,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /*User*/
         Route::any('my-profile','UserController@my_profile')->name('user.my_profile');
         Route::any('my-security','UserController@my_security')->name('user.my_security');
+        Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
         Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');
@@ -357,6 +360,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/update/{id}','TermsController@update')->name('terms.update');
             Route::post('/delete/{id}','TermsController@delete')->name('terms.delete');
             Route::post('/change-status','TermsController@change_status')->name('terms.change_status');
+
+
+            
+
         });
 
 

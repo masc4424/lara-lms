@@ -1046,15 +1046,25 @@ class AjaxController extends Controller
 
     public function getCourseByTerm(Request $request)
     {
+
         $term_id = $request['id'];
         $course = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
                                             ->where('cs.term_id', $term_id)
-                                            ->where('courses.client_id', Auth::User()->client_id)
-                                            //->where('courses.is_active', 'y')
-                                            ->where('cs.user_id', Auth::User()->id)
-                                            ->pluck('courses.title','courses.id')->all();
+                                            ->where('courses.client_id', Auth::User()->client_id);
+                                            //->where('courses.is_active', 'y');
+
+                                            if(Auth::User()->user_type != 's')
+                                            {
+                                                $course = $course->where('cs.user_id', Auth::User()->id);
+                                            }
+                                            
+                                            $course = $course->pluck('courses.title','courses.id')->all();
         return response()->json($course);
     }
+
+
+
+   
 
     public function getSectionByCourse(Request $request)
     {

@@ -446,7 +446,6 @@ class StudentExaminationController extends Controller
     public function exam_result($assign_exam_student_id)
     {
 
-        
 
         $student_id = Auth::user()->id;
 
@@ -457,6 +456,8 @@ class StudentExaminationController extends Controller
         ->join('users as u','u.id','adm_tran_assign_exam_student.student_id')
 
         ->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish')->first();
+
+
 
        
 

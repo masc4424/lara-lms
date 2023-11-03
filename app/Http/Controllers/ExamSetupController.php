@@ -259,6 +259,7 @@ class ExamSetupController extends Controller
   {
 
 
+
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
@@ -313,6 +314,8 @@ class ExamSetupController extends Controller
           'duration'=>$sum_of_duration,
           'map_template_id'=>$request->input('template_name'),
 
+          'total_marks'=>$request->input('total_marks'),
+
 
     			'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
@@ -339,6 +342,8 @@ class ExamSetupController extends Controller
           'result_publish_type'=>$request->input('result_publish_type'),
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
+
+          
 
     			'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
@@ -374,6 +379,9 @@ class ExamSetupController extends Controller
     				'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
     				'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
     				'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
+
+    				
+
     				'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
     				'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
     				'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
@@ -471,7 +479,7 @@ class ExamSetupController extends Controller
   public function edit(Request $request,$examination_id)
   {
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks')->find($examination_id);
 
      $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
@@ -523,6 +531,9 @@ class ExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
           //'is_template'=>'y',
+
+
+          'total_marks'=>$request->input('total_marks'),
           
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
@@ -2017,6 +2028,8 @@ class ExamSetupController extends Controller
 
     if($request->ajax()) {
 
+
+
     	if($type == 'new')
     	{
 
@@ -2321,6 +2334,9 @@ class ExamSetupController extends Controller
 
     if($request->submit) {
       
+
+
+
       $validator = Validator::make($request->all(), [
         'examination_id' => 'required',
       ]);
@@ -2478,6 +2494,8 @@ class ExamSetupController extends Controller
 
   public function addQuestionSelection(Request $request,$examination_configuration_details_id)
   {
+
+
 
     $this->data['examination_configuration_details'] = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
 

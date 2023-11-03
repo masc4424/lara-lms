@@ -86,6 +86,11 @@
 														</div>
 
 														<div class="form-group">
+															<label for="exampleInputDetails">Full Marks <span class="redstar">*</span></label>
+															<input type="number" name="total_marks" value="" class="form-control" placeholder="" required >
+														</div>
+
+														<div class="form-group">
 															<label>{{ __('adminstaticword.Examination') }} <span class="redstar">*</span></label>
 															<select class="form-control js-example-basic-single" name="examination_name_id" id="examination_name_id" style="width: 100%;">
 																

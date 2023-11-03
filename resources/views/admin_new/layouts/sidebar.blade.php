@@ -25,7 +25,7 @@
   </li>
   @endif
 
-  @if(Gate::check('package.index') || Gate::check('All Permission'))
+  @if(Gate::check('client.index') || Gate::check('All Permission'))
 
   <li class="menu-item {{ Nav::hasSegment('client-index') }}">
     <a href="{{route('client.index')}}" class="menu-link">
@@ -344,6 +344,8 @@
     </ul>
   </li>
 
+
+  @if(Gate::check('under_develpment'))
   <!-- Program -->
   <li class="menu-item {{ Nav::hasSegment('bulk-import') }}">
     <a href="{{route('bulkimport.index')}}" class="menu-link">
@@ -351,5 +353,11 @@
       <div data-i18n="{{ __('adminstaticword.BulkAction') }}">{{ __('adminstaticword.BulkAction') }}</div>
     </a>
   </li>
+
+  @endif
+
+
+
+  
   
 </ul>
