@@ -46,7 +46,7 @@
       <div class="card bg-secondary  text-white">
         <div class="card-header d-flex align-items-start justify-content-between pb-2">
 
-        <h5 class="card-title mb-0">{{$exam->name}}</h5>
+        <h5 class="card-title mb-0">{{$exam->exam_name}}</h5>
 
         
 
@@ -54,9 +54,9 @@
                    
         </div>
         <div class="card-body pt-1">
-          <div class="d-flex align-items-start justify-content-between" style="margin-bottom:20px;">
+          {{-- <div class="d-flex align-items-start justify-content-between" style="margin-bottom:20px;">
             <h6 class="card-title mb-0">Course - </h6>Class 1 Physics
-          </div>
+          </div> !--}}
 
 
           
@@ -94,7 +94,9 @@
           </form>
           @elseif($exam->exam_scheduled_status == 'completed')
             @if($exam->result_publish_type == 'i' || (!empty($exam->publish_time) && $current_datetime >= strtotime($exam->publish_time)))
-            <a href="{{route('myexams.result',$exam->assign_exam_student_id)}}" class="btn btn-primary waves-effect waves-light" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+            <div class="text-right mt-4 ">
+              <a href="{{route('myexams.result',$exam->assign_exam_student_id)}}" class="btn btn-primary waves-effect waves-light" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+            </div>
             @else
         
 

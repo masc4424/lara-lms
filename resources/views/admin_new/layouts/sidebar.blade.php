@@ -344,6 +344,8 @@
     </ul>
   </li>
 
+
+  @if(Gate::check('question.under_develpment'))
   <!-- Program -->
   <li class="menu-item {{ Nav::hasSegment('bulk-import') }}">
     <a href="{{route('bulkimport.index')}}" class="menu-link">
@@ -351,5 +353,11 @@
       <div data-i18n="{{ __('adminstaticword.BulkAction') }}">{{ __('adminstaticword.BulkAction') }}</div>
     </a>
   </li>
+
+  @endif
+
+
+
+  
   
 </ul>
