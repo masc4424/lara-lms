@@ -158,6 +158,7 @@ $(function () {
       email: {
         required: true,
         email: true,
+        remote: "/check-unique-email/"
       },
       mobile: {
         required: true,
@@ -198,7 +199,8 @@ $(function () {
       },
       email: {
         required: "Please enter email id",
-        email: "Please enter a valid email"
+        email: "Please enter a valid email",
+        remote: "Email Id already Exists"
       },
       mobile: {
         required: "Please enter mobile number",
