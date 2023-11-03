@@ -886,7 +886,8 @@ class CourseController extends Controller
                                                           'adm_tran_course_content.media_type_id',
                                                           'adm_tran_course_content.media_title',
                                                           'adm_tran_course_content.media_content',
-                                                          'adm_tran_course_content.media_path'
+                                                          'adm_tran_course_content.media_path',
+                                                          'adm_mst_media_type.code'
                                                         ]);
         $html  = '';
         foreach ($contents as $key => $content) 
@@ -1082,7 +1083,11 @@ class CourseController extends Controller
     if($request->type=='all') {
       $this->data['media_types'] = MediaTypeModel::where('is_active', '=', 'y')->get();
     } else {
+
+
       $this->data['media_types'] = MediaTypeModel::where('code', '=', $request->type)->first();
+
+      
     }
     $formHtml = view(view_admin.'.course.tabs.form_content', $this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('coursestructure.store_content',$id)]);

@@ -115,8 +115,6 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	Route::get('/holiday','HolidayContoller@index')->name('teacher.holiday.index');
 
-	//Route::get('/routine','RoutineContoller@index')->name('teacher.routine.index');
-
 
 	       /* Routine Management */
         Route::prefix('routine')->group(function (){
