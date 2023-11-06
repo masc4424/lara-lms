@@ -40,7 +40,7 @@ use Carbon\Carbon;
                 </div>
                 <span class="avatar">
                   <span class="avatar-initial bg-label-primary rounded-pill">
-                    <i class="ti-md ti ti-users text-body"></i>
+                    <a href="{{route('student.index')}}"><i class="ti-md ti ti-users text-body"></i></a>
                   </span>
                 </span>
               </div>
@@ -59,7 +59,7 @@ use Carbon\Carbon;
                 </div>
                 <span class="avatar">
                   <span class="avatar-initial bg-label-primary rounded-pill">
-                    <i class="ti-md ti ti-users text-body"></i>
+                    <a href="{{route('adminteacher.index')}}"><i class="ti-md ti ti-users text-body"></i></a>
                   </span>
                 </span>
               </div>
@@ -78,7 +78,7 @@ use Carbon\Carbon;
                 </div>
                 <span class="avatar">
                   <span class="avatar-initial bg-label-primary rounded-pill">
-                    <i class="ti-md ti ti-users text-body"></i>
+                    <a href="{{route('user.index')}}"><i class="ti-md ti ti-users text-body"></i></a>
                   </span>
                 </span>
               </div>
@@ -97,7 +97,7 @@ use Carbon\Carbon;
                 </div>
                 <span class="avatar">
                   <span class="avatar-initial bg-label-primary rounded-pill">
-                    <i class="ti-md ti ti-stack-2 text-body"></i>
+                    <a href="{{route('courseprogram.index')}}"><i class="ti-md ti ti-stack-2 text-body"></i></a>
                   </span>
                 </span>
               </div>
@@ -116,7 +116,7 @@ use Carbon\Carbon;
                 </div>
                 <span class="avatar">
                   <span class="avatar-initial bg-label-danger rounded-pill">
-                    <i class="ti-md ti ti-book text-body"></i>
+                    <a href="{{route('course.index')}}"><i class="ti-md ti ti-book text-body"></i></a>
                   </span>
                 </span>
               </div>
@@ -134,7 +134,7 @@ use Carbon\Carbon;
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
-                  <i class="ti-md ti ti-calendar-plus text-body"></i>
+                  <a href="{{route('terms.index')}}"><i class="ti-md ti ti-calendar-plus text-body"></i></a>
                 </span>
               </span>
             </div>

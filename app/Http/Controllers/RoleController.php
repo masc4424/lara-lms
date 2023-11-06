@@ -297,7 +297,7 @@ class RoleController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-        dd($e);
+        
        
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
@@ -344,7 +344,7 @@ class RoleController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+     
         DB::rollback(); 
         return back();
       }
@@ -794,7 +794,7 @@ class RoleController extends Controller
 
 
       }catch(\Throwable  $e){ 
-        dd($e);
+   
         DB::rollback(); 
         return back();
       }
@@ -871,7 +871,7 @@ class RoleController extends Controller
 
 
       }catch(\Throwable  $e){ 
-        dd($e);
+    
         DB::rollback(); 
         return back();
       }
@@ -918,7 +918,7 @@ class RoleController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+       
         DB::rollback(); 
         return back();
       }
@@ -952,7 +952,7 @@ class RoleController extends Controller
       }
     }
     catch(\Throwable  $e){ 
-      dd($e);
+      
       DB::rollback(); 
      return false;
     }
@@ -1051,7 +1051,7 @@ public function permissionAdd(Request $request)
 
     }
     catch(\Throwable  $e){ 
-      dd($e);
+   
       DB::rollback(); 
       return false;
     }
@@ -1116,7 +1116,7 @@ public function permissionAdd(Request $request)
 
     }
     catch(\Throwable  $e){ 
-      dd($e);
+   
       DB::rollback(); 
      return false;
     }

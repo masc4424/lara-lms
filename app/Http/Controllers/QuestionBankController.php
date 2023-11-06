@@ -125,7 +125,7 @@ class QuestionBankController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+ 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('question_bank'));
@@ -205,7 +205,7 @@ class QuestionBankController extends Controller
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
-        dd($e);
+
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('question_bank'));
       }
@@ -248,7 +248,7 @@ class QuestionBankController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+
         DB::rollback(); 
         return back();
       }
@@ -348,7 +348,7 @@ class QuestionBankController extends Controller
 
 
       }catch(\Throwable  $e){ 
-        dd($e);
+
         DB::rollback(); 
         return back();
       }
@@ -395,7 +395,7 @@ class QuestionBankController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+
         DB::rollback(); 
         return back();
       }
@@ -411,7 +411,6 @@ class QuestionBankController extends Controller
   public function integratedFormate(Request $request,$question_bank_master_id)
   {
 
-    dd('hiiii');
     $this->data['per_info'] = QuestionBankMasterModel::getInfo($question_bank_master_id);
 
 
@@ -537,7 +536,7 @@ class QuestionBankController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+
         DB::rollback(); 
         return back();
       }
@@ -755,7 +754,7 @@ class QuestionBankController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+ 
         DB::rollback(); 
         return back();
       }

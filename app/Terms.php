@@ -25,6 +25,19 @@ class Terms extends Model
       
   }
 
+  public static function getClientTermsCount($client_id=null)
+  {
+    $sql = new Terms();
+   
+
+
+    $sql = $sql->where('client_id',$client_id);
+    
+    $sql = $sql->where('is_active','y');
+    return $sql->count();
+      
+  }
+
   public function getExpiresOnAttribute()
   {
     return \Carbon\Carbon::createFromFormat('Y-m-d', $this->end_date)->format('d-M-Y');

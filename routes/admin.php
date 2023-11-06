@@ -65,6 +65,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/access_permission/{id}','ClientController@accessPermission')->name('client.accessPermission');
         });
 
+        /*Client*/
+        Route::prefix('data_information')->group(function (){
+            Route::get('/','DataInformationController@index')->name('data_information.index');
+          
+        });
+
+
         /*Auth Structure*/
         Route::prefix('academic-structure')->group(function (){
             Route::get('/','AcademicStructureController@group_list')->name('academic_structure.group.index');

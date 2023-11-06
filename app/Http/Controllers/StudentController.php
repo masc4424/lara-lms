@@ -227,7 +227,7 @@ class StudentController extends Controller
     
           }
           catch(Exception $e) {
-            dd($e);
+          
             DB::rollback(); 
             return back();
           }
@@ -388,7 +388,7 @@ class StudentController extends Controller
       
             }
             catch(Exception $e) {
-              dd($e);
+              
               DB::rollback(); 
               return back();
             }

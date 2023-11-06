@@ -359,7 +359,6 @@ class ProgramController extends Controller
           }
           catch(Exception $e) {
 
-            dd($e);
             DB::rollback(); 
             return back();
           }
@@ -520,7 +519,6 @@ class ProgramController extends Controller
           }
           catch(Exception $e) {
 
-            dd($e);
             DB::rollback(); 
             return back();
           }

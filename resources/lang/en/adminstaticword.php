@@ -935,11 +935,15 @@ return [
     'TermProgrssionSoFar' => 'Term Progression so far',
     'AttendanceSoFar' => 'Attendance so far',
     'OMP'=>'Online Meeting Platforms',
+    'O.M.P'=>'O.M.P',
     'AccountId'=>'Account Id',
     'ClientID'=>'Client ID',
     'ClientSecret'=>'Client Secret',
     'OnlineClass'=>'Online Class',
     'BulkAction' => 'Bulk Action',
+    'data_information'=>'Step of LMS',
+    'Breadcrumbs'=>'Breadcrumbs',
+    'Step'=>'Step',
 
 
 

@@ -418,7 +418,7 @@ class ExamSetupController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-        dd($e);
+
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('exam_setup'));
@@ -652,7 +652,7 @@ class ExamSetupController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-        dd($e);
+
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('exam_setup'));
@@ -723,7 +723,7 @@ class ExamSetupController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+        
         DB::rollback(); 
         return back();
       }
@@ -874,7 +874,7 @@ class ExamSetupController extends Controller
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Published',['module'=>__('adminstaticword.Exams')]), 'success_details'=> trans('flash.PublishedSuccessfully',['title'=>$data->name, 'date'=> date('d-M-y',strtotime($request->publish_time))])]);
       }
       catch(\Throwable  $e){ 
-        dd($e);
+
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return false;
@@ -1026,7 +1026,7 @@ class ExamSetupController extends Controller
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
-        dd($e);
+
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('exam_setup.assignStudentExam',$examination_id));
       }
@@ -1313,7 +1313,7 @@ class ExamSetupController extends Controller
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
-        dd($e);
+
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
       }
@@ -1348,7 +1348,7 @@ class ExamSetupController extends Controller
 
     }catch(\Throwable  $e){ 
       DB::rollback();
-      dd($e); 
+      
       Session::flash('delete',trans('flash.DeletedError'));
       return redirect(Route('exam_setup.assignTeacherExam',$per_info->examination_id));
     }  
@@ -2595,7 +2595,7 @@ class ExamSetupController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+     
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('exam_setup'));
@@ -2985,7 +2985,7 @@ class ExamSetupController extends Controller
       }
       catch(\Throwable  $e){ 
         DB::rollback();
-        dd($e); 
+ 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
       }
@@ -3137,7 +3137,7 @@ class ExamSetupController extends Controller
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
-        dd($e);
+     
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('exam_setup.assignTeacherExamDetails',$assign_exam_teacher_id));
       }
