@@ -410,7 +410,7 @@ class HierarchyTaggingController extends Controller
 
         }
         catch(\Throwable  $e){ 
-          dd($e);
+        
           DB::rollback(); 
           return back();
         }

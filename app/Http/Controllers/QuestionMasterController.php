@@ -457,7 +457,7 @@ class QuestionMasterController extends Controller
 
         }
         catch(\Throwable  $e){ 
-          dd($e);
+      
           DB::rollback(); 
           return back();
         }
@@ -764,7 +764,7 @@ class QuestionMasterController extends Controller
 
         }
         catch(\Throwable  $e){ 
-          dd($e);
+       
           DB::rollback(); 
           return back();
         }
@@ -1016,7 +1016,7 @@ class QuestionMasterController extends Controller
 
         }
         catch(\Throwable  $e){ 
-          dd($e);
+       
           DB::rollback(); 
           return back();
         }

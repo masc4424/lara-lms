@@ -233,7 +233,7 @@ class ExamTemplateController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-        dd($e);
+  
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         //return redirect(Route('exam_setup'));
@@ -387,7 +387,7 @@ class ExamTemplateController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-        dd($e);
+
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('exam_setup'));
@@ -434,7 +434,7 @@ class ExamTemplateController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+ 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         //return redirect(Route('exam_setup'));

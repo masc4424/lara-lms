@@ -322,7 +322,7 @@ class LibraryController extends Controller
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
-        dd($e);
+        
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('library'));
       }
@@ -406,7 +406,7 @@ class LibraryController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+        
         DB::rollback(); 
         return back();
       }
@@ -506,7 +506,7 @@ class LibraryController extends Controller
 
 
       }catch(\Throwable  $e){ 
-        dd($e);
+        
         DB::rollback(); 
         return back();
       }
@@ -677,7 +677,7 @@ class LibraryController extends Controller
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
-        dd($e);
+        
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('library.integrated-question',$library_id));
       }
@@ -970,7 +970,7 @@ class LibraryController extends Controller
 
 
       }catch(\Throwable  $e){ 
-        dd($e);
+      
         DB::rollback(); 
         return back();
       }
@@ -1047,7 +1047,7 @@ class LibraryController extends Controller
 
 
       }catch(\Throwable  $e){ 
-        dd($e);
+        
         DB::rollback(); 
         return back();
       }
@@ -1094,7 +1094,7 @@ class LibraryController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+        
         DB::rollback(); 
         return back();
       }

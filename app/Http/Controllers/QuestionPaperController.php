@@ -320,7 +320,7 @@ class QuestionPaperController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+   
         DB::rollback(); 
         return back();
       }
@@ -365,7 +365,7 @@ class QuestionPaperController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+
         DB::rollback(); 
         return back();
       }
@@ -501,7 +501,7 @@ class QuestionPaperController extends Controller
 
 
       }catch(\Throwable  $e){ 
-        dd($e);
+    
         DB::rollback(); 
         return back();
       }
@@ -720,7 +720,7 @@ class QuestionPaperController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+     
         DB::rollback(); 
         return back();
       }
@@ -860,7 +860,7 @@ class QuestionPaperController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+ 
         DB::rollback(); 
         return back();
       }
