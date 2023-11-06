@@ -38,7 +38,11 @@
   </div>
 </div>
 <form id="exam_configuration_form" method="post" action="{{ route('exam_setup.create',$exam_type) }}">
-	{{csrf_field()}} 	
+	{{csrf_field()}} 
+
+	<input type="hidden" id="examination_configuration_id" name="examination_configuration_id" value="{{$per_info->examination_configuration_id}}"> 
+
+
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
 			<div class="step active" data-target="#account-details-validation">
@@ -72,11 +76,13 @@
 						<div class="col-md-12">
 							<div class="form-group mb-3" id="exam_config_type_container">
 								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="M" disabled>
+									<input class="form-check-input" type="radio" name="exam_config_type_back" id="inlineRadio1" value="M" disabled>
+
+									<input class="form-check-input" type="hidden" name="exam_config_type"  value="M" >
 									<label class="form-check-label" for="inlineRadio1">{{ __('adminstaticword.manual') }}</label>
 								</div>
 								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio2" value="FT" checked disabled>
+									<input class="form-check-input" type="radio" name="exam_config_type_back" id="inlineRadio2" value="m" checked disabled>
 									<label class="form-check-label" for="inlineRadio2">{{ __('adminstaticword.from_template') }}</label>
 								</div>
 							</div>
@@ -123,9 +129,14 @@
 
 						<div class="row">
 							<div class="col-md-6">
+
+								<input type="hidden" name="exam_template_type" value="{{$per_info->exam_template_type}}">
+
 								<div class="form-group mb-2" id="exam_template_type_container">
 									<label class="form-label" for="exam_template_type">{{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
-									<select id="exam_template_type" name="exam_template_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}">
+									<select disabled id="exam_template_type" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}">
+
+
 										<option value="">Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}</option>
 										<option value="ns" {{$per_info->exam_template_type == 'ns' ? 'selected' : ''}} >{{ __('adminstaticword.no_sectional') }}  {{$exam_type_text}}</option>
 										<option value="st" {{$per_info->exam_template_type == 'st' ? 'selected' : ''}}>{{ __('adminstaticword.sectional_timed') }}  {{$exam_type_text}}</option>
@@ -137,7 +148,10 @@
 							<div class="col-md-6">
 								<div class="form-group mb-2 {{$per_info->exam_template_type == 'ns' ? 'd-none' : ''}}" id="number_of_section_container">
 									<label class="form-label" for="number_of_section">Number of Section <span class="text-danger">*</span></label>
-									<select id="number_of_section" name="number_of_section" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}">
+
+									<input type="hidden" name="number_of_section" value=" {{$number_of_section}}">
+
+									<select disabled id="number_of_section" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}">
 										@for ($i = 2; $i <= 9; $i++)
 										<option value="{{$i}}" {{$number_of_section == $i ? 'selected' :''}}>{{$i}}</option>
 										@endfor
@@ -150,7 +164,12 @@
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="schedule_type">{{ __('adminstaticword.schedule_type') }} <span class="text-danger">*</span></label>
-									<select id="schedule_type" name="schedule_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule_type') }}">
+
+
+									<input type="hidden" name="schedule_type" value=" {{$per_info->schedule_type}}">
+
+
+									<select disabled id="schedule_type" name="schedule_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule_type') }}">
 										<option value="">Select {{ __('adminstaticword.schedule_type') }}</option>
 										<option value="npt" {{$per_info->schedule_type == 'npt' ? 'selected' : ''}} >{{ __('adminstaticword.timer_doesnot_pause') }}</option>
 										<option value="pt"  {{$per_info->schedule_type == 'pt' ? 'selected' : ''}}>{{ __('adminstaticword.timer_pauses') }}</option>

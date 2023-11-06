@@ -781,7 +781,7 @@ class ExamSetupController extends Controller
 
     //dd($request->examination_name_id,$request->exam_config_type,$request->exam_template_type);
 
-    if($request->examination_name_id && $request->exam_config_type && $request->exam_template_type)
+    if($request->exam_config_type && $request->exam_template_type)
     {
       $returnHTML = view(view_admin.'.exam_setup.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
       return response()->json(array('success' => true, 'html'=>$returnHTML) );

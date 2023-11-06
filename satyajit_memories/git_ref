@@ -1,0 +1,14 @@
+git branch
+ 
+ 
+git status
+git add --all .
+git commit -m "YOUR COMMENT"
+git pull origin main
+git push origin main
+ 
+git checkout demo-pp
+git merge main
+git push origin demo-pp
+ 
+git checkout main
