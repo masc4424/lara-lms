@@ -4,6 +4,8 @@
 
 'use strict';
 const formAuthentication = document.querySelector('#formAuthentication');
+// Query the submit button
+const submitButton = document.querySelector('button[type="submit"]');
 
 document.addEventListener('DOMContentLoaded', function (e) {
   (function () {
@@ -102,6 +104,9 @@ document.addEventListener('DOMContentLoaded', function (e) {
             }
           });
         }
+      }).on('core.form.valid', function() {
+        // Disable the submit button
+        submitButton.setAttribute('disabled', true);
       });
     }
 

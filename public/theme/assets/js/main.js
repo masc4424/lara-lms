@@ -917,7 +917,16 @@ function loadDT(table_id, config)
     columnDefs    : config.columnDefs,
     select        : config.select,
     bDestroy      : true,
-    fnDrawCallback: config.fnDrawCallback,
+    fnDrawCallback: function (settings) {
+      $('.dataTables_filter input').attr('maxlength', 30);
+      if($(table_id).find('.dataTables_empty').length==0) {
+        $(".create-button").removeClass('d-none')
+      } else {
+        if($('.form-open').length>1) {
+          $(".create-button").addClass('d-none')
+        }
+      }
+    },
   });
 }
 
