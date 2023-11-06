@@ -28,18 +28,10 @@ class Terms extends Model
   public static function getClientTermsCount($client_id=null)
   {
     $sql = new Terms();
-<<<<<<< HEAD
-   
-
-
-    $sql = $sql->where('client_id',$client_id);
-    
-=======
     if($client_id)
     {
       $sql = $sql->where('client_id',$client_id);
     } 
->>>>>>> main
     $sql = $sql->where('is_active','y');
     return $sql->count();
       
