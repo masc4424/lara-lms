@@ -18,6 +18,9 @@ class Terms extends Model
     $sql = new Terms();
  
       $sql = $sql->where('client_id',$client_id);
+
+
+      
     
     $sql = $sql->where('is_active','y');
     return $sql->get();
