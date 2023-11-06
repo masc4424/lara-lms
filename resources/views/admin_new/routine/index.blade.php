@@ -213,7 +213,7 @@
               </label>
             </div> -->
             <div class="mb-3 d-flex justify-content-sm-between justify-content-start my-4">
-              <div>
+              <!-- <div>
                 <button type="submit" class="btn btn-primary btn-update-event me-sm-3 me-1">Update</button>
                 <button
                   type="reset"
@@ -221,7 +221,7 @@
                   data-bs-dismiss="offcanvas">
                   Cancel
                 </button>
-              </div>
+              </div> -->
               <div><button class="btn btn-label-danger btn-delete-event d-none">Delete</button></div>
             </div>
           </form>

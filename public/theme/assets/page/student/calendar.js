@@ -164,7 +164,12 @@ $( document ).ready(function() {
       //btnDeleteEvent.classList.remove('d-none');
 
       eventTitle.innerHTML = eventToUpdate.title;
-      document.getElementById('eventUrl').href = APP_URL+"/student/routine/join-online-class/"+eventToUpdate.id;
+      if(eventToUpdate.extendedProps.routine_type=='on') {
+        document.getElementById('eventUrl').classList.remove('d-none');
+        document.getElementById('eventUrl').href = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
+      } else {
+        document.getElementById('eventUrl').classList.add('d-none')
+      }
 
       start.setDate(eventToUpdate.start, true, 'Y-m-d');
       eventToUpdate.allDay === true ? (allDaySwitch.checked = true) : (allDaySwitch.checked = false);
