@@ -182,7 +182,7 @@ class AdminController extends Controller
             $this->data['admin'] = count(User::getUser(Auth::User()->client_id));
             $this->data['active_programmes'] = count(ProgramModel::getClientProgram());
             $this->data['active_courses'] = count(Course::getClientCourse());
-            $this->data['active_terms'] = count(Terms::getClientTerms());
+            $this->data['active_terms'] = Terms::getClientTermsCount();
 
             $this->data['announcement_list'] = DB::table('adm_tran_announcements as ca')
                       ->join('users as u','u.id','ca.created_by')
