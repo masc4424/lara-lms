@@ -173,9 +173,6 @@ use Carbon\Carbon;
         </div>
     </div>
     @endif
-  
-
-
   </div>
 
 
