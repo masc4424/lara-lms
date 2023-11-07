@@ -102,12 +102,12 @@ class AdminController extends Controller
         {
 
 
+
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
 
-            ->where('cs.user_id',Auth::User()->id)
-            ->where('t.start_date','<=',date('Y-m-d'))
-            ->where('t.end_date','>=',date('Y-m-d'));
+            ->where('cs.user_id',Auth::User()->id);
+          
             
 
             $this->data['acive_course_count'] = $teacher_course->count();
@@ -120,6 +120,7 @@ class AdminController extends Controller
 
 
             $this->data['today_class'] = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
+            ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
            ->join('adm_mst_program as p','p.program_id','c.program_id')
            ->join('adm_trn_term as t','t.term_id','c.term_id')
            ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
@@ -129,15 +130,24 @@ class AdminController extends Controller
           
             })
 
+           ->leftJoin('adm_trn_student_attendence as sa',function($join){
+            $join->on('sa.routine_id','adm_tran_routine.routine_id')
+            ->where('cs.user_id',Auth::User()->id);
+            })
 
 
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name')
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','rh.location')
 
 
             ->where('cs.user_id',Auth::User()->id)
 
             ->where('date',date('Y-m-d'))
+           
             ->get();
+
+            //dd($this->data['today_class']);
+
+
 
 
 
@@ -168,9 +178,45 @@ class AdminController extends Controller
 
 
 
+            $attendance = DB::select("
 
 
+                SELECT
+                t1.title
+                ,t1.course_code
+                ,t1.id
+                ,t1.attendence_type
+                ,count(t1.date) as total_class
+                ,sum(t1.prasent) as prasent
+                ,sum(t1.absent) as absent
+                ,sum(t1.no_mark) as no_mark
 
+                FROM
+                (
+
+                SELECT
+                r.routine_id
+                ,c.title
+                ,c.course_code
+                ,c.id
+                ,sa.attendence_type
+                ,IF(sa.attendence_type = 1,1,0) prasent
+                ,IF(sa.attendence_type = 1,0,0) absent
+                ,IF(sa.attendence_type,0,1) no_mark
+                ,r.date
+                FROM
+                `adm_tran_routine` as r
+                JOIN courses as c on c.id=r.course_id
+                JOIN adm_tran_course_student as cs on cs.course_id = c.id and cs.user_id = ".Auth::User()->id." 
+                LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id
+                and sa.student_id = ".Auth::User()->id."
+                WHERE
+                NOW() >= r.`date`) as t1");
+
+
+                $this->data['attendance'] = $attendance[0]->prasent * 100/$attendance[0]->total_class;
+
+               
 
 
 
