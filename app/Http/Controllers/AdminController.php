@@ -42,12 +42,12 @@ class AdminController extends Controller
         if( Auth::User()->user_type == 't')
         {
 
+
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_trn_course_user as cu','cu.course_id','courses.id')
 
-            ->where('cu.user_id',Auth::User()->id)
-            ->where('t.start_date','<=',date('Y-m-d'))
-            ->where('t.end_date','>=',date('Y-m-d'));
+            ->where('cu.user_id',Auth::User()->id);
+         
             
 
             $this->data['acive_course_count'] = $teacher_course->count();
@@ -57,18 +57,27 @@ class AdminController extends Controller
 
 
             $this->data['today_class'] = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
+            ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
            ->join('adm_mst_program as p','p.program_id','c.program_id')
            ->join('adm_trn_term as t','t.term_id','c.term_id')
            ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+           ->leftJoin('adm_trn_student_attendence as sa',function($join){
+            $join->on('sa.routine_id','adm_tran_routine.routine_id');
+
+            })
 
 
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name')
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id')
 
 
-            ->where('user_id',Auth::User()->id)
 
-            ->where('date',date('Y-m-d'))
+            ->where('adm_tran_routine.user_id',Auth::User()->id)
+
+            ->where('adm_tran_routine.date',date('Y-m-d'))
+            ->groupBy('adm_tran_routine.routine_id')
             ->get();
+
+            //dd($this->data['today_class']);
 
 
 
@@ -93,7 +102,19 @@ class AdminController extends Controller
             $this->data['upcoming_task'] = $upcoming_task;
 
 
-            $this->data['upcoming_course'] = DB::table('adm_mst_upcomming_course')->where('is_active','y')->where('client_id',32)->get();
+            $this->data['upcoming_course'] = $this->data['teacher_course'];
+
+
+//             $datetime_1 = '15:15:30'; 
+// $datetime_2 = '13:30:45'; 
+ 
+// $from_time = strtotime($datetime_1); 
+// $to_time = strtotime($datetime_2); 
+// $diff_minutes = round(abs($from_time - $to_time) / 60,2). " minutes";
+
+// dd($diff_minutes);
+
+            //dd(date("H:i:s"));
 
 
             return view(view_teacher.'.index',$this->data);

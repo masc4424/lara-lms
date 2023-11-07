@@ -93,7 +93,30 @@ use Carbon\Carbon;
                       <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
                     </td>
 
-                    <td><span class="badge bg-label-success me-1">Active</span></td>
+                    @php
+                      $current_time = str_replace(':','',date("H:i:s"));
+                      $start_time = str_replace(':','',$value->start_time);
+                      $end_time = str_replace(':','',$value->end_time);
+
+
+                      @endphp
+                      @if(($current_time > $start_time)&&($current_time < $end_time))
+
+                      <td><span class="badge bg-label-danger me-1">Ongoing</span></td>
+
+                      @elseif(($current_time > $end_time))
+
+                      <td><span class="badge bg-label-success me-1">Finished</span></td>
+
+
+                      @elseif(($current_time < $start_time))
+
+                      <td><span class="badge bg-label-warning me-1">No Started</span></t9d>
+                      @else
+                      <td><span class="badge bg-label-info me-1">--</span></td>
+
+
+                    @endif
                     <td>{{$value->start_time}} </td>
 
                     <td>{{$value->se_name}}</td>
@@ -105,10 +128,19 @@ use Carbon\Carbon;
                       <span class="text-info">Present</span>
                     </td>
                     @elseif($value->attendence_type == null)
+                    @if(($current_time > $start_time) && ($current_time < $end_time) && ($value->routine_type == 'on'))
+                      <td>
 
-                    <td>
-                      <span class="text-warning">No Mark</span>
-                    </td>
+                        <a class="btn btn-warning waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join</a>
+
+                      </td>
+
+                      @else
+
+                      <td>
+                        <span class="text-warning">No Mark</span>
+                      </td>
+                    @endif
 
                     
                     @else

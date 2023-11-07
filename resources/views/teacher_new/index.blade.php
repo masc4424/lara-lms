@@ -89,15 +89,80 @@ use Carbon\Carbon;
                         <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
                       </td>
 
-                      <td><span class="badge bg-label-success me-1">Active</span></td>
+                      @php
+                      $current_time = str_replace(':','',date("H:i:s"));
+                      $start_time = str_replace(':','',$value->start_time);
+                      $end_time = str_replace(':','',$value->end_time);
+
+
+                      @endphp
+                      @if(($current_time > $start_time)&&($current_time < $end_time))
+
+                      <td><span class="badge bg-label-danger me-1">Ongoing</span></td>
+
+                      @elseif(($current_time > $end_time))
+
+                      <td><span class="badge bg-label-success me-1">Finished</span></td>
+
+
+                      @elseif(($current_time < $start_time))
+
+                      <td><span class="badge bg-label-warning me-1">No Started</span></td>
+                      @else
+                      <td><span class="badge bg-label-info me-1">--</span></td>
+
+
+                      @endif
                       <td>{{$value->start_time}} </td>
 
                       <td>{{$value->se_name}}</td>
                       
-                        
+                   
+                   
+
+                      @if(($current_time > $start_time)&&($current_time < $end_time))
+
                       <td>
-                        <a class="btn btn-primary waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                        @if($value->routine_type == 'off')
+                         <a class="btn btn-primary waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                        @else
+
+                         <a class="btn btn-warning waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join</a>
+
+                        @endif
                       </td>
+
+                      @elseif(($current_time > $end_time))
+
+                      <td>
+                        @if($value->routine_type == 'off')
+                         <a class="btn btn-secondary waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                        @else
+
+                         <a class="btn btn-info waves-effect waves-light " href="javascript::void(0)" style="float: right">View Recording</a>
+
+                         @endif
+                      </td>
+
+
+                      @elseif(($current_time < $start_time))
+
+                      <td>
+                        @if($value->routine_type == 'off')
+                         <a class="btn btn-secondary waves-effect waves-light " href="javascript::void(0)" style="float: right">Mark Attendance</a>
+                         @else
+                         <a class="btn btn-warning waves-effect waves-light " href="javascript::void(0)" style="float: right">Join</a>
+
+                         @endif
+                      </td>
+                      @else
+                      <td>
+                         <a class="btn btn-label-danger waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                      </td>
+
+
+                      @endif
+                   
                     </tr>
                     @endforeach
                     @else
@@ -180,28 +245,39 @@ use Carbon\Carbon;
 
 <!-- Earning Reports Tabs-->
 @if(isset($upcoming_course) && count($upcoming_course)>0)
-<div class="col-12 col-xl-12 mb-4 order-1 order-lg-0">	
+<div class="col-12 col-xl-12 mb-4 order-1 order-lg-0">
+  
     <div class="card-header d-flex justify-content-between">
       <div class="card-title m-0">
         <h5 class="mb-2">Ongoing Courses</h5>        
       </div>      
     </div>
-     <div class="card-body">
-        <div class="nav nav-tabs widget-nav-tabs pb-3 gap-4 mx-1 d-flex flex-nowrap" role="tablist">
-          @foreach($upcoming_course as $key=>$value)
-            <div class="col-lg-3 col-sm-6 mb-4">
-              <div class="card card-border-shadow-primary h-100">
-               <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
-                <div class="card-body">
-                  <h6 class="card-title">{{$value->course_name}}</h6>
 
-                  <small class="text-muted">{{$value->course_code}}</small>
-                </div>
+    
+    <div class="card-body">
+      <div class="nav nav-tabs widget-nav-tabs pb-3 gap-4 mx-1 d-flex flex-nowrap" role="tablist">
+
+        @foreach($upcoming_course as $key=>$value)
+
+
+          <div class="col-lg-3 col-sm-6 mb-4">
+            <a href="{{route('student.course.content',$value->id)}}">
+            <div class="card card-border-shadow-primary h-100">
+              <img class="card-img-top" style="height: 100px;" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="Card image cap" />
+              <div class="card-body">
+                <h6 class="card-title">{{$value->course_name}}</h6>
+
+                <small class="text-muted">{{$value->course_code}}</small>
               </div>
             </div>
-          @endforeach 
-        </div>      
-    </div>    
+            </a>
+          </div>
+
+        @endforeach
+      </div>
+    </div>
+    
+    
 </div>
 @endif
 
