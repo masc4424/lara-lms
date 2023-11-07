@@ -704,7 +704,32 @@ class CourseController extends Controller
             if(!isset($request->featured)) {
               $input['featured'] = 0;
             }
+            
             $data = Course::findOrFail($id);
+            // Start Preview limages//
+            if($request->file('preview_image')) {
+            $file = $request->file('preview_image');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/course/';
+            // Upload file
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($data->preview_image)){
+              if(file_exists(AWS_PATH.'/course/'.$data->preview_image)){
+                  unlink(AWS_PATH.'/course/'.$data->preview_image);
+              }
+            }
+            $input['preview_image'] = $filename;
+          }
+          // End Preview images //
+
+
+            //dd($input);
+            //$data = Course::findOrFail($id);
             $data->update($input);
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Settings')]));
@@ -722,6 +747,7 @@ class CourseController extends Controller
      
         $this->data['row'] = $cor;
 
+        //dd($this->data['row']);
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);

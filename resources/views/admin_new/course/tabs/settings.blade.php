@@ -6,7 +6,7 @@
   </div>
 </div>
 
-<form id="validation-form" class="row g-1" method="post">
+<form id="validation-form" class="row g-1" method="post" enctype="multipart/form-data">
   {{ csrf_field() }}
   <div class="col-md-8">
     <div class="card">
@@ -112,6 +112,28 @@
       <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="col-md-4" style="padding: 10px;">
+
+    <div class="d-flex align-items-start align-items-sm-center gap-4">
+        @if(!empty($row->preview_image))
+          <img src="{{AWS_PATH_SHOW}}/course/{{$row->preview_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+        @else
+        <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+        @endif
+        <div class="button-wrapper">
+          <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
+            <span class="d-none d-sm-block">@if(!empty($row->preview_image)) Update @else Add @endif photo</span>
+            <i class="ti ti-upload d-block d-sm-none"></i>
+            <input type="file" id="upload" name="preview_image" class="account-file-input" hidden="" accept="image/png, image/jpeg">
+          </label>
+          <button type="button" class="btn btn-label-secondary account-image-reset mb-3 waves-effect">
+            <i class="ti ti-refresh-dot d-block d-sm-none"></i>
+            <span class="d-none d-sm-block">Reset</span>
+          </button>
+          <div class="text-muted">Allowed JPG, GIF or PNG. Max size of 800K</div>
+        </div>
+      </div>
+
+      
   </div>
 </form>
