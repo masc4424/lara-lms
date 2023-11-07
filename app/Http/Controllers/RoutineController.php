@@ -140,7 +140,21 @@ class RoutineController extends Controller
         'begin_at'=>'required',
         'duration'=>'required'
       ];
+
+
       $validator = Validator::make($request->all(),$data, []);
+
+      $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->customRadioImage)->count();
+
+      if(($request->input('class_mode') != 'off') && ($omp_details_id == 0))
+      {
+
+        $validator->after(function ($validator){
+        $validator->errors()->add('OMP', 'OMP details Missing');
+        });
+      }
+
+
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       }
@@ -152,7 +166,18 @@ class RoutineController extends Controller
 
         /*OMP Details Id*/
 
-        $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->customRadioImage)->first()->omp_details_id;
+        $omp_details_id = null;
+
+        if($request->input('class_mode') == 'off')
+        {
+            $omp_details_id = null;
+        }
+        else
+        {
+          $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->customRadioImage)->first()->omp_details_id;
+        }
+
+        
           
         $saveData=[
           'routine_type'=>$request->class_mode,
