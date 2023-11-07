@@ -28,7 +28,7 @@ if(!defined('lebale_color')) define('lebale_color',   [
 'p'=>'bg-label-success',
 ]);
 
-if(!defined('lable_key')) define('lable_key',   [
+if(!defined('lable')) define('lable',   [
 'a'=>'Absent',
 'c'=>'Submitted',
 'on_going'=>'Running',
