@@ -608,6 +608,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /* Bulk import */
         Route::prefix('bulk-import')->group(function (){
             Route::any('/','BulkImportContoller@index')->name('bulkimport.index');
+            Route::any('/blukImportForm/{type?}','BulkImportContoller@blukImportForm')->name('bulkimport.blukImportForm');
+            Route::any('/blukImporStaff','BulkImportContoller@blukImporStaff')->name('bulkimport.blukImporStaff');
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');

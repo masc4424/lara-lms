@@ -55,7 +55,7 @@
         <tr>
           <td><div class="ms-4">Staff</div></td>
           <td class="text-center">
-            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm')}}/staff" data-title="Bulk Import - Staff"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             <button type="button" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</button>
           </td>
           <td><b>Users</b></td>
