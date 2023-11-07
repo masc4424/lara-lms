@@ -36,7 +36,7 @@ use Carbon\Carbon;
             <a href="{{route('student.index')}}">
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
-                  <h4 class="mb-2">84%</h4>
+                  <h4 class="mb-2">{{$attendance}}%</h4>
                   <p class="mb-0 fw-medium text-body">Attendance</p>
                 </div>
                 <span class="badge bg-label-success rounded-circle p-2">
@@ -78,6 +78,7 @@ use Carbon\Carbon;
                     <th>STATUS</th>
                     <th>TIME</th>
                     <th>SECTION</th>
+                    <th>Location</th>
                     <th>ACTION</th>
                     
                   </tr>
@@ -95,11 +96,31 @@ use Carbon\Carbon;
                     <td><span class="badge bg-label-success me-1">Active</span></td>
                     <td>{{$value->start_time}} </td>
 
-                    <td>{{$value->se_name}}</td>                     
+                    <td>{{$value->se_name}}</td>
+                    <td>{{$value->location}}</td>
+
+                    @if($value->attendence_type == 1)                     
                       
                     <td>
                       <span class="text-info">Present</span>
                     </td>
+                    @elseif($value->attendence_type == null)
+
+                    <td>
+                      <span class="text-warning">No Mark</span>
+                    </td>
+
+                    
+                    @else
+
+                    <td>
+                      <span class="text-danger">Absent</span>
+                    </td>
+                    
+                    @endif
+
+
+
                   </tr>
                   @endforeach
                   @else
