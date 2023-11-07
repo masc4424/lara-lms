@@ -285,7 +285,7 @@ class ClientController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-        dd($e);
+  
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('client.index'));
@@ -476,7 +476,7 @@ class ClientController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-        dd($e);
+
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('client.index'));
@@ -641,7 +641,7 @@ class ClientController extends Controller
       catch(\Throwable  $e){ 
        
         DB::rollback();
-        dd($e); 
+     
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('client.index'));
       }

@@ -162,9 +162,15 @@ $( document ).ready(function() {
       // btnSubmit.classList.add('btn-update-event');
       // btnSubmit.classList.remove('btn-add-event');
       // btnDeleteEvent.classList.remove('d-none');
-      eventTitleHtml.innerHTML = eventToUpdate.title+' '+eventToUpdate.extendedProps.routine_type;
+      eventTitleHtml.innerHTML = eventToUpdate.title;
       eventTitle.value = eventToUpdate.title;
-      document.getElementById('eventUrl').href = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
+      if(eventToUpdate.extendedProps.routine_type=='on') {
+        document.getElementById('eventUrl').classList.remove('d-none');
+        document.getElementById('eventUrl').href = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
+      } else {
+        document.getElementById('eventUrl').classList.add('d-none')
+      }
+      
 
       start.setDate(eventToUpdate.start, true, 'Y-m-d');
       //eventToUpdate.allDay === true ? (allDaySwitch.checked = true) : (allDaySwitch.checked = false);

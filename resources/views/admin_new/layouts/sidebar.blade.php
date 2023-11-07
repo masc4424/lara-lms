@@ -36,6 +36,22 @@
   @endif
 
   <!-- Master Setup -->
+
+
+    @if(Gate::check('step_of_lms') || Gate::check('All Permission'))
+
+
+
+    <li class="menu-item {{ Nav::hasSegment('data_information') }}">
+      <a href="{{route('data_information.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-settings"></i>
+        <div data-i18n="{{ __('adminstaticword.data_information') }}">{{ __('adminstaticword.data_information') }}</div>
+      </a>
+    </li>
+
+    @endif
+    
+
  
     <li class="menu-item {{ Nav::hasSegment('master-setup') }}">
       <a href="{{route('master_setup.index')}}" class="menu-link">
@@ -155,7 +171,7 @@
       <li class="menu-item {{ Nav::isRoute('omp.index') }}">
         <a href="{{route('omp.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
-          <div data-i18n="OMP {{ __('adminstaticword.Details')}}">OMP {{ __('adminstaticword.Details')}}</div>
+          <div data-i18n="{{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Details')}}">{{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Details')}}</div>
         </a>
       </li>
 
@@ -344,6 +360,8 @@
     </ul>
   </li>
 
+
+  @if(Gate::check('under_develpment'))
   <!-- Program -->
   <li class="menu-item {{ Nav::hasSegment('bulk-import') }}">
     <a href="{{route('bulkimport.index')}}" class="menu-link">
@@ -351,5 +369,11 @@
       <div data-i18n="{{ __('adminstaticword.BulkAction') }}">{{ __('adminstaticword.BulkAction') }}</div>
     </a>
   </li>
+
+  @endif
+
+
+
+  
   
 </ul>

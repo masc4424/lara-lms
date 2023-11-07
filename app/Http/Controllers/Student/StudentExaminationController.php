@@ -37,12 +37,15 @@ class StudentExaminationController extends Controller
     public function index()
     {
 
+
         if(Auth::user()->role != '2') {
             return redirect()->route('exam_setup');
         }
         $student_id = Auth::user()->id;
         $current_datetime = strtotime(date('Y-m-d H:i:s'));
         $student_exams = StudentExaminationModel::get_student_examination($student_id);
+
+        //dd($student_exams);
         //dd($student_exams->toArray());
 
 
@@ -204,6 +207,7 @@ class StudentExaminationController extends Controller
 
     public function instruction(Request $request)
     {
+
         $exam_session = Session::get('exam_session');
         if(empty($exam_session)) 
         {
@@ -300,6 +304,7 @@ class StudentExaminationController extends Controller
 
     public function save_answer(Request $request)
     {
+
         $exam_session = Session::get('exam_session');
         $student_examination_id = $request->input('student_examination_id');
         $sequence_number = $request->input('sequence_number');
@@ -435,10 +440,14 @@ class StudentExaminationController extends Controller
 
     public function end_exam()
     {
+
+
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
         $examination_id = $exam_session['examination_id'];
         $assign_exam_student_id = $exam_session['assign_exam_student_id'];
+
+        dd($assign_exam_student_id);
         AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['end_at'=>$current_datetime]);
         $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)->first(['result_publish_type'])->result_publish_type;
         if($result_publish_type == 'i') {
@@ -451,7 +460,11 @@ class StudentExaminationController extends Controller
     public function exam_result($assign_exam_student_id)
     {
 
+
+
         $student_id = Auth::user()->id;
+
+
 
 
 
@@ -460,6 +473,8 @@ class StudentExaminationController extends Controller
         ->join('users as u','u.id','adm_tran_assign_exam_student.student_id')
 
         ->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish')->first();
+
+
 
        
 

@@ -83,6 +83,9 @@ class RoutineController extends Controller
                               //dd(Auth::User()->id);
                             }
 
+                            $calendar_events =  $calendar_events->where('routine.client_id',Auth::User()->client_id);
+
+
 
 
 

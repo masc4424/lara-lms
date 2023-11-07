@@ -82,7 +82,7 @@ class ResetPasswordController extends Controller
 
             }
             catch(Exception $e) {
-                dd($e);
+           
                 DB::rollback();
                 return back()
                         ->withErrors(['delete' => 'Some problem please contact the administrator.']);

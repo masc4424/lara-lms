@@ -371,7 +371,7 @@ class TeacherController extends Controller
       }
       else
       {
-        dd(123);
+      
         return redirect()
         ->back()
         ->withErrors($validator)
@@ -444,7 +444,7 @@ class TeacherController extends Controller
 
       } 
       catch(\Throwable  $e){ 
-        dd($e);
+   
         DB::rollback(); 
         return back();
       }  

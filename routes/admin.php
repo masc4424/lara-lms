@@ -65,6 +65,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/access_permission/{id}','ClientController@accessPermission')->name('client.accessPermission');
         });
 
+        /*Client*/
+        Route::prefix('data_information')->group(function (){
+            Route::get('/','DataInformationController@index')->name('data_information.index');
+          
+        });
+
+
         /*Auth Structure*/
         Route::prefix('academic-structure')->group(function (){
             Route::get('/','AcademicStructureController@group_list')->name('academic_structure.group.index');
@@ -89,6 +96,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /*User*/
         Route::any('my-profile','UserController@my_profile')->name('user.my_profile');
         Route::any('my-security','UserController@my_security')->name('user.my_security');
+        Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
         Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');

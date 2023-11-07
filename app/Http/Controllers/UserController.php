@@ -358,6 +358,19 @@ class UserController extends Controller
       }
     }
 
+    public function check_unique_email(Request $request, $id=NULL)
+    {
+      $user = User::where('email', $request->email);
+      if($id) {
+        $user = $user->where('id', '!=', $id);
+      }
+      if($user->exists()) {
+        echo "false";
+      } else {
+        echo "true";
+      }
+    }
+
     /**
      * Show the form for editing the specified resource.
      *

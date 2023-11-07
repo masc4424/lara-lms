@@ -393,7 +393,6 @@ class CourseController extends Controller
           }
           catch(Exception $e) {
 
-            dd($e);
             DB::rollback(); 
             return back();
           }
@@ -561,7 +560,6 @@ class CourseController extends Controller
           }
           catch(Exception $e) {
 
-            dd($e);
             DB::rollback(); 
             return back();
           }
@@ -1216,7 +1214,7 @@ class CourseController extends Controller
       }
     }
 
-    dd($template->toArray());
+
     return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Content']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> 'Chapter'])]);
   }
 
