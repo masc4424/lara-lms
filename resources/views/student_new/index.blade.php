@@ -50,7 +50,7 @@ use Carbon\Carbon;
       <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('student.index')}}">
+            <a href="{{route('student.course.index')}}">
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
                   <h4 class="mb-2">{{$acive_course_count}}</h4>
@@ -170,7 +170,7 @@ use Carbon\Carbon;
 
             <div class="col-lg-3 col-sm-6 mb-4">
               <div class="card card-border-shadow-primary h-100">
-               <img class="card-img-top" style="height: 100px;" src="{{ url('images/course/1659426893class5.png') }}" alt="Card image cap" />
+               <img class="card-img-top" style="height: 100px;" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="Card image cap" />
                 <div class="card-body">
                   <h6 class="card-title">{{$value->course_name}}</h6>
 

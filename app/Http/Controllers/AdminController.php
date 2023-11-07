@@ -112,6 +112,8 @@ class AdminController extends Controller
 
             $this->data['acive_course_count'] = $teacher_course->count();
 
+            
+
 
             $this->data['teacher_course'] = $teacher_course->get();
 
@@ -161,7 +163,7 @@ class AdminController extends Controller
 
           //  dd($this->data['upcoming_task']);
 
-            $this->data['upcoming_course'] = DB::table('adm_mst_upcomming_course')->where('is_active','y')->where('client_id',32)->get();
+            $this->data['upcoming_course'] = $teacher_course->get();
             //dd($this->data['upcoming_course']);
 
 
