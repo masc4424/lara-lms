@@ -101,7 +101,7 @@ class AnnouncementsContoller extends Controller
         try {
           $active_term = Terms::where('is_active','y')
                             ->where('client_id',Auth::User()->client_id)
-                            ->where('term_type','a')->first();
+                            ->where('term_type','a')->orderBy('term_id','DESC')->first();
           $input = $request->all();
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
           $input['expires_on'] = Carbon::createFromFormat('d-m-Y',$request->expires_on)->format('Y-m-d');

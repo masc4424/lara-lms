@@ -45,10 +45,27 @@ class RoutineContoller extends Controller
 
     public function fetch_events(Request $request)
     {
+
       $calendar_events = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-                            ->join('users as u', 'u.id', 'routine_head.user_id')
-                            ->selectRaw("
+                            ->join('users as u', 'u.id', 'routine_head.user_id');
+
+      $calendar_events =  $calendar_events->Join('adm_tran_course_student as cs', function ($join) {
+        $join->on('cs.course_id', '=', 'routine.course_id')
+            ->where(function ($query) {
+                $query->on('cs.section_id', '=', 'routine.section_id')
+                    ->orWhere('routine.section_id', '=', null);
+            })
+            ->orWhereNull('cs.course_id');
+    });
+
+
+    $calendar_events =  $calendar_events->where('routine.client_id',Auth::User()->client_id);
+
+    $calendar_events =  $calendar_events->where('cs.user_id',Auth::User()->id);
+
+
+      $calendar_events =  $calendar_events->selectRaw("
                               routine.routine_id as id,
                               routine_head.description as title,
                               CONCAT(routine.date, 'T', routine_head.start_time)  as start,
@@ -56,7 +73,7 @@ class RoutineContoller extends Controller
                               concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
                               routine_head.routine_type,
                               routine_head.routine_categories
-                          ")->get();
+                          ")->groupBy('routine.routine_id')->get();
       $calendar_events = $calendar_events->map(function($calendar_event){
         if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
           $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));

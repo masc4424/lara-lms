@@ -33,6 +33,7 @@ class RoutineController extends Controller
    */
   public function index(Request $request)
   {
+
     $this->data['holidays'] = array();
     $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
     $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
@@ -85,6 +86,7 @@ class RoutineController extends Controller
                           // }
 
 
+                          $calendar_events =  $calendar_events->where('routine.client_id',Auth::User()->client_id);
 
                           $calendar_events =  $calendar_events->selectRaw("
                           routine.routine_id as id,
@@ -118,7 +120,8 @@ class RoutineController extends Controller
 
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['programs'] = ProgramModel::getClientProgram();
-    $this->data['term_list'] = Terms::getClientTerms(); 
+    $this->data['term_list'] = Terms::getClientTerms();
+     
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
