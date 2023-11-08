@@ -7,4 +7,4 @@ server.php
 /public/lms_media
 /public/theme/assets/vendor/libs/ckeditor/plugins/ckeditor_wiris
 /vendor
-.github/workflows/main.yml
+/.github/*
