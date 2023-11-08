@@ -1,5 +1,5 @@
-<<<<<<< HEAD
+<<<<< HEAD
 # Arivoo 
 =======
 # Arivoo New Branch
->>>>>>> main
+>>>>> main
