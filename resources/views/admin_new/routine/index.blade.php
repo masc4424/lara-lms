@@ -170,11 +170,23 @@
         </div>
         <div class="offcanvas-body mt-4 pt-0">
           <div class="card-body p-0">
-            <h5 class="card-title float-start" id="eventTitleHtml"></h5>
-            <a href="javascript:void(0);" class="btn btn-primary btn-sm waves-effect waves-light float-end" id="eventUrl">Join</a>
+            <h5 class="card-title mb-2 float-start" id="eventTitleHtml"></h5>
+            <div class="float-end" id="eventType"></div>
+            <div class="clearfix"></div>
+            <div class="text-muted" id="eventTime"></div>
+            <div class="mb-3 d-flex justify-content-start my-3">
+              <div class="btn-join"></div>
+              <div><button class="btn btn-label-danger btn-sm btn-delete-event">Delete</button></div>
+            </div>
+            <div id="eventCenter"></div>
+            <div id="eventInstructor"></div>
+            <hr style="opacity:0.5">
+            <h6><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
+            <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
+            <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
           </div>
           <div class="clearfix"></div>
-          <form class="event-form mt-2 pt-0" id="eventForm" onsubmit="return false">
+          <!-- <form class="event-form mt-2 pt-0" id="eventForm" onsubmit="return false">
             <div class="mb-3">
               <label class="form-label" for="eventTitle">Title</label>
               <input
@@ -202,18 +214,8 @@
                 name="eventEndDate"
                 placeholder="End Date" />
             </div>
-            <!-- <div class="mb-3">
-              <label class="switch">
-                <input type="checkbox" class="switch-input allDay-switch" />
-                <span class="switch-toggle-slider">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-                <span class="switch-label">All Day</span>
-              </label>
-            </div> -->
             <div class="mb-3 d-flex justify-content-sm-between justify-content-start my-4">
-              <!-- <div>
+              <div>
                 <button type="submit" class="btn btn-primary btn-update-event me-sm-3 me-1">Update</button>
                 <button
                   type="reset"
@@ -221,10 +223,10 @@
                   data-bs-dismiss="offcanvas">
                   Cancel
                 </button>
-              </div> -->
+              </div>
               <div><button class="btn btn-label-danger btn-delete-event d-none">Delete</button></div>
             </div>
-          </form>
+          </form> -->
         </div>
       </div>
     </div>
