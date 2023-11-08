@@ -11,177 +11,279 @@ use Session;
 
 class HolidayController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-      $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
-      return view('admin.holiday.index', $this->data);
+    public function __construct()
+  {
+   
+  }
+  /**
+   * Display a listing of the resource.
+   *
+   * @return \Illuminate\Http\Response
+  */
+  public function index(Request $request)
+  {
+    
+    if ($request->ajax()) {
+    $pages = DB::table('adm_tran_holy_day_calendar as ca')
+    ->join('adm_mst_holy_day_type as u','u.holy_type_id','ca.holy_type_id')
+
+    ->where('ca.client_id', Auth::User()->client_id)
+    ->select('ca.*','u.name as type');
+                 
+
+    $pages = $pages->get();
+
+    //dd($pages);
+    return DataTables::of($pages)
+        ->addIndexColumn()
+         ->addColumn('action', function($row){
+            $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+                      <a href="'.route('announcement.view', $row->holy_day_calendar_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
+                      <div class="dropdown-divider"></div>
+                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->holy_day_calendar_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                      <div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row->holy_day_calendar_id.'" data-title="'.$row->title.'" action="'.route("announcement.delete",$row->holy_day_calendar_id).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>
+                    </div>';
+                    $btn.= '<a href="'.route('announcement.update', $row->holy_day_calendar_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            return $btn;
+        })
+        ->rawColumns(['action'])
+        ->make(true);
+    } 
+    else {
+
+        $this->data['title'] = __('adminstaticword.Holidays');
+
+
+        return view(view_admin.'.holiday.index', $this->data);
     }
+    
+  }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        $required = [
-            'title' => 'required',
-            'academic_group_id' => 'required',
-            'academic_struct_id' => 'required',
-            'start_date' => 'required',
-            'end_date' => 'required'
-        ];
-        $validator = Validator::make($request->all(),$required);
-        if($validator->fails()) {
-            return redirect()->back()->withErrors($validator->errors());
-        } else {
-            
-            DB::beginTransaction();
-
-            try {
-                $input = $request->all();
-                $input['start_datetime'] = date('Y-m-d', strtotime($request->start_date)).' 00:00:00';
-                $input['end_datetime'] = date('Y-m-d', strtotime($request->end_date)).' 11:59:59';
-                $diff = strtotime($request->end_date) - strtotime($request->start_date);
-                $input['duration'] = (int)round($diff / 86400);  
-                $input['client_id'] = Auth::User()->client_id;
-                $input['created_by'] = Auth::User()->id;
-                $data = Batch::create($input); 
-                if($file = $request->file('preview_image')) 
-                {
-                    $path = 'images/batch/';
-                    if(!file_exists(public_path().'/'.$path)) {
-                        $path = 'images/batch/';
-                        File::makeDirectory(public_path().'/'.$path,0777,true);
-                    }   
-                    $optimizeImage = Image::make($file);
-                    $optimizePath = public_path().'/images/batch/';
-                    $image = time().$file->getClientOriginalName();
-                    $optimizeImage->save($optimizePath.$image, 72);
-                    $data->preview_image = $image;
-                }
-                $slug = str_slug($request->title,'-');
-                $data->slug = $slug;
-                $data->save();
-                DB::commit();
-                Session::flash('success',trans('flash.AddedSuccessfully'));
-                return redirect('batch');
-
-            } catch(Exception $e) {
-
-                DB::rollback(); 
-                return back();
-
+  public function create(Request $request)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'name' => 'required',
+        'publish_on' => 'required',
+        'expires_on' => 'required',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      } else {
+        DB::beginTransaction();
+        try {
+          $active_term = Terms::where('is_active','y')
+                            ->where('client_id',Auth::User()->client_id)
+                            ->where('term_type','a')->orderBy('term_id','DESC')->first();
+          $input = $request->all();
+          $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
+          $input['expires_on'] = Carbon::createFromFormat('d-m-Y',$request->expires_on)->format('Y-m-d');
+          $input['client_id'] = Auth::User()->client_id;
+          $input['term_id'] = !empty($active_term) ? $active_term->term_id : NULL;
+          $input['created_by'] = Auth::User()->id;
+          $data = AnnouncementModel::create($input);
+          $data->save();
+          if($request->file('announcement_file')) {
+            $file = $request->file('announcement_file');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/announcements/';
+            // Upload file
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($data->announcement_file)){
+              if(file_exists(AWS_PATH.'/announcements/'.$data->announcement_file)){
+                  unlink(AWS_PATH.'/announcements/'.$data->announcement_file);
+              }
             }
+            //Update DB Data
+            $update_data = array(
+              'announcement_file' => $filename,
+              'updated_by' => Auth::user()->id
+            );
+            //Update Query
+            $data->update($update_data);
+          }
+          DB::commit();
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Announcement')]));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->name]));
+          return redirect()->route('announcement.index');
         }
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        $cor = Batch::find($id);
-        $academic_structure_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        $academic_structure = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
-        $term_types = TermType::get();
-        return view('admin.batch.edit', compact('cor', 'academic_structure_group', 'academic_structure', 'term_types'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        $required = [
-            'title' => 'required',
-            'academic_group_id' => 'required',
-            'academic_struct_id' => 'required',
-            'start_date' => 'required',
-            'end_date' => 'required'
-        ];
-        $validator = Validator::make($request->all(),$required);
-        if($validator->fails()) {
-            return redirect()->back()->withErrors($validator->errors());
-        } else {
-            DB::beginTransaction();
-            try {
-                $batch = Batch::findOrFail($id);
-                $input = $request->all();
-                $input['start_datetime'] = date('Y-m-d', strtotime($request->start_date)).' 00:00:00';
-                $input['end_datetime'] = date('Y-m-d', strtotime($request->end_date)).' 11:59:59';
-                $diff = strtotime($request->end_date) - strtotime($request->start_date);
-                $input['duration'] = (int)round($diff / 86400);
-                $input['updated_by'] = Auth::User()->id;
-
-                if ($file = $request->file('image')) {
-                    if($batch->preview_image != null) {
-                      $content = @file_get_contents(public_path().'/images/batch/'.$batch->preview_image);
-                      if ($content) {
-                        unlink(public_path().'/images/batch/'.$batch->preview_image);
-                      }
-                    }
-                    $optimizeImage = Image::make($file);
-                    $optimizePath = public_path().'/images/batch/';
-                    $image = time().$file->getClientOriginalName();
-                    $optimizeImage->save($optimizePath.$image, 72);
-                    $input['preview_image'] = $image;
-                }
-                $slug = str_slug($input['title'],'-');
-                $input['slug'] = $slug;
-                $batch->update($input);
-                DB::commit();
-                Session::flash('success',trans('flash.UpdatedSuccessfully'));
-                return redirect('batch');
-
-            } catch(Exception $e) {
-
-                DB::rollback(); 
-                return back();
-
-            }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
         }
+      }
+    } else {
+      $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Announcements');
+      $this->data['parent_title'] = __('adminstaticword.Announcements');
+      $this->data['route_list'] = route('announcement.index');
+      return view(view_admin.'.announcements.form',$this->data);
     }
+  }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        $course = Batch::find($id);
-
-        
-        if ($course->preview_image != null)
-        {
-              
-            $image_file = @file_get_contents(public_path().'/images/batch/'.$course->preview_image);
-
-            if($image_file)
-            {
-              unlink(public_path().'/images/batch/'.$course->preview_image);
+  public function update(Request $request, $id)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'name' => 'required',
+        'publish_on' => 'required',
+        'expires_on' => 'required',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      } else {
+        DB::beginTransaction();
+        try {
+          $data = AnnouncementModel::findOrFail($id);
+          $announcement_file = $data->announcement_file;
+          $input = $request->all();
+          $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
+          $input['expires_on'] = Carbon::createFromFormat('d-m-Y',$request->expires_on)->format('Y-m-d');
+          $input['client_id'] = Auth::User()->client_id;
+          $input['updated_by'] = Auth::User()->id;
+          $data->update($input);
+          if($request->file('announcement_file')) {
+            $file = $request->file('announcement_file');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/announcements/';
+            // Upload file
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($announcement_file)){
+              if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
+                  unlink(AWS_PATH.'/announcements/'.$announcement_file);
+              }
             }
-        } 
-
-        $value = $course->delete();
-        
-
-        return redirect('batch');
+            //Update DB Data
+            $update_data = array(
+              'announcement_file' => $filename,
+            );
+            //Update Query
+            $data->update($update_data);
+          }
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Announcement')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->name]));
+          return redirect()->route('announcement.index');
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $this->data['id'] = $id;
+      $this->data['row'] = AnnouncementModel::findOrFail($id);
+      $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
+      $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Announcements');
+      $this->data['parent_title'] = __('adminstaticword.Announcements');
+      $this->data['route_list'] = route('announcement.index');
+      return view(view_admin.'.announcements.form',$this->data);
     }
+  }
+
+  public function view(Request $request, $id)
+  {
+    $this->data['id'] = $id;
+    $this->data['row'] = AnnouncementModel::findOrFail($id);
+    $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+    $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+    $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
+    $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Announcements');
+    $this->data['parent_title'] = __('adminstaticword.Announcements');
+    $this->data['route_list'] = route('announcement.index');
+    return view(view_admin.'.announcements.view',$this->data);
+  }
+
+  public function download(Request $request, $id)
+  {
+    $row = AnnouncementModel::findOrFail($id);
+    if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
+      $filepath = url("/lms_media/announcements/".$row->announcement_file);
+      $headers = array(
+        'Content-Type: image/jpeg',
+      );
+      return Response::download($filepath, $row->announcement_file, $headers);
+    }
+  }
+
+  public function delete(Request $request, $id) 
+  {
+    if($request->ajax()) 
+    {
+      DB::beginTransaction();
+            try {
+                    $data = AnnouncementModel::findOrFail($id);
+          // Remove if file exist
+          $announcement_file = $data->announcement_file;
+          if(!empty($announcement_file)){
+            if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
+                unlink(AWS_PATH.'/announcements/'.$announcement_file);
+            }
+          }
+                    $old_data = $data;
+                    $data->delete();
+                    DB::commit();
+                    return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+            }   
+            catch(Exception $e) {   
+                    DB::rollback(); 
+                    return back();
+            }
+    }
+  }
+
+  /**
+   * Change Status : Active / Inactive
+   * @param Request
+   * @return JSON [success]
+  */
+  public function change_status(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = AnnouncementModel::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+                            $status_change = ['module'=>__('adminstaticword.Announcements'),'title'=>$data->name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  } 
 
 }

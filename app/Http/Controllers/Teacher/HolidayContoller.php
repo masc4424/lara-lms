@@ -5,6 +5,17 @@ use App\Http\Controllers\Controller;
 
 
 
+use Auth;
+use DB;
+use Image;
+use DataTables;
+
+use Illuminate\Http\Request;
+
+use App\Course;
+
+
+
 class HolidayContoller extends Controller
 {
     
@@ -14,10 +25,39 @@ class HolidayContoller extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function index()
+    public function index(Request $request)
     {
 
-      return view(view_teacher.'.announcements.index');
+      
+
+      if ($request->ajax()) {
+        $pages = DB::table('adm_tran_holy_day_calendar as ca')
+        ->join('adm_mst_holy_day_type as u','u.holy_type_id','ca.holy_type_id')
+
+        ->where('ca.client_id', Auth::User()->client_id)
+        ->select('ca.*','u.name as type');
+                     
+
+      $pages = $pages->get();
+
+      //dd($pages);
+      return DataTables::of($pages)
+            ->addIndexColumn()
+            ->addColumn('action', function($row){
+                $btn = '';
+               
+                return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+      } 
+      else {
+       
+        $this->data['title'] = __('adminstaticword.Holidays');
+
+
+        return view(view_teacher.'.holiday.index', $this->data);
+      }
     }
 
 }

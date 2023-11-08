@@ -117,21 +117,34 @@
     </a>
   </li>
   @endif
+
+<li class="menu-item {{ Nav::hasSegment('terms') }}">
+  <a href="{{route('terms.index')}}" class="menu-link">
+    <i class="menu-icon tf-icons ti ti-stack-2"></i>
+    <div data-i18n="{{ __('adminstaticword.Terms') }}">{{ __('adminstaticword.Terms') }}</div>
+  </a>
+</li>
+
+
+
+  <li class="menu-item {{ Nav::hasSegment('holiday') }}">
+    <a href="{{route('holiday.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-stack-2"></i>
+      <div data-i18n="{{ __('adminstaticword.Holiday') }}">{{ __('adminstaticword.Holiday') }}</div>
+    </a>
+  </li>
+
   
   <!-- Curriculum -->
   @if(Gate::check('term.index') || Gate::check('course.templates.index') || Gate::check('course-mst.index') || Gate::check('course.index') || Gate::check('All Permission') )
-  <li class="menu-item {{ Nav::hasSegment(['terms','course-template','course-mgt','course-structure','course-mst'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-writing"></i>
       <div data-i18n="{{ __('adminstaticword.Curriculum') }}">{{ __('adminstaticword.Curriculum') }}</div>
     </a>
     <ul class="menu-sub">
       <!-- Term -->
-      <li class="menu-item {{ Nav::hasSegment('terms') }}">
-        <a href="{{route('terms.index')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Terms') }}">{{ __('adminstaticword.Terms') }}</div>
-        </a>
-      </li>
+  
       <!-- Course Template -->
       @if(Gate::check('course.templates.index'))
       <li class="menu-item {{ Nav::hasSegment('course-template') }}">
