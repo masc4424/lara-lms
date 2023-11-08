@@ -7,11 +7,20 @@ git commit -m "YOUR COMMENT"
 git pull origin main
 git push origin main
  
-git checkout demo-pp
+git checkout development
 git merge main
-git push origin demo-pp
+git push origin development
  
 git checkout main
+
+
+
+
+
+
+development
+
+preprod
 
 
 
