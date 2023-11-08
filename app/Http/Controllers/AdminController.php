@@ -49,7 +49,6 @@ class AdminController extends Controller
             ->where('cu.user_id',Auth::User()->id)->groupby('cu.course_id');
 
 
-            dd($teacher_course->get());
 
 
 
