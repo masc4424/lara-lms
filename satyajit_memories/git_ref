@@ -12,3 +12,12 @@ git merge main
 git push origin demo-pp
  
 git checkout main
+
+
+
+1.Filter of routine should function for student and teacher  -- satyajit (today)
+2.Teacher >> holiday getting wrong data (should hide) --- satyajit(today) == done
+3.Student >> holiday should hide --- satyajit(today) === done
+4.Exam card status (card UI) -- amit(tomorrow)
+5.Student >> routine clicking on join now getting error --- avik(tomorrow)
+6.student >> routine by clicking on calender routine displaying wrong date ---- avik(tomorrow)

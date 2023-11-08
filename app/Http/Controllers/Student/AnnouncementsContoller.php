@@ -52,8 +52,14 @@ class AnnouncementsContoller extends Controller
           ->addIndexColumn()
           ->addColumn('action', function($row){
               $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+                      <a href="'.route('student.announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
+                      <div class="dropdown-divider"></div>
                       
-                      </div>';
+                      </div>
+                    </div>';
+                   
               
               return $btn;
           })
