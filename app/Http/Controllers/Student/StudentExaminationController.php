@@ -26,6 +26,8 @@ use App\ExaminationResultDetailsModel;
 use App\ExaminationQuestionModel;
 Use App\StudentExaminationOptionModel;
 Use App\StudentExaminationMatchingOptionModel;
+use DataTables;
+use App\ProgramModel;
 
 class StudentExaminationController extends Controller
 {
@@ -34,24 +36,124 @@ class StudentExaminationController extends Controller
      * 
      * @return array                                                                                        
      */
-    public function index()
+    public function index(Request $request)
     {
 
 
-        if(Auth::user()->role != '2') {
-            return redirect()->route('exam_setup');
-        }
-        $student_id = Auth::user()->id;
-        $current_datetime = strtotime(date('Y-m-d H:i:s'));
+        // if(Auth::user()->role != '2') {
+        //     return redirect()->route('exam_setup');
+        // }
+         $student_id = Auth::user()->id;
+        // $current_datetime = strtotime(date('Y-m-d H:i:s'));
         $student_exams = StudentExaminationModel::get_student_examination($student_id);
-
+        // return view(view_student.'.examination.index', compact('current_datetime','student_exams'));
         //dd($student_exams);
-        //dd($student_exams->toArray());
+
+        /*if ($request->ajax()) {
+            $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)
+                                    ->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")
+                                    ->get();
+            return DataTables::of($programs)
+                    ->addIndexColumn()
+
+                    ->addColumn('name', function($row){
+
+                        $name = '<a href="'.route('courseprogram.assign_course_list',$row->program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
+
+                        return $name;
+                    })
+
+                    ->addColumn('action', function($row){
+                        $btn = '<div class="d-inline-block">
+                                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                                    <div class="dropdown-menu dropdown-menu-end m-0">
+                                    <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-action="'.route('courseprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                                    <div class="dropdown-divider"></div>
+                                    <form class="form-delete" id="form_delete_'.$row->program_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->program_id).'" method="post">
+                                    '.csrf_field().'
+                                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                    </form>
+                                    </div>
+                                </div>';
+                        $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
 
 
-        return view(view_student.'.examination.index', compact('current_datetime','student_exams'));
+                        
 
-        //return view('student.my_exam', compact('current_datetime','student_exams'));
+
+                        return $btn;
+                    })
+                    ->rawColumns(['action','name'])
+                    ->make(true);
+            } else {
+            
+            $this->data['courses'] = Course::all();
+            return view(view_student.'.examination.index', $this->data);
+        }*/
+
+
+        if ($request->ajax()) {            
+            return DataTables::of($student_exams)
+                    ->addIndexColumn()
+
+                    ->addColumn('exam_type', function($row){
+                        $exam_type = 'N/A';
+                        if($row->exam_type == 'e'){
+                            $exam_type = 'Examination';
+                        } else if($row->exam_type == 'q'){
+                            $exam_type = 'Quiz';
+                        } else if($row->exam_type == 'a'){
+                            $exam_type = 'Assignment';
+                        }
+                        
+
+                        return $exam_type;
+                    })
+                    ->addColumn('schedule', function($row){
+                        $schedule = '<span style="font-size: 13px;">'.date('d M Y h:iA', strtotime($row->start_time)) ."<br>". date('d M Y h:iA', strtotime($row->end_at)).'</span>';                    
+
+                        return $schedule;
+                    })
+                    ->addColumn('duration', function($row){               
+                        $duration = number_format($row->duration).' Min';
+                        return $duration;
+                    })
+                    ->addColumn('total_marks', function($row){               
+                        $total_marks = number_format($row->total_marks);
+                        return $total_marks;
+                    })
+
+                    ->addColumn('action', function($row){
+                        $action = 'N/A';
+                        if($row->exam_scheduled_status == 'yet_to_start'){
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-4 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light">Start Exam</button></div></form>';
+                        }
+                        else if($row->exam_scheduled_status == 'resume_exam'){
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-4 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light">Resume Exam</button></div></form>';
+                        }
+                        else if($row->exam_scheduled_status == 'completed'){
+                            if($row->result_publish_type == 'i' || (!empty($row->publish_time) && $current_datetime >= strtotime($row->publish_time))){
+                                $action = '<div class="text-right mt-4 ">
+                                <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                                </div>';
+                            } else {
+                                $action = '<div class="text-right mt-4 ">
+                                    <button type="button" class="btn btn-warning waves-effect waves-light">Not yet published</button>
+                                </div>';
+                            }
+                        } else {
+                             $action = '<form class="pre-process-examination" name="pre_process_examination" method="post")">'.csrf_field().'<div class="text-right mt-4 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light">Start Exam</button></div></form>';
+                        }
+
+                        return $action;
+                    })
+
+                    
+                    ->rawColumns(['action','exam_type','schedule'])
+                    ->make(true);
+            } else {            
+            return view(view_student.'.examination.index');
+        }
     }
 
     /**
