@@ -485,11 +485,21 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
         /* Holiday Management */
+        // Route::prefix('holiday')->group(function (){
+        //     Route::any('/', 'HolidayController@index')->name('holiday.index');
+        //     Route::post('/store','HolidayController@store')->name('holiday.store');
+        //     Route::any('/edit/{id}', 'HolidayController@show')->name('holiday.edit');
+        //     Route::post('/update/{id}','HolidayController@update')->name('holiday.update');
+        // });
+
         Route::prefix('holiday')->group(function (){
-            Route::any('/', 'HolidayController@index')->name('holiday.index');
-            Route::post('/store','HolidayController@store')->name('holiday.store');
-            Route::any('/edit/{id}', 'HolidayController@show')->name('holiday.edit');
-            Route::post('/update/{id}','HolidayController@update')->name('holiday.update');
+            Route::any('/','HolidayController@index')->name('holiday.index');
+            Route::any('/create','HolidayController@create')->name('holiday.create');
+            Route::any('/update/{id}','HolidayController@update')->name('holiday.update');
+            Route::any('/delete/{id}','HolidayController@delete')->name('holiday.delete');
+            Route::any('/view/{id}','HolidayController@view')->name('holiday.view');
+            Route::any('/download-attachment/{id}','HolidayController@download')->name('holiday.download');
+            Route::post('/change-status','HolidayController@change_status')->name('holiday.change_status');
         });
         
 

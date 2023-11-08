@@ -44,9 +44,9 @@
         </select>
       </div>
       <div class="create-button">
-        <a href="javascript::void(0)" class="btn btn-primary waves-effect waves-light" data-action="{{route('announcement.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Announcement') }}">
-          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Holiday") }}
-        </a>
+          <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('holiday.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Holiday") }}
+      </a>
       </div>
     </div>
   </div>
@@ -86,7 +86,7 @@
 @section('scripts')
 <script>
 var page = "{{__('adminstaticword.Holiday')}}",
-    ajaxUrl = "{{route('teacher.holiday.index')}}",
+    ajaxUrl = "{{route('holiday.index')}}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/holiday.js")}}'></script>

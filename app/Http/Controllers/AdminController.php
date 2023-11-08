@@ -46,11 +46,10 @@ class AdminController extends Controller
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_trn_course_user as cu','cu.course_id','courses.id')
 
-            ->where('cu.user_id',Auth::User()->id);
-         
-            
+            ->where('cu.user_id',Auth::User()->id)->groupby('cu.course_id');
 
-            $this->data['acive_course_count'] = $teacher_course->count();
+
+            $this->data['acive_course_count'] = count($teacher_course->get());
 
             $this->data['teacher_course'] = $teacher_course->get();
 

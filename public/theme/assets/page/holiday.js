@@ -8,7 +8,7 @@ $(function () {
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search announcement here",
+        searchPlaceholder: "Search Holiday here",
       },
       columns: [
         {data: 'start_day', name: 'start_day', width: '15%'},
