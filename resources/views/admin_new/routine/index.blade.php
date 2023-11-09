@@ -186,47 +186,6 @@
             <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
           </div>
           <div class="clearfix"></div>
-          <!-- <form class="event-form mt-2 pt-0" id="eventForm" onsubmit="return false">
-            <div class="mb-3">
-              <label class="form-label" for="eventTitle">Title</label>
-              <input
-                type="text"
-                class="form-control"
-                id="eventTitle"
-                name="eventTitle"
-                placeholder="Event Title" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="eventStartDate">Date</label>
-              <input
-                type="text"
-                class="form-control"
-                id="eventStartDate"
-                name="eventStartDate"
-                placeholder="Start Date" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="eventEndDate">End Date</label>
-              <input
-                type="text"
-                class="form-control"
-                id="eventEndDate"
-                name="eventEndDate"
-                placeholder="End Date" />
-            </div>
-            <div class="mb-3 d-flex justify-content-sm-between justify-content-start my-4">
-              <div>
-                <button type="submit" class="btn btn-primary btn-update-event me-sm-3 me-1">Update</button>
-                <button
-                  type="reset"
-                  class="btn btn-label-secondary btn-cancel me-sm-0 me-1"
-                  data-bs-dismiss="offcanvas">
-                  Cancel
-                </button>
-              </div>
-              <div><button class="btn btn-label-danger btn-delete-event d-none">Delete</button></div>
-            </div>
-          </form> -->
         </div>
       </div>
     </div>
