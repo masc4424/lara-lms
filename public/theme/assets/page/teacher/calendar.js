@@ -34,10 +34,19 @@ $( document ).ready(function() {
       btnSubmit = document.querySelector('button[type="submit"]'),
       btnDeleteEvent = document.querySelector('.btn-delete-event'),
       btnCancel = document.querySelector('.btn-cancel'),
+      btnJoin = document.querySelector('.btn-join'),
+      eventTitleHtml = document.querySelector('#eventTitleHtml'),
       eventTitle = document.querySelector('#eventTitle'),
       eventStartDate = document.querySelector('#eventStartDate'),
       eventEndDate = document.querySelector('#eventEndDate'),
+      eventTime=document.querySelector('#eventTime'),
       eventUrl = document.querySelector('#eventURL'),
+      eventType = document.querySelector('#eventType'),
+      eventCenter = document.querySelector('#eventCenter'),
+      eventInstructor = document.querySelector('#eventInstructor'),
+      eventProgram = document.querySelector('#eventProgram'),
+      eventCourse = document.querySelector('#eventCourse'),
+      eventSection = document.querySelector('#eventSection'),
       eventLabel = $('#eventLabel'), // ! Using jquery vars due to select2 jQuery dependency
       eventGuests = $('#eventGuests'), // ! Using jquery vars due to select2 jQuery dependency
       eventLocation = document.querySelector('#eventLocation'),
@@ -157,28 +166,48 @@ $( document ).ready(function() {
       if (offcanvasTitle) {
         offcanvasTitle.innerHTML = 'My Calendar';
       }
-      btnSubmit.innerHTML = 'Update';
-      btnSubmit.classList.add('btn-update-event');
-      btnSubmit.classList.remove('btn-add-event');
-      btnDeleteEvent.classList.remove('d-none');
-
-      eventTitle.innerHTML = eventToUpdate.title;
+      // btnSubmit.innerHTML = 'Update';
+      // btnSubmit.classList.add('btn-update-event');
+      // btnSubmit.classList.remove('btn-add-event');
+      // btnDeleteEvent.classList.remove('d-none');
+      eventTitleHtml.innerHTML = eventToUpdate.title;
+      eventType.innerHTML = eventToUpdate.extendedProps.routine_type=='on' ? '<small class="badge bg-label-success">Online Class</small>' : '<small class="badge bg-label-secondary">Offline Class</small>';
+      btnJoin.innerHTML = '';
       if(eventToUpdate.extendedProps.routine_type=='on') {
-        document.getElementById('eventUrl').classList.remove('d-none');
-        document.getElementById('eventUrl').href = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
-      } else {
-        document.getElementById('eventUrl').classList.add('d-none')
+        var joinLink = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
+        btnJoin.innerHTML = '<a href="'+joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2">Join</a>';
+      }
+      eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' '+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')
+      eventCenter.innerHTML = '';
+      if(eventToUpdate.extendedProps.location) {
+        eventCenter.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-map-pin me-1"></i> '+eventToUpdate.extendedProps.location+'</h6>';
+      }
+      eventInstructor.innerHTML = '';
+      if(eventToUpdate.extendedProps.instructor_full_name) {
+        eventInstructor.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-user me-1"></i> '+eventToUpdate.extendedProps.instructor_full_name+' (Organizer)</h6>';
+      }
+      eventProgram.innerHTML = '';
+      if(eventToUpdate.extendedProps.program_name) {
+        eventProgram.innerHTML = eventToUpdate.extendedProps.program_name;
+      }
+      eventCourse.innerHTML = '';
+      if(eventToUpdate.extendedProps.course_name) {
+        eventCourse.innerHTML = eventToUpdate.extendedProps.course_name;
+      }
+      eventSection.innerHTML = '';
+      if(eventToUpdate.extendedProps.section_name) {
+        eventSection.innerHTML = eventToUpdate.extendedProps.section_name;
       }
 
-      start.setDate(eventToUpdate.start, true, 'Y-m-d');
-      eventToUpdate.allDay === true ? (allDaySwitch.checked = true) : (allDaySwitch.checked = false);
-      eventToUpdate.end !== null
-        ? end.setDate(eventToUpdate.end, true, 'Y-m-d')
-        : end.setDate(eventToUpdate.start, true, 'Y-m-d');
-      eventLabel.val(eventToUpdate.extendedProps.calendar).trigger('change');
-      eventToUpdate.extendedProps.location !== undefined
-        ? (eventLocation.value = eventToUpdate.extendedProps.location)
-        : null;
+      // start.setDate(eventToUpdate.start, true, 'Y-m-d');
+      // eventToUpdate.allDay === true ? (allDaySwitch.checked = true) : (allDaySwitch.checked = false);
+      // eventToUpdate.end !== null
+      //   ? end.setDate(eventToUpdate.end, true, 'Y-m-d')
+      //   : end.setDate(eventToUpdate.start, true, 'Y-m-d');
+      // eventLabel.val(eventToUpdate.extendedProps.calendar).trigger('change');
+      // eventToUpdate.extendedProps.location !== undefined
+      //   ? (eventLocation.value = eventToUpdate.extendedProps.location)
+      //   : null;
       eventToUpdate.extendedProps.guests !== undefined
         ? eventGuests.val(eventToUpdate.extendedProps.guests).trigger('change')
         : null;

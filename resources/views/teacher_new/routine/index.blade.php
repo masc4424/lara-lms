@@ -103,116 +103,30 @@
         id="addEventSidebar"
         aria-labelledby="addEventSidebarLabel">
         <div class="offcanvas-header my-1">
-          <h5 class="offcanvas-title" id="addEventSidebarLabel">Add Event</h5>
+          <h5 class="offcanvas-title" id="addEventSidebarLabel">My Calendar</h5>
           <button
             type="button"
             class="btn-close text-reset"
             data-bs-dismiss="offcanvas"
             aria-label="Close"></button>
         </div>
-        <div class="offcanvas-body pt-0">
+        <div class="offcanvas-body mt-4 pt-0">
           <div class="card-body p-0">
-            <h5 class="card-title" id="eventTitle"></h5>
-            <p class="card-text">10 October 2023 14:00 - 14:30</p>
-            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light" id="eventUrl">Join</a>
-            <p class="card-text mt-3"><i class="ti ti-map-pin ti-md"></i> Zoom Meeting</p>
+            <h5 class="card-title mb-2 float-start" id="eventTitleHtml"></h5>
+            <div class="float-end" id="eventType"></div>
+            <div class="clearfix"></div>
+            <div class="text-muted" id="eventTime"></div>
+            <div class="mb-3 d-flex justify-content-start my-3">
+              <div class="btn-join"></div>
+            </div>
+            <div id="eventCenter"></div>
+            <div id="eventInstructor"></div>
+            <hr style="opacity:0.5">
+            <h6><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
+            <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
+            <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
           </div>
-          <!-- <form class="event-form pt-0" id="eventForm" onsubmit="return false">
-            <div class="mb-3">
-              <label class="form-label" for="eventTitle">Title</label>
-              <input
-                type="text"
-                class="form-control"
-                id="eventTitle"
-                name="eventTitle"
-                placeholder="Event Title" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="eventLabel">Label</label>
-              <select class="select2 select-event-label form-select" id="eventLabel" name="eventLabel">
-                <option data-label="warning" value="Classes" selected>Classes</option>
-                <option data-label="info" value="Exams">Exams</option>
-                <option data-label="success" value="Holiday">Holiday</option>
-              </select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="eventStartDate">Start Date</label>
-              <input
-                type="text"
-                class="form-control"
-                id="eventStartDate"
-                name="eventStartDate"
-                placeholder="Start Date" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="eventEndDate">End Date</label>
-              <input
-                type="text"
-                class="form-control"
-                id="eventEndDate"
-                name="eventEndDate"
-                placeholder="End Date" />
-            </div>
-            <div class="mb-3">
-              <label class="switch">
-                <input type="checkbox" class="switch-input allDay-switch" />
-                <span class="switch-toggle-slider">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-                <span class="switch-label">All Day</span>
-              </label>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="eventURL">Event URL</label>
-              <input
-                type="url"
-                class="form-control"
-                id="eventURL"
-                name="eventURL"
-                placeholder="https://www.google.com" />
-            </div>
-            <div class="mb-3 select2-primary">
-              <label class="form-label" for="eventGuests">Add Guests</label>
-              <select
-                class="select2 select-event-guests form-select"
-                id="eventGuests"
-                name="eventGuests"
-                multiple>
-                <option data-avatar="1.png" value="Jane Foster">Jane Foster</option>
-                <option data-avatar="3.png" value="Donna Frank">Donna Frank</option>
-                <option data-avatar="5.png" value="Gabrielle Robertson">Gabrielle Robertson</option>
-                <option data-avatar="7.png" value="Lori Spears">Lori Spears</option>
-                <option data-avatar="9.png" value="Sandy Vega">Sandy Vega</option>
-                <option data-avatar="11.png" value="Cheryl May">Cheryl May</option>
-              </select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="eventLocation">Location</label>
-              <input
-                type="text"
-                class="form-control"
-                id="eventLocation"
-                name="eventLocation"
-                placeholder="Enter Location" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="eventDescription">Description</label>
-              <textarea class="form-control" name="eventDescription" id="eventDescription"></textarea>
-            </div>
-            <div class="mb-3 d-flex justify-content-sm-between justify-content-start my-4">
-              <div>
-                <button type="submit" class="btn btn-primary btn-add-event me-sm-3 me-1">Add</button>
-                <button
-                  type="reset"
-                  class="btn btn-label-secondary btn-cancel me-sm-0 me-1"
-                  data-bs-dismiss="offcanvas">
-                  Cancel
-                </button>
-              </div>
-              <div><button class="btn btn-label-danger btn-delete-event d-none">Delete</button></div>
-            </div>
-          </form> -->
+          <div class="clearfix"></div>
         </div>
       </div>
     </div>

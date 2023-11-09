@@ -102,20 +102,30 @@
         id="addEventSidebar"
         aria-labelledby="addEventSidebarLabel">
         <div class="offcanvas-header my-1">
-          <h5 class="offcanvas-title" id="addEventSidebarLabel">Add Event</h5>
+          <h5 class="offcanvas-title" id="addEventSidebarLabel">My Calendar</h5>
           <button
             type="button"
             class="btn-close text-reset"
             data-bs-dismiss="offcanvas"
             aria-label="Close"></button>
         </div>
-        <div class="offcanvas-body pt-0">
+        <div class="offcanvas-body mt-4 pt-0">
           <div class="card-body p-0">
-            <h5 class="card-title" id="eventTitle"></h5>
-            <p class="card-text">10 October 2023 14:00 - 14:30</p>
-            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light" id="eventUrl">Join</a>
-            <p class="card-text mt-3"><i class="ti ti-map-pin ti-md"></i> Zoom Meeting</p>
+            <h5 class="card-title mb-2 float-start" id="eventTitleHtml"></h5>
+            <div class="float-end" id="eventType"></div>
+            <div class="clearfix"></div>
+            <div class="text-muted" id="eventTime"></div>
+            <div class="mb-3 d-flex justify-content-start my-3">
+              <div class="btn-join"></div>
+            </div>
+            <div id="eventCenter"></div>
+            <div id="eventInstructor"></div>
+            <hr style="opacity:0.5">
+            <h6><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
+            <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
+            <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
           </div>
+          <div class="clearfix"></div>
         </div>
       </div>
     </div>
