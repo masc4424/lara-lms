@@ -45,7 +45,8 @@
       </select>
     </div>
   </div>
-  <div class="col-md-2 mb-3">
+
+  <!-- <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="exam_status" name="exam_status" class="form-select select2 filter_multi" data-placeholder="Status">
         <option value="">Status</option>
@@ -55,7 +56,7 @@
         <option value="yet_to_start">Yet to start</option>
       </select>
     </div>
-  </div>
+  </div> -->
   
   <div class="col-md-2 mb-3">
     <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
