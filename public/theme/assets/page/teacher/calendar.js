@@ -216,11 +216,11 @@ $( document ).ready(function() {
         : null;
 
       // // Call removeEvent function
-      btnDeleteEvent.addEventListener('click', e => {
-        removeEvent(parseInt(eventToUpdate.id));
-        // eventToUpdate.remove();
-        bsAddEventSidebar.hide();
-      });
+      // btnDeleteEvent.addEventListener('click', e => {
+      //   removeEvent(parseInt(eventToUpdate.id));
+      //   // eventToUpdate.remove();
+      //   bsAddEventSidebar.hide();
+      // });
     }
 
     // Modify sidebar toggler
@@ -341,7 +341,7 @@ $( document ).ready(function() {
         btnSubmit.innerHTML = 'Add';
         btnSubmit.classList.remove('btn-update-event');
         btnSubmit.classList.add('btn-add-event');
-        btnDeleteEvent.classList.add('d-none');
+        //btnDeleteEvent.classList.add('d-none');
         eventStartDate.value = date;
         eventEndDate.value = date;
       },
@@ -526,11 +526,11 @@ $( document ).ready(function() {
     });
 
     // Call removeEvent function
-    btnDeleteEvent.addEventListener('click', e => {
-      removeEvent(parseInt(eventToUpdate.id));
-      // eventToUpdate.remove();
-      bsAddEventSidebar.hide();
-    });
+    // btnDeleteEvent.addEventListener('click', e => {
+    //   removeEvent(parseInt(eventToUpdate.id));
+    //   // eventToUpdate.remove();
+    //   bsAddEventSidebar.hide();
+    // });
 
     // Reset event form inputs values
     // ------------------------------------------------
@@ -551,17 +551,17 @@ $( document ).ready(function() {
     });
 
     // Hide left sidebar if the right sidebar is open
-    btnToggleSidebar.addEventListener('click', e => {
-      if (offcanvasTitle) {
-        offcanvasTitle.innerHTML = 'Add Event';
-      }
-      btnSubmit.innerHTML = 'Add';
-      btnSubmit.classList.remove('btn-update-event');
-      btnSubmit.classList.add('btn-add-event');
-      btnDeleteEvent.classList.add('d-none');
-      appCalendarSidebar.classList.remove('show');
-      appOverlay.classList.remove('show');
-    });
+    // btnToggleSidebar.addEventListener('click', e => {
+    //   if (offcanvasTitle) {
+    //     offcanvasTitle.innerHTML = 'Add Event';
+    //   }
+    //   btnSubmit.innerHTML = 'Add';
+    //   btnSubmit.classList.remove('btn-update-event');
+    //   btnSubmit.classList.add('btn-add-event');
+    //   //btnDeleteEvent.classList.add('d-none');
+    //   appCalendarSidebar.classList.remove('show');
+    //   appOverlay.classList.remove('show');
+    // });
 
     // Calender filter functionality
     // ------------------------------------------------
