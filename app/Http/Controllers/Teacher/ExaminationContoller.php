@@ -439,11 +439,7 @@ class ExaminationContoller extends Controller
           }
           else
           {
-            $btn = ' <a href="javascript::void(0)">
-
-            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
-
-            </a>';
+            $btn = '<span class="badge  bg-label-danger">No submit</span>';
 
           }
 
