@@ -232,6 +232,8 @@ class ExaminationContoller extends Controller
 
 
 
+
+
     if ($request->ajax()) {
 
 
@@ -357,9 +359,13 @@ class ExaminationContoller extends Controller
   {
 
 
+
     if ($request->ajax()) {
      
-
+      try
+      {
+        sleep(1);
+      
 
     $examinations = DB::select("
 
@@ -369,6 +375,7 @@ class ExaminationContoller extends Controller
           ,tc_al.paper_checking_status as is_active
           ,'' as ranking
           ,'' as marks
+          ,aes.end_at
       FROM
           adm_tran_assign_exam_teacher_student AS tc_al
           JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
@@ -405,7 +412,7 @@ class ExaminationContoller extends Controller
 
             
     );
-                
+
 
 
 
@@ -419,12 +426,28 @@ class ExaminationContoller extends Controller
         if($row->is_active == 'n')
         {
 
-          $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+          if($row->end_at)
+          {
 
-          <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
+            $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
 
-          </a>';
+            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
 
+            </a>';
+
+
+          }
+          else
+          {
+            $btn = ' <a href="javascript::void(0)">
+
+            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
+
+            </a>';
+
+          }
+
+         
         }
         elseif($row->is_active == 'p')
         {
@@ -452,6 +475,11 @@ class ExaminationContoller extends Controller
       })
        ->rawColumns(['action'])
       ->make(true);
+    }
+    catch(Exception $e)
+    {
+      return null;
+    }
     } 
     else 
     {
