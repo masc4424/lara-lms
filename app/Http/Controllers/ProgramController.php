@@ -27,11 +27,15 @@ class ProgramController extends Controller
    */
   public function index(Request $request)
   {
-    if ($request->ajax()) {
-      $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)
-                              ->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")
-                              ->get();
-      return DataTables::of($programs)
+    if ($request->ajax()) 
+    {
+      try
+      {
+        sleep(1);      
+        $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)
+                                ->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")
+                                ->get();
+        return DataTables::of($programs)
               ->addIndexColumn()
 
               ->addColumn('name', function($row){
@@ -54,16 +58,17 @@ class ProgramController extends Controller
                             </div>
                           </div>';
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
-
-
                   
-
-
                   return $btn;
               })
               ->rawColumns(['action','name'])
               ->make(true);
-    } else {
+        } catch(\Exception $e){
+        return redirect()->back()->with("error", $e->getMessage());
+      }
+    } 
+    else 
+    {
       if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));

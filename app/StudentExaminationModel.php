@@ -11,7 +11,7 @@ class StudentExaminationModel extends Model
 {
 	protected $table = 'adm_tran_student_examination';
 
-	public Static function get_student_examination($student_id,$examination_id=NULL)
+	public Static function get_student_examination($student_id,$search_param=array())
 	{
 		$current_datetime = date('Y-m-d H:i:s');
 
@@ -19,8 +19,11 @@ class StudentExaminationModel extends Model
 								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
 								 ->where('asgn_exm.student_id', '=', $student_id);
-		if($examination_id) {
-			$sql_obj = $sql_obj->where('asgn_exm.examination_id', '=', $examination_id);
+		if(isset($search_param['examination_id']) && !empty($search_param['examination_id'])) {
+			$sql_obj = $sql_obj->where('asgn_exm.examination_id', '=', $search_param['examination_id']);
+		}
+		if(isset($search_param['exam_type']) && !empty($search_param['exam_type'])) {
+			$sql_obj = $sql_obj->where('adm_tran_examination.exam_type', '=', $search_param['exam_type']);
 		}
 		$sql_obj = $sql_obj->selectRaw('adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.duration, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.end_at as exam_end_at,IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration,adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks');
 
@@ -35,6 +38,7 @@ class StudentExaminationModel extends Model
 																				 WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NULL AND adm_tran_examination.end_at < '".$current_datetime."') THEN 'expired' 
 																				 WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
 																	END AS exam_scheduled_status");
+		
 		return  $sql_obj->get();
 	}
 
