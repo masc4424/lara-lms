@@ -44,6 +44,20 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
+
+
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      term_id: $('#term_id').val(),
+      program_id: $('#program_id').val(),
+      course_id: $('#course_id').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+
   // Change Status
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id');
@@ -71,7 +85,9 @@ $(function () {
         }
       });
     }   
-  })
+  });
+
+
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {

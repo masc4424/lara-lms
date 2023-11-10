@@ -28,8 +28,16 @@ class ProgramController extends Controller
   public function index(Request $request)
   {
     if ($request->ajax()) {
-      $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)
-                              ->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")
+      try
+      {
+        sleep(1);
+
+      $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id);
+      if($request->name)
+      {
+        $programs =$programs->where('name','like','%'.$request->name.'%');
+      }
+      $programs = $programs->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")
                               ->get();
       return DataTables::of($programs)
               ->addIndexColumn()
@@ -63,6 +71,12 @@ class ProgramController extends Controller
               })
               ->rawColumns(['action','name'])
               ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
     } else {
       if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
       {

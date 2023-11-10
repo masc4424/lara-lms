@@ -312,4 +312,20 @@ $(function () {
     });    
   });
 
+
+
+
+$(document).on('click', '#search', function() {
+  config.data = {
+    mobile_no: $('#mobile_no').val(),
+    email : $('#email').val(),
+    role : $('#role').val(),
+    datatable:true
+  };
+  loadDT(dt_ajax_table, config);
+});
+
+
+
+
 });

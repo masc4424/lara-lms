@@ -43,6 +43,8 @@
   </div>
 </div>
 
+
+
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('role.index')}}" data-page="{{__('adminstaticword.Role')}}">
     <table class="datatables-ajax table">
