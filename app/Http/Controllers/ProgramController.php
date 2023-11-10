@@ -30,15 +30,13 @@ class ProgramController extends Controller
     if ($request->ajax()) {
       try
       {
-        sleep(1);
-
-      $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id);
-      if($request->name)
-      {
-        $programs =$programs->where('name','like','%'.$request->name.'%');
-      }
-      $programs = $programs->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")
-                              ->get();
+        $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id);
+        if($request->name)
+        {
+          $programs =$programs->where('name','like','%'.$request->name.'%');
+        }
+        $programs = $programs->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")
+                                ->get();
       return DataTables::of($programs)
               ->addIndexColumn()
 
@@ -78,8 +76,7 @@ class ProgramController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      $this->data['courses'] = Course::all();
-      return view(view_admin.'.course_program.index', $this->data);
+      return view(view_admin.'.course_program.index');
     }
   }
 

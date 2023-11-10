@@ -399,6 +399,11 @@ class RoutineController extends Controller
 
           $response=$response_temp = json_decode($response);
 
+          if($response->error)
+          {
+            return redirect()->back();
+          }
+
           //dd($response);
 
           //dd($response->access_token);
