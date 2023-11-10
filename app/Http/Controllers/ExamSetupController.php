@@ -103,12 +103,9 @@ class ExamSetupController extends Controller
                   $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item form-open" data-id="'.$row->examination_id.'" data-title="'.__('adminstaticword.Publish') .' '. __('adminstaticword.Now').'" data-action="'.route('exam_setup.publish_exam').'">'.__('adminstaticword.Publish') .' '. __('adminstaticword.Now').'</a>
+                              
                               <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" method="post">
-                              '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>
+                             
                           </div>
                           </div>';
                   $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
@@ -801,7 +798,7 @@ class ExamSetupController extends Controller
 
   public function schedule_exam_update(Request $request)
   {
-    if($request->ajax()) {
+    if($request->post()) {
       $validator = Validator::make($request->all(), [
         'start_time' => 'required',
         'end_at' => 'required',
@@ -817,13 +814,22 @@ class ExamSetupController extends Controller
         $data->end_at = date('Y-m-d H:i:s', strtotime($request->end_at));
         $data->save();
         DB::commit();
-        return \Response::json(['status' => 'true', 'success'=> trans('flash.Scheduled',['module'=>__('adminstaticword.Exams')]), 'success_details'=> trans('flash.ScheduledSuccessfully',['title'=>$data->name, 'date'=> date('d-M-y',strtotime($request->start_time))])]);
+      
+         return redirect()
+          ->back(); 
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
+          return redirect()
+          ->back();
         Session::flash('error',trans('flash.AddErorr'));
         return false;
       }
+    }
+    else
+    {
+    	  return redirect()
+          ->back();
     }
   }
 
