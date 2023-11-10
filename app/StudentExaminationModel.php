@@ -21,11 +21,59 @@ class StudentExaminationModel extends Model
 								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
 								 ->where('asgn_exm.student_id', '=', $student_id);
+		
 		if(isset($search_param['examination_id']) && !empty($search_param['examination_id'])) {
 			$sql_obj = $sql_obj->where('asgn_exm.examination_id', '=', $search_param['examination_id']);
 		}
 		if(isset($search_param['exam_type']) && !empty($search_param['exam_type'])) {
 			$sql_obj = $sql_obj->where('adm_tran_examination.exam_type', '=', $search_param['exam_type']);
+		}
+		if(isset($search_param['exam_status']) && !empty($search_param['exam_status'])) {
+			if($search_param['exam_status'] == 'upcoming')
+			{
+				$sql_obj = $sql_obj->where('adm_tran_examination.start_time','>',$current_datetime);
+			}
+			else if($search_param['exam_status'] == 'completed')
+			{
+				$sql_obj = $sql_obj->where('adm_tran_examination.start_time', '<', $current_datetime);
+				$sql_obj = $sql_obj->whereNotNull('asgn_exm.end_at');
+			}
+
+			else if($search_param['exam_status'] == 'yet_to_start')
+			{
+				$sql_obj = $sql_obj->where(function($join)  use ($current_datetime) { $join->where(function($join1) use ($current_datetime){
+
+				$join1->whereNull('asgn_exm.start_time')
+				 ->whereNull('asgn_exm.end_at')->whereNull('adm_tran_examination.grace_time')->whereRaw("'".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at"
+				 );
+				})
+				->orWhere(function($join2) use ($current_datetime) { $join2->whereNull('asgn_exm.start_time')
+				->whereNull('asgn_exm.end_at')
+				->whereNotNull('adm_tran_examination.grace_time')
+				->whereRaw("'".$current_datetime."' BETWEEN adm_tran_examination.start_time AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)");});
+				
+				
+				});
+
+			}
+
+			// Satyajit //
+			// else if($search_param["exam_status"] == "expired")
+			// {
+
+			// 	$sql_obj = $sql_obj->where(function($join)  use ($current_datetime) { $join->where(function($join1) use ($current_datetime){
+
+			// 	$join1->whereRaw("asgn_exm.start_time123 IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."'");
+
+			// 	})
+			// 	->orWhere(function($join2) use ($current_datetime) { $join2
+			// 	->whereRaw("asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."'");});
+		
+				
+			// 	});
+
+			// }
+			
 		}
 
 
