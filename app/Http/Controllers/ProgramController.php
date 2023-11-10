@@ -62,11 +62,7 @@ class ProgramController extends Controller
                             </div>
                           </div>';
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
-
-
                   
-
-
                   return $btn;
               })
               ->rawColumns(['action','name'])

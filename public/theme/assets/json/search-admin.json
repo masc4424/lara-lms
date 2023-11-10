@@ -1,0 +1,34 @@
+{
+  "pages": [
+    {
+      "name": "Dashboard",
+      "icon": "ti-dashboard",
+      "url": "/dashboard"
+    },
+    {
+      "name": "Master Setup",
+      "icon": "ti-settings",
+      "url": "/master-setup"
+    },
+    {
+      "name": "User - Staffs",
+      "icon": "ti-users",
+      "url": "/user-staff"
+    },
+    {
+      "name": "User - Teachers",
+      "icon": "ti-users",
+      "url": "/user-teacher"
+    },
+    {
+      "name": "User - Students",
+      "icon": "ti-users",
+      "url": "/user-student"
+    },
+    {
+      "name": "Role & Permission",
+      "icon": "ti-users",
+      "url": "/user-student"
+    }
+  ]
+}
