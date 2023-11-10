@@ -40,6 +40,11 @@ class OmpController extends Controller
   {
 
     if ($request->ajax()) {
+
+      try
+      {
+        sleep(1);
+
       $pages = DB::table('adm_tran_omp_details as od')
                       ->Join('adm_mst_omp as mo','mo.omp_id','od.omp_id')
                     
@@ -73,6 +78,12 @@ class OmpController extends Controller
         })
         ->rawColumns(['action'])
         ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return true;
+      }  
     } 
     else {
       $this->data['title'] = __('adminstaticword.OMP');

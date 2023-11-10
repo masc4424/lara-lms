@@ -1,5 +1,6 @@
 'use strict';
-
+var course_code = null;
+var course_name = null;
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
@@ -262,6 +263,19 @@ $(function () {
         });
       }
     });    
+  });
+
+  $(document).on('click','#filter', function(){
+    course_code = $('#course_code').val();
+    course_name = $('#course_name').val();
+
+    config.data = {
+      course_code: course_code,
+      course_name: course_name,
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+
   });
 
 });

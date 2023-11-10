@@ -36,15 +36,25 @@ class CourseController extends Controller
 
   public function index(Request $request)
   {
-    if ($request->ajax()) {
+    if ($request->ajax()) {     
+      //dd($request->course_code);
       $courses = Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
                   ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                   ->leftJoin('users as u','cu.user_id','u.id')
                   ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
-                  ->groupBy('courses.id')
-                  ->where('courses.client_id', '=' , Auth::User()->client_id)
-                  ->where('cs.user_id', '=' , Auth::User()->id)
-                  ->get();
+                  ->groupBy('courses.id');
+                  $courses->where('courses.client_id', '=' , Auth::User()->client_id);
+                  $courses->where('cs.user_id', '=' , Auth::User()->id);
+
+                  if(isset($request->course_code) && !empty($request->course_code)) {
+                    $courses->where('courses.course_code', '=', $request->course_code);
+                  } 
+                  if(isset($request->course_name) && !empty($request->course_name)) {
+                    $courses->where('courses.title', 'like', $request->course_name.'%');
+                  }
+                  
+                  $courses->get();
+
       return DataTables::of($courses)
             ->addIndexColumn()
             ->addColumn('instructors', function($row) {

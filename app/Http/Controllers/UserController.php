@@ -55,12 +55,52 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
+
+
       if(!(Gate::check('All Permission') || Gate::check('user.index')))
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       if ($request->ajax()) {
-        $users = User::getUser(Auth::User()->client_id);
+        //$users = User::getUser(Auth::User()->client_id);
+
+
+        try {
+
+        sleep(1);
+
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+        ->join('adm_trn_employee_details as ed','ed.user_id','users.id')
+            ->join('roles as r','r.id','mhr.role_id')
+            ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+            ->where('users.is_deleted','n')
+            ->where('users.client_id',Auth::User()->client_id)
+            ->where('users.user_type','!=','c')
+            ->where('users.user_type','!=','s');
+
+        
+            if($request->mobile_no)
+            {
+            $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
+            }
+            if($request->email)
+            {
+            $users =$users->where('users.email','like','%'.$request->email.'%');
+            }
+            if($request->role)
+            {
+            $users =$users->where('r.id',$request->role);
+            }           
+
+
+
+            $users =$users->groupBy('users.id')
+            ->select('users.*','ed.employee_id')
+            ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+            ->get();
+
+
+
         return DataTables::of($users)
                 ->addIndexColumn()
                 ->addColumn('full_name', function($row){
@@ -86,6 +126,19 @@ class UserController extends Controller
                 })
                 ->rawColumns(['full_name','email','action'])
                 ->make(true);
+
+
+          }
+          catch(Exception $e)
+          {
+            return null;
+          }      
+
+
+
+
+
+
       } else {
         if(!(Gate::check('All Permission') || Gate::check('user.index')))
         {
@@ -97,6 +150,9 @@ class UserController extends Controller
         $this->data['route_change_status'] = route('user.change_status');
         $this->data['is_student'] = false;
         $this->data['required_role'] = true;
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+
+        
         return view(view_admin.'.user.index',$this->data);
       }
       //$users = User::getUser(Auth::User()->client_id);

@@ -28,8 +28,14 @@ class TermsController extends Controller
 
 					sleep(1);
 
-					$terms = Terms::where('client_id', '=' , Auth::User()->client_id)
-									->get(['term_id','term_serial_id','term_name','end_date','is_active']);
+					$terms = Terms::where('client_id', '=' , Auth::User()->client_id);
+
+					if($request->term_name)
+		      {
+		        $terms =$terms->where('term_name','like','%'.$request->term_name.'%');
+		      }
+
+					$terms =$terms->get(['term_id','term_serial_id','term_name','end_date','is_active']);
 					return DataTables::of($terms)
 						->addIndexColumn()
 

@@ -532,15 +532,37 @@ class RoutineController extends Controller
 
 
     if ($request->ajax()) {
-    
+
+      try
+      {
+        sleep(1);
+
 
 
       $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->join('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
-                          ->join('adm_mst_section as s','s.section_id','adm_tran_routine_header.section_id') 
-                          ->select('adm_tran_routine_header.*','t.term_name','p.name as p_name','c.title as c_title','s.name as s_name')
-                          ->get();
+                          ->join('adm_mst_section as s','s.section_id','adm_tran_routine_header.section_id');
+
+          if($request->term_id)
+          {
+            $shedule_list =$shedule_list->where('t.term_id',$request->term_id);
+          }
+          if($request->program_id)
+          {
+            $shedule_list =$shedule_list->where('p.program_id',$request->program_id);
+          }
+          if($request->course_id)
+          {
+            $shedule_list =$shedule_list->where('c.course_id',$request->course_id);
+          }
+
+          $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
+
+
+
+          $shedule_list =$shedule_list->select('adm_tran_routine_header.*','t.term_name','p.name as p_name','c.title as c_title','s.name as s_name')
+          ->get();
 
                   
 
@@ -571,11 +593,28 @@ class RoutineController extends Controller
             })
             ->rawColumns(['action'])
             ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }
+    
+
+
     } else {
         // if(!(Gate::check('All Permission') || Gate::check('term.index')))
         // {
         //    return redirect()->back()->withErrors(trans('flash.NoPermission'));
         // }
+
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['term_list'] = Terms::getClientTerms();
+
+        $this->data['courses'] = Course::getClientCourse();
+        $this->data['sections'] = SectionModel::getClientSection();
+
+
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         return view(view_admin.'.routine.shedule', $this->data);
     }      

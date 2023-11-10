@@ -34,20 +34,8 @@
   </div>
 </div>
 
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <div class="col-md-3">
-        <select id="sort_by_course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-          <option value="">Course</option>
-            @foreach($course_list as $key=>$value)
-            <option value="{{$value->library_course_id}}">{{$value->title}}</option>
-            @endforeach
-        </select>
-      </div>
-    </div>
-  </div>
-</div>
+
+
 <div class="card border">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('library')}}" data-page="{{__('adminstaticword.Library')}}">
     <table class="datatables-ajax table">

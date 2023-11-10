@@ -85,10 +85,29 @@ class CourseController extends Controller
 
       if ($request->ajax()) {
 
+        try
+        {
+          sleep(1);
+
+       
+
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
                     ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                    ->leftJoin('users as u','cu.user_id','u.id')
-                    ->select(['courses.id', 'course_code', 'title', 'courses.is_active', DB::raw('group_concat(DISTINCT u.user_img) as instructor_images')])
+                    ->leftJoin('users as u','cu.user_id','u.id');
+
+          if($request->name)
+          {
+            $courses =$courses->where('courses.title','like','%'.$request->name.'%');
+          }
+
+          if($request->code)
+          {
+            $courses =$courses->where('courses.course_code','like','%'.$request->code.'%');
+          }
+
+
+
+                    $courses = $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active', DB::raw('group_concat(DISTINCT u.user_img) as instructor_images')])
                     ->groupBy('courses.id')
                     ->get();
         return DataTables::of($courses)
@@ -124,6 +143,13 @@ class CourseController extends Controller
               })
               ->rawColumns(['instructors','action','programs'])
               ->make(true);
+
+
+       }
+      catch(Exception $e)
+      {
+        return null;
+      }        
       } else {
           if(!(Gate::check('All Permission') || Gate::check('course.index')))
           {
