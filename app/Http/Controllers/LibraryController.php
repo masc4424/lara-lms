@@ -59,6 +59,8 @@ class LibraryController extends Controller
 
     if ($request->ajax()) {
   
+
+    dd(123);
     $exam_templates = new LibraryModel;
     $exam_templates = $exam_templates->leftJoin('adm_tran_library_course as lcs','lcs.library_id','adm_mst_library.library_id');
     if($request->courseId)

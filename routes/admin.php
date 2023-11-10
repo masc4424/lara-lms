@@ -212,7 +212,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('library')->group(function (){
 
-            Route::get('/','LibraryController@index')->name('library');
+            Route::any('/','LibraryController@index')->name('library');
 
             Route::any('/create','LibraryController@create')->name('library.create');
             Route::any('/edit/{id}','LibraryController@edit')->name('library.edit');
