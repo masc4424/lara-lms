@@ -101,7 +101,7 @@ class QuestionController extends Controller
           {
             $questions =$questions->where('tqt.courses_id',$request->course_id);
           }
-              $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+            $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
 
 
 

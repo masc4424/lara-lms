@@ -48,9 +48,18 @@ class AnnouncementsContoller extends Controller
                         ->leftJoin("courses as c",'c.id','ca.course_id')
                         ->leftJoin("adm_mst_program as p",'p.program_id','ca.program_id')
 
-                        ->where('ca.client_id', Auth::User()->client_id)
+                        ->where('ca.client_id', Auth::User()->client_id);
+
+                        if($request->course_id)
+                        {
+
+                          $pages = $pages->where('c.id',$request->course_id)
+                        ->WhereNotNull('c.id');
+                        }
+
+
                         //->where('ca.course_id', $id)
-                        ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description','ca.is_active', 's.name as section_name'])
+                      $pages = $pages->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description','ca.is_active', 's.name as section_name'])
                         ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by,p.name as program,c.title as course");  
         $pages = $pages->get();
         return DataTables::of($pages)
@@ -82,6 +91,9 @@ class AnnouncementsContoller extends Controller
     } 
     else {
       $this->data['title'] = __('adminstaticword.Announcements');
+
+      $this->data['courses'] = Course::getClientCourse();
+
       return view(view_admin.'.announcements.index',$this->data);
     } 
   }

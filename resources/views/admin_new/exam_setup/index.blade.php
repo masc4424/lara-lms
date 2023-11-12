@@ -93,75 +93,58 @@
 			</div>
 
 
-			<form class="row g-2 mb-2" id="validation-form" method="get" action="{{route('reports.examinations')}}" enctype="multipart/form-data">
-  <!-- <div class="col-md-2 mb-2">
-    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
-    </button>
-  </div> -->
-  <div class="accordion mt-2" id="accordionExample">
-    <div class="card accordion-item">
-      <h2 class="accordion-header" id="headingTwo">
-        <button
-          type="button"
-          class="accordion-button collapsed"
-          data-bs-toggle="collapse"
-          data-bs-target="#accordionTwo"
-          aria-expanded="true"
-          aria-controls="accordionTwo">
-          Advance Search
-        </button>
-      </h2>
-      <div
-        id="accordionTwo"
-        class="accordion-collapse collapse"
-        aria-labelledby="headingTwo"
-        data-bs-parent="#accordionExample">
-        <div class="accordion-body">
-          <div class="row justify-content-center1">
-            <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="Term">
-                <option value="">Term</option>
-               
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="Programme">
-                <option value="">Programme</option>
-               
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-                <option value="">Course</option>
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <select id="exam_type" name="exam_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Exam Type">
-                <option value="">Exam Type</option>
+      <div class="row g-2 mb-2">
+        <!-- <div class="col-md-2 mb-2">
+          <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+            <i class="ti ti-eye me-1"></i>Show Report
+          </button>
+        </div> -->
+        <div class="accordion mt-2" id="accordionExample">
+          <div class="card accordion-item">
+            <h2 class="accordion-header" id="headingTwo">
+              <button
+                type="button"
+                class="accordion-button collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#accordionTwo"
+                aria-expanded="true"
+                aria-controls="accordionTwo">
+                Advance Search
+              </button>
+            </h2>
+            <div
+              id="accordionTwo"
+              class="accordion-collapse collapse"
+              aria-labelledby="headingTwo"
+              data-bs-parent="#accordionExample">
+              <div class="accordion-body">
+                <div class="row justify-content-center1">
+
                 
-              </select>
+
+              
+
+                  <div class="col-md-3 mb-3">
+                    <input type="text" name="exam_name" id="exam_name" value="" placeholder="Examination Name" class="form-control">
+                  </div>
+
+                 
+               
+                 
+                </div>
+                <div class="justify-content-center mt-3 text-center">
+                  <a href="" class="btn btn-label-primary waves-effect">
+                    Reset
+                  </a>
+                  <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+                </div>
+              </div>
             </div>
-            <div class="col-md-3 mb-3">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
-                <option value="">Status</option>
-                <option value="1">Running</option>
-                <option value="2">Upcoming</option>
-                <option value="3">Completed</option>
-              </select>
-            </div>
-          </div>
-          <div class="justify-content-center mt-3 text-center">
-            <a href="javascript:void(0);" class="btn btn-label-primary waves-effect">
-              Reset
-            </a>
-            <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</form>
+
+
 			<div class="card">
 				<div class="card-datatable table-responsive" data-ajax-url="{{route('exam_setup')}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
 					<table class="datatables-ajax-e table">
@@ -194,75 +177,57 @@
 				</div>
 			</div>
 
-			<form class="row g-2 mb-2" id="validation-form" method="get" action="{{route('reports.examinations')}}" enctype="multipart/form-data">
-  <!-- <div class="col-md-2 mb-2">
-    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
-    </button>
-  </div> -->
-  <div class="accordion mt-2" id="accordionExample">
-    <div class="card accordion-item">
-      <h2 class="accordion-header" id="headingTwo">
-        <button
-          type="button"
-          class="accordion-button collapsed"
-          data-bs-toggle="collapse"
-          data-bs-target="#accordionTwo"
-          aria-expanded="true"
-          aria-controls="accordionTwo">
-          Advance Search
-        </button>
-      </h2>
-      <div
-        id="accordionTwo"
-        class="accordion-collapse collapse"
-        aria-labelledby="headingTwo"
-        data-bs-parent="#accordionExample">
-        <div class="accordion-body">
-          <div class="row justify-content-center1">
-            <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="Term">
-                <option value="">Term</option>
-               
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="Programme">
-                <option value="">Programme</option>
-               
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-                <option value="">Course</option>
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <select id="exam_type" name="exam_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Exam Type">
-                <option value="">Exam Type</option>
+       <div class="row g-2 mb-2">
+        <!-- <div class="col-md-2 mb-2">
+          <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+            <i class="ti ti-eye me-1"></i>Show Report
+          </button>
+        </div> -->
+        <div class="accordion mt-2" id="accordionExample">
+          <div class="card accordion-item">
+            <h2 class="accordion-header" id="headingTwo">
+              <button
+                type="button"
+                class="accordion-button collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#accordionTwo"
+                aria-expanded="true"
+                aria-controls="accordionTwo">
+                Advance Search
+              </button>
+            </h2>
+            <div
+              id="accordionTwo"
+              class="accordion-collapse collapse"
+              aria-labelledby="headingTwo"
+              data-bs-parent="#accordionExample">
+              <div class="accordion-body">
+                <div class="row justify-content-center1">
+
+                  <div class="col-md-3 mb-3">
+                    <input type="text" name="exam_name" id="exam_name" value="" placeholder="Quiz Name" class="form-control">
+                  </div>
+
                 
-              </select>
+
+              
+
+                
+                 
+               
+                 
+                </div>
+                <div class="justify-content-center mt-3 text-center">
+                  <a href="" class="btn btn-label-primary waves-effect">
+                    Reset
+                  </a>
+                  <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+                </div>
+              </div>
             </div>
-            <div class="col-md-3 mb-3">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
-                <option value="">Status</option>
-                <option value="1">Running</option>
-                <option value="2">Upcoming</option>
-                <option value="3">Completed</option>
-              </select>
-            </div>
-          </div>
-          <div class="justify-content-center mt-3 text-center">
-            <a href="javascript:void(0);" class="btn btn-label-primary waves-effect">
-              Reset
-            </a>
-            <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</form>
 
 			<div class="card">
 				<div class="card-datatable table-responsive" data-ajax-url="{{route('exam_setup')}}" data-exam-type="q" data-page="{{ __('adminstaticword.Quiz') }}">
@@ -297,75 +262,57 @@
 			</div>
 
 
-			<form class="row g-2 mb-2" id="validation-form" method="get" action="{{route('reports.examinations')}}" enctype="multipart/form-data">
-  <!-- <div class="col-md-2 mb-2">
-    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
-    </button>
-  </div> -->
-  <div class="accordion mt-2" id="accordionExample">
-    <div class="card accordion-item">
-      <h2 class="accordion-header" id="headingTwo">
-        <button
-          type="button"
-          class="accordion-button collapsed"
-          data-bs-toggle="collapse"
-          data-bs-target="#accordionTwo"
-          aria-expanded="true"
-          aria-controls="accordionTwo">
-          Advance Search
-        </button>
-      </h2>
-      <div
-        id="accordionTwo"
-        class="accordion-collapse collapse"
-        aria-labelledby="headingTwo"
-        data-bs-parent="#accordionExample">
-        <div class="accordion-body">
-          <div class="row justify-content-center1">
-            <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="Term">
-                <option value="">Term</option>
-               
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="Programme">
-                <option value="">Programme</option>
-               
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-                <option value="">Course</option>
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <select id="exam_type" name="exam_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Exam Type">
-                <option value="">Exam Type</option>
+      <div class="row g-2 mb-2">
+        <!-- <div class="col-md-2 mb-2">
+          <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+            <i class="ti ti-eye me-1"></i>Show Report
+          </button>
+        </div> -->
+        <div class="accordion mt-2" id="accordionExample">
+          <div class="card accordion-item">
+            <h2 class="accordion-header" id="headingTwo">
+              <button
+                type="button"
+                class="accordion-button collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#accordionTwo"
+                aria-expanded="true"
+                aria-controls="accordionTwo">
+                Advance Search
+              </button>
+            </h2>
+            <div
+              id="accordionTwo"
+              class="accordion-collapse collapse"
+              aria-labelledby="headingTwo"
+              data-bs-parent="#accordionExample">
+              <div class="accordion-body">
+                <div class="row justify-content-center1">
+
                 
-              </select>
+
+              
+
+                  <div class="col-md-3 mb-3">
+                    <input type="text" name="exam_name" id="exam_name" value="" placeholder="Assignment Name" class="form-control">
+                  </div>
+                 
+               
+                 
+                </div>
+                <div class="justify-content-center mt-3 text-center">
+                  <a href="" class="btn btn-label-primary waves-effect">
+                    Reset
+                  </a>
+                  <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+                </div>
+              </div>
             </div>
-            <div class="col-md-3 mb-3">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
-                <option value="">Status</option>
-                <option value="1">Running</option>
-                <option value="2">Upcoming</option>
-                <option value="3">Completed</option>
-              </select>
-            </div>
-          </div>
-          <div class="justify-content-center mt-3 text-center">
-            <a href="javascript:void(0);" class="btn btn-label-primary waves-effect">
-              Reset
-            </a>
-            <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</form>
+
+
 			<div class="card">
 				<div class="card-datatable table-responsive" data-ajax-url="{{route('exam_setup')}}" data-exam-type="a" data-page="{{ __('adminstaticword.Assignment') }}">
 					<table class="datatables-ajax-a table">
