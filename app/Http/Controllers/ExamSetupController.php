@@ -62,6 +62,8 @@ class ExamSetupController extends Controller
 	{
 
     if ($request->ajax()) {
+
+
       $examType = $request->exam_type;
       $examinations = ExaminationModel::leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
@@ -72,8 +74,17 @@ class ExamSetupController extends Controller
                                       })
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
-                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id)
-                                      ->select('adm_tran_examination.*')
+                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id);
+
+                                      if($request->exam_name)
+                                      {
+                                      	$examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
+                                      	->whereNotNull('adm_tran_examination.name');
+                                      }
+                                    
+
+
+                                      $examinations = $examinations->select('adm_tran_examination.*')
                                       ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,count(DISTINCT aes.student_id) as total_student,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
         return DataTables::of($examinations)
@@ -122,6 +133,8 @@ class ExamSetupController extends Controller
       $this->data['count_details'] = ExaminationModel::where('status','on')->select('exam_type',DB::raw('count(exam_type) as count_details'))->groupBy('exam_type')->orderByRaw( "FIELD(exam_type,'e','q','a')")->get();
       $this->data['exam_schedule_ajax_url'] = route('exam_setup.schedule_exam');
       $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
+
+      $this->data['courses'] = Course::getClientCourse();
       return view(view_admin.'.exam_setup.index',$this->data);
     }
 		

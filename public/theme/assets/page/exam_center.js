@@ -62,6 +62,19 @@ $(function () {
     loadDT(dt_ajax_table, config);
     loadSelect2();
   }
+
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+ 
+      exam_name: $('#exam_name').val(),
+      exam_type : exam_type,
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+
   
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {

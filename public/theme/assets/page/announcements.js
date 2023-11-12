@@ -90,7 +90,19 @@ $(function () {
         }
       });
     }   
-  })
+  });
+
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+ 
+      course_id: $('#course_id').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
