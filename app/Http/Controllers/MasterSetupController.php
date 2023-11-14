@@ -131,7 +131,8 @@ class MasterSetupController extends Controller
     $header_code = $request->header_code;
     $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
     $model_name = $master_setup->model_name;
-		if($request->isMethod('post')) {
+		if($request->isMethod('post')) { 
+      
 			$rule  =  array(
 				'name' => 'required',
         'header_code' => 'required'

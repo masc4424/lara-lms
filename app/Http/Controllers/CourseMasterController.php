@@ -170,7 +170,7 @@ class CourseMasterController extends Controller
     public function create(Request $request)
     {
       
-      if($request->isMethod('post')) {
+      if($request->isMethod('post')) { 
         $rule  =  array(
           'title' => 'required',
           //'slug' => 'required|unique:courses,slug',
