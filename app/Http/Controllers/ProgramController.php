@@ -631,10 +631,10 @@ class ProgramController extends Controller
    */
   public function delete(Request $request, $id)
   {
-		if(!(Gate::check('All Permission') || Gate::check('course.program.delete')))
-		{
-			return response()->json(['error' => trans('flash.NoPermission')]);
-		}
+		// if(!(Gate::check('All Permission') || Gate::check('course.program.delete')))
+		// {
+		// 	return response()->json(['error' => trans('flash.NoPermission')]);
+		// }
     if($request->ajax()) {
       DB::beginTransaction();
 			try {

@@ -113,7 +113,6 @@ class HolidayController extends Controller
         'holy_type_id' => 'required',
         'start_date' => 'required',
         'end_date' => 'required',
-        
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -126,7 +125,6 @@ class HolidayController extends Controller
            
             'name'   => $request->term_name,
             'holy_type_id'  => $request->holy_type_id,
-            
             'start_day'          => date('Y-m-d',strtotime($request->start_date)),
             'end_day'            => date('Y-m-d',strtotime($request->end_date)),
             'client_id'           => Auth::User()->client_id,

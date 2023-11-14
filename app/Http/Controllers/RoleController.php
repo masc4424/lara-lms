@@ -40,6 +40,8 @@ class RoleController extends Controller
 
   public function index(Request $request)
   {
+
+
     $client_id = Auth::User()->client_id;
     if ($request->ajax()) {
       $programs = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
@@ -47,6 +49,7 @@ class RoleController extends Controller
                             $join->where('roles.client_id', '=' , Auth::User()->client_id)
                             ->orWhere('roles.system_create','y'); 
                         })
+                          ->where('roles.name','!=',$client_id)
                          ->select('roles.id','roles.is_active','roles.system_create')
                          ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
                           ->get();
@@ -67,8 +70,9 @@ class RoleController extends Controller
                               </form>
                             </div>
                           </div>';
+                  $btn.= '<a href="'.route('role.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';          
                 }       
-                $btn.= '<a href="'.route('role.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+               
                 return $btn;
               })
               ->rawColumns(['action'])
@@ -313,8 +317,9 @@ class RoleController extends Controller
 
   public function delete(Request $request,$role_id)
   {
+
     
-    if($request->submit)
+    if($request->isMethod('post'))
     {
 
 

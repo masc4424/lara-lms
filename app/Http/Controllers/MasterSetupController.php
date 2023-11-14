@@ -223,6 +223,9 @@ class MasterSetupController extends Controller
         $model_name = $master_setup->model_name;
         $data = app("App\\".$model_name)::findOrFail($request->id);
         $old_data = $data;
+
+        
+
         $data->delete();
         DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>$master_setup->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);

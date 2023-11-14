@@ -161,7 +161,7 @@ class AcademicStructureController extends Controller
 			try {
 					$data = AcademicGroupModel::findOrFail($id);
 					$old_data = $data;
-					//$data->delete();
+					$data->delete();
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.AcademicStructure')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   

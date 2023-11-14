@@ -35,6 +35,11 @@ class ExaminationNameModel extends Model
         return $this->hasMany('App\ExaminationModel','examination_name_id');
     }
 
+    public function arivooDelete()
+    {
+        
+    }
+
 
 
 }

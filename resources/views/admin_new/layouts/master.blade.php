@@ -596,13 +596,13 @@ $met = App\Setting::first();
       loadDatePickerEnd();
       });
 
-      /*
+      
       $('form').submit(function () {
         if ($(this).valid()) {
         $(':submit').attr('disabled', 'disabled');
         }
       });
-      */
+      
 
 
     </script>
