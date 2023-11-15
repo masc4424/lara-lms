@@ -60,11 +60,11 @@
           <div class="row justify-content-center1">
 
             <div class="col-md-4 mb-4">
-              <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="Mobile No" class="form-control">
+              <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="Mobile No" class="form-control" maxlength="10">
             </div>
 
             <div class="col-md-4 mb-4">
-              <input type="text" name="email" id="email" value="" placeholder="Email" class="form-control">
+              <input type="text" name="email" id="email" value="" placeholder="Email" class="form-control" maxlength="30">
             </div>
 
            

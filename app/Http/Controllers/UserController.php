@@ -329,6 +329,7 @@ class UserController extends Controller
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
 

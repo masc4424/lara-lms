@@ -867,6 +867,7 @@ function loadDatePicker()
       $(this).flatpickr({
         monthSelectorType: 'static',
         dateFormat: 'd-m-Y',
+        maxDate: new Date(),
         enable: [
           {
             from: "01-01-1980",
