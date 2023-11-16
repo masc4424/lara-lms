@@ -95,9 +95,22 @@ class CourseController extends Controller
 
       if($template && $template->is_leaf_node == 'y')
       {
-        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                      ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                      ->leftJoin('adm_tran_course_student_performance',function($join) {
+                                                        $join->on('adm_tran_course_student_performance.course_structure_content_session_id','adm_tran_course_structure_content_session.course_structure_content_session_id')
+                                                        ->where('student_id', Auth::User()->id);
+                                                      })
                                                       ->where('course_structure_id', '=' ,$course_structure_id)
-                                                      ->where('term_id', '=', 1)->get();
+                                                      ->where('term_id', '=', 1)->get([
+                                                        'adm_tran_course_structure_content_session.course_structure_content_session_id',
+                                                        'adm_mst_media_type.media_type_id',
+                                                        'adm_mst_media_type.code',
+                                                        'adm_mst_media_type.icon',
+                                                        'adm_tran_course_content.media_title',
+                                                        'adm_tran_course_content.media_content',
+                                                        'adm_tran_course_student_performance.course_student_performance_id'
+                                                      ]);
         $html  = '';
         foreach ($contents as $key => $content) 
         {
@@ -110,6 +123,11 @@ class CourseController extends Controller
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
                           </a>';
+          if($content->course_student_performance_id) {
+            $html .= '<div class="badge p-1 bg-label-success rounded-circle me-3">
+                <i class="ti ti-check ti-md"></i>
+              </div>';
+          }               
             $html .= '</h2>
             </div>';
           }
@@ -136,7 +154,13 @@ class CourseController extends Controller
                           data-struct-id="'.$structure->course_structure_id.'" 
                           data-structure-name="'.$structure->title.'">
                           '.$structure->title.'
-                        </button>';
+                        </button>
+                       <div class="align-items-center d-flex gap-2 px-3">
+                        <div class="align-items-center gap-2 user-progress w-px-100">
+                          <h6 class="mb-0">90% done</h6>
+                        </div>
+                        <div class="chart-progress" data-color="secondary" data-series="85"></div>
+                      </div>';
           $html .= '</h2>
             <div id="collapse'.$structure->course_structure_id.'" class="accordion-collapse collapse">
               <div class="accordion-body">

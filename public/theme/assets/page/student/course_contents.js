@@ -1,6 +1,5 @@
 'use strict';
 var globalCourseId, globalTemplateId, globalStructId;
-
 $(function () {
   if($('#courseStructure0').length>0)
   {
@@ -10,6 +9,7 @@ $(function () {
     initDataList(globalCourseId, templateId, structId).then(
       function(resHtml) {
         $('#courseStructure'+structId).html(resHtml);
+        initProgressChart();
       }
     );
   }
@@ -48,6 +48,7 @@ $(function () {
             initDataList(globalCourseId, globalTemplateId, globalStructId).then(
               function(resHtml) {
                 $('#courseStructure'+globalStructId).html(resHtml);
+                initProgressChart();
               }
             );
             Swal.fire({
@@ -145,9 +146,65 @@ $(document).on('click', '.radio-course-structure', function() {
     function(resHtml) {
       thisObj.find('.fa').toggleClass('fa-folder-open-o');
       $('#courseStructure'+structId).html(resHtml);
+      initProgressChart();
     }
   );
 });
+
+// Radial bar chart functions
+function radialBarChart(color, value) {
+  const radialBarChartOpt = {
+    chart: {
+      height: 53,
+      width: 43,
+      type: 'radialBar'
+    },
+    plotOptions: {
+      radialBar: {
+        hollow: {
+          size: '33%'
+        },
+        dataLabels: {
+          show: false
+        },
+        track: {
+          background: config.colors_label.secondary
+        }
+      }
+    },
+    stroke: {
+      lineCap: 'round'
+    },
+    colors: [color],
+    grid: {
+      padding: {
+        top: -8,
+        bottom: -8,
+        left: -5,
+        right: -15
+      }
+    },
+    series: [value],
+    labels: ['Progress']
+  };
+  return radialBarChartOpt;
+}
+
+function initProgressChart()
+{
+  // All progress chart
+  var chartProgressList = document.querySelectorAll('.chart-progress');
+  if (chartProgressList) {
+    chartProgressList.forEach(function (chartProgressEl) {
+      const color = config.colors[chartProgressEl.dataset.color],
+        series = chartProgressEl.dataset.series;
+      const optionsBundle = radialBarChart(color, series);
+      const chart = new ApexCharts(chartProgressEl, optionsBundle);
+      if(!chartProgressEl.innerHTML)
+      chart.render();
+    });
+  }
+}
 
 async function initDataList(courseId, templateId, structId)
 {
