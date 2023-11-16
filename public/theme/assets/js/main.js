@@ -186,7 +186,7 @@ if (document.getElementById('layout-menu')) {
         debug: false,
         fallbackLng: 'en',
         backend: {
-          loadPath: assetsPath + 'json/locales/{{lng}}.json'
+          loadPath: assetsPath + '/assets/json/locales/{{lng}}.json'
         },
         returnObjects: true
       })
@@ -867,6 +867,7 @@ function loadDatePicker()
       $(this).flatpickr({
         monthSelectorType: 'static',
         dateFormat: 'd-m-Y',
+        maxDate: new Date(),
         enable: [
           {
             from: "01-01-1980",

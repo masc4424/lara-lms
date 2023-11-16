@@ -27,7 +27,14 @@ class CourseTemplateController extends Controller
         {
           sleep(1);
         
-          $course_template = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+          $course_template = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id);
+
+          if($request->name)
+          {
+          $course_template =$course_template->where('name','like','%'.$request->name.'%');
+          }
+
+          $course_template = $course_template->get();
           return DataTables::of($course_template)
           ->addIndexColumn()
           ->addColumn('action', function($row){

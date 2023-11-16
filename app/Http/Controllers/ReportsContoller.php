@@ -40,21 +40,21 @@ class ReportsContoller extends Controller
 
         if($request->input('program_id'))
         {
-        $costom_condition .= ' AND p.program_id='.$request->input('program_id');
+            $costom_condition .= ' AND p.program_id='.$request->input('program_id');
 
         }
 
         if($request->input('course_id'))
         {
 
-        $costom_condition .= ' AND c1.id='.$request->input('course_id');
+            $costom_condition .= ' AND c1.id='.$request->input('course_id');
 
         }
 
         if($request->input('term_id'))
         {
 
-        $costom_condition .= ' AND c1.term_id = '.$request->input('term_id');
+            $costom_condition .= ' AND c1.term_id = '.$request->input('term_id');
 
         }
 
@@ -62,14 +62,14 @@ class ReportsContoller extends Controller
         if($request->input('schedule_type'))
         {
 
-        $costom_condition .= " AND ec.schedule_type ='".$request->input('schedule_type')."' ";
+            $costom_condition .= " AND ec.schedule_type ='".$request->input('schedule_type')."' ";
 
         }
 
         if($request->input('exam_template_type'))
         {
 
-        $costom_condition .= " AND ec.exam_template_type ='".$request->input('exam_template_type')."' ";
+            $costom_condition .= " AND ec.exam_template_type ='".$request->input('exam_template_type')."' ";
 
         }
 

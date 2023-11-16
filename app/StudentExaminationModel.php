@@ -15,16 +15,68 @@ class StudentExaminationModel extends Model
 	{
 		$current_datetime = date('Y-m-d H:i:s');
 
+
+
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
 								 ->where('asgn_exm.student_id', '=', $student_id);
+		
 		if(isset($search_param['examination_id']) && !empty($search_param['examination_id'])) {
 			$sql_obj = $sql_obj->where('asgn_exm.examination_id', '=', $search_param['examination_id']);
 		}
 		if(isset($search_param['exam_type']) && !empty($search_param['exam_type'])) {
 			$sql_obj = $sql_obj->where('adm_tran_examination.exam_type', '=', $search_param['exam_type']);
 		}
+		if(isset($search_param['exam_status']) && !empty($search_param['exam_status'])) {
+			if($search_param['exam_status'] == 'upcoming')
+			{
+				$sql_obj = $sql_obj->where('adm_tran_examination.start_time','>',$current_datetime);
+			}
+			else if($search_param['exam_status'] == 'completed')
+			{
+				$sql_obj = $sql_obj->where('adm_tran_examination.start_time', '<', $current_datetime);
+				$sql_obj = $sql_obj->whereNotNull('asgn_exm.end_at');
+			}
+
+			else if($search_param['exam_status'] == 'yet_to_start')
+			{
+				$sql_obj = $sql_obj->where(function($join)  use ($current_datetime) { $join->where(function($join1) use ($current_datetime){
+
+				$join1->whereNull('asgn_exm.start_time')
+				 ->whereNull('asgn_exm.end_at')->whereNull('adm_tran_examination.grace_time')->whereRaw("'".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at"
+				 );
+				})
+				->orWhere(function($join2) use ($current_datetime) { $join2->whereNull('asgn_exm.start_time')
+				->whereNull('asgn_exm.end_at')
+				->whereNotNull('adm_tran_examination.grace_time')
+				->whereRaw("'".$current_datetime."' BETWEEN adm_tran_examination.start_time AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)");});
+				
+				
+				});
+
+			}
+
+			// Satyajit //
+			// else if($search_param["exam_status"] == "expired")
+			// {
+
+			// 	$sql_obj = $sql_obj->where(function($join)  use ($current_datetime) { $join->where(function($join1) use ($current_datetime){
+
+			// 	$join1->whereRaw("asgn_exm.start_time123 IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."'");
+
+			// 	})
+			// 	->orWhere(function($join2) use ($current_datetime) { $join2
+			// 	->whereRaw("asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."'");});
+		
+				
+			// 	});
+
+			// }
+			
+		}
+
+
 		$sql_obj = $sql_obj->selectRaw('adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.duration, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.end_at as exam_end_at,IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration,adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks');
 
 
@@ -32,12 +84,16 @@ class StudentExaminationModel extends Model
 
 		$sql_obj = $sql_obj->selectRaw("CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'yet_to_start'
 		WHEN(exm_config.schedule_type = 'nt' AND asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'resume_exam'
-																				 WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)) THEN 'yet_to_start' 
-																				 WHEN(adm_tran_examination.start_time > '".$current_datetime."') THEN 'upcoming' 
-																				 WHEN(adm_tran_examination.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
-																				 WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NULL AND adm_tran_examination.end_at < '".$current_datetime."') THEN 'expired' 
-																				 WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
-																	END AS exam_scheduled_status");
+				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)) THEN 'yet_to_start' 
+				WHEN(adm_tran_examination.start_time > '".$current_datetime."') THEN 'upcoming' 
+				WHEN(adm_tran_examination.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
+				WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NULL AND adm_tran_examination.end_at < '".$current_datetime."') THEN 'expired' 
+				WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
+		END AS exam_scheduled_status");
+		
+		//$sql_obj->where('exam_scheduled_status',1);
+
+
 		
 		return  $sql_obj->get();
 	}

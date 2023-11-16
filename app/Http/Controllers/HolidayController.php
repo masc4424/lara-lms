@@ -34,10 +34,20 @@ class HolidayController extends Controller
   {
     
     if ($request->ajax()) {
-    $pages = DB::table('adm_tran_holy_day_calendar as ca')
-    ->join('adm_mst_holy_day_type as u','u.holy_type_id','ca.holy_type_id')
 
-    ->where('ca.client_id', Auth::User()->client_id)
+      try
+      {
+        sleep(1);
+
+    $pages = DB::table('adm_tran_holy_day_calendar as ca')
+    ->join('adm_mst_holy_day_type as u','u.holy_type_id','ca.holy_type_id');
+
+    if($request->name)
+    {
+      $pages =$pages->where('ca.name','like','%'.$request->name.'%');
+    }
+
+    $pages = $pages->where('ca.client_id', Auth::User()->client_id)
     ->select('ca.*','u.name as type');
                  
 
@@ -65,6 +75,13 @@ class HolidayController extends Controller
         })
         ->rawColumns(['action'])
         ->make(true);
+
+
+    }
+    catch(Exception $e)
+    {
+      return null;
+    }    
     } 
     else {
 
@@ -96,7 +113,6 @@ class HolidayController extends Controller
         'holy_type_id' => 'required',
         'start_date' => 'required',
         'end_date' => 'required',
-        
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -109,7 +125,6 @@ class HolidayController extends Controller
            
             'name'   => $request->term_name,
             'holy_type_id'  => $request->holy_type_id,
-            
             'start_day'          => date('Y-m-d',strtotime($request->start_date)),
             'end_day'            => date('Y-m-d',strtotime($request->end_date)),
             'client_id'           => Auth::User()->client_id,

@@ -62,6 +62,8 @@ class ExamSetupController extends Controller
 	{
 
     if ($request->ajax()) {
+
+
       $examType = $request->exam_type;
       $examinations = ExaminationModel::leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
@@ -72,8 +74,17 @@ class ExamSetupController extends Controller
                                       })
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
-                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id)
-                                      ->select('adm_tran_examination.*')
+                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id);
+
+                                      if($request->exam_name)
+                                      {
+                                      	$examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
+                                      	->whereNotNull('adm_tran_examination.name');
+                                      }
+                                    
+
+
+                                      $examinations = $examinations->select('adm_tran_examination.*')
                                       ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,count(DISTINCT aes.student_id) as total_student,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
         return DataTables::of($examinations)
@@ -103,12 +114,9 @@ class ExamSetupController extends Controller
                   $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item form-open" data-id="'.$row->examination_id.'" data-title="'.__('adminstaticword.Publish') .' '. __('adminstaticword.Now').'" data-action="'.route('exam_setup.publish_exam').'">'.__('adminstaticword.Publish') .' '. __('adminstaticword.Now').'</a>
+                              
                               <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" method="post">
-                              '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>
+                             
                           </div>
                           </div>';
                   $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
@@ -125,6 +133,8 @@ class ExamSetupController extends Controller
       $this->data['count_details'] = ExaminationModel::where('status','on')->select('exam_type',DB::raw('count(exam_type) as count_details'))->groupBy('exam_type')->orderByRaw( "FIELD(exam_type,'e','q','a')")->get();
       $this->data['exam_schedule_ajax_url'] = route('exam_setup.schedule_exam');
       $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
+
+      $this->data['courses'] = Course::getClientCourse();
       return view(view_admin.'.exam_setup.index',$this->data);
     }
 		
@@ -801,7 +811,7 @@ class ExamSetupController extends Controller
 
   public function schedule_exam_update(Request $request)
   {
-    if($request->ajax()) {
+    if($request->post()) {
       $validator = Validator::make($request->all(), [
         'start_time' => 'required',
         'end_at' => 'required',
@@ -817,13 +827,22 @@ class ExamSetupController extends Controller
         $data->end_at = date('Y-m-d H:i:s', strtotime($request->end_at));
         $data->save();
         DB::commit();
-        return \Response::json(['status' => 'true', 'success'=> trans('flash.Scheduled',['module'=>__('adminstaticword.Exams')]), 'success_details'=> trans('flash.ScheduledSuccessfully',['title'=>$data->name, 'date'=> date('d-M-y',strtotime($request->start_time))])]);
+      
+         return redirect()
+          ->back(); 
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
+          return redirect()
+          ->back();
         Session::flash('error',trans('flash.AddErorr'));
         return false;
       }
+    }
+    else
+    {
+    	  return redirect()
+          ->back();
     }
   }
 

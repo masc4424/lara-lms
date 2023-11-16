@@ -48,6 +48,17 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      term_name: $('#term_name').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+    
+
   // Change Status
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id'),

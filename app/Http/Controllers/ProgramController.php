@@ -27,15 +27,17 @@ class ProgramController extends Controller
    */
   public function index(Request $request)
   {
-    if ($request->ajax()) 
-    {
+    if ($request->ajax()) {
       try
       {
-        sleep(1);      
-        $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)
-                                ->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")
+        $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id);
+        if($request->name)
+        {
+          $programs =$programs->where('name','like','%'.$request->name.'%');
+        }
+        $programs = $programs->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")
                                 ->get();
-        return DataTables::of($programs)
+      return DataTables::of($programs)
               ->addIndexColumn()
 
               ->addColumn('name', function($row){
@@ -63,18 +65,18 @@ class ProgramController extends Controller
               })
               ->rawColumns(['action','name'])
               ->make(true);
-        } catch(\Exception $e){
-        return redirect()->back()->with("error", $e->getMessage());
+
       }
-    } 
-    else 
-    {
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
       if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      $this->data['courses'] = Course::all();
-      return view(view_admin.'.course_program.index', $this->data);
+      return view(view_admin.'.course_program.index');
     }
   }
 
@@ -629,10 +631,10 @@ class ProgramController extends Controller
    */
   public function delete(Request $request, $id)
   {
-		if(!(Gate::check('All Permission') || Gate::check('course.program.delete')))
-		{
-			return response()->json(['error' => trans('flash.NoPermission')]);
-		}
+		// if(!(Gate::check('All Permission') || Gate::check('course.program.delete')))
+		// {
+		// 	return response()->json(['error' => trans('flash.NoPermission')]);
+		// }
     if($request->ajax()) {
       DB::beginTransaction();
 			try {

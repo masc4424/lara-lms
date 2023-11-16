@@ -35,6 +35,86 @@
   </div>
 </div>
 
+<div class="row g-2 mb-2">
+  <!-- <div class="col-md-2 mb-2">
+    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+      <i class="ti ti-eye me-1"></i>Show Report
+    </button>
+  </div> -->
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+
+          
+
+            <div class="col-md-3 mb-3">
+              <select id="term_id" name="term_id" class="form-select select2" data-next-id="course_id"  data-next-value="" data-allow-clear="true" data-placeholder="Term">
+                <option value="">Term</option>
+
+                @foreach($term_list as $value)
+                  <option value="{{$value->term_id}}">{{$value->term_name}}</option>
+                @endforeach
+
+               
+              </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <select id="program_id" name="program_id" class="form-select select2" data-next-id="course_id"  data-next-value="" data-allow-clear="true" data-placeholder="Programme">
+                <option value="">Programme</option>
+
+                @foreach($programs as $value)
+                  <option value="{{$value->program_id}}">{{$value->name}}</option>
+                @endforeach
+
+
+               
+              </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
+                <option value="">Course</option>
+
+                @foreach($courses as $value)
+                  <option value="{{$value->id}}">{{$value->title}}</option>
+                @endforeach
+              </select>
+            </div>
+
+           
+         
+           
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">

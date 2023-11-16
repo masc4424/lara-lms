@@ -58,12 +58,16 @@ class LibraryController extends Controller
 
 
     if ($request->ajax()) {
-  
+    try{
+
+
     $exam_templates = new LibraryModel;
     $exam_templates = $exam_templates->leftJoin('adm_tran_library_course as lcs','lcs.library_id','adm_mst_library.library_id');
-    if($request->courseId)
+    if($request->course_id)
     {
-      $exam_templates = $exam_templates->where('lcs.library_course_id',$request->courseId);
+
+      $exam_templates = $exam_templates->where('lcs.courses_id',$request->course_id)
+      ->WhereNotNull('lcs.library_course_id');
     }
     $exam_templates = $exam_templates->where('adm_mst_library.client_id',Auth::User()->client_id);
     $programs = $exam_templates->selectRaw("adm_mst_library.*")->groupBy('lcs.library_id')->get();
@@ -97,12 +101,18 @@ class LibraryController extends Controller
               })
               ->rawColumns(['action','checkbox'])
               ->make(true);
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
     }
 
     else
     {
       $this->data['course_list'] = LibraryCourseModel::getCourseList();
       //dd($this->data['course_list']);
+      $this->data['courses'] = Course::getClientCourse();
 
       $this->data['exam_config_ajax_url'] = route('library');
 

@@ -39,6 +39,8 @@ use App\LibraryModel;
 use App\ExaminationNameModel;
 use App\QuestionCategoriesModel;
 
+use App\Terms;
+
 
 use App\ProgramModel;
 use App\CourseTemplateModel;
@@ -65,20 +67,46 @@ class QuestionController extends Controller
 
 
       if ($request->ajax()) {
+
+
+        try
+        {
+          sleep(1);
+
         /*$programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)
                                 ->selectRaw("program_id, name as question, is_active, 'Semister II +5 more' AS question_type")
                                 ->get();*/
 
         $questions = new QuestionModel;
               $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+              $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
               $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+
 
               $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
 
               $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
              from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
 
-              $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+
+          if($request->term_id)
+          {
+            $questions =$questions->where('c.term_id',$request->term_id);
+          }
+          if($request->program_id)
+          {
+            $questions =$questions->where('c.program_id',$request->program_id);
+          }
+          if($request->course_id)
+          {
+            $questions =$questions->where('tqt.courses_id',$request->course_id);
+          }
+            $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+
+
+
+
+
 
               $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id')->get();
 
@@ -111,11 +139,26 @@ class QuestionController extends Controller
                 })
                 ->rawColumns(['action','checkbox','question'])
                 ->make(true);
+
+        }
+        catch(Exception $e)
+        {
+          return null;
+
+        }        
         } else {
         if(!(Gate::check('All Permission') || Gate::check('question.index')))
         {
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
+
+
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['term_list'] = Terms::getClientTerms();
+
+        $this->data['courses'] = Course::getClientCourse();
+
+
         $this->data['courses'] = Course::all();
         return view(view_admin.'.question_bank.index', $this->data);
       }

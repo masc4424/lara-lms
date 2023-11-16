@@ -76,7 +76,7 @@ $met = App\Setting::first();
     </script>
     <!-- Facebook Pixel Code -->
     <script>
-      !function(f,b,e,v,n,t,s)
+     /* !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};
       if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
@@ -85,7 +85,7 @@ $met = App\Setting::first();
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', '{{ $met->fb_pixel }}');
-      fbq('track', 'PageView');
+      fbq('track', 'PageView');*/
     </script>
 
     <script>(function(e,t,n){var r=e.querySelectorAll("html")[0];r.className=r.className.replace(/(^|\s)no-js(\s|$)/,"$1js$2")})(document,window,0);</script>
@@ -596,13 +596,13 @@ $met = App\Setting::first();
       loadDatePickerEnd();
       });
 
-      /*
+      
       $('form').submit(function () {
         if ($(this).valid()) {
         $(':submit').attr('disabled', 'disabled');
         }
       });
-      */
+      
 
 
     </script>
