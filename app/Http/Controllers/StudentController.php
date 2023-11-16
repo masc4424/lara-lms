@@ -234,7 +234,7 @@ class StudentController extends Controller
             $trans_id = Terms::where('is_active','y')->where('client_id',Auth::User()->client_id)
             ->where('term_type','a')->first()->term_id;
     
-            
+            //dd($trans_id);
             /*insert data to student program*/
             $subinput = array(
               'program_id'  => $request->program_id,

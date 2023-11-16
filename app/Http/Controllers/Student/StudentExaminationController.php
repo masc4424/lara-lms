@@ -110,6 +110,9 @@ class StudentExaminationController extends Controller
                     else if($row->exam_scheduled_status == 'resume_exam'){
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-4 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light">Resume Exam</button></div></form>';
                     }
+                    else if($row->exam_scheduled_status == 'expired'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-4 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light">Expired</button></div></form>';
+                    }
                     else if($row->exam_scheduled_status == 'completed'){
                         if($row->result_publish_type == 'i' || (!empty($row->publish_time) && $current_datetime >= strtotime($row->publish_time))){
                             $action = '<div class="text-right mt-4 ">
