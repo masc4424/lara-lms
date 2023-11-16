@@ -236,9 +236,11 @@ class AdminController extends Controller
                 WHERE
                 NOW() >= r.`date`) as t1");
 
-
+                if($attendance[0]->total_class != 0) { 
                 $this->data['attendance'] = $attendance[0]->prasent * 100/$attendance[0]->total_class;
-
+                } else {
+                    $this->data['attendance'] = 0;
+                }
                
 
 
