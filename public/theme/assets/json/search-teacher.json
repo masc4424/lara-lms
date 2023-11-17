@@ -6,29 +6,56 @@
       "url": "/dashboard"
     },
     {
-      "name": "Master Setup",
-      "icon": "ti-settings",
-      "url": "/master-setup"
+      "name": "Course",
+      "icon": "ti-book",
+      "url": "/teacher/course-mgt"
     },
     {
-      "name": "User - Staffs",
-      "icon": "ti-users",
-      "url": "/user-staff"
+      "name": "Examination",
+      "icon": "ti-clipboard-check",
+      "url": "/teacher/examination"
     },
     {
-      "name": "User - Teachers",
-      "icon": "ti-users",
-      "url": "/user-teacher"
+      "name": "Routine",
+      "icon": "ti-calendar-stats",
+      "url": "/teacher/routine"
     },
     {
-      "name": "User - Students",
-      "icon": "ti-users",
-      "url": "/user-student"
+      "name": "Holiday",
+      "icon": "ti-calendar",
+      "url": "/teacher/holiday"
     },
     {
-      "name": "Role & Permission",
-      "icon": "ti-users",
-      "url": "/user-student"
+      "name": "Announcement",
+      "icon": "ti-speakerphone",
+      "url": "/teacher/announcement"
+    }
+  ],
+  "reports": [
+    {
+      "name": "Course Activity",
+      "icon": "ti-report-analytics",
+      "url": "/teacher/report/course-activity"
+    },
+    {
+      "name": "Course Progress",
+      "icon": "ti-report-analytics",
+      "url": "/teacher/report/course-progress"
+    },
+    {
+      "name": "Examination Performance",
+      "icon": "ti-report-analytics",
+      "url": "/teacher/report/course-examination"
+    },
+    {
+      "name": "Term Progression so far",
+      "icon": "ti-report-analytics",
+      "url": "/teacher/report/term"
+    },
+    {
+      "name": "Attendance",
+      "icon": "ti-report-analytics",
+      "url": "/teacher/report/attendance"
     }
   ]
 }
