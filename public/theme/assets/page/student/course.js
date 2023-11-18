@@ -15,7 +15,7 @@ $(function () {
         {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'title', name: 'title', width: '25%'},
         {data: 'instructors', name: 'instructors', width: '25%'},
-        {data: 'is_active', name: 'is_active', width: '15%'},
+        // {data: 'is_active', name: 'is_active', width: '15%'}, Satyajit will work
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -30,23 +30,24 @@ $(function () {
             }
           }
         },
-        {
-          targets: 3,
-          render: function (data, type, full, meta) {
-            var $status_number = full['id'];
-            var $class = ($status_number%2==0) ? 'bg-success' : 'bg-warning';
-            var $value = ($status_number%2==0) ? '75' : '50';
-            return (
-              '<div class="progress">\
-                <div class="progress-bar '+$class+'" role="progressbar" style="width: '+$value+'%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">\
-                '+$value+'%\
-                </div>\
-            </div>'
-            );
-          }
-        },
+        //Satyajit will work
+        // {
+        //   targets: 3,
+        //   render: function (data, type, full, meta) {
+        //     var $status_number = full['id'];
+        //     var $class = ($status_number%2==0) ? 'bg-success' : 'bg-warning';
+        //     var $value = ($status_number%2==0) ? '75' : '50';
+        //     return (
+        //       '<div class="progress">\
+        //         <div class="progress-bar '+$class+'" role="progressbar" style="width: '+$value+'%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">\
+        //         '+$value+'%\
+        //         </div>\
+        //     </div>'
+        //     );
+        //   }
+        // },
         { 
-          targets: 4, 
+          targets: 3, 
           orderable:  false
         }
       ],

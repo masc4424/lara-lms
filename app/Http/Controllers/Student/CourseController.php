@@ -155,12 +155,12 @@ class CourseController extends Controller
                           data-structure-name="'.$structure->title.'">
                           '.$structure->title.'
                         </button>
-                       <div class="align-items-center d-flex gap-2 px-3">
+                       <!--Satyajit will work <div class="align-items-center d-flex gap-2 px-3">
                         <div class="align-items-center gap-2 user-progress w-px-100">
                           <h6 class="mb-0">90% done</h6>
                         </div>
                         <div class="chart-progress" data-color="secondary" data-series="85"></div>
-                      </div>';
+                      </div>-->';
           $html .= '</h2>
             <div id="collapse'.$structure->course_structure_id.'" class="accordion-collapse collapse">
               <div class="accordion-body">
