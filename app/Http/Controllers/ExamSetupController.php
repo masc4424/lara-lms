@@ -2036,6 +2036,8 @@ class ExamSetupController extends Controller
 
 
 
+
+
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -2351,7 +2353,7 @@ class ExamSetupController extends Controller
     }
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
       
 
 
@@ -2534,7 +2536,7 @@ class ExamSetupController extends Controller
 
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
 
 
@@ -2850,7 +2852,7 @@ class ExamSetupController extends Controller
 
 
 
-    if($request->ajax() || $request->submit == 'submit')
+    if($request->ajax() || $request->isMethod('post'))
     {
 
       $per_info=ExaminationQuestionModel::find($examination_question_id);
@@ -2899,7 +2901,7 @@ class ExamSetupController extends Controller
 
   public function assignExamTeacherStudent(Request $request,$examination_id)
   {
-    if($request->submit) 
+    if($request->isMethod('post')) 
     {
     
       $validator = Validator::make($request->all(), [
@@ -3029,7 +3031,7 @@ class ExamSetupController extends Controller
 
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       if($request->input('submit') == 'delete')
       {
