@@ -57,7 +57,7 @@ class QuestionBankController extends Controller
   public function Create(Request $request)
   {
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
    
       $validator = Validator::make($request->all(), [
         'name' => ['required',Rule::unique('adm_mst_question_bank_master')->where('client_id',Auth::User()->client_id)],
@@ -142,7 +142,7 @@ class QuestionBankController extends Controller
 
     $this->data['per_info'] = QuestionBankMasterModel::getInfo($question_bank_master_id);
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
    
       $validator = Validator::make($request->all(), [
         'name' => ['required',Rule::unique('adm_mst_question_bank_master')->ignore($question_bank_master_id,'question_bank_master_id')->where('client_id',Auth::User()->client_id)]
@@ -219,7 +219,7 @@ class QuestionBankController extends Controller
   public function delete(Request $request,$question_bank_master_id)
   {
     
-    if($request->submit)
+    if($request->isMethod('post'))
     {
 
       DB::beginTransaction();
@@ -281,7 +281,7 @@ class QuestionBankController extends Controller
    
 
 
-    if($request->submit)
+    if($request->isMethod('post'))
     {
 
       $validator = Validator::make($request->all(), [
@@ -365,7 +365,7 @@ class QuestionBankController extends Controller
   public function removeIntegratedQuestion(Request $request,$question_bank_integrate_question_id)
   {
 
-    if($request->submit)
+    if($request->isMethod('post'))
     {
       $per_info=QuestionBankIntegrateQuestionModel::find($question_bank_integrate_question_id);
       DB::beginTransaction();
@@ -419,7 +419,7 @@ class QuestionBankController extends Controller
     $this->data['title']="Integrate Formate";
 
 
-    if($request->submit || $request->ajax()) {
+    if($request->isMethod('post') || $request->ajax()) {
 
 
       $validator = Validator::make($request->all(), [
@@ -572,7 +572,7 @@ class QuestionBankController extends Controller
 
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       
    
@@ -724,7 +724,7 @@ class QuestionBankController extends Controller
   public function removeQuestionPaperQuestion(Request $request,$question_bank_question_id )
   {
 
-    if($request->submit)
+    if($request->isMethod('post'))
     {
       $per_info=QuestionPaperQuestionModel::find($question_bank_question_id);
       DB::beginTransaction();

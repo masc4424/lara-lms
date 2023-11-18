@@ -117,7 +117,7 @@ class ExamTemplateController extends Controller
   {
   
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       //dd($Request->input());
 
@@ -260,7 +260,7 @@ class ExamTemplateController extends Controller
 
     $this->data['per_info'] = ExaminationConfigurationModel::find($examination_configuration_id);
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
   
       $validator = Validator::make($request->all(), [
       
@@ -417,7 +417,7 @@ class ExamTemplateController extends Controller
 
   public function delete(Request $request,$examination_configuration_id)
   {
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       DB::beginTransaction();
       try {

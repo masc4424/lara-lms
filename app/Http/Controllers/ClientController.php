@@ -208,7 +208,7 @@ class ClientController extends Controller
     $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       $validator = Validator::make($request->all(), [
         'name' => 'required',
@@ -306,7 +306,7 @@ class ClientController extends Controller
     $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
     $this->data['active_tab'] = 1;
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
 
 
@@ -405,7 +405,7 @@ class ClientController extends Controller
 
     $this->data['active_tab'] = 2;
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       $validator = Validator::make($request->all(), [
         'package_option' => 'required',
@@ -508,7 +508,7 @@ class ClientController extends Controller
 
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
 
 
@@ -682,7 +682,7 @@ class ClientController extends Controller
     $this->data['active_tab'] = 4;
     
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
 
 

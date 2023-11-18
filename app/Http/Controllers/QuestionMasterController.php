@@ -74,7 +74,7 @@ class QuestionMasterController extends Controller
     public function subjectCreate(Request $request)
     {
       
-      if($request->submit || $request->ajax()) {
+      if($request->isMethod('post') || $request->ajax()) {
      
         $validator = Validator::make($request->all(), [
           'name' => 'required',
@@ -164,7 +164,7 @@ class QuestionMasterController extends Controller
 
       $subject_info = SubjectModel::find($id);
 
-      if($request->submit) {
+      if($request->isMethod('post')) {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
         ]);
@@ -237,7 +237,7 @@ class QuestionMasterController extends Controller
     public function moduleCreate(Request $request)
     {
       
-        if($request->submit || $request->ajax()) {
+        if($request->isMethod('post') || $request->ajax()) {
      
         $validator = Validator::make($request->all(), [
           'name' => 'required',
@@ -312,7 +312,7 @@ class QuestionMasterController extends Controller
 
       $module_info = ModuleModel::find($id);
 
-      if($request->submit) {
+      if($request->isMethod('post')) {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
         ]);
@@ -384,7 +384,7 @@ class QuestionMasterController extends Controller
     public function chapterCreate(Request $request)
     {
       
-      if($request->submit || $request->ajax()) {
+      if($request->isMethod('post') || $request->ajax()) {
 
         $validator = Validator::make($request->all(), [
           'name' => 'required',
@@ -469,7 +469,7 @@ class QuestionMasterController extends Controller
 
       $chapter_info = ChapterModel::find($id);
 
-      if($request->submit) {
+      if($request->isMethod('post')) {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
         ]);
@@ -540,7 +540,7 @@ class QuestionMasterController extends Controller
     public function topicCreate(Request $request)
     {
       
-      if($request->submit || $request->ajax()) {
+      if($request->isMethod('post') || $request->ajax()) {
         $validator = Validator::make($request->all(), [
           'name' => 'required',
         ]);
@@ -614,7 +614,7 @@ class QuestionMasterController extends Controller
 
       $topic_info = TopicModel::find($id);
 
-      if($request->submit) {
+      if($request->isMethod('post')) {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
         ]);
@@ -685,7 +685,7 @@ class QuestionMasterController extends Controller
     public function paperFormateCreate(Request $request)
     {
       
-      if($request->submit || $request->ajax()) {
+      if($request->isMethod('post') || $request->ajax()) {
      
         $validator = Validator::make($request->all(), [
           'name' => 'required',
@@ -781,7 +781,7 @@ class QuestionMasterController extends Controller
 
       $this->data['per_info'] = PaperStructureModel::find($id);
 
-      if($request->submit) {
+      if($request->isMethod('post')) {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
         ]);
@@ -848,7 +848,7 @@ class QuestionMasterController extends Controller
     {
 
 
-      if($request->submit)
+      if($request->isMethod('post'))
       {
 
         DB::beginTransaction();
@@ -898,7 +898,7 @@ class QuestionMasterController extends Controller
 
       $this->data['paper_structure_details']=PaperStructureDetailsModel::where('paper_structure_id',$paper_structure_id)->get();
 
-      if($request->submit || $request->ajax()) {
+      if($request->isMethod('post') || $request->ajax()) {
 
         $validator = Validator::make($request->all(), [
           'total_number_question' => 'required',

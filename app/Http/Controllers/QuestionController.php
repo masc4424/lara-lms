@@ -1095,7 +1095,7 @@ class QuestionController extends Controller
     public function delete(Request $request,$question_id)
     {
       
-      if($request->submit)
+      if($request->isMethod('post'))
       {
 
         
