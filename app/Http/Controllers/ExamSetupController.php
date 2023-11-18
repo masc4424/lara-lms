@@ -704,7 +704,7 @@ class ExamSetupController extends Controller
   public function delete(Request $request,$examination_id)
   {
     
-    if($request->submit)
+    if($request->isMethod('post'))
     {
 
       DB::beginTransaction();
@@ -918,7 +918,7 @@ class ExamSetupController extends Controller
 
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       if($request->input('submit') == 'delete')
       {
@@ -1206,7 +1206,7 @@ class ExamSetupController extends Controller
     $this->data['teacher_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($examination_id);
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       if($request->input('submit') == 'delete')
       {
@@ -1874,7 +1874,7 @@ class ExamSetupController extends Controller
     }
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
       
       $validator = Validator::make($request->all(), [
         'examination_id' => 'required',
