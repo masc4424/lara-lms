@@ -36,6 +36,11 @@ class AnnouncementsContoller extends Controller
                     //->where('ca.course_id', $id)
                     ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
                     ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
+
+    if(isset($request->announcement_name) && !empty($request->announcement_name)) {
+      $pages->where('ca.name', 'like', $request->announcement_name.'%');
+    }
+
     if(isset($request->sortby) && $request->sortby) {
       if($request->sortby == 'id_desc') {
         $pages = $pages->orderBy('cp.course_page_id', 'desc');

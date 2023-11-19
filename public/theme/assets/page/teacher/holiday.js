@@ -1,4 +1,5 @@
 'use strict';
+var holiday_name = null;
 
 //Datatable
 $(function () {
@@ -226,12 +227,22 @@ $(function () {
     });    
   });
 
-  $(document).on('change', '#sort_by', function() {
+  // $(document).on('change', '#sort_by', function() {
+  //   config.data = {
+  //     sortby: $(this).val(),
+  //     datatable:true
+  //   };
+  //   loadDT(dt_ajax_table, config);
+  // })
+  $(document).on('click','#filter', function(){
+    holiday_name = $('#holiday_name').val();
+
     config.data = {
-      sortby: $(this).val(),
+      holiday_name: holiday_name,
       datatable:true
     };
     loadDT(dt_ajax_table, config);
-  })
+
+  });
 
 });

@@ -22,48 +22,81 @@
 @endif
 
 <!-- ========================= -->
-<form class="row g-2" method="get" action="#" enctype="multipart/form-data">
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="exam_id" name="exam_id" class="form-select select2" data-placeholder="Exam">
-        <option value="">Exam</option>
-        @if(isset($exams) && count($exams) > 0)
-        @foreach($exams as $key => $val)
-        <option value="{{$key}}">{{$val}}</option>
-        @endforeach
-        @endif
-      </select>
-    </div>
-  </div>
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="Category">
-        <option value="">Category</option>
-        <option value="e">Examination</option>
-        <option value="q">Quiz</option>
-        <option value="a">Assignment</option>
-      </select>
-    </div>
-  </div>
 
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="exam_status" name="exam_status" class="form-select select2 filter_multi" data-placeholder="Status">
-        <option value="">Status</option>
-        <option value="completed">Completed</option>
-        <option value="upcoming">Upcoming</option>
-        <option value="expired">Expired</option>
-        <option value="yet_to_start">Yet to start</option>
-      </select>
+
+<div class="row g-2 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          
+          <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <select id="exam_id" name="exam_id" class="form-select select2" data-placeholder="Exam">
+                  <option value="">Exam</option>
+                  @if(isset($exams) && count($exams) > 0)
+                  @foreach($exams as $key => $val)
+                  <option value="{{$key}}">{{$val}}</option>
+                  @endforeach
+                  @endif
+                </select>
+              </div>
+            </div>
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="Category">
+                  <option value="">Category</option>
+                  <option value="e">Examination</option>
+                  <option value="q">Quiz</option>
+                  <option value="a">Assignment</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <select id="exam_status" name="exam_status" class="form-select select2 filter_multi" data-placeholder="Status">
+                  <option value="">Status</option>
+                  <option value="completed">Completed</option>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="expired">Expired</option>
+                  <option value="yet_to_start">Yet to start</option>
+                </select>
+              </div>
+            </div>
+            
+            
+            <div class="col-md-2 mb-3">
+              <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
+                <i class="ti ti-eye me-1"></i>Search
+              </button>
+              <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+              </a>
+            </div>
+          </form>
+
+        </div>
+      </div>
     </div>
   </div>
-  
-  <div class="col-md-2 mb-3">
-    <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
-      <i class="ti ti-eye me-1"></i>Search
-    </button>
-  </div>
-</form>
+</div>
 
 <!-- ====================== -->
 
