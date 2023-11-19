@@ -36,9 +36,13 @@ class CourseController extends Controller
 
   public function index(Request $request)
   {
+
+    //dd(Auth::User()->id);
+
+
     if ($request->ajax()) {     
       //dd($request->course_code);
-      $courses = Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
+     /* $courses = Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
                   ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                   ->leftJoin('users as u','cu.user_id','u.id')
                   ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
@@ -53,7 +57,55 @@ class CourseController extends Controller
                     $courses->where('courses.title', 'like', $request->course_name.'%');
                   }
                   
-                  $courses->get();
+                  $courses->get();*/
+
+
+
+
+$userId = Auth::User()->id;
+
+$courses = DB::table('adm_tran_course_student as course_students')->select(
+        
+        'courses.*',
+      
+        \DB::raw('COUNT(course_contents.course_content_id) AS total_content'),
+        \DB::raw('COUNT(course_contents.course_content_id) * 100 AS total_percentage'),
+        \DB::raw('COUNT(course_student_performances.course_student_performance_id) AS contain_read_count'),
+        \DB::raw('SUM(course_student_performances.performance_percentage) AS total_red_performance'),
+        \DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage')
+    )
+    ->join('users','course_students.user_id','users.id')
+    ->join('courses', 'course_students.course_id', '=', 'courses.id')
+    ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
+    ->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
+        $join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
+            ->whereNotNull('course_structure_content_sessions.course_content_id');
+    })
+    ->leftJoin('adm_tran_course_content as course_contents', 'course_contents.course_content_id', '=', 'course_structure_content_sessions.course_content_id')
+    ->leftJoin('adm_tran_course_student_performance as course_student_performances', function ($join) use ($userId) {
+        $join->on('course_student_performances.course_structure_content_session_id', '=', 'course_structure_content_sessions.course_structure_content_session_id')
+            ->where('course_students.user_id', '=', $userId)
+            ->on('course_student_performances.student_id', '=', 'course_students.user_id');
+    })
+    ->whereNotNull('course_contents.course_content_id')
+    ->where('course_students.user_id', '=', $userId);
+
+
+       $courses->where('courses.client_id', '=' , Auth::User()->client_id);
+                 
+                  if(isset($request->course_code) && !empty($request->course_code)) {
+                    $courses->where('courses.course_code', '=', $request->course_code);
+                  } 
+                  if(isset($request->course_name) && !empty($request->course_name)) {
+                    $courses->where('courses.title', 'like', $request->course_name.'%');
+                  }
+                  
+              
+    $courses = $courses->groupBy('course_students.course_student_id')
+    ->get();
+    
+
+
 
       return DataTables::of($courses)
             ->addIndexColumn()
@@ -69,14 +121,24 @@ class CourseController extends Controller
                         </div>
                       </div>';
             })
+            ->addColumn('progress',function($row){
+
+               return '<div class="progress">
+                <div class="progress-bar '.$row->id.'" role="progressbar" style="width: '.$row->total_red_performance_percentage.'%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+                '.round($row->total_red_performance_percentage).'%
+                </div>';
+
+
+
+            })
             ->addColumn('action', function($row){
                 $btn = '<a href="'.route("student.course.content",$row->id).'" class="btn btn-sm btn-primary btn-icon item-edit"><i class="ti ti-chevron-right"></i></a>';
                 return $btn;
             })
-            ->rawColumns(['instructors','action'])
+            ->rawColumns(['instructors','action','progress'])
             ->make(true);
     } else {
-    return view(view_student.'.course.index');
+  return view(view_student.'.course.index');
     }
   }
 

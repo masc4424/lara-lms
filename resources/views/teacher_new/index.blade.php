@@ -261,7 +261,7 @@ use Carbon\Carbon;
 
 
           <div class="col-lg-3 col-sm-6 mb-4">
-            <a href="{{route('student.course.content',$value->id)}}">
+            <a href="{{route('teacher.course.content',$value->id)}}">
             <div class="card card-border-shadow-primary h-100">
               <img class="card-img-top" style="height: 100px;" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="Card image cap" />
               <div class="card-body">

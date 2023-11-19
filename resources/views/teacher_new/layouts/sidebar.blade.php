@@ -81,6 +81,8 @@
           <div data-i18n="{{ __('adminstaticword.CourseProgress') }}">{{ __('adminstaticword.CourseProgress') }}</div>
         </a>
       </li>
+
+      {{--
       <li class="menu-item {{ Nav::isRoute('teacher.reports.examination') }}">
         <a href="{{route('teacher.reports.examination')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
@@ -91,6 +93,10 @@
           <div data-i18n="{{ __('adminstaticword.Term') }}">{{ __('adminstaticword.Term') }}</div>
         </a>
       </li>
+
+      !--}}
+
+
       <li class="menu-item {{ Nav::isRoute('teacher.reports.attendance') }}">
         <a href="{{route('teacher.reports.attendance')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Attendance') }}">{{ __('adminstaticword.Attendance') }}</div>
