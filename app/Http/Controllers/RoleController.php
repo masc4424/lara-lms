@@ -397,7 +397,7 @@ class RoleController extends Controller
 
   public function permission(Request $request,$role_id)
   {
-    if($request->submit){
+    if($request->isMethod('post')){
       $validator = Validator::make($request->all(), [
         'role_name' => ['required',Rule::unique('adm_trn_client_role')->where('client_id',Auth::User()->client_id)],
       ]);
@@ -893,7 +893,7 @@ class RoleController extends Controller
   public function removeIntegratedQuestion(Request $request,$library_integrate_question_id)
   {
 
-    if($request->submit)
+    if($request->isMethod('post'))
     {
       $per_info=LibraryIntegrateQuestionModel::find($library_integrate_question_id);
       DB::beginTransaction();

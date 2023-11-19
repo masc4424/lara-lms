@@ -151,7 +151,7 @@ $met = App\Setting::first();
 
               <ul class="navbar-nav flex-row align-items-center ms-auto">
                 <!-- Notification -->
-                <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+                <!-- <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                   <a
                     class="nav-link dropdown-toggle hide-arrow"
                     href="javascript:void(0);"
@@ -391,7 +391,7 @@ $met = App\Setting::first();
                       </a>
                     </li>
                   </ul>
-                </li>
+                </li> -->
                 <!--/ Notification -->
 
                 <!-- User -->
@@ -586,6 +586,7 @@ $met = App\Setting::first();
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
+    <script> var searchJson = 'search-student.json'; </script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     <script type="text/javascript">
       var APP_URL = {!! json_encode(url('/')) !!};

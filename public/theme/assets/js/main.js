@@ -715,6 +715,36 @@ if (typeof $ !== 'undefined') {
                   '</div>'
               }
             },
+            {
+              name: 'reports',
+              display: 'name',
+              limit: 5,
+              source: filterConfig(searchData.reports),
+              templates: {
+                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Reports & Analytics</h6>',
+                suggestion: function ({ url, icon, name }) {
+                  return (
+                    '<a href="' +
+                    url +
+                    '">' +
+                    '<div>' +
+                    '<i class="ti ' +
+                    icon +
+                    ' me-2"></i>' +
+                    '<span class="align-middle">' +
+                    name +
+                    '</span>' +
+                    '</div>' +
+                    '</a>'
+                  );
+                },
+                notFound:
+                  '<div class="not-found px-3 py-2">' +
+                  '<h6 class="suggestions-header text-primary mb-2">Reports & Analytics</h6>' +
+                  '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
+                  '</div>'
+              }
+            },
           )
           //On typeahead result render.
           .bind('typeahead:render', function () {

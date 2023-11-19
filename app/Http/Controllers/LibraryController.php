@@ -387,7 +387,7 @@ class LibraryController extends Controller
   public function delete(Request $request,$library_id)
   {
     
-    if($request->submit)
+    if($request->isMethod('post'))
     {
 
       DB::beginTransaction();
@@ -449,7 +449,7 @@ class LibraryController extends Controller
     $this->data['total_question'] = QuestionModel::getLibraryIntregateQuestionCount($library_id,1);
     
    
-    if($request->submit)
+    if($request->isMethod('post'))
     {
 
       $validator = Validator::make($request->all(), [
@@ -560,7 +560,7 @@ class LibraryController extends Controller
     $this->data['per_info'] = LibraryModel::find($library_id);
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       if($request->input('submit') == 'delete')
       {
@@ -1074,7 +1074,7 @@ class LibraryController extends Controller
   public function removeIntegratedQuestion(Request $request,$library_integrate_question_id)
   {
 
-    if($request->submit)
+    if($request->isMethod('post'))
     {
       $per_info=LibraryIntegrateQuestionModel::find($library_integrate_question_id);
       DB::beginTransaction();

@@ -156,7 +156,7 @@ $met = App\Setting::first();
                 <!-- Master Setup -->
 
                 <!-- Notification -->
-                <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+                <!-- <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                   <a
                     class="nav-link dropdown-toggle hide-arrow"
                     href="javascript:void(0);"
@@ -396,7 +396,7 @@ $met = App\Setting::first();
                       </a>
                     </li>
                   </ul>
-                </li>
+                </li> -->
                 <!--/ Notification -->
 
                 <!-- User -->

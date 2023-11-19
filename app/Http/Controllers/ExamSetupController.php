@@ -704,7 +704,7 @@ class ExamSetupController extends Controller
   public function delete(Request $request,$examination_id)
   {
     
-    if($request->submit)
+    if($request->isMethod('post'))
     {
 
       DB::beginTransaction();
@@ -918,7 +918,7 @@ class ExamSetupController extends Controller
 
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       if($request->input('submit') == 'delete')
       {
@@ -1206,7 +1206,7 @@ class ExamSetupController extends Controller
     $this->data['teacher_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($examination_id);
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       if($request->input('submit') == 'delete')
       {
@@ -1874,7 +1874,7 @@ class ExamSetupController extends Controller
     }
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
       
       $validator = Validator::make($request->all(), [
         'examination_id' => 'required',
@@ -2033,6 +2033,8 @@ class ExamSetupController extends Controller
    /*End teacher Assign*/
   public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
+
+
 
 
 
@@ -2351,7 +2353,7 @@ class ExamSetupController extends Controller
     }
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
       
 
 
@@ -2534,7 +2536,7 @@ class ExamSetupController extends Controller
 
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
 
 
@@ -2850,7 +2852,7 @@ class ExamSetupController extends Controller
 
 
 
-    if($request->ajax() || $request->submit == 'submit')
+    if($request->ajax() || $request->isMethod('post'))
     {
 
       $per_info=ExaminationQuestionModel::find($examination_question_id);
@@ -2899,7 +2901,7 @@ class ExamSetupController extends Controller
 
   public function assignExamTeacherStudent(Request $request,$examination_id)
   {
-    if($request->submit) 
+    if($request->isMethod('post')) 
     {
     
       $validator = Validator::make($request->all(), [
@@ -3029,7 +3031,7 @@ class ExamSetupController extends Controller
 
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       if($request->input('submit') == 'delete')
       {

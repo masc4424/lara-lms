@@ -1,0 +1,61 @@
+{
+  "pages": [
+    {
+      "name": "Dashboard",
+      "icon": "ti-dashboard",
+      "url": "/dashboard"
+    },
+    {
+      "name": "Course",
+      "icon": "ti-book",
+      "url": "/student/course"
+    },
+    {
+      "name": "Examination",
+      "icon": "ti-clipboard-check",
+      "url": "/student/examination"
+    },
+    {
+      "name": "Routine",
+      "icon": "ti-calendar-stats",
+      "url": "/student/routine"
+    },
+    {
+      "name": "Holiday",
+      "icon": "ti-calendar",
+      "url": "/student/holiday"
+    },
+    {
+      "name": "Announcement",
+      "icon": "ti-speakerphone",
+      "url": "/student/announcement"
+    }
+  ],
+  "reports": [
+    {
+      "name": "Examination",
+      "icon": "ti-report-analytics",
+      "url": "/student/reports/exam"
+    },
+    {
+      "name": "Course Performance",
+      "icon": "ti-report-analytics",
+      "url": "/student/reports/course"
+    },
+    {
+      "name": "Exam Leaderboard",
+      "icon": "ti-report-analytics",
+      "url": "/student/reports/exam-leaderboard"
+    },
+    {
+      "name": "Term",
+      "icon": "ti-report-analytics",
+      "url": "/student/reports/term"
+    },
+    {
+      "name": "Attendance",
+      "icon": "ti-report-analytics",
+      "url": "/student/reports/attendance"
+    }
+  ]
+}
