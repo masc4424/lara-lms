@@ -144,6 +144,8 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
 
   public function content(Request $request, $id)
   {
+
+    
     if ($request->ajax()) {
       $course = Course::find($id);
       $course_template_id = $request->input('template_id');
@@ -196,11 +198,110 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
       }
       else
       {
+
+
+
         $child_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
         $html = '';
         $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get();
+
+        //dd($structures);
         foreach ($structures as $key => $structure) {
+
+
+          /*$per_formance = DB::select("
+
+
+            DROP TEMPORARY TABLE IF EXISTS temp_child_relation;
+            CREATE TEMPORARY TABLE temp_child_relation
+
+            WITH RECURSIVE ParentHierarchy AS (
+            SELECT course_structure_id, parent_course_structure_id,course_id
+            FROM adm_tran_course_structure
+            WHERE course_structure_id = 109 -- Starting point
+            UNION ALL
+            SELECT t.course_structure_id, t.parent_course_structure_id,t.course_id
+            FROM adm_tran_course_structure t
+            INNER JOIN ParentHierarchy ph ON t.parent_course_structure_id = ph.course_structure_id
+            )
+            SELECT * FROM ParentHierarchy
+            WHERE course_structure_id != 109;
+
+
+            select cr.*,
+            scs.course_structure_content_session_id,
+            sp.course_student_performance_id,
+            sp.student_id,
+            COUNT(scs.course_structure_content_session_id) AS total_conten,
+            COUNT(scs.course_structure_content_session_id) * 100 AS total_percentage,
+            COUNT(sp.course_student_performance_id) AS contain_read_count,
+            SUM(sp.performance_percentage) AS total_red_performance,
+            SUM(sp.performance_percentage) / COUNT(scs.course_structure_content_session_id) AS total_red_performance_percentage
+
+
+            from temp_child_relation as cr 
+            JOIN courses as c on c.id = cr.course_id
+            JOIN adm_tran_course_structure_content_session as scs on scs.course_structure_id = cr.course_structure_id 
+            left JOIN adm_tran_course_student_performance as sp on sp.course_structure_content_session_id = scs.course_structure_content_session_id
+            and c.id= sp.course_id and sp.student_id = 188
+            ;
+
+
+
+
+            ");
+          dd($per_formance);*/
+
+
+
+          $per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
+
+
+          if(!empty($per_formance))
+          {
+            $total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage;
+          }
+          else
+          {
+            $total_red_performance_percentage = 0;
+          }
+
+          
+
+
+          if($total_red_performance_percentage)
+          {
+
+
+            $html .= '<div class="card accordion-item border">
+            <h2 class="accordion-header d-flex align-items-center">
+            <i class="ti ti-grip-vertical ti-sm ms-3"></i>
+            <button
+              type="button"
+              class="accordion-button px-2 radio-course-structure collapsed"
+              data-bs-toggle="collapse"
+              data-bs-target="#collapse'.$structure->course_structure_id.'"
+              aria-expanded="true" 
+              data-id="courseStructure'.$structure->course_structure_id.'"
+              data-course-id="'.$id.'"
+              data-template-id="'.$structure->course_template_id.'" 
+              data-struct-id="'.$structure->course_structure_id.'" 
+              data-structure-name="'.$structure->title.'">
+              '.$structure->title.'
+            </button>
+            <div class="align-items-center d-flex gap-2 px-3">
+            <div class="align-items-center gap-2 user-progress w-px-100">
+              <h6 class="mb-0">'.round($total_red_performance_percentage).'% done</h6>
+            </div>
+            <div class="chart-progress" data-color="secondary" data-series="'.round($total_red_performance_percentage).'"></div>
+            </div>';      
+
+          }
+          else
+          {
+
+
           $html .= '<div class="card accordion-item border">
                       <h2 class="accordion-header d-flex align-items-center">
                         <i class="ti ti-grip-vertical ti-sm ms-3"></i>
@@ -217,12 +318,10 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
                           data-structure-name="'.$structure->title.'">
                           '.$structure->title.'
                         </button>
-                       <!--Satyajit will work <div class="align-items-center d-flex gap-2 px-3">
-                        <div class="align-items-center gap-2 user-progress w-px-100">
-                          <h6 class="mb-0">90% done</h6>
-                        </div>
-                        <div class="chart-progress" data-color="secondary" data-series="85"></div>
-                      </div>-->';
+                        <div class="align-items-center d-flex gap-2 px-3">
+                        
+                      </div>';
+          }
           $html .= '</h2>
             <div id="collapse'.$structure->course_structure_id.'" class="accordion-collapse collapse">
               <div class="accordion-body">
