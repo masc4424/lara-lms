@@ -99,6 +99,8 @@ class StudentExaminationModel extends Model
 		return  $sql_obj->get();
 	}
 
+	// GIT update //=================
+
 	public Static  function init_student_exam($student_id,$examination_id)
 	{
 
