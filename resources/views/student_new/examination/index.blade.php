@@ -46,6 +46,17 @@
         <div class="accordion-body">
           
           <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
+            
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="Category">
+                  <option value="">Category</option>
+                  <option value="e">Examination</option>
+                  <option value="q">Quiz</option>
+                  <option value="a">Assignment</option>
+                </select>
+              </div>
+            </div>
             <div class="col-md-2 mb-3">
               <div class="form-group">
                 <select id="exam_id" name="exam_id" class="form-select select2" data-placeholder="Exam">
@@ -55,16 +66,6 @@
                   <option value="{{$key}}">{{$val}}</option>
                   @endforeach
                   @endif
-                </select>
-              </div>
-            </div>
-            <div class="col-md-2 mb-3">
-              <div class="form-group">
-                <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="Category">
-                  <option value="">Category</option>
-                  <option value="e">Examination</option>
-                  <option value="q">Quiz</option>
-                  <option value="a">Assignment</option>
                 </select>
               </div>
             </div>

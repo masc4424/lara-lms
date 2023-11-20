@@ -595,6 +595,13 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/js/main.js")}}'></script>
     <script type="text/javascript">
       var APP_URL = {!! json_encode(url('/')) !!};
+      
+      $('form').submit(function () {
+        if ($(this).valid()) {
+          $(':submit').attr('disabled', 'disabled');
+        }
+      });
+
     </script>
     @yield('scripts')
   </body>

@@ -93,6 +93,7 @@ class StudentExaminationModel extends Model
 		
 		//$sql_obj->where('exam_scheduled_status',1);
 
+		$sql_obj = $sql_obj->orderBy('adm_tran_examination.start_time', 'ASC');
 
 		
 		return  $sql_obj->get();
