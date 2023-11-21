@@ -59,24 +59,28 @@
         <div class="accordion-body">
           <div class="row justify-content-center1">
 
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-4">
               <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="Mobile No" class="form-control" maxlength="10">
             </div>
 
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-4">
               <input type="text" name="email" id="email" value="" placeholder="Email" class="form-control" maxlength="30">
             </div>
 
-           
-            <div class="col-md-4 mb-4">
-              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="role">
+            <div class="col-md-3 mb-4">
+              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="Role">
                 <option value="">role</option>
                 @foreach($role as $key=>$value)
-
                 <option value="{{$value->id}}">{{$value->name}}</option>
-
                 @endforeach
-                
+              </select>
+            </div>
+
+            <div class="col-md-3 mb-4">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+                <option value="">Status</option>
+                <option value="1">Active</option>
+                <option value="0">Inactive</option>
               </select>
             </div>
            
