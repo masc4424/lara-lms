@@ -90,6 +90,10 @@ class UserController extends Controller
             if($request->role)
             {
             $users =$users->where('r.id',$request->role);
+            }
+            if($request->status!='')
+            {
+              $users =$users->where('users.status',$request->status);
             }           
 
             $users =$users->orderBy('users.fname');

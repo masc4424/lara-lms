@@ -322,6 +322,7 @@ $(document).on('click', '#search', function() {
     mobile_no: $('#mobile_no').val(),
     email : $('#email').val(),
     role : $('#role').val(),
+    status : $('#status').val(),
     datatable:true
   };
   loadDT(dt_ajax_table, config);
