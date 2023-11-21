@@ -2,8 +2,8 @@
 .htaccess
 index.php
 server.php
-/public/index.php
-/public/.htaccess
-/public/theme/assets/vendor/libs/ckeditor/plugins/ckeditor_wiris/
-/vendor/
-/.github/workflows/main.yml
+public/index.php
+public/.htaccess
+public/theme/assets/vendor/libs/ckeditor/plugins/ckeditor_wiris/
+vendor/
+.github/workflows/main.yml
