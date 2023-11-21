@@ -1110,6 +1110,7 @@ class CourseController extends Controller
 
   public function content_data(Request $request, $id, $sid, $cid=NULL)
   {
+
     $this->data['id'] = $id;
     $this->data['type'] = $request->type;
     if($cid){
