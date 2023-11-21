@@ -75,3 +75,18 @@ git email :
  Verification Token : volbxUB5Q8CzchWPL_CwPg
 
  Testable Url : https://zoom.us/oauth/authorize?client_id=rPvcb0yeR32c62PH6I_wFQ&response_type=code&redirect_uri=https%3A%2F%2Farivoo-demo.adamastech.in%2Fdashboard 
+
+
+
+
+ https://arivoo-pp.adamastech.in/
+
+
+
+
+1.Username >> DemoStu1@gmail.com , pass >>  01012000
+2.Username >> DemoStu2@gmail.com , pass >>  01012000
+ 
+ 
+Teacher
+1.Username >> TeacherDemo@gmail.com , pass >>  01012000

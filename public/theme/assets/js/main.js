@@ -816,7 +816,7 @@ function initCkeditor(editor,height)
       { name: 'tools' },
       { name: 'others' },
     ],
-    // removeButtons: 'PasteFromWord',
+    //removeButtons: 'Source',
     removeDialogTabs: 'image:Link;image:advanced',
     image_previewText:CKEDITOR.tools.repeat(' ',1),
     on :
