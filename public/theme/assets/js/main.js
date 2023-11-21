@@ -881,7 +881,8 @@ function loadDT(table_id, config)
 function loadDatePicker()
 {
   var datePicker = $('.datepicker')
-  var datePickerDob = $('.datepicker-dob');
+  var datePickerDisableFuture = $('.datepicker-disable-future');
+  var datePickerDisablePast = $('.datepicker-disable-past');
   if(datePicker.length>0)
   {
     datePicker.each(function() {
@@ -891,9 +892,10 @@ function loadDatePicker()
       });
     })
   }
-  if(datePickerDob.length>0)
+
+  if(datePickerDisableFuture.length>0)
   {
-    datePickerDob.each(function() {
+    datePickerDisableFuture.each(function() {
       $(this).flatpickr({
         monthSelectorType: 'static',
         dateFormat: 'd-m-Y',
@@ -904,6 +906,18 @@ function loadDatePicker()
             to: "today" // 7 days from now
           }
         ]
+      });
+    })
+  }
+
+  if(datePickerDisablePast.length>0)
+  {
+    datePickerDisablePast.each(function() {
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        dateFormat: 'd-m-Y',
+        //maxDate: new Date(),
+        minDate: new Date(),
       });
     })
   }

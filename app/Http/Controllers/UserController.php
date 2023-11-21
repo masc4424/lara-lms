@@ -90,9 +90,13 @@ class UserController extends Controller
             if($request->role)
             {
             $users =$users->where('r.id',$request->role);
+            }
+            if($request->status!='')
+            {
+              $users =$users->where('users.status',$request->status);
             }           
 
-
+            $users =$users->orderBy('users.fname');
 
             $users =$users->groupBy('users.id')
             ->select('users.*','ed.employee_id')
@@ -375,7 +379,7 @@ class UserController extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
             return redirect()->route('user.index');
           }
           else

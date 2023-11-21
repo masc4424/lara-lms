@@ -126,11 +126,13 @@ $(function () {
     fileInput.onchange = () => {
       if (fileInput.files[0]) {
         accountUserImage.src = window.URL.createObjectURL(fileInput.files[0]);
+        resetFileInput.classList.remove('d-none');
       }
     };
     resetFileInput.onclick = () => {
       fileInput.value = '';
       accountUserImage.src = resetImage;
+      resetFileInput.classList.add('d-none');
     };
   }
 
@@ -320,6 +322,7 @@ $(document).on('click', '#search', function() {
     mobile_no: $('#mobile_no').val(),
     email : $('#email').val(),
     role : $('#role').val(),
+    status : $('#status').val(),
     datatable:true
   };
   loadDT(dt_ajax_table, config);

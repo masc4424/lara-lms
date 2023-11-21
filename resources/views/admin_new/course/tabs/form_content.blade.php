@@ -25,6 +25,40 @@
     </div>
     @endforeach
   </div>
+  <div class="row">
+
+
+
+    <div class="col-md mb-md-0 mb-3">
+      <div class="form-check custom-option custom-option-icon">
+        <a href="{{route('course_contain_exam_setup.create',['quiz'])}}">
+          <label class="form-check-label custom-option-content" 
+              data-type="Quiz"
+              data-title="{{__('adminstaticword.New')}} Quiz">
+            <span class="custom-option-body">
+            <i class="text-primary ti ti-clipboard-list"></i>
+            <span class="custom-option-title">Quiz</span>
+            </span>
+          </label>
+        </a>
+      </div>
+    </div>
+
+    <div class="col-md mb-md-0 mb-3">
+      <div class="form-check custom-option custom-option-icon">
+        <a href="{{route('course_contain_exam_setup.create',['assignment'])}}">
+          <label class="form-check-label custom-option-content" 
+              data-type="Assignment"
+              data-title="{{__('adminstaticword.New')}} Assignment">
+            <span class="custom-option-body">
+            <i class="text-primary ti ti-writing"></i>
+            <span class="custom-option-title">Assignment</span>
+            </span>
+          </label>
+        </a>
+      </div>
+    </div>
+  </div>
 @else
   <input type="hidden" name="course_structure_id" value="{{$structure->course_structure_id}}"/>
   <input type="hidden" name="media_type_id" @if(isset($media_types->media_type_id)) value="{{$media_types->media_type_id}}" @endif/>
