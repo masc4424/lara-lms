@@ -126,11 +126,13 @@ $(function () {
     fileInput.onchange = () => {
       if (fileInput.files[0]) {
         accountUserImage.src = window.URL.createObjectURL(fileInput.files[0]);
+        resetFileInput.classList.remove('d-none');
       }
     };
     resetFileInput.onclick = () => {
       fileInput.value = '';
       accountUserImage.src = resetImage;
+      resetFileInput.classList.add('d-none');
     };
   }
 

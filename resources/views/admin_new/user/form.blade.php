@@ -46,7 +46,7 @@
                 <i class="ti ti-upload d-block d-sm-none"></i>
                 <input type="file" id="upload" name="user_img" class="account-file-input" hidden="" accept="image/png, image/jpeg">
               </label>
-              <button type="button" class="btn btn-label-secondary account-image-reset mb-3 waves-effect">
+              <button type="button" class="btn btn-label-secondary account-image-reset mb-3 waves-effect d-none">
                 <i class="ti ti-refresh-dot d-block d-sm-none"></i>
                 <span class="d-none d-sm-block">Reset</span>
               </button>
