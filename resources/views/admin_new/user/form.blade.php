@@ -82,9 +82,6 @@
                 <input type="text" id="lname" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}" name="lname" maxlength="32" @if(!empty($row->lname)) value="{{$row->lname}}" @else value="{{old('lname')}}" @endif />
               </div>
             </div>
-          </div>
-
-          <div class="row">
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  </label>
@@ -109,16 +106,13 @@
                 <input type="text" id="mobile" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} 10-digit {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="10" @if(!empty($row->mobile)) value="{{$row->mobile}}" @else value="{{old('mobile')}}" @endif />
               </div>
             </div>
-          </div>
-
-          <div class="row">
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.DOB') }} <span class="text-danger">*</span></label>
                 <input type="text" id="dob" class="form-control datepicker-dob" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.DOB') }} (DD/MM/YYYY)" name="dob" @if(!empty($row->dob)) value="{{date('d-m-Y',strtotime($row->dob))}}" @endif />
               </div>
             </div>
-            <div class="col-md-8">
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.SelectRole') }} @if($required_role) <span class="text-danger">*</span> @endif</label>
                 <select id="role" name="role[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" multiple>
@@ -129,13 +123,11 @@
                 </select>
               </div>
             </div>
-          </div>
 
-          @if($is_student)
-          @if(!empty($program_students->program_id))
-          <input type="hidden" name="hidden_program_id" value="{{$program_students->program_id}}">
-          @endif
-          <div class="row">
+            @if($is_student)
+            @if(!empty($program_students->program_id))
+            <input type="hidden" name="hidden_program_id" value="{{$program_students->program_id}}">
+            @endif
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.rollNo') }}  <span class="text-danger">*</span></label>
@@ -153,9 +145,7 @@
                 </select>
               </div>
             </div>
-          </div>
-          @else
-          <div class="row">
+            @else
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }}  <span class="text-danger">*</span></label>
@@ -173,8 +163,8 @@
                 </select>
               </div>
             </div>
+            @endif
           </div>
-          @endif
 
           <div class="col-md-12">
             <div class="form-group mb-3">
