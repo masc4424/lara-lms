@@ -81,7 +81,7 @@ class CourseController extends Controller
  
 
     public function index(Request $request)
-    {  
+    {             
 
       if ($request->ajax()) {
 
@@ -93,6 +93,7 @@ class CourseController extends Controller
 
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
                     ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
                     ->leftJoin('users as u','cu.user_id','u.id');
 
           if($request->name)
@@ -105,9 +106,20 @@ class CourseController extends Controller
             $courses =$courses->where('courses.course_code','like','%'.$request->code.'%');
           }
 
+          if($request->term_id)
+          {
+            $courses =$courses->where('courses.term_id',$request->term_id);
+          }
+
+          if($request->program_id)
+          {
+            $courses =$courses->where('courses.program_id',$request->program_id);
+          }
 
 
-                    $courses = $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active', DB::raw('group_concat(DISTINCT u.user_img) as instructor_images')])
+
+
+                    $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'courses.is_active', DB::raw('group_concat(DISTINCT u.user_img) as instructor_images')])
                     ->groupBy('courses.id')
                     ->get();
         return DataTables::of($courses)
@@ -157,8 +169,11 @@ class CourseController extends Controller
           {
               return redirect()->back()->withErrors(trans('flash.NoPermission'));
           }
+       
+          $this->data['programs'] = ProgramModel::getClientProgram();
+          $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);  
       
-          return view(view_admin.'.course.index');
+          return view(view_admin.'.course.index',$this->data);
       }
     }
 
