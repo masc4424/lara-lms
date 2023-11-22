@@ -9,6 +9,7 @@ use App\Allcountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use App\Mail\WelcomeUser;
 use App\Setting;
 use Hash;
@@ -55,8 +56,6 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-
-
       if(!(Gate::check('All Permission') || Gate::check('user.index')))
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
@@ -175,7 +174,7 @@ class UserController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
-          'employee_id'=>'required',
+          'employee_id'=>'required|unique:adm_trn_employee_details',
           'email'=>'required|email|unique:users',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'role'=>'required',
@@ -297,7 +296,10 @@ class UserController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
-          'employee_id'=>'required',
+          'employee_id'=> [ 
+            'required',
+            Rule::unique('adm_trn_employee_details')->ignore($id, 'user_id')
+          ],
           'email'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'role'=> ($user->user_type == 'op') ? 'required' : '',
@@ -671,9 +673,7 @@ class UserController extends Controller
         $data->is_deleted = 'y';
         $data->save();
         DB::commit();
-        Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]));
-        Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
-        return redirect()->route('user.index');
+        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data->full_name])]);
       }   
       catch(Exception $e) {   
           DB::rollback(); 

@@ -11,6 +11,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'id', width: '5%'},
         {data: 'full_name', name: 'full_name', width: '17%'},
         {data: 'role_name',  name: 'role_name', width: '20%'},
         {data: 'email', name: 'email', width: '20%'},
@@ -21,7 +22,19 @@ $(function () {
       ],
       columnDefs: [
         {
-          targets: 1,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 2,
           render: function ( data, type, row ) {
             if(data) {
               var role_array = data.split(',');
@@ -32,7 +45,7 @@ $(function () {
           }
         },
         {
-          targets: 4,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['verified'];
             var $status = {
@@ -48,7 +61,7 @@ $(function () {
           }
         },
         {
-          targets: 5,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['status'];
             var $status = {
@@ -64,11 +77,14 @@ $(function () {
           }
         },
         { 
-          targets: 6, 
+          targets: 7, 
           orderable:  false
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
     loadDT(dt_ajax_table, config);
   }

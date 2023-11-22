@@ -404,6 +404,12 @@ if (document.getElementById('layout-menu')) {
     initCkeditor('detail');
   }
 
+  window.setTimeout(function(){
+    $(".alert").fadeTo(300,0).slideUp(500, function(){
+      $(this).remove();
+    });
+  },3000);
+
   $(document).on('change', 'select#academic_group_id', function() {
     var levelSelector = $('select#academic_struct_id');
     var id =$(this).val();

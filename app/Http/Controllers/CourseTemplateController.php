@@ -70,8 +70,11 @@ class CourseTemplateController extends Controller
       }
     }
 
-    public function create(Request $request)
+
+    public function createStep1(Request $request)
     {
+
+
       if($request->ajax()) 
       {
         if(!(Gate::check('All Permission') || Gate::check('course.templates.create')))
@@ -79,10 +82,35 @@ class CourseTemplateController extends Controller
           return response()->json(['error' => trans('flash.NoPermission')]);
         }
         $formHtml = view(view_admin.'.course_template.form_popup')->render();
-			  return \Response::json(['html'=>$formHtml, 'action'=>route('coursetemplate.create')]);
+        return \Response::json(['html'=>$formHtml, 'action'=>route('coursetemplate.create_step1')]);
       }
       else
       {
+
+
+        if(!(Gate::check('All Permission') || Gate::check('course.templates.create')))
+        {
+          return response()->json(['error' => trans('flash.NoPermission')]);
+        }
+
+        $data = [
+          
+          'name' => 'required',
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) { 
+          return back()->withErrors($validator)->withInput();
+        }
+
+        return redirect()->route('coursetemplate.create', ['name'=>$request->name]);
+      }
+    }
+
+    public function create(Request $request)
+    {
+
+   
+
         if(!(Gate::check('All Permission') || Gate::check('course.templates.create')))
         {
           return response()->json(['error' => trans('flash.NoPermission')]);
@@ -98,9 +126,7 @@ class CourseTemplateController extends Controller
           $this->data['action'] = route('coursetemplate.store');
           return view(view_admin.'.course_template.form', $this->data);
         }
-      }
-      $course_template_header_name = $request->name;
-      return view('admin.course_template.create',compact('course_template_header_name'));
+     
     }
 
     public function edit(Request $request, $id)
@@ -110,6 +136,38 @@ class CourseTemplateController extends Controller
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       if($request->isMethod('post')) {
+
+
+        
+
+      $data = [
+        'hiearchy.*' => 'required',
+        'name' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+
+
+      /*Check null value in hiearchy array*/
+
+
+
+      foreach($request->hiearchy as $key=>$value)
+      {
+
+        if($value['level']==null)
+        {
+          $validator->after(function ($validator) use ($key){
+            $validator->errors()->add('Required level-'.$key, 'Please provide Significant value in levels-'.$key+2);
+          });
+        }
+     
+        
+      }
+
+ 
+      if($validator->fails()) { 
+        return back()->withErrors($validator)->withInput();
+      }
 
         $input = $request->all();
         $courseTemplateHeaderId = $id;
@@ -151,12 +209,45 @@ class CourseTemplateController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+
+
+      $data = [
+        'hiearchy.*' => 'required',
+        'name' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+
+
+      /*Check null value in hiearchy array*/
+
+
+
+      foreach($request->hiearchy as $key=>$value)
+      {
+
+        if($value['level']==null)
+        {
+          $validator->after(function ($validator) use ($key){
+            $validator->errors()->add('Required level-'.$key, 'Please provide Significant value in levels-'.$key+2);
+          });
+        }
+     
+        
+      }
+
+ 
+      if($validator->fails()) { 
+        return back()->withErrors($validator)->withInput();
+      }
+
+
       $input = $request->all();
       $templateHeaderData['name'] = $request->name;
       $templateHeaderData['client_id'] = Auth::User()->client_id;
       $courseTemplateHeaderId = CourseTemplateHeaderModel::insertGetId($templateHeaderData);
       $countTemplateHeiarchy = isset($request->hiearchy) ? count($request->hiearchy) : 0;
       $courseTemplateId = 0;
+
       if($countTemplateHeiarchy>0) {
         for($i=0; $i<$countTemplateHeiarchy; $i++)
         {

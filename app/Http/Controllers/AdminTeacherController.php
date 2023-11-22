@@ -8,6 +8,7 @@ use App\Allcity;
 use App\Allcountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Hash;
 use Session;
 use Image;
@@ -81,7 +82,11 @@ class AdminTeacherController extends Controller
                       if($request->role)
                       {
                       $users =$users->where('r.id',$request->role);
-                      }    
+                      } 
+                      if($request->status!='')
+                      {
+                        $users =$users->where('users.status',$request->status);
+                      }   
 
                       $users = $users->select('users.*')
                       //->selectRaw("r.name as role_name")
@@ -154,7 +159,7 @@ class AdminTeacherController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
-          'employee_id'=>'required',
+          'employee_id'=>'required|unique:adm_trn_employee_details',
           'email'=>'required|email|unique:users',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
@@ -281,7 +286,10 @@ class AdminTeacherController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
-          'employee_id'=>'required',
+          'employee_id'=> [ 
+            'required',
+            Rule::unique('adm_trn_employee_details')->ignore($id, 'user_id')
+          ],
           'email'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
@@ -360,7 +368,7 @@ class AdminTeacherController extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
             return redirect()->route('adminteacher.index');
           }
           else
@@ -655,9 +663,7 @@ class AdminTeacherController extends Controller
         $data->is_deleted = 'y';
         $data->save();
         DB::commit();
-        Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]));
-        Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
-        return redirect()->route('adminteacher.index');
+        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data->full_name])]);
       }   
       catch(Exception $e) {   
           DB::rollback(); 

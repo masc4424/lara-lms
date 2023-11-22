@@ -1,4 +1,6 @@
 @extends(view_admin.'/layouts.master')
+@section('parent_url', 'javascript:void(0);')
+@section('parent_title', 'User')
 @section('title', $title)
 @section('body')
 
@@ -102,6 +104,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th></th>
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Role') }}</th>
           <th>{{ __('adminstaticword.Email') }}</th>

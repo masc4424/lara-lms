@@ -205,6 +205,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/export','QuestionController@export')->name('question.export');
 
             Route::any('/delete/{id}','QuestionController@delete')->name('question.delete');
+
+            Route::post('/change-status','QuestionController@change_status')->name('question.change_status');
         });
 
 
@@ -417,6 +419,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /* Course Template Management */
         Route::prefix('course-template')->group(function (){
             Route::any('/','CourseTemplateController@index')->name('coursetemplate.index');
+            Route::any('/create_step1','CourseTemplateController@createStep1')->name('coursetemplate.create_step1');
             Route::any('/create','CourseTemplateController@create')->name('coursetemplate.create');
             Route::post('/store','CourseTemplateController@store')->name('coursetemplate.store');
             Route::any('/edit/{id}','CourseTemplateController@edit')->name('coursetemplate.edit');
