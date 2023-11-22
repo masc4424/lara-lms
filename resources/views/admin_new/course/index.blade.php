@@ -65,12 +65,29 @@
 
           
 
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-3">
               <input type="text" name="name" id="name" value="" placeholder="name" class="form-control">
             </div>
 
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-3">
               <input type="text" name="code" id="code" value="" placeholder="code" class="form-control">
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Term">
+                <option value="">Term</option>
+                @foreach($terms as $term)
+                <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Programme">
+                <option value="">Programme</option>
+                @foreach($programs as $program)
+                <option value="{{$program->program_id}}">{{$program->name}}</option>
+                @endforeach
+              </select>
             </div>
 
            
@@ -97,6 +114,7 @@
         <tr>
           <th>{{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Name') }}</th>
+          <th>{{ __('adminstaticword.Programs') }}</th>
           <th>{{ __('adminstaticword.Instructors') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
