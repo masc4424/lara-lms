@@ -368,7 +368,7 @@ class AdminTeacherController extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
             return redirect()->route('adminteacher.index');
           }
           else

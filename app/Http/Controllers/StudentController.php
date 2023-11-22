@@ -590,7 +590,7 @@ class StudentController extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
             return redirect()->route('student.index');
             // Session::flash('success', trans('flash.AddedSuccessfully'));
             // return redirect()->route('student.assigned_program',$id);
