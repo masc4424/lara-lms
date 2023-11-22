@@ -159,7 +159,6 @@ class LibraryController extends Controller
           
         }
       }
-
       
       DB::beginTransaction();
       try {
@@ -176,24 +175,28 @@ class LibraryController extends Controller
 
 
         $courses_id_array = $request->input('courses_id');
+        $insertLibraryCourseSubject = false;
+
+        if(isset($courses_id_array) && !empty($courses_id_array)){
+
+        
        
+          foreach ($courses_id_array as $key => $value) {
 
-        //dd($request->input());
+            $courseSubject[]=[
+              'library_id'=>$insertId,
+              'courses_id'=>$value,
+            
+              'client_id'=>Auth::User()->client_id,
+              'created_by'=>Auth::User()->id
+            ];
+          }
 
-        foreach ($courses_id_array as $key => $value) {
+          
+          $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
 
-          $courseSubject[]=[
-            'library_id'=>$insertId,
-            'courses_id'=>$value,
-           
-            'client_id'=>Auth::User()->client_id,
-             'created_by'=>Auth::User()->id
-          ];
+        
         }
-        $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
-
-
-
 
         if($insertId || $insertLibraryCourseSubject)
         {
@@ -237,24 +240,12 @@ class LibraryController extends Controller
  
   public function edit(Request $request,$library_id)
   {
-
-
-
     $this->data['per_info'] = LibraryModel::getInfo($library_id);
 
     $this->data['course_subject'] = LibraryCourseModel::getInfo($library_id);
-
-
-   
-
     $this->data['course_list'] = Course::getInfo();
 
-
-
-
     if($request->isMethod('post')) {
-
-
    
       $validator = Validator::make($request->all(), [
         'name' => ['required',Rule::unique('adm_mst_library')->ignore($library_id,'library_id')->where('client_id',Auth::User()->client_id)],
@@ -279,7 +270,6 @@ class LibraryController extends Controller
         }
       }
 
-      
       DB::beginTransaction();
       try {
 
@@ -293,19 +283,25 @@ class LibraryController extends Controller
 
 
         $courses_id_array = $request->input('courses_id');
+        $insertLibraryCourseSubject = false;
 
+        if(isset($courses_id_array) && !empty($courses_id_array)){
 
-        foreach ($courses_id_array as $key => $value) {
-          $courseSubject[]=[
-            'library_id'=>$library_id,
-            'courses_id'=>$value,
-           
-            'client_id'=>Auth::User()->client_id,
-             'created_by'=>Auth::User()->id
-          ];
+          foreach ($courses_id_array as $key => $value) {
+            $courseSubject[]=[
+              'library_id'=>$library_id,
+              'courses_id'=>$value,
+            
+              'client_id'=>Auth::User()->client_id,
+              'created_by'=>Auth::User()->id
+            ];
+          }
+          
+          $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
+
+        }else {
+          LibraryCourseModel::preRecodeDelete($library_id);
         }
-        LibraryCourseModel::preRecodeDelete($library_id);
-        $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
 
 
         if($insertId||$insertLibraryCourseSubject)

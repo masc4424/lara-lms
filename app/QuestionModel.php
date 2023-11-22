@@ -14,7 +14,7 @@ class QuestionModel extends Model
 
     protected $table = 'adm_tran_question';  
 
-
+	protected $primaryKey = 'question_id';
 
 
 	public static function getInfo($question_id=null)

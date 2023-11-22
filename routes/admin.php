@@ -205,6 +205,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/export','QuestionController@export')->name('question.export');
 
             Route::any('/delete/{id}','QuestionController@delete')->name('question.delete');
+
+            Route::post('/change-status','QuestionController@change_status')->name('question.change_status');
         });
 
 
