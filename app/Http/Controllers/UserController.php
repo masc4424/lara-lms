@@ -297,9 +297,9 @@ class UserController extends Controller
           'fname' => 'required',
           'lname' => 'required',
           'employee_id'=> [ 
-              'required',
-              Rule::unique('adm_trn_employee_details')->ignore($id, 'user_id')
-            ],
+            'required',
+            Rule::unique('adm_trn_employee_details')->ignore($id, 'user_id')
+          ],
           'email'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'role'=> ($user->user_type == 'op') ? 'required' : '',
@@ -673,8 +673,6 @@ class UserController extends Controller
         $data->is_deleted = 'y';
         $data->save();
         DB::commit();
-        Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]));
-        Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
         return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data->full_name])]);
       }   
       catch(Exception $e) {   
