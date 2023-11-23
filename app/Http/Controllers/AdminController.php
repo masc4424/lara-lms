@@ -108,14 +108,14 @@ class AdminController extends Controller
             $this->data['upcoming_course'] = $this->data['teacher_course'];
 
 
-//             $datetime_1 = '15:15:30'; 
-// $datetime_2 = '13:30:45'; 
- 
-// $from_time = strtotime($datetime_1); 
-// $to_time = strtotime($datetime_2); 
-// $diff_minutes = round(abs($from_time - $to_time) / 60,2). " minutes";
+            //$datetime_1 = '15:15:30'; 
+            // $datetime_2 = '13:30:45'; 
 
-// dd($diff_minutes);
+            // $from_time = strtotime($datetime_1); 
+            // $to_time = strtotime($datetime_2); 
+            // $diff_minutes = round(abs($from_time - $to_time) / 60,2). " minutes";
+
+            // dd($diff_minutes);
 
             //dd(date("H:i:s"));
 
