@@ -205,6 +205,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/export','QuestionController@export')->name('question.export');
 
             Route::any('/delete/{id}','QuestionController@delete')->name('question.delete');
+
+            Route::post('/change-status','QuestionController@change_status')->name('question.change_status');
         });
 
 
@@ -329,6 +331,85 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
 
+        Route::prefix('course_contain_exam_setup')->group(function (){
+            Route::get('/','CourseContainExamSetupController@index')->name('course_contain_exam_setup');
+            Route::get('/getAjax','CourseContainExamSetupController@getAjax')->name('course_contain_exam_setup.getAjax');
+
+            Route::any('/create/{type}','CourseContainExamSetupController@create')->name('course_contain_exam_setup.create');
+
+            Route::any('/template','CourseContainExamSetupController@template')->name('course_contain_exam_setup.template');
+            
+            Route::any('/edit/{id}','CourseContainExamSetupController@edit')->name('course_contain_exam_setup.edit');
+            
+            Route::get('/exam-configuration','CourseContainExamSetupController@examConfiguationAjax')->name('course_contain_exam_setup.examConfiguationAjax');
+
+            Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','CourseContainExamSetupController@assignQuestionSelection')->name('course_contain_exam_setup.assignQuestionSelection');
+
+            Route::any('/add-questionSelection/{id}','CourseContainExamSetupController@addQuestionSelection')->name('course_contain_exam_setup.addQuestionSelection');
+
+
+            Route::get('/getAjaxQuestion/{id}','CourseContainExamSetupController@getAjaxQuestion')->name('course_contain_exam_setup.getAjaxQuestion');
+
+            Route::any('/remove_exam_question/{id}','CourseContainExamSetupController@removeExamQuestion')->name('course_contain_exam_setup.removeExamQuestion');
+
+            
+           
+
+            Route::any('/delete/{id}','CourseContainExamSetupController@delete')->name('course_contain_exam_setup.delete');
+            
+            Route::any('/assign_student_exam/{id}','CourseContainExamSetupController@assignStudentExam')->name('course_contain_exam_setup.assignStudentExam');
+
+            //Route::any('/delete_assign_student_exam/{id}','CourseContainExamSetupController@DeleteAssignStudentExam')->name('course_contain_exam_setup.deleteAssignStudentExam');
+
+            Route::any('/getSssignStudentExamAjax/{id}','CourseContainExamSetupController@getSssignStudentExamAjax')->name('course_contain_exam_setup.getSssignStudentExamAjax');
+
+            Route::any('/newSssignStudentExamAjax/{id}','CourseContainExamSetupController@newSssignStudentExamAjax')->name('course_contain_exam_setup.newSssignStudentExamAjax');
+
+
+            
+
+            Route::any('/assign_teacher_exam/{id}','CourseContainExamSetupController@assignTeacherExam')->name('course_contain_exam_setup.assignTeacherExam');
+
+            Route::any('/assign_teacher_exam_delete/{id}','CourseContainExamSetupController@assignTeacherExamDelete')->name('course_contain_exam_setup.assignTeacherExamDelete');
+
+
+            Route::any('/assign_teacher_exam_delete_details/{id}','CourseContainExamSetupController@assignTeacherExamDetails')->name('course_contain_exam_setup.assignTeacherExamDetails');
+
+            
+
+            Route::any('/assignTeacherExamDetailsAjax/{id}','CourseContainExamSetupController@assignTeacherExamDetailsAjax')->name('course_contain_exam_setup.assignTeacherExamDetailsAjax');
+            Route::any('/newassignTeacherExamDetailsAjax/{id}','CourseContainExamSetupController@newassignTeacherExamDetailsAjax')->name('course_contain_exam_setup.newassignTeacherExamDetailsAjax');
+
+            
+
+
+            Route::any('/getSssignTeacherExamAjax/{id}','CourseContainExamSetupController@getSssignTeacherExamAjax')->name('course_contain_exam_setup.getSssignTeacherExamAjax');
+
+            Route::any('/newSssignTeacherExamAjax/{id}','CourseContainExamSetupController@newSssignTeacherExamAjax')->name('course_contain_exam_setup.newSssignTeacherExamAjax');
+
+            Route::prefix('schedule-exam')->group(function (){
+                Route::any('/','CourseContainExamSetupController@schedule_exam')->name('course_contain_exam_setup.schedule_exam');
+                Route::any('/update','CourseContainExamSetupController@schedule_exam_update')->name('course_contain_exam_setup.schedule_exam.update');
+            });
+
+            Route::any('/result-process/{examination_id}','CourseContainExamSetupController@resultProcess')->name('course_contain_exam_setup.resultProcess');
+            
+            //Route::any('/publish-exam','CourseContainExamSetupController@publishExamAjax')->name('course_contain_exam_setup.publishExam');
+            Route::prefix('publish-exam')->group(function (){
+                Route::any('/','CourseContainExamSetupController@publish_exam')->name('course_contain_exam_setup.publish_exam');
+                Route::any('/update','CourseContainExamSetupController@publishExamAjax')->name('course_contain_exam_setup.publishExam');
+            });
+
+            Route::any('/assign_exam_teacher_student/{id}','CourseContainExamSetupController@assignExamTeacherStudent')->name('course_contain_exam_setup.assignExamTeacherStudent');
+
+            Route::any('/demo_exam/{id}','CourseContainExamSetupController@demoExam')->name('course_contain_exam_setup.demoExam');
+        });
+
+
+
+
+
+
 
         Route::any('category','CategoriesController@index')->name('category.index');
         Route::get('/category/{slug}','CategoriesController@show')->name('category.show');
@@ -338,6 +419,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /* Course Template Management */
         Route::prefix('course-template')->group(function (){
             Route::any('/','CourseTemplateController@index')->name('coursetemplate.index');
+            Route::any('/create_step1','CourseTemplateController@createStep1')->name('coursetemplate.create_step1');
             Route::any('/create','CourseTemplateController@create')->name('coursetemplate.create');
             Route::post('/store','CourseTemplateController@store')->name('coursetemplate.store');
             Route::any('/edit/{id}','CourseTemplateController@edit')->name('coursetemplate.edit');
