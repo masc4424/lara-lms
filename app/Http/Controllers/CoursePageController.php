@@ -20,6 +20,7 @@ use Cookie;
 use App\CoursePageModel;
 use App\Course;
 use App\Terms;
+use Carbon\Carbon;
 
 
 class CoursePageController extends Controller
@@ -40,7 +41,7 @@ class CoursePageController extends Controller
                       ->where('cp.course_id', $id)
                       ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
-      if(isset($request->sortby) && $request->sortby) {
+      if($request->sortby){
         if($request->sortby == 'id_desc') {
           $pages = $pages->orderBy('cp.course_page_id', 'desc');
         } else if($request->sortby == 'date_asc') {
@@ -96,6 +97,7 @@ class CoursePageController extends Controller
           $input['term_id'] = 1;
           $input['created_by'] = Auth::User()->id;
           $input['course_id'] = $id;
+          $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
           $data = CoursePageModel::create($input);
           $data->save();
           DB::commit();
@@ -133,6 +135,7 @@ class CoursePageController extends Controller
           $input['term_id'] = 1;
           $input['updated_by'] = Auth::User()->id;
           $input['course_id'] = $id;
+          $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
           $data->update($input);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Page')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->title])]);
