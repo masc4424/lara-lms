@@ -184,7 +184,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::get('/getAjax','QuestionController@getAjax')->name('question.getAjax');
 
-            Route::any('/create/','QuestionController@create')->name('question.create');
+            Route::any('/create','QuestionController@create')->name('question.create');
 
             Route::any('/store','QuestionController@store')->name('question.store');
 

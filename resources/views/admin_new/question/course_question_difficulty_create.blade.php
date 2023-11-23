@@ -20,7 +20,7 @@
 
 
 <div class="term1-repeater" id="dynamic_course_mapping">
-  <div data-repeater-list="group-a" class=".box-custom">
+  <div data-repeater-list="group-a" class="box-custom">
     <div data-repeater-item>
       <div class="row">
           <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
