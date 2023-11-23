@@ -48,10 +48,10 @@ class RoleController extends Controller
                           ->where(function($join) use($client_id){
                             $join->where('roles.client_id', '=' , Auth::User()->client_id)
                             ->orWhere('roles.system_create','y'); 
-                        })
+                          })
                           ->where('roles.name','!=',$client_id)
-                         ->select('roles.id','roles.is_active','roles.system_create')
-                         ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
+                          ->select('roles.id','roles.is_active','roles.system_create')
+                          ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
                           ->get();
       return DataTables::of($programs)
               ->addIndexColumn()
@@ -317,47 +317,27 @@ class RoleController extends Controller
 
   public function delete(Request $request,$role_id)
   {
-
-    
-    if($request->isMethod('post'))
+    if($request->ajax()) 
     {
-
-
       DB::beginTransaction();
       try {
+        $data = Role::findOrFail($request->id);
+        $data2 = ClientRoleModel::findOrFail($data->client_role_id);
         $is_delete = RoleModel::deleteRole($role_id);
-
         if($is_delete)
         {
           DB::commit();
-
-          if($request->ajax())
-          {
-            return true;
-          }
-          else
-          {
-            Session::flash('success',trans('flash.DeletedSuccessfully'));
-            return redirect(Route('role.index'));
-          }
+          return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Role')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data2->role_name])]);
         }
         else
         {
-          Session::flash('error',trans('flash.DeletedError'));
-          return redirect(Route('role.index'));
+          return response()->json(['error' => trans('flash.DeletedError')]);
         }  
-
       }
       catch(\Throwable  $e){ 
-     
         DB::rollback(); 
         return back();
       }
-    }
-    else
-    {
-      Session::flash('error',trans('flash.DeletedError'));
-      return redirect(Route('role.index'));
     }
   }
 

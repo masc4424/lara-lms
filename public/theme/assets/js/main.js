@@ -872,7 +872,7 @@ function loadDT(table_id, config)
     select        : config.select,
     bDestroy      : true,
     fnDrawCallback: function (settings) {
-      $('.dataTables_filter input').attr('maxlength', 30);
+      $('.dataTables_filter input').attr('maxlength', 15);
       if($(table_id).find('.dataTables_empty').length==0) {
         $(".create-button").removeClass('d-none')
       } else {
