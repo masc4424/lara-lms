@@ -45,6 +45,7 @@ class AdminController extends Controller
 
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_trn_course_user as cu','cu.course_id','courses.id')
+            ->where('courses.is_active','y')
 
             ->where('cu.user_id',Auth::User()->id)->groupby('cu.course_id');
 
@@ -128,7 +129,8 @@ class AdminController extends Controller
 
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
-
+            
+            ->where('courses.is_active','y')
             ->where('cs.user_id',Auth::User()->id);
           
             
