@@ -14,7 +14,7 @@ $(function () {
       columns: [
         {data: 'name', name: 'name', width: '25%'},
         {data: 'is_active', name: 'is_active', width: '20%'},
-        {data: 'terms', name: 'terms', width: '30%'},
+        //{data: 'terms', name: 'terms', width: '30%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -35,7 +35,7 @@ $(function () {
           }
         },
         { 
-          targets: 3 , 
+          targets: 2 , 
           orderable:  false,
         }
       ],

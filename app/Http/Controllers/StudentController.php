@@ -8,6 +8,7 @@ use App\Allcity;
 use App\Allcountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Hash;
 use Session;
 use Image;
@@ -40,7 +41,6 @@ use App\BatchAllowedUsers;
 use App\StudentSessionModel;
 use App\SessionModel;
 use Carbon\Carbon;
-use Illuminate\Validation\Rule;
 
 use App\Terms;
 use DataTables;
@@ -92,7 +92,10 @@ class StudentController extends Controller
         {
         $users =$users->where('r.id',$request->role);
         } 
-
+        if($request->status!='')
+        {
+          $users =$users->where('users.status',$request->status);
+        }
         $users = $users->select('users.*')
         ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
         ->groupBy('users.id')
@@ -168,6 +171,7 @@ class StudentController extends Controller
           'lname' => 'required',
           'email'=> 'required|email|unique:users',
           //'email'=> ['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
+          'roll_no'=>'required|unique:adm_tran_program_student',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
         ];
@@ -302,7 +306,6 @@ class StudentController extends Controller
       $data = [
         'fname' => 'required',
         'lname' => 'required',
-       
         'email'=>['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
         'mobile' => 'required|regex:/[0-9]{9}/',
        
@@ -465,6 +468,10 @@ class StudentController extends Controller
           'fname' => 'required',
           'lname' => 'required',
           'email'=>'required',
+          'roll_no'=> [ 
+            'required',
+            Rule::unique('adm_tran_program_student')->ignore($id, 'user_id')
+          ],
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
         ];
@@ -583,7 +590,7 @@ class StudentController extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
             return redirect()->route('student.index');
             // Session::flash('success', trans('flash.AddedSuccessfully'));
             // return redirect()->route('student.assigned_program',$id);
@@ -940,9 +947,7 @@ class StudentController extends Controller
         $data->is_deleted = 'y';
         $data->save();
         DB::commit();
-        Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Student')]));
-        Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
-        return redirect()->route('student.index');
+        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Student')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data->full_name])]);
       }   
       catch(Exception $e) {   
           DB::rollback(); 

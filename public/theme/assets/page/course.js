@@ -11,15 +11,16 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'course_code', name: 'course_code', width: '10%'},
-        {data: 'title', name: 'title', width: '25%'},
+        {data: 'course_code', name: 'course_code', width: '5%'},
+        {data: 'title', name: 'title', width: '15%'},
+        {data: 'p_name', name: 'p_name', width: '15%'},
         {data: 'instructors', name: 'instructors', width: '25%'},
         {data: 'is_active', name: 'is_active', width: '15%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
-          targets: 3,
+          targets: 4,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -35,7 +36,7 @@ $(function () {
           }
         },
         { 
-          targets: 4, 
+          targets: 5, 
           orderable:  false
         }
       ],
@@ -48,8 +49,10 @@ $(function () {
 
   $(document).on('click', '#search', function() {
     config.data = {
-      name: $('#name').val(),
-      code: $('#code').val(),
+      name : $('#name').val(),
+      code : $('#code').val(),
+      term_id : $('#term_id').val(),
+      program_id : $('#program_id').val(),
     
       datatable:true
     };
@@ -272,3 +275,5 @@ $(function () {
   });
 
 });
+
+loadSelect2();

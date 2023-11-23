@@ -88,6 +88,9 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
             ->on('course_student_performances.student_id', '=', 'course_students.user_id');
     })
     ->whereNotNull('course_contents.course_content_id')
+
+
+    ->where('courses.is_active', '=', 'y')
     ->where('course_students.user_id', '=', $userId);
 
 

@@ -31,7 +31,7 @@
       @if($template->parent_course_template_id == 0)
       <div class="input-group input-group-merge">
         <span class="input-group-text" id="basic-addon-search31"><i class="ti ti-search"></i></span>
-        <input type="text" class="form-control" placeholder="Search by {{strtolower($template_names)}} or content" aria-label="Search..." aria-describedby="basic-addon-search31">
+        <input type="text" class="form-control" placeholder="Search by {{strtolower($template_names)}} or content" aria-label="Search..." aria-describedby="basic-addon-search31" maxlength="50">
       </div>
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.content_structure',$row->id)}}" data-template-id="{{$template->course_template_id}}" data-template-name="{{$template->name}}" data-parent-structure="0" data-parent-template-id="0" data-course-structure="" data-title="{{ __('adminstaticword.New') }} {{ $template->name }}">
         <i class="ti ti-plus me-1"></i>{{ $template->name }}
