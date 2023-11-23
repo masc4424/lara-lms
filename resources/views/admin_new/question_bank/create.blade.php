@@ -475,7 +475,16 @@ $('#createquestionfrom').on('submit',function(e){
       else
       {
         
-        Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
+        //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
+        Swal.fire({
+          title: 'Warning',
+          html:  ajaxError(response.errors),
+          icon: 'warning',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        });
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {

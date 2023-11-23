@@ -69,7 +69,7 @@
     <div class="col mb-3">
       <div class="form-group">
         <label for="title" class="form-label">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-        <input type="text" id="title" name="media_title" class="form-control" placeholder="Enter the title" value="{{isset($row) ? $row->media_title : ''}}">
+        <input type="text" id="title" name="media_title" class="form-control" placeholder="Enter the title" value="{{isset($row) ? $row->media_title : ''}}" required>
       </div>
     </div>
   </div>
@@ -138,8 +138,8 @@
   <div class="row g-2">
     <div class="col">
       <div class="form-group mb-3">
-        <label class="form-label" for="detail">{{ __('adminstaticword.WebURL') }}</label>
-        <input type="text" id="media_content" name="media_content" class="form-control" placeholder="Enter web url" value="{{isset($row) ? $row->media_content : ''}}">
+        <label class="form-label" for="detail">{{ __('adminstaticword.WebURL') }}<span class="text-danger">*</span></label>
+        <input type="url" id="media_content" name="media_content" class="form-control" placeholder="Enter web url" value="{{isset($row) ? $row->media_content : ''}}" required>
       </div>
     </div>
   </div>

@@ -458,12 +458,33 @@ $('#createquestionfrom').on('submit',function(e){
         $('#paragraph_contain_id').val(data.paragraph_contain_id);
         $('#question_type_id').change();
 
-        Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'})
+        //Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'})
+        Swal.fire({
+          title: "Success",
+          text:  "Question added successfully",
+          icon: 'success',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        });
+        $('#submit').prop('disabled', false);
       }
       else
       {
         
-        Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
+        //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
+        Swal.fire({
+              title: 'Warning',
+              text:  "Some error occurred. Please try again",
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+
+            $('#submit').prop('disabled', false);
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
