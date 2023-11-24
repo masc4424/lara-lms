@@ -186,6 +186,10 @@ class AdminTeacherController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -304,6 +308,10 @@ class AdminTeacherController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->middle_name;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -438,6 +446,9 @@ class AdminTeacherController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->middle_name;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+          
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
