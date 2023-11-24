@@ -2,7 +2,7 @@
   <div class="col mb-3">
     <div class="form-group">
       <label for="term_name" class="form-label">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-      <input type="text" id="term_name" name="term_name" class="form-control" placeholder="Enter the title for the term" value="{{isset($row) ? $row->term_name : ''}}">
+      <input type="text" id="term_name" name="term_name" class="form-control" placeholder="Enter the title for the term" value="{{isset($row) ? $row->term_name : ''}}" maxlength="50">
     </div>
   </div>
 </div>
@@ -15,7 +15,7 @@
           <div class="col-md-6 mb-2">
             <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Group') }} <span class="text-danger">*</span></label>
             <div class="form-group">
-              <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group">
+              <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group" >
                 <option value="">Select a group</option>
                 @foreach($academic_structure_group as $group)
                 <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
