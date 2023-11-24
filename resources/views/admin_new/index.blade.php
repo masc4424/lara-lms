@@ -319,8 +319,9 @@ use Carbon\Carbon;
 <script>
 
   var page = "{{__('adminstaticword.Announcement')}}",
-  ajaxUrl = "{{route('announcement.index')}}",
-  ajaxUpdateStatusUrl = "";
+      ajaxUrl = "{{route('announcement.index')}}",
+      ajaxUpdateStatusUrl = "",
+      ajaxStudentEngagement = "{{route('admin.student_engagement')}}";
   /**
    * DataTables Basic
    */
@@ -371,7 +372,6 @@ use Carbon\Carbon;
   $(function () {
     loadDateRangePicker();
     let cardColor, headingColor, labelColor, borderColor, legendColor;
-
     if (isDarkStyle) {
       cardColor = config.colors_dark.cardColor;
       headingColor = config.colors_dark.headingColor;
@@ -407,8 +407,40 @@ use Carbon\Carbon;
     };
     // Line Chart
     // --------------------------------------------------------------------
-    const lineChartEl = document.querySelector('#lineChart'),
-      lineChartConfig = {
+    const lineChartEl = document.querySelector('#lineChart');
+
+    setTimeout(function() {
+      callStudentEngagement(true);
+    }, 500);
+      
+    $('#bs-rangepicker-basic').on('apply.daterangepicker', function(ev, picker) {
+      callStudentEngagement(false);   
+    });
+
+    function callStudentEngagement(init)
+    {
+      var startDate = moment($('#bs-rangepicker-basic').data('daterangepicker').startDate).format('YYYY-MM-DD');
+      var endDate = moment($('#bs-rangepicker-basic').data('daterangepicker').endDate).format('YYYY-MM-DD');
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: ajaxStudentEngagement,
+        type:"get",
+        data:{start_date:startDate,end_date:endDate},
+        dataType : "json",
+        success: function (response) {
+          loadLineChart(response,init);
+        },
+        error: function (error) {
+          console.log(error);
+        }
+      });
+    }
+
+    function loadLineChart(chartData,init)
+    {
+      var lineChartConfig = {
         chart: {
           height: 400,
           type: 'line',
@@ -422,7 +454,7 @@ use Carbon\Carbon;
         },
         series: [
           {
-            data: [280, 200, 220, 180, 270, 250, 70, 90, 200, 150, 160, 100, 150, 100, 50]
+            data: chartData.lineChart.series
           }
         ],
         markers: {
@@ -455,23 +487,7 @@ use Carbon\Carbon;
           }
         },
         xaxis: {
-          categories: [
-            '7/12',
-            '8/12',
-            '9/12',
-            '10/12',
-            '11/12',
-            '12/12',
-            '13/12',
-            '14/12',
-            '15/12',
-            '16/12',
-            '17/12',
-            '18/12',
-            '19/12',
-            '20/12',
-            '21/12'
-          ],
+          categories: chartData.lineChart.categories,
           axisBorder: {
             show: false
           },
@@ -494,11 +510,17 @@ use Carbon\Carbon;
           }
         }
       };
-    if (typeof lineChartEl !== undefined && lineChartEl !== null) {
-      const lineChart = new ApexCharts(lineChartEl, lineChartConfig);
-      lineChart.render();
+      if (typeof lineChartEl !== undefined && lineChartEl !== null) {
+        if (window.myChart)
+          window.myChart.destroy();
+
+        window.myChart = new ApexCharts(lineChartEl, lineChartConfig);
+        window.myChart.render();
+      }
     }
+
   })
+
 
 
 
