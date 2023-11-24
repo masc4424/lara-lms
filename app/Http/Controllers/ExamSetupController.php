@@ -66,6 +66,7 @@ class ExamSetupController extends Controller
 
       $examType = $request->exam_type;
       $examinations = ExaminationModel::leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+      ->leftJoin('users','users.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_question as q',function($join){
@@ -85,7 +86,7 @@ class ExamSetupController extends Controller
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,count(DISTINCT aes.student_id) as total_student,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT concat(users.fname," ",users.mname," ",users.lname),",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -106,7 +107,7 @@ class ExamSetupController extends Controller
               ->addColumn('assign_teacher', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->total_student && $row->start_time && $row->end_at) {
-                  $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" target="_blank" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+                  $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" target="_blank" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
                 }
                 return $btn;
               })

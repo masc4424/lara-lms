@@ -1,4 +1,10 @@
 @extends(view_admin.'/layouts.master')
+
+
+@section('parent_title', __('adminstaticword.Examinations'))
+@section('parent_url', __('#'))
+
+
 @section('title', __('adminstaticword.Examination').' '.__('adminstaticword.Centre'))
 @section('body')
 
@@ -21,13 +27,7 @@
 @php Session::forget('success'); @endphp
 @endif
 
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Examination')}} {{__('adminstaticword.Centre')}}</h5>
-    </div>
-  </div>
-</div>
+
 
 <div class="nav-align-top mb-2">
 	<div class="card text-center">
