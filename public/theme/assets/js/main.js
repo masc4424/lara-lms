@@ -998,6 +998,8 @@ function loadSelect2()
     placeholder: function(){
       $(this).data('placeholder');
     }
+  }).on('select2:open', function() {
+    $('.select2-search__field').attr('maxlength', 30);
   });
 }
 
@@ -1048,6 +1050,6 @@ $(".modal-body").on('click','.select2',function(){
 $(".select2-search__field").prop('maxlength','30');
 });
 
-$(".select2").on('click',function(){
-$(".select2-search__field").prop('maxlength','30');
-});
+// $(document).on('click', '.select2', function() {
+//   $(".select2-search__field").prop('maxlength','30');
+// });
