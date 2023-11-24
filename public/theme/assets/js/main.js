@@ -1043,3 +1043,11 @@ function ajaxError(msg) {
     return msg;
   }
 }
+
+$(".modal-body").on('click','.select2',function(){
+$(".select2-search__field").prop('maxlength','30');
+});
+
+$(".select2").on('click',function(){
+$(".select2-search__field").prop('maxlength','30');
+});
