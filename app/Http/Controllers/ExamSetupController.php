@@ -86,7 +86,7 @@ class ExamSetupController extends Controller
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT concat(users.fname," ",users.mname," ",users.lname),",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
         return DataTables::of($examinations)
               ->addIndexColumn()
