@@ -929,6 +929,24 @@ function loadDatePicker()
   }
 }
 
+function customRange(input) {
+  jQuery(input).addClass('daterangepickr');
+  var min = new Date(), // Minimum date is today
+      dateMin = min,
+      dateMax = null,
+      dayRange = 7; // Set this to the range of days you want to restrict to
+
+      dateMax = new Date(dateMin.getFullYear() + 1, dateMin.getMonth(), dateMin.getDate()); //Set this to your absolute maximum date
+      if ($("#booking-start").datepicker("getDate") != null) {
+          dateMin = $("#booking-start").datepicker("getDate");
+          var rangeMax = new Date(dateMin.getFullYear(), dateMin.getMonth(), dateMin.getDate() + dayRange);
+          if (rangeMax < dateMax) {
+              dateMax = rangeMax; 
+          }
+      }
+  
+  return {minDate: dateMin, maxDate: dateMax};     
+}
 
 function loadDatePickerEnd()
 {
@@ -972,7 +990,18 @@ function loadDateRangePicker()
   {
     dateRangePicker.each(function() {
       $(this).daterangepicker({
-        opens: isRtl ? 'left' : 'right'
+        opens: isRtl ? 'left' : 'right',
+        "dateLimit": {
+          "day": 14
+        },
+        locale: {
+          format: 'DD-M-YYYY',
+        },
+        startDate: moment().add(-7, 'day'),
+        ranges: {
+          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+          'Last 14 Days': [moment().subtract(13, 'days'), moment()],
+       }
       });
     })
   }
