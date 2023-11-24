@@ -1,5 +1,6 @@
-'use strict';
+  'use strict';
 var globalCourseId, globalTemplateId=0, globalStructId=0;
+var globalMediaType;
 
 $(function () {
   globalCourseId = $('#courseStructure0').data('course-id');
@@ -71,6 +72,10 @@ $(function () {
       media_title: {
         required: true,
       },
+      media_content: {
+        required: true,
+        url: true,
+      }
     },
     messages: {
       title: {
@@ -79,6 +84,10 @@ $(function () {
       media_title: {
         required: "Please enter title",
       },
+      media_content: {
+        required: "This field is required",
+        url: "Please enter a validate url"
+      }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -95,24 +104,21 @@ $(function () {
 });
 
 $(document).on('click', '.form-open', function() {
+  globalMediaType = $(this).data('type');
   var title = $(this).data('title'),
-      type = $(this).data('type'),
       parent_course_structure_id = $(this).data('parent-structure'),
       course_template_id = $(this).data('template-id'),
       course_structure_id = $(this).data('course-structure'),
       ajaxFormUrl = $(this).data('action');
       globalTemplateId = $(this).data('parent-template-id');
       globalStructId = $(this).data('parent-structure');
-
-    
-  
   $.ajax({
     headers: {
     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     },
     type:"get",
     url: ajaxFormUrl,
-    data: {type:type},
+    data: {type:globalMediaType},
     dataType : "json",
     beforeSend:function(){ 
       $('.modal[data-id="commonModal"] .modal-title').html(title);

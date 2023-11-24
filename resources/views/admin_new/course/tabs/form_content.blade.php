@@ -139,7 +139,7 @@
     <div class="col">
       <div class="form-group mb-3">
         <label class="form-label" for="detail">{{ __('adminstaticword.WebURL') }}<span class="text-danger">*</span></label>
-        <input type="url" id="media_content" name="media_content" class="form-control" placeholder="Enter web url" value="{{isset($row) ? $row->media_content : ''}}" required>
+        <input type="url" id="media_content" name="media_content" class="form-control" placeholder="Enter web url" value="{{isset($row) ? $row->media_content : ''}}">
       </div>
     </div>
   </div>

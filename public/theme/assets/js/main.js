@@ -860,6 +860,7 @@ function loadDT(table_id, config)
     },
     processing    : true,
     serverSide    : true,
+    stateSave     : true,
     scrollX       : true,
     scrollY       : false,
     paging        : true,
@@ -871,6 +872,9 @@ function loadDT(table_id, config)
     columnDefs    : config.columnDefs,
     select        : config.select,
     bDestroy      : true,
+    initComplete  : function() {
+      $('.dataTables_filter input[type="search"]').css({ 'width': '270px', 'display': 'inline-block' });
+    },
     fnDrawCallback: function (settings) {
       $('.dataTables_filter input').attr('maxlength', 15);
       if($(table_id).find('.dataTables_empty').length==0) {
