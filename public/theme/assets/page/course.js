@@ -53,6 +53,7 @@ $(function () {
       code : $('#code').val(),
       term_id : $('#term_id').val(),
       program_id : $('#program_id').val(),
+      course_type : $('#course_type').val(),
     
       datatable:true
     };

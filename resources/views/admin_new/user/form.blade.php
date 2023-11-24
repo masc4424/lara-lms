@@ -118,7 +118,7 @@
                 <select id="role" name="role[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" multiple>
                   <option value="">{{ __('adminstaticword.SelectRole') }}</option>
                   @foreach($role as $key=>$value)
-                  <option value="{{$value->id}}" {{ (!empty($user_roles) && in_array($value->id, $user_roles))  ? 'selected' : ''}}>{{$value->name}}</option>
+                  <option value="{{$value->id}}" {{ (!empty($user_roles) && in_array($value->id, $user_roles))  ? 'selected' : ''}}>{{$value->role_name}}</option>
                   @endforeach
                 </select>
               </div>

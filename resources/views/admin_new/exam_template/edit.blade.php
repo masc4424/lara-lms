@@ -146,6 +146,15 @@
 <script src="{{ url('admin/js/jquery.datetimepicker.full.js') }}"></script>
 <script type="text/javascript">
 
+	var is_istruction = '{{$per_info->description}}';
+
+	if(is_istruction){
+		initCkeditor(editor20);
+	}
+
+
+
+
 
 
 	/* Convert to Ckeditor on clicking text area input  */

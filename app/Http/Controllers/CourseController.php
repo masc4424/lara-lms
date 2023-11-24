@@ -81,7 +81,9 @@ class CourseController extends Controller
  
 
     public function index(Request $request)
-    {             
+    { 
+
+
 
       if ($request->ajax()) {
 
@@ -114,6 +116,14 @@ class CourseController extends Controller
           if($request->program_id)
           {
             $courses =$courses->where('courses.program_id',$request->program_id);
+          }
+          if($request->course_type)
+          {
+            if($request->course_type != 'A')
+            {
+              $courses =$courses->where('courses.is_elective_course',$request->course_type);
+            }
+            
           }
 
 
@@ -1352,6 +1362,8 @@ class CourseController extends Controller
 
   public function assign_students_by_section(Request $request, $id, $sid)
   {
+
+
     if($request->isMethod('post')) {
       $rule  =  array(
         'course_student_id' => 'required|array',
@@ -1432,6 +1444,8 @@ class CourseController extends Controller
 
   public function section_student(Request $request, $id, $sid)
   {
+
+
     if ($request->ajax()) {
       if($request->assigned=='true')
       {
@@ -1489,6 +1503,8 @@ class CourseController extends Controller
       $this->data['sid'] = $sid;
       $this->data['title'] = __('adminstaticword.Students');
       $this->data['custom_js'] = 'course_students.js';
+
+      
       $this->data['tab_content'] = view(view_admin.'.course.tabs.students', $this->data)->render();
       return view(view_admin.'.course.form', $this->data);
     }

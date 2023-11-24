@@ -1,4 +1,8 @@
 @extends(view_admin.'/layouts.master')
+
+@section('parent_title', __('adminstaticword.Curriculum'))
+@section('parent_url', __('#'))
+
 @section('title',__('adminstaticword.Active') .' '.__('adminstaticword.Course'))
 @section('body')
 
@@ -87,6 +91,15 @@
                 @foreach($programs as $program)
                 <option value="{{$program->program_id}}">{{$program->name}}</option>
                 @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="course_type" name="course_type" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Course Type">
+                <option value="A">All Type Course</option>
+                
+                <option value="y">Electrive</option>
+                <option value="n">Major</option>
+              
               </select>
             </div>
 
