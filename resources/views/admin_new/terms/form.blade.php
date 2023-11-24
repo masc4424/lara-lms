@@ -51,7 +51,7 @@
   <div class="col mb-0">
     <label for="end_date" class="form-label">{{ __('adminstaticword.Term') }} {{ __('adminstaticword.EndsOn') }} <span class="text-danger">*</span></label>
     <div class="form-group">
-      <input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->end_date)) : ''}}">
+      <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->end_date)) : ''}}">
     </div>
   </div>
 </div>
