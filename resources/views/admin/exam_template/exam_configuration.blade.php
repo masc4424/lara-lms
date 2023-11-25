@@ -168,11 +168,11 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="col-md-6 ">
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">{{__('adminstaticword.number_of')}} {{__('adminstaticword.question')}}  <span class="redstar">*</span> </label> 
-							<input  required name="total_number_question[{{$i}}]" type="text" value="{{$total_number_question}}" class="form-control number_of_question clear_txt" placeholder="" required />
+							<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" class="form-control number_of_question clear_txt" placeholder="" required />
 						</div>
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}}  <span class="redstar">*</span> </label>
-							<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="text" class="form-control" placeholder="" required />
+							<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" required />
 						</div>
 					</div>
 					
@@ -186,7 +186,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						</div>
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">{{__('adminstaticword.Marks')}} of Question</label>
-							<input class="form-control effect_on question-marks" type="text" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder=""/>
+							<input class="form-control effect_on question-marks" type="number" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder=""/>
 						</div>
 					</div>
 				</div>
@@ -202,7 +202,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						</div>
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Negative Marks(%)  <span class="redstar">*</span> </label>
-							<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="" @if($have_negative_marks == 'off') disabled="disabled" @endif/>
+							<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="number" class="form-control effect_on negative-marks" placeholder="" @if($have_negative_marks == 'off') disabled="disabled" @endif/>
 						</div>
 					</div>
 					<div class="col-md-6  partial-marks-container">
@@ -215,7 +215,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						</div>
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Partial Marks(%)</label>
-							<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="text" class="form-control partial-marks effect_on" placeholder=""  @if($have_partial_marks == 'off') disabled="disabled" @endif/>
+							<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" class="form-control partial-marks effect_on" placeholder=""  @if($have_partial_marks == 'off') disabled="disabled" @endif/>
 						</div>
 					</div>
 
@@ -224,7 +224,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">{{__('adminstaticword.MaxAttemptQuestion')}}  <span class="redstar">*</span> </label>
-							<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control check_attempt_question effect_on" placeholder="" required />
+							<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" min="0" type="number" class="form-control check_attempt_question effect_on" placeholder="" required />
 						</div>
 					</div>
 
@@ -320,13 +320,13 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="exampleInputDetails">{{__('adminstaticword.number_of')}} {{__('adminstaticword.question')}}  <span class="redstar">*</span> </label> 
-									<input  required name="total_number_question[{{$i}}]" type="text" value="{{$total_number_question}}" class="form-control clear_txt" placeholder="" required />
+									<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" class="form-control clear_txt" placeholder="" required />
 								</div>
 							</div>
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="exampleInputDetails">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}}  <span class="redstar">*</span> </label>
-									<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="text" class="form-control" placeholder="" required />
+									<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" required />
 								</div>
 							</div>
 						</div>
@@ -344,7 +344,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="exampleInputDetails">{{__('adminstaticword.Marks')}} of Question   </label>
-									<input class="form-control effect_on question-marks" type="text" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder=""/>
+									<input class="form-control effect_on question-marks" type="number" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder=""/>
 								</div>
 							</div>
 						</div>
@@ -362,7 +362,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="exampleInputDetails">Negative Marks(%)</label>
-									<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder=""  @if($have_negative_marks == 'off') disabled="disabled" @endif/>
+									<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="number" class="form-control effect_on negative-marks" placeholder=""  @if($have_negative_marks == 'off') disabled="disabled" @endif/>
 								</div>
 							</div>
 						</div>
@@ -380,7 +380,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="exampleInputDetails">Partial Marks(%)</label>
-									<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="text" class="form-control partial-marks effect_on" placeholder=""  @if($have_partial_marks == 'off') disabled="disabled" @endif/>
+									<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" class="form-control partial-marks effect_on" placeholder=""  @if($have_partial_marks == 'off') disabled="disabled" @endif/>
 								</div>
 							</div>
 						</div>
@@ -398,7 +398,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="exampleInputDetails">{{__('adminstaticword.MaxAttemptQuestion')}}  <span class="redstar">*</span> </label>
-									<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control partial-marks effect_on" placeholder="" required />
+									<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" min="0" type="number" class="form-control partial-marks effect_on" placeholder="" required />
 								
 								</div>
 							</div>

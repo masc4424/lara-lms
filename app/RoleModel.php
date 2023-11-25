@@ -69,6 +69,7 @@ class RoleModel extends Model
 		});
 		})
 		->where('roles.is_hidden', 'n')
+		->where('roles.is_active', 'y')
 		->get();
 
 		return $result;

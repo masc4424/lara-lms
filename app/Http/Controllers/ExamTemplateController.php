@@ -222,7 +222,7 @@ class ExamTemplateController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',"Template has been added successfully."); //trans('flash.AddedSuccessfully')
             return redirect(Route('exam_template'));
           }
         }

@@ -159,6 +159,7 @@ class AdminTeacherController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
+          'gender' => 'required',
           'employee_id'=>'required|unique:adm_trn_employee_details',
           'email'=>'required|email|unique:users',
           'mobile' => 'required|regex:/[0-9]{9}/',

@@ -182,7 +182,12 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
         foreach ($contents as $key => $content) 
         {
           $media_type = MediaTypeModel::where('media_type_id', '=', $content->media_type_id)->first();
-          $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
+
+
+         // $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
+
+           $content_route = route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
+
           $html .= '<div class="card accordion-item border">
                         <h2 class="accordion-header d-flex align-items-center">
                           <i class="ti ti-grip-vertical ti-sm ms-3"></i>
@@ -354,22 +359,57 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
 
   public function view_content(Request $request, $id, $cid)
   {
+      $course_structure_content_session_id = $cid;
+
+      $get_media_title = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                          ->where('course_structure_content_session_id', '=' ,$course_structure_content_session_id)
+                          ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+
+                          // echo "<pre>";
+                          // print_r($get_media_title);
+                          // echo "</pre>";
+
+    
+
+    
+    
+    //dd('123');
     //Add Performance Data to CourseStudentPerformance Table
     CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
     
-    //View Content
-    $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                          ->where('course_structure_content_session_id', '=' ,$cid)
-                          ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
 
-    $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
-    $parent_course_structure_id = $structure->parent_course_structure_id;
-    $structure_hierarchy[] = $structure->title;
-    while($parent_course_structure_id>0) {
-      $temp_structure = CourseStructureModel::find($parent_course_structure_id);
-      $parent_course_structure_id = $temp_structure->parent_course_structure_id;
-      $structure_hierarchy[] = $temp_structure->title;
+   
+      if($get_media_title->code == 'link')
+      {
+        $this->data['row'] = Course::find($id);
+        $this->data['id']=$id;
+        $this->data['media_content_url'] = $get_media_title->media_content;
+        $this->data['title'] = __('adminstaticword.Contents');
+    
+        return view(view_student.'.course.form_viewlink', $this->data);
+      }
+      else
+      {
+
+          //View Content
+          $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+          ->where('course_structure_content_session_id', '=' ,$cid)
+          ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+
+          $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
+          $parent_course_structure_id = $structure->parent_course_structure_id;
+          $structure_hierarchy[] = $structure->title;
+          while($parent_course_structure_id>0) {
+          $temp_structure = CourseStructureModel::find($parent_course_structure_id);
+          $parent_course_structure_id = $temp_structure->parent_course_structure_id;
+          $structure_hierarchy[] = $temp_structure->title;
+
+      }
+
+
+
     }    
     $this->data['row'] = Course::find($id);
     $this->data['title'] = __('adminstaticword.Contents');
@@ -434,4 +474,5 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
       return view(view_student.'.course.form', $this->data);
     }
   }
+
 }
