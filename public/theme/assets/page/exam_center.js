@@ -68,6 +68,8 @@ $(function () {
     config.data = {
  
       exam_name: $('#exam_name').val(),
+      sort_by : $('#sort_by').val(),
+      status : $('#status').val(),
       exam_type : exam_type,
     
       datatable:true

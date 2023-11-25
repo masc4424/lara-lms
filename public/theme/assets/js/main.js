@@ -983,6 +983,23 @@ function loadDateTimePicker()
   }
 }
 
+function loadDateTimePickerDisablePreviousDay()
+{
+  var dateTimePicker = $('.datetimepickerDesablePreviousDay')
+  if(dateTimePicker.length>0)
+  {
+    dateTimePicker.each(function() {
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        enableTime: true,
+        dateFormat: 'Y-m-d H:i',
+        minDate: new Date(),
+
+      });
+    })
+  }
+}
+
 function loadDateRangePicker()
 {
   var dateRangePicker = $('.daterangepickr')

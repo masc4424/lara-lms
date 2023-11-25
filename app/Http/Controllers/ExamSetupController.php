@@ -82,6 +82,31 @@ class ExamSetupController extends Controller
                                       	$examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
                                       	->whereNotNull('adm_tran_examination.name');
                                       }
+
+
+
+																      if($request->status){
+																        if($request->status == 'on') {
+
+																          $examinations = $examinations->where('adm_tran_examination.is_examination_paper_generate','on');
+																        } else {
+																          $examinations = $examinations->where('adm_tran_examination.is_examination_paper_generate','off');
+																        }
+																      }
+
+																      if($request->sort_by){
+																        if($request->sort_by == 'date_asc') {
+																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+																        } else if($request->sort_by == 'date_dsc') {
+																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																        } else {
+																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																        }
+																      }
+
+
+
+
                                     
 
 
@@ -2163,15 +2188,7 @@ class ExamSetupController extends Controller
 	      
 
 	      return DataTables::of($programs)
-	              ->addIndexColumn()
-	              ->addColumn('checkbox', function($row){
-	                    $btn = '<input type="checkbox" class="form-check-input all_select" name="question_id['.$row->question_id.']" value="'.$row->question_id.'">';
-
-
-	                    
-	                    return $btn;
-	                })
-
+	        
 	              	->addColumn('marks', function($row){
 	                    $btn = '<input type="text" class="form-control" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
 
@@ -2199,7 +2216,7 @@ class ExamSetupController extends Controller
 	                  
 	                  return $btn;
 	              })
-	              ->rawColumns(['action','checkbox','question','marks'])
+	              ->rawColumns(['action','question','marks'])
 	              ->make(true);
       }
       else
@@ -2237,7 +2254,7 @@ class ExamSetupController extends Controller
 			  $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
 			  $join->on('ecd.course_id','tqt.courses_id')
 			  ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-			});
+				});
 
 			}
 
@@ -2533,7 +2550,7 @@ class ExamSetupController extends Controller
     ->first();
 
 
-   //dd($this->data['examination_configuration']);
+  
 
 
 
