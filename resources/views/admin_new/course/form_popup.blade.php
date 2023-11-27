@@ -5,7 +5,7 @@
       <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{isset($row) ? $row->title : ''}}">
     </div>
   </div>
-</div>sdf asdf asdf sadf
+</div>
 <div class="row">
   <div class="col mb-3">
     <div class="form-group">
