@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', '#')
-@section('parent_title', __('adminstaticword.Examinations'))
-@section('title', __('adminstaticword.ExamTemplate'))
+@section('parent_url', route('exam_template'))
+@section('parent_title', __('adminstaticword.ExamTemplate'))
+@section('title', __('adminstaticword.create'))
 @section('body')
 
 @if ($errors->any())
@@ -46,7 +46,7 @@
 
 				    		<div class="form-group mb-3">
 
-								<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.Title')}} <span class="text-danger">*</span></label>
+								<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.Title')}}</label>
 								<input type="text" name="name" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}" required >
 							</div>
 					
@@ -58,7 +58,7 @@
 
 										<div class="form-group mb-3">
 								
-											<label for="defaultFormControlInput" class="form-label">{{ __('adminstaticword.schedule_type') }} <span class="text-danger">*</span></label>
+											<label for="defaultFormControlInput" class="form-label">{{ __('adminstaticword.schedule_type') }}</label>
 											<select class="form-control js-example-basic-single form-select select2" name="schedule_type" id="schedule_type" style="width: 100%;" required>
 												<option value="npt"}>{{ __('adminstaticword.timer_doesnot_pause') }}</option>
 												<option value="pt">{{ __('adminstaticword.timer_pauses') }}</option>
@@ -72,7 +72,7 @@
 
 										<div class="form-group mb-3">
 
-											<label for="defaultFormControlInput" class="form-label">{{$exam_type_text}} {{ __('adminstaticword.Type') }}	<span class="text-danger">*</span> </label>
+											<label for="defaultFormControlInput" class="form-label">{{$exam_type_text}} {{ __('adminstaticword.Type') }}	</label>
 											<select class="form-control form-select select2" name="exam_template_type" id="exam_template_type" style="width: 100%;" required>
 												<option value="" selected>No value selected</option>
 												<option value="ns" >{{ __('adminstaticword.no_sectional') }}  {{$exam_type_text}}</option>
@@ -88,7 +88,7 @@
 
 										<div class="form-group mb-3 d-none" id="number_of_section_container">
 			
-											<label for="defaultFormControlInput" class="form-label">Number of Section <span class="text-danger">*</span></label>
+											<label for="defaultFormControlInput" class="form-label">Number of Section</label>
 											<select class="form-control js-example-basic-single" name="number_of_section" style="width: 100%;" disabled>
 												<option >Select No Section</option>
 												@for ($i = 2; $i <= 5; $i++)
@@ -288,7 +288,9 @@
 		document.getElementById('ie8-warning').className = 'tip alert';
 		}
 	}
-
+$('#exam_template_type').select2( {
+   
+} );
 </script>
 
 @endsection
