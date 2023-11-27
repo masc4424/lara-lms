@@ -588,6 +588,9 @@ if (document.getElementById('layout-menu')) {
   $('body').on('click', function (e) {
     $("[data-bs-toggle='popover']").popover('hide'); 
   });
+  $(document).on('shown.bs.modal','#backDropModal', function () {
+    $(this).find('.modal-footer').removeClass('d-none');
+  })
 
   $(document).on('hide.bs.modal','#backDropModal', function () {
     loadSelect2();
@@ -1095,11 +1098,3 @@ function ajaxError(msg) {
     return msg;
   }
 }
-
-$(".modal-body").on('click','.select2',function(){
-$(".select2-search__field").prop('maxlength','30');
-});
-
-// $(document).on('click', '.select2', function() {
-//   $(".select2-search__field").prop('maxlength','30');
-// });
