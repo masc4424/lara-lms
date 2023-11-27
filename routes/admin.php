@@ -240,6 +240,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::get('/getAjax','ExamTemplateController@getAjax')->name('exam_template.getAjax');
             Route::any('/create','ExamTemplateController@create')->name('exam_template.create');
 
+            Route::post('/change-status','ExamTemplateController@change_status')->name('exam_template.change_status');
+
             Route::any('/edit/{id}','ExamTemplateController@edit')->name('exam_template.edit');
             Route::any('/view/{id}','ExamTemplateController@view')->name('exam_template.view');
             Route::any('/delete/{id}','ExamTemplateController@delete')->name('exam_template.delete');

@@ -40,7 +40,10 @@ $(function () {
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
      var config2 = {
       url: ajaxUrl2,

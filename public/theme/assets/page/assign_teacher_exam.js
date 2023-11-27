@@ -197,7 +197,7 @@ function btnEnableDisable(currentTab)
 
 $('.calculate_process').on('change',function(){
   var calculate_process = $(this).val();
-  $('.assigned_student_amount').val('');
+ 
   if(calculate_process == 'Automatic')
   {
 
@@ -208,6 +208,7 @@ $('.calculate_process').on('change',function(){
     var lastRecode = devided_val + remainder;
     var ch = 0;
     $('.assigned_student_amount').each(function($i){
+      console.log('s');
       if(ch == 0)
       {
         $(this).val(lastRecode);
@@ -217,7 +218,7 @@ $('.calculate_process').on('change',function(){
         $(this).val(devided_val);
       }
       
-      $ch = 1;
+      ch += 1;
     });
   }
 });

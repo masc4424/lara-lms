@@ -86,12 +86,12 @@
 							
 									<div class="col-md-6">
 
-										<div class="form-group mb-3">
+										<div class="form-group mb-3 d-none" id="number_of_section_container">
 			
 											<label for="defaultFormControlInput" class="form-label">Number of Section</label>
 											<select class="form-control js-example-basic-single" name="number_of_section" style="width: 100%;" disabled>
 												<option >Select No Section</option>
-												@for ($i = 2; $i <= 10; $i++)
+												@for ($i = 2; $i <= 5; $i++)
 												<option value="{{$i}}">{{$i}}</option>
 												@endfor
 											</select>
@@ -194,12 +194,12 @@
 	$('select[name="exam_template_type"]').on('change', function(e) {
 		var exam_template_type = $(this).val();
 		if(exam_template_type == 'st' || exam_template_type == 'snt') {
-			$("#number_of_section_container").removeClass('hide');
+			$("#number_of_section_container").removeClass('d-none');
 			$('select[name="number_of_section"]').attr('disabled',false);
 			$('select[name="number_of_section"]').val(2).change();
 			
 		} else {
-			$("#number_of_section_container").addClass('hide');
+			$("#number_of_section_container").addClass('d-none');
 			$('select[name="number_of_section"]').val('').change();
 			$('select[name="number_of_section"]').attr('disabled',true);
 			getConfigurationData();
