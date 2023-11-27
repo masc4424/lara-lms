@@ -206,6 +206,24 @@ $(function () {
       }
     });    
   });
+
+
+  $(document).on('click', '#inlineRadio1', function(e){
+    if($(this).is(":checked")){
+      $('.library').addClass('d-none');
+    
+      $('.question').removeClass('d-none');
+    }
+  });
+
+  $(document).on('click', '#inlineRadio2', function(e){
+    if($(this).is(":checked")){
+      $('.question').addClass('d-none');
+      $('.library').removeClass('d-none');
+    }
+  });
+
+
 });
 
 
