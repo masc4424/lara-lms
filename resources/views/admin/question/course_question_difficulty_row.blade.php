@@ -1,4 +1,4 @@
-
+<div class="box-custom">
 <hr class="mt-2" />
 <div class="col-12 p-1 text-warning">
   
@@ -8,7 +8,7 @@
                     
                     
 
-<div data-repeater-list="group-a"  class=".box-custom">
+<div data-repeater-list="group-a"> <!-- class="box-custom" -->
 	<div data-repeater-item>
 	    <div class="row">
 	        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
@@ -84,5 +84,7 @@
 
 	  <hr />
 	</div>
+</div>
+
 </div>
                    

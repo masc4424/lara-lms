@@ -109,7 +109,7 @@
               <table class="datatables-ajax-1 table">
                 <thead>
                   <tr>
-                    <th><input type="checkbox" name=""></th>
+                    <th></th>
                     <th>{{ __('adminstaticword.question') }}</th>
                     <th>{{ __('adminstaticword.Type') }}</th>
                     <th>{{ __('adminstaticword.Marks') }}</th>
@@ -183,7 +183,7 @@
                 <thead>
                   <tr>
                     
-                    <th><input type="checkbox" name=""></th>
+                    <th></th>
 
                     <th>{{ __('adminstaticword.question') }}</th>
                     <th>{{ __('adminstaticword.Type') }}</th>

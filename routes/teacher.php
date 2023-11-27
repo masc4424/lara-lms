@@ -20,7 +20,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::get('/getAjax','QuestionController@getAjax')->name('teacher.question.getAjax');
 
-		Route::any('/create/','QuestionController@create')->name('teacher.question.create');
+		Route::any('/create','QuestionController@create')->name('teacher.question.create');
 
 		Route::any('/store','QuestionController@store')->name('teacher.question.store');
 

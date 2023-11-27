@@ -2,12 +2,12 @@
   <div class="col mb-3">
     <div class="form-group">
       <label for="title" class="form-label">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-      <input type="text" id="name" name="name" class="form-control" placeholder="Enter the title" value="{{isset($row) ? $row->name : ''}}">
+      <input type="text" id="name" name="name" class="form-control" placeholder="Enter the title" value="{{isset($row) ? $row->name : ''}}" maxlength="100">
     </div>
   </div>
   <div class="col mb-3">
     <div class="form-group">
-      <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
+      <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }} </label>
       <div class="form-group">
         <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a section">
           <option value="">Select a section</option>

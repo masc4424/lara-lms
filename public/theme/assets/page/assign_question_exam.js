@@ -11,7 +11,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'checkbox', name: 'checkbox', width: '10%'},
+        {data: 'question_id', width: '10%'},
         
         {data: 'question', name: 'question', width: '25%'},
         {data: 'type', name: 'type', width: '25%'},
@@ -21,13 +21,29 @@ $(function () {
 
       ],
       columnDefs  : [
+
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="question_id["'+full.question_id+'"]" value="'+full.question_id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
         
         { 
           targets: 3, 
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
      var config2 = {
       url: ajaxUrl2,
@@ -35,7 +51,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'checkbox', name: 'checkbox', width: '10%'},
+         {data: 'question_id', width: '10%'},
         
         {data: 'question', name: 'question', width: '25%'},
         {data: 'type', name: 'type', width: '25%'},
@@ -45,13 +61,31 @@ $(function () {
 
       ],
       columnDefs  : [
+
+
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="question_id['+full.question_id+']" value="'+full.question_id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+
         
         { 
           targets: 3, 
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
 
     if(tab_name == 'new')

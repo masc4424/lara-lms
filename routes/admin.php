@@ -15,15 +15,12 @@ Route::any('/test','TermsController@test')->name('terms.test');
 
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
+    Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
 });
 
-
 Route::any('/reset_password', 'ResetPasswordController@index')->name('reset_password');
-
 Route::any('/logout', 'ResetPasswordController@logout')->name('logout');
-
 Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
-
 
 Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(function () {
     Route::middleware(['is_active', 'auth'])->group(function () {
@@ -184,7 +181,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::get('/getAjax','QuestionController@getAjax')->name('question.getAjax');
 
-            Route::any('/create/','QuestionController@create')->name('question.create');
+            Route::any('/create','QuestionController@create')->name('question.create');
 
             Route::any('/store','QuestionController@store')->name('question.store');
 
@@ -242,6 +239,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::get('/','ExamTemplateController@index')->name('exam_template');
             Route::get('/getAjax','ExamTemplateController@getAjax')->name('exam_template.getAjax');
             Route::any('/create','ExamTemplateController@create')->name('exam_template.create');
+
+            Route::post('/change-status','ExamTemplateController@change_status')->name('exam_template.change_status');
 
             Route::any('/edit/{id}','ExamTemplateController@edit')->name('exam_template.edit');
             Route::any('/view/{id}','ExamTemplateController@view')->name('exam_template.view');

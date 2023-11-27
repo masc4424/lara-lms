@@ -872,7 +872,7 @@ function loadDT(table_id, config)
     select        : config.select,
     bDestroy      : true,
     fnDrawCallback: function (settings) {
-      $('.dataTables_filter input').attr('maxlength', 30);
+      $('.dataTables_filter input').attr('maxlength', 15);
       if($(table_id).find('.dataTables_empty').length==0) {
         $(".create-button").removeClass('d-none')
       } else {
@@ -929,6 +929,24 @@ function loadDatePicker()
   }
 }
 
+function customRange(input) {
+  jQuery(input).addClass('daterangepickr');
+  var min = new Date(), // Minimum date is today
+      dateMin = min,
+      dateMax = null,
+      dayRange = 7; // Set this to the range of days you want to restrict to
+
+      dateMax = new Date(dateMin.getFullYear() + 1, dateMin.getMonth(), dateMin.getDate()); //Set this to your absolute maximum date
+      if ($("#booking-start").datepicker("getDate") != null) {
+          dateMin = $("#booking-start").datepicker("getDate");
+          var rangeMax = new Date(dateMin.getFullYear(), dateMin.getMonth(), dateMin.getDate() + dayRange);
+          if (rangeMax < dateMax) {
+              dateMax = rangeMax; 
+          }
+      }
+  
+  return {minDate: dateMin, maxDate: dateMax};     
+}
 
 function loadDatePickerEnd()
 {
@@ -965,6 +983,23 @@ function loadDateTimePicker()
   }
 }
 
+function loadDateTimePickerDisablePreviousDay()
+{
+  var dateTimePicker = $('.datetimepickerDesablePreviousDay')
+  if(dateTimePicker.length>0)
+  {
+    dateTimePicker.each(function() {
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        enableTime: true,
+        dateFormat: 'Y-m-d H:i',
+        minDate: new Date(),
+
+      });
+    })
+  }
+}
+
 function loadDateRangePicker()
 {
   var dateRangePicker = $('.daterangepickr')
@@ -972,7 +1007,18 @@ function loadDateRangePicker()
   {
     dateRangePicker.each(function() {
       $(this).daterangepicker({
-        opens: isRtl ? 'left' : 'right'
+        opens: isRtl ? 'left' : 'right',
+        "dateLimit": {
+          "day": 14
+        },
+        locale: {
+          format: 'DD-M-YYYY',
+        },
+        startDate: moment().add(-7, 'day'),
+        ranges: {
+          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+          'Last 14 Days': [moment().subtract(13, 'days'), moment()],
+       }
       });
     })
   }
@@ -998,6 +1044,8 @@ function loadSelect2()
     placeholder: function(){
       $(this).data('placeholder');
     }
+  }).on('select2:open', function() {
+    $('.select2-search__field').attr('maxlength', 30);
   });
 }
 
@@ -1043,3 +1091,11 @@ function ajaxError(msg) {
     return msg;
   }
 }
+
+$(".modal-body").on('click','.select2',function(){
+$(".select2-search__field").prop('maxlength','30');
+});
+
+// $(document).on('click', '.select2', function() {
+//   $(".select2-search__field").prop('maxlength','30');
+// });
