@@ -90,9 +90,9 @@ class ExamTemplateController extends Controller
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_configuration_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_configuration_id.'" data-action="'.route('exam_template.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                               <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->examination_configuration_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->examination_configuration_id).'" method="post">
+                              <form class="form-delete" id="form_delete_'.$row->examination_configuration_id.'" data-title="'.$row->name.'" action="'.route("exam_template.delete",$row->examination_configuration_id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>
@@ -490,5 +490,35 @@ class ExamTemplateController extends Controller
     
     $returnHTML = view('admin.exam_template.exam_configuration', $this->data)->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) ); 
-  }     
+  }
+
+  public function change_status(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+            $data = ExaminationConfigurationModel::findOrFail($request->id);
+            $data->is_active = $request->status;
+            $data->save();
+            DB::commit();
+            $status_change = ['module'=>__('adminstaticword.Template'),'title'=>$data->configuration_name];
+            return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+   
+
 }

@@ -18,6 +18,7 @@ class AssignExamTeacherModel extends Model
     ]; 
 
     public static function getExamTeacherStudentCount($examination_id,$teacher_id=null){
+
     	$sql = AssignExamTeacherModel::join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_teacher.examination_id')
     	->join('users as u','u.id','adm_tran_assign_exam_teacher.teacher_id')
     	->leftJoin('adm_tran_assign_exam_teacher_student as aets','aets.assign_exam_teacher__id','adm_tran_assign_exam_teacher.assign_exam_teacher_id')

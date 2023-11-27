@@ -110,7 +110,7 @@ $(function () {
     },
     messages: {
       name: {
-        required: "Please template name",
+        required: "Please enter the template name",
       },
     },
     errorElement: 'span',
