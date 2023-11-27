@@ -894,42 +894,27 @@ class CourseController extends Controller
    * @param  \App\course  $course
    * @return \Illuminate\Http\Response
    */
-  public function destroy($id)
+  public function destroy(Request $request, $id)
   {
 
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+                 
+              $course = Course::find($id);
+              $value = Course::where('id',$id)->delete();
+              DB::commit();
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$course->title])]);
 
-
-    $order = Order::where('course_id', $id)->get();
-
-    
-
-    if(!$order->isEmpty())
-    {
-      return back()->with('delete',trans('flash.CannotDelete') );
-    }
-    else{
-
-
-      
-      $course = Course::find($id);
-
-      
-      $value = Course::where('id',$id)->delete();
-
-
-      //Wishlist::where('course_id', $id)->delete();
-      //Cart::where('course_id', $id)->delete();
-     // ReviewRating::where('course_id', $id)->delete();
-      
-    //dd("123");
-      
-      return back()->with('delete',trans('flash.DeletedSuccessfully'));
+            
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
     }
 
     
-    
-
-    return back()->with('delete','You cannot delete course');
 
   }
 
