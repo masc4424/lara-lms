@@ -174,6 +174,7 @@ class UserController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
+          'gender' => 'required',
           'employee_id'=>'required|unique:adm_trn_employee_details',
           'email'=>'required|email|unique:users',
           'mobile' => 'required|regex:/[0-9]{9}/',
@@ -192,6 +193,9 @@ class UserController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -214,7 +218,9 @@ class UserController extends Controller
           $insertData['status'] = isset($request->status) ? 1 : 0; 
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
+
           $data = User::create($insertData);
+      
           $data->save();
           $insertId = $data->id;
           $role_array = $request->input('role');
@@ -315,6 +321,9 @@ class UserController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -336,7 +345,12 @@ class UserController extends Controller
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+
+ 
+
           $isUpdate = $user->where('id',$id)->update($insertData);
+
+
           $insertId = $id;
 
           /* Employee Details */
@@ -464,6 +478,9 @@ class UserController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -708,6 +725,9 @@ class UserController extends Controller
         $insertData['fname'] = $request->fname;
         $insertData['mname'] = $request->mname;
         $insertData['lname'] = $request->lname;
+
+        $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
         // $insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');

@@ -68,7 +68,7 @@
           
 
             <div class="col-md-4 mb-4">
-              <input type="text" name="term_name" id="term_name" value="" placeholder="name" class="form-control">
+              <input type="text" name="term_name" id="term_name" value="" placeholder="Name" class="form-control" maxlength="15">
             </div>
 
            
@@ -94,6 +94,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th></th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.id') }}</th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.ExpiresOn') }}</th>

@@ -108,14 +108,14 @@ class AdminController extends Controller
             $this->data['upcoming_course'] = $this->data['teacher_course'];
 
 
-//             $datetime_1 = '15:15:30'; 
-// $datetime_2 = '13:30:45'; 
- 
-// $from_time = strtotime($datetime_1); 
-// $to_time = strtotime($datetime_2); 
-// $diff_minutes = round(abs($from_time - $to_time) / 60,2). " minutes";
+            //$datetime_1 = '15:15:30'; 
+            // $datetime_2 = '13:30:45'; 
 
-// dd($diff_minutes);
+            // $from_time = strtotime($datetime_1); 
+            // $to_time = strtotime($datetime_2); 
+            // $diff_minutes = round(abs($from_time - $to_time) / 60,2). " minutes";
+
+            // dd($diff_minutes);
 
             //dd(date("H:i:s"));
 
@@ -272,12 +272,22 @@ class AdminController extends Controller
            // dd($this->data['announcement_list']);        
 
             $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',if(u.mname,concat(u.mname,' '),''),if(u.lname,u.lname,''))   as full_name FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.routine_id;");
-
             $this->data['chart_date'] = [];
-
             return view(view_admin.'.index',$this->data);
         }
 
+    }
+
+    public function student_engagement(Request $request)
+    {
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+
+        $this->data['lineChart'] = array(
+            'series' => ['20','75','40','50','30','46','34'],
+            'categories' => ['6/11','7/11','8/11','9/11','10/11','11/11','12/11']
+        );
+        return response()->json($this->data);
     }
 
     public function changedomain(Request $request)

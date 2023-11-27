@@ -459,14 +459,32 @@ $('#createquestionfrom').on('submit',function(e){
         $('#paragraph_contain_id').val(data.paragraph_contain_id);
         $('#question_type_id').change();
 
-        Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'});
+        //Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'});
+        Swal.fire({
+          title: "Success",
+          text:  "Question added successfully",
+          icon: 'success',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        });
 
         $('#nxt_2').click();
       }
       else
       {
         
-        Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
+        //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
+        Swal.fire({
+          title: 'Warning',
+          html:  ajaxError(response.errors),
+          icon: 'warning',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        });
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -524,10 +542,15 @@ $('#question_body').on('click','#select_previous_contain',function(){
 $('#question_body1').on('click','#rem_qua_difficulty',function(){
   if($('#i_difficulty').val()>1)
   {
+    console.log(11)
     var i = parseInt($('#i_difficulty').val()) - 1;
     $('#i_difficulty').val(i);
     $('#dynamic_course_mapping .box-custom:last-child').remove();
+    //$('#dynamic_course_mapping .box-custom').remove();
     if($('#i_difficulty').val()<=1) $("#rem_qua_difficulty").prop("disabled",true);
+  }
+  else {
+    console.log(222);
   }
   
 });

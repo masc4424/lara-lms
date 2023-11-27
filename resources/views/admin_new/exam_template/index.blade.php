@@ -58,7 +58,7 @@
 <script>
 var page = "{{__('adminstaticword.ExamTemplate')}}",
     ajaxUrl = "{{route('exam_template')}}",
-    ajaxUpdateStatusUrl = "";
+    ajaxUpdateStatusUrl = "{{route('exam_template.change_status')}}";
 </script>
 <script src='{{asset(theme."assets/page/exam_template_new.js")}}'></script>
 @endsection

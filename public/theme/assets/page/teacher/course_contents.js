@@ -97,6 +97,15 @@ $(document).on('click', '.form-open', function() {
       ajaxFormUrl = $(this).data('action');
       globalTemplateId = $(this).data('parent-template-id');
       globalStructId = $(this).data('parent-structure');
+
+    if(type == "all"){
+      console.log(1);
+      $('.modal-footer .btn-primary').addClass('d-none');
+    } else {
+      console.log(2);
+      $('.modal-footer .btn-primary').removeClass('d-none');
+    }
+
   $.ajax({
     headers: {
     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

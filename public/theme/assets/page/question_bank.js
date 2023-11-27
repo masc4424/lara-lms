@@ -7,7 +7,7 @@ $(function () {
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search "+page.toLowerCase()+" ",
       },
       columns: [
         {data: 'checkbox', name: 'checkbox', width: '10%'},

@@ -1,4 +1,10 @@
 @extends(view_admin.'/layouts.master')
+
+
+@section('parent_title', __('adminstaticword.Examinations'))
+@section('parent_url', __('#'))
+
+
 @section('title', __('adminstaticword.Examination').' '.__('adminstaticword.Centre'))
 @section('body')
 
@@ -21,13 +27,7 @@
 @php Session::forget('success'); @endphp
 @endif
 
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Examination')}} {{__('adminstaticword.Centre')}}</h5>
-    </div>
-  </div>
-</div>
+
 
 <div class="nav-align-top mb-2">
 	<div class="card text-center">
@@ -121,6 +121,23 @@
                 <div class="row justify-content-center1">
 
                 
+                	<div class="col-md-3">
+			              <select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+			                <option value="">Sort By</option>
+			                <option value="id_desc">Relevance</option>
+			                <option value="date_asc">Date (Old to Recent)</option>
+			                <option value="date_desc">Date (Recent to Old)</option>
+			              </select>
+			            </div>
+
+			            <div class="col-md-3">
+			              <select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Status" style="width:100%">
+			              
+			                <option value="">All Status</option>
+			                <option value="on">Generate</option>
+			                <option value="off">In Progress</option>
+			              </select>
+			            </div>
 
               
 
@@ -128,6 +145,7 @@
                     <input type="text" name="exam_name" id="exam_name" value="" placeholder="Examination Name" class="form-control">
                   </div>
 
+			          
                  
                
                  
@@ -204,10 +222,33 @@
               <div class="accordion-body">
                 <div class="row justify-content-center1">
 
+
+                	<div class="col-md-3">
+			              <select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+			                <option value="">Sort By</option>
+			                <option value="id_desc">Relevance</option>
+			                <option value="date_asc">Date (Old to Recent)</option>
+			                <option value="date_desc">Date (Recent to Old)</option>
+			              </select>
+			            </div>
+
+			            <div class="col-md-3">
+			              <select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Status" style="width:100%">
+			              
+			                <option value="">All Status</option>
+			                <option value="on">Generate</option>
+			                <option value="off">In Progress</option>
+			              </select>
+			            </div>
+
+
+
+
                   <div class="col-md-3 mb-3">
                     <input type="text" name="exam_name" id="exam_name" value="" placeholder="Quiz Name" class="form-control">
                   </div>
 
+                
                 
 
               
@@ -291,11 +332,31 @@
 
                 
 
-              
+              		<div class="col-md-3">
+			              <select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+			                <option value="">Sort By</option>
+			                <option value="id_desc">Relevance</option>
+			                <option value="date_asc">Date (Old to Recent)</option>
+			                <option value="date_desc">Date (Recent to Old)</option>
+			              </select>
+			            </div>
+
+
+			            <div class="col-md-3">
+			              <select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Status" style="width:100%">
+			              
+			                <option value="">All Status</option>
+			                <option value="on">Generate</option>
+			                <option value="off">In Progress</option>
+			              </select>
+			            </div>
+
 
                   <div class="col-md-3 mb-3">
                     <input type="text" name="exam_name" id="exam_name" value="" placeholder="Assignment Name" class="form-control">
                   </div>
+
+
                  
                
                  

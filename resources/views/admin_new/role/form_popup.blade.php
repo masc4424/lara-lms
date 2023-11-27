@@ -2,13 +2,13 @@
   <div class="col-md-12">
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Role') }} {{ __('adminstaticword.name') }} <span class="text-danger">*</span></label>
-      <input type="text" id="role_name" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Role') }} {{ __('adminstaticword.name') }}" name="role_name" />
+      <input type="text" id="role_name" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Role') }} {{ __('adminstaticword.name') }}" name="role_name" maxlength="32"/>
     </div>
   </div>
   <div class="col-md-12">
     <div class="form-group mb-3">
       <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
-      <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="detail"></textarea>
+      <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" name="detail" maxlength="128"></textarea>
     </div>
   </div>
   <div class="col-md-12">
