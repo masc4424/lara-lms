@@ -150,3 +150,15 @@
 input::-ms-reveal, input::-ms-clear {
   display: none;
 }
+
+.select2-results__message {
+    text-align: center;
+}
+.flatpickr-day.today {
+    background-color: #43aa43;
+    color: white;
+}
+.light-style .flatpickr-day.today:hover {
+    background-color: #43aa43;
+    color: white;
+}

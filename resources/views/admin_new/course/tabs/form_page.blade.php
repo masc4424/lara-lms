@@ -7,7 +7,7 @@
   </div>
   <div class="col mb-3">
     <div class="form-group">
-      <label for="publish_on" class="form-label">Publish on</label>
+      <label for="publish_on" class="form-label">Publish on <span class="text-danger">*</span></label>
       <input type="text" id="publish_on" name="publish_on" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->publish_on)) : ''}}">
     </div>
   </div>

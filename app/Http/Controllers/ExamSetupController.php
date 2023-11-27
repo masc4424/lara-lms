@@ -69,6 +69,10 @@ class ExamSetupController extends Controller
       ->leftJoin('users','users.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
+                                      	$join->on('aes1.examination_id','adm_tran_examination.examination_id')
+                                      	->whereNotNull('aes1.start_time');
+                                      })
                                       ->leftJoin('adm_tran_question as q',function($join){
                                         $join->on('q.question_id','eq.question_id')
                                         ->where('q.question_type_id',6);
@@ -82,12 +86,39 @@ class ExamSetupController extends Controller
                                       	$examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
                                       	->whereNotNull('adm_tran_examination.name');
                                       }
+
+
+
+																      if($request->status){
+																        if($request->status == 'on') {
+
+																          $examinations = $examinations->where('adm_tran_examination.examination_step_complete','on');
+																        } else {
+																          $examinations = $examinations->where('adm_tran_examination.examination_step_complete','off');
+																        }
+																      }
+
+																      if($request->sort_by){
+																        if($request->sort_by == 'date_asc') {
+																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+																        } else if($request->sort_by == 'date_dsc') {
+																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																        } else {
+																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																        }
+																      }
+
+
+
+
                                     
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
+
+
         return DataTables::of($examinations)
               ->addIndexColumn()
               ->addColumn('assign_student', function($row){
@@ -105,22 +136,40 @@ class ExamSetupController extends Controller
                 return $btn;
               })
               ->addColumn('assign_teacher', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
-                if($row->total_student && $row->start_time && $row->end_at) {
-                  $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" target="_blank" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
-                }
+
+              	$btn = '';
+              	if($row->des_question)
+              	{
+
+									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+									if($row->total_student && $row->start_time && $row->end_at) {
+									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" target="_blank" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+									}
+
+
+              	}
+          
                 return $btn;
               })
               ->addColumn('action', function($row){
+              	$btn = '';
+
+              	if($row->total_student_give_exam == 0)
+              	{
                   $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">
                               
                               <div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                              '.csrf_field().'
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>
                              
                           </div>
                           </div>';
                   $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                }
                   return $btn;
               })
               ->rawColumns(['assign_student','schedule_exam','assign_teacher','action'])
@@ -827,7 +876,34 @@ class ExamSetupController extends Controller
         $data->start_time = date('Y-m-d H:i:s', strtotime($request->start_time));
         $data->end_at = date('Y-m-d H:i:s', strtotime($request->end_at));
         $data->save();
-        DB::commit();
+        
+
+				$examinations = ExaminationModel::leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+				->leftJoin('adm_tran_question as q',function($join){
+				$join->on('q.question_id','eq.question_id')
+				->where('q.question_type_id',6);
+				})
+				->where('adm_tran_examination.examination_id',$request->examination_id)
+				->groupBy('adm_tran_examination.examination_id');
+
+
+				$examinations = $examinations->selectRaw('sum(if(q.question_type_id=6,1,0)) as des_question');
+                                      
+
+				$examinations = $examinations->first();
+
+				if($examinations->des_question == 0)
+				{
+					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
+				}
+
+
+
+
+				DB::commit();
+
+
+
       
          return redirect()
           ->back(); 
@@ -1309,7 +1385,7 @@ class ExamSetupController extends Controller
         if($insertId||$is_delete)
         {
 
-
+        	$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$examination_id)->update(['examination_step_complete'=>'on']);
          
           DB::commit();
 
@@ -2076,10 +2152,10 @@ class ExamSetupController extends Controller
 
 				$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
 
-				$questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
+				/*$questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
 				  $join->on('ec.examination_name_id','tqt.examination_name_id')
 				  ->where('ec.examination_configuration_id',$examination_configuration_id);
-				});
+				});*/
 
 				if($examination_configuration_details->course_id)
 				{
@@ -2163,15 +2239,7 @@ class ExamSetupController extends Controller
 	      
 
 	      return DataTables::of($programs)
-	              ->addIndexColumn()
-	              ->addColumn('checkbox', function($row){
-	                    $btn = '<input type="checkbox" class="form-check-input all_select" name="question_id['.$row->question_id.']" value="'.$row->question_id.'">';
-
-
-	                    
-	                    return $btn;
-	                })
-
+	        
 	              	->addColumn('marks', function($row){
 	                    $btn = '<input type="text" class="form-control" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
 
@@ -2199,7 +2267,7 @@ class ExamSetupController extends Controller
 	                  
 	                  return $btn;
 	              })
-	              ->rawColumns(['action','checkbox','question','marks'])
+	              ->rawColumns(['action','question','marks'])
 	              ->make(true);
       }
       else
@@ -2225,11 +2293,12 @@ class ExamSetupController extends Controller
 			$questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
 
 			$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
-
+			/*
 			$questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
 			  $join->on('ec.examination_name_id','tqt.examination_name_id')
 			  ->where('ec.examination_configuration_id',$examination_configuration_id);
 			});
+			*/
 
 			if($examination_configuration_details->course_id)
 			{
@@ -2237,7 +2306,7 @@ class ExamSetupController extends Controller
 			  $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
 			  $join->on('ecd.course_id','tqt.courses_id')
 			  ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-			});
+				});
 
 			}
 
@@ -2533,7 +2602,7 @@ class ExamSetupController extends Controller
     ->first();
 
 
-   //dd($this->data['examination_configuration']);
+  
 
 
 

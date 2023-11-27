@@ -297,35 +297,35 @@ class CourseTemplateController extends Controller
     }
   }
 
-    public function delete(Request $request)
+  public function delete(Request $request)
+  {
+    if(!(Gate::check('All Permission') || Gate::check('course.templates.delete')))
     {
-      if(!(Gate::check('All Permission') || Gate::check('course.templates.delete')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
-      Session::flash('success',trans('flash.DeletedSuccessfully'));
-      return redirect()->route('coursetemplate.index');
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
+    Session::flash('success',trans('flash.DeletedSuccessfully'));
+    return redirect()->route('coursetemplate.index');
+  }
 
-    public function showHeiarchy($id)
-    {
-      $key = 0;
-      $templateHeiarchyRows = CourseTemplateModel::where('course_template_header_id',$id)->get();
-      $html  = '<div class="vertical-tree"><ul><li class="pt-0">';
-      $html .= '  <a href="javascript:void(0);">'.__('adminstaticword.Course').'</a>';
-      $html .=    $this->showHeiarchyRecursion($templateHeiarchyRows,($key+1),$templateHeiarchyRows[$key]->course_template_id,$rec_html='');
-      $html .= '</li></ul></div>';
-      echo $html;
-    }
+  public function showHeiarchy($id)
+  {
+    $key = 0;
+    $templateHeiarchyRows = CourseTemplateModel::where('course_template_header_id',$id)->get();
+    $html  = '<div class="vertical-tree"><ul><li class="pt-0">';
+    $html .= '  <a href="javascript:void(0);">'.__('adminstaticword.Course').'</a>';
+    $html .=    $this->showHeiarchyRecursion($templateHeiarchyRows,($key+1),$templateHeiarchyRows[$key]->course_template_id,$rec_html='');
+    $html .= '</li></ul></div>';
+    echo $html;
+  }
 
-    protected function showHeiarchyRecursion($templateHeiarchyRows,$key,$parent_course_template_id,$html)
-    {
-      if(!isset($templateHeiarchyRows[$key])) {
-        return $html.'</li></ul>';
-      } else {
-        $html .= '<ul><li><a href="javascript:void(0);">'.$templateHeiarchyRows[$key]->name.'</a>';
-        return $this->showHeiarchyRecursion($templateHeiarchyRows,($key+1),$templateHeiarchyRows[$key]->course_template_id,$html);
-      }
+  protected function showHeiarchyRecursion($templateHeiarchyRows,$key,$parent_course_template_id,$html)
+  {
+    if(!isset($templateHeiarchyRows[$key])) {
+      return $html.'</li></ul>';
+    } else {
+      $html .= '<ul><li><a href="javascript:void(0);">'.$templateHeiarchyRows[$key]->name.'</a>';
+      return $this->showHeiarchyRecursion($templateHeiarchyRows,($key+1),$templateHeiarchyRows[$key]->course_template_id,$html);
     }
+  }
 
 }

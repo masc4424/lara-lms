@@ -4,6 +4,7 @@ var exam_configuration_container = $("#exam_configuration");
 $(function () {
   loadSelect2();
 	loadDateTimePicker();
+	loadDateTimePickerDisablePreviousDay();
 	initCkeditor('instruction',285);
 	getConfigurationData();
 });

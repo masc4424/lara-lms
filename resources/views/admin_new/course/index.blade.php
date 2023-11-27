@@ -28,7 +28,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.list')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.Active')}} {{ __("adminstaticword.Course") }}</h5>
 
       
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Terms') }}">
@@ -70,11 +70,11 @@
           
 
             <div class="col-md-3 mb-3">
-              <input type="text" name="name" id="name" value="" placeholder="name" class="form-control">
+              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
 
             <div class="col-md-3 mb-3">
-              <input type="text" name="code" id="code" value="" placeholder="code" class="form-control">
+              <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
             </div>
 
             <div class="col-md-3 mb-3">
@@ -125,8 +125,8 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th>{{ __('adminstaticword.Code') }}</th>
-          <th>{{ __('adminstaticword.Name') }}</th>
+          <th>{{ __("adminstaticword.Course") }} {{ __('adminstaticword.Code') }}</th>
+          <th>{{ __("adminstaticword.Course") }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Programs') }}</th>
           <th>{{ __('adminstaticword.Instructors') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>

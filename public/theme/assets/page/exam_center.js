@@ -20,7 +20,7 @@ $(function () {
         {data: 'assign_student', name: 'assign_student', width: '15%'},
         {data: 'schedule_exam', name: 'schedule_exam', width: '25%'},
         {data: 'assign_teacher', name: 'assign_teacher', width: '15%'},
-        {data: 'is_examination_paper_generate', name: 'is_examination_paper_generate', width: '15%'},
+        {data: 'examination_step_complete', name: 'examination_step_complete', width: '15%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -29,7 +29,7 @@ $(function () {
           render: function (data, type, full, meta) {
             var $data = full['duration'];
             if (typeof $data === 'undefined' || $data == null) {
-              return $data;
+              return '- -';
             }
             return (
               parseInt($data)+ ' Minutes'
@@ -39,7 +39,7 @@ $(function () {
         {
           targets: 5,
           render: function (data, type, full, meta) {
-            var $status_number = full['is_examination_paper_generate'];
+            var $status_number = full['examination_step_complete'];
             var $status = {
               'on': { title: 'Generated', class: ' bg-label-success' },
               'off': { title: 'In Progress', class: ' bg-label-warning' },
@@ -68,6 +68,8 @@ $(function () {
     config.data = {
  
       exam_name: $('#exam_name').val(),
+      sort_by : $('#sort_by').val(),
+      status : $('#status').val(),
       exam_type : exam_type,
     
       datatable:true

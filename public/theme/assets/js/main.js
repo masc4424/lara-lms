@@ -987,6 +987,23 @@ function loadDateTimePicker()
   }
 }
 
+function loadDateTimePickerDisablePreviousDay()
+{
+  var dateTimePicker = $('.datetimepickerDesablePreviousDay')
+  if(dateTimePicker.length>0)
+  {
+    dateTimePicker.each(function() {
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        enableTime: true,
+        dateFormat: 'Y-m-d H:i',
+        minDate: new Date(),
+
+      });
+    })
+  }
+}
+
 function loadDateRangePicker()
 {
   var dateRangePicker = $('.daterangepickr')
@@ -1031,6 +1048,8 @@ function loadSelect2()
     placeholder: function(){
       $(this).data('placeholder');
     }
+  }).on('select2:open', function() {
+    $('.select2-search__field').attr('maxlength', 30);
   });
 }
 
@@ -1081,6 +1100,6 @@ $(".modal-body").on('click','.select2',function(){
 $(".select2-search__field").prop('maxlength','30');
 });
 
-$(".select2").on('click',function(){
-$(".select2-search__field").prop('maxlength','30');
-});
+// $(document).on('click', '.select2', function() {
+//   $(".select2-search__field").prop('maxlength','30');
+// });

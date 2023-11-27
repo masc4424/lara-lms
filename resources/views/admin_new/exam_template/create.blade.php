@@ -44,10 +44,10 @@
 				  <div class="card shadow-none bg-transparent border border-primary mb-6">
 				    <div class="card-body">
 
-				    	<div class="form-group mb-3">
+				    		<div class="form-group mb-3">
 
 								<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.Title')}}</label>
-								<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}" required >
+								<input type="text" name="name" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}" required >
 							</div>
 					
 
@@ -59,7 +59,7 @@
 										<div class="form-group mb-3">
 								
 											<label for="defaultFormControlInput" class="form-label">{{ __('adminstaticword.schedule_type') }}</label>
-											<select class="form-control js-example-basic-single" name="schedule_type" id="schedule_type" style="width: 100%;" required>
+											<select class="form-control js-example-basic-single form-select select2" name="schedule_type" id="schedule_type" style="width: 100%;" required>
 												<option value="npt"}>{{ __('adminstaticword.timer_doesnot_pause') }}</option>
 												<option value="pt">{{ __('adminstaticword.timer_pauses') }}</option>
 												<option value="nt">{{ __('adminstaticword.no_timer') }}</option>
@@ -73,7 +73,7 @@
 										<div class="form-group mb-3">
 
 											<label for="defaultFormControlInput" class="form-label">{{$exam_type_text}} {{ __('adminstaticword.Type') }}	</label>
-											<select class="form-control" name="exam_template_type" id="exam_template_type" style="width: 100%;" required>
+											<select class="form-control form-select select2" name="exam_template_type" id="exam_template_type" style="width: 100%;" required>
 												<option value="" selected>No value selected</option>
 												<option value="ns" >{{ __('adminstaticword.no_sectional') }}  {{$exam_type_text}}</option>
 												<option value="st">{{ __('adminstaticword.sectional_timed') }}  {{$exam_type_text}}</option>
@@ -86,12 +86,12 @@
 							
 									<div class="col-md-6">
 
-										<div class="form-group mb-3">
+										<div class="form-group mb-3 d-none" id="number_of_section_container">
 			
 											<label for="defaultFormControlInput" class="form-label">Number of Section</label>
 											<select class="form-control js-example-basic-single" name="number_of_section" style="width: 100%;" disabled>
 												<option >Select No Section</option>
-												@for ($i = 2; $i <= 10; $i++)
+												@for ($i = 2; $i <= 5; $i++)
 												<option value="{{$i}}">{{$i}}</option>
 												@endfor
 											</select>
@@ -194,12 +194,12 @@
 	$('select[name="exam_template_type"]').on('change', function(e) {
 		var exam_template_type = $(this).val();
 		if(exam_template_type == 'st' || exam_template_type == 'snt') {
-			$("#number_of_section_container").removeClass('hide');
+			$("#number_of_section_container").removeClass('d-none');
 			$('select[name="number_of_section"]').attr('disabled',false);
 			$('select[name="number_of_section"]').val(2).change();
 			
 		} else {
-			$("#number_of_section_container").addClass('hide');
+			$("#number_of_section_container").addClass('d-none');
 			$('select[name="number_of_section"]').val('').change();
 			$('select[name="number_of_section"]').attr('disabled',true);
 			getConfigurationData();

@@ -169,7 +169,7 @@
 						<div class="col-md-12">
 							<div class="form-group mb-3 d-none" id="publish_time">
 								<label class="form-label" for="publish_time">{{__('adminstaticword.Publish')}} Date & Time <span class="text-danger">*</span></label>
-								<input type="text" name="publish_time" id="publish_time_val" class="form-control datetimepicker" placeholder="">
+								<input type="text" name="publish_time" id="publish_time_val" class="form-control datetimepickerDesablePreviousDay" placeholder="">
 							</div>
 						</div>
 						
