@@ -155,10 +155,10 @@ input::-ms-reveal, input::-ms-clear {
     text-align: center;
 }
 .flatpickr-day.today {
-    background-color: #43aa43;
+    background-color: #43aa43 !important;;
     color: white;
 }
 .light-style .flatpickr-day.today:hover {
-    background-color: #43aa43;
+    background-color: #43aa43 !important;;
     color: white;
 }

@@ -120,60 +120,132 @@
             </div>
           </div>
           <div class="tab-pane fade {{$active == 'new' ?  'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
-            <div class="form-check form-check-inline mt-3 mb-3">
-              <input
-                class="form-check-input"
-                type="radio"
-                name="inlineRadioOptions"
-                id="inlineRadio1"
-                value="option1" />
-              <label class="form-check-label" for="inlineRadio1">From Question Bank</label>
-            </div>
-            <div class="form-check form-check-inline">
-              <input
-                class="form-check-input"
-                type="radio"
-                name="inlineRadioOptions"
-                id="inlineRadio2"
-                value="option2" />
-              <label class="form-check-label" for="inlineRadio2">From Library</label>
-            </div>
+            
+            
 
-            <div class="row">
-              <div class="col-12">
-                <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-                  <div class="col-md-12">
-                    <div class="row">
-                      <div class="col-md-3">
-                        <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-                          <option value="">Course</option>
-                          <option value="id_desc">Relevance</option>
-                          <option value="date_asc">Date (Old to Recent)</option>
-                          <option value="date_desc">Date (Recent to Old)</option>
-                        </select>
-                      </div>
-                      <div class="col-md-3">
-                        <select id="difficulty" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Difficulty" style="width:100%">
-                          <option value="">Difficulty</option>
-                          <option value="published">Published</option>
-                          <option value="unpublished">Unpublished</option>
-                        </select>
-                      </div>
+            <!-- ====================== -->
 
-                      <div class="col-md-3">
-                        <select id="marks" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Results" style="width:100%">
-                          <option value="">Marks</option>
-                          <option value="published">Published</option>
-                          <option value="unpublished">Unpublished</option>
-                        </select>
-                      </div>
+              <div class="row g-2 mb-2">
+                <div class="accordion mt-2" id="accordionExample">
+                <div class="card accordion-item">
+                  <h2 class="accordion-header" id="headingTwo">
+                    <button
+                      type="button"
+                      class="accordion-button collapsed"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#accordionTwo"
+                      aria-expanded="true"
+                      aria-controls="accordionTwo">
+                      Advance Search
+                    </button>
+                  </h2>
+                  <div
+                    id="accordionTwo"
+                    class="accordion-collapse collapse"
+                    aria-labelledby="headingTwo"
+                    data-bs-parent="#accordionExample">
+                    <div class="accordion-body">
+                      <div class="justify-content-center1">
 
+                      
+
+                        <!-- ============================== -->
+
+                        <div class="form-check form-check-inline mt-3 mb-3">
+                          <input
+                            class="form-check-input"
+                            type="radio"
+                            name="inlineRadioOptions"
+                            id="inlineRadio1"
+                            value="option1" checked/>
+                          <label class="form-check-label" for="inlineRadio1">From Question Bank</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                          <input
+                            class="form-check-input"
+                            type="radio"
+                            name="inlineRadioOptions"
+                            id="inlineRadio2"
+                            value="option2" />
+                          <label class="form-check-label" for="inlineRadio2">From Library</label>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-12">
+                            <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+                              <div class="col-md-12">
+                                <div class="row">
+
+
+                                  <div class="col-md-3 question">
+                                    <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+                                      <option value="">Course</option>
+                                      <option value="id_desc">Relevance</option>
+                                      <option value="date_asc">Date (Old to Recent)</option>
+                                      <option value="date_desc">Date (Recent to Old)</option>
+                                    </select>
+                                  </div>
+                                  <div class="col-md-3 question">
+                                    <select id="difficulty" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Difficulty" style="width:100%">
+                                      <option value="">Difficulty</option>
+                                      <option value="published">Published</option>
+                                      <option value="unpublished">Unpublished</option>
+                                    </select>
+                                  </div>
+
+                                  <div class="col-md-3 question">
+                                    <select id="marks" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Results" style="width:100%">
+                                      <option value="">Marks</option>
+                                      <option value="published">Published</option>
+                                      <option value="unpublished">Unpublished</option>
+                                    </select>
+                                  </div>
+                                  
+
+                                  <div class="col-md-3 library d-none">
+                                    <select id="marks" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Library" style="width:100%">
+                                      <option value=""></option>
+                                      <option value="published">Published</option>
+                                      <option value="unpublished">Unpublished</option>
+                                    </select>
+                                  </div>
+
+                                </div>
+                              </div>
+                            
+                            </div>
+                          </div>
+                        </div>
+
+
+
+                      
+                      <!-- ================================== -->
+                      
+                      </div>
+                      <div class="justify-content-center mt-3 text-center">
+                        <a href="" class="btn btn-label-primary waves-effect">
+                          Reset
+                        </a>
+                        <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+                      </div>
                     </div>
                   </div>
-                
                 </div>
               </div>
             </div>
+
+
+
+            <!-- ====================== -->
+            
+            
+
+
+
+
+
+
 
           <form action="{{route('exam_setup.addQuestionSelection',$examination_configuration_details_id)}}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
             {{ csrf_field() }}

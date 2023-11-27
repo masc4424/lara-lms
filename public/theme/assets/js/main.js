@@ -588,6 +588,9 @@ if (document.getElementById('layout-menu')) {
   $('body').on('click', function (e) {
     $("[data-bs-toggle='popover']").popover('hide'); 
   });
+  $(document).on('shown.bs.modal','#backDropModal', function () {
+    $(this).find('.modal-footer').removeClass('d-none');
+  })
 
   $(document).on('hide.bs.modal','#backDropModal', function () {
     loadSelect2();
@@ -860,6 +863,7 @@ function loadDT(table_id, config)
     },
     processing    : true,
     serverSide    : true,
+    stateSave     : true,
     scrollX       : true,
     scrollY       : false,
     paging        : true,
@@ -871,6 +875,9 @@ function loadDT(table_id, config)
     columnDefs    : config.columnDefs,
     select        : config.select,
     bDestroy      : true,
+    initComplete  : function() {
+      $('.dataTables_filter input[type="search"]').css({ 'width': '270px', 'display': 'inline-block' });
+    },
     fnDrawCallback: function (settings) {
       $('.dataTables_filter input').attr('maxlength', 15);
       if($(table_id).find('.dataTables_empty').length==0) {
@@ -1091,11 +1098,3 @@ function ajaxError(msg) {
     return msg;
   }
 }
-
-$(".modal-body").on('click','.select2',function(){
-$(".select2-search__field").prop('maxlength','30');
-});
-
-// $(document).on('click', '.select2', function() {
-//   $(".select2-search__field").prop('maxlength','30');
-// });

@@ -1,4 +1,6 @@
 @extends(view_admin.'/layouts.master')
+@section('parent_url', '#')
+@section('parent_title', __('adminstaticword.Examinations'))
 @section('title', __('adminstaticword.ExamTemplate'))
 @section('body')
 
