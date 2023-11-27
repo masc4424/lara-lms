@@ -917,11 +917,11 @@ class CourseController extends Controller
       $value = Course::where('id',$id)->delete();
 
 
-      Wishlist::where('course_id', $id)->delete();
-      Cart::where('course_id', $id)->delete();
-      ReviewRating::where('course_id', $id)->delete();
+      //Wishlist::where('course_id', $id)->delete();
+      //Cart::where('course_id', $id)->delete();
+     // ReviewRating::where('course_id', $id)->delete();
       
-    
+    //dd("123");
       
       return back()->with('delete',trans('flash.DeletedSuccessfully'));
     }

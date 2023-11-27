@@ -2,7 +2,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
 
-          <div class="col-md-9 d-flex gap-4 mt-3 mb-3">
+          <div class="col-md-9 d-flex gap-4">
 
             <div class="col-md-3">
               <select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
