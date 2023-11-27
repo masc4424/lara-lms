@@ -88,8 +88,10 @@ class AcademicStructureController extends Controller
           $input['created_by'] = Auth::User()->id;
           $data = AcademicGroupModel::create($input);
           $data->save();
+          $id = $data->academic_group_id;
+          // dd($id);
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.AcademicStructure')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.AcademicStructure')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name]),'readnotification_url'=>route('academic_structure.group.update',$id)]);
         }
         catch(Exception $e) {
           DB::rollback(); 

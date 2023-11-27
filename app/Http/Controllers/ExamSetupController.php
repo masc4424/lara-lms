@@ -334,6 +334,14 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
+
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      {
+        $validator->after(function ($validator){
+          $validator->errors()->add('name', 'Name already exist');
+        });
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -559,6 +567,12 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      {
+        $validator->after(function ($validator){
+          $validator->errors()->add('name', 'Name already exist');
+        });
+      }
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -986,6 +1000,8 @@ class ExamSetupController extends Controller
     //$this->data['batch']=SectionModel::where('is_active','y')->get();
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
 
+
+
     //$course = Course::get();
 
     $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
@@ -997,7 +1013,7 @@ class ExamSetupController extends Controller
 
     if($request->isMethod('post')) {
 
-      if($request->input('submit') == 'delete')
+      if($request->input('is_submit') == 'delete')
       {
         $validator = Validator::make($request->all(), [
     
@@ -1051,7 +1067,7 @@ class ExamSetupController extends Controller
         $saveData = array();
 
 
-        if($request->input('submit') == 'delete')
+        if($request->input('is_submit') == 'delete')
         {
 
             foreach ($assign_exam_student_id_array as $key => $value) {
@@ -1108,8 +1124,9 @@ class ExamSetupController extends Controller
           }
           else
           {
-          Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('exam_setup.assignStudentExam',$examination_id));
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Assigned').' '.__('adminstaticword.Assigned')]));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['per_info']->name]));
+          return redirect(Route('exam_setup'));
           }
         }
      
@@ -1121,6 +1138,7 @@ class ExamSetupController extends Controller
 
       }
       catch(\Throwable  $e){ 
+
         DB::rollback(); 
 
         Session::flash('error',trans('flash.AddErorr'));
@@ -1396,7 +1414,7 @@ class ExamSetupController extends Controller
           else
           {
           Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+          return redirect(Route('exam_setup',$examination_id));
           }
         }
      
@@ -3064,7 +3082,7 @@ class ExamSetupController extends Controller
             else
             {
               Session::flash('success',trans('flash.AddedSuccessfully'));
-              return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+              return redirect(Route('exam_setup'));
             }
            
           }
