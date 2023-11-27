@@ -130,6 +130,14 @@ class ExamTemplateController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
+
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->count())
+      {
+        $validator->after(function ($validator){
+          $validator->errors()->add('name', 'Name already exist');
+        });
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -222,8 +230,12 @@ class ExamTemplateController extends Controller
           }
           else
           {
-            Session::flash('success',"Template has been added successfully."); //trans('flash.AddedSuccessfully')
-            return redirect(Route('exam_template'));
+
+
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.ExamTemplate')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$request->input('name')]));
+
+             return redirect(Route('exam_template'));
           }
         }
         else
@@ -271,6 +283,15 @@ class ExamTemplateController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
+
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->count())
+      {
+        $validator->after(function ($validator){
+          $validator->errors()->add('name', 'Name already exist');
+        });
+      }
+
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -304,7 +325,7 @@ class ExamTemplateController extends Controller
 
           'description'=>$request->input('description'),
 
-          'client_id'=>1,
+          'client_id'=>Auth::user()->client_id,
           'created_by'=>Auth::User()->id
         ];
 
@@ -376,7 +397,9 @@ class ExamTemplateController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.ExamTemplate')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')]));
             return redirect(Route('exam_template'));
           }
         }
@@ -487,6 +510,8 @@ class ExamTemplateController extends Controller
    
 
     $this->data['client_course'] = Course::getClientCourse();
+
+
     
     $returnHTML = view('admin.exam_template.exam_configuration', $this->data)->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) ); 
