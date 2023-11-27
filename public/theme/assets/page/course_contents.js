@@ -1,4 +1,4 @@
-'use strict';
+  'use strict';
 var globalCourseId, globalTemplateId=0, globalStructId=0;
 
 $(function () {
@@ -28,6 +28,9 @@ $(function () {
         processData: false,
         contentType: false,
         type: 'POST',
+        beforeSend:function() {
+          $(form).find('button[type="submit"]').html('<span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Submitting...')
+        },
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
           if(response.errors) {
@@ -59,6 +62,9 @@ $(function () {
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
+        },
+        complete: function() {
+          $(form).find('button[type="submit"]').html('Submit');
         }
       });
     }
@@ -71,6 +77,10 @@ $(function () {
       media_title: {
         required: true,
       },
+      media_content: {
+        required: true,
+        url: true,
+      }
     },
     messages: {
       title: {
@@ -79,6 +89,10 @@ $(function () {
       media_title: {
         required: "Please enter title",
       },
+      media_content: {
+        required: "This field is required",
+        url: "Please enter a validate url"
+      }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -103,9 +117,6 @@ $(document).on('click', '.form-open', function() {
       ajaxFormUrl = $(this).data('action');
       globalTemplateId = $(this).data('parent-template-id');
       globalStructId = $(this).data('parent-structure');
-
-    
-  
   $.ajax({
     headers: {
     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -129,6 +140,8 @@ $(document).on('click', '.form-open', function() {
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
         $('.modal[data-id="commonModal"] .modal-body').html(data.html);
         $('.modal[data-id="commonModal"]').modal('show');
+        if(type=='all') $('.modal[data-id="commonModal"] .modal-footer').addClass('d-none');
+        else $('.modal[data-id="commonModal"] .modal-footer').removeClass('d-none');
         $('input[name="course_structure_id"]').val(course_structure_id);
         $('input[name="parent_course_structure_id"]').val(parent_course_structure_id);
         $('input[name="course_template_id"]').val(course_template_id);

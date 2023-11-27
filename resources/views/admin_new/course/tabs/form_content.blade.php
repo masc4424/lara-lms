@@ -7,7 +7,7 @@
 @if($type == 'all')
   <div class="row">
     @foreach($media_types as $media_type)
-    <div class="col-md mb-md-0 mb-3">
+    <div class="col-md-3 mb-3">
       <div class="form-check custom-option custom-option-icon">
         <label class="form-check-label custom-option-content form-open" data-action="{{route('course.content_data',[$id,$structure->course_structure_id])}}" 
             data-template-id="{{$structure->course_template_id}}" 
@@ -24,12 +24,7 @@
       </div>
     </div>
     @endforeach
-  </div>
-  <div class="row">
-
-
-
-    <div class="col-md mb-md-0 mb-3">
+    <div class="col-md-3 mb-3">
       <div class="form-check custom-option custom-option-icon">
         <a href="{{route('course_contain_exam_setup.create',['quiz'])}}">
           <label class="form-check-label custom-option-content" 
@@ -44,7 +39,7 @@
       </div>
     </div>
 
-    <div class="col-md mb-md-0 mb-3">
+    <div class="col-md-3 mb-3">
       <div class="form-check custom-option custom-option-icon">
         <a href="{{route('course_contain_exam_setup.create',['assignment'])}}">
           <label class="form-check-label custom-option-content" 
@@ -139,7 +134,7 @@
     <div class="col">
       <div class="form-group mb-3">
         <label class="form-label" for="detail">{{ __('adminstaticword.WebURL') }}<span class="text-danger">*</span></label>
-        <input type="url" id="media_content" name="media_content" class="form-control" placeholder="Enter web url" value="{{isset($row) ? $row->media_content : ''}}" required>
+        <input type="url" id="media_content" name="media_content" class="form-control" placeholder="Enter web url" value="{{isset($row) ? $row->media_content : ''}}">
       </div>
     </div>
   </div>
