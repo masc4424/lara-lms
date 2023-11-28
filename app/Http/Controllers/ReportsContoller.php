@@ -1391,7 +1391,6 @@ class ReportsContoller extends Controller
   public function attendence_exam(Request $request,$examination_id)
   {
 
-   
     $this->data['title'] = "Student Attendence Log";
     $this->data['examination_id'] = $examination_id;
 
@@ -1408,6 +1407,7 @@ class ReportsContoller extends Controller
 
 
     SELECT
+    s.system_generte_id,
     es.start_time,
     es.end_at,
     CASE
@@ -1431,6 +1431,7 @@ class ReportsContoller extends Controller
     JOIN users AS u
     ON
         es.student_id = u.id
+    JOIN adm_student as s on u.id=s.user_id      
     WHERE
         es.examination_id = ".$examination_id." ".$costom_condition
     );

@@ -8,7 +8,7 @@ $(function () {
     var config = {
       url: ajaxAnnouncementUrl,
       language: {
-        searchPlaceholder: "Search announcement here",
+        searchPlaceholder: "Search announcement ",
       },
       columns: [
         {data: 'title', name: 'title', width: '20%'},

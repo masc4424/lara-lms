@@ -88,7 +88,9 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                   <div class="form-check d-flex align-items-center mb-3  @if($paragraph_contain_id == null) d-none @endif" id="categories">
                     <div class="col-md-12">
                       <div class="form-group mb-3">
-                        <a  href="{{Route('question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click for Add question in pevious contain<i class="text-primary ti ti-pencil"></i> </a>
+                        <a  href="{{Route('question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger m-lg-n4 p-xxl-1" for="formValidationName"> Click for Add question in pevious contain<i class="text-primary ti ti-pencil "></i> </a>
+
+
 
                         <textarea id="editor99" name="passage" rows="2" class="form-control editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
                       </div>

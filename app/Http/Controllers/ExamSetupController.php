@@ -118,6 +118,8 @@ class ExamSetupController extends Controller
                                       ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
+                                  
+
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -2318,24 +2320,23 @@ class ExamSetupController extends Controller
 			});
 			*/
 
-			if($examination_configuration_details->course_id)
-			{
-
-			  $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
-			  $join->on('ecd.course_id','tqt.courses_id')
-			  ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-				});
-
-			}
+		
 
 			$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+
+
 
 			$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
 			$join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
 			});
 
 
+
+
+
 			$questions = $questions->whereNotNull('eq.question_id');
+
+			$questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
 
 
 			if($request->input('question_difficulty_id'))
