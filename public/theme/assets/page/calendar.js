@@ -435,10 +435,52 @@ $( document ).ready(function() {
     function removeEvent(eventId) {
       // ? Delete existing event data to current events object and refetch it to display on calender
       // ? You can write below code to AJAX call success response
-      currentEvents = currentEvents.filter(function (event) {
-        return event.id != eventId;
+      Swal.fire({
+        title: 'Are you sure you want to remove this schedule ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No',
+        customClass: {
+          confirmButton: 'btn btn-primary me-3',
+          cancelButton: 'btn btn-label-secondary'
+        },
+        buttonsStyling: false
+      }).then(function (result) {
+        if (result.value) {
+          $.ajax({
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            url: APP_URL+'/routine/delete',
+            data: {id:eventId},
+            type: 'POST',
+            success: function(response) {
+              if(response.error) {
+                toastr.error(response.error);
+              } else {
+                calendar.refetchEvents();
+                Swal.fire({
+                  title: response.success,
+                  text:  response.success_details,
+                  icon: 'success',
+                  customClass: {
+                    confirmButton: 'btn btn-primary'
+                  },
+                  buttonsStyling: false
+                }); 
+              }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+              toastr.error("Something went wrong! Please try again");
+            }
+          });
+        }
       });
-      calendar.refetchEvents();
+      // currentEvents = currentEvents.filter(function (event) {
+      //   return event.id != eventId;
+      // });
+      // calendar.refetchEvents();
 
       // ? To delete event directly to calender (won't update currentEvents object)
       // removeEventInCalendar(eventId);
