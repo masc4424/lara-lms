@@ -2130,18 +2130,10 @@ class ExamSetupController extends Controller
   {
 
 
-
-
-
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
     
-
-
- 
-
-
     if($request->ajax()) {
 
 
@@ -2194,6 +2186,14 @@ class ExamSetupController extends Controller
 
 				$questions = $questions->whereNull('eq.question_id');
 				$questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+
+
+				if($request->input('marks'))
+				{
+
+				  $questions = $questions->where('tqt.marks',$request->input('marks'));
+				}
+
 
 
 				if($request->input('question_difficulty_id'))
@@ -2547,9 +2547,14 @@ class ExamSetupController extends Controller
 
     $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
     $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
+    $this->data['course_list'] = Course::getInfo();
+    $this->data['library_list']=LibraryModel::getSelectOption();
+
+
+
 
     $this->data['title']="Create new question paper";
-    $this->data['course_list'] = Course::getInfo();
+    
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
