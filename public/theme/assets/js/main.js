@@ -863,7 +863,7 @@ function loadDT(table_id, config)
     },
     processing    : true,
     serverSide    : true,
-    stateSave     : true,
+    //stateSave     : true,
     scrollX       : true,
     scrollY       : false,
     paging        : true,
