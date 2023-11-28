@@ -48,6 +48,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th></th>
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
@@ -69,13 +70,26 @@ var config_2 = {
     searchPlaceholder: "Search "+page.toLowerCase()+" here",
   },
   columns: [
+    {data: 'academic_group_id', width: '5%'},
     {data: 'name', name: 'name', width: '50%'},
     {data: 'is_active', name: 'is_active', width: '30%'},
     {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
   ],
   columnDefs: [
     {
-      targets: 1,
+      targets: 0,
+      searchable: false,
+      orderable: false,
+      render: function (data, type, full, meta) {
+        return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+      },
+      checkboxes: {
+        selectRow: true,
+        selectAllRender: '<input type="checkbox" class="form-check-input">'
+      }
+    },
+    {
+      targets: 2,
       render: function (data, type, full, meta) {
         var $status_number = full['is_active'];
         var $status = {
@@ -91,11 +105,14 @@ var config_2 = {
       }
     },
     { 
-      targets: 2, 
+      targets: 3, 
       orderable:  false
     }
   ],
-  order: []
+  order: [],
+  select: {
+      style: 'multi'
+    }
 };
 </script>
 <script src='{{asset(theme."assets/page/academic_structure.js?v=".time())}}'></script>
