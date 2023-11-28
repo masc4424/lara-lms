@@ -178,35 +178,50 @@
 
 
                                   <div class="col-md-3 question">
-                                    <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+                                    <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
                                       <option value="">Course</option>
-                                      <option value="id_desc">Relevance</option>
-                                      <option value="date_asc">Date (Old to Recent)</option>
-                                      <option value="date_desc">Date (Recent to Old)</option>
+
+                                      @foreach($course_list as $key=>$value)
+                                      <option value="{{$value->id}}">{{$value->title}}</option>
+                                      @endforeach
+                                    
                                     </select>
                                   </div>
                                   <div class="col-md-3 question">
-                                    <select id="difficulty" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Difficulty" style="width:100%">
+                                    <select id="question_difficulty_id" name="question_difficulty_id" class="form-select select2" data-allow-clear="true" data-placeholder="Difficulty" style="width:100%">
                                       <option value="">Difficulty</option>
-                                      <option value="published">Published</option>
-                                      <option value="unpublished">Unpublished</option>
+                                      @foreach($question_difficulty_option as $key=>$value)
+                                      <option value="{{$value->id}}">{{$value->name}}</option>
+                                      @endforeach
                                     </select>
                                   </div>
 
                                   <div class="col-md-3 question">
-                                    <select id="marks" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Results" style="width:100%">
-                                      <option value="">Marks</option>
-                                      <option value="published">Published</option>
-                                      <option value="unpublished">Unpublished</option>
+                                    <select id="question_type_id" name="question_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Question Type" style="width:100%">
+                                      <option value="">Question Type</option>
+
+                                      @foreach($question_type_option as $key=>$value)
+                                      <option value="{{$value->id}}">{{$value->name}}</option>
+                                      @endforeach
+                                    
                                     </select>
+                                  </div>
+
+
+                                  <div class="col-md-3 question">
+                                    
+                                    <input type="text" name="marks" id="marks" value="" placeholder="marks" class="form-control" maxlength="30">
                                   </div>
                                   
 
                                   <div class="col-md-3 library d-none">
-                                    <select id="marks" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Library" style="width:100%">
-                                      <option value=""></option>
-                                      <option value="published">Published</option>
-                                      <option value="unpublished">Unpublished</option>
+                                    <select id="library_id" name="library_id" class="form-select select2" data-allow-clear="true" data-placeholder="Library" style="width:100%">
+                                      <option value="">Library</option>
+                                      @foreach($library_list as $key=>$value)
+
+                                      <option value="{{$value->id}}">{{$value->name}}</option>
+                                      
+                                      @endforeach
                                     </select>
                                   </div>
 

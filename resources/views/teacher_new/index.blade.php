@@ -33,7 +33,7 @@ use Carbon\Carbon;
             <a href="{{route('student.index')}}">
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
-                  <h4 class="mb-2">84%</h4>
+                  <h4 class="mb-2">{{$teacher_attendence}}%</h4>
                   <p class="mb-0 fw-medium text-body">Attendance</p>
                 </div>
                 <span class="badge bg-label-success rounded-circle p-2">

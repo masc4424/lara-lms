@@ -217,7 +217,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 	@php
 	$examination_configuration_details_id  = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->examination_configuration_details_id  : '';
 	$course_id = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->course_id : '';
-	$group_name = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->group_name : '';
+
 	$total_number_question = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->total_number_question : '';
 	$pass_marks = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->pass_marks : '';
 	$have_same_marks = isset($examination_configuration_details[$i]) ? ($examination_configuration_details[$i]->question_marks ? 'on' : 'off') : '';
