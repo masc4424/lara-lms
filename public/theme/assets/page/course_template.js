@@ -225,6 +225,12 @@ $(function () {
         var fromControl = $(this).find('.form-control, .form-select');
         var formLabel = $(this).find('.form-label');
         var level = row+1;
+
+        // if(row > 5)
+        //   {
+        //     swal.close();
+        //   }
+
         fromControl.each(function (i) {
           var id = 'form-repeater-' + row;
           $(fromControl[i]).attr('id', id);
