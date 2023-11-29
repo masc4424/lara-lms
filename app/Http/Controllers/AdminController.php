@@ -102,7 +102,7 @@ class AdminController extends Controller
             })
 
 
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id')
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
 
 
 

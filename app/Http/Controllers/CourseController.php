@@ -82,9 +82,7 @@ class CourseController extends Controller
 
     public function index(Request $request)
     { 
-
-
-
+      
       if ($request->ajax()) {
 
         try

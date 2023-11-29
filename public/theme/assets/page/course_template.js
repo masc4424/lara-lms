@@ -206,6 +206,16 @@ $(function () {
               toastr.error(response.error);
             } else {
               loadDT(dt_ajax_table, config);
+              // Swal.fire({
+              //   title: "Success",
+              //   text:  "Course Temple",
+              //   icon: 'success',
+              //   customClass: {
+              //     confirmButton: 'btn btn-primary'
+              //   },
+              //   buttonsStyling: false
+              // }); 
+
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,

@@ -75,6 +75,7 @@ use Carbon\Carbon;
                       <th>STATUS</th>
                       <th>TIME</th>
                       <th>SECTION</th>
+                      <th>Location</th>
                       <th>ACTION</th>
                       
                     </tr>
@@ -117,7 +118,7 @@ use Carbon\Carbon;
 
                       <td>{{$value->se_name}}</td>
                       
-                   
+                      <td>{{$value->location}}</td>
                    
 
                       @if(($current_time > $start_time)&&($current_time < $end_time))
@@ -212,7 +213,7 @@ use Carbon\Carbon;
 
 
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
-    <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a>
+    <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
     <label style="margin-top:40px;"><b>Upcoming Task</b></label>
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
