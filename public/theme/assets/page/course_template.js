@@ -221,6 +221,7 @@ $(function () {
   if (formRepeater.length) {
     formRepeater.repeater({
       initEmpty: false,
+      isFirstItemUndeletable: true,
       show: function () {
         var fromControl = $(this).find('.form-control, .form-select');
         var formLabel = $(this).find('.form-label');
