@@ -18,6 +18,7 @@ return [
     'Currency' => 'Currency',
     'Course' => 'Course',
     'Courses' => 'Courses',
+    'CourseTemplate' => 'Course Template',
     'Category' => 'Categories',
     'SubCategory' => 'Sub Categories',
     'ChildCategory' => 'Child Categories',

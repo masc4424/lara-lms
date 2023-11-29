@@ -88,7 +88,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                   <div class="form-check d-flex align-items-center mb-3  @if($paragraph_contain_id == null) d-none @endif" id="categories">
                     <div class="col-md-12">
                       <div class="form-group mb-3">
-                        <a  href="{{Route('question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click for Add question in pevious contain<i class="text-primary ti ti-pencil"></i> </a>
+                        {{--<a  href="{{Route('question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click for Add question in pevious contain<i class="text-primary ti ti-pencil"></i> </a>--}}
 
                         <textarea id="editor99" name="passage" rows="2" class="form-control editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
                       </div>
@@ -458,7 +458,7 @@ $('#question_body').on('click','#today_add_qustion',function(){
 });
 
 /*deficalty qution course*/
-$('#question_body').on('click','#rem_qua_difficulty',function(){
+$('#question_body1').on('click','#rem_qua_difficulty',function(){
   if($('#i_difficulty').val()>1)
   {
     var i = parseInt($('#i_difficulty').val()) - 1;
@@ -474,7 +474,7 @@ $('#question_body').on('click','#rem_qua_difficulty',function(){
   
 });
 
-$('#question_body').on('click','#add_qua_difficulty',function(){
+$('#question_body1').on('click','#add_qua_difficulty',function(){
   var i = parseInt($('#i_difficulty').val()) + 1;
   $('#i_difficulty').val(i);
   $('#rem_qua_difficulty').prop('disabled',false);
