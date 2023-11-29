@@ -82,7 +82,7 @@
           
 
             <div class="col-md-4 mb-4">
-              <input type="text" name="name" id="name" value="" placeholder="name" class="form-control">
+              <input type="text" name="name" id="name" value="" placeholder="name" class="form-control" maxlength="15">
             </div>
 
            
@@ -106,6 +106,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th></th>
           <th>{{ __('adminstaticword.Start') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.End') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.Holiday') }} {{ __('adminstaticword.Name') }}</th>
