@@ -257,7 +257,6 @@ class ReportsContoller extends Controller
     public function course_report(Request $request)
     {
 
-
       $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
       $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
       $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -764,8 +763,8 @@ select
             ,c.course_code
             ,c.id
             ,sa.attendence_type
-            ,IF(sa.attendence_type = 1,1,0) prasent
-            ,IF(sa.attendence_type = 1,0,0) absent
+            ,IF(COALESCE(sa.attendence_type) = 1,1,0) prasent
+            ,IF(COALESCE(sa.attendence_type) = 0,1,0) absent
             ,IF(sa.attendence_type,0,1) no_mark
             ,r.date
         FROM
@@ -803,8 +802,8 @@ select
             ,c.course_code
             ,c.id
             ,sa.attendence_type
-            ,IF(sa.attendence_type = 1,1,0) prasent
-            ,IF(sa.attendence_type = 1,0,0) absent
+            ,IF(COALESCE(sa.attendence_type) = 1,1,0) prasent
+            ,IF(COALESCE(sa.attendence_type) = 0,1,0) absent
             ,IF(sa.attendence_type,0,1) no_mark
             ,r.date
         FROM

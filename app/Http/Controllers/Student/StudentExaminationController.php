@@ -39,6 +39,7 @@ class StudentExaminationController extends Controller
      */
     public function index(Request $request)
     {
+
         $exams = DB::table('adm_tran_examination as e')
         ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
@@ -276,7 +277,8 @@ class StudentExaminationController extends Controller
             $current_exam = StudentExaminationModel::get_student_examination($student_id, $id)->first();
         } else if(Auth::user()->user_type == 's') {
 
-            $current_exam = StudentExaminationModel::get_student_examination($student_id, $id)->first();
+            $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$id])->first();
+
         }
         else
         {
@@ -293,6 +295,8 @@ class StudentExaminationController extends Controller
     public function instruction(Request $request)
     {
 
+
+
         $exam_session = Session::get('exam_session');
         if(empty($exam_session)) 
         {
@@ -304,6 +308,7 @@ class StudentExaminationController extends Controller
     public function processing_exam(Request $request)
     {
         $exam_session = Session::get('exam_session');
+
 
 
         if(empty($exam_session)) 
