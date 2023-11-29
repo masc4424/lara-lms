@@ -297,14 +297,21 @@ class CourseTemplateController extends Controller
     }
   }
 
-  public function delete(Request $request)
+  public function delete(Request $request, $id)
   {
     if(!(Gate::check('All Permission') || Gate::check('course.templates.delete')))
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
-    Session::flash('success',trans('flash.DeletedSuccessfully'));
-    return redirect()->route('coursetemplate.index');
+    $courseTemp = CourseTemplateHeaderModel::where('course_template_header_id', $id)->delete();
+    if($courseTemp){
+      Session::flash('success',trans('flash.DeletedSuccessfully'));
+      return redirect()->route('coursetemplate.index');
+    } else {
+      Session::flash('error',"Some error occurred!");
+      return redirect()->route('coursetemplate.index');
+    }
+    
   }
 
   public function showHeiarchy($id)

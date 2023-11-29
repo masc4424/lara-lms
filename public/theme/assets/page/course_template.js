@@ -13,13 +13,26 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'course_template_header_id', width: '5%'},
         {data: 'name', name: 'name', width: '40%'},
         {data: 'is_active', name: 'is_active', width: '30%'},
         {data: 'action', name: 'action', width: '30%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
-          targets: 1,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -35,11 +48,14 @@ $(function () {
           }
         },
         { 
-          targets: 2, 
+          targets: 3, 
           orderable:  false
         }
       ],
-      order: []
+      order: [],
+      select:{
+        style:"milti",
+      },
     };
     loadDT(dt_ajax_table, config);
   }
@@ -221,6 +237,7 @@ $(function () {
   if (formRepeater.length) {
     formRepeater.repeater({
       initEmpty: false,
+      isFirstItemUndeletable: true,
       show: function () {
         var fromControl = $(this).find('.form-control, .form-select');
         var formLabel = $(this).find('.form-label');
