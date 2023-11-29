@@ -70,7 +70,7 @@
 
 @section('scripts')
 <script>
-var ajaxPageUrl = "{{route('course.page',$row->id)}}";
+var ajaxPageUrl = "{{route('student.course.page',$row->id)}}";
 var ajaxAnnouncementUrl = "{{route('student.course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 var ajaxCreateSectionUrl = "{{route('course.create_section',$row->id)}}";

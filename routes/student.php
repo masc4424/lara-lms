@@ -76,6 +76,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
         Route::prefix('pages')->group(function (){
             Route::any('/{id}','CourseController@page')->name('student.course.page')->where('id', '[0-9]+');
+            Route::any('/viewpage/{id}/{course_id}','CourseController@viewpage')->name('student.pages.viewpage');
         });
 
         Route::prefix('announcement')->group(function (){

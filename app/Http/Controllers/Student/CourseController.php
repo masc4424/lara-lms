@@ -435,6 +435,7 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
+                      ->where('cp.is_active', 'y')
                       ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
       if(isset($request->sortby) && $request->sortby) {
@@ -450,21 +451,18 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
       return DataTables::of($pages)
             ->addIndexColumn()
             ->addColumn('action', function($row){
-                $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">';
+              //  $btn = '<div class="d-inline-block"><a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a><div class="dropdown-menu dropdown-menu-end m-0">';
 
-                            //$btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                            //$btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a><div class="dropdown-divider"></div>';
 
+                            
+                            
+                       //     $btn .= '<form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->course_page_id).'" method="post">'.csrf_field().'<button type="submit" class="dropdown-item text-danger">Delete</button></form>';
+               // $btn .= '</div></div>';
 
-                            $btn .= '<div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->course_page_id).'" method="post">
-                            '.csrf_field().'
-                            <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>
-                        </div>
-                        </div>';
-                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
+                $btn = '<a href="'.route('student.pages.viewpage', ['id' => $row->course_page_id, 'course_id' => $row->course_id]).'" class="btn btn-label-primary">'.__('adminstaticword.View').' '.__('adminstaticword.Pages').'</a>';
+
+              //  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
                 return $btn;
             })
             ->rawColumns(['action'])
@@ -476,6 +474,16 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
       $this->data['tab_content'] = view(view_student.'.course.tabs.pages', $this->data)->render();
       return view(view_student.'.course.form', $this->data);
     }
+  }
+
+  public function viewpage(Request $request, $id)
+  {
+    $this->data['id'] = $id;
+    $this->data['row'] = CoursePageModel::findOrFail($id);
+    $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Pages');
+    $this->data['parent_title'] = __('adminstaticword.Pages');
+    $this->data['route_list'] = route('student.course.page',$request->course_id);
+    return view(view_student.'.course.viewpage', $this->data);
   }
 
 }
