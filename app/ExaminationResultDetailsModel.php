@@ -36,19 +36,36 @@ class ExaminationResultDetailsModel extends Model
 				se.student_id,
 				qo.question_id,
 				q.question_type_id,
+				CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL 
+                THEN 
 				CASE WHEN(
 						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
-				) THEN 1 WHEN(
+				) THEN 'c' WHEN(
 						q.question_type_id = 2 AND(
-								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) OR FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
 						)
-				) THEN 1 WHEN(
+				) THEN 'c' 
+
+				WHEN(
+						q.question_type_id = 2 AND(
+								NOT FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN 'p' 
+				WHEN(
+						q.question_type_id = 2 AND(
+								 FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and NOT FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN 'p' 
+
+				WHEN(
 						q.question_type_id = 1 AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-				) THEN 1 WHEN(
+				) THEN 'c' WHEN(
 						q.question_type_id = 3 AND mtch_ans.is_correct = 1
-				) THEN 1 WHEN(
+				) THEN 'c' WHEN(
 						q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
-				) THEN '1' ELSE '0'
+				) THEN 'c' ELSE 'i'
+                END
+                ELSE NULL                
 				END AS answer_status,
 				CASE WHEN(
 						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8) ,CONVERT(CAST(ans1 as BINARY) USING utf8) )
