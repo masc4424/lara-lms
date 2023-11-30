@@ -226,6 +226,18 @@ class StudentController extends Controller
             $insertData['detail'] = $request->detail;
             $data = User::create($insertData);
             $data->save();
+
+            /*Generate student Id*/
+
+            $lastStudentId = DB::table('adm_user_generate_id')->where('is_active','y')->first();
+
+            $system_generte_id = $lastStudentId->student_id_prefix.''.str_pad($lastStudentId->last_student_id, 4, '0', STR_PAD_LEFT);
+            DB::table('adm_user_generate_id')->where('is_active','y')->update(['last_student_id'=>$lastStudentId->last_student_id+1]);
+            DB::table('adm_student')->insert(['system_generte_id'=>$system_generte_id,'user_id'=>$data->id]);
+
+
+
+
             $insertId = $data->id;
             $role_array = $request->input('role');
             $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>2,'model_type'=>'App\User','model_id'=>$insertId]);

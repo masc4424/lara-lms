@@ -257,8 +257,6 @@ $( document ).ready(function() {
     // --------------------------------------------------------------------------------------------------
     function fetchEvents(info, successCallback) {
       // Fetch Events from API endpoint reference
-      var programId = $('#program').val();
-      var teacher = $('#teacher').val();
       var course = $('#course').val();
       var section = $('#section').val();
 
@@ -268,7 +266,7 @@ $( document ).ready(function() {
         },
         url: APP_URL+'/teacher/routine/fetch-events',
         type:"get",
-        data:{programId:programId,teacher:teacher,course:course,section:section},
+        data:{course:course,section:section},
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();

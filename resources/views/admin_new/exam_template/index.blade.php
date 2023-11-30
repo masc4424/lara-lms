@@ -1,4 +1,6 @@
 @extends(view_admin.'/layouts.master')
+@section('parent_url', '#')
+@section('parent_title', __('adminstaticword.Examinations'))
 @section('title', __('adminstaticword.ExamTemplate'))
 @section('body')
 
@@ -40,7 +42,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th><input type="checkbox" name=""></th>
+          <th></th>
           <th>{{ __('adminstaticword.ExamTemplate') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
      

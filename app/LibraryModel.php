@@ -5,6 +5,8 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
+use Auth;
+
 use DB;
 
 class LibraryModel extends Model
@@ -44,7 +46,7 @@ class LibraryModel extends Model
 
 	public Static function getSelectOption()
     {
-    	$result =  LibraryModel::where('status','on')->select('library_id as id','name')->get();
+    	$result =  LibraryModel::where('is_active','y')->where('client_id',Auth::User()->client_id)->select('library_id as id','name')->get();
     	return $result;
     }
 

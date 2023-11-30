@@ -297,14 +297,32 @@ class CourseTemplateController extends Controller
     }
   }
 
-  public function delete(Request $request)
+  public function delete(Request $request, $id)
   {
     if(!(Gate::check('All Permission') || Gate::check('course.templates.delete')))
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
-    Session::flash('success',trans('flash.DeletedSuccessfully'));
-    return redirect()->route('coursetemplate.index');
+
+
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+
+        $courseTemp = CourseTemplateHeaderModel::where('course_template_header_id', $id)->first();
+        $value = CourseTemplateHeaderModel::where('course_template_header_id',$id)->delete();   
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.CourseTemplate')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$courseTemp->name])]);
+
+            
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+
+    
   }
 
   public function showHeiarchy($id)

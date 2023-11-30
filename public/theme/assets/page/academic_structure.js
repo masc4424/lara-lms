@@ -53,6 +53,7 @@ $(function () {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
+      //return true;
       var data = $(form).serialize();
       $.ajax({
         url: $(form).attr('action'),
@@ -80,7 +81,11 @@ $(function () {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
-            });
+           }).then(function (result) {
+            if(result.value) {
+              window.location.href = response.readnotification_url;
+            }
+           });
           } 
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {

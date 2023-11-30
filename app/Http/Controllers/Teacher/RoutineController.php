@@ -17,7 +17,7 @@ use App\Course;
 use App\SectionModel;
 use Carbon\Carbon;
 use App\RoutineHeaderModel;
-
+use App\Terms;
 use App\RoutineModel;
 
 
@@ -38,7 +38,11 @@ class RoutineController extends Controller
       $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
       $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-
+      $this->data['courses'] = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
+                                      ->where('courses.client_id', Auth::User()->client_id)
+                                      ->where('cs.user_id', Auth::User()->id)
+                                      ->groupBy('courses.id')
+                                      ->get(['courses.id','courses.title']);
       return view(view_teacher.'.routine.index',$this->data);
     }
 
@@ -55,27 +59,15 @@ class RoutineController extends Controller
 
                             if($request->programId)
                             {
-                             
                               $calendar_events =  $calendar_events->where('routine.program_id',$request->programId);
-
-                            }
-                            if($request->teacher)
-                            {
-
-                              $calendar_events =  $calendar_events->where('routine.user_id',$request->teacher);
-
                             }
                             if($request->course)
                             {
-
                               $calendar_events =  $calendar_events->where('routine.course_id',$request->course);
-
                             }
                             if($request->section)
                             {
-                             
                               $calendar_events =  $calendar_events->where('routine.section_id',$request->section);
-
                             }
                             if(Auth::User()->user_type != 'c')
                             {

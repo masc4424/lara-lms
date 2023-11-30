@@ -36,6 +36,25 @@
 </div>
 @endif
 
+<div class="row g-2">
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="course" name="course_id" class="form-select select2 filter_data" data-next-id="section" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="" data-allow-clear="true" data-placeholder="Course">
+        <option value="">Course</option>
+        @foreach($courses as $course)
+        <option value="{{$course->id}}">{{$course->title}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="section" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Section">
+        <option value="">Section</option>
+      </select>
+    </div>
+  </div>
+</div>
 
 <div class="card app-calendar-wrapper">
   <div class="row g-0">

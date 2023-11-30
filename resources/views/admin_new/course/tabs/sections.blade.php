@@ -10,56 +10,62 @@
 </div>
 
 <div class="col-md-12" id="section-container">
-  @foreach($course_users as $row_key => $course_user)
-  <form id="validation-form-{{$row_key}}" class="row g-1" method="post">  
-  {{ csrf_field() }}
-  <input type="hidden" name="mode" value="edit">
-  <div class="card mt-3">
-    <div class="card-body">
-      <div class="flex-row">
-        <div class="col d-inline-block float-end">
-          <a href="javascript:void(0);" class="btn-icon item-edit" data-row="{{$row_key}}"><i class="text-primary ti ti-pencil"></i></a>
-          <a href="javascript:void(0);" class="btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-          <div class="dropdown-menu dropdown-menu-end m-0">
-            <button type="submit" class="dropdown-item text-danger">Delete</button>
+  @if(isset($course_users) && count($course_users) > 0)
+    @foreach($course_users as $row_key => $course_user)
+    <form id="validation-form-{{$row_key}}" class="row g-1" method="post">  
+    {{ csrf_field() }}
+    <input type="hidden" name="mode" value="edit">
+    <div class="card mt-3">
+      <div class="card-body">
+        <div class="flex-row">
+          <div class="col d-inline-block float-end">
+            <a href="javascript:void(0);" class="btn-icon item-edit" data-row="{{$row_key}}"><i class="text-primary ti ti-pencil"></i></a>
+            <a href="javascript:void(0);" class="btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+            <div class="dropdown-menu dropdown-menu-end m-0">
+              <button type="submit" class="dropdown-item text-danger">Delete</button>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="clearfix"></div>
-      <div class="row">
-        <div class="col mb-3">
-          <div class="form-group">
-            <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }}<span class="text-danger">*</span></label>
+        <div class="clearfix"></div>
+        <div class="row">
+          <div class="col mb-3">
             <div class="form-group">
-              <select id="section_id{{$row_key}}" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a section" disabled>
-                <option value="">Select a section</option>
-                @foreach($sections as $section)
-                <option value="{{$section->section_id}}" {{($section->section_id==$course_user->section_id) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
+              <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }}<span class="text-danger">*</span></label>
+              <div class="form-group">
+                <select id="section_id{{$row_key}}" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a section" disabled>
+                  <option value="">Select a section</option>
+                  @foreach($sections as $section)
+                  <option value="{{$section->section_id}}" {{($section->section_id==$course_user->section_id) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="col mb-3">
+            <label for="course_code" class="form-label">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Teachers') }}</label>
+            <div class="form-group">
+              <select id="teacher_id{{$row_key}}" name="teacher_id[]" class="form-select select2" data-allow-clear="true" multiple disabled>
+                @foreach($teachers as $teacher)
+                <option value="{{$teacher->id}}" @if(in_array($teacher->id, explode(',', $course_user->teacher_id))) selected @endif>{{$teacher->full_name}}</option>
                 @endforeach
               </select>
             </div>
           </div>
         </div>
-        <div class="col mb-3">
-          <label for="course_code" class="form-label">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Teachers') }}</label>
-          <div class="form-group">
-            <select id="teacher_id{{$row_key}}" name="teacher_id[]" class="form-select select2" data-allow-clear="true" multiple disabled>
-              @foreach($teachers as $teacher)
-              <option value="{{$teacher->id}}" @if(in_array($teacher->id, explode(',', $course_user->teacher_id))) selected @endif>{{$teacher->full_name}}</option>
-              @endforeach
-            </select>
-          </div>
+        <div class="col-12 d-none" id="action{{$row_key}}">
+          <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+            Update
+          </button>
+          <a href="{{route('course.section', $row->id)}}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
         </div>
       </div>
-      <div class="col-12 d-none" id="action{{$row_key}}">
-        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-          Update
-        </button>
-        <a href="{{route('course.section', $row->id)}}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
-      </div>
     </div>
+    </form>
+    @endforeach
+  @else
+  <div class="mt-3 text-center">
+    No sections available
   </div>
-</form>
-  @endforeach
+  @endif
 </div>
 

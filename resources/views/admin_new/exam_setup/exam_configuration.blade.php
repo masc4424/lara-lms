@@ -217,7 +217,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 	@php
 	$examination_configuration_details_id  = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->examination_configuration_details_id  : '';
 	$course_id = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->course_id : '';
-	$group_name = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->group_name : '';
+
 	$total_number_question = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->total_number_question : '';
 	$pass_marks = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->pass_marks : '';
 	$have_same_marks = isset($examination_configuration_details[$i]) ? ($examination_configuration_details[$i]->question_marks ? 'on' : 'off') : '';
@@ -227,6 +227,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 	$have_partial_marks = isset($examination_configuration_details[$i]) ? ($examination_configuration_details[$i]->partial_marks ? 'on' : 'off') : 'off';
 	$partial_marks = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->partial_marks : '';
 	$duration = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->duration_in_minutes : '';
+	$group_name = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->group_name : '';
 	$max_attempt_question = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->max_attempt_question : '';
 	$note = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->note : '';
 	$class = ($exam_template_type != 'snt') ? 'col-md-2' : 'col-md-3';
@@ -235,7 +236,12 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 	<div class="card mt-3">
 		<div class="card-body">
 			<div class="col-12">
-				<h6>Section 0{{$i+1}}</h6>
+				<div class="col-md-6 col-xs-12 m-1">
+					<label class="form-label" for="total_number_question">Section Name<span class="text-danger">*</span></label>
+					<input required="" name="group_name[{{$i}}]" type="text" Value="{{ $group_name !='' ? $group_name  : 'Section 0'.($i+1)}}" data-index="1" class="form-control" placeholder="">
+				</div>
+
+
 				<hr class="mt-0" />
 			</div>
 			<div class="row px-1">

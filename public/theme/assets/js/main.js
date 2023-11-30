@@ -410,6 +410,26 @@ if (document.getElementById('layout-menu')) {
     });
   },3000);
 
+  function GetTextFromHtml(html) {  
+    var dv = document.createElement("DIV");  
+    dv.innerHTML = html;  
+    return dv.textContent || dv.innerText || "";  
+  }
+
+  $.validator.addMethod("ckrequired", function (value, element) {  
+    var idname = $(element).attr('id');  
+    var editor = CKEDITOR.instances[idname];  
+    var ckValue = GetTextFromHtml(editor.getData()).replace(/<[^>]*>/gi, '').trim();  
+    if (ckValue.length === 0) {  
+    //if empty or trimmed value then remove extra spacing to current control  
+            $(element).val(ckValue);  
+        } else {  
+    //If not empty then leave the value as it is  
+            $(element).val(editor.getData());  
+        }  
+        return $(element).val().length > 0;  
+  }, "This field is required");
+
   $(document).on('change', 'select#academic_group_id', function() {
     var levelSelector = $('select#academic_struct_id');
     var id =$(this).val();
@@ -588,6 +608,9 @@ if (document.getElementById('layout-menu')) {
   $('body').on('click', function (e) {
     $("[data-bs-toggle='popover']").popover('hide'); 
   });
+  $(document).on('shown.bs.modal','#backDropModal', function () {
+    $(this).find('.modal-footer').removeClass('d-none');
+  })
 
   $(document).on('hide.bs.modal','#backDropModal', function () {
     loadSelect2();
@@ -860,6 +883,7 @@ function loadDT(table_id, config)
     },
     processing    : true,
     serverSide    : true,
+    //stateSave     : true,
     scrollX       : true,
     scrollY       : false,
     paging        : true,
@@ -871,6 +895,9 @@ function loadDT(table_id, config)
     columnDefs    : config.columnDefs,
     select        : config.select,
     bDestroy      : true,
+    initComplete  : function() {
+      $('.dataTables_filter input[type="search"]').css({ 'width': '270px', 'display': 'inline-block' });
+    },
     fnDrawCallback: function (settings) {
       $('.dataTables_filter input').attr('maxlength', 15);
       if($(table_id).find('.dataTables_empty').length==0) {
@@ -1091,11 +1118,3 @@ function ajaxError(msg) {
     return msg;
   }
 }
-
-$(".modal-body").on('click','.select2',function(){
-$(".select2-search__field").prop('maxlength','30');
-});
-
-// $(document).on('click', '.select2', function() {
-//   $(".select2-search__field").prop('maxlength','30');
-// });
