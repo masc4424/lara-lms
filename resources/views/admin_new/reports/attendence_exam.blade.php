@@ -36,7 +36,7 @@
               <div class="row m-2">
                 <div class="col-md-6">
 
-                  <input type="text" id="mobile" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="32"  value="{{request()->mobile }}"/>
+                  <input type="text" id="mobile" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="15"  value="{{request()->mobile }}"/>
 
                   
                 </div>
