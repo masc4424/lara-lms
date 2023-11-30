@@ -70,6 +70,7 @@ $(function () {
     }
   });
   $('#validation-form').validate({
+    ignore: [],  
     rules: {
       title: {
         required: true,
@@ -78,6 +79,9 @@ $(function () {
         required: true,
       },
       media_content: {
+        ckrequired: true,
+      },
+      media_content_url: {
         required: true,
         url: true,
       }
@@ -90,7 +94,10 @@ $(function () {
         required: "Please enter title",
       },
       media_content: {
-        required: "This field is required",
+        ckrequired: "Please enter content",
+      },
+      media_content_url: {
+        required: "This enter an url",
         url: "Please enter a validate url"
       }
     },
@@ -106,9 +113,7 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-});
 
-$(function () {
   var searchContentWrapper = $('.input-group'),
     searchContent = $('.search-content'),
     contentBackdrop = $('.content-backdrop');
@@ -399,7 +404,6 @@ async function initDataList(courseId, templateId, structId)
       url: ajaxUrl,
       success:function(data){
         resolve(data.html);
-        console.log(globalTemplateId,globalStructId);
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         Swal.fire({title: 'Error!', text: errorThrown, icon: 'warning', confirmButtonText: 'Ok'})
