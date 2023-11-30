@@ -86,6 +86,7 @@ class ExaminationModel extends Model
 	{
 
 
+
 		
 
 		$sql = "SELECT
@@ -94,10 +95,10 @@ class ExaminationModel extends Model
     sum(COALESCE(rd.weightage)) as get_marks,
     if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
     sum(if(rd.answer_status='c',1,0)) as get_correct,
-    sum(if(se.is_student_answered ='n',1,0)) as not_attempted,
+    ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
     ecd.max_attempt_question as total_question,
    	
-   	sum(if(se.is_student_answered ='y',1,0)) - sum(if(rd.answer_status='c',1,0)) as get_incorrect,
+   sum(if(rd.answer_status='i',1,0))  as get_incorrect,
 
     ecd.pass_marks,
     

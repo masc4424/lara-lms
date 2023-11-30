@@ -82,9 +82,7 @@ class CourseController extends Controller
 
     public function index(Request $request)
     { 
-
-
-
+      
       if ($request->ajax()) {
 
         try
@@ -984,7 +982,8 @@ class CourseController extends Controller
         }
       }
     } else {
-      $this->data['row'] = Course::find($id);
+
+            $this->data['row'] = Course::find($id);
         $course_sections = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                       ->join('users','users.id','cu.user_id')
@@ -1039,12 +1038,15 @@ class CourseController extends Controller
         $students = DB::table('adm_tran_course_student as cs')
                       ->join('users as u','u.id','cs.user_id')
                       ->Join('adm_mst_section as s','s.section_id','cs.section_id')
-                      ->Join('adm_tran_program_student as ps','ps.user_id','cs.user_id')
+                      ->leftJoin('adm_tran_program_student as ps','ps.user_id','cs.user_id')
+
                       ->where('cs.client_id', Auth::User()->client_id)
                       ->where('cs.course_id', $id)
                       ->where('cs.section_id', $sid)
                       ->select(['course_student_id','email','roll_no'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
+
+
           return DataTables::of($students)
           ->addIndexColumn()
           ->addColumn('action', function($row){
@@ -1062,14 +1064,16 @@ class CourseController extends Controller
           ->rawColumns(['action'])
           ->make(true);
       } else {
-        $students = User::Join('adm_tran_program_student as ps','ps.user_id','users.id')
+
+
+        $students = User::join('adm_student','adm_student.user_id','users.id')
                       ->where('users.client_id', Auth::User()->client_id)
-                      ->whereNotIn('users.id',function($query) use($id, $sid) {
-                        $query->select('cs.user_id')
-                              ->from('adm_tran_course_student as cs')
-                              ->where('cs.course_id',$id);
-                      })
-                      ->select(['users.id as student_id','email','roll_no'])
+                      ->where('users.status','1')
+                      ->where('users.verified','1')
+                      ->where('users.user_type','s')
+                      ->where('users.is_deleted','n')
+
+                      ->select(['users.id as student_id','email','adm_student.system_generte_id as roll_no'])
                       ->selectRaw("CONCAT(users.fname, ' ', users.lname) AS student_name")->get();
         return DataTables::of($students)
               ->addIndexColumn()

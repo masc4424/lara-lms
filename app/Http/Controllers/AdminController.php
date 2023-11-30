@@ -45,6 +45,7 @@ class AdminController extends Controller
         if( Auth::User()->user_type == 't')
         {
 
+
             $start_date = date('Y-m-d');
             $end_date = Carbon::createFromFormat('Y-m-d', $start_date)->subMonth(1)->format('Y-m-d');
 
@@ -102,7 +103,7 @@ class AdminController extends Controller
             })
 
 
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id')
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
 
 
 
@@ -158,7 +159,6 @@ class AdminController extends Controller
         {
 
 
-
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
             
@@ -183,20 +183,21 @@ class AdminController extends Controller
            ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
            ->join('adm_tran_course_student as cs',function($join){
             $join->on('cs.course_id','adm_tran_routine.course_id')
-            ->on('cs.section_id','adm_tran_routine.section_id');
+            ->on('cs.section_id','adm_tran_routine.section_id')
+            ->where('cs.user_id',Auth::User()->id);
           
             })
 
            ->leftJoin('adm_trn_student_attendence as sa',function($join){
             $join->on('sa.routine_id','adm_tran_routine.routine_id')
-            ->where('cs.user_id',Auth::User()->id);
+            ->where('sa.student_id',Auth::User()->id);
             })
 
 
             ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','rh.location')
 
 
-            ->where('cs.user_id',Auth::User()->id)
+            ->where('sa.student_id',Auth::User()->id)
 
             ->where('date',date('Y-m-d'))
            
@@ -257,8 +258,8 @@ class AdminController extends Controller
                 ,c.course_code
                 ,c.id
                 ,sa.attendence_type
-                ,IF(sa.attendence_type = 1,1,0) prasent
-                ,IF(sa.attendence_type = 1,0,0) absent
+                ,IF(COALESCE(sa.attendence_type) = 1,1,0) prasent
+                ,IF(COALESCE(sa.attendence_type) = 0,1,0) absent
                 ,IF(sa.attendence_type,0,1) no_mark
                 ,r.date
                 FROM

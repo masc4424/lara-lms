@@ -13,6 +13,10 @@ class StudentExaminationModel extends Model
 
 	public Static function get_student_examination($student_id,$search_param=array())
 	{
+
+
+
+
 		$current_datetime = date('Y-m-d H:i:s');
 
 
@@ -21,6 +25,8 @@ class StudentExaminationModel extends Model
 								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
 								 ->where('asgn_exm.student_id', '=', $student_id);
+
+
 		
 		if(isset($search_param['examination_id']) && !empty($search_param['examination_id'])) {
 			$sql_obj = $sql_obj->where('asgn_exm.examination_id', '=', $search_param['examination_id']);
