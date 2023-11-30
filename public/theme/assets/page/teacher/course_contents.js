@@ -88,6 +88,134 @@ $(function () {
   });
 });
 
+$(function () {
+  var searchContentWrapper = $('.input-group'),
+    searchContent = $('.search-content'),
+    contentBackdrop = $('.content-backdrop');
+
+  if (searchContent.length) {
+    // Filter config
+    var filterConfig = function (data) {
+      return function findMatches(q, cb) {
+        let matches;
+        matches = [];
+        data.filter(function (i) {
+          if (i.name.toLowerCase().startsWith(q.toLowerCase())) {
+            matches.push(i);
+          } else if (
+            !i.name.toLowerCase().startsWith(q.toLowerCase()) &&
+            i.name.toLowerCase().includes(q.toLowerCase())
+          ) {
+            matches.push(i);
+            matches.sort(function (a, b) {
+              return b.name < a.name ? 1 : -1;
+            });
+          } else {
+            return [];
+          }
+        });
+        cb(matches);
+      };
+    };
+
+    // Search API AJAX call
+    var searchData = $.ajax({
+      url: '/search-content/' + globalCourseId, //? Use your own search api instead
+      dataType: 'json',
+      async: false
+    }).responseJSON;
+    // Init typeahead on searchContent
+    searchContent.each(function () {
+      var $this = $(this);
+      searchContent
+        .typeahead(
+          {
+            hint: false,
+            classNames: {
+              menu: 'tt-menu navbar-search-suggestion',
+              cursor: 'active',
+              suggestion: 'suggestion d-flex justify-content-between px-3 py-2 w-100'
+            }
+          },
+          // ? Add/Update blocks as per need
+          // Pages
+          {
+            name: 'content',
+            display: 'name',
+            limit: 5,
+            source: filterConfig(searchData.content),
+            templates: {
+              header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Course Content</h6>',
+              suggestion: function ({ url, icon, name }) {
+                return (
+                  '<a href="' +
+                  url +
+                  '">' +
+                  '<div>' +
+                  '<i class="ti ' +
+                  icon +
+                  ' me-2"></i>' +
+                  '<span class="align-middle">' +
+                  name +
+                  '</span>' +
+                  '</div>' +
+                  '</a>'
+                );
+              },
+              notFound:
+                '<div class="not-found px-3 py-2">' +
+                '<h6 class="suggestions-header text-primary mb-2">Course Content</h6>' +
+                '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
+                '</div>'
+            }
+          }
+        )
+        //On typeahead result render.
+        .bind('typeahead:render', function () {
+          // Show content backdrop,
+          //contentBackdrop.addClass('show').removeClass('fade');
+        })
+        // On typeahead select
+        .bind('typeahead:select', function (ev, suggestion) {
+          // Open selected page
+          if (suggestion.url) {
+            window.location = suggestion.url;
+          }
+        })
+        // On typeahead close
+        .bind('typeahead:close', function () {
+          // Clear search
+          searchContent.val('');
+          $this.typeahead('val', '');
+          // Hide search input wrapper
+          searchContentWrapper.addClass('d-none');
+          // Fade content backdrop
+          //contentBackdrop.addClass('fade').removeClass('show');
+        });
+
+      // On searchContent keyup, Fade content backdrop if search input is blank
+      searchContent.on('keyup', function () {
+        if (searchContent.val() == '') {
+          //contentBackdrop.addClass('fade').removeClass('show');
+        }
+      });
+    });
+
+    // Init PerfectScrollbar in search result
+    var psSearch;
+    $('.navbar-search-suggestion').each(function () {
+      psSearch = new PerfectScrollbar($(this)[0], {
+        wheelPropagation: false,
+        suppressScrollX: true
+      });
+    });
+
+    searchContent.on('keyup', function () {
+      psSearch.update();
+    });
+  }
+});
+
 $(document).on('click', '.form-open', function() {
   var title = $(this).data('title'),
       type = $(this).data('type'),
