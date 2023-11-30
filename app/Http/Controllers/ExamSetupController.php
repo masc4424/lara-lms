@@ -174,7 +174,7 @@ class ExamSetupController extends Controller
                 else if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                 {
                
-                  $btn.= '<a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit">Progress Result</a>';
+                  $btn.= '<a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
                  
                 }
                 return $btn;
