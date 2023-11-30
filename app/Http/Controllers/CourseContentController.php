@@ -200,6 +200,11 @@ class CourseContentController extends Controller
     }
   }
 
+  protected function get_structure_hierarchy($structures,$parent_id)
+  {
+    
+  }
+
   public function content_structure(Request $request, $id, $sid=NULL)
   {
     $this->data['id'] = $id;
