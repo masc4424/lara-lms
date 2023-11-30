@@ -484,14 +484,14 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/section-by-course','CourseController@getSectionsByCourse')->name('course.section_by_course');
 
             Route::prefix('contents')->group(function (){
-                Route::any('/{id}','CourseController@content')->name('course.content')->where('id', '[0-9]+');
-                Route::any('/structure/{id}/{sid?}','CourseController@content_structure')->name('course.content_structure');
-                Route::any('delete-structure/{id}/{sid}','CourseController@delete_structure')->name('course.delete_structure');
-                Route::post('/change-structure-status','CourseController@change_structure_status')->name('course.structure_change_status');
-                Route::any('/data/{id}/{sid}/{cid?}','CourseController@content_data')->name('course.content_data');
-                Route::any('view/{id}/{content_session_id}','CourseController@view_content')->name('course.view_content');
-                Route::any('delete/{id}/{content_session_id}','CourseController@delete_content')->name('course.delete_content');
-                Route::post('/change-content-status','CourseController@change_content_status')->name('course.content_change_status');
+                Route::any('/{id}','CourseContentController@content')->name('course.content')->where('id', '[0-9]+');
+                Route::any('/structure/{id}/{sid?}','CourseContentController@content_structure')->name('course.content_structure');
+                Route::any('delete-structure/{id}/{sid}','CourseContentController@delete_structure')->name('course.delete_structure');
+                Route::post('/change-structure-status','CourseContentController@change_structure_status')->name('course.structure_change_status');
+                Route::any('/data/{id}/{sid}/{cid?}','CourseContentController@content_data')->name('course.content_data');
+                Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('course.view_content');
+                Route::any('delete/{id}/{content_session_id}','CourseContentController@delete_content')->name('course.delete_content');
+                Route::post('/change-content-status','CourseContentController@change_content_status')->name('course.content_change_status');
             });
 
             Route::prefix('students')->group(function (){
@@ -589,7 +589,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/', 'RoutineController@index')->name('routine.index');
             Route::any('/fetch-events', 'RoutineController@fetch_events')->name('routine.fetch_events');
             Route::any('/create', 'RoutineController@create')->name('routine.create');
-            
+            Route::post('/delete','RoutineController@deleteRoutine')->name('routine.delete');
             Route::any('/route_schedule', 'RoutineController@routeSchedule')->name('routine.route_schedule');
             Route::post('/route_schedule/delete/{id}','RoutineController@routeScheduleDelete')->name('routine.routeScheduleDelete');
             Route::post('/route_schedule/change-status','TermsController@schduleChangeStatus')->name('routine.schduleChangeStatus');

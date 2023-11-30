@@ -120,7 +120,7 @@ class QuestionController extends Controller
                                 <a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                                 <div class="dropdown-divider"></div>
                                 
-                                <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->question_id).'" method="post">
+                                <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>

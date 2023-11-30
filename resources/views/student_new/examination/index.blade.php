@@ -106,6 +106,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th></th>
           <th>{{ __('adminstaticword.ExaminationName') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.Category') }}</th>

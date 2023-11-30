@@ -11,7 +11,12 @@ class CourseTemplateHeaderModel extends Model
 
     protected $table = 'adm_tran_course_template_header';
     protected $primaryKey = 'course_template_header_id';
-    protected $fillable = ['name', 'is_active']; 
+    protected $fillable = ['name', 'is_active'];
+
+    
+
+
+
 }
 
 

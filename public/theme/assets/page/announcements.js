@@ -13,6 +13,7 @@ $(function () {
         emptyTable: "<div class='mt-4 mb-3'>No "+page.toLowerCase()+" added yet. Click on the button below to add new one</div><div class='mb-4'>"+$('.create-button').html()+"</div>",
       },
       columns: [
+        {data: 'announcements_id', width: '5%'},
         {data: 'title', name: 'title', width: '20%'},
         {data: 'created_by', name: 'created_by', width: '20%'},
         {data: 'program', name: 'program', width: '20%'},
@@ -22,7 +23,19 @@ $(function () {
       ],
       columnDefs: [
         {
-          targets: 4,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -38,11 +51,14 @@ $(function () {
           }
         },
         { 
-          targets: 5, 
+          targets: 6, 
           orderable:  false
         }
       ],
       order: [],
+      select: {
+        style: 'multi'
+      },
       fnDrawCallback: function (settings) {
         if($(dt_ajax_table).find('.dataTables_empty').length==0) {
           $(".create-button").removeClass('d-none')

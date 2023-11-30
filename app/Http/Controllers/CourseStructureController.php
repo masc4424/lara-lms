@@ -295,12 +295,18 @@ class CourseStructureController extends Controller
     // }
     $current_session = 1;
     $media_type = MediaTypeModel::where('media_type_id', '=', $request->media_type_id)->first();
+    $media_content = NULL;
+    if(isset($request->media_content)) {
+      $media_content = $request->media_content;
+    } else if(isset($request->media_content_url)) {
+      $media_content = $request->media_content_url;
+    }
     if(isset($request->course_structure_content_session_id)) {
       $course_structure_content_session = CourseStructureContentSessionModel::findOrFail($request->course_structure_content_session_id);
       $course_content = CourseContentModel::findOrFail($course_structure_content_session->course_content_id);
       $input_content = [
         'media_title' => $request->media_title,
-        'media_content' => isset($request->media_content) ? $request->media_content : NULL,
+        'media_content' => $media_content,
         'updated_by' => Auth::user()->id
       ];
       $course_content->update($input_content);
@@ -335,7 +341,7 @@ class CourseStructureController extends Controller
       $input_content = [
         'media_type_id' => $request->media_type_id,
         'media_title' => $request->media_title,
-        'media_content' => isset($request->media_content) ? $request->media_content : NULL,
+        'media_content' => $media_content,
         'created_by' => Auth::user()->id
       ];
       $course_content_id = CourseContentModel::insertGetId($input_content);

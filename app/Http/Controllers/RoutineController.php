@@ -313,7 +313,7 @@ class RoutineController extends Controller
               WHERE t1.routine_header_id=".$routineInsertId."
               ) as t1 where active_day=1;"
           );
-          Session::flash('success',trans('flash.Added'));
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Routine')]));
           return redirect()->route('routine.index');
         }
         else
@@ -626,7 +626,32 @@ class RoutineController extends Controller
 
   }
 
-
+  /**
+   * Remove the specified resource from storage.
+   *
+   * @param  \App\User  $user
+   * @return \Illuminate\Http\Response
+   */
+  public function deleteRoutine(Request $request)
+  {
+    // if(!(Gate::check('All Permission') || Gate::check('user.delete')))
+    // {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->id) {
+      DB::beginTransaction();
+      try {
+        $data = $temp_data = RoutineModel::findOrFail($request->id);
+        $data->delete();
+        DB::commit();
+        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
 
   public function routeScheduleDelete(Request $request,$id)
   {

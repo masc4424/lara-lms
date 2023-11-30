@@ -15,6 +15,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'examination_id', width: '5%'},
         {data: 'exam_name', name: 'exam_name', width: '20%'},
         {data: 'exam_scheduled_status', name: 'exam_scheduled_status'},
         {data: 'exam_type', name: 'exam_type'},
@@ -26,7 +27,19 @@ $(function () {
       ],
       columnDefs  : [
         {
-          targets: 1,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['exam_scheduled_status'];
             var $status = {
@@ -44,11 +57,14 @@ $(function () {
           }
         },
         { 
-          targets: 3 , 
+          targets: 4 , 
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
     loadDT(dt_ajax_table, config);
   }  

@@ -125,6 +125,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th></th>
           <th>{{ __("adminstaticword.Course") }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __("adminstaticword.Course") }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Programs') }}</th>
@@ -145,5 +146,5 @@ var page = "{{__('adminstaticword.Course')}}",
     ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
    
 </script>
-<script src='{{asset(theme."assets/page/course.js")}}'></script>
+<script src='{{asset(theme."assets/page/course.js?v=".time())}}'></script>
 @endsection

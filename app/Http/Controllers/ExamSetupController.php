@@ -118,8 +118,7 @@ class ExamSetupController extends Controller
                                       ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
-                                  
-
+        //dd($examinations);
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -172,7 +171,13 @@ class ExamSetupController extends Controller
                           </div>';
                   $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                 }
-                  return $btn;
+                else if($row->result_publish_type=='ba' && $row->result_process_status!='c')
+                {
+               
+                  $btn.= '<a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit">Progress Result</a>';
+                 
+                }
+                return $btn;
               })
               ->rawColumns(['assign_student','schedule_exam','assign_teacher','action'])
               ->make(true);

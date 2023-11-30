@@ -819,6 +819,8 @@ class UserController extends Controller
       if($this->data['row']->user_type=='s') {
         return view(view_student.'.user.my_profile',$this->data);
       } else if($this->data['row']->user_type=='t') {
+        $this->data['route_list'] = route('user.my_profile');
+        $this->data['parent_title'] = __('adminstaticword.Teacher');
         return view(view_teacher.'.user.my_profile',$this->data);
       } else {
         return view(view_admin.'.user.my_profile',$this->data);
