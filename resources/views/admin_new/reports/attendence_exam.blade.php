@@ -1,11 +1,9 @@
 @extends(view_admin.'/layouts.master')
-@section('title', $title)
+@section('title', 'Examinations Report')
+@section('parent_url', route('reports.examinations'))
+@section('parent_title', 'Reports & Analytics')
 @section('body')
 
-@php
-
-
-@endphp
 
 
 
@@ -38,7 +36,7 @@
               <div class="row m-2">
                 <div class="col-md-6">
 
-                  <input type="text" id="mobile" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="32"  value="{{request()->mobile }}"/>
+                  <input type="text" id="mobile" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="15"  value="{{request()->mobile }}"/>
 
                   
                 </div>
@@ -87,7 +85,7 @@
 
           <th>Early Exit</th>
 
-          <th>RESUMED STATUS</th>
+          <!-- <th>RESUMED STATUS</th> -->
 
           <th>Technical Issue</th>
 
@@ -101,7 +99,7 @@
      
     
           
-          <th>Exam Re-attempts</th>
+          <!-- <th>Exam Re-attempts</th> -->
           
 
           <th>Status</th>
@@ -112,13 +110,13 @@
 
         @foreach($running_exam_list as $key=>$value)
         <tr>
-          <td>{{$value->id}}</td>
+          <td>{{$value->system_generte_id}}</td>
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
           <td>{{$value->email}} </td>
           <td>{{$value->start_time ? $value->start_time : '--'}}</td>
           <td><span class="badge  bg-label-success">{{$value->start_time ? 'Yes' : '--'}}</span></td>
 
-          <td><span class="badge  bg-label-danger">{{$value->start_time ? 'Not yet' : '--'}}</span></td>
+          <!-- <td><span class="badge  bg-label-danger">{{$value->start_time ? 'Not yet' : '--'}}</span></td> -->
           <td><span class="badge  bg-label-success">{{$value->start_time ? 'None' : '--'}}</span></td>
           
 
@@ -129,7 +127,7 @@
           
           
 
-          <td><span class="badge bg-label-danger">Restricted</span></td>
+          <!-- <td><span class="badge bg-label-danger">Restricted</span></td> -->
 
           <td><span class="badge  {{lebale_color[$value->exam_status]}}">{{lable[$value->exam_status]}}</span></td>
 
@@ -151,7 +149,7 @@
 @section('scripts')
 <script>
   var title = '{{$title}}';
-  var columns = [0,1,2,3,4,5,6,7,8,9];
+  var columns = [0,1,2,3,4,5,6,7];
 </script>
 <script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
 @endsection

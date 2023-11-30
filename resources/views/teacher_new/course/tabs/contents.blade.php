@@ -29,10 +29,14 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
       @foreach($templates as $key => $template)
       @if($template->parent_course_template_id == 0)
-      <div class="input-group input-group-merge">
+      <div class="search-container w-100">
+        <!-- <i class="ti ti-search ti-md me-2"></i> -->
+        <input type="search" id="html5-search-input" class="form-control search-content" placeholder="Search by content" aria-label="Search..." aria-describedby="basic-addon-search31">
+      </div>
+      <!-- <div class="input-group input-group-merge">
         <span class="input-group-text" id="basic-addon-search31"><i class="ti ti-search"></i></span>
         <input type="text" class="form-control" placeholder="Search by {{strtolower($template_names)}} or content" aria-label="Search..." aria-describedby="basic-addon-search31" maxlength="50">
-      </div>
+      </div> -->
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.content_structure',$row->id)}}" data-template-id="{{$template->course_template_id}}" data-template-name="{{$template->name}}" data-parent-structure="0" data-parent-template-id="0" data-course-structure="" data-title="{{ __('adminstaticword.New') }} {{ $template->name }}">
         <i class="ti ti-plus me-1"></i>{{ $template->name }}
       </a>

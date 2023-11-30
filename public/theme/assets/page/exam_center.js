@@ -15,6 +15,7 @@ $(function () {
         exam_type:exam_type,
       },
       columns: [
+        {data: 'examination_id', width: '5%'},
         {data: 'name', name: 'name', width: '15%'},
         {data: 'duration', name: 'duration', width: '10%'},
         {data: 'assign_student', name: 'assign_student', width: '15%'},
@@ -24,8 +25,21 @@ $(function () {
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
+
         {
-          targets: 1,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.examination_id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 2,
           render: function (data, type, full, meta) {
             var $data = full['duration'];
             if (typeof $data === 'undefined' || $data == null) {
@@ -37,7 +51,7 @@ $(function () {
           }
         },
         {
-          targets: 5,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['examination_step_complete'];
             var $status = {
@@ -53,11 +67,14 @@ $(function () {
           }
         },
         { 
-          targets: 6, 
+          targets: 7, 
           orderable:  false
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
     loadDT(dt_ajax_table, config);
     loadSelect2();

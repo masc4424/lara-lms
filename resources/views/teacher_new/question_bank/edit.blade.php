@@ -435,11 +435,29 @@ $('#createquestionfrom').on('submit',function(e){
     data: $(this).serialize(),
     success:function(data){
       if($.isEmptyObject(data.error)) {   
-        Swal.fire({title: 'Success!',text: "Question updated successfully",icon: 'success',confirmButtonText: 'Ok'})
+        //Swal.fire({title: 'Success!',text: "Question updated successfully",icon: 'success',confirmButtonText: 'Ok'})
+        Swal.fire({
+          title: "Success",
+          text:  "Question has been updated successfully",
+          icon: 'success',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        });
       }
       else
       {
-        Swal.fire({title: 'Error!',text: data.error,icon: 'Error',confirmButtonText: 'Ok'})
+        //Swal.fire({title: 'Error!',text: data.error,icon: 'Error',confirmButtonText: 'Ok'})
+        Swal.fire({
+              title: 'Warning',
+              text:  "Some error occurred. Please try again",
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {

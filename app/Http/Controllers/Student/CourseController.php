@@ -72,7 +72,8 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
         \DB::raw('COUNT(course_contents.course_content_id) * 100 AS total_percentage'),
         \DB::raw('COUNT(course_student_performances.course_student_performance_id) AS contain_read_count'),
         \DB::raw('SUM(course_student_performances.performance_percentage) AS total_red_performance'),
-        \DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage')
+        \DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage'),
+        \DB::raw('group_concat(DISTINCT u.user_img) as instructor_images')
     )
     ->join('users','course_students.user_id','users.id')
     ->join('courses', 'course_students.course_id', '=', 'courses.id')
@@ -87,6 +88,11 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
             ->where('course_students.user_id', '=', $userId)
             ->on('course_student_performances.student_id', '=', 'course_students.user_id');
     })
+    // -----For instructor----- // 
+    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+    ->leftJoin('users as u','cu.user_id','u.id')
+    // -----For instructor----- // 
+
     ->whereNotNull('course_contents.course_content_id')
 
 
@@ -113,16 +119,18 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
       return DataTables::of($courses)
             ->addIndexColumn()
             ->addColumn('instructors', function($row) {
-              return '<div class="d-flex justify-content-start align-items-center">
-                        <div class="avatar-wrapper">
-                          <div class="avatar me-2">
-                            <img src="'.asset(theme.'assets/img/avatars/3.png').'" alt="Avatar" class="rounded-circle">
-                          </div>
-                        </div>
-                        <div class="d-flex flex-column">
-                          <span class="emp_name text-truncate">Abhilash Dubey</span>
-                        </div>
-                      </div>';
+              if($row->instructor_images) {
+                  $instructor_images = explode(',',$row->instructor_images);
+                  $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
+                  foreach($instructor_images as $instructor_image)
+                  {
+                    $btn .= '<div class="avatar avatar-sm"><img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_image.'" alt="Avatar" class="rounded-circle pull-up"></div>';
+                  }
+                  $btn .= '</div>';
+                } else {
+                  $btn = '';
+                }
+                return $btn;
             })
             ->addColumn('progress',function($row){
 
@@ -435,6 +443,7 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
+                      ->where('cp.is_active', 'y')
                       ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
       if(isset($request->sortby) && $request->sortby) {
@@ -450,18 +459,18 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
       return DataTables::of($pages)
             ->addIndexColumn()
             ->addColumn('action', function($row){
-                $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                            <div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->course_page_id).'" method="post">
-                            '.csrf_field().'
-                            <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>
-                        </div>
-                        </div>';
-                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
+              //  $btn = '<div class="d-inline-block"><a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a><div class="dropdown-menu dropdown-menu-end m-0">';
+
+                            //$btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a><div class="dropdown-divider"></div>';
+
+                            
+                            
+                       //     $btn .= '<form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->course_page_id).'" method="post">'.csrf_field().'<button type="submit" class="dropdown-item text-danger">Delete</button></form>';
+               // $btn .= '</div></div>';
+
+                $btn = '<a href="'.route('student.pages.viewpage', ['id' => $row->course_page_id, 'course_id' => $row->course_id]).'" class="btn btn-label-primary">'.__('adminstaticword.View').' '.__('adminstaticword.Pages').'</a>';
+
+              //  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
                 return $btn;
             })
             ->rawColumns(['action'])
@@ -473,6 +482,16 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
       $this->data['tab_content'] = view(view_student.'.course.tabs.pages', $this->data)->render();
       return view(view_student.'.course.form', $this->data);
     }
+  }
+
+  public function viewpage(Request $request, $id)
+  {
+    $this->data['id'] = $id;
+    $this->data['row'] = CoursePageModel::findOrFail($id);
+    $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Pages');
+    $this->data['parent_title'] = __('adminstaticword.Pages');
+    $this->data['route_list'] = route('student.course.page',$request->course_id);
+    return view(view_student.'.course.viewpage', $this->data);
   }
 
 }

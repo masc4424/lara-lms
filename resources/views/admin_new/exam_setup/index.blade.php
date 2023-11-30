@@ -168,6 +168,7 @@
 					<table class="datatables-ajax-e table">
 						<thead>
 							<tr>
+								<th></th>
 								<th>{{ __('adminstaticword.Exam') }}</th>
 								<th>{{ __('adminstaticword.Duration') }} </th>
 								<th>{{ __('adminstaticword.Students') }}</th>
@@ -275,6 +276,7 @@
 					<table class="datatables-ajax-q table">
 						<thead>
 							<tr>
+								<th></th>
 								<th>{{ __('adminstaticword.Quiz') }}</th>
 								<th>{{ __('adminstaticword.Duration') }} </th>
 								<th>{{ __('adminstaticword.Students') }}</th>
@@ -379,6 +381,7 @@
 					<table class="datatables-ajax-a table">
 						<thead>
 							<tr>
+								<th></th>
 								<th>{{ __('adminstaticword.Assignment') }}</th>	
 								<th>{{ __('adminstaticword.Duration') }} </th>
 								<th>{{ __('adminstaticword.Students') }}</th>

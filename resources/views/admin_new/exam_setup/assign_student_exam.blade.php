@@ -51,7 +51,10 @@
           <div class="tab-content px-0">
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="nav-assigned-student" role="tabpanel">
               <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignStudentExam',$per_info->examination_id)}}">
+
                 {{csrf_field()}}
+
+                <input type="hidden" name="is_submit" value="delete">
                 <div class="d-flex justify-content-end mb-2">
                   <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
                     {{ __("adminstaticword.remove") }} {{ __("adminstaticword.Students") }}

@@ -107,7 +107,7 @@
             <div class="row">
               <div class="mb-1 col-lg-8 col-xl-10 col-12 mb-0 pl-2">
                 <label class="form-label" for="form-repeater-1">Tag for level 2</label>
-                <input type="text" id="form-repeater-1" name="level" class="form-control" placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}">
+                <input type="text" id="form-repeater-1" name="level" class="form-control" placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" required>
               </div>
               <div class="mb-1 col-lg-4 col-xl-2 col-12 d-flex align-items-center mb-0">
                 <button class="btn btn-label-danger mt-4 waves-effect" type="button" data-repeater-delete="">

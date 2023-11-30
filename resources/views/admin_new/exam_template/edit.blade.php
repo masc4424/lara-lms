@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('exam_template'))
-@section('parent_title', __('adminstaticword.ExamTemplate'))
-@section('title', __('adminstaticword.edit'))
+@section('parent_url', '#')
+@section('parent_title', __('adminstaticword.Examinations'))
+@section('title', __('adminstaticword.ExamTemplate'))
 @section('body')
 
 @if ($errors->any())

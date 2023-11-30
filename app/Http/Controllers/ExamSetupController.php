@@ -118,6 +118,7 @@ class ExamSetupController extends Controller
                                       ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
+        //dd($examinations);
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -170,7 +171,13 @@ class ExamSetupController extends Controller
                           </div>';
                   $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                 }
-                  return $btn;
+                else if($row->result_publish_type=='ba' && $row->result_process_status!='c')
+                {
+               
+                  $btn.= '<a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit">Progress Result</a>';
+                 
+                }
+                return $btn;
               })
               ->rawColumns(['assign_student','schedule_exam','assign_teacher','action'])
               ->make(true);
@@ -334,6 +341,14 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
+
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      {
+        $validator->after(function ($validator){
+          $validator->errors()->add('name', 'Name already exist');
+        });
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -559,6 +574,12 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      {
+        $validator->after(function ($validator){
+          $validator->errors()->add('name', 'Name already exist');
+        });
+      }
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -986,6 +1007,8 @@ class ExamSetupController extends Controller
     //$this->data['batch']=SectionModel::where('is_active','y')->get();
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
 
+
+
     //$course = Course::get();
 
     $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
@@ -997,7 +1020,7 @@ class ExamSetupController extends Controller
 
     if($request->isMethod('post')) {
 
-      if($request->input('submit') == 'delete')
+      if($request->input('is_submit') == 'delete')
       {
         $validator = Validator::make($request->all(), [
     
@@ -1051,7 +1074,7 @@ class ExamSetupController extends Controller
         $saveData = array();
 
 
-        if($request->input('submit') == 'delete')
+        if($request->input('is_submit') == 'delete')
         {
 
             foreach ($assign_exam_student_id_array as $key => $value) {
@@ -1108,8 +1131,9 @@ class ExamSetupController extends Controller
           }
           else
           {
-          Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('exam_setup.assignStudentExam',$examination_id));
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Assigned').' '.__('adminstaticword.Assigned')]));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['per_info']->name]));
+          return redirect(Route('exam_setup'));
           }
         }
      
@@ -1121,6 +1145,7 @@ class ExamSetupController extends Controller
 
       }
       catch(\Throwable  $e){ 
+
         DB::rollback(); 
 
         Session::flash('error',trans('flash.AddErorr'));
@@ -1396,7 +1421,7 @@ class ExamSetupController extends Controller
           else
           {
           Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+          return redirect(Route('exam_setup',$examination_id));
           }
         }
      
@@ -2112,18 +2137,10 @@ class ExamSetupController extends Controller
   {
 
 
-
-
-
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
     
-
-
- 
-
-
     if($request->ajax()) {
 
 
@@ -2176,6 +2193,14 @@ class ExamSetupController extends Controller
 
 				$questions = $questions->whereNull('eq.question_id');
 				$questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+
+
+				if($request->input('marks'))
+				{
+
+				  $questions = $questions->where('tqt.marks',$request->input('marks'));
+				}
+
 
 
 				if($request->input('question_difficulty_id'))
@@ -2300,24 +2325,23 @@ class ExamSetupController extends Controller
 			});
 			*/
 
-			if($examination_configuration_details->course_id)
-			{
-
-			  $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
-			  $join->on('ecd.course_id','tqt.courses_id')
-			  ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-				});
-
-			}
+		
 
 			$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+
+
 
 			$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
 			$join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
 			});
 
 
+
+
+
 			$questions = $questions->whereNotNull('eq.question_id');
+
+			$questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
 
 
 			if($request->input('question_difficulty_id'))
@@ -2529,9 +2553,14 @@ class ExamSetupController extends Controller
 
     $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
     $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
+    $this->data['course_list'] = Course::getInfo();
+    $this->data['library_list']=LibraryModel::getSelectOption();
+
+
+
 
     $this->data['title']="Create new question paper";
-    $this->data['course_list'] = Course::getInfo();
+    
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
@@ -3064,7 +3093,7 @@ class ExamSetupController extends Controller
             else
             {
               Session::flash('success',trans('flash.AddedSuccessfully'));
-              return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+              return redirect(Route('exam_setup'));
             }
            
           }

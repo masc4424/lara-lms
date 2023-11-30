@@ -52,6 +52,7 @@ class RoleController extends Controller
                           ->where('roles.name','!=',$client_id)
                           ->select('roles.id','roles.is_active','roles.system_create')
                           ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
+                          ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
                           ->get();
       return DataTables::of($programs)
               ->addIndexColumn()
@@ -311,6 +312,7 @@ class RoleController extends Controller
     $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Role');
     $this->data['client_role'] = $UserRole = Auth::User()->role;
     $this->data['package_model'] = ModuleModel::getModel($UserRole);
+    //dd($this->data['package_model']);
     return view(view_admin.'.role.form', $this->data);
     //return view('admin.role.edit',$this->data);
   }

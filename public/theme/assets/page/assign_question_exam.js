@@ -103,6 +103,21 @@ $(function () {
   }
 
 
+  $(document).on('click', '#search', function() {
+    config2.data = {
+ 
+      course_id : $('#course_id').val(),
+      question_difficulty_id : $('#question_difficulty_id').val(),
+      question_type_id : $('#question_type_id').val(),
+      marks : $('#marks').val(),
+      library_id : $('#library_id').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table2, config2);
+  });
+
+
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     var table = $(e.target).data("table")
     if(table==2) {
@@ -206,6 +221,24 @@ $(function () {
       }
     });    
   });
+
+
+  $(document).on('click', '#inlineRadio1', function(e){
+    if($(this).is(":checked")){
+      $('.library').addClass('d-none');
+    
+      $('.question').removeClass('d-none');
+    }
+  });
+
+  $(document).on('click', '#inlineRadio2', function(e){
+    if($(this).is(":checked")){
+      $('.question').addClass('d-none');
+      $('.library').removeClass('d-none');
+    }
+  });
+
+
 });
 
 

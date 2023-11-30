@@ -314,7 +314,7 @@ class LibraryController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>'']));
             return redirect(Route('library'));
           }
          

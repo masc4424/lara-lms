@@ -18,7 +18,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::get('/course-view/{id}', 'StudentExaminationController@view_course')->name('mycourse.show');
       Route::get('/course-grid','StudentExaminationController@show_grid')->name('mycourse.show_grid');
       Route::any('course-content/{content_session_id}','StudentExaminationController@view_course_content')->name('mycourse.view_course_content');
-      Route::any('/pre-processing-exam/{slug}/{id}', 'StudentExaminationController@pre_processing_exam')->name('myexams.preprocessing');
+     
       
      
      
@@ -34,6 +34,8 @@ Route::any('/question-paper/{id}','StudentExaminationController@questionPaperTem
 
 Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 {
+
+    Route::any('/pre-processing-exam/{slug}/{id}', 'StudentExaminationController@pre_processing_exam')->name('myexams.preprocessing');
 
     Route::get('/exam-instruction', 'StudentExaminationController@instruction')->name('myexams.instruction');
 
@@ -76,6 +78,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
         Route::prefix('pages')->group(function (){
             Route::any('/{id}','CourseController@page')->name('student.course.page')->where('id', '[0-9]+');
+            Route::any('/viewpage/{id}/{course_id}','CourseController@viewpage')->name('student.pages.viewpage');
         });
 
         Route::prefix('announcement')->group(function (){
