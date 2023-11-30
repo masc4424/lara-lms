@@ -40,6 +40,7 @@ class StudentExaminationController extends Controller
     public function index(Request $request)
     {
 
+
         $exams = DB::table('adm_tran_examination as e')
         ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
@@ -116,7 +117,7 @@ class StudentExaminationController extends Controller
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-4 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light">Expired</button></div></form>';
                     }
                     else if($row->exam_scheduled_status == 'completed'){
-                        if($row->result_publish_type == 'i' || (!empty($row->publish_time) && $current_datetime >= strtotime($row->publish_time))){
+                        if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
                             $action = '<div class="text-right mt-4 ">
                             <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
                             </div>';
