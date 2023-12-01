@@ -1,25 +1,19 @@
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3">
-      <nav aria-label="breadcrumb" class="dashboard-hide">
-        <ol class="breadcrumb">
-          @foreach($breadcrumbs as $breadcrumb)
-          <li class="breadcrumb-item">
-            <a href="javascript:void(0);">{{$breadcrumb}}</a>
-          </li>
-          @endforeach
-          <li class="breadcrumb-item active">{{$course_structure_content_session->media_title}}</li>
-        </ol>
-      </nav>
-    </div>
-  </div>
-</div>
-
-<div class="row invoice-preview">
+<div class="row invoice-preview mt-3">
   <!-- Invoice -->
-  <div class="col-12 mb-md-0 mb-4">
+  <div class="col-8 mb-md-0 mb-4">
     <div class="card invoice-preview-card">
       <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-2 gap-1">
+          <div class="me-1">
+            <h5 class="mb-1">{{$course_structure_content_session->media_title}}</h5>
+            <!-- <p class="mb-1">Prof. <span class="fw-medium"> Devonne Wallbridge </span></p> -->
+          </div>
+          <div class="d-flex align-items-center">
+            <span class="badge bg-label-danger">{{ucfirst($course_structure_content_session->code)}}</span>
+            <!-- <i class="ti ti-share ti-sm mx-4"></i>
+            <i class="ti ti-bookmarks ti-sm"></i> -->
+          </div>
+        </div>
         @if($course_structure_content_session->media_content)
           {!!$course_structure_content_session->media_content!!}
           @elseif(isset($course_structure_content_session->media_path) && $course_structure_content_session->media_path)
@@ -39,6 +33,16 @@
             </video>
             @endif
           @endif
+      </div>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="card mb-4">
+      <h5 class="card-header">Course Content</h5>
+      <div class="card-body">
+        <div id="jstree-basic">
+          {!!$structure_hierarchy!!}
+        </div>
       </div>
     </div>
   </div>
