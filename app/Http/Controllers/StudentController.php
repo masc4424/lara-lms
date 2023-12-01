@@ -187,6 +187,21 @@ class StudentController extends Controller
           //     });
           //   }
           // }
+
+
+          /*Check have any term*/
+
+
+
+
+        
+          if(Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->count() == 0)
+          {
+            $validator->after(function ($validator){
+              $validator->errors()->add('Terms not exist', "Please create a terms..");
+            });
+          }
+         
           if($validator->fails()) {
             return back()->withErrors($validator)->withInput();
           }
@@ -296,7 +311,7 @@ class StudentController extends Controller
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,'y');
-        $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+        $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->where('is_active','y')->orderBy("name")->get();
         $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Student');
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
@@ -502,7 +517,7 @@ class StudentController extends Controller
         try {
           $input = $request->all();
           $insertData['fname'] = $request->fname;
-          $insertData['mname'] = $request->middle_name;
+          $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
 
           $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
