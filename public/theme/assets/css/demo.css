@@ -162,3 +162,7 @@ input::-ms-reveal, input::-ms-clear {
     background-color: #43aa43 !important;;
     color: white;
 }
+.jtree-active {
+  color: #5E3FB8;
+  font-weight: bold;
+}
