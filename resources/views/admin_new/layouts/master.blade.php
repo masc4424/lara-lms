@@ -602,24 +602,6 @@ $met = App\Setting::first();
     <script type="text/javascript">
       var APP_URL = {!! json_encode(url('/')) !!};
     </script>
-    <script>
-        $(function () {
-          var theme = $('html').hasClass('light-style') ? 'default' : 'default-dark',
-          basicTree = $('#jstree-basic');
-          if (basicTree.length) {
-            basicTree.jstree({
-              core: {
-                themes: {
-                  name: theme
-                }
-              }
-            })
-            basicTree.on("click","li.jstree-node a",function(){
-                document.location.href = this; 
-            });
-          } 
-        });
-    </script>
     @yield('scripts')
   </body>
 </html>
