@@ -166,3 +166,7 @@ input::-ms-reveal, input::-ms-clear {
   color: #5E3FB8;
   font-weight: bold;
 }
+
+.pl-n {
+  padding-left: calc(1rem * var(--depth));
+}
