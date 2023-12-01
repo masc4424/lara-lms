@@ -56,6 +56,7 @@ $met = App\Setting::first();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/plyr/plyr.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
 
     <!-- Page CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.css")}}' />
@@ -580,7 +581,7 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.js")}}'></script>
-
+    <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
@@ -600,6 +601,24 @@ $met = App\Setting::first();
     </script>
     <script type="text/javascript">
       var APP_URL = {!! json_encode(url('/')) !!};
+    </script>
+    <script>
+        $(function () {
+          var theme = $('html').hasClass('light-style') ? 'default' : 'default-dark',
+          basicTree = $('#jstree-basic');
+          if (basicTree.length) {
+            basicTree.jstree({
+              core: {
+                themes: {
+                  name: theme
+                }
+              }
+            })
+            basicTree.on("click","li.jstree-node a",function(){
+                document.location.href = this; 
+            });
+          } 
+        });
     </script>
     @yield('scripts')
   </body>
