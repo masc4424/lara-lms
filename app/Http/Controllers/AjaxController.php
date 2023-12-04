@@ -11,7 +11,9 @@ use Auth;
 use Redirect;
 use Session;
 use Cookie;
+use Avatar;
 
+use App\User;
 use App\QuestionModel;
 use App\QuestionTypeModel;
 use App\QuestionDifficultyModel;
@@ -1081,32 +1083,122 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
+    public function global_search(Request $request, $user_type)
+    {
+        $users = [];
+        $courses = [];
+        $modules = [ 
+            ["name" => "Dashboard", "icon" => "ti-dashboard", "url" => route('admin.index')]
+        ];
+        if($user_type == 'teacher')
+        {
+            $modules[] = ["name" => "Course",           "icon" => "ti-writing",          "url" => route('teacher.course.index')];
+            $modules[] = ["name" => "Question Bank",    "icon" => "ti-clipboard-list",   "url" => route('teacher.question.index')];
+            $modules[] = ["name" => "Examination",      "icon" => "ti-clipboard-list",   "url" => route('teacher.examination.index')];
+            
+            //Find Course
+            $all_courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->join('users as u','cu.user_id','u.id')
+                    ->where('cu.user_id',Auth::User()->id)
+                    ->groupBy('courses.id')
+                    ->get(['courses.id', 'courses.course_code', 'courses.title', 'courses.preview_image']);
+            foreach($all_courses as $each_course)
+            {
+                $shortname = strtoupper(substr($each_course->title, 0, 1));
+                $courses[] = array(
+                    'name' => $each_course->title,
+                    'subtitle' => $each_course->course_code,
+                    'src' => ($each_course->preview_image && file_exists(AWS_PATH.'/course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                    'url'  => route('teacher.course.content',$each_course->id)
+                ); 
+            }
+        }
+        else if($user_type == 'student')
+        { 
+        }
+        else if($user_type == 'admin')
+        {
+            $modules[] = ["name" => "Master Setup",      "icon" => "ti-settings",    "url" => route('master_setup.index')];
+            $modules[] = ["name" => "Academic Structure","icon" => "ti-sitemap",     "url" => route('academic_structure.group.index')];
+            $modules[] = ["name" => "User - Staffs",     "icon" => "ti-users",       "url" => route('user.index')];
+            $modules[] = ["name" => "User - Teachers",   "icon" => "ti-users",       "url" => route('adminteacher.index')];
+            $modules[] = ["name" => "User - Students",   "icon" => "ti-users",       "url" => route('student.index')];
+            $modules[] = ["name" => "Role & Permission", "icon" => "ti-click",       "url" => route('role.index')];
+            $modules[] = ["name" => "Programs",          "icon" => "ti-stack-2",     "url" => route('courseprogram.index')];
+            $modules[] = ["name" => "Terms",             "icon" => "ti-stack-2",     "url" => route('terms.index')];
+            $modules[] = ["name" => "Holiday",           "icon" => "ti-stack-2",     "url" => route('holiday.index')];
+            $modules[] = ["name" => "Course Template",   "icon" => "ti-writing",     "url" => route('coursetemplate.index')];
 
-  public function content_search(Request $request, $id)
-  {
-    $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                                                    ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                    ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
-                                                    ->where('adm_tran_course_structure.course_id', '=', $id)->get(
-                                                    [
-                                                        'course_structure_content_session_id',
-                                                        'adm_tran_course_content.media_title',
-                                                        'adm_mst_media_type.icon'
-                                                    ]);
-    $content_array = [];
-    foreach($contents as $content) {
-        $content_array[] = array(
-            'name' => $content->media_title,
-            'icon' => 'ti-'.$content->icon,
-            'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
-        ); 
+            // Find Users
+            $all_users = User::where('client_id', Auth::User()->client_id)->get(['id','fname','lname','user_img','user_type']);
+            foreach($all_users as $each_user)
+            {
+                $subtitle = 'Client';
+                if($each_user->user_type=='t') {
+                    $subtitle = 'Teacher'; 
+                } else if($each_user->user_type=='s') {
+                    $subtitle = 'Student';
+                } else if($each_user->user_type=='op') {
+                    $subtitle = 'Admin';
+                }
+                $users[] = array(
+                    'name' => $each_user->fname.' '.$each_user->lname,
+                    'subtitle' => $subtitle,
+                    'src' => ($each_user->user_img && file_exists(AWS_PATH.'/profile_img/'.$each_user->user_img)) ? AWS_PATH_SHOW."/profile_img/".$each_user->user_img : Avatar::create($each_user->short_name)->toBase64(),
+                    'url'  => route('user.profile',$each_user->id)
+                ); 
+            }
+            //Find Course
+            $all_courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->groupBy('id')
+                    ->get(['id', 'course_code', 'title', 'preview_image']);
+            foreach($all_courses as $each_course)
+            {
+                $shortname = strtoupper(substr($each_course->title, 0, 1));
+                $courses[] = array(
+                    'name' => $each_course->title,
+                    'subtitle' => $each_course->course_code,
+                    'src' => ($each_course->preview_image && file_exists(AWS_PATH.'/course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                    'url'  => route('course.settings',$each_course->id)
+                ); 
+            }
+            
+        }
+        $search_data = [
+            "modules" => $modules,
+            "users" => $users,
+            "courses" => $courses
+        ];
+        return response()->json($search_data);
     }
-    $search_data = [
-      "content" => $content_array 
-    ];
-    return response()->json($search_data);
-  }
 
+
+    public function content_search(Request $request, $id)
+    {
+        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+                                                        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
+                                                        [
+                                                            'course_structure_content_session_id',
+                                                            'adm_tran_course_content.media_title',
+                                                            'adm_mst_media_type.icon'
+                                                        ]);
+        $content_array = [];
+        foreach($contents as $content) {
+            $content_array[] = array(
+                'name' => $content->media_title,
+                'icon' => 'ti-'.$content->icon,
+                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
+            ); 
+        }
+        $search_data = [
+        "content" => $content_array 
+        ];
+        return response()->json($search_data);
+    }
 } 
 
  

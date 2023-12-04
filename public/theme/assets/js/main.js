@@ -707,10 +707,9 @@ if (typeof $ !== 'undefined') {
           cb(matches);
         };
       };
-
       // Search API AJAX call
       var searchData = $.ajax({
-        url: assetsPath + '/assets/json/' + searchJson, //? Use your own search api instead
+        url: APP_URL + '/search-global/'+searchJson, //? Use your own search api instead
         dataType: 'json',
         async: false
       }).responseJSON;
@@ -730,12 +729,12 @@ if (typeof $ !== 'undefined') {
             // ? Add/Update blocks as per need
             // Pages
             {
-              name: 'pages',
+              name: 'modules',
               display: 'name',
               limit: 5,
-              source: filterConfig(searchData.pages),
+              source: filterConfig(searchData.modules),
               templates: {
-                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Pages</h6>',
+                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Modules</h6>',
                 suggestion: function ({ url, icon, name }) {
                   return (
                     '<a href="' +
@@ -754,37 +753,77 @@ if (typeof $ !== 'undefined') {
                 },
                 notFound:
                   '<div class="not-found px-3 py-2">' +
-                  '<h6 class="suggestions-header text-primary mb-2">Pages</h6>' +
+                  '<h6 class="suggestions-header text-primary mb-2">Modules</h6>' +
                   '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
                   '</div>'
               }
             },
             {
-              name: 'reports',
+              name: 'users',
               display: 'name',
               limit: 5,
-              source: filterConfig(searchData.reports),
+              source: filterConfig(searchData.users),
               templates: {
-                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Reports & Analytics</h6>',
-                suggestion: function ({ url, icon, name }) {
+                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Users</h6>',
+                suggestion: function ({ url, name, subtitle, src }) {
                   return (
-                    '<a href="' +
-                    url +
-                    '">' +
-                    '<div>' +
-                    '<i class="ti ' +
-                    icon +
-                    ' me-2"></i>' +
-                    '<span class="align-middle">' +
+                    '<a href="'+url+'">' +
+                    '<div class="d-flex align-items-center">' +
+                    '<img class="rounded-circle me-3" src="' +
+                    src +
+                    '" alt="' +
                     name +
-                    '</span>' +
+                    '" height="34" width="34">' +
+                    '<div class="user-info">' +
+                    '<h6 class="mb-0">' +
+                    name +
+                    '</h6>' +
+                    '<small class="text-muted">' +
+                    subtitle +
+                    '</small>' +
+                    '</div>' +
                     '</div>' +
                     '</a>'
                   );
                 },
                 notFound:
                   '<div class="not-found px-3 py-2">' +
-                  '<h6 class="suggestions-header text-primary mb-2">Reports & Analytics</h6>' +
+                  '<h6 class="suggestions-header text-primary mb-2">Users</h6>' +
+                  '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
+                  '</div>'
+              }
+            },
+            {
+              name: 'courses',
+              display: 'name',
+              limit: 5,
+              source: filterConfig(searchData.courses),
+              templates: {
+                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Courses</h6>',
+                suggestion: function ({ url, name, subtitle, src }) {
+                  return (
+                    '<a href="'+url+'">' +
+                    '<div class="d-flex align-items-center">' +
+                    '<img class="rounded-circle me-3" src="' +
+                    src +
+                    '" alt="' +
+                    name +
+                    '" height="34" width="34">' +
+                    '<div class="user-info">' +
+                    '<h6 class="mb-0">' +
+                    name +
+                    '</h6>' +
+                    '<small class="text-muted">' +
+                    subtitle +
+                    '</small>' +
+                    '</div>' +
+                    '</div>' +
+                    '</a>'
+                  );
+                },
+                notFound:
+                  '<div class="not-found px-3 py-2">' +
+                  '<h6 class="suggestions-header text-primary mb-2">Courses</h6>' +
                   '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
                   '</div>'
               }
