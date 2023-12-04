@@ -307,7 +307,7 @@ class AdminTeacherController extends Controller
         try {
           $input = $request->all();
           $insertData['fname'] = $request->fname;
-          $insertData['mname'] = $request->middle_name;
+          $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
 
           $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));

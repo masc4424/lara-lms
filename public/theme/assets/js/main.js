@@ -370,6 +370,21 @@ if (document.getElementById('layout-menu')) {
     }
   }
 
+  var theme = $('html').hasClass('light-style') ? 'default' : 'default-dark',
+  basicTree = $('#jstree-basic');
+  if (basicTree.length) {
+    basicTree.jstree({
+      core: {
+        themes: {
+          name: theme
+        }
+      }
+    })
+    basicTree.on("click","li.jstree-node a",function(){
+        document.location.href = this; 
+    });
+  }
+
   $(document).on('input', '.only-number', function() {
     var value = $(this).val();
     var dataLength = parseInt($(this).attr('data-length'));

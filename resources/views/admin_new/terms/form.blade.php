@@ -1,3 +1,11 @@
+
+@if(isset($academic_structure_group) && count($academic_structure_group) == 0)
+{{--<div class="alert-warning alert-dismissible" role="alert">!--}}
+<span class="text-danger">
+  * Before create new term , you have to add <a href="{{route('academic_structure.group.index')}}">Academic Structure</a>.
+</span>
+{{--</div>!--}}
+@endif
 <div class="row">
   <div class="col mb-3">
     <div class="form-group">
