@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
+use App\Helpers\CourseStructureHelper;
+
 use Validator;
 use DB;
 
@@ -27,8 +29,7 @@ class CourseContentController extends Controller
       $template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                      ->where('course_template_id', '=' ,$course_template_id)->first();
 
-      $parent_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
-                                            ->where('parent_course_template_id', '=' ,$course_template_id)->first();
+      $parent_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id', '=' ,$course_template_id)->first();
 
       if($template && $template->is_leaf_node == 'y')
       {
@@ -200,11 +201,6 @@ class CourseContentController extends Controller
     }
   }
 
-  protected function get_structure_hierarchy($structures,$parent_id)
-  {
-    
-  }
-
   public function content_structure(Request $request, $id, $sid=NULL)
   {
     $this->data['id'] = $id;
@@ -319,22 +315,50 @@ class CourseContentController extends Controller
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                           ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                           ->where('course_structure_content_session_id', '=' ,$cid)
-                          ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+                          ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code','icon']);
     $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
     $parent_course_structure_id = $structure->parent_course_structure_id;
-    $structure_hierarchy[] = $structure->title;
+    $structure_hierarchy[] = $structure->course_structure_id;
     while($parent_course_structure_id>0) {
       $temp_structure = CourseStructureModel::find($parent_course_structure_id);
       $parent_course_structure_id = $temp_structure->parent_course_structure_id;
-      $structure_hierarchy[] = $temp_structure->title;
-    }    
+      $structure_hierarchy[] = $temp_structure->course_structure_id;
+    }
+    //dd(array_reverse($structure_hierarchy));    
     $this->data['row'] = Course::find($id);
     $this->data['title'] = __('adminstaticword.Contents');
     $this->data['course'] = Course::find($structure->course_id);
-    $this->data['breadcrumbs'] = array_reverse($structure_hierarchy);
+    //$this->data['breadcrumbs'] = array_reverse($structure_hierarchy);
     $this->data['course_structure_content_session'] = $course_structure_content_session;
     $this->data['custom_js'] = 'course_contents1.js';
-    $this->data['tab_content'] = view(view_admin.'.course.tabs.view_content', $this->data)->render();
+    $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
+                                        ->where('course_id', '=' ,$id)
+                                        ->get(
+                                              [
+                                                'adm_tran_course_structure.course_structure_id',
+                                                'adm_tran_course_structure.course_template_id',
+                                                'adm_tran_course_template.parent_course_template_id',
+                                                'adm_tran_course_structure.course_id',
+                                                'adm_tran_course_structure.parent_course_structure_id',
+                                                'adm_tran_course_structure.title',
+                                                'adm_tran_course_structure.is_active',
+                                                'adm_tran_course_template.is_leaf_node',
+                                              ]
+                                            );
+    $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+                                                  ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                  ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                  ->where('adm_tran_course_structure.course_id', '=' ,$id)
+                                                  ->where('term_id', '=', 1)->get(
+                                                    [
+                                                      'adm_tran_course_structure_content_session.course_structure_content_session_id',
+                                                      'adm_tran_course_structure_content_session.course_structure_id',
+                                                      'adm_tran_course_content.media_type_id',
+                                                      'adm_tran_course_content.media_title',
+                                                      'adm_mst_media_type.icon'
+                                                    ]);
+      $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($this->data['row']->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 'op');
+      $this->data['tab_content'] = view(view_admin.'.course.tabs.view_content', $this->data)->render();
     return view(view_admin.'.course.form', $this->data);
   }
 

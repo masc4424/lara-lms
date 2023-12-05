@@ -29,6 +29,9 @@ Use App\StudentExaminationMatchingOptionModel;
 use DataTables;
 use App\ProgramModel;
 
+
+use App\Terms;
+
 ////// AMIT SHEE ====
 class StudentExaminationController extends Controller
 {
@@ -548,16 +551,19 @@ class StudentExaminationController extends Controller
         return redirect()->route('myexams.result',$assign_exam_student_id);
     }
 
-    public function exam_result($assign_exam_student_id)
+    public function exam_result(Request $request, $assign_exam_student_id)
     {
 
+            // $this->data['program_id'] = 20;
+            // $this->data['term_id'] = 21;
+            // $this->data['course_id'] = 57;
+            // $this->data['exam_id'] = 1;
 
+            // $this->data['programs'] = ProgramModel::getStudentPrograms();
+            // $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+            $chartData = array();
 
         $student_id = Auth::user()->id;
-
-
-
-
 
         $this->data['exam_info'] = AssignExamStudentModel::join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_student.examination_id')
         ->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
@@ -568,13 +574,126 @@ class StudentExaminationController extends Controller
 
 
        
-
+        $this->data['id'] = $assign_exam_student_id;
         $this->data['result_summary_details'] = ExaminationModel::getResultSummaryDetails($assign_exam_student_id);
         //dd($this->data['result_summary_details']);
+
+        $request->exam_id = 1;
+
+        if($request->exam_id)
+        {
+
+            $this->data['Rank_list'][0] = array(
+                'id' => 188,
+                'fname' => 'DemoStu',
+                'mname' => '',
+                'lname' => 'one',
+                'email' => 'DemoStu1@gmail.com',
+                'group_name' => '',
+                'configuration_name' => 'Instance result',
+                'get_marks' => 3,
+                'total_marks' => 5.00,
+                'get_correct' => 3,
+                'not_attempted' => 1,
+                'total_question' => 5,
+                'get_incorrect' => 1,
+                'pass_marks' => 5,
+                'examination_configuration_details_id' => 1,
+                'examination_id' => 1,
+                'student_rank' => 1
+            );
+
+            if(count($this->data['Rank_list'])){
+
+
+                $my_rank_sql[0]['id'] = 188;
+                $my_rank_sql[0]['fname'] = 'DemoStu';
+                $my_rank_sql[0]['mname'] = '';
+                $my_rank_sql[0]['lname'] = 'one';
+                $my_rank_sql[0]['email'] = 'DemoStu1@gmail.com';
+                $my_rank_sql[0]['group_name'] = '';
+                $my_rank_sql[0]['configuration_name'] = 'Instance result';
+                $my_rank_sql[0]['get_marks'] = 3;
+                $my_rank_sql[0]['total_marks'] = 5.00;
+                $my_rank_sql[0]['get_correct'] = 3;
+                $my_rank_sql[0]['not_attempted'] = 1;
+                $my_rank_sql[0]['total_question'] = 5;
+                $my_rank_sql[0]['get_incorrect'] = 1;
+                $my_rank_sql[0]['pass_marks'] = 2;
+                $my_rank_sql[0]['examination_configuration_details_id'] = 1;
+                $my_rank_sql[0]['examination_id'] = 1;
+                $my_rank_sql[0]['student_rank'] = 1;
+
+                $this->data['my_rank'] = $my_rank = (object)$my_rank_sql[0];
+
+                //echo $my_rank->total_marks;dd();
+
+                //dd($this->data['my_rank']); 
+                /*Get persentage*/
+                $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $my_rank->total_marks * 100) : 0; 
+
+                /*Get Accuracy*/
+                $get_accuracy = ($my_rank->total_question - $my_rank->not_attempted) ? ($my_rank->get_correct * 100) / ($my_rank->total_question - $my_rank->not_attempted)  : 0; 
+
+                /*Correct Persentage*/
+                $correct_persentage = $my_rank->get_correct*100/$my_rank->total_question;
+
+
+
+                /*In correct Persentage*/
+                $incorrect_persentage = $my_rank->get_incorrect*100/$my_rank->total_question;
+
+
+                /*Not Attemp*/
+
+                $not_atm_persentage = $my_rank->not_attempted*100/$my_rank->total_question;
+
+                $chartData = array(
+                  'analysisChart' => array(
+                    'labels' => ['Correct '.$correct_persentage.'%', 'Incorrect '.$incorrect_persentage.'%', 'Not Attempted '.$not_atm_persentage.'%'],
+                    'series' => [$correct_persentage, $incorrect_persentage, $not_atm_persentage],
+                    'correctValue' => $correct_persentage
+                  ),
+                  'accuracyChart' => array(
+                    'series' => [$get_accuracy],
+                  ),
+
+                  
+                
+                  'percentileChart' => array(
+                    'series' => [$get_persentage],
+                  )
+                );
+
+
+
+            
+
+
+
+
+            } 
+            else
+            {
+              $this->data['exam_id'] = null;
+            }
+         
+
+
+
        
+      }
+      $this->data['chartData'] = json_encode($chartData);
 
 
-        return view('front.exam_result_satyajit',$this->data); 
+
+
+
+        $this->data['title'] = __('adminstaticword.Result');
+       
+        return view(view_student.'.examination.result',$this->data);
+
+        //return view('front.exam_result_satyajit',$this->data); 
     }
 
     public function questionPaperTemplate(Request $request,$examination_id)

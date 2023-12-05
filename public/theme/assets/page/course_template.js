@@ -263,7 +263,8 @@ $(function () {
           $(fromControl[i]).attr('id', id);
           $(formLabel[i]).attr('for', id);
           $(formLabel[i]).html('Tag for level '+level);
-          $(formLabel[i]).parent().removeClass('pl-'+row).addClass('pl-'+level);
+          $(formLabel[i]).parent().removeAttr('style').css("--depth", level);
+          //$(formLabel[i]).parent().removeClass('plft-'+row).addClass('plft-'+level);
           $(formLabel[i]).parents('.repeater').attr('data-row', level);
         });
         row++;

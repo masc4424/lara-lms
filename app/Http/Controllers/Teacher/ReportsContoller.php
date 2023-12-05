@@ -84,51 +84,33 @@ class ReportsContoller extends Controller
       $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
       $this->data['report_header'] = array();
       $this->data['report_data'] = array();
+
+       $this->data['per_formance'] = array();
+
+      // $this->data['arravar'] = response()->json([0,1,2,3,4,5]);
+       $array_var = array();
+      // dd($array);
+        
+       
+
+       //echo($this->data['arravar']);die;
+
+
       if($request->course_id && $request->term_id)
       {
-        $exams_by_course_query = "SELECT 
-                                examination_id,
-                                name
-                            FROM
-                                adm_tran_examination exm
-                            INNER JOIN adm_mst_examination_configuration_details ecd ON
-                                ecd.examination_configuration_id = exm.exam_configuration_id
-                            WHERE
-                                ecd.course_id = ".$request->course_id;
-        $exams_by_course = DB::select($exams_by_course_query);
-        if($exams_by_course)
+
+        $this->data['per_formance'] = DB::select('call sp_getAllexamResultByStudentID(0,'.$request->course_id.')');
+
+        $sl = 0;
+
+        foreach($this->data['per_formance'][0] as $key => $value)
         {
-            $report_query = "SELECT
-                    CONCAT(u.fname, ' ', u.lname) AS student_name, CONCAT(SUBSTRING(u.fname,1,1),SUBSTRING(u.lname,1,1)) AS student_short_name,
-                    u.user_img AS student_image, ps.roll_no";
-                    foreach($exams_by_course as $key => $exam)
-                    {
-                        // $sub_query = "(SELECT (SUM(IF(rd.answer_status = 'c', 1, 0))/ 
-                        //                     IF(
-                        //                         ecd.question_marks,
-                        //                         ecd.question_marks * ecd.max_attempt_question,
-                        //                         SUM(COALESCE(eq.weightage))
-                        //                     )) AS total_marks
-                        //                 FROM
-                        //                     `adm_tran_result_details` AS rd
-                        //                 JOIN adm_mst_examination_configuration_details AS ecd
-                        //                 ON ecd.examination_configuration_details_id = rd.examination_configuration_details_id
-                        //                 JOIN adm_tran_examination_question AS eq
-                        //                 ON eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                        //                 WHERE examination_id = ".$exam->examination_id." AND student_id = cs.user_id)";
-                        $report_query .= ",'45%' as exam_".$key;
-                    }
-            $report_query .=   " FROM
-                    adm_tran_course_student cs
-                INNER JOIN users u ON
-                    cs.user_id = u.id
-                INNER JOIN adm_tran_program_student ps ON
-                    ps.user_id = cs.user_id
-                WHERE cs.course_id = ".$request->course_id;
-            $report_query .= " GROUP BY cs.user_id";
-            $this->data['report_header'] = $exams_by_course;
-            $this->data['report_data'] = DB::select($report_query);
+            $array_var[] = $sl+1;
         }
+
+        $this->data['arravar'] = json_encode($array_var);
+      
+  
       }
       //dd($this->data['report_data']);
       $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);

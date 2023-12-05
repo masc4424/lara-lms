@@ -107,6 +107,40 @@
 				                                  />
 				                                </td>
 											</tr>
+
+											<tr>
+												<td>3</td>
+												<td>
+													<textarea name="option[]" id="editor5" class="form-control editor clear_txt height-34" placeholder="Enter option 3" required/></textarea>
+												</td>
+												<td>
+				                                  <input
+				                                  class="form-check-input"
+				                                  type="radio"
+				                                  name="is_correct"
+				                                  id="inlineRadio1"
+				                                  value="iq" 
+				                                 
+				                                  />
+				                                </td>
+											</tr>
+
+											<tr>
+												<td>4</td>
+												<td>
+													<textarea name="option[]" id="editor6" class="form-control editor clear_txt height-34" placeholder="Enter option 4" required/></textarea>
+												</td>
+												<td>
+				                                  <input
+				                                  class="form-check-input"
+				                                  type="radio"
+				                                  name="is_correct"
+				                                  id="inlineRadio1"
+				                                  value="iq" 
+				                                 
+				                                  />
+				                                </td>
+											</tr>
 											@endif
 
 		                                </tbody>

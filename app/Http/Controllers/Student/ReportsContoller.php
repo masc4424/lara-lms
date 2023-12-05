@@ -437,10 +437,10 @@ class ReportsContoller extends Controller
 
         ");
 
-      $Correct =  $result1[0]->total_number_question != 0 ? $result1[0]->correct_answer * 100/$result1[0]->total_number_question :0;
+      $Correct =  $result1[0]->total_number_question != 0 ? round($result1[0]->correct_answer * 100/$result1[0]->total_number_question) :0;
 
-      $in_Correct =  $result1[0]->total_number_question != 0 ? $result1[0]->in_correct_answer * 100/$result1[0]->total_number_question :0;
-      $not_attem =  $result1[0]->total_number_question != 0 ? $result1[0]->not_attem * 100/$result1[0]->total_number_question :0;
+      $in_Correct =  $result1[0]->total_number_question != 0 ? round($result1[0]->in_correct_answer * 100/$result1[0]->total_number_question) :0;
+      $not_attem =  $result1[0]->total_number_question != 0 ? round($result1[0]->not_attem * 100/$result1[0]->total_number_question) :0;
 
 
 
