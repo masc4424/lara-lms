@@ -4,7 +4,11 @@
 @section('parent_title', 'Reports & Analytics')
 @section('body')
 
+
+
 @if(Session::has('success'))
+
+<input type="text" name="satyajit" value="{{$arravar}}">
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
     <i class="ti ti-check ti-sm"></i>
@@ -54,42 +58,67 @@
     </button>
   </div>
 </form>
-@if($course_id)
+
+@php
+$arravar = [0,1,2,3,4,5];
+@endphp
+@if(!empty($per_formance))
+
+
+
 <div class="card mt-3">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
       <thead>
         <tr>
-          <th>Student</th>
-          @foreach($report_header as $header)
-          <th>{{$header->name}}</th>
+
+          @php
+          $sl=1;
+          @endphp
+          @foreach($per_formance[0] as $key=>$value)
+
+          @if($sl < 4)
+
+            <th>{{$value}}</th>
+            @php
+            $sl = $sl+1;
+            @endphp
+          @else
+
+            <th>{{$value}} (%)</th>
+          
+          @endif  
+
+
           @endforeach
+          
+      
         </tr>
       </thead>
       <tbody>
-        @foreach($report_data as $r_data)
-        <tr>
-          <td>
-         {{--   <div class="d-flex justify-content-start align-items-center user-name"> !--}}
-            <div class="d-flex justify-content-start align-items-center">
-              <div class="avatar-wrapper">
-                <div class="avatar me-2">
-                  @if(!empty($r_data->student_image))
-                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$r_data->student_image}}" alt="Avatar" class="rounded-circle">
-                  @else
-                  <span class="avatar-initial rounded-circle bg-label-success">{{strtoupper($r_data->student_short_name)}}</span>
-                  @endif
-                </div>
-              </div>
-              <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$r_data->student_name}}</span><small class="emp_post text-truncate text-muted">{{$r_data->roll_no}}</small></div>
-            </div>
-          </td>
-          @foreach($report_header as $key => $header)
-          @php $field_name = 'exam_'.$key; @endphp
-          <td><div class="d-flex justify-content-start align-items-center">{{$r_data->$field_name}}</div></td>
+
+        @php
+        array_splice($per_formance, 0, 1);
+        @endphp
+
+        
+          @foreach($per_formance as $key=>$value)
+          <tr>
+            @foreach($value as $key1=>$value1)
+            
+              <td>{{$value1}}</td>
+
+           
+            @endforeach  
+
+          </tr>  
+
           @endforeach
-        </tr>
-        @endforeach
+          
+      
+      
+
+
       </tbody>
     </table>
   </div>
@@ -105,7 +134,12 @@
 @endsection
 @section('scripts')
 <script>
-  var columns = [0,1,2,3,4,5,6];
+
+  var columns_array = '{{ json_encode($arravar) }}';
+  var columns = jQuery.parseJSON( columns_array );
+  console.log(columns);
+  console.log(columns_array);
+
 </script>
 <script src='{{asset(theme."assets/page/teacher/report_course_progress.js?v=".time())}}'></script>
 @endsection

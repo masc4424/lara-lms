@@ -72,7 +72,7 @@ class AdminController extends Controller
                 $attendence_persentage = $totalPresent * 100/$total_class;
             }
 
-            $this->data['teacher_attendence'] = $attendence_persentage;
+            $this->data['teacher_attendence'] = round($attendence_persentage,2);
           
 
 
@@ -272,7 +272,7 @@ class AdminController extends Controller
                 NOW() >= r.`date`) as t1");
 
                 if($attendance[0]->total_class != 0) { 
-                $this->data['attendance'] = $attendance[0]->prasent * 100/$attendance[0]->total_class;
+                $this->data['attendance'] = round($attendance[0]->prasent * 100/$attendance[0]->total_class,2);
                 } else {
                     $this->data['attendance'] = 0;
                 }
