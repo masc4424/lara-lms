@@ -373,7 +373,6 @@
     </ul>
   </li>
 
-
 @if(Gate::check('under_develpment'))
   <!-- Program -->
   <li class="menu-item {{ Nav::hasSegment('bulk-import') }}">
