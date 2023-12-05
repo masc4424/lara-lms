@@ -7,6 +7,8 @@
 
 
 @if(Session::has('success'))
+
+<input type="text" name="satyajit" value="{{$arravar}}">
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
     <i class="ti ti-check ti-sm"></i>
@@ -57,8 +59,12 @@
   </div>
 </form>
 
-
+@php
+$arravar = [0,1,2,3,4,5];
+@endphp
 @if(!empty($per_formance))
+
+
 
 <div class="card mt-3">
   <div class="card-datatable table-responsive">
@@ -128,7 +134,12 @@
 @endsection
 @section('scripts')
 <script>
-  var columns = [0,1,2,3,4,5,6];
+
+  var columns_array = '{{ json_encode($arravar) }}';
+  var columns = jQuery.parseJSON( columns_array );
+  console.log(columns);
+  console.log(columns_array);
+
 </script>
 <script src='{{asset(theme."assets/page/teacher/report_course_progress.js?v=".time())}}'></script>
 @endsection

@@ -86,11 +86,29 @@ class ReportsContoller extends Controller
       $this->data['report_data'] = array();
 
        $this->data['per_formance'] = array();
+
+      // $this->data['arravar'] = response()->json([0,1,2,3,4,5]);
+       $array_var = array();
+      // dd($array);
+        
+       
+
+       //echo($this->data['arravar']);die;
+
+
       if($request->course_id && $request->term_id)
       {
 
         $this->data['per_formance'] = DB::select('call sp_getAllexamResultByStudentID(0,'.$request->course_id.')');
 
+        $sl = 0;
+
+        foreach($this->data['per_formance'][0] as $key => $value)
+        {
+            $array_var[] = $sl+1;
+        }
+
+        $this->data['arravar'] = json_encode($array_var);
       
   
       }
