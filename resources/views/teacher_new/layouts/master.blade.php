@@ -597,18 +597,8 @@ $met = App\Setting::first();
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
-    <script> 
-      var searchJson = 'teacher'; 
-      var APP_URL = {!! json_encode(url('/')) !!};
-    </script>
+    <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
-    <script type="text/javascript">      
-      $('form').submit(function () {
-        if ($(this).valid()) {
-          $(':submit').attr('disabled', 'disabled');
-        }
-      });
-    </script>
     @yield('scripts')
   </body>
 </html>

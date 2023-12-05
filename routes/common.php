@@ -394,7 +394,7 @@ use App\Course;
 
 
 /* Global Search */
-Route::any('/search-global/{user_type}','AjaxController@global_search')->name('ajax.global_search');
+Route::any('/search-global','AjaxController@global_search')->name('ajax.global_search');
 
 /*Ajax Controller*/
 Route::any('/getQuestionTemplate', 'AjaxController@getQuestionTemplate')->name('ajax.getQuestionTemplate');
