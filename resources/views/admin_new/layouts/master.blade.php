@@ -56,6 +56,7 @@ $met = App\Setting::first();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/plyr/plyr.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
 
     <!-- Page CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.css")}}' />
@@ -580,27 +581,13 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.js")}}'></script>
-
+    <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
-    <script> var searchJson = 'search-admin.json'; </script>
+    <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
-    <script type="text/javascript">
-      $('.modal-body').on('change','#start_date',function(){
-        $('#end_date').val('');
-        loadDatePickerEnd();
-      });
-      $('form').submit(function () {
-        if ($(this).valid()) {
-        $(':submit').attr('disabled', 'disabled');
-        }
-      });
-    </script>
-    <script type="text/javascript">
-      var APP_URL = {!! json_encode(url('/')) !!};
-    </script>
     @yield('scripts')
   </body>
 </html>
