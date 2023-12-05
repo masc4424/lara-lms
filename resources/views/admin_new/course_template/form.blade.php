@@ -88,7 +88,7 @@
           @foreach($levels as $key => $level)
           <div class="repeater" data-repeater-item data-row="{{$key+2}}">
             <div class="row">
-              <div class="mb-1 col-lg-8 col-xl-10 col-12 mb-0 pl-{{$key+2}}">
+              <div class="mb-1 col-lg-8 col-xl-10 col-12 mb-0 pl-n" style="--depth:{{$key+2}}">
                 <label class="form-label" for="form-repeater-{{$key+1}}">Tag for level {{$key+2}}</label>
                 <input type="text" id="form-repeater-{{$key+1}}" name="level" class="form-control" placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" value="{{$level->name}}">
               </div>
@@ -105,7 +105,7 @@
           @else
           <div class="repeater" data-repeater-item data-row="2">
             <div class="row">
-              <div class="mb-1 col-lg-8 col-xl-10 col-12 mb-0 pl-2">
+              <div class="mb-1 col-lg-8 col-xl-10 col-12 mb-0 pl-n" style="--depth:2">
                 <label class="form-label" for="form-repeater-1">Tag for level 2</label>
                 <input type="text" id="form-repeater-1" name="level" class="form-control" placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" required>
               </div>
