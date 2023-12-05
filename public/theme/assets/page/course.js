@@ -12,10 +12,10 @@ $(function () {
       },
       columns: [
         {data: 'id', width: '5%'},
-        {data: 'course_code', name: 'course_code', width: '5%'},
+        {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'title', name: 'title', width: '15%'},
         {data: 'p_name', name: 'p_name', width: '15%'},
-        {data: 'instructors', name: 'instructors', width: '25%'},
+        {data: 'instructors', name: 'instructors', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '15%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -28,7 +28,7 @@ $(function () {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
           },
           checkboxes: {
-            selectRow: true,
+            selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },

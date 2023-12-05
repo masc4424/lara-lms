@@ -51,6 +51,7 @@ $met = App\Setting::first();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
 
     <!-- CSS FOR EXPORT TAB -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css")}}' />
@@ -591,22 +592,13 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/moment/moment.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
-    <script> var searchJson = 'search-teacher.json'; </script>
-    <script src='{{asset(theme."assets/js/main.js")}}'></script>
-    <script type="text/javascript">
-      var APP_URL = {!! json_encode(url('/')) !!};
-      
-      $('form').submit(function () {
-        if ($(this).valid()) {
-          $(':submit').attr('disabled', 'disabled');
-        }
-      });
-
-    </script>
+    <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
+    <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     @yield('scripts')
   </body>
 </html>
