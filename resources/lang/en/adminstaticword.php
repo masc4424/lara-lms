@@ -946,6 +946,14 @@ return [
     'Breadcrumbs'=>'Breadcrumbs',
     'Step'=>'Step',
 
+    'YourScore' => 'Your Score',
+    'Correct' => 'Correct',
+    'In' => 'In',
+    'Attempted' => 'Attempted',
+    'Not' => 'Not',
+    'Taken' => 'Taken',
+    'ExaminationResult' => 'Examination Result'
+
 
 
     
