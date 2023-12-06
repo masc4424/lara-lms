@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Http\Controllers;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Artesaos\SEOTools\Facades\SEOTools;
+use Artesaos\SEOTools\Facades\SEOMeta;
+use Artesaos\SEOTools\Facades\OpenGraph;
+
+use DataTables;
+use Validator;
+use DB;
+use Image;
+use Auth;
+use Redirect;
+use Session;
+use Cookie;
+use Avatar;
+
+use App\User;
+use App\Course;
+use App\SectionModel;
+use App\CourseUser;
+
+
+class CourseSectionController extends Controller
+{
+  public function section(Request $request, $id)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'section_id' => 'required',
+        'teacher_id' => 'required|array',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      } else {
+        DB::beginTransaction();
+        try {
+          $data = SectionModel::findOrFail($request->section_id);
+          if(isset($request->mode) && $request->mode=='edit')
+          {
+            $course_users = CourseUser::where('client_id',Auth::user()->client_id)
+                              ->where('course_id',$id)->get(['section_id','user_id']);
+            foreach($course_users as $course_user)
+            {
+              if(!in_array($course_user->user_id, $request->teacher_id)) {
+                if(CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('user_id',$course_user->user_id)->exists())
+                {
+                  CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('user_id',$course_user->user_id)->delete();
+                }
+              }
+            }
+            $input = [];
+            foreach($request->teacher_id as $teacher_id)
+            {
+              if(!CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('user_id',$teacher_id)->exists())
+              {
+                $input[] = array(
+                  'course_id'   => $id,
+                  'section_id'  => $request->section_id,
+                  'term_id'     => 1,
+                  'user_id'     => $teacher_id,
+                  'created_by'  => Auth::User()->id,
+                  'client_id'   => Auth::User()->client_id
+                );
+              }
+            }
+            if($input) CourseUser::insert($input);
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->name]));
+          } else {
+            foreach($request->teacher_id as $teacher_id)
+            {
+              $input[] = array(
+                'course_id'   => $id,
+                'section_id'  => $request->section_id,
+                'term_id'     => 1,
+                'user_id'     => $teacher_id,
+                'created_by'  => Auth::User()->id,
+                'client_id'   => Auth::User()->client_id
+              );
+            }
+            CourseUser::insert($input);
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->name]));
+          }
+          DB::commit();
+          return redirect()->route('course.section', $id);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $this->data['row'] = Course::find($id);
+      $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+      $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['course_users'] = DB::table('adm_trn_course_user as cu')
+                                      ->join('users','users.id','cu.user_id')
+                                      ->where('cu.client_id',Auth::user()->client_id)
+                                      ->where('cu.course_id',$id)
+                                      ->groupBy('cu.section_id')
+                                      ->select(['cu.course_user_id','cu.section_id'])
+                                      ->selectRaw("GROUP_CONCAT(cu.user_id SEPARATOR ',') as teacher_id")->get();
+      $this->data['title'] = __('adminstaticword.Sections');
+      $this->data['custom_js'] = 'course_sections.js';
+      $this->data['tab_content'] = view(view_admin.'.course.tabs.sections', $this->data)->render();
+      return view(view_admin.'.course.form', $this->data);
+    }
+  }
+ 
+  public function create_section(Request $request, $id)
+  {
+    $this->data['id'] = $id;
+    $this->data['row'] = $request->row;
+    $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+    $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+    $formHtml = view(view_admin.'.course.tabs.form_section', $this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('course.create')]);
+  }
+
+  public function delete_section(Request $request, $id)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'section_id' => 'required',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      } else {
+        DB::beginTransaction();
+        try {
+          $data = SectionModel::findOrFail($request->section_id);
+          if(CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->exists())
+          {
+            DB::table('adm_tran_announcements')->where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->delete();
+            DB::table('adm_tran_course_student')->where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->delete();
+            CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->delete();
+          }
+          Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
+          Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->name]));
+          DB::commit();
+          return redirect()->route('course.section', $id);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    }
+  }
+}

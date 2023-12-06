@@ -55,8 +55,10 @@ $(function () {
     submitHandler: function(form){
       //return true;
       var data = $(form).serialize();
+     
       $.ajax({
         url: $(form).attr('action'),
+
         data: data,
         type: 'POST',
         success: function(response) {
@@ -83,7 +85,12 @@ $(function () {
               buttonsStyling: false
            }).then(function (result) {
             if(result.value) {
-              window.location.href = response.readnotification_url;
+
+              //console.log(response);
+              if($("#is_redirect").length>0 && $("#is_redirect").val()=='y') {
+                window.location.href = response.readnotification_url;
+              }
+              
             }
            });
           } 
