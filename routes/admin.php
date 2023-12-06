@@ -518,8 +518,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             });
             
             Route::prefix('sections')->group(function (){
-                Route::any('/{id}','CourseController@section')->name('course.section');
-                Route::any('/create/{id}','CourseController@create_section')->name('course.create_section');
+                Route::any('/{id}','CourseSectionController@section')->name('course.section');
+                Route::any('/create/{id}','CourseSectionController@create_section')->name('course.create_section');
+                Route::any('/delete/{id}','CourseSectionController@delete_section')->name('course.delete_section');
             });
 
             Route::prefix('examination')->group(function (){
