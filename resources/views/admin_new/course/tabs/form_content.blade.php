@@ -26,10 +26,12 @@
     @endforeach
     <div class="col-md-3 mb-3">
       <div class="form-check custom-option custom-option-icon">
-        <a href="{{route('course_contain_exam_setup.create',['quiz'])}}">
+        <a href="{{route('course_contain_exam_setup.create',['quiz',$id,$structure->course_structure_id])}}">
           <label class="form-check-label custom-option-content" 
               data-type="Quiz"
               data-title="{{__('adminstaticword.New')}} Quiz">
+
+              {{-- data-action="{{route('course.content_data',[$id,$structure->course_structure_id])}}"  --}}
             <span class="custom-option-body">
             <i class="text-primary ti ti-clipboard-list"></i>
             <span class="custom-option-title">Quiz</span>
@@ -41,7 +43,7 @@
 
     <div class="col-md-3 mb-3">
       <div class="form-check custom-option custom-option-icon">
-        <a href="{{route('course_contain_exam_setup.create',['assignment'])}}">
+        <a href="{{route('course_contain_exam_setup.create',['assignment',$id,$structure->course_structure_id])}}">
           <label class="form-check-label custom-option-content" 
               data-type="Assignment"
               data-title="{{__('adminstaticword.New')}} Assignment">
