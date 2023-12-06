@@ -63,6 +63,7 @@ $(function () {
     submitHandler: function(form){
       if($(form).find('input[name="course_student_id[]"]:checked').length==0) {
         toastr.error("Please select atleast one student");
+        $(form).find('button[type="submit"]').prop('disabled',false);
         return false;
       } else {
         var data = $(form).serialize();
@@ -95,9 +96,14 @@ $(function () {
               }).then(function (result) {
                 if (result.value) {
                   window.location.href = successURL;
+                } else {
+                  $(form).find('button[type="submit"]').prop('disabled',false);
                 }
               });
             }
+          },
+          complete: function() {
+            $(form).find('button[type="submit"]').prop('disabled',false);
           },
           error: function(XMLHttpRequest, textStatus, errorThrown) {
             toastr.error("Something went wrong! Please try again");

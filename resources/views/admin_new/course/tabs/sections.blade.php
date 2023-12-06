@@ -12,21 +12,25 @@
 <div class="col-md-12" id="section-container">
   @if(isset($course_users) && count($course_users) > 0)
     @foreach($course_users as $row_key => $course_user)
-    <form id="validation-form-{{$row_key}}" class="row g-1" method="post">  
-    {{ csrf_field() }}
-    <input type="hidden" name="mode" value="edit">
     <div class="card mt-3">
       <div class="card-body">
-        <div class="flex-row">
-          <div class="col d-inline-block float-end">
-            <a href="javascript:void(0);" class="btn-icon item-edit" data-row="{{$row_key}}"><i class="text-primary ti ti-pencil"></i></a>
-            <a href="javascript:void(0);" class="btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-            <div class="dropdown-menu dropdown-menu-end m-0">
-              <button type="submit" class="dropdown-item text-danger">Delete</button>
+        <form class="form-delete" id="form_delete_{{$row_key}}" action="{{route('course.delete_section',$row->id)}}" method="post">
+          {{ csrf_field() }}
+          <input type="hidden" name="section_id" value="{{$course_user->section_id}}">
+          <div class="flex-row">
+            <div class="col d-inline-block float-end">
+              <a href="javascript:void(0);" class="btn-icon item-edit" data-row="{{$row_key}}"><i class="text-primary ti ti-pencil"></i></a>
+              <a href="javascript:void(0);" class="btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+              <div class="dropdown-menu dropdown-menu-end m-0">
+                <button type="button" class="dropdown-item text-danger delete-section" data-title="section" data-key="{{$row_key}}">Delete</button>
+              </div>
             </div>
           </div>
-        </div>
+        </form>
         <div class="clearfix"></div>
+        <form id="validation-form-{{$row_key}}" class="g-1" method="post">  
+        {{ csrf_field() }}
+        <input type="hidden" name="mode" value="edit">
         <div class="row">
           <div class="col mb-3">
             <div class="form-group">
@@ -58,9 +62,9 @@
           </button>
           <a href="{{route('course.section', $row->id)}}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
         </div>
+        </form>
       </div>
     </div>
-    </form>
     @endforeach
   @else
   <div class="mt-3 text-center">
