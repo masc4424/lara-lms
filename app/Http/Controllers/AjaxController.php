@@ -1181,9 +1181,9 @@ class AjaxController extends Controller
             $modules[] = ["name" => "Programs",                     "icon" => "ti-stack-2",        "url" => route('courseprogram.index')];
             $modules[] = ["name" => "Terms",                        "icon" => "ti-stack-2",        "url" => route('terms.index')];
             $modules[] = ["name" => "Holiday",                      "icon" => "ti-stack-2",        "url" => route('holiday.index')];
-            $modules[] = ["name" => "Curriculam - Course Template", "icon" => "ti-writing",        "url" => route('coursetemplate.index')];
-            $modules[] = ["name" => "Curriculam - Course Master",   "icon" => "ti-writing",        "url" => route('course-mst.index')];
-            $modules[] = ["name" => "Curriculam - Active Course",   "icon" => "ti-writing",        "url" => route('course.index')];
+            $modules[] = ["name" => "Curriculum - Course Template", "icon" => "ti-writing",        "url" => route('coursetemplate.index')];
+            $modules[] = ["name" => "Curriculum - Course Master",   "icon" => "ti-writing",        "url" => route('course-mst.index')];
+            $modules[] = ["name" => "Curriculum - Active Course",   "icon" => "ti-writing",        "url" => route('course.index')];
             $modules[] = ["name" => "Routine - OMP",                "icon" => "ti-clipboard-list", "url" => route('omp.index')];
             $modules[] = ["name" => "Routine - Schedule",           "icon" => "ti-clipboard-list", "url" => route('routine.route_schedule')];
             $modules[] = ["name" => "Routine - Calendar",           "icon" => "ti-calendar",       "url" => route('routine.index')];
@@ -1193,18 +1193,22 @@ class AjaxController extends Controller
             foreach($all_users as $each_user)
             {
                 $subtitle = 'Client';
+                $route_profile = 'user.profile';
                 if($each_user->user_type=='t') {
-                    $subtitle = 'Teacher'; 
+                    $subtitle = 'Teacher';
+                    $route_profile = 'adminteacher.profile'; 
                 } else if($each_user->user_type=='s') {
                     $subtitle = 'Student';
+                    $route_profile = 'student.profile';
                 } else if($each_user->user_type=='op') {
                     $subtitle = 'Admin';
+                    $route_profile = 'user.profile';
                 }
                 $users[] = array(
                     'name' => $each_user->fname.' '.$each_user->lname,
                     'subtitle' => $subtitle,
                     'src' => ($each_user->user_img && file_exists(AWS_PATH.'/profile_img/'.$each_user->user_img)) ? AWS_PATH_SHOW."/profile_img/".$each_user->user_img : Avatar::create($each_user->short_name)->toBase64(),
-                    'url'  => route('user.profile',$each_user->id)
+                    'url'  => route($route_profile,$each_user->id)
                 ); 
             }
             //Find Course
