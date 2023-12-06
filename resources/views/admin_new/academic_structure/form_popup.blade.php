@@ -1,3 +1,5 @@
+
+<input type="hidden" name="is_redirac" id="is_redirect" value="y">
 <div class="row">
   <div class="col-md-12">
     <div class="form-group mb-3">
