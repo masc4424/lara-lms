@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('exam_setup'))
+@section('parent_url', route('course_contain_exam_setup'))
 @section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
 @section('title',$per_info->name)
 @section('body')
@@ -305,7 +305,7 @@ var page = "{{__('adminstaticword.Program')}}",
     tab_name = "{!! $active !!}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/course_assign_question_exam.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/course_contain_assign_question_exam.js?v=".time())}}'></script>
 
 
 @endsection  
