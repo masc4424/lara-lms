@@ -942,6 +942,14 @@ return [
     'ClientSecret'=>'Client Secret',
     'OnlineClass'=>'Online Class',
     'BulkAction' => 'Bulk Action',
+    'ShowFilesStaff'=> 'Staff',
+
+    'BulkActionFilesUploaded' => 'Files Uploaded',
+    'BulkActionUploadedBy' => 'Files Uploaded By',
+    'BulkActionFilesUploadedOn' => 'Files Uploaded On',
+    'BulkActionDataStatus' => 'Data Status',
+
+
     'data_information'=>'Step of LMS',
     'Breadcrumbs'=>'Breadcrumbs',
     'Step'=>'Step',
