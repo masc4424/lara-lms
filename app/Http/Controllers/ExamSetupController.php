@@ -153,29 +153,31 @@ class ExamSetupController extends Controller
                 return $btn;
               })
               ->addColumn('action', function($row){
-              	$btn = '';
-
-              	if($row->total_student_give_exam == 0)
-              	{
-                  $btn = '<div class="d-inline-block">
+              	$btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">
-                              
-                              <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                            <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
                               '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>
-                             
-                          </div>
-                          </div>';
-                  $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                              <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
+                            </form>';
+                if($row->total_student_give_exam == 0)
+                {
+                  $btn .=   '<div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>';
                 }
                 else if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                 {
-               
-                  $btn.= '<a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
-                 
+                  $btn .=   '<div class="dropdown-divider"></div>
+                            <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
+                }
+                $btn .=   '</div>
+                        </div>';
+                if($row->total_student_give_exam == 0)
+                {
+                  $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                 }
                 return $btn;
               })
