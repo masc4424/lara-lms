@@ -338,7 +338,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/template','CourseContainExamSetupController@template')->name('course_contain_exam_setup.template');
             
-            Route::any('/edit/{id}','CourseContainExamSetupController@edit')->name('course_contain_exam_setup.edit');
+            Route::any('/edit/{id}/{cid?}/{lid?}','CourseContainExamSetupController@edit')->name('course_contain_exam_setup.edit');
             
             Route::get('/exam-configuration','CourseContainExamSetupController@examConfiguationAjax')->name('course_contain_exam_setup.examConfiguationAjax');
 
