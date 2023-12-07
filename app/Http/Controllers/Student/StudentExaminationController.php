@@ -696,6 +696,14 @@ class StudentExaminationController extends Controller
         //return view('front.exam_result_satyajit',$this->data); 
     }
 
+    public function view_exam_paper(Request $request)
+    {
+
+        $this->data['title'] = __('adminstaticword.View Exam Paper');
+       
+        return view(view_student.'.examination.view_exam_paper',$this->data);
+    }
+
     public function questionPaperTemplate(Request $request,$examination_id)
     {
 
