@@ -16,6 +16,7 @@ use Auth;
 use Redirect;
 use Session;
 use Cookie;
+use Avatar;
 
 
 
@@ -120,25 +121,30 @@ class CourseController extends Controller
             if($request->course_type != 'A')
             {
               $courses =$courses->where('courses.is_elective_course',$request->course_type);
-            }
-            
+            }  
           }
-
-
-
-
-                    $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'courses.is_active', DB::raw('group_concat(DISTINCT u.user_img) as instructor_images')])
-                    ->groupBy('courses.id')
-                    ->get();
+          $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',u.user_img)) as instructors")])
+          ->groupBy('courses.id')
+          ->get();
         return DataTables::of($courses)
               ->addIndexColumn()
               ->addColumn('instructors', function($row){
-                if($row->instructor_images) {
-                  $instructor_images = explode(',',$row->instructor_images);
+                if($row->instructors) {
+                  $instructors = explode(',',$row->instructors);
                   $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
-                  foreach($instructor_images as $instructor_image)
+                  foreach($instructors as $value)
                   {
-                    $btn .= '<div class="avatar avatar-sm"><img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_image.'" alt="Avatar" class="rounded-circle pull-up"></div>';
+                    $instructor = explode('-',$value);
+                    if(!empty($instructor[2]) && file_exists(AWS_PATH.'/profile_img/'.$instructor[2]))
+                    {
+                      $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
+                    }
+                    else
+                    {
+                      $shortname = strtoupper(substr($instructor[1], 0, 1));
+                      $image_path = Avatar::create($shortname)->toBase64();
+                    }
+                    $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
                   }
                   $btn .= '</div>';
                 } else {
@@ -1101,111 +1107,6 @@ class CourseController extends Controller
     }
   }
 
-  /**
-   * Show the form for editing the specified resource.
-   *
-   * @param  $id
-   * @return \Illuminate\Http\Response
-  */
-
-  public function section(Request $request, $id)
-  {
-
-
-    if($request->isMethod('post')) {
-      $rule  =  array(
-        'section_id' => 'required',
-        'teacher_id' => 'required|array',
-      );
-      $validator = Validator::make($request->all(),$rule);
-      if($validator->fails()) {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      } else {
-        DB::beginTransaction();
-        try {
-          $data = SectionModel::findOrFail($request->section_id);
-          if(isset($request->mode) && $request->mode=='edit')
-          {
-            $course_users = CourseUser::where('client_id',Auth::user()->client_id)
-                              ->where('course_id',$id)->get(['section_id','user_id']);
-            foreach($course_users as $course_user)
-            {
-              if(!in_array($course_user->user_id, $request->teacher_id)) {
-                if(CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('user_id',$course_user->user_id)->exists())
-                {
-                  CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('user_id',$course_user->user_id)->delete();
-                }
-              }
-            }
-            $input = [];
-            foreach($request->teacher_id as $teacher_id)
-            {
-              if(!CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('user_id',$teacher_id)->exists())
-              {
-                $input[] = array(
-                  'course_id'   => $id,
-                  'section_id'  => $request->section_id,
-                  'term_id'     => 1,
-                  'user_id'     => $teacher_id,
-                  'created_by'  => Auth::User()->id,
-                  'client_id'   => Auth::User()->client_id
-                );
-              }
-            }
-            if($input) CourseUser::insert($input);
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->name]));
-          } else {
-            foreach($request->teacher_id as $teacher_id)
-            {
-              $input[] = array(
-                'course_id'   => $id,
-                'section_id'  => $request->section_id,
-                'term_id'     => 1,
-                'user_id'     => $teacher_id,
-                'created_by'  => Auth::User()->id,
-                'client_id'   => Auth::User()->client_id
-              );
-            }
-            CourseUser::insert($input);
-            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
-            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->name]));
-          }
-          DB::commit();
-          return redirect()->route('course.section', $id);
-        }
-        catch(Exception $e) {
-          DB::rollback(); 
-          return back();
-        }
-      }
-    } else {
-      $this->data['row'] = Course::find($id);
-      $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-      $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['course_users'] = DB::table('adm_trn_course_user as cu')
-                                      ->join('users','users.id','cu.user_id')
-                                      ->where('cu.client_id',Auth::user()->client_id)
-                                      ->where('cu.course_id',$id)
-                                      ->groupBy('cu.section_id')
-                                      ->select(['cu.course_user_id','cu.section_id'])
-                                      ->selectRaw("GROUP_CONCAT(cu.user_id SEPARATOR ',') as teacher_id")->get();
-      $this->data['title'] = __('adminstaticword.Sections');
-      $this->data['custom_js'] = 'course_sections.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.sections', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
-    }
-  }
- 
-  public function create_section(Request $request, $id)
-  {
-    $this->data['id'] = $id;
-    $this->data['row'] = $request->row;
-    $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-    $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-    $formHtml = view(view_admin.'.course.tabs.form_section', $this->data)->render();
-    return \Response::json(['html'=>$formHtml, 'action'=>route('course.create')]);
-  }
 
     public function upload_info(Request $request) 
     {

@@ -85,7 +85,7 @@
 						<div class="col-md-6">
 						
 						</div>
-						<a href="{{route('course_contain_exam_configuration.create', 'exam')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('course_contain_exam_configuration.create', 'exam')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
+						<a href="{{route('course_contain_exam_setup.create', 'exam')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('course_contain_exam_setup.create', 'exam')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
 							<i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Examination") }}
 						</a>
 					</div>
@@ -164,7 +164,7 @@
 
 
 			<div class="card">
-				<div class="card-datatable table-responsive" data-ajax-url="{{route('course_contain_exam_configuration')}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
+				<div class="card-datatable table-responsive" data-ajax-url="{{route('course_contain_exam_setup')}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
 					<table class="datatables-ajax-e table">
 						<thead>
 							<tr>
@@ -189,7 +189,7 @@
 						<div class="col-md-6">
 						
 						</div>
-						<a href="{{route('course_contain_exam_configuration.create', 'quiz')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('course_contain_exam_configuration.create', 'exam')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
+						<a href="{{route('course_contain_exam_setup.create', 'quiz')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('course_contain_exam_setup.create', 'exam')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
 							<i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Quiz") }}
 						</a>
 					</div>
@@ -272,7 +272,7 @@
       </div>
 
 			<div class="card">
-				<div class="card-datatable table-responsive" data-ajax-url="{{route('course_contain_exam_configuration')}}" data-exam-type="q" data-page="{{ __('adminstaticword.Quiz') }}">
+				<div class="card-datatable table-responsive" data-ajax-url="{{route('course_contain_exam_setup')}}" data-exam-type="q" data-page="{{ __('adminstaticword.Quiz') }}">
 					<table class="datatables-ajax-q table">
 						<thead>
 							<tr>
@@ -297,7 +297,7 @@
 						<div class="col-md-6">
 							
 						</div>
-						<a href="{{route('course_contain_exam_configuration.create', 'assignment')}}" class="btn btn-primary waves-effect waves-light " data-action="{{route('course_contain_exam_configuration.create', 'exam')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
+						<a href="{{route('course_contain_exam_setup.create', 'assignment')}}" class="btn btn-primary waves-effect waves-light " data-action="{{route('course_contain_exam_setup.create', 'exam')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
 							<i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Assignment") }}
 						</a>
 					</div>
@@ -401,7 +401,7 @@
 
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/course_exam_center.js")}}'></script>
+<script src='{{asset(theme."assets/page/course_contain_exam_center.js")}}'></script>
 @endsection  
 
 
