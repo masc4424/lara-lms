@@ -115,10 +115,10 @@
   <div class="col-md-4" style="padding: 10px;">
 
     <div class="d-flex align-items-start align-items-sm-center gap-4">
-        @if(!empty($row->preview_image))
+        @if(!empty($row->preview_image)  && file_exists(AWS_PATH_SHOW.'/course/'.$row->preview_image))
           <img src="{{AWS_PATH_SHOW}}/course/{{$row->preview_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
         @else
-        <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+        <img src="{{ Avatar::create($row->title)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
         @endif
         <div class="button-wrapper">
           <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">

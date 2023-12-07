@@ -34,7 +34,7 @@ class ExaminationResultDetailsModel extends Model
 				e.exam_configuration_id,
 				se.examination_configuration_details_id,
 				se.student_id,
-				qo.question_id,
+				q.question_id,
 				q.question_type_id,
 				CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL 
                 THEN 
