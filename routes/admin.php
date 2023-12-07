@@ -709,6 +709,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/','BulkImportContoller@index')->name('bulkimport.index');
             Route::any('/blukImportForm/{type?}','BulkImportContoller@blukImportForm')->name('bulkimport.blukImportForm');
             Route::any('/blukImporStaff','BulkImportContoller@blukImporStaff')->name('bulkimport.blukImporStaff');
+            Route::any('/blukImporShowimportfiles/{type?}','BulkImportContoller@showimportfiles')->name('bulkimport.showimportfiles');
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
