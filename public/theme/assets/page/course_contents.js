@@ -81,6 +81,9 @@ $(function () {
       media_content: {
         ckrequired: true,
       },
+      media_path: {
+        required: true,
+      },
       media_content_url: {
         required: true,
         url: true,
@@ -96,8 +99,11 @@ $(function () {
       media_content: {
         ckrequired: "Please enter content",
       },
+      media_path: {
+        required: "Please upload a file",
+      },
       media_content_url: {
-        required: "This enter an url",
+        required: "Please enter an url",
         url: "Please enter a validate url"
       }
     },
@@ -286,6 +292,12 @@ $(document).on('click', '.form-open', function() {
       toastr.error("Something went wrong! Please try again");
     }
   });   
+})
+
+// Class Mode Change
+$(document).on('change', 'input[name="media_path_mode"]', function(e) {
+  var cm = $('input[name="media_path_mode"]:checked').val();
+  (cm=='on') ? ($(".online-fields").removeClass('d-none'),$('.offline-fields').addClass('d-none'),$('#formFile').attr('disabled','disabled'),$('#media_content').removeAttr('disabled')) : ($(".online-fields").addClass('d-none'),$('.offline-fields').removeClass('d-none'),$('#media_content').attr('disabled','disabled'),$('#formFile').removeAttr('disabled'));  
 })
 
 // Change Status
