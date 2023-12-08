@@ -77,6 +77,8 @@ class StudentExaminationController extends Controller
                 $search_param['exam_status'] = $request->exam_status;
             }        
             $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param);
+            
+            //dd($student_exams);
 
             return DataTables::of($student_exams)
                 ->addIndexColumn()

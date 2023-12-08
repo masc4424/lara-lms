@@ -12,7 +12,7 @@
                       <h6 class="mt-2 mb-4">Answer Option:
                         <div class="demo-inline-spacing"> 
 
-                        	<input type="hidden" id="i" @if(isset($question_array->maxoption)) value="{{$question_array->maxoption}}" @else value="2" @endif>
+                        	<input type="hidden" id="i" @if(isset($question_array->maxoption)) value="{{$question_array->maxoption}}" @else value="4" @endif>
 
                           	<button type="button" name="btn_rem" id="rem_qua" class="btn btn-warning waves-effect waves-light float-end" data-repeater-create>
                               <i class="ti ti-x ti-xs"></i>
