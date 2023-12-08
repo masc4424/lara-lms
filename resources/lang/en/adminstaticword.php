@@ -942,7 +942,10 @@ return [
     'ClientSecret'=>'Client Secret',
     'OnlineClass'=>'Online Class',
     'BulkAction' => 'Bulk Action',
-    'ShowFilesStaff'=> 'Staff',
+    
+    'ShowFilesstaff'=> 'Staff',
+    'ShowFilesteacher'=> 'Teacher',
+    'ShowFilesstudent'=> 'Student',
 
     'BulkActionFilesUploaded' => 'Files Uploaded',
     'BulkActionUploadedBy' => 'Files Uploaded By',

@@ -8,7 +8,7 @@ $(function () {
         columns: [  
           {data: 'bulk_import_header_id', width: '5%'},        
           {data: 'file_name', name: 'file_name', width: '20%'},
-          {data: 'updated_by',  name: 'updated_by', width: '20%'},
+          {data: 'created_by',  name: 'created_by', width: '20%'},
           {data: 'created_at', name: 'created_at', width: '20%'},
           {data: 'status', name: 'status', width: '20%'},
           {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
@@ -30,12 +30,13 @@ $(function () {
           },
          
           {
-            targets: 3,
+            targets: 4,
             render: function (data, type, full, meta) {
               var $status_number = full['status'];
+              //console.log($status_number)
               var $status = {
                 '1': { title: 'Pending', class: ' bg-label-danger' },
-                '2': { title: 'Partially Uploaded', class: ' bg-label-danger' },
+                '2': { title: 'Partially Uploaded', class: ' badge bg-label-warning me-1' },
                 '3': { title: 'Uploaded', class: ' bg-label-success' },
               };
               if (typeof $status[$status_number] === 'undefined') {
