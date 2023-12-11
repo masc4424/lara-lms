@@ -14,12 +14,7 @@ class StudentExaminationModel extends Model
 	public Static function get_student_examination($student_id,$search_param=array())
 	{
 
-
-
-
 		$current_datetime = date('Y-m-d H:i:s');
-
-
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")

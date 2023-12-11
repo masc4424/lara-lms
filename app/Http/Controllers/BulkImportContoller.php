@@ -27,6 +27,94 @@ class BulkImportContoller extends Controller
     }
   }
 
+  public function showimportfiles(Request $request, $slug)
+  {
+    if(!(Gate::check('All Permission') || Gate::check('user.index')))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
+
+    /*if($slug == 'staff') 
+    {*/
+      
+      
+      $title=__('adminstaticword.ShowFiles'.$slug);
+
+      if($request->ajax()) 
+      {
+        //dd(11);
+        try 
+        {
+          sleep(1);
+
+         
+          $staff_results=$this->get_showfiles_record($slug);
+          //dd($staff_results);
+          return DataTables::of($staff_results)
+                  ->addIndexColumn()
+
+                  ->addColumn('created_at', function($row){
+                    return date('d-M-Y',strtotime($row->created_at));
+                  })
+
+                  ->addColumn('action', function($row){
+
+                      $btn = '<div class="d-inline-block">
+                                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                                <div class="dropdown-menu dropdown-menu-end m-0">
+                                  <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>
+                                  <div class="dropdown-divider"></div>
+                                  <form class="form-delete" id="form_delete_'.$row->bulk_import_header_id.'" data-title="aa" action="#" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                  </form>
+                                </div>
+                              </div>';
+                              
+                      return $btn;
+                  })
+                  ->rawColumns(['action','created_at'])
+                  ->make(true);          
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }   
+      }
+      else
+      { 
+        if(!(Gate::check('All Permission') || Gate::check('user.index')))
+        {
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+
+        $this->data['title'] = $title;
+        $this->data['route_list'] = route('bulkimport.showimportfiles',[$slug]);
+       // dd($this->data);
+        return view(view_admin.'.bulk_import.showFiles',$this->data);
+      }
+   // }
+  }
+
+  public function get_showfiles_record($module_name)
+  {
+    $rs=array();
+    /*if($module_name == 'staff') 
+    {*/
+      $rs = DB::table('adm_tran_bulk_import_header as t1')
+      ->join('users as t2','t1.created_by','=','t2.id')
+      ->select('t1.bulk_import_header_id','t1.file_name','t2.full_name as created_by','t1.created_at','t1.status')
+      ->where('t1.module_name',$module_name)
+      ->get();
+    //}
+
+     return $rs;
+  }
+
+  public function showimportdata(Request $request,$slug)
+  {
+    
+  }
 
   public function blukImporStaff(Request $request) {
     dd($request->all());

@@ -338,7 +338,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/template','CourseContainExamSetupController@template')->name('course_contain_exam_setup.template');
             
-            Route::any('/edit/{id}','CourseContainExamSetupController@edit')->name('course_contain_exam_setup.edit');
+            Route::any('/edit/{id}/{cid?}/{lid?}','CourseContainExamSetupController@edit')->name('course_contain_exam_setup.edit');
             
             Route::get('/exam-configuration','CourseContainExamSetupController@examConfiguationAjax')->name('course_contain_exam_setup.examConfiguationAjax');
 
@@ -710,6 +710,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/','BulkImportContoller@index')->name('bulkimport.index');
             Route::any('/blukImportForm/{type?}','BulkImportContoller@blukImportForm')->name('bulkimport.blukImportForm');
             Route::any('/blukImporStaff','BulkImportContoller@blukImporStaff')->name('bulkimport.blukImporStaff');
+            Route::any('/blukImporShowimportfiles/{type?}','BulkImportContoller@showimportfiles')->name('bulkimport.showimportfiles');
+            Route::any('/blukImporShowimportdata/{type?}','BulkImportContoller@showimportdata')->name('bulkimport.showimportdata');
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
