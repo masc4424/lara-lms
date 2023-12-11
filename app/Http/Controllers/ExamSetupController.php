@@ -332,6 +332,8 @@ class ExamSetupController extends Controller
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     if($request->isMethod('post')) {
 
+
+
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
         'exam_template_type' => 'required',
@@ -352,6 +354,8 @@ class ExamSetupController extends Controller
       if ($validator->fails()) {
         if($request->ajax())
         {
+
+        	dd(1234);
           return response()->json([
             'error' => $validator->errors()->all()
           ]);
@@ -363,6 +367,7 @@ class ExamSetupController extends Controller
       }
       DB::beginTransaction();
       try {
+
     		//Set exam configuration data
 
         //dd($request->input('publish_time'));
@@ -396,7 +401,11 @@ class ExamSetupController extends Controller
           'created_by'=>Auth::User()->id
     		];
         //Insert exam configuration data and return insert id
+
+
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+
+      
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
@@ -492,7 +501,9 @@ class ExamSetupController extends Controller
           return redirect(Route('exam_setup'));
         }
       }
-      catch(\Throwable  $e){ 
+      catch(\Throwable  $e){
+
+      	dd($e); 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
@@ -1002,6 +1013,7 @@ class ExamSetupController extends Controller
   /* Assign Student to Exam */
   public function assignStudentExam(Request $request,$examination_id)
   {
+
 
 
     //$this->data['batch']=SectionModel::where('is_active','y')->get();
@@ -2153,6 +2165,10 @@ class ExamSetupController extends Controller
 
 				$examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
 
+				$marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
+
+				//$marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : null;
+
 
 
 
@@ -2257,7 +2273,7 @@ class ExamSetupController extends Controller
 				}
 
 
-				$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks')->get();
+				$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get();
 
 
 
@@ -2398,7 +2414,7 @@ class ExamSetupController extends Controller
 			}
 
 
-			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks,eq.examination_question_id')->get();
+			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id')->get();
 
 
 
