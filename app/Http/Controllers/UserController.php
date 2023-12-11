@@ -61,87 +61,66 @@ class UserController extends Controller
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       if ($request->ajax()) {
-        //$users = User::getUser(Auth::User()->client_id);
-
-
         try {
-
-        sleep(1);
-
-        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-        ->join('adm_trn_employee_details as ed','ed.user_id','users.id')
-            ->join('roles as r','r.id','mhr.role_id')
-            ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-            ->where('users.is_deleted','n')
-            ->where('users.client_id',Auth::User()->client_id)
-            ->where('users.user_type','!=','c')
-            ->where('users.user_type','!=','s');
-
-        
-            if($request->mobile_no)
-            {
+          sleep(1);
+          $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                        ->join('adm_trn_employee_details as ed','ed.user_id','users.id')
+                        ->join('roles as r','r.id','mhr.role_id')
+                        ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                        ->where('users.is_deleted','n')
+                        ->where('users.client_id',Auth::User()->client_id)
+                        ->where('users.user_type','!=','c')
+                        ->where('users.user_type','!=','s');
+          if($request->mobile_no)
+          {
             $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
-            }
-            if($request->email)
-            {
+          }
+          if($request->email)
+          {
             $users =$users->where('users.email','like','%'.$request->email.'%');
-            }
-            if($request->role)
-            {
+          }
+          if($request->role)
+          {
             $users =$users->where('r.id',$request->role);
-            }
-            if($request->status!='')
-            {
-              $users =$users->where('users.status',$request->status);
-            }           
-
-            $users =$users->orderBy('users.fname');
-
-            $users =$users->groupBy('users.id')
-            ->select('users.*','ed.employee_id')
-            ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
-            ->get();
-
-
-
-        return DataTables::of($users)
-                ->addIndexColumn()
-                ->addColumn('full_name', function($row){
-                  return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
-                })
-                ->addColumn('email', function($row){
-                  return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
-                })
-                ->addColumn('action', function($row){
-                    $btn = '<div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                              <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>
-                                <div class="dropdown-divider"></div>
-                                <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
-                                '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>
-                              </div>
-                            </div>';
-                    $btn.= '<a href="'.route('user.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                    return $btn;
-                })
-                ->rawColumns(['full_name','email','action'])
-                ->make(true);
-
-
+          }
+          if($request->status!='')
+          {
+            $users =$users->where('users.status',$request->status);
+          }          
+          $users =$users->orderBy('users.fname');
+          $users =$users->groupBy('users.id')
+          ->select('users.*','ed.employee_id')
+          ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name");
+          return DataTables::of($users)
+            ->addIndexColumn()
+            ->addColumn('full_name', function($row){
+              return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
+            })
+            ->addColumn('email', function($row){
+              return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
+            })
+            ->addColumn('action', function($row){
+                $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                          <div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>
+                            <div class="dropdown-divider"></div>
+                            <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            </form>
+                          </div>
+                        </div>';
+                $btn.= '<a href="'.route('user.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                return $btn;
+            })
+            ->rawColumns(['full_name','email','action'])
+            ->make(true);
           }
           catch(Exception $e)
           {
             return null;
-          }      
-
-
-
-
-
-
+          }     
       } else {
         if(!(Gate::check('All Permission') || Gate::check('user.index')))
         {
@@ -697,6 +676,40 @@ class UserController extends Controller
           return back();
       }
     } 
+
+    public function delete_all(Request $request)
+    {
+      if(!(Gate::check('All Permission') || Gate::check('user.delete')))
+      {
+        return response()->json(['error' => trans('flash.NoPermission')]);
+      }
+      DB::beginTransaction();
+      try {
+        $users = $request->user_id;
+        $user_type = $request->user_type;
+        if($users) {
+          foreach($users as $user)
+          {
+            $data = User::findOrFail($user);
+            if ($data->user_img != null)
+            { 
+              if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
+                unlink(AWS_PATH.'/profile_img/'.$data->user_img);
+              }
+            }
+            $data->user_img = NULL;
+            $data->is_deleted = 'y';
+            $data->save();
+          }
+        }
+        DB::commit();
+        return response()->json(['success' => trans('flash.Deleted',['module'=>$user_type]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> 'selected '.$user_type])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
 
   /**
    * Show the form for editing the specified resource.
