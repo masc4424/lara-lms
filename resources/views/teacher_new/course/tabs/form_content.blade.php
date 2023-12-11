@@ -7,7 +7,7 @@
 @if($type == 'all')
   <div class="row">
     @foreach($media_types as $media_type)
-    <div class="col-md mb-md-0 mb-3">
+    <div class="col-md-3 mb-3">
       <div class="form-check custom-option custom-option-icon">
         <label class="form-check-label custom-option-content form-open" data-action="{{route('course.content_data',[$id,$structure->course_structure_id])}}" 
             data-template-id="{{$structure->course_template_id}}" 
@@ -24,6 +24,37 @@
       </div>
     </div>
     @endforeach
+    <div class="col-md-3 mb-3">
+      <div class="form-check custom-option custom-option-icon">
+        <a href="{{route('course_contain_exam_setup.create',['quiz',$id,$structure->course_structure_id])}}">
+          <label class="form-check-label custom-option-content" 
+              data-type="Quiz"
+              data-title="{{__('adminstaticword.New')}} Quiz">
+
+              {{-- data-action="{{route('course.content_data',[$id,$structure->course_structure_id])}}"  --}}
+            <span class="custom-option-body">
+            <i class="text-primary ti ti-clipboard-list"></i>
+            <span class="custom-option-title">Quiz</span>
+            </span>
+          </label>
+        </a>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="form-check custom-option custom-option-icon">
+        <a href="{{route('course_contain_exam_setup.create',['assignment',$id,$structure->course_structure_id])}}">
+          <label class="form-check-label custom-option-content" 
+              data-type="Assignment"
+              data-title="{{__('adminstaticword.New')}} Assignment">
+            <span class="custom-option-body">
+            <i class="text-primary ti ti-writing"></i>
+            <span class="custom-option-title">Assignment</span>
+            </span>
+          </label>
+        </a>
+      </div>
+    </div>
   </div>
 @else
   <input type="hidden" name="course_structure_id" value="{{$structure->course_structure_id}}"/>
@@ -48,7 +79,7 @@
       </div>
     </div>
   </div>
-  @elseif(in_array($media_types->code,['document','audio','video']))
+  @elseif(in_array($media_types->code,['document','audio']))
   <div class="row g-2">
     <div class="col">
       <div class="form-group mb-3">
@@ -57,10 +88,7 @@
         <input class="form-control" type="file" id="formFile" name="media_path" accept="image/png,image/jpg,image/jpeg,application/pdf,text/plain">
         @elseif($media_types->code=='audio')
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Audio') }}: <span class="text-danger">* </span> (File type allowed: MP3)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="audio/mp3">
-        @elseif($media_types->code=='video')
-        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Video') }}: <span class="text-danger">* </span> (File type allowed: MP4)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="video/mp4">
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="audio/*">
         @endif
       </div>
     </div>
@@ -82,6 +110,54 @@
           Your browser does not support the video tag.
         </audio>';
       }
+    }
+    @endphp
+    @if($file_name)
+    <div class="col">
+      <label for="formFile" class="form-label text-center">Uploaded {{$media_types->name}}</label>
+      <div class="form-group mb-3 w-100">
+        {!! $file_name !!}
+      </div>
+    </div>
+    @endif
+  </div>
+  @elseif($media_types->code == 'video')
+  @if(!isset($row->media_path) && !isset($row->media_content))
+  <div class="row g-2">
+    <div class="col">
+      <div class="form-group mb-3">
+        <div class="form-check form-check-inline mt-1">
+          <input class="form-check-input" type="radio" name="media_path_mode" id="offline" value="off" checked>
+          <label class="form-check-label" for="offline">File Upload</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="media_path_mode" id="online" value="on">
+          <label class="form-check-label" for="online">URL</label>
+        </div>
+      </div>
+    </div>
+  </div>
+  @endif
+  <div class="row g-2">
+    <div class="col offline-fields @if(isset($row->media_content) && $row->media_content) d-none @endif">
+      <div class="form-group mb-3">
+        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.File') }}: <span class="text-danger">* </span> (File type allowed: MP4)</label>
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="video/mp4" @if(isset($row->media_content) && $row->media_content) disabled="disabled" @endif>
+      </div>
+    </div>
+    <div class="col online-fields @if((isset($row->media_path) && $row->media_path) || !isset($row->media_content)) d-none @endif">
+      <div class="form-group mb-3">
+        <label class="form-label" for="detail">{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Video') }}  {{ __('adminstaticword.Url') }}<span class="text-danger">*</span></label>
+        <input type="url" id="media_content" name="media_content_url" class="form-control" placeholder="E.g. https://www.youtube.com/watch?v=oVikwJteFwI" value="{{isset($row) ? $row->media_content : ''}}" @if((isset($row->media_path) && $row->media_path) || !isset($row->media_content)) disabled="disabled" @endif>
+      </div>
+    </div>
+    @php
+    $file_name = '';
+    if(isset($row->media_path) && $row->media_path)
+    {
+      $media_path = basename($row->media_path); // To get file name
+      $ext = pathinfo($media_path, PATHINFO_EXTENSION); // To get extension
+      $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
       if(in_array($ext,['mp4']))
       { 
         $file_name = '<video class="w-100" controls>
@@ -89,6 +165,11 @@
           Your browser does not support the video tag.
         </video>';
       }
+    }
+    else if(isset($row->media_content) && $row->media_content)
+    {
+      $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($row->media_content);
+      $file_name = '<iframe width="400" height="215" src="'.$embeddedURL.'"></iframe>';
     }
     @endphp
     @if($file_name)
@@ -105,7 +186,7 @@
     <div class="col">
       <div class="form-group mb-3">
         <label class="form-label" for="detail">{{ __('adminstaticword.WebURL') }}<span class="text-danger">*</span></label>
-        <input type="text" id="media_content" name="media_content" class="form-control" placeholder="Enter web url" value="{{isset($row) ? $row->media_content : ''}}" required>
+        <input type="url" id="media_content" name="media_content_url" class="form-control" placeholder="Enter web url" value="{{isset($row) ? $row->media_content : ''}}">
       </div>
     </div>
   </div>

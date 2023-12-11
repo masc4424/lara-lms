@@ -1223,7 +1223,7 @@ class AjaxController extends Controller
                     'name' => $each_course->title,
                     'subtitle' => $each_course->course_code,
                     'src' => ($each_course->preview_image && file_exists(AWS_PATH.'/course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
-                    'url'  => route('course.edit',$each_course->id)
+                    'url'  => route('course.content',$each_course->id)
                 ); 
             }
             
