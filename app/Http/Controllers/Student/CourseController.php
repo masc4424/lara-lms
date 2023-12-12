@@ -155,7 +155,6 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
 
   public function content(Request $request, $id)
   {
-
     
     if ($request->ajax()) {
       $course = Course::find($id);
@@ -177,7 +176,7 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
                                                         ->where('student_id', Auth::User()->id);
                                                       })
                                                       ->where('course_structure_id', '=' ,$course_structure_id)
-                                                      ->where('term_id', '=', 1)->get([
+                                                      ->where('term_id', '=', $course->term_id)->get([
                                                         'adm_tran_course_structure_content_session.course_structure_content_session_id',
                                                         'adm_mst_media_type.media_type_id',
                                                         'adm_mst_media_type.code',
@@ -378,6 +377,8 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
                           // print_r($get_media_title);
                           // echo "</pre>";
 
+                          //dd($get_media_title);
+
     
 
     
@@ -387,7 +388,8 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
     CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
     
 
-   
+      //dd($id, $cid);
+
       if($get_media_title->code == 'link')
       {
         $this->data['row'] = Course::find($id);
@@ -396,6 +398,11 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
         $this->data['title'] = __('adminstaticword.Contents');
     
         return view(view_student.'.course.form_viewlink', $this->data);
+      }
+      else if($get_media_title->code == 'Quiz' || $get_media_title->code == 'Assignment'){
+        
+        return redirect()->route('myexams.preprocessing',['exam',$get_media_title->media_path]);
+
       }
       else
       {
