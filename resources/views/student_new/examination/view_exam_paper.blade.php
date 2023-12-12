@@ -113,14 +113,8 @@
                             <h5 class="text-uppercase">{{-- {{$examination_question_group->group_name}}   !--}} Section 01</h5>
                           </div>
                           <div class="pull-right">
-                          {{--    <button type="button" class="btn btn-primary btn-save-section btn-question-action" data-section="">{{ __('frontstaticword.SubmitSection') }}</button>  !--}}
                           </div>
                           <div class="pull-right">
-                        {{--    <p class="mr-3 mt-1">
-                             
-                              <span id="exam_timer_8">30:00</span>
-
-                               mins </p>  !--}}
                           </div>
                           <div class="clearfix"></div>
                         </div>                        
@@ -128,11 +122,15 @@
                         
                       </div>
                     </div>
+
                   </div>
+
                 </div>
                 <div class="tab-pane" id="subject-group-9" role="tabpanel">---------------Section 2---------------</div>
               </div>
-            </div>     
+                
+            </div>
+
           </div>
         </div>
         <div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
@@ -141,6 +139,10 @@
               <button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="prev"><i class="fa fa-chevron-left mr-2"></i> {{ __('frontstaticword.Previous') }}</button>
             </div>
           <div class="col-md-5 col-sm-12 text-md-center">
+
+            <a target="_blank" href="{{ route('myexams.print_view_exam_paper') }}" type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1">{{ __('frontstaticword.Print') }} {{ __('frontstaticword.View') }}</a>
+
+
            {{--       <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>
               <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button>!--}}
             </div>  

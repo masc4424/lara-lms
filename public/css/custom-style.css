@@ -1353,6 +1353,39 @@ table .instruction-heading {
   .text-center {
     text-align: center !important;
 }
+.student-response .answer-option-block {
+    border: 1px solid #ea5455 !important;
+    background-color: #ea545547;
+}
+.correct-answer .answer-option-block {
+    border: 1px solid #03bba1 !important;
+    background-color: #03bba147;
+}
+.response-msg {
+    margin-top: 12px;
+}
+.student-response .response-msg {
+    color:#ea5455 !important;
+
+}
+.correct-answer .response-msg {
+    color:#03bba1 !important;
+}
+.custom-option {
+  padding-left: 0;
+  border: 1px solid #dbdade;
+  height: 300px;
+  margin-top: 10px;
+  padding: 10px;
+}
+@media (max-width: 567px) {
+  .exam-card-body .exam-question-overview-section {
+      z-index: 1;
+  }
+  .exam-question-section {
+      width: 100% !important;
+  }
+}
 
 
 
