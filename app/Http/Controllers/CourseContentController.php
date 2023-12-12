@@ -21,6 +21,7 @@ class CourseContentController extends Controller
 {
   public function content(Request $request, $id)
   {
+    
     if ($request->ajax()) {
       $course = Course::find($id);
       $course_template_id = $request->input('template_id');
@@ -31,11 +32,13 @@ class CourseContentController extends Controller
 
       $parent_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id', '=' ,$course_template_id)->first();
 
+     
+
       if($template && $template->is_leaf_node == 'y')
       {
         $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                                                       ->where('course_structure_id', '=' ,$course_structure_id)
-                                                      ->where('term_id', '=', 1)->get(
+                                                      ->where('term_id', '=', $course->term_id)->get(
                                                         [
                                                           'adm_tran_course_structure_content_session.*',
                                                           'adm_tran_course_content.media_type_id',
@@ -45,6 +48,7 @@ class CourseContentController extends Controller
                                                           'adm_mst_media_type.code'
                                                         ]);
         $html  = '';
+        
         foreach ($contents as $key => $content) 
         {
           $media_type = MediaTypeModel::where('media_type_id', '=', $content->media_type_id)->first();
@@ -293,7 +297,7 @@ class CourseContentController extends Controller
     $this->data['structure'] = $structure;
     //dd($structure->toArray());
     if($request->type=='all') {
-      $this->data['media_types'] = MediaTypeModel::where('is_active', '=', 'y')->get();
+      $this->data['media_types'] = MediaTypeModel::where('is_active', '=', 'y')->where('special_case', '=', 'n')->get();
     } else {
 
 
@@ -349,7 +353,7 @@ class CourseContentController extends Controller
                                                   ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                                                   ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                                                   ->where('adm_tran_course_structure.course_id', '=' ,$id)
-                                                  ->where('term_id', '=', 1)->get(
+                                                  ->where('term_id', '=', $this->data['row']->term_id)->get(
                                                     [
                                                       'adm_tran_course_structure_content_session.course_structure_content_session_id',
                                                       'adm_tran_course_structure_content_session.course_structure_id',

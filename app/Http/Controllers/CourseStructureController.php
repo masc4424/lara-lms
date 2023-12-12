@@ -289,6 +289,8 @@ class CourseStructureController extends Controller
 
   public function store_content(Request $request, $id)
   {
+
+    $course = Course::find($id);
     // if(!(Gate::check('All Permission') || Gate::check('course.structure.create') || Gate::check('course.structure.update')))
     // {
     //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
@@ -366,7 +368,7 @@ class CourseStructureController extends Controller
       $input_content_session = [
         'course_structure_id' => $request->course_structure_id,
         'course_content_id' => $course_content_id,
-        'term_id' => 1,
+        'term_id' => $course->term_id,
         'created_by' => Auth::user()->id
       ];
       $course_structure_content_session_id = CourseStructureContentSessionModel::insertGetId($input_content_session);
