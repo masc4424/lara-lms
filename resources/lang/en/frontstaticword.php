@@ -401,5 +401,7 @@ return [
     'marks' => 'Marks',
     'Exams' => 'Exams',
     'PasswordFormate'=>'Your Default Password Is DOB in formate ddmmyyyy Like 15-05-2023 is your dob then password is 15052023',
-    'LMS' => 'LMS'
+    'LMS' => 'LMS',
+    'Print' => 'Print',
+    'View' => 'View'
 ];
