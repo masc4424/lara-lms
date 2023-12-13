@@ -1,6 +1,7 @@
 <?php
 namespace App\Imports;
 
+use DB;
 use App\Bulkimportdetail;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -8,19 +9,24 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 class Bulkimport implements ToModel,WithHeadingRow
 {
     public function model(array $row)
-    { //echo '<pre>';print_r($row);echo '</pre>';die;
+    { 
+        $bulk_import_header_id=DB::table('adm_tran_bulk_import_header')->max('bulk_import_header_id');
+        $bulk_import_header_id=$bulk_import_header_id+1;
         return new Bulkimportdetail([
-            'bulk_import_header_id'=>99,
-            'c1' => $row['c1'],
-            'c2' => $row['c2'],
-            'c3' => $row['c3'],
-            'c4' => $row['c4'],
-            'c5' => $row['c5'],
-            'c6' => $row['c6'],
-            'c7' => $row['c7'],
-            'c8' => $row['c8'],
-            'c9' => $row['c9'],
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => $row['first_name'],
+            'c2' => $row['middle_name'],
+            'c3' => $row['last_name'],
+            'c4' => $row['gender'],
+            'c5' => $row['email'],
+            'c6' => $row['mobile_no'],
+            'c7' => $row['date_of_birth'],
+            'c8' => $row['role'],
+            'c9' => $row['employee_id'],
             // Add more columns as needed
         ]);
     }
+
+
+
 }

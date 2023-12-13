@@ -172,11 +172,14 @@ $(function () {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
-      return true;  
-      var data = $(form).serialize();
+      //return true;  
+      //var data = $(form).serialize();
+      var formData = new FormData(document.getElementById("validation-form"));
       $.ajax({
         url: $(form).attr('action'),
-        data: data,
+        data: formData,
+        processData: false,
+        contentType: false,
         type: 'POST',
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');

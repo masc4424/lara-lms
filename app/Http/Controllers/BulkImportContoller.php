@@ -116,16 +116,32 @@ class BulkImportContoller extends Controller
 
   public function showimportdata(Request $request,$slug)
   {
-    
+    $this->data['title'] = "Staff";
+    $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]); 
+    return view(view_admin.'.bulk_import.showuploadedData',$this->data);
   }
 
  
 
   public function blukImporStaff(Request $request) 
   {
-     
+    $uploaded_file_name=$request->file('formFile')->getClientOriginalName();
+    $module_name="staff";
+    $status=3; //it will decide from sp;
+    $created_by=Auth::User()->id;
+    $updated_by=Auth::User()->id;
+
+    $header_data=array("module_name"=>$module_name,
+    "file_name"=>$uploaded_file_name,
+    "status"=>$status,
+    "created_by"=>$created_by,
+    "updated_by"=>$updated_by);
+
+    $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);    
+
+
     Excel::import(new Bulkimport, request()->file('formFile'));
-    return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data'])]);    
+    return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data'])]);    
   }
 
 }
