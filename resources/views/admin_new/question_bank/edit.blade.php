@@ -90,7 +90,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                       <div class="form-group mb-3">
                         {{--<a  href="{{Route('question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click for Add question in pevious contain<i class="text-primary ti ti-pencil"></i> </a>--}}
 
-                        <textarea id="editor99" name="passage" rows="2" class="form-control editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
+                        <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
                       </div>
                     </div>
                   </div>
@@ -98,12 +98,12 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                   <div class="form-check d-flex align-items-center mb-3">
                     <div class="col-md-12">
                       <label for="select2Basic" class="form-label">Question Type</label>
-                      <select name="" id="" class="select2 form-select form-select-lg" data-allow-clear="true" required disabled>
+                      <select name="" id="question_type" class="form-select form-select-lg" required disabled>
                         <option value="none" > 
                         Select a type of question
                         </option>
                         @foreach($question_type_option as $key=>$value)
-                        <option value="{{$value->id}}" {{$value->id == $question_header->question_type_id ? 'selected' : '' }}>{{$value->name}}</option>
+                        <option value="{{$value->id}}" {{$value->id == $question_header->question_type_label_id ? 'selected' : '' }}>{!! $value->name !!}</option>
                         @endforeach
                       </select>
                     </div>
@@ -327,7 +327,7 @@ $('#download_template').on('click',function(){
 });
 
 /* Convert to Ckeditor on clicking text area input  */
-$(document).on("click", ".editor", function() {
+$(document).on("click", ".text-editor", function() {
   var editorID = $(this).attr('id');
   initCkeditor(editorID);
   //CKEDITOR.instances[editorID].destroy();
@@ -624,12 +624,12 @@ $('.previous').on('click',function(){
       success:function(data){   
         $('#question_body').append(data);
         $('#today_add_qustion').hide();
-        $(".editor").each(function() {
+        $(".text-editor").each(function() {
           if($(this).val() != '') {
             initCkeditor($(this).attr('id'));
           }
         });
-        $(".js-example-basic-single").select2();
+        //$(".js-example-basic-single").select2();
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         console.log(XMLHttpRequest);
