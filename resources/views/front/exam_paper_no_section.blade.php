@@ -128,7 +128,7 @@
 						<div class="col-md-2 col-sm-12 text-md-right">
 							<button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="next">{{ __('frontstaticword.Next') }} <i class="fa fa-chevron-right ml-2"></i></button>
 						</div>
-						<div class="col-md-3 @if($exam_settings->schedule_type!='pt') text-md-right @endif">
+						<div class="col-md-3 text-md-right">
 							<button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" id="instruction"><i class="fa fa-info-circle"></i></button>
 							@if($exam_settings->schedule_type=='pt')
 							<button type="button" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-1" id="pause_time"><i class="fa fa-pause mr-1"></i>{{ __('frontstaticword.PauseExam') }}</button>
@@ -204,8 +204,6 @@
 
 <div class="clearfix"></div>
 @include('theme.scripts')
-<script src="{{ url('admin/bower_components/ckeditor/ckeditor.js')}}"></script>
-<script src="{{ url('admin/ckeditor/ckeditor.js')}}"></script>
+<script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
-<script src="{{ url('student/js/exam_paper_common.js')}}"></script>
-<script src="{{ url('student/js/exam_paper_no_section.js')}}"></script>
+<script src="{{ url('theme/assets/examination/common.js')}}"></script>
