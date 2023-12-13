@@ -7,9 +7,9 @@ $grace_time = $have_grace_time == 'off' ? null : ($exam_info ? $exam_info->grace
 $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 @endphp
 
-<div class="card mt-3 py-2 px-2">
+<div class="card mt-3 py-2 px-2 d-none">
 	<div class="row g-1">
-		<div class="col-md-4 col-xs-12">
+		<div class="col-md-4 col-xs-12 d-none">
 			<div class="card m-1">
 				<div class="card-body px-2 py-2">
 					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
@@ -24,22 +24,8 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 				</div>
 			</div>
 		</div>
-		<div class="col-md-4 col-xs-12">
-			<div class="card m-1">
-				<div class="card-body px-2 py-2">
-					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-						<label class="form-label" for="shuffle_question">{{ __('adminstaticword.shuffle_questions') }} <span class="text-danger">*</span></label>
-						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-							<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question1" checked="">
-							<label class="btn btn-outline-primary waves-effect" for="shuffle_question1">{{ __('adminstaticword.Yes') }}</label>
-							<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question2">
-							<label class="btn btn-outline-primary waves-effect" for="shuffle_question2">{{ __('adminstaticword.No') }}</label>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="col-md-4 col-xs-12">
+
+		<div class="col-md-4 col-xs-12 d-none">
 			<div class="card m-1">
 				<div class="card-body px-2 py-2">
 					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
@@ -68,7 +54,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 	@if($schedule_type != 'nt')
 	<div class="card mt-3 py-2 px-3">
 		<div class="row">
-			<div class="col-md-6 col-xs-12">
+			<div class="col-md-6 col-xs-12 d-none">
 				<div class="card m-1">
 					<div class="card-body px-2 py-2">
 						<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
@@ -104,6 +90,24 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins">
 				</div>
 			</div>
+
+			<div class="col-md-4 col-xs-12">
+				<div class="card m-1">
+					<div class="card-body px-2 py-2">
+						<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+							<label class="form-label" for="shuffle_question">{{ __('adminstaticword.shuffle_questions') }} <span class="text-danger">*</span></label>
+							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+								<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question1" checked="">
+								<label class="btn btn-outline-primary waves-effect" for="shuffle_question1">{{ __('adminstaticword.Yes') }}</label>
+								<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question2">
+								<label class="btn btn-outline-primary waves-effect" for="shuffle_question2">{{ __('adminstaticword.No') }}</label>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
 		</div>
 	</div>
 	@endif
@@ -124,13 +128,18 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 	$partial_marks = isset($examination_configuration_details) ? $examination_configuration_details->partial_marks : '';
 	$max_attempt_question = isset($examination_configuration_details) ? $examination_configuration_details->max_attempt_question : '';
 	$note = isset($examination_configuration_details) ? $examination_configuration_details->note : '';
+
+	$have_no_of_attempt = isset($examination_configuration_details) ? ($examination_configuration_details->no_of_attempt ? 'on' : 'off') : 'off';
+	$no_of_attempt = isset($examination_configuration_details) ? $examination_configuration_details->no_of_attempt : '';
+
+
 	$i=0;
 	@endphp
 	<input type="hidden" name="examination_configuration_details_id[{{$i}}]" value="{{$examination_configuration_details_id}}">
 	<div class="card mt-3">
 		<div class="card-body">
 			<div class="row px-1">
-				<div class="col-md-3 col-xs-12">
+				<div class="col-md-3 col-xs-12 d-none">
 					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} <span class="text-danger">*</span></label>
 					<select id="course_id_0" name="course_id[0]" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
 						<option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
@@ -139,15 +148,15 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						@endforeach
 					</select>
 				</div>
-				<div class="col-md-3 col-xs-12">
+				<div class="col-md-4 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
 					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder=""/>
 				</div>
-				<div class="col-md-3 col-xs-12">
+				<div class="col-md-4 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
 					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="text" class="form-control" placeholder="" required />
 				</div>
-				<div class="col-md-3 col-xs-12">
+				<div class="col-md-4 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
 					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" required />
 				</div>
@@ -171,7 +180,8 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif />
 					</div>
 				</div>
-				<div class="col-md-6 col-xs-12 partial-marks-container">
+
+				<div class="col-md-6 col-xs-12 partial-marks-container d-none">
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
@@ -189,8 +199,9 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="text" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif />
 					</div>
 				</div>
-			</div>
-			<div class="row mt-4">
+
+				<!-- -------- -->
+
 				<div class="col-md-6 col-xs-12 same-marks-container">
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
@@ -209,7 +220,35 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						<input class="form-control effect_on question-marks" type="text" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}}/>
 					</div>
 				</div>
+
+
+				<!-- ------- -->
+
+
 			</div>
+
+			<div class="row mt-4">
+				<div class="col-md-6 col-xs-12 negative-marks-container">
+					<div class="card m-1">
+						<div class="card-body px-2 py-2">
+							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+								<label class="form-label" for="have_no_of_attempt">Multiple Attempts</label>
+								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
+									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt0{{$i}}" value="on" {{$have_no_of_attempt == 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_no_of_attempt0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
+									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt1{{$i}}"  value="off" {{$have_no_of_attempt != 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary waves-effect" for="have_no_of_attempt1{{$i}}">{{ __('adminstaticword.No') }}</label>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="form-group mt-2 px-1">
+						<input value="{{$no_of_attempt}}" name="no_of_attempt[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="Enter the number of attempt" @if($have_no_of_attempt == 'off') disabled="disabled" @endif />
+					</div>
+				</div>			
+
+			</div>
+			
 		</div>
 	</div>
 @else
