@@ -123,7 +123,7 @@ class BulkImportContoller extends Controller
 
   public function blukImporStaff(Request $request) 
   {
-   //dd($request);  
+     
     Excel::import(new Bulkimport, request()->file('formFile'));
     return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data'])]);    
   }
