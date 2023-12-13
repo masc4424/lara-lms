@@ -86,7 +86,7 @@
 				                                  type="radio"
 				                                  name="is_correct"
 				                                  id="inlineRadio1"
-				                                  value="iq" 
+				                                  value="1" 
 				                                 
 				                                  />
 				                                </td>
@@ -102,7 +102,7 @@
 				                                  type="radio"
 				                                  name="is_correct"
 				                                  id="inlineRadio1"
-				                                  value="iq" 
+				                                  value="2" 
 				                                 
 				                                  />
 				                                </td>
@@ -119,7 +119,7 @@
 				                                  type="radio"
 				                                  name="is_correct"
 				                                  id="inlineRadio1"
-				                                  value="iq" 
+				                                  value="3" 
 				                                 
 				                                  />
 				                                </td>
@@ -136,7 +136,7 @@
 				                                  type="radio"
 				                                  name="is_correct"
 				                                  id="inlineRadio1"
-				                                  value="iq" 
+				                                  value="4" 
 				                                 
 				                                  />
 				                                </td>

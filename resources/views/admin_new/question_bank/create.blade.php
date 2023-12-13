@@ -92,7 +92,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
 
 
 
-                        <textarea id="editor99" name="passage" rows="2" class="form-control editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
+                        <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
                       </div>
                     </div>
                   </div>
@@ -100,7 +100,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                   <div class="form-check d-flex align-items-center mb-3">
                     <div class="col-md-12">
                       <label for="select2Basic" class="form-label">Question Type</label>
-                      <select name="question_type_id" id="question_type_id" class="select2 form-select form-select-lg" data-allow-clear="true" required>
+                      <select name="question_type_id" id="question_type_id" class="form-select select2" data-allow-clear="true" required>
                         <option value="none" selected disabled hidden> 
                         Select a type of question
                         </option>
@@ -253,6 +253,12 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
 
 <script>
 
+
+  loadSelect2();
+  loadDatePicker();
+
+
+
 $('.categories').on('click',function(){
   var categories = $(this).val();
   if(categories == 'gq')
@@ -293,11 +299,6 @@ $('#question_type_id').on('change',function(){
       table_lenth = parseInt(table_lenth)+2;
       if($("#editor0").length>0) initCkeditor('editor0');
       if($("#editor1").length>0) initCkeditor('editor1');
-
-
-
-
-
 
 
 
@@ -359,7 +360,7 @@ $('#download_template').on('click',function(){
 });
 
 /* Convert to Ckeditor on clicking text area input  */
-$(document).on("click", ".editor", function() {
+$(document).on("click", ".text-editor", function() {
   var editorID = $(this).attr('id');
   initCkeditor(editorID);
   //CKEDITOR.instances[editorID].destroy();

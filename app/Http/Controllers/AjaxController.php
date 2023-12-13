@@ -293,7 +293,7 @@ class AjaxController extends Controller
 
     public function getQuestionRowTemplate(Request $request)
     {
-        $i = $request->input('i')-1;
+        $i = $request->input('i');
         $question_type = $request->input('question_type');
         $new_qua = '';
         switch($question_type)
@@ -303,7 +303,7 @@ class AjaxController extends Controller
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
                 $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
-                $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="iq"/></td>';
+                $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -312,7 +312,7 @@ class AjaxController extends Controller
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
                 $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
-                $new_qua .='<td><input type="checkbox" name="is_correct['.$i.']" value="1" class="form-check-input clear_opt"></td>';
+                $new_qua .='<td><input type="checkbox" name="is_correct['.$i.']" value="'.$i.'" class="form-check-input clear_opt"></td>';
                 $new_qua .='</tr>';
             break;
 
