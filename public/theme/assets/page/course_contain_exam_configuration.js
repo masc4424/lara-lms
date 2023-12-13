@@ -7,6 +7,7 @@ $(function () {
 	loadDateTimePickerDisablePreviousDay();
 	initCkeditor('instruction',285);
 	getConfigurationData();
+	loadDatePicker();
 });
 
 function getConfigurationData() {
