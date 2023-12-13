@@ -963,7 +963,12 @@ return [
     'Attempted' => 'Attempted',
     'Not' => 'Not',
     'Taken' => 'Taken',
-    'ExaminationResult' => 'Examination Result'
+    'ExaminationResult' => 'Examination Result',
+
+    'File' => 'File',
+
+    'Admission' => 'admission',
+
 
 
 

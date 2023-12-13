@@ -35,18 +35,13 @@ class ProgramController extends Controller
         {
           $programs =$programs->where('name','like','%'.$request->name.'%');
         }
-        $programs = $programs->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")
-                                ->get();
-      return DataTables::of($programs)
+        $programs = $programs->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms");
+        return DataTables::of($programs)
               ->addIndexColumn()
-
               ->addColumn('name', function($row){
-
                 $name = '<a href="'.route('courseprogram.assign_course_list',$row->program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
-
                 return $name;
               })
-
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -60,7 +55,6 @@ class ProgramController extends Controller
                             </div>
                           </div>';
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
-                  
                   return $btn;
               })
               ->rawColumns(['action','name'])
@@ -112,10 +106,8 @@ class ProgramController extends Controller
           );
           $data = ProgramModel::create($input);
           $data->save();
-          
           DB::commit();
-
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->title])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 

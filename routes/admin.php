@@ -448,9 +448,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/update/{id}','TermsController@update')->name('terms.update');
             Route::post('/delete/{id}','TermsController@delete')->name('terms.delete');
             Route::post('/change-status','TermsController@change_status')->name('terms.change_status');
-
-
-            
+            Route::post('/change-admission','TermsController@change_admission')->name('terms.change_admission');
 
         });
 
@@ -712,6 +710,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/blukImporStaff','BulkImportContoller@blukImporStaff')->name('bulkimport.blukImporStaff');
             Route::any('/blukImporShowimportfiles/{type?}','BulkImportContoller@showimportfiles')->name('bulkimport.showimportfiles');
             Route::any('/blukImporShowimportdata/{type?}','BulkImportContoller@showimportdata')->name('bulkimport.showimportdata');
+
+            //Route::any('/bulkimport', ['BulkImportContoller@bulkimport'])->name('bulkimport.import');
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');

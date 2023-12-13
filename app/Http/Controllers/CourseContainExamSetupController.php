@@ -2291,10 +2291,6 @@ class CourseContainExamSetupController extends Controller
       }
       else
       {
-
-
-
-
 			$examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
 
 
@@ -2392,7 +2388,7 @@ class CourseContainExamSetupController extends Controller
 			}
 
 
-			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks,eq.examination_question_id')->get();
+			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,eq.examination_question_id,eq.weightage as marks')->get(); //tqt.marks,
 
 
 
@@ -2442,9 +2438,10 @@ class CourseContainExamSetupController extends Controller
 
 
     if($request->isMethod('post')) {
-
+      //dd($request->all());
       $validator = Validator::make($request->all(), [
         'examination_id' => 'required',
+        "lid" => 'required',
       ]);
 
 
@@ -2506,7 +2503,33 @@ class CourseContainExamSetupController extends Controller
 
         if($ExaminationQuestionId)
         {
+          // Course content logic //
+
+          //$sp_call = DB::select("CALL 	cour_exam_examascontain($examination_id, ".$request->input('cid').",  )",array($examination_id, $request->input('cid'), $request->input('lid'), Auth::User()->id));
+          $cid = $request->input("cid");
+          $lid = $request->input("lid");
+          $created_by = Auth::User()->id;
+
+
+          $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+
+          //$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
+
+          /*
+          first insert : adm_tran_course_content
+
+          media_type_id = (8/9)
+
+          media title: exam name (first query from adm_tran_examination)
+          media_path:  examination_id.
+
+          /*course containt convert */
+
+          /*exam process auto complete  ->schule ,asssing student, asssigned teacher */
+
           DB::commit();
+
+          //dd($exam_course_exam);
 
           if($request->ajax())
           {
@@ -2662,6 +2685,8 @@ class CourseContainExamSetupController extends Controller
              'created_by'=>Auth::User()->id
           ];
         }
+
+        //dd($courseSubject);
 
         $ExaminationQuestionId = ExaminationQuestionModel::insert($courseSubject);
         if($ExaminationQuestionId)
