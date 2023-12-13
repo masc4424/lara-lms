@@ -80,7 +80,7 @@ class QuestionController extends Controller
         $questions = new QuestionModel;
               $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
               $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
-              $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+              $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
 
 
               $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
@@ -374,10 +374,12 @@ class QuestionController extends Controller
           
         }
 
+        $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
 
         /* Insert Data in adm_tran_question*/
         $saveData=[
-          'question_type_id'=>$request->question_type_id,
+          'question_type_id'=>$question_type_id,
+          'question_type_label_id'=>$request->input('question_type_id'),
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
           'client_id'=>Auth::User()->client_id,
@@ -1211,9 +1213,9 @@ class QuestionController extends Controller
   public function change_status(Request $request)
   {
     if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
-		{
-			//return response()->json(['error' => trans('flash.NoPermission')]);
-		}
+    {
+      //return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',

@@ -403,5 +403,6 @@ return [
     'PasswordFormate'=>'Your Default Password Is DOB in formate ddmmyyyy Like 15-05-2023 is your dob then password is 15052023',
     'LMS' => 'LMS',
     'Print' => 'Print',
-    'View' => 'View'
+    'View' => 'View',
+    'Type' => 'Type'
 ];

@@ -970,7 +970,11 @@ return [
     'Not' => 'Not',
     'Taken' => 'Taken',
     'ExaminationResult' => 'Examination Result',
+
     'File' => 'File',
+
+    'Admission' => 'admission',
+
 
 
 

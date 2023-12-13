@@ -4,7 +4,7 @@
                       <div class="form-group mb-3">
                         <label class="form-label" for="detail">{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></label>
                         
-                        <textarea id="editor1" name="question_txt" rows="2" class="form-control editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {!! $question_header->question_txt !!} @endif</textarea>
+                        <textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {!! $question_header->question_txt !!} @endif</textarea>
                       </div>
                     </div>
 
@@ -62,7 +62,7 @@
 											<tr>
 												<td>{{$option_number}}</td>
 												<td>
-													<textarea name="option[]" id="editor{{$i+2}}" class="form-control editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{!! $question_array->$option !!}</textarea>
+													<textarea name="option[]" id="editor{{$i+2}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{!! $question_array->$option !!}</textarea>
 												</td>
 												<td>
 				                                  <input
@@ -78,7 +78,7 @@
 											<tr>
 												<td>1</td>
 												<td>
-													<textarea name="option[]" id="editor3" class="form-control editor clear_txt height-34" placeholder="Enter option 1" required/></textarea>
+													<textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/></textarea>
 												</td>
 												<td>
 				                                  <input
@@ -94,7 +94,7 @@
 											<tr>
 												<td>2</td>
 												<td>
-													<textarea name="option[]" id="editor4" class="form-control editor clear_txt height-34" placeholder="Enter option 2" required/></textarea>
+													<textarea name="option[]" id="editor4" class="form-control text-editor clear_txt height-34" placeholder="Enter option 2" required/></textarea>
 												</td>
 												<td>
 				                                  <input
@@ -111,7 +111,7 @@
 											<tr>
 												<td>3</td>
 												<td>
-													<textarea name="option[]" id="editor5" class="form-control editor clear_txt height-34" placeholder="Enter option 3" required/></textarea>
+													<textarea name="option[]" id="editor5" class="form-control text-editor clear_txt height-34" placeholder="Enter option 3" required/></textarea>
 												</td>
 												<td>
 				                                  <input
@@ -128,7 +128,7 @@
 											<tr>
 												<td>4</td>
 												<td>
-													<textarea name="option[]" id="editor6" class="form-control editor clear_txt height-34" placeholder="Enter option 4" required/></textarea>
+													<textarea name="option[]" id="editor6" class="form-control text-editor clear_txt height-34" placeholder="Enter option 4" required/></textarea>
 												</td>
 												<td>
 				                                  <input
@@ -160,7 +160,7 @@
                     <div class="col-md-12">
                       <div class="form-group mb-3">
                         <label class="form-label" for="detail">{{ __('adminstaticword.Question') }}  {{ __('adminstaticword.Hint') }} </label>
-                        <textarea id="editor2" name="question_hint" rows="2"  class="form-control editor clear_txt height-34" placeholder="{{__('adminstaticword.Enter')}} {{__('adminstaticword.question')}} {{__('adminstaticword.hint')}}">@if(isset($question_header->question_hint_txt)) {{$question_header->question_hint_txt}} @endif</textarea>
+                        <textarea id="editor2" name="question_hint" rows="2"  class="form-control text-editor clear_txt height-34" placeholder="{{__('adminstaticword.Enter')}} {{__('adminstaticword.question')}} {{__('adminstaticword.hint')}}">@if(isset($question_header->question_hint_txt)) {{$question_header->question_hint_txt}} @endif</textarea>
                       </div>
                     </div>
 

@@ -19,7 +19,9 @@ $(function () {
         {data: 'term_serial_id', name: 'term_serial_id', width: '10%'},
         {data: 'term_name', name: 'term_name', width: '25%'},
         {data: 'expires_on', name: 'expires_on', width: '20%'},
-        {data: 'is_active', name: 'is_active', width: '20%'},
+        {data: 'is_admission', name: 'is_admission', width: '10%'},
+        {data: 'is_active', name: 'is_active', width: '10%'},
+
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -36,8 +38,26 @@ $(function () {
             selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
           }
         },
+
         {
           targets: 4,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_admission'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+
+        {
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -52,8 +72,9 @@ $(function () {
             );
           }
         },
+        
         { 
-          targets: 5, 
+          targets: 6, 
           orderable:  false
         }
       ],
@@ -105,6 +126,37 @@ $(function () {
       });
     }   
   })
+
+
+  $(document).on('click', '.change-admission', function() {
+    var id = $(this).data('id'),
+        status = $(this).data('inverse-status'),
+        ajaxUpdateStatusUrl = $(this).data('action');
+    if(id && status)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateStatusUrl,
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  })
+  
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
