@@ -640,7 +640,8 @@ table .instruction-heading {
 }
 
 .btn.btn-question-action-2 {
-    padding: 6px 14px;
+    /* padding: 6px 14px; */
+    padding: 6px 9px;
     text-transform:uppercase;
     font-size: 13px;
     width: 125px;

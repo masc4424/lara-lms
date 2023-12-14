@@ -60,6 +60,7 @@ function openReviewModalForCurrentQuestion()
   $("#review_question").html(qn);
   var question_review = $(".exam_question_container.active").find(".question_review").text();
       question_review = question_review.replace("Review : ", "");
+      question_review = $.trim(question_review);
   $("#exam_question_review").val(question_review);
   $("#MarkReviewModal").modal();
 }
