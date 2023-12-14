@@ -411,7 +411,7 @@ class StudentExaminationController extends Controller
             $total_fields = 2;  
         }
         $answer_options = $request->input('answer_option');
-        if(isset($answer_options[$sequence_number]) && $answer_options[$sequence_number]) {
+        if(isset($answer_options[$sequence_number]) && $answer_options[$sequence_number] != NULL) {
             $i=1;
             $update_data = [];
             if(is_array($answer_options[$sequence_number])) {

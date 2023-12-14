@@ -282,6 +282,7 @@ onlineExam = new function() {
     let qn = $('.exam_question_container.active').find('.question_number').html();
     let qr = $('.exam_question_container.active').find(".question_review").text();
         qr = qr.replace("Review : ", "");
+        qr = $.trim(qr);
     this.htmlElement.qtnReview.html(qn);
     this.htmlElement.qtnReviewInput.val(qr);
     this.htmlElement.modalReview.modal();

@@ -206,4 +206,5 @@
 @include('theme.scripts')
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
-<script src="{{ url('theme/assets/examination/common.js')}}"></script>
+<script src="{{ url('student/js/exam_paper_common.js')}}"></script>
+<script src="{{ url('student/js/exam_paper_no_section.js')}}"></script>
