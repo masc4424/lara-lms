@@ -1082,6 +1082,31 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
+    public function content_search(Request $request, $id)
+    {
+        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+                                                        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
+                                                        [
+                                                            'course_structure_content_session_id',
+                                                            'adm_tran_course_content.media_title',
+                                                            'adm_mst_media_type.icon'
+                                                        ]);
+        $content_array = [];
+        foreach($contents as $content) {
+            $content_array[] = array(
+                'name' => $content->media_title,
+                'icon' => 'ti-'.$content->icon,
+                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
+            ); 
+        }
+        $search_data = [
+        "content" => $content_array 
+        ];
+        return response()->json($search_data);
+    }
+
     public function global_search(Request $request)
     {
         $users = [];
@@ -1231,32 +1256,6 @@ class AjaxController extends Controller
             "modules" => $modules,
             "users" => $users,
             "courses" => $courses
-        ];
-        return response()->json($search_data);
-    }
-
-
-    public function content_search(Request $request, $id)
-    {
-        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                                                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
-                                                        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
-                                                        [
-                                                            'course_structure_content_session_id',
-                                                            'adm_tran_course_content.media_title',
-                                                            'adm_mst_media_type.icon'
-                                                        ]);
-        $content_array = [];
-        foreach($contents as $content) {
-            $content_array[] = array(
-                'name' => $content->media_title,
-                'icon' => 'ti-'.$content->icon,
-                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
-            ); 
-        }
-        $search_data = [
-        "content" => $content_array 
         ];
         return response()->json($search_data);
     }
