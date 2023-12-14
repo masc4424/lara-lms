@@ -91,7 +91,7 @@
 											<label for="defaultFormControlInput" class="form-label">Number of Section</label>
 											<select class="form-control js-example-basic-single" name="number_of_section" style="width: 100%;" disabled>
 												<option >Select No Section</option>
-												@for ($i = 2; $i <= 5; $i++)
+												@for ($i = 2; $i <= 10; $i++)
 												<option value="{{$i}}">{{$i}}</option>
 												@endfor
 											</select>

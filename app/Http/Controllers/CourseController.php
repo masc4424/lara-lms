@@ -92,10 +92,13 @@ class CourseController extends Controller
 
        
 
-        $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+        $courses = Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
                     ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                     ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-                    ->leftJoin('users as u','cu.user_id','u.id');
+                    ->leftJoin('users as u','cu.user_id','u.id')
+                    ->where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->where('adm_trn_term.is_active','y');
+                   
 
           if($request->name)
           {
@@ -264,7 +267,7 @@ class CourseController extends Controller
         }
       } else {
         
-        $this->data['term_list'] = Terms::where('client_id',Auth::User()->client_id)->get();
+        $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
         $formHtml = view(view_admin.'.course.choose_term', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course.choose_term')]);
       }
@@ -989,7 +992,9 @@ class CourseController extends Controller
       }
     } else {
 
-            $this->data['row'] = Course::find($id);
+
+
+        $this->data['row'] = Course::find($id);
         $course_sections = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                       ->join('users','users.id','cu.user_id')
@@ -998,7 +1003,9 @@ class CourseController extends Controller
                                       ->groupBy('cu.section_id')
                                       ->select(['cu.course_user_id','cu.section_id','sec.name'])
                                       ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
+
         $this->data['course_sections'] = $course_sections->get();
+
         $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();
         $this->data['sid'] = $sid;
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
@@ -1073,10 +1080,18 @@ class CourseController extends Controller
 
 
         $students = User::join('adm_student','adm_student.user_id','users.id')
+                      ->join('adm_tran_program_student as ps','ps.user_id','adm_student.user_id')
+                      ->join('courses as c','c.program_id','ps.program_id')
+                      ->leftJoin('adm_tran_course_student as cs',function($join) use($id){
+                        $join->on('adm_student.user_id','cs.user_id')
+                        ->where('cs.course_id',$id);
+                      })
+                      ->whereNull('cs.user_id')
+                      ->where('c.id',$id)
                       ->where('users.client_id', Auth::User()->client_id)
                       ->where('users.status','1')
                       ->where('users.verified','1')
-                      ->where('users.user_type','s')
+                    
                       ->where('users.is_deleted','n')
 
                       ->select(['users.id as student_id','email','adm_student.system_generte_id as roll_no'])
