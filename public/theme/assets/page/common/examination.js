@@ -4,7 +4,8 @@
  */
 
 onlineExam = new function() {
-  this.examConfig = 'ns',
+  this.examConfig = $('#exam_panel').data('exam-type'),
+  this.examPaused = $('#exam_panel').data('paused'),
   this.qtnCurrent = '';
   this.qtnCurrentGroup = '';
   this.qtnCurrentType = '';
@@ -48,6 +49,7 @@ onlineExam = new function() {
     $(".btn-question-number-block-static.btn-not-answered.btn-marked").html($(".exam_question_container.qtn-not-answered.qtn-marked").length),
     $(".btn-question-number-block-static.btn-answered:not(.btn-marked)").html($(".exam_question_container.qtn-answered").length),
     $(".btn-question-number-block-static.btn-not-answered:not(.btn-marked)").html($(".exam_question_container.qtn-not-answered").length);
+    this.pausedExam();
   }
 
   this.initCkeditor = function (editor) {
@@ -424,6 +426,28 @@ onlineExam = new function() {
     })
   }
 
+  this.pausedExam = function () {
+    if(this.examPaused=='y')
+    {
+      Swal.fire({
+        title: 'Time Paused!',
+        text: "You can resume or leave from examination",
+        icon: 'success',
+        showCancelButton: true,
+        confirmButtonText: 'Resume',
+        cancelButtonText: 'Leave',
+        allowOutsideClick: false,
+        allowEscapeKey: false
+      }).then((result) => {
+        if (result.isConfirmed) {
+          alert('Resume');
+        } else {
+          alert('Leave');
+        }
+      })
+    }
+  }
+
   this.finishExam = function () {
     this.countUnansweredQuestions().then(
       function(unansweredQuestions) {
@@ -565,20 +589,17 @@ onlineExam.htmlElement.qtnGroupTab.on('shown.bs.tab', function (e) {
 
 //PauseTime
 onlineExam.htmlElement.pauseTime.on('click',function() { 
-  Swal.fire({
-    title: 'Time Paused!',
-    text: "You can resume or leave from examination",
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Resume',
-    cancelButtonText: 'Leave',
-    allowOutsideClick: false,
-    allowEscapeKey: false
-  }).then((result) => {
-    if (result.isConfirmed) {
-
-    } else {
-
+  $.ajax({
+    url: APP_URL+'/pause-exam',
+    headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+    type: 'POST',
+    dataType: 'JSON',
+    success: function (data) {
+      if(data.success == 1) {
+        onlineExam.examPaused = 'y';
+        $('#exam_panel').attr('data-paused',onlineExam.examPaused)
+        onlineExam.pausedExam();
+      }
     }
   })
 })
