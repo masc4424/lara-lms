@@ -35,7 +35,6 @@ use App\QuestionCategoriesModel;
 use App\SectionModel;
 use App\CourseStructureContentSessionModel;
 
-
 class AjaxController extends Controller
 {
     /* Add Question */
