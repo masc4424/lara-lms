@@ -98,6 +98,7 @@
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.id') }}</th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.ExpiresOn') }}</th>
+          <th>{{ __('adminstaticword.Active') }} {{ __('adminstaticword.For') }} {{ __('adminstaticword.Admission') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
