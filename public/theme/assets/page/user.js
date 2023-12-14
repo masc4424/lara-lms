@@ -11,20 +11,18 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'id', width: '5%'},
-        {data: 'full_name', name: 'full_name', width: '17%'},
-        {data: 'role_name',  name: 'role_name', width: '20%'},
-        {data: 'email', name: 'email', width: '20%'},
-        {data: 'mobile', name: 'mobile', width: '13%'},
-        {data: 'verified', name: 'verified', width: '10%'},
-        {data: 'status', name: 'status', width: '10%'},
-        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'id', name: 'id', width: '5%', searchable: false, orderable: false},
+        {data: 'full_name', name: 'users.full_name', width: '17%'},
+        {data: 'role_name', name: 'role_name', width: '20%', searchable: false},
+        {data: 'email', name: 'users.email', width: '20%'},
+        {data: 'mobile', name: 'users.mobile', width: '13%'},
+        {data: 'verified', width: '10%', searchable: false},
+        {data: 'status', width: '10%', searchable: false},
+        {data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
           targets: 0,
-          searchable: false,
-          orderable: false,
           render: function (data, type, full, meta) {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
           },
@@ -76,10 +74,6 @@ $(function () {
             );
           }
         },
-        { 
-          targets: 7, 
-          orderable:  false
-        }
       ],
       order: [],
       select: {
@@ -151,8 +145,6 @@ $(function () {
       resetFileInput.classList.add('d-none');
     };
   }
-
-
 
   // validation
   $.validator.setDefaults({
@@ -282,8 +274,6 @@ $(function () {
     }
   });
 
-  
-
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
     var termText = $(this).data('title'),
@@ -330,21 +320,73 @@ $(function () {
     });    
   });
 
+  $(document).on('submit', '.form-delete-all', function(event) {
+    event.preventDefault();
+    var data = new Array();
+    var title = $(this).data('title'),
+        action = $(this).attr('action');
+    if($('input[name="user_id[]"]:checked').length==0) {
+      toastr.error("Please select atleast one "+title);
+      $('button.remove-user[type="submit"]').prop('disabled',false);
+      return false;
+    }
+    Swal.fire({
+      title: 'Are you sure you want to delete selected '+title+' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          url: action,
+          data: $('input[name="user_id[]"]:checked').serialize()+'&user_type='+title,
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          complete: function() {
+            $('button.remove-user[type="submit"]').prop('disabled',false);
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      } else {
+        $('button.remove-user[type="submit"]').prop('disabled',false);
+      }
+    });    
+  });
 
-
-
-$(document).on('click', '#search', function() {
-  config.data = {
-    mobile_no: $('#mobile_no').val(),
-    email : $('#email').val(),
-    role : $('#role').val(),
-    status : $('#status').val(),
-    datatable:true
-  };
-  loadDT(dt_ajax_table, config);
-});
-
-
-
-
+  $(document).on('click', '#search', function() {
+    config.data = {
+      mobile_no: $('#mobile_no').val(),
+      email : $('#email').val(),
+      role : $('#role').val(),
+      status : $('#status').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 });

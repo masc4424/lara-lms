@@ -119,6 +119,8 @@ class BulkImportContoller extends Controller
     $this->data['title'] = "Staff";
     $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]); 
     return view(view_admin.'.bulk_import.showuploadedData',$this->data);
+    // Receive header ID //
+    
   }
 
  

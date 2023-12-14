@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_url', route('course_contain_exam_setup'))
-@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
-@section('title', __('adminstaticword.New').' '. __('adminstaticword.Examination'))
+@section('parent_title', __('adminstaticword.Quiz').' '. __('adminstaticword.Center'))
+@section('title', __('adminstaticword.New').' '. __('adminstaticword.Quiz'))
 @section('stylesheets')
 <style>
 .btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
@@ -27,20 +27,21 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{__('adminstaticword.New')}} {{__('adminstaticword.Examination')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.New')}} {{__('adminstaticword.Quiz')}}</h5>
     </div>
   </div>
 </div>
 <form id="exam_configuration_form" method="post" action="{{ route('course_contain_exam_setup.create',[$exam_type, $cid, $lid]) }}">
-	{{csrf_field()}} 	
+	{{csrf_field()}} 
+	
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
 			<div class="step active" data-target="#account-details-validation">
 				<button type="button" class="step-trigger" aria-selected="true">
 					<span class="bs-stepper-circle">1</span>
 					<span class="bs-stepper-label mt-1">
-						<span class="bs-stepper-title">{{ __('adminstaticword.exam_configuration') }}</span>
-						<span class="bs-stepper-subtitle">Setup Exam Settings</span>
+						<span class="bs-stepper-title">{{ __('adminstaticword.quiz_settings') }}</span>
+						<!-- <span class="bs-stepper-subtitle">Setup Exam Settings</span> -->
 					</span>
 				</button>
 			</div>
@@ -52,7 +53,7 @@
 					<span class="bs-stepper-circle">2</span>
 					<span class="bs-stepper-label">
 						<span class="bs-stepper-title">{{ __('adminstaticword.add_questions') }}</span>
-						<span class="bs-stepper-subtitle">Add Questions to exam paper</span>
+						<!-- <span class="bs-stepper-subtitle">Add Questions to exam paper</span> -->
 					</span>
 				</button>
 			</div>
@@ -63,7 +64,9 @@
 				<input type="hidden" name="exam_type" value="{{$exam_type_arr[$exam_type]}}">
 				<div class="card card-hover-border-gray mb-3">
 					<div class="card-body">
-						<div class="col-md-12">
+
+						
+						<div class="col-md-12 d-none">
 							<div class="form-group mb-3" id="exam_config_type_container">
 								<div class="form-check form-check-inline">
 									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="M" checked>
@@ -103,25 +106,25 @@
 							</div>
 						</div>
 
-						<div class="col-md-12">
+						<div class="col-md-12 d-none">
 							<div class="form-group mb-2">
 								<label class="form-label" for="examination_name_id">{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
 								<select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
 									<option value="">Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}</option>
 									@foreach($exam_name as $name)
-									<option value="{{$name->examination_name_id }}">{{$name->name}}</option>
+									<option value="{{$name->examination_name_id }}" selected="selected">{{$name->name}}</option>
 									@endforeach
 								</select>
 							</div>
 						</div>
 
 						<div class="row">
-							<div class="col-md-6">
+							<div class="col-md-6 d-none">
 								<div class="form-group mb-2" id="exam_template_type_container">
 									<label class="form-label" for="exam_template_type">{{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
 									<select id="exam_template_type" name="exam_template_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}">
 										<option value="">Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}</option>
-										<option value="ns">{{ __('adminstaticword.no_sectional') }}  {{$exam_type_text}}</option>
+										<option value="ns" selected="selected">{{ __('adminstaticword.no_sectional') }}  {{$exam_type_text}}</option>
 										<option value="st">{{ __('adminstaticword.sectional_timed') }}  {{$exam_type_text}}</option>
 										<option value="snt">{{ __('adminstaticword.sectional_nontimed') }}  {{$exam_type_text}}</option>
 									</select>
@@ -138,6 +141,23 @@
 									</select>
 								</div>
 							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-md col-xs-12" id="exam_schedule_type_container">
+								<div class="form-group mb-2">
+									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
+									<input type="text" name="publish_date" id="publish_date" value="" class="form-control datepicker-disable-past" placeholder="">
+								</div>
+							</div>
+
+							<div class="col-md col-xs-12" id="exam_schedule_type_container">
+								<div class="form-group mb-2">
+									<label class="form-label" for="name">End Date<span class="text-danger">*</span></label>
+									<input type="text" name="end_date" value="" class="form-control datepicker-disable-past" placeholder="">
+									
+								</div>
+							</div>							
 						</div>
 
 						<div class="row">
@@ -166,12 +186,12 @@
 							</div>
 						</div>
 
-						<div class="col-md-12">
+						<!-- <div class="col-md-12">
 							<div class="form-group mb-3 d-none" id="publish_time">
 								<label class="form-label" for="publish_time">{{__('adminstaticword.Publish')}} Date & Time <span class="text-danger">*</span></label>
 								<input type="text" name="publish_time" id="publish_time_val" class="form-control datetimepickerDesablePreviousDay" placeholder="">
 							</div>
-						</div>
+						</div> -->
 						
 					</div>
 				</div>
