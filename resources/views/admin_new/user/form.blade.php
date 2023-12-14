@@ -137,6 +137,8 @@
                 <input required type="text" id="roll_no" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="roll_no" maxlength="16" @if(!empty($program_students->roll_no)) value="{{$program_students->roll_no}}" @else value="{{old('roll_no')}}" @endif />
               </div>
             </div>
+            @if(empty($program_students->program_id))
+
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Programs') }} <span class="text-danger">*</span></label>
@@ -148,6 +150,25 @@
                 </select>
               </div>
             </div>
+
+            @else
+            @if($term_id == $program_students->term_id)
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Programs') }} <span class="text-danger">*</span></label>
+                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @foreach ($programs as $program)
+                  <option value="{{ $program->program_id }}" {{ (!empty($program_students->program_id) && $program->program_id==$program_students->program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+            @else
+            <input type="hidden" name="program_id" id="program_id" value="{{!empty($program_students->program_id) ? $program_students->program_id : ''}}">
+
+            @endif
+            @endif
             @else
             <div class="col-md-4">
               <div class="form-group mb-3">

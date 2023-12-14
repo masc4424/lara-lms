@@ -77,6 +77,8 @@ class StudentExaminationController extends Controller
                 $search_param['exam_status'] = $request->exam_status;
             }        
             $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param);
+            
+            //dd($student_exams);
 
             return DataTables::of($student_exams)
                 ->addIndexColumn()
@@ -694,6 +696,21 @@ class StudentExaminationController extends Controller
         return view(view_student.'.examination.result',$this->data);
 
         //return view('front.exam_result_satyajit',$this->data); 
+    }
+
+    public function view_exam_paper(Request $request)
+    {
+
+        $this->data['title'] = __('adminstaticword.View Exam Paper');
+       
+        return view(view_student.'.examination.view_exam_paper',$this->data);
+    }
+    public function print_view_exam_paper(Request $request)
+    {
+
+        $this->data['title'] = __('adminstaticword.Print View Exam Paper');
+       
+        return view(view_student.'.examination.print_view_exam_paper',$this->data);
     }
 
     public function questionPaperTemplate(Request $request,$examination_id)

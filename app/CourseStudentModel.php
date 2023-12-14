@@ -19,6 +19,8 @@ class CourseStudentModel extends Model
 
     public static function insertStudentCourse($user_id=null,$program_id=null,$term_id=null)
     {
+
+    
     	DB::statement("
 
     		INSERT into adm_tran_course_student(course_id,user_id,term_id,client_id,created_by) 
