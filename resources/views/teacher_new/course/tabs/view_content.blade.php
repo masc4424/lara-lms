@@ -1,5 +1,4 @@
 <div class="row invoice-preview mt-3">
-  <!-- Invoice -->
   <div class="col-8 mb-md-0 mb-4">
     <div class="card invoice-preview-card">
       <div class="card-body">
@@ -15,7 +14,12 @@
           </div>
         </div>
         @if($course_structure_content_session->media_content)
-          {!!$course_structure_content_session->media_content!!}
+          @if($course_structure_content_session->code=='video')
+          @php $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($course_structure_content_session->media_content); @endphp
+          <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
+          @else
+          <div class="w-100">{!!$course_structure_content_session->media_content!!}</div>
+          @endif
           @elseif(isset($course_structure_content_session->media_path) && $course_structure_content_session->media_path)
             @php
               $media_path = basename($course_structure_content_session->media_path); // To get file name
@@ -26,10 +30,21 @@
               <img src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
             @elseif(in_array($ext,['pdf','txt']))
               <iframe id="courseContent" src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}#toolbar=0&navpanes=0&scrollbar=0" frameBorder="0" scrolling="auto" width="100%" height="800px"></iframe>
-            @elseif(in_array($ext,['mp4']))
-            <video class="w-50" controls>
-              <source src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" type="video/mp4">
+            @elseif(in_array($ext,['mp3']))
+            <audio class="w-100" id="plyr-audio-player" controls>
+              <source src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" type="audio/mp3">
               Your browser does not support the video tag.
+            </audio>
+            @elseif(in_array($ext,['mp4']))
+            <video
+              class="w-100"
+              id="plyr-video-player"
+              playsinline
+              controls>
+              <source
+                src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}"
+                type="video/mp4" />
+                Your browser does not support the video tag.
             </video>
             @endif
           @endif
@@ -46,5 +61,4 @@
       </div>
     </div>
   </div>
-  <!-- /Invoice -->
 </div>

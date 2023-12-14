@@ -80,7 +80,7 @@ class QuestionController extends Controller
         $questions = new QuestionModel;
               $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
               $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
-              $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+              $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
 
 
               $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
@@ -357,8 +357,7 @@ class QuestionController extends Controller
       DB::beginTransaction();
       try {
 
-        
-        
+       
         $paragraph_contain_id = $request->paragraph_contain_id;
         /* check contain allready exit */
         if($request->categories == 'gq' && $request->paragraph_contain_id ==null)
@@ -374,10 +373,14 @@ class QuestionController extends Controller
           
         }
 
+        $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
+
+
 
         /* Insert Data in adm_tran_question*/
         $saveData=[
-          'question_type_id'=>$request->question_type_id,
+          'question_type_id'=>$question_type_id,
+          'question_type_label_id'=>$request->input('question_type_id'),
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
           'client_id'=>Auth::User()->client_id,
@@ -396,7 +399,7 @@ class QuestionController extends Controller
         $is_correct = $request->input('is_correct') ? $request->input('is_correct') : 1;
         $correct_array = array();
         $option_sequence = 1;
-        if($request->question_type_id == 3)
+        if($question_type_id == 3)
         {
           /* Save Matching option value */
           $loption_array = $request->input('loption');
@@ -419,13 +422,15 @@ class QuestionController extends Controller
 
 
         }
-        if($request->question_type_id != 6)
+        if($question_type_id != 6)
         {
           foreach ($option_array as $key => $value) 
           {
-            switch ($request->question_type_id) {
+            switch ($question_type_id) {
 
-              case($request->question_type_id == 1 || $request->question_type_id == 4 || $request->question_type_id == 3):
+
+
+              case($question_type_id == 1 || $question_type_id == 4 || $question_type_id == 3):
                 $correct_array[$key] = ($is_correct == $key+1) ? 'on' : 'off';
               break;
 
@@ -650,9 +655,11 @@ class QuestionController extends Controller
       DB::beginTransaction();
       try {
 
+         $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
+
         //dd($request->input());
         /* check contain allready exit */
-        if($request->question_type_id == 4)
+        if($question_type_id == 4)
         {
           $question_header = QuestionModel::getInfo($question_id);
           $ParagraphContainModel_obj = ParagraphContainModel::where('contain',$request->input('paragraph_txt'));
@@ -678,11 +685,12 @@ class QuestionController extends Controller
 
         /* Update Data in adm_tran_question*/
         $saveData=[
-          'question_type_id'=>$request->question_type_id,
+          'question_type_id'=>$question_type_id,
+          'question_type_label_id'=>$request->input('question_type_id'),
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
           'updated_by'=>Auth::User()->id,
-          'paragraph_contain_id' => ($request->question_type_id == 4) ? $paragraph_contain_id : NULL
+          'paragraph_contain_id' => ($question_type_id == 4) ? $paragraph_contain_id : NULL
         ];
 
         $isUpdate = QuestionModel::where('question_id',$question_id)->update($saveData);
@@ -696,7 +704,7 @@ class QuestionController extends Controller
 
         $correct_array = array();
         $option_sequence = 1;
-        if($request->question_type_id == 3)
+        if($question_type_id == 3)
         {
           /* Trancate all previous entered question matching */
           //$ispreviousrecodeDeleted = MatchingOptionModel::where('question_id',$question_id)->delete();
@@ -753,7 +761,7 @@ class QuestionController extends Controller
 
           
         }
-        if($request->question_type_id != 6)
+        if($question_type_id != 6)
         {
           /* Trancate all previous entered question options */
           //$ispreviousrecodeDeleted = QuestionOptionModel::where('question_id',$question_id)->delete();
@@ -765,9 +773,9 @@ class QuestionController extends Controller
 
           foreach ($option_array as $key => $value) 
           {
-            switch ($request->question_type_id) {
+            switch ($question_type_id) {
 
-              case($request->question_type_id == 1 || $request->question_type_id == 4 ||  $request->question_type_id == 3):
+              case($question_type_id == 1 || $question_type_id == 4 ||  $question_type_id == 3):
                 $correct_array[$key] = ($is_correct == $key+1) ? 'on' : 'off';
               break;
 
@@ -1211,9 +1219,9 @@ class QuestionController extends Controller
   public function change_status(Request $request)
   {
     if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
-		{
-			//return response()->json(['error' => trans('flash.NoPermission')]);
-		}
+    {
+      //return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',

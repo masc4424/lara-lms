@@ -153,29 +153,31 @@ class ExamSetupController extends Controller
                 return $btn;
               })
               ->addColumn('action', function($row){
-              	$btn = '';
-
-              	if($row->total_student_give_exam == 0)
-              	{
-                  $btn = '<div class="d-inline-block">
+              	$btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">
-                              
-                              <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                            <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
                               '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>
-                             
-                          </div>
-                          </div>';
-                  $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                              <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
+                            </form>';
+                if($row->total_student_give_exam == 0)
+                {
+                  $btn .=   '<div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>';
                 }
                 else if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                 {
-               
-                  $btn.= '<a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
-                 
+                  $btn .=   '<div class="dropdown-divider"></div>
+                            <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
+                }
+                $btn .=   '</div>
+                        </div>';
+                if($row->total_student_give_exam == 0)
+                {
+                  $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                 }
                 return $btn;
               })
@@ -332,6 +334,8 @@ class ExamSetupController extends Controller
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     if($request->isMethod('post')) {
 
+
+
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
         'exam_template_type' => 'required',
@@ -352,6 +356,8 @@ class ExamSetupController extends Controller
       if ($validator->fails()) {
         if($request->ajax())
         {
+
+        	dd(1234);
           return response()->json([
             'error' => $validator->errors()->all()
           ]);
@@ -363,6 +369,7 @@ class ExamSetupController extends Controller
       }
       DB::beginTransaction();
       try {
+
     		//Set exam configuration data
 
         //dd($request->input('publish_time'));
@@ -396,7 +403,11 @@ class ExamSetupController extends Controller
           'created_by'=>Auth::User()->id
     		];
         //Insert exam configuration data and return insert id
+
+
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+
+      
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
@@ -492,7 +503,9 @@ class ExamSetupController extends Controller
           return redirect(Route('exam_setup'));
         }
       }
-      catch(\Throwable  $e){ 
+      catch(\Throwable  $e){
+
+      	dd($e); 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
@@ -1002,6 +1015,7 @@ class ExamSetupController extends Controller
   /* Assign Student to Exam */
   public function assignStudentExam(Request $request,$examination_id)
   {
+
 
 
     //$this->data['batch']=SectionModel::where('is_active','y')->get();
@@ -2153,6 +2167,10 @@ class ExamSetupController extends Controller
 
 				$examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
 
+				$marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
+
+				//$marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : null;
+
 
 
 
@@ -2257,7 +2275,7 @@ class ExamSetupController extends Controller
 				}
 
 
-				$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks')->get();
+				$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get();
 
 
 
@@ -2398,7 +2416,7 @@ class ExamSetupController extends Controller
 			}
 
 
-			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks,eq.examination_question_id')->get();
+			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id')->get();
 
 
 

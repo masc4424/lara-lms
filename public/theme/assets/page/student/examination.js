@@ -43,10 +43,11 @@ $(function () {
           render: function (data, type, full, meta) {
             var $status_number = full['exam_scheduled_status'];
             var $status = {
-              'completed': { title: 'completed', class: ' bg-label-success' },
-              'upcoming': { title: 'upcoming', class: ' bg-label-primary' },
-              'expired': { title: 'expired', class: ' bg-label-danger' },
-              'yet_to_start': { title: 'yet_to_start', class: ' bg-label-warning' },
+              'completed': { title: 'Completed', class: ' bg-label-success' },
+              'upcoming': { title: 'Upcoming', class: ' bg-label-primary' },
+              'expired': { title: 'Expired', class: ' bg-label-danger' },
+              'yet_to_start': { title: 'Yet to start', class: ' bg-label-warning' },
+              'resume_exam': { title: 'Resumed Exam', class: ' bg-label-warning' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;

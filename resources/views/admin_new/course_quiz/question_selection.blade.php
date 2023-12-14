@@ -23,6 +23,8 @@
         <form id="exam_configuration_form" method="post" action="{{ route('course_contain_exam_setup.assignQuestionSelection',$per_info->examination_id) }}">
           {{csrf_field()}}
           <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
+          <input type="hidden" name="cid" value="{{$cid}}">
+          <input type="hidden" name="lid" value="{{$lid}}">
           <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate Exam</button>
         </form>
       </div>
@@ -33,7 +35,7 @@
 <div id="wizard-validation" class="bs-stepper linear">
   <div class="bs-stepper-header">
     <div class="step" data-target="#account-details-validation">
-      <a href="{{ route('course_contain_exam_setup.edit',$per_info->examination_id) }}" class="step-trigger" aria-selected="false">
+      <a href="{{ route('course_contain_exam_setup.edit', [$per_info->examination_id,$cid,$lid]) }}" class="step-trigger" aria-selected="false">
         <span class="bs-stepper-circle">1</span>
         <span class="bs-stepper-label mt-1">
           <span class="bs-stepper-title">{{ __('adminstaticword.exam_configuration') }}</span>
@@ -62,7 +64,7 @@
       @endphp
       @foreach($examination_configuration_details_get as $key_psd=>$value_psd)
       <li class="nav-item" role="presentation">
-        <a href="{{route('course_contain_exam_setup.assignQuestionSelection',[$per_info->examination_id,$value_psd->examination_configuration_details_id])}}" class="nav-link @if($value_psd->examination_configuration_details_id==$examination_configuration_details_id) active @endif" role="tab">
+        <a href="{{route('course_contain_exam_setup.assignQuestionSelection',[$per_info->examination_id,$cid,$lid,$value_psd->examination_configuration_details_id])}}" class="nav-link @if($value_psd->examination_configuration_details_id==$examination_configuration_details_id) active @endif" role="tab">
           {{$value_psd->group_name ? $value_psd->group_name : $per_info->name}} ( <small><b> {{count($group_question[$value_psd->examination_configuration_details_id])}} / {{ $value_psd->total_number_question }}</b></small> )
           <!-- <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger ms-1">12</span> -->
         </a>
@@ -265,6 +267,8 @@
           <form action="{{route('course_contain_exam_setup.addQuestionSelection',$examination_configuration_details_id)}}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
             {{ csrf_field() }}
             <input type="hidden" name="examination_configuration_details_id" value="{{$examination_configuration_details_id}}">
+            <input type="hidden" name="cid" value="{{$cid}}">
+            <input type="hidden" name="lid" value="{{$lid}}">
             <div class="card-datatable table-responsive border">
               <table class="datatables-ajax-2 table">
                 <thead>

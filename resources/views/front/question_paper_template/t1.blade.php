@@ -26,6 +26,9 @@ body {
 
 .question-wrapper { page-break-inside:auto }
 .question-container { page-break-inside:avoid; page-break-after:auto }
+#print_button{
+	margin-bottom: 10px;
+}
 </style>
 
 
@@ -34,10 +37,10 @@ body {
 <body>
 
 <div class="container">
-	<div class="row mt-4">
+	<div class="d-flex mt-4">
 		<div class="col-md-3">
 			<div class="exam-details">
-				<div>No. of printed Q/Paper : 2 pgs</div>
+				{{--<div>No. of printed Q/Paper : 2 pgs</div>!--}}
 				<div>Q/Pattern : Answer Sheet</div>
 				<div>Exam in {{$exam_session['exam_meridiem']}}</div>
 				@if($exam_session['duration'])
@@ -60,13 +63,13 @@ body {
 					</a>
 				</div>
 				<div class="my-1"><strong>{{$exam_session['exam_name']}}</strong></div>
-				<div class="my-1">Subject : English Literature (Paper-I)</div>
-				<div class="my-1"><strong>Class X</strong></div>
+				{{--<div class="my-1">Subject : English Literature (Paper-I)</div>
+				<div class="my-1"><strong>Class X</strong></div> !--}}
 			</div>
 		</div>
 		<div class="col-md-3">
 			<div class="my-1">Date : {{$exam_session['exam_date']}}</strong></div>
-			<h6 class="my-1">Full Marks : {{$exam_session['total_marks']}}</h6>
+			<h6 class="my-1">Full Marks : {{round($exam_session['full_marks'])}}</h6>
 		</div>
 	</div>
 
@@ -85,16 +88,30 @@ body {
 	<div class="row mt-3">
 		<div class="col-md-12">
 			<div class="question-wrapper">
-				@foreach($examination_questions as $question)
-					<div class="question-container">
-						@include('front.question_paper_template.questions', compact($question))
-						<hr/>
-					</div>
+				@foreach($examination_question_groups as $examination_question_groups_val)
+				@php
+					$question_new = $examination_question_groups_val->examination_questions;
+								
+				@endphp
+				<h5 class="question-number">{{$examination_question_groups_val->group_name}}</h5><hr>
+					@foreach($question_new as $question_new_val)
+						@php
+							$question = $question_new_val;
+						@endphp						
+						<div class="question-container">							
+							@include('front.question_paper_template.questions', compact($question))
+							<hr/>
+						</div>
+					@endforeach
 				@endforeach
 			</div>
 		</div>
 	</div>
+	<button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
+		Print Question
+	</button>
 </div>
+    <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
 <script type="text/javascript">
 	// window.onload = addPageNumbers;
 	// function addPageNumbers() {
@@ -110,6 +127,20 @@ body {
 	// 		pageNumberDiv.style.left = "calc(100% - (" + pageNumberDiv.offsetWidth + "px + 20px))";
 	// 	}
 	// }
+// 	(function () {
+//   window.print();
+// })();
+// 	$("#print_page").click(function(){
+//   alert("The paragraph was clicked.");
+// });
+// function print() {alert("");
+// 		window.print();
+// }
+$("#print_button").click(function(){
+	$("#print_button").hide();
+  window.print();
+  window.location.reload(true);
+});
 </script>
 </body>
 </html>

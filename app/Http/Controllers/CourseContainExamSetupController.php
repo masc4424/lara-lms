@@ -325,13 +325,13 @@ class CourseContainExamSetupController extends Controller
   public function Create(Request $request)
   {
 
-    //$id = $request->segments(1);
+    $slug = $request->segments();
 
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     if($request->isMethod('post')) {
-
+      //dd($slug);
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
         'exam_template_type' => 'required',
@@ -483,7 +483,7 @@ class CourseContainExamSetupController extends Controller
           else
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('course_contain_exam_setup.assignQuestionSelection',$examId));
+            return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examId,$slug[3],$slug[4]])); //,$slug[3], $slug[4]
           }
         }
         else
@@ -510,6 +510,9 @@ class CourseContainExamSetupController extends Controller
   		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
   	}
   	$this->data['exam_config_ajax_url'] = route('course_contain_exam_setup.examConfiguationAjax');
+    $this->data['cid'] = isset($slug[3]) && !empty($slug[3]) ? $slug[3] : '';
+    $this->data['lid'] = isset($slug[4]) && !empty($slug[4]) ? $slug[4] : '';
+
   	return view(view_admin.'.course_quiz.create',$this->data);
   }
 
@@ -551,7 +554,7 @@ class CourseContainExamSetupController extends Controller
     }
   }
  
-  public function edit(Request $request,$examination_id)
+  public function edit(Request $request,$examination_id,$cid,$lid)
   {
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks')->find($examination_id);
 
@@ -768,6 +771,8 @@ class CourseContainExamSetupController extends Controller
       $this->data['exam_type_text'] = __('adminstaticword.Assignment');
     }
     $this->data['exam_config_ajax_url'] = route('course_contain_exam_setup.examConfiguationAjax');
+    $this->data['cid'] = $cid;
+    $this->data['lid'] = $lid;
     return view(view_admin.'.course_quiz.edit',$this->data);
   }
 
@@ -1661,17 +1666,10 @@ class CourseContainExamSetupController extends Controller
   public function assignQuestionSelectionBack(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
 
-
-
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
-
     
-
-
- 
-
-
+   
     if($request->ajax()) {
 
     	if($type == 'new')
@@ -2132,10 +2130,10 @@ class CourseContainExamSetupController extends Controller
 
 
    /*End teacher Assign*/
-  public function assignQuestionSelection(Request $request,$examination_id, $cid=null, $lid = null, $examination_configuration_details_id=null,$type=null)
+  public function assignQuestionSelection(Request $request, $examination_id, $cid=null, $lid = null, $examination_configuration_details_id=null, $type=null)
   {
 
-
+    //dd($type);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -2151,9 +2149,6 @@ class CourseContainExamSetupController extends Controller
 
 
 				$examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
-
-
-
 
 				$questions = new QuestionModel;
 				if($request->input('library_id'))
@@ -2296,10 +2291,6 @@ class CourseContainExamSetupController extends Controller
       }
       else
       {
-
-
-
-
 			$examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
 
 
@@ -2397,7 +2388,7 @@ class CourseContainExamSetupController extends Controller
 			}
 
 
-			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks,eq.examination_question_id')->get();
+			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,eq.examination_question_id,eq.weightage as marks')->get(); //tqt.marks,
 
 
 
@@ -2447,36 +2438,33 @@ class CourseContainExamSetupController extends Controller
 
 
     if($request->isMethod('post')) {
-      
-
-
-
+      //dd($request->all());
       $validator = Validator::make($request->all(), [
         'examination_id' => 'required',
+        "lid" => 'required',
       ]);
 
 
       $validator->after(function ($validator) use($examination_id,$examination_configuration_id)
-        {
+      {
 
-          $group_question = ExaminationConfigurationDetailsModel::getGroupQuestion($examination_configuration_id,$examination_id);
+        $group_question = ExaminationConfigurationDetailsModel::getGroupQuestion($examination_configuration_id,$examination_id);
 
-          $examination_configuration_details_get = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$examination_configuration_id)->get();
-          foreach ($examination_configuration_details_get as $key_psd => $value_psd) {
+        $examination_configuration_details_get = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$examination_configuration_id)->get();
+        foreach ($examination_configuration_details_get as $key_psd => $value_psd) {
 
-            if($value_psd->total_number_question != count($group_question[$value_psd->examination_configuration_details_id]))
-            {
-              $validator->errors()->add('question_count', 'Mismatch ! Your Integrate Not Matching on Configuration');
+          if($value_psd->total_number_question != count($group_question[$value_psd->examination_configuration_details_id]))
+          {
+            $validator->errors()->add('question_count', 'Mismatch ! Your Integrate Not Matching on Configuration');
 
-            }
           }
+        }
 
         
       });
 
       
       if ($validator->fails()) {
-
         if($request->ajax())
         {
           return response()->json([
@@ -2499,12 +2487,8 @@ class CourseContainExamSetupController extends Controller
           
         }
       }
-
-      
       DB::beginTransaction();
       try {
-
-       
         
           $courseSubject=[
             'is_examination_paper_generate'=>'on',
@@ -2519,7 +2503,33 @@ class CourseContainExamSetupController extends Controller
 
         if($ExaminationQuestionId)
         {
+          // Course content logic //
+
+          //$sp_call = DB::select("CALL 	cour_exam_examascontain($examination_id, ".$request->input('cid').",  )",array($examination_id, $request->input('cid'), $request->input('lid'), Auth::User()->id));
+          $cid = $request->input("cid");
+          $lid = $request->input("lid");
+          $created_by = Auth::User()->id;
+
+
+          $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+
+          //$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
+
+          /*
+          first insert : adm_tran_course_content
+
+          media_type_id = (8/9)
+
+          media title: exam name (first query from adm_tran_examination)
+          media_path:  examination_id.
+
+          /*course containt convert */
+
+          /*exam process auto complete  ->schule ,asssing student, asssigned teacher */
+
           DB::commit();
+
+          //dd($exam_course_exam);
 
           if($request->ajax())
           {
@@ -2598,12 +2608,15 @@ class CourseContainExamSetupController extends Controller
     $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
 
 
-    $this->data['dt_ajax_url'] = route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'assing']);
+    $this->data['dt_ajax_url'] = route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id,'assing']);
 
 
-    $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
+    $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id,'new']);
 
-    
+    $this->data['cid'] = $cid;
+    $this->data['lid'] = $lid;
+
+    //dd(1111111);
     return view(view_admin.'.course_quiz.question_selection',$this->data);
   }
 
@@ -2613,9 +2626,6 @@ class CourseContainExamSetupController extends Controller
 
   public function addQuestionSelection(Request $request,$examination_configuration_details_id)
   {
-
-
-
     $this->data['examination_configuration_details'] = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
 
 
@@ -2629,22 +2639,12 @@ class CourseContainExamSetupController extends Controller
     ->where('examination_configuration_id', $this->data['examination_configuration_details']->examination_configuration_id)
     ->first();
 
-
-  
-
-
-
     if($request->isMethod('post')) {
-
-
-
-
-      
       $validator = Validator::make($request->all(), [
         'examination_configuration_details_id' => 'required',
       ]);
       if ($validator->fails()) {
-
+        
         if($request->ajax())
         {
           return response()->json([
@@ -2667,14 +2667,14 @@ class CourseContainExamSetupController extends Controller
           
         }
       }
-
       DB::beginTransaction();
-      try {
-
+      //try {
         $examination_id =$this->data['examination_configuration']->examination_id; 
         $weightage_array = $request->input('weightage');
         $question_id_array = $request->input('question_id');
 
+        $cid = $request->input('cid');
+        $lid = $request->input('lid');
         foreach ($question_id_array as $key => $value) {
           $courseSubject[]=[
             'examination_configuration_details_id'=>$request->input('examination_configuration_details_id'),
@@ -2686,11 +2686,9 @@ class CourseContainExamSetupController extends Controller
           ];
         }
 
+        //dd($courseSubject);
+
         $ExaminationQuestionId = ExaminationQuestionModel::insert($courseSubject);
-
-
-
-
         if($ExaminationQuestionId)
         {
           DB::commit();
@@ -2702,23 +2700,23 @@ class CourseContainExamSetupController extends Controller
           else
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
+            return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
           }
          
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
+          return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
         }
 
-      }
-      catch(\Throwable  $e){ 
+      // }
+      // catch(\Throwable  $e){ 
      
-        DB::rollback(); 
-        Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup'));
-      }
+      //   DB::rollback(); 
+      //   Session::flash('error',trans('flash.AddErorr'));
+      //   return redirect(Route('course_contain_exam_setup'));
+      // }
 
     }
     else

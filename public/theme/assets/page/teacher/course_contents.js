@@ -1,5 +1,5 @@
 'use strict';
-var globalCourseId, globalTemplateId, globalStructId;
+var globalCourseId, globalTemplateId=0, globalStructId=0;
 
 $(function () {
   globalCourseId = $('#courseStructure0').data('course-id');
@@ -15,10 +15,10 @@ $(function () {
   $.validator.setDefaults({
     submitHandler: function(form, event){
       event.preventDefault();
-      var formData = new FormData(document.getElementById("validation-form"));
       for(var instanceName in CKEDITOR.instances) {
         CKEDITOR.instances[ instanceName ].updateElement();
       }
+      var formData = new FormData(document.getElementById("validation-form"));
       $.ajax({
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -28,6 +28,9 @@ $(function () {
         processData: false,
         contentType: false,
         type: 'POST',
+        beforeSend:function() {
+          $(form).find('button[type="submit"]').html('<span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Submitting...')
+        },
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
           if(response.errors) {
@@ -59,20 +62,50 @@ $(function () {
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
+        },
+        complete: function() {
+          $(form).find('button[type="submit"]').html('Submit');
         }
       });
     }
   });
   $('#validation-form').validate({
+    ignore: [],  
     rules: {
       title: {
         required: true,
       },
+      media_title: {
+        required: true,
+      },
+      media_content: {
+        ckrequired: true,
+      },
+      media_path: {
+        required: true,
+      },
+      media_content_url: {
+        required: true,
+        url: true,
+      }
     },
     messages: {
       title: {
         required: "Please enter title",
       },
+      media_title: {
+        required: "Please enter title",
+      },
+      media_content: {
+        ckrequired: "Please enter content",
+      },
+      media_path: {
+        required: "Please upload a file",
+      },
+      media_content_url: {
+        required: "Please enter an url",
+        url: "Please enter a validate url"
+      }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -86,9 +119,7 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-});
 
-$(function () {
   var searchContentWrapper = $('.input-group'),
     searchContent = $('.search-content'),
     contentBackdrop = $('.content-backdrop');
@@ -225,15 +256,6 @@ $(document).on('click', '.form-open', function() {
       ajaxFormUrl = $(this).data('action');
       globalTemplateId = $(this).data('parent-template-id');
       globalStructId = $(this).data('parent-structure');
-
-    if(type == "all"){
-      console.log(1);
-      $('.modal-footer .btn-primary').addClass('d-none');
-    } else {
-      console.log(2);
-      $('.modal-footer .btn-primary').removeClass('d-none');
-    }
-
   $.ajax({
     headers: {
     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -257,16 +279,64 @@ $(document).on('click', '.form-open', function() {
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
         $('.modal[data-id="commonModal"] .modal-body').html(data.html);
         $('.modal[data-id="commonModal"]').modal('show');
+        if(type=='all') $('.modal[data-id="commonModal"] .modal-footer').addClass('d-none');
+        else $('.modal[data-id="commonModal"] .modal-footer').removeClass('d-none');
         $('input[name="course_structure_id"]').val(course_structure_id);
         $('input[name="parent_course_structure_id"]').val(parent_course_structure_id);
         $('input[name="course_template_id"]').val(course_template_id);
         if($('#detail').length>0) initCkeditor('detail')
+        loadPlayer();
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       toastr.error("Something went wrong! Please try again");
     }
   });   
+})
+
+// Class Mode Change
+$(document).on('change', 'input[name="media_path_mode"]', function(e) {
+  var cm = $('input[name="media_path_mode"]:checked').val();
+  (cm=='on') ? ($(".online-fields").removeClass('d-none'),$('.offline-fields').addClass('d-none'),$('#formFile').attr('disabled','disabled'),$('#media_content').removeAttr('disabled')) : ($(".online-fields").addClass('d-none'),$('.offline-fields').removeClass('d-none'),$('#media_content').attr('disabled','disabled'),$('#formFile').removeAttr('disabled'));  
+})
+
+// Change Status
+$(document).on('click', '.change-status', function() {
+  var id = $(this).data('id'),
+      status = $(this).data('inverse-status'),
+      ajaxUpdateStatusUrl = $(this).data('action');
+      // if($(this).data('parent-template-id') && $(this).data('parent-structure'))
+      // {
+      //   globalTemplateId = $(this).data('parent-template-id');
+      //   globalStructId = $(this).data('parent-structure');
+      // }
+  if(id && status)
+  {
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"post",
+      url: ajaxUpdateStatusUrl,
+      dataType : "json",
+      data: {id:id,status:status},
+      success:function(response){
+        if(response.error) {
+          toastr.error(response.error);
+        } else { 
+          toastr.success(response.success);
+          initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+            function(resHtml) {
+              $('#courseStructure'+globalStructId).html(resHtml);
+            }
+          );
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  }   
 })
 
 $(document).on('submit', '.form-delete', function(event) {
