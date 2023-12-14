@@ -8,26 +8,18 @@ use App\Setting;
 use App\CourseClass;
 use App\Course;
 
-
-
-
 Route::middleware(['is_active', 'auth'])->group(function () {
-     // Route::get('/assigned-exam', 'StudentExaminationController@index')->name('myexams.show');
-
-      Route::get('/assigned-course', 'StudentExaminationController@courses')->name('mycourse.list');
-      Route::get('/course-view/{id}', 'StudentExaminationController@view_course')->name('mycourse.show');
-      Route::get('/course-grid','StudentExaminationController@show_grid')->name('mycourse.show_grid');
-      Route::any('course-content/{content_session_id}','StudentExaminationController@view_course_content')->name('mycourse.view_course_content');
-     
-      
-     
-     
-
- Route::post('/save-answer', 'StudentExaminationController@save_answer')->name('myexams.saveanswer');
-
-Route::post('/mark-review', 'StudentExaminationController@mark_review')->name('myexams.markreview');
-Route::post('/upload-answer-file', 'StudentExaminationController@save_answer_file')->name('myexams.upload_answer_file');
-Route::get('/end-exam', 'StudentExaminationController@end_exam')->name('myexams.end');
+    // Route::get('/assigned-exam', 'StudentExaminationController@index')->name('myexams.show');
+    Route::get('/assigned-course', 'StudentExaminationController@courses')->name('mycourse.list');
+    Route::get('/course-view/{id}', 'StudentExaminationController@view_course')->name('mycourse.show');
+    Route::get('/course-grid','StudentExaminationController@show_grid')->name('mycourse.show_grid');
+    Route::any('course-content/{content_session_id}','StudentExaminationController@view_course_content')->name('mycourse.view_course_content');
+    
+    Route::post('/save-answer', 'StudentExaminationController@save_answer')->name('myexams.saveanswer');
+    Route::post('/pause-exam', 'StudentExaminationController@pause_exam')->name('myexams.pauseexam');
+    Route::post('/mark-review', 'StudentExaminationController@mark_review')->name('myexams.markreview');
+    Route::post('/upload-answer-file', 'StudentExaminationController@save_answer_file')->name('myexams.upload_answer_file');
+    Route::get('/end-exam', 'StudentExaminationController@end_exam')->name('myexams.end');
 
 Route::any('/question-paper/{id}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');    
 

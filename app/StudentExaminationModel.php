@@ -78,7 +78,7 @@ class StudentExaminationModel extends Model
 		}
 
 
-		$sql_obj = $sql_obj->selectRaw('adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.duration, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.end_at as exam_end_at,IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration,adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks,adm_tran_examination.result_process_status');
+		$sql_obj = $sql_obj->selectRaw('adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, asgn_exm.time_elapsed, asgn_exm.end_at as exam_end_at,IF(adm_tran_examination.duration,adm_tran_examination.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration,adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks,adm_tran_examination.result_process_status');
 
 
 

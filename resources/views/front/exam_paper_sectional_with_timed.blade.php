@@ -10,7 +10,7 @@
 }
 </style>
 
-<section class="exam-instruction pb-3" id="exam_panel">
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-type="snt" data-paused="{{$exam_session['is_paused']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
