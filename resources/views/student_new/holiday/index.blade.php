@@ -90,13 +90,11 @@
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
-        <tr>
-          <th></th>
+        <tr>          
           <th>{{ __('adminstaticword.Start') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.End') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.Holiday') }} {{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Type') }}</th>
-        
+          <th>{{ __('adminstaticword.Type') }}</th>        
         </tr>
       </thead>
     </table>
