@@ -102,6 +102,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('profile/{id?}','UserController@profile')->name('user.profile');
             Route::any('security/{id}','UserController@security')->name('user.security'); 
             Route::post('delete/{id}','UserController@delete')->name('user.delete');
+            Route::post('delete-all','UserController@delete_all')->name('user.delete_all');
             Route::post('/change-status','UserController@change_status')->name('user.change_status');
         });
 

@@ -120,9 +120,8 @@ function shiftNextQuestion()
 function initExam()
 {
   //startTimer();
-  startSectionalTimer();
+  //startSectionalTimer();
   checkVisitedQuestion();
-
   //Submit Section
   $(".btn-save-section").on('click',function() { 
     Swal.fire({
