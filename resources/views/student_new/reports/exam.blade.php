@@ -108,7 +108,7 @@
                     <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
-                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" id="exam_summary" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                   <i class="ti ti-download me-1"></i>Download Report
                 </a>
               </div>
@@ -140,7 +140,7 @@
               </tbody>
             </table>
           </div>
-          <div class="row">
+          <div class="row d-flex">
             <div class="col-md-6 col-sm-12">
               <div class="card">
                 <div class="card-header d-flex align-items-center justify-content-between">
@@ -196,7 +196,7 @@
                     <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
-                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                   <i class="ti ti-download me-1"></i>Download Report
                 </a>
               </div>
@@ -247,6 +247,7 @@
   </div>
 </div>
 @endif
+
 @endsection
 
 @section('scripts')
@@ -254,6 +255,8 @@
   var chartData = JSON.parse('{!!$chartData!!}');
   var columns = [0,1];
 </script>
+
+<script type="text/JavaScript" src="https://cdnjs.cloudflare.com/ajax/libs/jQuery.print/1.6.0/jQuery.print.js"></script>
 <script src='{{asset(theme."assets/page/student/report_exam.js?v=".time())}}'></script>
 @endsection
 
