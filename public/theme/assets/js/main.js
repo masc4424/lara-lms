@@ -959,7 +959,7 @@ function loadDT(table_id, config)
     select        : config.select,
     bDestroy      : true,
     initComplete  : function() {
-      $('.dataTables_filter input[type="search"]').css({ 'width': '270px', 'display': 'inline-block' });
+      $('.dataTables_filter input[type="search"]').css({ 'width' : '270px', 'display' : 'inline-block', 'font-size' : '0.9375rem' });
     },
     fnDrawCallback: function (settings) {
       $('.dataTables_filter input').attr('maxlength', 15);

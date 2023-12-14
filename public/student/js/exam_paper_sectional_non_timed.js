@@ -87,7 +87,7 @@ function shiftNextQuestion()
 
 function initExam()
 {
-  startTimer();
+  //startTimer();
   checkVisitedQuestion();
   //On change subject group
   $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {

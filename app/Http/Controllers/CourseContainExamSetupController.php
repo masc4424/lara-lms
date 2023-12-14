@@ -322,7 +322,7 @@ class CourseContainExamSetupController extends Controller
     return redirect(Route('course_contain_exam_setup'));
   }
 
-  public function Create(Request $request)
+  public function create(Request $request)
   {
 
     $slug = $request->segments();
@@ -390,6 +390,11 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
+
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+
+          'submission_type'=> $request->input('submission_type'),
 
 
     			'client_id'=>Auth::User()->client_id,
@@ -459,6 +464,9 @@ class CourseContainExamSetupController extends Controller
 
     				'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
     				'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
+
+            'no_of_attempt'=>!empty($request->input('no_of_attempt')[$i])?$request->input('no_of_attempt')[$i]:NULL,
+
     				'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
 
             'duration_in_minutes'=>$duration_in_minutes,
@@ -504,16 +512,20 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_type'] = $request->type;
   	$this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
   	$this->data['exam_type_text'] = __('adminstaticword.Exam');
-  	if($request->type == 'quiz') {
-  		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
-  	} else if($request->type == 'assignment') {
-  		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
-  	}
+  	
   	$this->data['exam_config_ajax_url'] = route('course_contain_exam_setup.examConfiguationAjax');
     $this->data['cid'] = isset($slug[3]) && !empty($slug[3]) ? $slug[3] : '';
     $this->data['lid'] = isset($slug[4]) && !empty($slug[4]) ? $slug[4] : '';
 
-  	return view(view_admin.'.course_quiz.create',$this->data);
+    if($request->type == 'quiz') {
+  		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
+      return view(view_admin.'.course_quiz.create',$this->data);
+  	} else if($request->type == 'assignment') {
+  		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
+      return view(view_admin.'.course_quiz.create_assignment',$this->data);
+  	}
+
+  	//return view(view_admin.'.course_quiz.create',$this->data);
   }
 
 
@@ -554,9 +566,9 @@ class CourseContainExamSetupController extends Controller
     }
   }
  
-  public function edit(Request $request,$examination_id,$cid,$lid)
+  public function edit(Request $request,$examination_id = null,$cid = null,$lid = null)
   {
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
 
      $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
@@ -725,7 +737,7 @@ class CourseContainExamSetupController extends Controller
           else
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('course_contain_exam_setup.assignQuestionSelection',$examination_id));
+            return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$request->input('cid'),$request->input('lid')]));
           }
         }
         else
@@ -773,6 +785,8 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_config_ajax_url'] = route('course_contain_exam_setup.examConfiguationAjax');
     $this->data['cid'] = $cid;
     $this->data['lid'] = $lid;
+
+    //dd($this->data['per_info']);
     return view(view_admin.'.course_quiz.edit',$this->data);
   }
 
@@ -865,10 +879,14 @@ class CourseContainExamSetupController extends Controller
     $this->data['client_course'] = Course::getClientCourse();
 
     //dd($request->examination_name_id,$request->exam_config_type,$request->exam_template_type);
-
     if($request->exam_config_type && $request->exam_template_type)
     {
-      $returnHTML = view(view_admin.'.course_quiz.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+      if($request->exam_type == 'q'){
+        $returnHTML = view(view_admin.'.course_quiz.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+      } else if($request->exam_type == 'a') {
+        $returnHTML = view(view_admin.'.course_quiz.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+      }
+      
       return response()->json(array('success' => true, 'html'=>$returnHTML) );
     }
   	else
@@ -2130,17 +2148,14 @@ class CourseContainExamSetupController extends Controller
 
 
    /*End teacher Assign*/
-  public function assignQuestionSelection(Request $request, $examination_id, $cid=null, $lid = null, $examination_configuration_details_id=null, $type=null)
+  public function assignQuestionSelection(Request $request, $examination_id = null, $cid=null, $lid = null, $examination_configuration_details_id=null, $type=null)
   {
-
     //dd($type);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
     
     if($request->ajax()) {
-
-
 
     	if($type == 'new')
     	{
@@ -2538,21 +2553,22 @@ class CourseContainExamSetupController extends Controller
           else
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('course_contain_exam_setup'));
+            return redirect(Route('course.content',$cid));
           }
          
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup'));
+          //return redirect(Route('course_contain_exam_setup'));
+          return redirect()->back();
         }
 
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup'));
+        return redirect()->back();
       }
 
     }
@@ -2668,7 +2684,7 @@ class CourseContainExamSetupController extends Controller
         }
       }
       DB::beginTransaction();
-      //try {
+      try {
         $examination_id =$this->data['examination_configuration']->examination_id; 
         $weightage_array = $request->input('weightage');
         $question_id_array = $request->input('question_id');
@@ -2710,13 +2726,13 @@ class CourseContainExamSetupController extends Controller
           return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
         }
 
-      // }
-      // catch(\Throwable  $e){ 
+      }
+      catch(\Throwable  $e){ 
      
-      //   DB::rollback(); 
-      //   Session::flash('error',trans('flash.AddErorr'));
-      //   return redirect(Route('course_contain_exam_setup'));
-      // }
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('course_contain_exam_setup'));
+      }
 
     }
     else

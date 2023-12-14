@@ -972,6 +972,9 @@ return [
     'ExaminationResult' => 'Examination Result',
 
     'File' => 'File',
+    'Quiz' => 'Quiz',
+    'quiz_settings' => 'Quiz Settings',
+    'Assignment_setting' => 'Assignment Settings',
 
     'Admission' => 'admission',
 
