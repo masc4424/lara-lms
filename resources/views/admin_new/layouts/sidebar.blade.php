@@ -373,7 +373,7 @@
     </ul>
   </li>
 
-{{--@if(Gate::check('under_develpment'))--}}
+@if(Gate::check('under_develpment'))
   <!-- Program -->
   <li class="menu-item {{ Nav::hasSegment('bulk-import') }}">
     <a href="{{route('bulkimport.index')}}" class="menu-link">
@@ -382,7 +382,7 @@
     </a>
   </li>
 
-{{--@endif--}}
+@endif
 
 
 
