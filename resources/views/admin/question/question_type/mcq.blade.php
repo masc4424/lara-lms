@@ -26,7 +26,7 @@
 				<div class="box-tools pull-right">
 
 
-					<input type="hidden" id="i" @if(isset($question_array->maxoption)) value="{{$question_array->maxoption}}" @else value="2" @endif>
+					<input type="hidden" id="i" @if(isset($question_array->maxoption)) value="{{$question_array->maxoption}}" @else value="4" @endif>
 
 					<!-- disabled to option delete !-->
 					

@@ -43,6 +43,10 @@
          {{--       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                   <i class="ti ti-download me-1"></i>Download Report
                 </a> !--}}
+
+                <a href="{{route('myexams.view_exam_paper')}}" class="btn btn-primary waves-effect waves-light form-open">
+                  View Exam Paper
+                </a>
               </div>
             </div>
           </div>

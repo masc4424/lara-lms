@@ -16,7 +16,7 @@
 
 		<div class="form-group">
 			<label class="text-uppercase" for="exampleInputDetails">1.{{__('adminstaticword.question')}} :<sup class="redstar">*</sup></label>
-			<textarea id="editor1" name="question_txt" rows="2" class="form-control editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
+			<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
     	</div>
 	</div>
 </div>
@@ -69,7 +69,7 @@
 							<tr>
 								<td>1</td>
 								<td>
-									<textarea name="option[]" id="editor3" class="form-control editor clear_txt height-34" placeholder="Enter option 1" required/></textarea>
+									<textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/></textarea>
 								</td>
 								<td class="text-center">
 									<div class="radio">
@@ -80,7 +80,7 @@
 							<tr>
 								<td>2</td>
 								<td>
-									<textarea name="option[]" id="editor4" class="form-control editor clear_txt height-34" placeholder="Enter option 2" required/></textarea>
+									<textarea name="option[]" id="editor4" class="form-control text-editor clear_txt height-34" placeholder="Enter option 2" required/></textarea>
 								</td>
 								<td class="text-center">
 									<div class="radio">

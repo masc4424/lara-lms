@@ -31,7 +31,7 @@
     </div>
   </div>
 </div>
-<form id="exam_configuration_form" method="post" action="{{ route('course_contain_exam_setup.create',$exam_type) }}">
+<form id="exam_configuration_form" method="post" action="{{ route('course_contain_exam_setup.create',[$exam_type, $cid, $lid]) }}">
 	{{csrf_field()}} 	
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">

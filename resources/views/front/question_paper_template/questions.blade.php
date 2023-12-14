@@ -5,16 +5,15 @@
 @endif
 
 <h5 class="question-number">{{ __('frontstaticword.Question') }} {{$question->sequence_number}}</h5>
-
+{{-- <small> ({{$question->question_type_name}})</small> !--}}
 <div class="row">
 	<div class="col-md-6">
-		<div class="question">{!! $question->question_txt !!}</div>
+			<div class="question">{!! $question->question_txt !!}</div>
 	</div>
 	<div class="col-md-6">
 		<div class="question-marks float-right">[{{(int)$question->weightage}}]</div>
 	</div>
 </div>
-
 @switch($question->question_type_id)
 	@case(1)
 		<div class="row">
@@ -95,14 +94,14 @@
 	@case(7)
 		<div class="row">
 			<div class="col-md-4">
-				<div class="answer-block">
-					<div class="form-group mb-2">
+				<div class="answer-block row">
+					<div class="form-group col-md-3">
 						<div class="form-check answer-option-block">
 							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}1" name="answer_option[{{$question->sequence_number}}]" value="True" @if($question->ans1 == 'True') checked @endif>
 							<label class="form-check-label" for="answer_option{{$question->sequence_number}}1"> <span class="answer"><p>True</p></span></label>
 						</div>
 					</div>
-					<div class="form-group mb-2">
+					<div class="form-group col-md-4 float-right">
 						<div class="form-check answer-option-block">
 							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}2" name="answer_option[{{$question->sequence_number}}]" value="False" @if($question->ans1 == 'False') checked @endif>
 							<label class="form-check-label" for="answer_option{{$question->sequence_number}}2"> <span class="answer"><p>False</p></span></label>

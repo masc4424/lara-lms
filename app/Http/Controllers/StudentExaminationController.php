@@ -524,6 +524,7 @@ class StudentExaminationController extends Controller
             }
         }
 
+
         $exam_session = [
         'assign_exam_student_id' => $current_exam->assign_exam_student_id,
         'examination_id' => $current_exam->examination_id, 
@@ -532,14 +533,42 @@ class StudentExaminationController extends Controller
         'exam_date' => date('d-m-Y',strtotime($current_exam->start_time)),
         'exam_meridiem' => (date('H',strtotime($current_exam->start_time))>12) ? 'Second Half' : 'First Half',
         'total_questions' => $total_questions, 
-        'duration' => $duration
+        'duration' => $duration,
+        'full_marks' => $current_exam->total_marks
         ];
 
         StudentExaminationModel::init_student_exam($student_id,$exam_session['examination_id']);
         $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
         $examination_question_groups = StudentExaminationModel::get_examination_question_group($exam_session['assign_exam_student_id']);
-        $examination_questions = StudentExaminationModel::prepare_examination_questions($student_id,$exam_session['assign_exam_student_id']);
+       // $examination_questions = array();
+        if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+        {
+            foreach($examination_question_groups as $key => $examination_question_groups_val)
+            {
+                if(isset($examination_question_groups_val->examination_configuration_details_id))
+                {
+                    $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+                    $examination_question_groups[$key]->examination_questions = StudentExaminationModel::prepare_examination_questions_paper($student_id,$exam_session['assign_exam_student_id'],$examination_configuration_details_id); 
+                }
+                else
+                {
+                    $examination_question_groups[$key]->examination_questions = '';
+                }              
+            }
+         //  $examination_questions = StudentExaminationModel::prepare_examination_questions($student_id,$exam_session['assign_exam_student_id']); 
+        }
+        else
+        {
+            $examination_question_groups[$key]->examination_questions = '';
+        }
+       // echo "<pre>";print_r($examination_question_groups);dd();
+
+        if(empty($examination_question_groups)) {
+            return redirect()->route('admin.exam_setup');
+        }
+        
+        /*
         if(empty($examination_questions)) {
             return redirect()->route('admin.exam_setup');
         }
@@ -553,7 +582,8 @@ class StudentExaminationController extends Controller
                 }
             }
         }
-        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_questions'));
+        */
+        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups'));
     }
 
 }
