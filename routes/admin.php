@@ -446,6 +446,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::post('/delete/{id}','ProgramController@delete')->name('courseprogram.delete');
             Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
+
+            Route::any('/assign-student/{id}','ProgramController@assignStudent')->name('courseprogram.assignStudent');
+            Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
         });
 
          /* Term Management */

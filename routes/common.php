@@ -454,4 +454,8 @@ Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectio
 Route::any('/search-content/{id}','AjaxController@content_search')->name('ajax.content_search')->where('id', '[0-9]+');
 
 
+Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name('ajax.getCourseListByTerm');
+Route::get('/getSectionListByCourse','AjaxController@getSectionListByCourse')->name('ajax.getSectionListByCourse');
+
+
 
