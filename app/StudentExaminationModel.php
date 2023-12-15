@@ -235,7 +235,7 @@ class StudentExaminationModel extends Model
 			ORDER BY
 			se.question_id,
 			case when ec.shuffle_question_option = 'y' then 
-					rnd else qp.question_option_id end desc) AS v
+					rnd else qp.question_option_id end ASC) AS v
 			LEFT JOIN adm_tran_student_examination_option AS seo
 			ON
 			    seo.assign_exam_student_id = v.assign_exam_student_id AND seo.student_id = v.student_id AND seo.question_id = v.question_id AND seo.question_option_id = v.question_option_id

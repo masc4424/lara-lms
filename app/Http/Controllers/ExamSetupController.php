@@ -378,6 +378,9 @@ class ExamSetupController extends Controller
 
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
+
+
+
     		$examConfigurationData = [
     			'examination_name_id'=>$request->input('examination_name_id'),
     			'exam_template_type'=>$request->input('exam_template_type'),
@@ -608,7 +611,7 @@ class ExamSetupController extends Controller
       DB::beginTransaction();
       try {
 
-
+      	  //dd($request->input());
         //Set exam configuration data
         $examConfigurationData = [
           'examination_name_id'=>$request->input('examination_name_id'),

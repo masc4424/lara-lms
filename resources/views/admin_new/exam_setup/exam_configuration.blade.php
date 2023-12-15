@@ -30,9 +30,9 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
 						<label class="form-label" for="shuffle_question">{{ __('adminstaticword.shuffle_questions') }} <span class="text-danger">*</span></label>
 						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-							<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question1" checked="">
+							<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question1" value="y" {{$shuffle_question == 'y' ? 'checked' : ''}}>
 							<label class="btn btn-outline-primary waves-effect" for="shuffle_question1">{{ __('adminstaticword.Yes') }}</label>
-							<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question2">
+							<input type="radio" class="btn-check" name="shuffle_question" id="shuffle_question2" value="n" {{$shuffle_question == 'n' ? 'checked' : ''}}>
 							<label class="btn btn-outline-primary waves-effect" for="shuffle_question2">{{ __('adminstaticword.No') }}</label>
 						</div>
 					</div>
