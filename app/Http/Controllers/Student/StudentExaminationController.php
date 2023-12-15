@@ -364,7 +364,7 @@ class StudentExaminationController extends Controller
                 }
                 $exam_session['duration'] = (int)$duration.':00';
                 Session::put('exam_session',$exam_session);
-                return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload'));
+                return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload')); 
             }
         } else {
             return view('front.exam_paper_no_section',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));

@@ -96,7 +96,7 @@
 															</div>
 														{{--	<div class="row">
 																<div class="col-sm-12 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-answered">0</button> {{ __('frontstaticword.MarkedAndAnswered') }}</div>
-															</div> !--}}
+															</div>  !--}}
 														</div>
 														@if($exam_settings->question_navigation=='y')
 														<div class="row question-navigation">
