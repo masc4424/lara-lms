@@ -587,15 +587,19 @@ class StudentExaminationController extends Controller
         $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
         $examination_question_groups = StudentExaminationModel::get_examination_question_group($exam_session['assign_exam_student_id']);
+
        // $examination_questions = array();
         if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
         {
+
             foreach($examination_question_groups as $key => $examination_question_groups_val)
             {
                 if(isset($examination_question_groups_val->examination_configuration_details_id))
                 {
                     $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
                     $examination_question_groups[$key]->examination_questions = StudentExaminationModel::prepare_examination_questions_paper($student_id,$exam_session['assign_exam_student_id'],$examination_configuration_details_id); 
+
+                    // dd($examination_question_groups[$key]->examination_questions);
                 }
                 else
                 {

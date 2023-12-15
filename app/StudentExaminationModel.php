@@ -340,10 +340,12 @@ class StudentExaminationModel extends Model
 		$sub_sql = 'SELECT mst.name as question_type_name,pc.contain,atq.*,ateq.weightage,ateq.negative_marks,mst.description as question_type_desc,se.examination_configuration_details_id,se.student_examination_id,se.sequence_number,se.is_student_answered,ans1,ans2,ans3,ans4,ans5,desc_ans1,desc_ans2,student_remark,'.$get_max_option.' as maxoption, '.$get_max_matching.' as maxmatching ';
 		$option_number ='option_';
 		$option_id ='option_id_';
+		$is_correct ='is_correct_';
 		for($i=1; $i<=$get_max_option; $i++) 
 		{
 			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.option_value, NULL ) ) AS '.$option_number.$i;
 			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.question_option_id, NULL ) ) AS '.$option_id.$i;
+			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.is_correct, NULL ) ) AS '.$is_correct.$i;
 		}
 		$left_matching = "left_matching_";
 		$right_matching = "right_matching_";
@@ -377,10 +379,12 @@ class StudentExaminationModel extends Model
 		$sub_sql = 'SELECT mst.name as question_type_name,pc.contain,atq.*,ateq.weightage,ateq.negative_marks,mst.description as question_type_desc,se.examination_configuration_details_id,se.student_examination_id,se.sequence_number,se.is_student_answered,ans1,ans2,ans3,ans4,ans5,desc_ans1,desc_ans2,student_remark,'.$get_max_option.' as maxoption, '.$get_max_matching.' as maxmatching ';
 		$option_number ='option_';
 		$option_id ='option_id_';
+		$is_correct ='is_correct_';
 		for($i=1; $i<=$get_max_option; $i++) 
 		{
 			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.option_value, NULL ) ) AS '.$option_number.$i;
 			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.question_option_id, NULL ) ) AS '.$option_id.$i;
+			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.is_correct, NULL ) ) AS '.$is_correct.$i;
 		}
 		$left_matching = "left_matching_";
 		$right_matching = "right_matching_";
@@ -392,6 +396,9 @@ class StudentExaminationModel extends Model
 
 		$details_sql = $sub_sql.' '." FROM adm_tran_student_examination as se JOIN adm_tran_examination_question AS ateq on se.examination_configuration_details_id=ateq.examination_configuration_details_id and se.question_id=ateq.question_id JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN `adm_mst_question_type` AS mst ON atq.question_type_id = mst.question_type_id LEFT JOIN `adm_tran_student_examination_option` as seo on atq.question_id = seo.question_id AND seo.assign_exam_student_id=".$assign_exam_student_id." and seo.student_id=".$student_id."  LEFT JOIN  `adm_tran_question_option` as tqo on seo.question_option_id = tqo.question_option_id AND seo.question_id = tqo.question_id LEFT JOIN `adm_tran_matching_option` as tmo on seo.question_id = tmo.question_id LEFT JOIN adm_tran_paragraph_contain as pc on pc.paragraph_contain_id  = atq.paragraph_contain_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." and se.examination_configuration_details_id=".$examination_configuration_details_id." GROUP BY se.question_id order by se.sequence_number asc ";
 		$examination_questions = DB::select($details_sql);
+
+		//dd($details_sql);
+
 		return $examination_questions;
 	}
 

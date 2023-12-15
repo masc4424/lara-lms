@@ -10,7 +10,11 @@
 <link href="https://fonts.googleapis.com/css?family=Great+Vibes|Poppins:300,400,500,700" rel="stylesheet"> <!--  google fonts -->
 <link href="https://fonts.googleapis.com/css?family=Muli&display=swap:400,500,600,700" rel="stylesheet"><!-- google fonts -->
 <link href="{{ url('css/question-paper.css') }}" rel="stylesheet" type="text/css"/> <!-- bootstrap css -->
+<link rel="stylesheet" href="{{ url('vendor/fontawesome/css/all.css') }}" />
+<link href="{{ url('css/bootstrap.min.css') }}" rel="stylesheet" type="text/css"/>
 <style>
+
+
 body {
   font-family: Verdana, Geneva, Tahoma, sans-serif;
   margin: 0;
@@ -91,15 +95,20 @@ body {
 				@foreach($examination_question_groups as $examination_question_groups_val)
 				@php
 					$question_new = $examination_question_groups_val->examination_questions;
+
+
 								
 				@endphp
-				<h5 class="question-number">{{$examination_question_groups_val->group_name}}</h5><hr>
+				<h5 class="question-number text-center text-info">{{$examination_question_groups_val->group_name}}</h5><hr>
 					@foreach($question_new as $question_new_val)
 						@php
 							$question = $question_new_val;
+
+
+
 						@endphp						
 						<div class="question-container">							
-							@include('front.question_paper_template.questions', compact($question))
+							@include('front.question_paper_template.questions', [$question])
 							<hr/>
 						</div>
 					@endforeach
