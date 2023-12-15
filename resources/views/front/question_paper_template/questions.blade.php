@@ -14,14 +14,17 @@
 		<div class="question-marks float-right">[{{(int)$question->weightage}}]</div>
 	</div>
 </div>
+
+
 @switch($question->question_type_id)
 	@case(1)
 		<div class="row">
 			@for($i=1;$i<=$question->maxoption;$i++)
-				@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; @endphp
+				@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; @endphp
 				@if($question->$option_id)
 				<div class="col-md-6">
-					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}})</b> <span class="answer ml-2">{!! $question->$option_value !!}</span></label>
+
+					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">{!! $question->$is_correct == 'on' ? '<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}   <b>{{NUMTOALPHACAP[$i]}})</b> <span class="answer ml-2">{!! $question->$option_value !!} </span></label>
 				</div>
 				@endif
 			@endfor
@@ -32,6 +35,7 @@
 			@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
+
 				<div class="col-md-6">
 					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 				</div>

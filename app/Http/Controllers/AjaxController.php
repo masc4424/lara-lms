@@ -11,9 +11,7 @@ use Auth;
 use Redirect;
 use Session;
 use Cookie;
-use Avatar;
 
-use App\User;
 use App\QuestionModel;
 use App\QuestionTypeModel;
 use App\QuestionDifficultyModel;
@@ -35,6 +33,7 @@ use App\QuestionCategoriesModel;
 use App\SectionModel;
 use App\CourseStructureContentSessionModel;
 
+
 class AjaxController extends Controller
 {
     /* Add Question */
@@ -42,7 +41,7 @@ class AjaxController extends Controller
     {
 
 
-        $question_type = $request->input('question_type_id');
+        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
         $new_qua = '';
         
         $this->data['question_header'] = NULL;
@@ -119,7 +118,13 @@ class AjaxController extends Controller
             /*True or False*/
             case(7):
                 $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
-            break;   
+            break; 
+
+            /*costom type*/
+            default:
+               $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
+            break;  
+
         }
         echo $new_qua;
     }
@@ -127,7 +132,7 @@ class AjaxController extends Controller
     /* Edit Question */
     public function getQuestionEditTemplate(Request $request, $question_id)
     {
-        $question_type = $request->input('question_type_id');
+        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
         $question_header = QuestionModel::getInfo($question_id);
 
         $new_qua = '';
@@ -135,6 +140,7 @@ class AjaxController extends Controller
         $this->data['question_header'] = $question_header;
 
         //dd(QuestionModel::getQuestionDetails($question_id,$question_header->question_type_id));
+
 
         $this->data['question_array'] = QuestionModel::getQuestionDetails($question_id,$question_header->question_type_id)[0];
 
@@ -259,7 +265,12 @@ class AjaxController extends Controller
             /*True or False*/
             case(7):
                 $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
-            break;   
+            break; 
+
+            /*costom type*/
+            default:
+               $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
+            break;  
         }
         echo $new_qua;
     }
@@ -291,8 +302,8 @@ class AjaxController extends Controller
             case(1):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
-                $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="iq"/></td>';
+                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -300,8 +311,8 @@ class AjaxController extends Controller
             case(2):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
-                $new_qua .='<td><input type="checkbox" name="is_correct['.$i.']" value="1" class="form-check-input clear_opt"></td>';
+                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><input type="checkbox" name="is_correct['.$i.']" value="'.$i.'" class="form-check-input clear_opt"></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -309,9 +320,9 @@ class AjaxController extends Controller
             case(3):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.($i).'</td>';
-                $new_qua .='<td><textarea required name="loption[]" id="editor'.($i+2).'1" class="form-control editor clear_txt height-34" placeholder=""/></textarea></td>';
+                $new_qua .='<td><textarea required name="loption[]" id="editor'.($i+2).'1" class="form-control text-editor clear_txt height-34" placeholder=""/></textarea></td>';
                 $new_qua .='<td>'.(NUMTOALPHACAP[$i]).'</td>';
-                $new_qua .='<td><textarea required name="roption[]" id="editor'.($i+2).'2" class="form-control editor clear_txt height-34" placeholder=""/></textarea></td>';
+                $new_qua .='<td><textarea required name="roption[]" id="editor'.($i+2).'2" class="form-control text-editor clear_txt height-34" placeholder=""/></textarea></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -319,7 +330,7 @@ class AjaxController extends Controller
             case(4):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
                 $new_qua .='<td ><input class="form-check-input minimal" type="radio" name="is_correct" value="'.$i.'"></td>';
                 $new_qua .='</tr>';
             break;    
@@ -328,7 +339,7 @@ class AjaxController extends Controller
             case(5):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -336,7 +347,7 @@ class AjaxController extends Controller
             case(9):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -344,8 +355,18 @@ class AjaxController extends Controller
             case(10):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
                 $new_qua .='</tr>';
+            break;
+
+            default:
+
+            $new_qua .='<tr>';
+            $new_qua .='<td>'.$i.'</td>';
+            $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+            $new_qua .='</tr>';
+                
+
             break;
                      
         }        
@@ -362,7 +383,7 @@ class AjaxController extends Controller
 
         $new_qua .='<tr>';
         $new_qua .='<td>'.$i.'</td>';
-        $new_qua .='<td><textarea required name="option[]" id="editor'.($i).'" class="form-control editor clear_txt height-34" placeholder="Enter Answer Option '.$i.'"/></textarea></td>';
+        $new_qua .='<td><textarea required name="option[]" id="editor'.($i).'" class="form-control text-editor clear_txt height-34" placeholder="Enter Answer Option '.$i.'"/></textarea></td>';
         $new_qua .='<td class="text-center"><div class="radio"><label><input class="minimal" type="radio" name="is_correct" value="'.$i.'">Mark as correct</label></div></td>';
         $new_qua .='</tr>';
 
@@ -405,7 +426,7 @@ class AjaxController extends Controller
     public function todayAddQuestion(Request $request)
     {
 
-        $question_type_id = $request->input('question_type_id');
+        $question_type_id =  QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
         $this->data['question_header'] = [];
 
        $today = $date = date('Y-m-d 00:00:01');
@@ -1082,32 +1103,7 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
-    public function content_search(Request $request, $id)
-    {
-        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                                                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
-                                                        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
-                                                        [
-                                                            'course_structure_content_session_id',
-                                                            'adm_tran_course_content.media_title',
-                                                            'adm_mst_media_type.icon'
-                                                        ]);
-        $content_array = [];
-        foreach($contents as $content) {
-            $content_array[] = array(
-                'name' => $content->media_title,
-                'icon' => 'ti-'.$content->icon,
-                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
-            ); 
-        }
-        $search_data = [
-        "content" => $content_array 
-        ];
-        return response()->json($search_data);
-    }
-
-    public function global_search(Request $request)
+     public function global_search(Request $request)
     {
         $users = [];
         $courses = [];
@@ -1258,7 +1254,36 @@ class AjaxController extends Controller
             "courses" => $courses
         ];
         return response()->json($search_data);
-    }
+    } 
+
+
+    public function content_search(Request $request, $id)
+      {
+        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+                                                        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
+                                                        [
+                                                            'course_structure_content_session_id',
+                                                            'adm_tran_course_content.media_title',
+                                                            'adm_mst_media_type.icon'
+                                                        ]);
+        $content_array = [];
+        foreach($contents as $content) {
+            $content_array[] = array(
+                'name' => $content->media_title,
+                'icon' => 'ti-'.$content->icon,
+                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
+            ); 
+        }
+        $search_data = [
+          "content" => $content_array 
+        ];
+        return response()->json($search_data);
+      }
+
+
+
 } 
 
  
