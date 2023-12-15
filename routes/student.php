@@ -20,8 +20,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::post('/mark-review', 'StudentExaminationController@mark_review')->name('myexams.markreview');
     Route::post('/upload-answer-file', 'StudentExaminationController@save_answer_file')->name('myexams.upload_answer_file');
     Route::get('/end-exam', 'StudentExaminationController@end_exam')->name('myexams.end');
-
-Route::any('/question-paper/{id}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');    
+    
 
 
 Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()

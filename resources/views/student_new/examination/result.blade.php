@@ -21,6 +21,12 @@
 @php Session::forget('success'); @endphp
 @endif
 
+
+
+
+
+@if(5==6)
+
       <div class="tab-content px-0">
         <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
           <div class="row">
@@ -171,9 +177,17 @@
           </div>
         </div>
       </div>
+
+
      
+@endif
+
+
+
 
 <div class="card">
+
+  @if($result_summary_details)
   <div class="table-responsive text-nowrap">
     <table class="table">
       <thead>
@@ -208,7 +222,12 @@
             </tbody>
     </table>
   </div>
+  @else
+    <p class="p-5 text-danger">Result Not to Publish</p>
+  @endif
 </div>
+
+
 @endsection
 
 @section('scripts')

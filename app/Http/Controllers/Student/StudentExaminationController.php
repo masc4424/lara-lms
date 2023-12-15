@@ -703,10 +703,6 @@ class StudentExaminationController extends Controller
               $this->data['exam_id'] = null;
             }
          
-
-
-
-       
       }
       $this->data['chartData'] = json_encode($chartData);
 
