@@ -977,6 +977,7 @@ return [
     'Assignment_setting' => 'Assignment Settings',
 
     'Admission' => 'admission',
+    'Assign_student' => 'Assign Student',
 
 
 

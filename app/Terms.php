@@ -5,6 +5,7 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 
 use Auth;
+use DB;
 
 class Terms extends Model
 {
@@ -15,29 +16,16 @@ class Terms extends Model
 
   public static function getClientTerms($client_id=null)
   {
-    $sql = new Terms();
-
-  
-      $sql = $sql->where('client_id',Auth::User()->client_id);
-        
-
-
-
+    $sql = new Terms();  
+    $sql = $sql->where('client_id',Auth::User()->client_id);
     $sql = $sql->where('is_active','y');
-    return $sql->get();
-      
+    return $sql->get();      
   }
 
   public static function getClientTermsCount($client_id=null)
   {
     $sql = new Terms();
-
-      $sql = $sql->where('client_id',Auth::User()->client_id);
-
-
-
-      
-    
+    $sql = $sql->where('client_id',Auth::User()->client_id);
     $sql = $sql->where('is_active','y');
     return $sql->count();
       
@@ -85,5 +73,17 @@ class Terms extends Model
 
     
   }
+
+  public static function getProgramTerms($program_id = null)
+  {
+    $sql = DB::table('courses')->select('adm_trn_term.term_id','adm_trn_term.term_name');  
+    $sql->join('adm_trn_term', 'adm_trn_term.term_id','courses.term_id');
+    $sql = $sql->where('courses.client_id',Auth::User()->client_id);
+    $sql = $sql->where('courses.program_id',$program_id);
+    $sql = $sql->groupBy('courses.term_id');
+    $result = $sql->get();
+    return $result;
+  }
+  
 
 }

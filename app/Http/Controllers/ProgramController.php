@@ -17,6 +17,7 @@ use App\Course;
 use App\ProgramCourseModel;
 use App\Terms;
 use App\MstCourse;
+use App\courseStudentTempModel;
 
 class ProgramController extends Controller
 {
@@ -47,8 +48,12 @@ class ProgramController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
                               <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-action="'.route('courseprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                              <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->program_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->program_id).'" method="post">
+                              <div class="dropdown-divider"></div>';
+
+                              $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
+                              <div class="dropdown-divider"></div>';
+                              
+                              $btn.= '<form class="form-delete" id="form_delete_'.$row->program_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->program_id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>
@@ -642,4 +647,170 @@ class ProgramController extends Controller
 			}
     }
   }
+
+  public function assignStudent(Request $request, $id = null){
+    $this->data['id'] = $id;
+    if ($request->ajax()) {
+      try
+      {
+        //dd($request->exam_type);
+        $students = ProgramModel::join('adm_tran_program_student as ps','ps.program_id', '=', 'adm_mst_program.program_id');
+        $students->join('users','ps.user_id', '=', 'users.id');
+        $students->join('adm_trn_term','ps.term_id', '=', 'adm_trn_term.term_id');
+
+        
+
+        if($request->exam_type == "e"){
+          $students = $students->where('adm_mst_program.program_id','=', $id);
+          if($request->active_term_id){
+            $students = $students->where('adm_trn_term.term_id','=', $request->active_term_id);
+          }
+        }
+        if($request->exam_type == "q"){  
+                  
+          if($request->term_id){
+            $students = $students->where('adm_trn_term.term_id','=', $request->term_id);
+          }
+          else{
+            $students = $students->where('adm_trn_term.term_id','=', 'satyajit');
+          }
+          if($request->program_id){
+            $students = $students->where('adm_mst_program.program_id','=', $request->program_id);
+          }
+          else{
+            $students = $students->where('adm_mst_program.program_id','=', 'satyajit');
+          }
+        }  
+
+        $students = $students->select('users.id as user_id','users.full_name','users.email','adm_trn_term.term_id','ps.program_id');
+
+        if($request->search['value'])
+        {
+            $students = $students->get();
+        }
+        return DataTables::of($students)
+              ->addIndexColumn()
+              
+              ->addColumn('action', function($row){
+                  $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
+                              
+
+                              $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
+                              <div class="dropdown-divider"></div>
+                              
+                              
+                            </div>
+                          </div>';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  return $btn;
+              })
+              ->rawColumns(['action'])
+              ->make(true);
+        
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+      if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      $this->data['active_term'] = Terms::getClientTerms(Auth::User()->client_id);
+      $this->data['program_term'] = Terms::getProgramTerms($id);
+      $this->data['programs'] = ProgramModel::getClientProgram();
+      $this->data['term_list'] = Terms::where(['client_id'=> Auth::User()->client_id])->get();
+
+      return view(view_admin.'.course_program.assign-student', $this->data);
+    }
+  }
+
+
+  public function assignStudentIntoTerm(Request $request){
+    $input = array();
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'program_term_id' => 'required',
+        'course_id' => 'required',
+        'section_id' => 'required',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          foreach($request->user_id as $u_id)
+          {
+            $input[] = array(
+              'course_id' => $request->course_id,
+              'section_id' => $request->section_id,
+              'user_id' => $u_id,
+              'term_id' => $request->program_term_id,
+              'client_id' => Auth::User()->client_id,
+              'created_by' => Auth::User()->id
+            );            
+          }
+          //dd($input);
+          $deleteData = courseStudentTempModel::where('created_by', Auth::User()->id)->delete();
+          $result = courseStudentTempModel::insert($input);
+
+          DB::statement("
+              INSERT INTO adm_tran_course_student(
+                `course_id`,
+                `section_id`,
+                `user_id`,
+                `term_id`,
+                `client_id`,
+                `is_active`,
+                `created_by`,
+                `created_at`,
+                `updated_by`,
+                `updated_at`
+            )
+            SELECT
+              cst.`course_id`,
+              cst.`section_id`,
+              cst.`user_id`,
+              cst.`term_id`,
+              cst.`client_id`,
+              cst.`is_active`,
+              cst.`created_by`,
+              cst.`created_at`,
+              cst.`updated_by`,
+              cst.`updated_at`
+          FROM
+              adm_tran_course_student_temp AS cst
+          LEFT JOIN adm_tran_course_student AS cs
+          ON
+          cst.course_id = cs.course_id AND cst.term_id = cs.term_id AND cst.user_id = cs.user_id
+          WHERE
+          cst.created_by = ".Auth::User()->id."
+          AND cs.course_student_id IS NULL;");
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->user_id)])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    }
+
+    // INSERT INTO destTable
+    // SELECT Field1,Field2,Field3,... 
+    // FROM srcTable
+    // WHERE NOT EXISTS(SELECT * 
+    //                 FROM destTable 
+    //                 WHERE (srcTable.Field1=destTable.Field1 and
+    //                       SrcTable.Field2=DestTable.Field2...etc.)
+    //                 )
+  }
+
+
+
 }
