@@ -163,15 +163,16 @@ class ExamSetupController extends Controller
                               <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
                             </form>';
 
-                if($row->start_time)
-                {
 
                 	$btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.questionPaperTemplate",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit"  class="dropdown-item text-primary">questions Details</button></a>';
+                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="btn btn-sm btn-icon item-edit"><button type="submit"  class="dropdown-item text-primary">questions Details </button></a>';
+
+                  $btn .=   '<div class="dropdown-divider"></div>
+                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="btn btn-sm btn-icon item-edit"><button type="submit"  class="dropdown-item text-primary">Answer Paper</button></a>';          
                 
 
 
-                }            
+                         
                 if($row->total_student_give_exam == 0)
                 {
                   $btn .=   '<div class="dropdown-divider"></div>
