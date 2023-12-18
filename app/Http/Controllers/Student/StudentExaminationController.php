@@ -852,10 +852,15 @@ class StudentExaminationController extends Controller
         $this->data['title'] = __('adminstaticword.View Exam Paper');
 
         $student_assign_exam = AssignExamStudentModel::find($assign_student_exam_id);
-
+        $current_exam = StudentExaminationModel::get_student_examination($student_assign_exam->student_id, $assign_student_exam_id)->first();
 
         $exam_settings = ExaminationModel::where('examination_id',$student_assign_exam->examination_id)
         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
+
+        $exam_session = [        
+        'exam_name' => $current_exam->name
+        ];
+
      
         $examination_question_groups = StudentExaminationModel::get_examination_question_group($assign_student_exam_id);
         $examination_questions = StudentExaminationModel::prepare_examination_questions($student_assign_exam->student_id,$assign_student_exam_id);
@@ -871,7 +876,7 @@ class StudentExaminationController extends Controller
             }
         }
 
-      
+        $this->data['exam_session'] = $exam_session;
         $this->data['student_assign_exam'] = $student_assign_exam;
         $this->data['exam_settings'] = $exam_settings;
         $this->data['examination_question_groups'] = $examination_question_groups;

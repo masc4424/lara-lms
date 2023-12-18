@@ -10,7 +10,7 @@
 }
 </style>
 
-<section class="exam-instruction pb-3" id="exam_panel">
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-type="snt" data-paused="n">
   <div class="bg-white">
     <div class="card">
       <div class="card-header bg-white">
@@ -32,7 +32,7 @@
           <div class="col-md-6 mt-2">
             <div class="exam-information text-center">
               <p>
-                <strong class="text-uppercase">Half Yearly Examination</strong>
+                <strong class="text-uppercase">{{$exam_session['exam_name']}}</strong>
               </p>
             </div>
           </div>
@@ -226,8 +226,6 @@
 
 <div class="clearfix"></div>
 @include('theme.scripts')
-<script src="{{ url('admin/bower_components/ckeditor/ckeditor.js')}}"></script>
-<script src="{{ url('admin/ckeditor/ckeditor.js')}}"></script>
+<script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
-<script src="{{ url('student/js/view_exam_paper_common.js')}}"></script>
-<script src="{{ url('student/js/view_exam_paper_sectional_timed.js')}}"></script>
+<script src="{{ url('theme/assets/page/common/examination.js')}}"></script>   
