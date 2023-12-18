@@ -10,17 +10,17 @@
 					<td><button class="btn btn-question-number-block-static btn-not-answered">1</button> Indicates the question is Not Answered</td>
 				</tr>
 				<tr>
-					<td><button class="btn btn-question-number-block-static btn-current">1</button> Indicate the question is Currently at</td>
+					<td><button class="btn btn-question-number-block-static btn-current">1</button> Indicates the question is Currently at</td>
 				</tr>
 				<tr>
-					<td><button class="btn btn-question-number-block-static btn-answered">1</button> Indicate the question is Answered</td>
+					<td><button class="btn btn-question-number-block-static btn-answered">1</button> Indicates the question is Answered</td>
 				</tr>
 				<tr>
-					<td><button class="btn btn-question-number-block-static btn-marked btn-not-answered">1</button> Indicate the question is Marked & Not Answered</td>
+					<td><button class="btn btn-question-number-block-static btn-marked btn-not-answered">1</button> {{-- Indicate the question is Marked & Not Answered !--}} Marked and Answered for review</td>
 				</tr>
-				<tr>
-					<td><button class="btn btn-question-number-block-static btn-marked btn-answered">1</button> {{-- Indicate the question is Marked & Answered !--}} Answered & Marked for Review (will be considered for evaluation)</td>
-				</tr>
+			{{--	<tr>
+					<td><button class="btn btn-question-number-block-static btn-marked btn-answered">1</button> Answered & Marked for Review (will be considered for evaluation)</td>
+				</tr> !--}}
 			</table>
 		</td>
 		<td class="column-right">
