@@ -105,10 +105,20 @@ body {
 							$question = $question_new_val;
 
 
-
+							//dd($examination_question_groups);
 						@endphp						
-						<div class="question-container">							
-							@include('front.question_paper_template.questions', [$question])
+						<div class="question-container">
+
+							@if($type == 'woa');
+										
+								@include('front.question_paper_template.questions_without_ans', [$question])
+
+							@else
+
+
+								@include('front.question_paper_template.questions', [$question])	
+
+							@endif
 							<hr/>
 						</div>
 					@endforeach

@@ -516,10 +516,11 @@ class StudentExaminationController extends Controller
         return view('front.exam_result_satyajit',$this->data); 
     }
 
-    public function questionPaperTemplate(Request $request,$examination_id)
+    public function questionPaperTemplate(Request $request,$examination_id,$type)
     {
 
-   
+
+ 
         $student_id = Auth::user()->id;
         if(AssignExamStudentModel::where('student_id',$student_id)->exists()) {
         AssignExamStudentModel::where('student_id',$student_id)->delete();
@@ -589,6 +590,8 @@ class StudentExaminationController extends Controller
         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
         $examination_question_groups = StudentExaminationModel::get_examination_question_group($exam_session['assign_exam_student_id']);
 
+
+
        // $examination_questions = array();
         if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
         {
@@ -598,15 +601,19 @@ class StudentExaminationController extends Controller
                 if(isset($examination_question_groups_val->examination_configuration_details_id))
                 {
                     $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
-                    $examination_question_groups[$key]->examination_questions = StudentExaminationModel::prepare_examination_questions_paper($student_id,$exam_session['assign_exam_student_id'],$examination_configuration_details_id); 
+                    $examination_question_groups[$key]->examination_questions = StudentExaminationModel::prepare_examination_questions_paper($student_id,$exam_session['assign_exam_student_id'],$examination_configuration_details_id);
 
-                    // dd($examination_question_groups[$key]->examination_questions);
+                    // echo '<pre>'; 
+
+                    // print_r($examination_question_groups[$key]->examination_questions);
                 }
                 else
                 {
                     $examination_question_groups[$key]->examination_questions = '';
                 }              
             }
+
+            
          //  $examination_questions = StudentExaminationModel::prepare_examination_questions($student_id,$exam_session['assign_exam_student_id']); 
         }
         else
@@ -634,7 +641,7 @@ class StudentExaminationController extends Controller
             }
         }
         */
-        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups'));
+        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','type'));
     }
 
 }

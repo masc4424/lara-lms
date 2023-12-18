@@ -867,7 +867,6 @@ class StudentExaminationController extends Controller
     public function questionPaperTemplate(Request $request,$examination_id)
     {
      
-   
         $student_id = Auth::user()->id;
         if(AssignExamStudentModel::where('student_id',$student_id)->exists()) {
         AssignExamStudentModel::where('student_id',$student_id)->delete();
