@@ -204,9 +204,9 @@ onlineExam = new function() {
     {
       $('.nav-tabs a[href="#subject-group-'+this.qtnCurrentGroup+'"]').tab('show');
       if(this.lastVisitedQuestion[this.qtnCurrentGroup]=='undefined' || this.lastVisitedQuestion[this.qtnCurrentGroup] == null || this.lastVisitedQuestion[this.qtnCurrentGroup] == '') {
-        let gq = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
+        var gq = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
       } else {
-        let gq = this.lastVisitedQuestion[this.qtnCurrentGroup];
+        var gq = this.lastVisitedQuestion[this.qtnCurrentGroup];
       }
       this.switchQuestion(gq);
     }
@@ -215,12 +215,12 @@ onlineExam = new function() {
   this.shiftPreviousQuestion = function () {
     if(this.examConfig == 'st')
     {
-      let gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
+      var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
       if(Number(this.qtnCurrent)>Number(gqf)) {
         if($("[data-question-btn-id='"+this.qtnCurrent+"']").hasClass('btn-not-visited')) {
           $("[data-question-btn-id='"+this.qtnCurrent+"']").removeClass('btn-not-visited').addClass('btn-not-answered');
         }
-        let pq = Number(this.qtnCurrent)-1;
+        var pq = Number(this.qtnCurrent)-1;
         this.switchQuestion(pq);
       }
     }
@@ -230,8 +230,8 @@ onlineExam = new function() {
         if($("[data-question-btn-id='"+this.qtnCurrent+"']").hasClass('btn-not-visited')) {
           $("[data-question-btn-id='"+this.qtnCurrent+"']").removeClass('btn-not-visited').addClass('btn-not-answered');
         }
-        let pq = Number(this.qtnCurrent)-1;
-        let nqg = $("[data-question-id='"+pq+"']").data('question-group');
+        var pq = Number(this.qtnCurrent)-1;
+        var nqg = $("[data-question-id='"+pq+"']").data('question-group');
         this.qtnCurrentGroup!=nqg?(this.qtnCurrentGroup=nqg,this.lastVisitedQuestion[this.qtnCurrentGroup]=pq,this.changeGroup()):this.switchQuestion(pq);
       }
     }
@@ -241,7 +241,7 @@ onlineExam = new function() {
         if($("[data-question-btn-id='"+this.qtnCurrent+"']").hasClass('btn-not-visited')) {
           $("[data-question-btn-id='"+this.qtnCurrent+"']").removeClass('btn-not-visited').addClass('btn-not-answered');
         }
-        let pq = Number(this.qtnCurrent)-1;
+        var pq = Number(this.qtnCurrent)-1;
         this.switchQuestion(pq);
       }
     }
@@ -250,24 +250,24 @@ onlineExam = new function() {
   this.shiftNextQuestion = function () {
     if(this.examConfig == 'st')
     {
-      let gql = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:last").data('question-id');
+      var gql = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:last").data('question-id');
       if(Number(this.qtnCurrent)<Number(gql)) {
-        let nq = Number(this.qtnCurrent)+1;
+        var nq = Number(this.qtnCurrent)+1;
         this.switchQuestion(nq);
       }
     }
     else if(this.examConfig == 'snt')
     {
       if(this.qtnCurrent<this.qtnTotal) {
-        let nq = Number(this.qtnCurrent)+1;
-        let nqg = $("[data-question-id='"+nq+"']").data('question-group');
+        var nq = Number(this.qtnCurrent)+1;
+        var nqg = $("[data-question-id='"+nq+"']").data('question-group');
         this.qtnCurrentGroup!=nqg?(this.qtnCurrentGroup=nqg,this.lastVisitedQuestion[this.qtnCurrentGroup]=nq,this.changeGroup()):this.switchQuestion(nq);
       }
     }
     else
     {
       if(this.qtnCurrent<this.qtnTotal) {
-        let nq = Number(this.qtnCurrent)+1;
+        var nq = Number(this.qtnCurrent)+1;
         this.switchQuestion(nq);
       }
     }
@@ -282,8 +282,8 @@ onlineExam = new function() {
   }
 
   this.openReviewModal = function () {
-    let qn = $('.exam_question_container.active').find('.question_number').html();
-    let qr = $('.exam_question_container.active').find(".question_review").text();
+    var qn = $('.exam_question_container.active').find('.question_number').html();
+    var qr = $('.exam_question_container.active').find(".question_review").text();
         qr = qr.replace("Review : ", "");
         qr = $.trim(qr);
     this.htmlElement.qtnReview.html(qn);
@@ -292,7 +292,7 @@ onlineExam = new function() {
   }
 
   this.markReview = function () {
-    let qr = this.htmlElement.qtnReviewInput.val();
+    var qr = this.htmlElement.qtnReviewInput.val();
     if(qr == '') {
       Swal.fire({title: 'Warning!',text: "Please write a review",icon: 'warning',confirmButtonText: 'Ok'})
     } else {
@@ -317,7 +317,7 @@ onlineExam = new function() {
   }
 
   this.clearReview = function () {
-    let qr = '';
+    var qr = '';
     $.ajax({
       url: APP_URL+'/mark-review',
       type: 'POST',
@@ -404,7 +404,7 @@ onlineExam = new function() {
   }
 
   this.countUnansweredQuestions = async function () {
-    let qtnNotanswered = 0;
+    var qtnNotanswered = 0;
     this.htmlElement.qtnContainer.each(function() {
       var q = $(this).data('question-id');
       var qt = $(this).data('question-type');
