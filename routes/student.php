@@ -39,7 +39,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
 
 
-    Route::post('/resume-exam', 'StudentExaminationController@resume_exam')->name('myexams.resume_exam');
+    Route::get('/resume-exam/{id}', 'StudentExaminationController@resume_exam')->name('myexams.resume_exam');
     Route::get('/start-exam', 'StudentExaminationController@start_exam')->name('myexams.start');
     
     

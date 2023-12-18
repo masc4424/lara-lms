@@ -191,8 +191,9 @@ class StudentExaminationController extends Controller
         if(!$current_exam) {
             return redirect()->back();
         }
+        //dd($current_exam->toArray());
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
-        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
+        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
         return redirect()->route('myexams.instruction');
     }
 
@@ -358,28 +359,30 @@ class StudentExaminationController extends Controller
             return redirect()->back();
         }
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
-        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
+        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
         $data['success'] = 1;
         $data['message'] = 'Successfully Paused';
         return Response::json($data);
     }
 
-    public function resume_exam(Request $request)
+    public function resume_exam(Request $request, $id)
     {
-        $exam_session = Session::get('exam_session');
         $student_id = Auth::user()->id;
-        $examination_id = $request->input('examination_id');
+        if(Auth::user()->user_type != 's' && Gate::check('myexams.preprocessing')) {
+            $current_exam = StudentExaminationModel::get_student_examination($student_id, $id)->first();
+        } else {
+            $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$id])->first();
+        }
         $update_data = array(
             'is_paused' => 'n',
             'updated_by' => Auth::user()->id
         );
-        AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
-        $current_exam = StudentExaminationModel::get_student_examination($student_id, $examination_id)->first();
+        AssignExamStudentModel::where('assign_exam_student_id', $current_exam->assign_exam_student_id)->update($update_data);
         if(!$current_exam) {
             return redirect()->back();
         }
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
-        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
+        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
         return redirect()->route('myexams.start');
     }
 
@@ -478,6 +481,7 @@ class StudentExaminationController extends Controller
     {
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
+        $this->save_time_elapsed($exam_session);
         $examination_id = $exam_session['examination_id'];
         $assign_exam_student_id = $exam_session['assign_exam_student_id'];
         AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['end_at'=>$current_datetime]);
@@ -548,8 +552,8 @@ class StudentExaminationController extends Controller
         $current_exam = StudentExaminationModel::get_student_examination($student_id, $examination_id)->first();
         //dd($current_exam->toArray());
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
-        $duration_hours = floor((int)$current_exam->duration / 60);
-        $duration_minutes = ((int)$current_exam->duration % 60);
+        $duration_hours = floor((int)$current_exam->duration_pending / 60);
+        $duration_minutes = ((int)$current_exam->duration_pending % 60);
         $format = '';
         $duration = '';
         if($duration_hours > 0 || $duration_minutes > 0)
