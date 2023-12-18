@@ -317,6 +317,8 @@ class StudentExaminationController extends Controller
     public function start_exam()
     {
 
+
+
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
         if(empty($exam_session)) {
@@ -347,7 +349,8 @@ class StudentExaminationController extends Controller
                         }
                     }
                 }
-                return view('front.exam_paper_sectional_non_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload'));
+
+                return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload'));
             }
             else
             {
@@ -363,9 +366,12 @@ class StudentExaminationController extends Controller
                 }
                 $exam_session['duration'] = (int)$duration.':00';
                 Session::put('exam_session',$exam_session);
+
+             
                 return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload')); 
             }
         } else {
+
 
 
             //return view('front.exam_paper_no_section',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
@@ -758,21 +764,31 @@ class StudentExaminationController extends Controller
             /*Get persentage*/
             $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $my_rank->total_marks * 100) : 0; 
 
+            $get_persentage = round($get_persentage);
+
             /*Get Accuracy*/
-            $get_accuracy = ($my_rank->total_question - $my_rank->not_attempted) ? ($my_rank->get_correct * 100) / ($my_rank->total_question - $my_rank->not_attempted)  : 0; 
+            $get_accuracy = ($my_rank->total_question - $my_rank->not_attempted) ? ($my_rank->get_correct * 100) / ($my_rank->total_question - $my_rank->not_attempted)  : 0;
+
+            $get_accuracy = round($get_accuracy); 
 
             /*Correct Persentage*/
-            $correct_persentage = $my_rank->get_correct*100/$my_rank->total_question;
+            $correct_persentage = round($my_rank->get_correct*100/$my_rank->total_question);
+
+            $correct_persentage = round($correct_persentage); 
 
 
 
             /*In correct Persentage*/
             $incorrect_persentage = $my_rank->get_incorrect*100/$my_rank->total_question;
 
+            $incorrect_persentage = round($incorrect_persentage); 
+
 
             /*Not Attemp*/
 
             $not_atm_persentage = $my_rank->not_attempted*100/$my_rank->total_question;
+
+            $not_atm_persentage = round($not_atm_persentage); 
 
             $chartData = array(
               'analysisChart' => array(
