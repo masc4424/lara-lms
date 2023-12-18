@@ -58,15 +58,18 @@
                 <li class="nav-item">
                   <a class="nav-link section-indicator" href="javascript:void(0)"><i class="fa fa-tag" aria-hidden="true"></i> Sections</a>
                 </li>
+                @foreach($examination_question_groups as $group_key => $examination_question_group)
                 <li class="nav-item">
-                  <a class="nav-link  active " data-toggle="tab" href="#subject-group-8" data-subject-group="8" role="tab" aria-controls="Section 01">Section 01</a>
+                  <a class="nav-link  @if($group_key==0) active @else @endif " data-toggle="tab" href="#subject-group-{{$examination_question_group->examination_configuration_details_id}}" data-subject-group="{{$examination_question_group->examination_configuration_details_id}}" role="tab" aria-controls="{{$examination_question_group->group_name}}">{{$examination_question_group->group_name}}</a>
                 </li>
-                <li class="nav-item">
+                @endforeach
+             {{--   <li class="nav-item">
                   <a class="nav-link" data-toggle="tab" href="#subject-group-9" data-subject-group="9" role="tab" aria-controls="Section 02">Section 02</a>
-                </li>                
+                </li> !--}}               
               </ul>
-              <div class="tab-content">             
-                <div class="tab-pane active" id="subject-group-8" role="tabpanel">
+              <div class="tab-content">
+              @foreach($examination_question_groups as $group_key => $examination_question_group)            
+                <div class="tab-pane  @if($group_key==0) active @endif" id="subject-group-{{$examination_question_group->examination_configuration_details_id}}" role="tabpanel">
                   <div class="sv-tab-panel">
                     <div class="question-wrapper">
                       <div class="exam-question-overview-section open">
@@ -78,8 +81,8 @@
                           <div class="exam_question_btn_container exam-question-all-btn single-paper">
                             <div class="exam-question-all-btn-desc mb-3">
                               <div class="row">
-                                <div class="col-sm-6"><button type="button" class="btn btn-question-number-block-static btn-not-answered">17</button> Not Answered</div>
-                                <div class="col-sm-6"><button type="button" class="btn btn-question-number-block-static btn-current">1</button> Currently at</div>
+                                <div class="col-sm-6"><button type="button" class="btn btn-question-number-block-static btn-not-answered">0</button> Not Answered</div>
+                                <div class="col-sm-6"><button type="button" class="btn btn-question-number-block-static btn-current">0</button> Currently at</div>
                               </div>
                               <div class="row">
                                 <div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-answered">0</button> Answered</div>
@@ -89,44 +92,50 @@
                                 <div class="col-sm-12 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-answered">0</button> Marked &amp; Answered</div>
                               </div>
                             </div>
+                           
+
+                            @if($exam_settings->question_navigation=='y')
                             <div class="row question-navigation">
                               <div class="col-sm-12">
-                                <p class="text-uppercase">Section</p>
-                                <h5 class="text-uppercase">Section 01</h5>
+                              <p class="text-uppercase">Section</p>
+                              <h5 class="text-uppercase">{{$examination_question_group->group_name}}</h5>
                               </div>
                             </div>
                             <div class="row question-navigation">
+                              @foreach($examination_question_group->examination_questions as $question)
                               <div class="col-sm-2">
-                                <button type="button" data-question-btn-id="1" class="btn btn-question-number-block  btn-not-answered   mb-2  btn-current">1</button>
+                                <button type="button" data-question-btn-id="{{$question->sequence_number}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$question->sequence_number}}</button>
                               </div>
-                              <div class="col-sm-2">
-                                <button type="button" data-question-btn-id="2" class="btn btn-question-number-block  btn-not-answered   mb-2">2</button>
-                              </div>
-                             
+                              @endforeach
                             </div>
+                            @endif
                           </div>
                         </div>
                       </div>
                       <div class="exam-question-section">
                         <div class="card-header bg-white section-name">
                           <div class="pull-left">
-                            <h5 class="text-uppercase">{{-- {{$examination_question_group->group_name}}   !--}} Section 01</h5>
+                            <h5 class="text-uppercase">{{$examination_question_group->group_name}}</h5>
                           </div>
                           <div class="pull-right">
                           </div>
                           <div class="pull-right">
                           </div>
                           <div class="clearfix"></div>
-                        </div>                        
-                        @include('student_new.examination.exam_paper_question')
-                        
+                        </div>
+                        @foreach($examination_question_group->examination_questions as $key => $question)
+                        <div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($key==0) active  first-div @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
+                        @include('student_new.examination.exam_paper_question', [$question])
+                        </div>
+                        @endforeach
                       </div>
                     </div>
 
                   </div>
 
                 </div>
-                <div class="tab-pane" id="subject-group-9" role="tabpanel">---------------Section 2---------------</div>
+              @endforeach
+                
               </div>
                 
             </div>

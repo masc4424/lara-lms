@@ -847,7 +847,22 @@ class StudentExaminationController extends Controller
         $examination_question_groups = StudentExaminationModel::get_examination_question_group($assign_student_exam_id);
         $examination_questions = StudentExaminationModel::prepare_examination_questions($student_assign_exam->student_id,$assign_student_exam_id);
 
+        $exam_session['total_marks'] = 0;
+        foreach($examination_question_groups as $group_key => $examination_question_group) {
+            foreach($examination_questions as $examination_question) {
+                if($examination_question_group->examination_configuration_details_id == $examination_question->examination_configuration_details_id)
+                {
+                    $exam_session['total_marks'] = $exam_session['total_marks'] + (int)$examination_question->weightage;
+                    $examination_question_groups[$group_key]->examination_questions[] = $examination_question;
+                }
+            }
+        }
+
       
+        $this->data['student_assign_exam'] = $student_assign_exam;
+        $this->data['exam_settings'] = $exam_settings;
+        $this->data['examination_question_groups'] = $examination_question_groups;
+        $this->data['examination_questions'] = $examination_questions;
 
 
        
