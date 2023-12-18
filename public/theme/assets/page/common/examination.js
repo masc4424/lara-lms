@@ -440,7 +440,7 @@ onlineExam = new function() {
         allowEscapeKey: false
       }).then((result) => {
         if (result.isConfirmed) {
-          alert('Resume');
+          window.location.href = APP_URL+'/student/resume-exam/8';
         } else {
           alert('Leave');
         }
