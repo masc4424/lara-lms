@@ -532,13 +532,13 @@ class ReportsContoller extends Controller
 
         $result_my = DB::select("
 
-            SELECT
-t2.*
-,sum(ecd.total_marks) as total_marks
-FROM
-(
+        SELECT
+        t2.*
+        ,sum(ecd.total_marks) as total_marks
+        FROM
+        (
 
-select 
+        select 
         ROW_NUMBER() OVER(ORDER BY t1.weightage desc) student_rank 
     
     
@@ -565,17 +565,17 @@ select
 
        
 
-        order by student_rank
-    ) as t2
-    
-     JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t2.exam_configuration_id
-        JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
-        JOIN courses as cou on cou.id = ecd.course_id
-         WHERE cou.id =".$request->course_id."
-        and cou.term_id=".$request->term_id."
-        and cou.program_id =".$request->program_id."
+            order by student_rank
+            ) as t2
 
-    AND t2.student_id = ".Auth::User()->id."
+            JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t2.exam_configuration_id
+            JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
+            JOIN courses as cou on cou.id = ecd.course_id
+            WHERE cou.id =".$request->course_id."
+            and cou.term_id=".$request->term_id."
+            and cou.program_id =".$request->program_id."
+
+            AND t2.student_id = ".Auth::User()->id."
 
        
         ");

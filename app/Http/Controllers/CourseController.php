@@ -992,8 +992,6 @@ class CourseController extends Controller
       }
     } else {
 
-
-
         $this->data['row'] = Course::find($id);
         $course_sections = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
