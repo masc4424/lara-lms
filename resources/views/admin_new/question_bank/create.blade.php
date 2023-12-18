@@ -159,6 +159,13 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
               </div>
               <div id="chapterTwo" class="accordion-collapse collapse" data-bs-parent="#courseContent">
                 <div class="accordion-body py-3 border-top">
+
+                  <a href="javascript:void(0);" class="form-open_question_show" data-action="{{route('ajax.todayAddQuestion')}}" data-title="{{ __('adminstaticword.View').' '.__('adminstaticword.Question')}}">
+
+                     <label class="btn-label-danger float-end waves-effect"><i class="text-primary ti ti-eye"></i> View Question</label>
+
+                  </a>
+                 
                   
                   <div id="question_body">
 
@@ -687,6 +694,51 @@ $('.previous').on('click',function(){
 
 });
 
+
+
+
+
+/*view question*/
+$(document).on('click', '.form-open_question_show', function() {
+    var title = $(this).data('title'),
+    ajaxFormUrl = $(this).data('action');
+    var question_type_id = $('#question_type_id').val();
+
+    $('.modal-footer').hide();
+
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      data:{question_type_id:question_type_id},
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
 
 (function($) {
   "use strict";

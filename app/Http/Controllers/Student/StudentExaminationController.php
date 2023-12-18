@@ -318,6 +318,7 @@ class StudentExaminationController extends Controller
 
     public function start_exam()
     {
+
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
         if(empty($exam_session)) {
@@ -367,7 +368,11 @@ class StudentExaminationController extends Controller
                 return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload')); 
             }
         } else {
-            return view('front.exam_paper_no_section',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
+
+
+            //return view('front.exam_paper_no_section',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
+
+            return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
         }
     }
 

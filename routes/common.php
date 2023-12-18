@@ -412,7 +412,7 @@ Route::any('/getMatchingOptionRowTemplate', 'AjaxController@getMatchingOptionRow
 
 
 Route::any('/todayAddQuestion', 'AjaxController@todayAddQuestion')->name('ajax.todayAddQuestion');
-Route::any('/viewQuestion', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
+Route::any('/viewQuestion/{id}', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
 
 Route::any('/passageView', 'AjaxController@passageView')->name('ajax.passageView');
 

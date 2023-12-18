@@ -442,55 +442,62 @@ class AjaxController extends Controller
 
         switch ($question_type_id) {
             case(1):
-                return view('admin.question.view_qution',$this->data);
+
+
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
+
                 break;
 
             case(2):
-                return view('admin.question.view_qution',$this->data);
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
                 break;
 
             case(3):
-                return view('admin.question.view_qution_matching',$this->data);
+                $formHtml = view('admin.question.view_qution_matching',$this->data)->render();
                 break;
 
             case(4):
-                return view('admin.question.view_qution_paragraph',$this->data);
+                $formHtml = view('admin.question.view_qution_paragraph',$this->data)->render();
                 break; 
 
             case(5):
-                return view('admin.question.view_qution',$this->data);
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
                 break;
+
 
             case(9):
-                return view('admin.question.view_qution',$this->data);
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
                 break;
-                
+
             case(10):
-                return view('admin.question.view_qution',$this->data);
-                break;        
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
+                break;    
+                    
 
             case(6):
-                return view('admin.question.view_qution_descriptive',$this->data);
-                break; 
+                $formHtml = view('admin.question.view_qution_descriptive',$this->data)->render();
+                break;
+
             case(7):
-                return view('admin.question.view_qution',$this->data);
-                break;                   
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
+                break;                    
 
             
             default:
-                return view('admin.question.view_qution',$this->data);
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
                 break;
+
         }
 
+        return \Response::json(['html'=>$formHtml, 'action'=>'']);
         
     }
 
-    public function viewQuestion(Request $request)
+    public function viewQuestion(Request $request,$question_id=null)
     {
 
    
 
-        $question_id = $request->input('question_id');
         $this->data['question_header'] = [];
 
         if($question_id)
@@ -499,55 +506,65 @@ class AjaxController extends Controller
          
         }
 
-
         $this->data['question_array'] = QuestionModel::getQuestionDetails($question_id,$this->data['question_header']->question_type_id);
 
-        //dd( $this->data['question_header']);
+
+        //$formHtml = view(view_admin.'.terms.form', $this->data)->render();
+        //return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);
 
         switch ($this->data['question_header']->question_type_id) {
             case(1):
-                return view('admin.question.view_qution',$this->data);
+
+
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
+
                 break;
 
             case(2):
-                return view('admin.question.view_qution',$this->data);
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
                 break;
 
             case(3):
-                return view('admin.question.view_qution_matching',$this->data);
+                $formHtml = view('admin.question.view_qution_matching',$this->data)->render();
                 break;
 
             case(4):
-                return view('admin.question.view_qution_paragraph',$this->data);
+                $formHtml = view('admin.question.view_qution_paragraph',$this->data)->render();
                 break; 
 
             case(5):
-                return view('admin.question.view_qution',$this->data);
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
                 break;
 
 
             case(9):
-                return view('admin.question.view_qution',$this->data);
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
                 break;
 
             case(10):
-                return view('admin.question.view_qution',$this->data);
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
                 break;    
                     
 
             case(6):
-                return view('admin.question.view_qution_descriptive',$this->data);
+                $formHtml = view('admin.question.view_qution_descriptive',$this->data)->render();
                 break;
 
             case(7):
-                return view('admin.question.view_qution',$this->data);
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
                 break;                    
 
             
             default:
-                return view('admin.question.view_qution',$this->data);
+                $formHtml = view('admin.question.view_qution',$this->data)->render();
                 break;
+
+             
+
+                
         }
+
+        return \Response::json(['html'=>$formHtml, 'action'=>'']);
     }
 
 
