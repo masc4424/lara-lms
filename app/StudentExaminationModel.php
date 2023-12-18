@@ -10,6 +10,7 @@ use DB;
 class StudentExaminationModel extends Model
 {
 	protected $table = 'adm_tran_student_examination';
+	protected $primaryKey = 'student_examination_id';
 
 	public Static function get_student_examination($student_id,$search_param=array())
 	{
@@ -78,7 +79,7 @@ class StudentExaminationModel extends Model
 		}
 
 
-		$sql_obj = $sql_obj->selectRaw('adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.duration, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.end_at as exam_end_at,IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration,adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks,adm_tran_examination.result_process_status');
+		$sql_obj = $sql_obj->selectRaw('adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, asgn_exm.time_elapsed, asgn_exm.end_at as exam_end_at,IF(adm_tran_examination.duration,adm_tran_examination.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration,adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks,adm_tran_examination.result_process_status');
 
 
 
@@ -235,7 +236,7 @@ class StudentExaminationModel extends Model
 			ORDER BY
 			se.question_id,
 			case when ec.shuffle_question_option = 'y' then 
-					rnd else qp.question_option_id end desc) AS v
+					rnd else qp.question_option_id end ASC) AS v
 			LEFT JOIN adm_tran_student_examination_option AS seo
 			ON
 			    seo.assign_exam_student_id = v.assign_exam_student_id AND seo.student_id = v.student_id AND seo.question_id = v.question_id AND seo.question_option_id = v.question_option_id
@@ -340,10 +341,12 @@ class StudentExaminationModel extends Model
 		$sub_sql = 'SELECT mst.name as question_type_name,pc.contain,atq.*,ateq.weightage,ateq.negative_marks,mst.description as question_type_desc,se.examination_configuration_details_id,se.student_examination_id,se.sequence_number,se.is_student_answered,ans1,ans2,ans3,ans4,ans5,desc_ans1,desc_ans2,student_remark,'.$get_max_option.' as maxoption, '.$get_max_matching.' as maxmatching ';
 		$option_number ='option_';
 		$option_id ='option_id_';
+		$is_correct ='is_correct_';
 		for($i=1; $i<=$get_max_option; $i++) 
 		{
 			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.option_value, NULL ) ) AS '.$option_number.$i;
 			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.question_option_id, NULL ) ) AS '.$option_id.$i;
+			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.is_correct, NULL ) ) AS '.$is_correct.$i;
 		}
 		$left_matching = "left_matching_";
 		$right_matching = "right_matching_";
@@ -377,10 +380,12 @@ class StudentExaminationModel extends Model
 		$sub_sql = 'SELECT mst.name as question_type_name,pc.contain,atq.*,ateq.weightage,ateq.negative_marks,mst.description as question_type_desc,se.examination_configuration_details_id,se.student_examination_id,se.sequence_number,se.is_student_answered,ans1,ans2,ans3,ans4,ans5,desc_ans1,desc_ans2,student_remark,'.$get_max_option.' as maxoption, '.$get_max_matching.' as maxmatching ';
 		$option_number ='option_';
 		$option_id ='option_id_';
+		$is_correct ='is_correct_';
 		for($i=1; $i<=$get_max_option; $i++) 
 		{
 			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.option_value, NULL ) ) AS '.$option_number.$i;
 			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.question_option_id, NULL ) ) AS '.$option_id.$i;
+			$sub_sql .=', MAX( IF( seo.sequence_number = '.$i.', tqo.is_correct, NULL ) ) AS '.$is_correct.$i;
 		}
 		$left_matching = "left_matching_";
 		$right_matching = "right_matching_";
@@ -392,6 +397,9 @@ class StudentExaminationModel extends Model
 
 		$details_sql = $sub_sql.' '." FROM adm_tran_student_examination as se JOIN adm_tran_examination_question AS ateq on se.examination_configuration_details_id=ateq.examination_configuration_details_id and se.question_id=ateq.question_id JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN `adm_mst_question_type` AS mst ON atq.question_type_id = mst.question_type_id LEFT JOIN `adm_tran_student_examination_option` as seo on atq.question_id = seo.question_id AND seo.assign_exam_student_id=".$assign_exam_student_id." and seo.student_id=".$student_id."  LEFT JOIN  `adm_tran_question_option` as tqo on seo.question_option_id = tqo.question_option_id AND seo.question_id = tqo.question_id LEFT JOIN `adm_tran_matching_option` as tmo on seo.question_id = tmo.question_id LEFT JOIN adm_tran_paragraph_contain as pc on pc.paragraph_contain_id  = atq.paragraph_contain_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." and se.examination_configuration_details_id=".$examination_configuration_details_id." GROUP BY se.question_id order by se.sequence_number asc ";
 		$examination_questions = DB::select($details_sql);
+
+		//dd($details_sql);
+
 		return $examination_questions;
 	}
 

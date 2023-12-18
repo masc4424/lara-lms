@@ -412,7 +412,7 @@ Route::any('/getMatchingOptionRowTemplate', 'AjaxController@getMatchingOptionRow
 
 
 Route::any('/todayAddQuestion', 'AjaxController@todayAddQuestion')->name('ajax.todayAddQuestion');
-Route::any('/viewQuestion', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
+Route::any('/viewQuestion/{id}', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
 
 Route::any('/passageView', 'AjaxController@passageView')->name('ajax.passageView');
 
@@ -452,6 +452,10 @@ Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('
 
 Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectionTeacher');
 Route::any('/search-content/{id}','AjaxController@content_search')->name('ajax.content_search')->where('id', '[0-9]+');
+
+
+Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name('ajax.getCourseListByTerm');
+Route::get('/getSectionListByCourse','AjaxController@getSectionListByCourse')->name('ajax.getSectionListByCourse');
 
 
 
