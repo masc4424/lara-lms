@@ -668,7 +668,7 @@ table .instruction-heading {
 
 .exam-card-body .exam-question-overview-section {
     position: fixed;
-    top: 60px;
+    top: 20%;
     right: 0;
     width: 350px;
     background: #ffffff;
