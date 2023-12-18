@@ -504,9 +504,14 @@ $(document).ready(function() {
       $(this).parent().parent().find(".exam-question-section").animate({"width":"99%"})
       $(this).find(".fa").removeClass("fa-chevron-right").addClass("fa-chevron-left")
     } else {
+      if(this.examConfig == 'nt') {
+        var questionWrapperWidth = $('.question-wrapper').width();
+      } else {
+        var questionWrapperWidth = $("#subject-group-"+onlineExam.qtnCurrentGroup).find('.question-wrapper').width();
+      }
       $(this).parent().addClass("open")
       $(this).parent().animate({"right":"0"})
-      $(this).parent().parent().find(".exam-question-section").animate({"width": (onlineExam.htmlElement.qtnWrapper.width()-360)+"px"})
+      $(this).parent().parent().find(".exam-question-section").animate({"width": (questionWrapperWidth-360)+"px"})
       $(this).find(".fa").removeClass("fa-chevron-left").addClass("fa-chevron-right")
     }
   })
