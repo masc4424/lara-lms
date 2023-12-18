@@ -960,6 +960,21 @@ function loadDT(table_id, config)
     bDestroy      : true,
     initComplete  : function() {
       $('.dataTables_filter input[type="search"]').css({ 'width' : '270px', 'display' : 'inline-block', 'font-size' : '0.9375rem' });
+      var $sb = $(".dataTables_filter input[type='search']");
+      // remove current handler
+      $sb.off();
+      // Add key hander
+      $sb.on("keypress", function (evtObj) {
+          if (evtObj.keyCode == 13) {
+              $(table_id).DataTable().search($sb.val()).draw();
+          }
+      });
+      // add button and button handler
+      var btn = $("<button type='button' class='btn btn-label-primary btn-icon waves-effect waves-light ms-2'><i class='ti ti-search'></i></button>");
+      $sb.after(btn);
+      btn.on("click", function (evtObj) {
+          $(table_id).DataTable().search($sb.val()).draw();
+      });
     },
     fnDrawCallback: function (settings) {
       $('.dataTables_filter input').attr('maxlength', 15);
