@@ -316,9 +316,22 @@ class StudentExaminationController extends Controller
 
     public function start_exam()
     {
-
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
+        $student_id = Auth::user()->id;
+        $student_role = Auth::user()->role;
+        if(Auth::user()->user_type != 's' && Gate::check('myexams.preprocessing')) 
+        {
+            $current_exam = StudentExaminationModel::get_student_examination($student_id, $exam_session['examination_id'])->first();
+        } else if(Auth::user()->user_type == 's') {
+            $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$exam_session['examination_id']])->first();
+        }
+        if(!$current_exam) {
+            return redirect()->back();
+        }
+        $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
+        $exam_session = ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed];
+        Session::put('exam_session', $exam_session);
         if(empty($exam_session)) {
             return redirect()->route('myexams.show');
         }
