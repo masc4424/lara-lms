@@ -534,7 +534,6 @@ class StudentExaminationController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'student_examination_id' => 'required',
-            'question_review' => 'required'
         ]);
         if ($validator->fails()) {
             $data['success'] = 0;

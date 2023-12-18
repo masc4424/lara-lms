@@ -165,7 +165,7 @@
 				</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal"><i class="fa fa-close mr-1"></i> {{ __('frontstaticword.close') }}</button>
+        <button type="button" class="btn btn-secondary btn-question-action btn-clear-review" data-dismiss="modal"><i class="fa fa-eraser mr-1"></i> Clear Review</button>
         <button type="button" class="btn btn-primary btn-question-action btn-submit-review"><i class="fa fa-floppy-o mr-1"></i> {{ __('frontstaticword.SaveAndMarkReview') }}</button>
       </div>
     </div>
