@@ -33,6 +33,7 @@ onlineExam = new function() {
     btnNext: $("#next"),
     btnMarkReview:$("#mark_for_review"),
     btnSubmitReview:$(".btn-submit-review"),
+    btnClearReview:$(".btn-clear-review"),
     btnAnswer:$('.answer-option'),
     btnFileUpload:$('#btn_file_upload'),
     btnClearAnswer:$("#clear_answer"),
@@ -87,7 +88,7 @@ onlineExam = new function() {
       this.checkVisitedQuestion();
     }
     else {
-      //this.startTimer();
+      this.startTimer();
       this.checkVisitedQuestion();
     }
   }
@@ -315,6 +316,27 @@ onlineExam = new function() {
     }
   }
 
+  this.clearReview = function () {
+    let qr = '';
+    $.ajax({
+      url: APP_URL+'/mark-review',
+      type: 'POST',
+      data: $("#examination_"+this.qtnCurrent).serialize() + "&question_review="+qr,
+      dataType: 'JSON',
+      success: function (data) {
+        $('.exam_question_container.active').find('.question_review').html('');
+        onlineExam.htmlElement.modalReview.modal('hide');
+        if($("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").hasClass('btn-marked')) {
+          $("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").removeClass('btn-marked');
+        }
+        if($('.exam_question_container.active').hasClass('qtn-marked')) {
+          $('.exam_question_container.active').removeClass('qtn-marked');
+        }
+        onlineExam.countOverviewQuestionStatus();
+      }
+    })
+  }
+
   this.clearAnswer = function () {
     switch(this.qtnCurrentType)
     {
@@ -510,6 +532,11 @@ onlineExam.htmlElement.btnMarkReview.on('click', function() {
 //Submit for review
 onlineExam.htmlElement.btnSubmitReview.on('click', function() {
   onlineExam.markReview();
+})
+
+//Clear for review
+onlineExam.htmlElement.btnClearReview.on('click', function() {
+  onlineExam.clearReview();
 })
 
 //Skip any question to next
