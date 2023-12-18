@@ -27,7 +27,7 @@
             <label class="form-label" for="form-repeater-1-1">Examination :</label>
             
 
-              <select class="form-select examination" name="examination[1]" id="examination_1" data-row="1">
+              <select class="form-select examination select2" name="examination[1]" id="examination_1" data-row="1">
 
 								<option value="" selected >Select a {{ __('adminstaticword.Examination')}}</option>
 
@@ -41,7 +41,7 @@
 
           <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
             <label class="form-label" for="form-repeater-1-1">Subject :</label>
-							<select class="form-select course_id hierarch_tagging" name="courses_id[1]" id="course_id_1" data-row="1" required>
+							<select class="form-select course_id hierarch_tagging select2" name="courses_id[1]" id="course_id_1" data-row="1" required>
 								<option value="" selected >Select a {{ __('adminstaticword.Course')}} </option>
 								@foreach($course_list as $key => $value)
 								<option value="{{$value->id}}">{{$value->title}}</option>
@@ -58,7 +58,7 @@
       <div class="row">
         <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 					<label class="form-label" for="form-repeater-1-1">Question Categories :</label>
-					<select class="form-select question_categories" name="question_categories[1]" id="question_categories_1" data-row="1">
+					<select class="form-select question_categories select2" name="question_categories[1]" id="question_categories_1" data-row="1">
 
 						<option value="" selected >Select a {{ __('adminstaticword.QuestionCategories')}}</option>
 
@@ -71,7 +71,7 @@
 
         <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
         	<label class="form-label" for="form-repeater-1-1">Difficulty :</label>
-					<select class="form-select question_difficulty_id" name="question_difficulty_id[1]" id="question_difficulty_id_1">
+					<select class="form-select question_difficulty_id select2" name="question_difficulty_id[1]" id="question_difficulty_id_1">
 
 						@foreach($question_difficulty_option as $key=>$value)
 						<option value="{{$value->id}}">{{$value->name}}</option>

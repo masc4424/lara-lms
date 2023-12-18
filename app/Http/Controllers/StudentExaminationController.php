@@ -225,6 +225,7 @@ class StudentExaminationController extends Controller
 
     public function start_exam()
     {
+     
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
         if(empty($exam_session)) {

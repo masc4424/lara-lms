@@ -247,6 +247,10 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
 @endsection
 @section('scripts')
 <script>
+loadSelect2();
+
+
+
 /* Change Question id*/
 $('#question_type_id').on('change',function(){
   $('#question_body').html('');
