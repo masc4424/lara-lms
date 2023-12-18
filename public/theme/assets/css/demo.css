@@ -170,3 +170,18 @@ input::-ms-reveal, input::-ms-clear {
 .pl-n {
   padding-left: calc(1rem * var(--depth));
 }
+
+#hidden-print-div 
+{
+  display: none;
+}
+@media print {
+  #hidden-print-div 
+  {
+    display: block;margin: 10px;
+  }
+}
+.pdf-header 
+{ 
+  margin-bottom: 20px; margin-top: 15px; 
+}

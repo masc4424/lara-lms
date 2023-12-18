@@ -71,6 +71,8 @@ class ExamSetupController extends Controller
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
                                       	$join->on('aes1.examination_id','adm_tran_examination.examination_id')
+                                      	->on('users.id','aes1.student_id')
+                                      	//->where('users.user_type','s')
                                       	->whereNotNull('aes1.start_time');
                                       })
                                       ->leftJoin('adm_tran_question as q',function($join){
@@ -160,6 +162,16 @@ class ExamSetupController extends Controller
                               '.csrf_field().'
                               <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
                             </form>';
+
+                if($row->start_time)
+                {
+
+                	$btn .=   '<div class="dropdown-divider"></div>
+                            <a href="'.route("myexams.questionPaperTemplate",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit"  class="dropdown-item text-primary">questions Details</button></a>';
+                
+
+
+                }            
                 if($row->total_student_give_exam == 0)
                 {
                   $btn .=   '<div class="dropdown-divider"></div>
@@ -168,7 +180,7 @@ class ExamSetupController extends Controller
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>';
                 }
-                else if($row->result_publish_type=='ba' && $row->result_process_status!='c')
+                if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                 {
                   $btn .=   '<div class="dropdown-divider"></div>
                             <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
@@ -377,6 +389,9 @@ class ExamSetupController extends Controller
         //dd($publish_time);
 
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+
+
+
 
     		$examConfigurationData = [
     			'examination_name_id'=>$request->input('examination_name_id'),
@@ -608,7 +623,7 @@ class ExamSetupController extends Controller
       DB::beginTransaction();
       try {
 
-
+      	  //dd($request->input());
         //Set exam configuration data
         $examConfigurationData = [
           'examination_name_id'=>$request->input('examination_name_id'),
