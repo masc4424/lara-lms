@@ -527,3 +527,25 @@ $(function () {
     expensesRadialChart2.render();
   }
 });
+
+
+$('#exam_summary').on('click', function () {
+  var pdf_header_title = 'Exam Summary';
+  var pdf_header_title_wrapper = '<div class="text-center pdf-header"><h4 class="card-title mb-0">'+ pdf_header_title +'</h4><hr /></div>';
+
+  var old_html = $("#navs-top-home").html();
+  var new_html = pdf_header_title_wrapper + old_html;
+
+
+  // Add custom CSS for the PDF page
+  var custom_css = '<style>';
+  custom_css += '#hidden-print-div #exam_summary {display: none !important;}'; // Add your custom styles here
+  custom_css += '</style>';
+
+  // Include the custom CSS in the new HTML content
+  new_html = custom_css + new_html;
+
+
+  $("#hidden-print-div").html(new_html);
+  $("#hidden-print-div").print();
+});

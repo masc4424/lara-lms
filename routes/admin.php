@@ -18,9 +18,15 @@ Route::prefix('dashboard')->group(function (){
     Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
 });
 
+
+
 Route::any('/reset_password', 'ResetPasswordController@index')->name('reset_password');
 Route::any('/logout', 'ResetPasswordController@logout')->name('logout');
 Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
+
+
+
+Route::any('/question-paper/{id}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
 
 Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(function () {
     Route::middleware(['is_active', 'auth'])->group(function () {
@@ -440,6 +446,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::post('/delete/{id}','ProgramController@delete')->name('courseprogram.delete');
             Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
+
+            Route::any('/assign-student/{id}','ProgramController@assignStudent')->name('courseprogram.assignStudent');
+            Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
         });
 
          /* Term Management */

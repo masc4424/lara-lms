@@ -1,0 +1,1266 @@
+<?php
+
+namespace App\Http\Controllers;
+
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use DB;
+use Image;
+use Auth;
+use Redirect;
+use Session;
+use Cookie;
+use Avatar;
+
+use App\User;
+use App\QuestionModel;
+use App\QuestionTypeModel;
+use App\QuestionDifficultyModel;
+use App\QuestionTaggingModel;
+use App\Course;
+use App\SubjectModel;
+use App\ModuleModel;
+use App\ChapterModel;
+use App\TopicModel;
+use App\HierarchTaggingModel;
+use App\PaperStructureDetailsModel;
+use App\QuestionPaperIntegrateQuestionModel;
+use App\ParagraphContainModel;
+use App\ExaminationConfigurationModel;
+use App\ExaminationNameModel;
+use App\CourseTemplateModel;
+use App\CourseStructureModel;
+use App\QuestionCategoriesModel;
+use App\SectionModel;
+use App\CourseStructureContentSessionModel;
+
+
+class AjaxController extends Controller
+{
+    /* Add Question */
+    public function getQuestionTemplate(Request $request)
+    {
+
+
+        $question_type = $request->input('question_type_id');
+        $new_qua = '';
+        
+        $this->data['question_header'] = NULL;
+        $this->data['question_array'] = NULL;
+        $this->data['question_type_details'] = QuestionTypeModel::where('question_type_id', $question_type)->select('hint_text')->first();
+
+        $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
+
+        //dd($this->data['question_difficulty_option']);
+
+        $this->data['course_list'] = Course::getInfo();
+        $this->data['course_difficulty_count'] = 1;
+        $this->data['course_difficulty'] = NULL;
+
+        $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
+        $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+
+
+
+        $this->data['course_question_difficulty_html'] = '';
+        switch($question_type)
+        {
+            /*MCQ*/
+            case(1):
+                $new_qua = view(view_admin.'.question.question_type.mcq', $this->data)->render();
+            break;
+
+            /* MSQ */        
+            case(2):
+                $new_qua = view(view_admin.'.question.question_type.msq', $this->data)->render();
+            break;
+
+            /* Matching */
+            case(3):
+                $new_qua = view(view_admin.'.question.question_type.matching', $this->data)->render();
+            break;    
+
+            /* Group MCQ */
+            case(4):
+                $new_qua = view(view_admin.'.question.question_type.group_mcq', $this->data)->render();
+            break;    
+
+            /*Fill in the blanks*/
+            case (5):
+
+                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
+            break;       
+
+
+            /*Name the Following*/
+            case (9):
+
+                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
+            break;           
+
+
+            /*Correct the sentence*/
+            case (10):
+
+                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
+            break;           
+
+            
+        
+                    
+                    
+            break;    
+
+            /*Subjective Question*/
+            case(6):
+                $new_qua = view(view_admin.'.question.question_type.subjective', $this->data)->render();
+            break;    
+
+            /*True or False*/
+            case(7):
+                $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
+            break;   
+        }
+        echo $new_qua;
+    }
+
+    /* Edit Question */
+    public function getQuestionEditTemplate(Request $request, $question_id)
+    {
+        $question_type = $request->input('question_type_id');
+        $question_header = QuestionModel::getInfo($question_id);
+
+        $new_qua = '';
+
+        $this->data['question_header'] = $question_header;
+
+        //dd(QuestionModel::getQuestionDetails($question_id,$question_header->question_type_id));
+
+        $this->data['question_array'] = QuestionModel::getQuestionDetails($question_id,$question_header->question_type_id)[0];
+
+
+
+        
+        $this->data['question_type_details'] = QuestionTypeModel::where('question_type_id', $question_type)->select('hint_text')->first();
+        $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
+        $this->data['course_list'] = Course::getInfo();
+
+
+        $this->data['course_difficulty_count'] = QuestionTaggingModel::where('question_id',$question_id)->count();
+
+        $this->data['course_difficulty'] = QuestionTaggingModel::where('question_id',$question_id)->get();
+
+
+        /*course structure data*/
+        
+
+        foreach ($this->data['course_difficulty'] as $key => $value)
+        {
+
+
+            $course = Course::find($value->courses_id);
+            //dd($course);
+
+            $this->data['course_structure'][$key] = CourseTemplateModel::leftJoin('adm_tran_course_template as ct','ct.parent_course_template_id','adm_tran_course_template.course_template_id')
+            ->where('adm_tran_course_template.course_template_header_id',$course->course_template_header_id)
+            ->orderBy('adm_tran_course_template.parent_course_template_id')
+            ->select('adm_tran_course_template.*')
+            ->selectRaw('COALESCE(ct.course_template_id,0) as child_id')
+
+            ->get(); 
+
+            $label = 0;
+            foreach ($this->data['course_structure'][$key] as $key1 => $value1) {
+              
+                $lavel_option = CourseStructureModel::where('course_id',$value->courses_id)
+                ->where('course_template_id',$value1->course_template_id);
+
+                if($value1->parent_course_template_id!=0)
+                {
+                  $label_col='label-'.$label;
+                  $lavel_option = $lavel_option->where('parent_course_structure_id',$value->$label_col);
+                  $label =$label+1;   
+                }
+                
+
+
+                $lavel_option = $lavel_option->get();
+
+                $this->data['course_structure_opt'][$key][$key1] = $lavel_option;
+            }
+        }
+
+        //dd($this->data['course_structure_opt']);
+        /*End*/
+        //dd($this->data['course_structure']);
+ 
+    
+
+        
+        $position_pf_correct_ans = '';
+
+        $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
+
+        $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+
+
+        //$this->data['course_question_difficulty_html'] = view(view_admin.'.question.course_question_difficulty', $this->data)->render();
+
+        $this->data['course_question_difficulty_html'] = '';
+
+
+        switch($question_type)
+        {
+            /*MCQ*/
+            case(1):
+                $new_qua = view(view_admin.'.question.question_type.mcq', $this->data)->render();
+            break;
+
+            /* MSQ */        
+            case(2):
+                $new_qua = view(view_admin.'.question.question_type.msq', $this->data)->render();
+            break;
+
+            /* Matching */
+            case(3):
+                $new_qua = view(view_admin.'.question.question_type.matching', $this->data)->render();
+            break;    
+
+            /* Group MCQ */
+            case(4):
+                $new_qua = view(view_admin.'.question.question_type.group_mcq', $this->data)->render();
+            break;    
+
+            /*Fill in the blanks*/
+            case(5):
+                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
+            break;
+
+
+            /*Name the Following*/
+            case (9):
+
+                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
+            break;        
+
+
+            /*Correct the sentence*/
+            case (10):
+
+                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
+            break;
+
+
+            /*Subjective Question*/
+            case(6):
+                $new_qua = view(view_admin.'.question.question_type.subjective', $this->data)->render();
+            break;    
+
+            /*True or False*/
+            case(7):
+                $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
+            break;   
+        }
+        echo $new_qua;
+    }
+
+    /* difficulty row add */
+
+    public function getDefficultyRow(Request $request)
+    {
+        $this->data['i'] = $request->input('i');
+        $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
+        $this->data['course_list'] = Course::getInfo();
+
+        $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
+        $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+
+        $new_qua = view('admin.question.course_question_difficulty_row', $this->data)->render();
+        echo $new_qua;
+    }
+
+
+    public function getQuestionRowTemplate(Request $request)
+    {
+        $i = $request->input('i');
+        $question_type = $request->input('question_type');
+        $new_qua = '';
+        switch($question_type)
+        {
+            /* MCQ */
+            case(1):
+                $new_qua .='<tr>';
+                $new_qua .='<td>'.$i.'</td>';
+                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="iq"/></td>';
+                $new_qua .='</tr>';
+            break;
+
+            /* MSQ */    
+            case(2):
+                $new_qua .='<tr>';
+                $new_qua .='<td>'.$i.'</td>';
+                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><input type="checkbox" name="is_correct['.$i.']" value="1" class="form-check-input clear_opt"></td>';
+                $new_qua .='</tr>';
+            break;
+
+            /* Matching */ 
+            case(3):
+                $new_qua .='<tr>';
+                $new_qua .='<td>'.($i).'</td>';
+                $new_qua .='<td><textarea required name="loption[]" id="editor'.($i+2).'1" class="form-control editor clear_txt height-34" placeholder=""/></textarea></td>';
+                $new_qua .='<td>'.(NUMTOALPHACAP[$i]).'</td>';
+                $new_qua .='<td><textarea required name="roption[]" id="editor'.($i+2).'2" class="form-control editor clear_txt height-34" placeholder=""/></textarea></td>';
+                $new_qua .='</tr>';
+            break;
+
+            /* Group MCQ */
+            case(4):
+                $new_qua .='<tr>';
+                $new_qua .='<td>'.$i.'</td>';
+                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td ><input class="form-check-input minimal" type="radio" name="is_correct" value="'.$i.'"></td>';
+                $new_qua .='</tr>';
+            break;    
+
+            /* Fill in the blanks Single */
+            case(5):
+                $new_qua .='<tr>';
+                $new_qua .='<td>'.$i.'</td>';
+                $new_qua .='<td><textarea required name="option[]" id="" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='</tr>';
+            break;
+
+             /* Fill in the blanks Single */
+            case(9):
+                $new_qua .='<tr>';
+                $new_qua .='<td>'.$i.'</td>';
+                $new_qua .='<td><textarea required name="option[]" id="" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='</tr>';
+            break;
+
+             /* Fill in the blanks Single */
+            case(10):
+                $new_qua .='<tr>';
+                $new_qua .='<td>'.$i.'</td>';
+                $new_qua .='<td><textarea required name="option[]" id="" class="form-control editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='</tr>';
+            break;
+                     
+        }        
+        echo $new_qua;
+
+    }
+
+    public function getMatchingQuestionRowTemplateAnswerOption(Request $request)
+    {
+
+        $i = $request->input('i');
+        $question_type = $request->input('question_type');
+        $new_qua = '';
+
+        $new_qua .='<tr>';
+        $new_qua .='<td>'.$i.'</td>';
+        $new_qua .='<td><textarea required name="option[]" id="editor'.($i).'" class="form-control editor clear_txt height-34" placeholder="Enter Answer Option '.$i.'"/></textarea></td>';
+        $new_qua .='<td class="text-center"><div class="radio"><label><input class="minimal" type="radio" name="is_correct" value="'.$i.'">Mark as correct</label></div></td>';
+        $new_qua .='</tr>';
+
+        echo $new_qua;
+    }
+
+    public function getMatchingOptionRowTemplate(Request $request)
+    {
+
+        $i = $request->input('i');
+        $question_type = $request->input('question_type');
+        $new_qua = '';
+
+        switch($question_type)
+        {
+
+            /* Matching */ 
+            
+            case(3):
+
+                $new_qua .='<tr>';
+                $new_qua .='<td>'.$i.'</td>';
+                $new_qua .='<td><input value="" required name="loption[]" type="text" class="form-control clear_txt" placeholder=""/></td>';
+
+                $new_qua .='<td>'.NUMTOALPHACAP[$i].'</td>';
+
+                $new_qua .='<td><input value="" required name="roption[]" type="text" class="form-control clear_txt" placeholder=""/></td>';
+
+
+                $new_qua .='</tr>';
+                break;
+
+                 
+        }        
+
+        echo $new_qua;
+
+    }
+
+    public function todayAddQuestion(Request $request)
+    {
+
+        $question_type_id = $request->input('question_type_id');
+        $this->data['question_header'] = [];
+
+       $today = $date = date('Y-m-d 00:00:01');
+
+       //dd($today);
+       
+
+        $this->data['question_array'] = QuestionModel::getQuestionDetails(null,$question_type_id,$today);
+
+        //dd($this->data['question_array']);
+
+   
+
+        switch ($question_type_id) {
+            case(1):
+                return view('admin.question.view_qution',$this->data);
+                break;
+
+            case(2):
+                return view('admin.question.view_qution',$this->data);
+                break;
+
+            case(3):
+                return view('admin.question.view_qution_matching',$this->data);
+                break;
+
+            case(4):
+                return view('admin.question.view_qution_paragraph',$this->data);
+                break; 
+
+            case(5):
+                return view('admin.question.view_qution',$this->data);
+                break;
+
+            case(9):
+                return view('admin.question.view_qution',$this->data);
+                break;
+                
+            case(10):
+                return view('admin.question.view_qution',$this->data);
+                break;        
+
+            case(6):
+                return view('admin.question.view_qution_descriptive',$this->data);
+                break; 
+            case(7):
+                return view('admin.question.view_qution',$this->data);
+                break;                   
+
+            
+            default:
+                return view('admin.question.view_qution',$this->data);
+                break;
+        }
+
+        
+    }
+
+    public function viewQuestion(Request $request)
+    {
+
+   
+
+        $question_id = $request->input('question_id');
+        $this->data['question_header'] = [];
+
+        if($question_id)
+        {
+            $this->data['question_header'] = QuestionModel::getInfo($question_id);
+         
+        }
+
+
+        $this->data['question_array'] = QuestionModel::getQuestionDetails($question_id,$this->data['question_header']->question_type_id);
+
+        //dd( $this->data['question_header']);
+
+        switch ($this->data['question_header']->question_type_id) {
+            case(1):
+                return view('admin.question.view_qution',$this->data);
+                break;
+
+            case(2):
+                return view('admin.question.view_qution',$this->data);
+                break;
+
+            case(3):
+                return view('admin.question.view_qution_matching',$this->data);
+                break;
+
+            case(4):
+                return view('admin.question.view_qution_paragraph',$this->data);
+                break; 
+
+            case(5):
+                return view('admin.question.view_qution',$this->data);
+                break;
+
+
+            case(9):
+                return view('admin.question.view_qution',$this->data);
+                break;
+
+            case(10):
+                return view('admin.question.view_qution',$this->data);
+                break;    
+                    
+
+            case(6):
+                return view('admin.question.view_qution_descriptive',$this->data);
+                break;
+
+            case(7):
+                return view('admin.question.view_qution',$this->data);
+                break;                    
+
+            
+            default:
+                return view('admin.question.view_qution',$this->data);
+                break;
+        }
+    }
+
+
+    public function passageView(Request $request)
+    {
+
+        $paragraph_contain_id = $request->input('paragraph_contain_id');
+        $this->data['value'] = ParagraphContainModel::find($paragraph_contain_id);
+
+       
+
+        return view('admin.question.passage_view',$this->data);
+       
+    }
+
+
+
+    public function viewExamTemplate(Request $request)
+    {
+
+        $examination_configuration_id = $request->input('examination_configuration_id');
+        $this->data['per_info'] = ExaminationConfigurationModel::find($examination_configuration_id);
+        return view('admin.exam_template.view',$this->data);
+      
+    }
+
+
+    public function pragraphContain(Request $request)
+    {
+        $this->data['pragraph_cotain'] = ParagraphContainModel::where('status','on')->get();
+        return view('admin.question.pragraph_cotain',$this->data);
+    }
+
+    public function viewIntegratedQuestionPaper(Request $request)
+    {
+        $question_paper_master_id = $request->question_paper_master_id;
+
+        $this->data['question_array'] = QuestionModel::getQuestionPaperIntregateQuestion($question_paper_master_id,1);
+        
+
+
+        return view('admin.question_paper.view_integrated_questionpaper',$this->data);
+    }
+
+
+    public function getDefaultQuestionPaperFormate(Request $request)
+    {
+
+        $question_paper_master_id = $request->input('question_paper_master_id');
+
+        $paper_structure_details_id = '';
+
+        $group_name = '';
+        $total_number_question = '';
+        $pass_marks = '';
+        $have_same_weightage='';
+        $weightage = '';
+        $have_negative_marks = '';
+        $negative_marks = '';
+        $have_partial_marks = '';
+        $partial_marks = '';
+        $details = '';
+
+
+
+        if($question_paper_master_id)
+        {
+            $per_info_count = PaperStructureDetailsModel::where('question_paper_master_id',$question_paper_master_id)->count();
+            if($per_info_count)
+            {
+                $per_info_count = PaperStructureDetailsModel::where('question_paper_master_id',$question_paper_master_id)->first();
+
+                $paper_structure_details_id = $per_info_count->paper_structure_details_id;
+
+                $group_name = $per_info_count->group_name;
+                $total_number_question = $per_info_count->total_number_question;
+                $pass_marks = $per_info_count->pass_marks;
+                $have_same_weightage=$per_info_count->have_same_weightage;
+                $weightage = $per_info_count->weightage;
+                $have_negative_marks = $per_info_count->have_negative_marks;
+                $negative_marks = $per_info_count->negative_marks;
+                $have_partial_marks = $per_info_count->have_partial_marks;
+                $partial_marks = $per_info_count->partial_marks;
+                $details = $per_info_count->details;
+            }
+        }
+
+        $new_qua = '';
+
+        $new_qua .= '<input type="hidden" value="'.$paper_structure_details_id.'" name="paper_structure_details_id" >';
+
+
+  
+        $new_qua .= '<div class="row">';
+            $new_qua .= '<div class="col-md-6">';
+                $new_qua .= '<label for="exampleInputDetails">' .__('adminstaticword.total_number_of').' '.__('adminstaticword.question').':</label>';
+                $new_qua .= '<input value="'.$total_number_question.'" required name="total_number_question" type="text" class="form-control clear_txt" placeholder=""/>';
+
+            $new_qua .= '</div>';
+
+
+            $new_qua .= '<div class="col-md-6">';
+                $new_qua .= '<label for="exampleInputDetails">'.__('adminstaticword.Pass').' '.__('adminstaticword.Marks').' :</label>';
+                $new_qua .= '<input value="'.$pass_marks.'" name="pass_marks" type="text" class="form-control clear_txt" placeholder="" />';
+
+            $new_qua .= '</div>';
+
+        $new_qua .= '</div>';
+        $new_qua .= '<br>';
+
+        $new_qua .= '<div class="row">';
+        $new_qua .= '<div class="col-md-6">';
+        $new_qua .= '<label for="exampleInputDetails">Have Same Weightage Question? :</label>';
+        $new_qua .= '<select class="form-control js-example-basic-single have_same_weightage effect" name="have_same_weightage"   required>';
+        $new_qua .= '<option value="on" '.($have_same_weightage == "on" ? "selected" : "").' >Yes</option>';
+        $new_qua .= '<option value="off" '.($have_same_weightage == "off" ? "selected" : "").'>No</option>';
+
+        $new_qua .= '</select>';
+
+        $new_qua .= '</div>';
+
+
+        $new_qua .= '<div class="col-md-6">';
+        $new_qua .= '<label for="exampleInputDetails">Weightage of Question :</label>';
+        $new_qua .= '<input value="'.$weightage.'" name="weightage" type="text" class="form-control effect_on" placeholder="" '.($have_same_weightage == "off" ? "readonly" : "").' />';
+
+        $new_qua .= '</div>';
+
+        $new_qua .= '</div>';
+        $new_qua .= '<br>';
+
+
+        $new_qua .= '<div class="row">';
+        $new_qua .= '<div class="col-md-6">';
+        $new_qua .= '<label for="exampleInputDetails">Have Negative Marks? :</label>';
+        $new_qua .= '<select class="form-control js-example-basic-single have_negative_marks effect" name="have_negative_marks"  required>';
+        $new_qua .= '<option value="on" '.($have_negative_marks == "on" ? "selected" : "").'>Yes</option>';
+        $new_qua .= '<option value="off" '.($have_negative_marks == "off" ? "selected" : "").' >No</option>';
+
+        $new_qua .= '</select>';
+
+        $new_qua .= '</div>';
+
+
+        $new_qua .= '<div class="col-md-6">';
+        $new_qua .= '<label for="exampleInputDetails">Negative Marks(%):</label>';
+        $new_qua .= '<input value="'.$negative_marks.'" name="negative_marks" type="text" class="form-control effect_on" placeholder="" '.($have_negative_marks == "off" ? "readonly" : "").' />';
+
+        $new_qua .= '</div>';
+
+        $new_qua .= '</div>';
+
+
+
+
+        $new_qua .= '<div class="row">';
+        $new_qua .= '<div class="col-md-6">';
+        $new_qua .= '<label for="exampleInputDetails">Have Partial Marks? :</label>';
+        $new_qua .= '<select class="form-control js-example-basic-single have_partial_marks effect" name="have_partial_marks"  required>';
+        $new_qua .= '<option value="on"  '.($have_partial_marks == "on" ? "selected" : "").'>Yes</option>';
+        $new_qua .= '<option value="off"  '.($have_partial_marks == "off" ? "selected" : "").' >No</option>';
+
+        $new_qua .= '</select>';
+
+        $new_qua .= '</div>';
+
+
+        $new_qua .= '<div class="col-md-6">';
+        $new_qua .= '<label for="exampleInputDetails">Partial Marks(%):</label>';
+        $new_qua .= '<input value="'.$partial_marks.'" name="partial_marks" type="text" class="form-control effect_on" placeholder="" '.($have_partial_marks == "off" ? "readonly" : "").' />';
+
+        $new_qua .= '</div>';
+
+
+
+
+
+
+        $new_qua .= '</div>';
+        $new_qua .= '<br>';
+
+        echo $new_qua;
+
+    }
+
+    public function getHierarchTagging(Request $request)
+    {
+        $course_id = $request->input('course_id');
+        $this->data['row'] = $request->input('row');
+
+        $this->data['course']=$course = Course::find($course_id);
+
+        $this->data['templates'] = CourseTemplateModel::leftJoin('adm_tran_course_template as ct','ct.parent_course_template_id','adm_tran_course_template.course_template_id')
+        ->where('adm_tran_course_template.course_template_header_id',$course->course_template_header_id)
+        ->orderBy('adm_tran_course_template.parent_course_template_id')
+        ->select('adm_tran_course_template.*')
+        ->selectRaw('COALESCE(ct.course_template_id,0) as child_id')
+
+        ->get();
+
+       
+
+        $first_templates_row = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->first();
+       //$first_templates_row = CourseStructureModel
+
+        $this->data['first_lavel_option'] = array();
+
+       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
+       {
+        
+        $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
+       }
+       
+
+
+        
+
+        $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
+        
+       echo $new_qua;
+    }
+
+
+    public function getCourseStructChildOpt(Request $request)
+    {
+        $course_id = $request->input('course_id');
+        $course_template_id = $request->input('child');
+        $parent_course_structure_id = $request->input('parent_course_structure_id');
+        $lavel_option = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$course_template_id)->where('parent_course_structure_id',$parent_course_structure_id)->get();
+
+        return response()->json($lavel_option);
+
+
+    }
+
+    public function getGroupStructure(Request $request)
+    {
+        $question_paper_master_id = $request->input('question_paper_master_id');
+        $paper_structure_details_id = $request->input('paper_structure_details_id');
+        $paper_structure_details_info = PaperStructureDetailsModel::where('paper_structure_details_id',$paper_structure_details_id)->first();
+        $get_question =QuestionPaperIntegrateQuestionModel::getGroupInfo($question_paper_master_id); 
+
+
+        $new_qua ='';
+        $new_qua .= '<table id="group_question_table" class="table table-bordered table-striped table-responsive display nowrap">';
+
+        $new_qua .= '<thead>';
+        $new_qua .= '<tr>';
+        $new_qua .= '<th>';#</th>
+        $new_qua .= '<th>Select<br><input class="form-check-input" type="checkbox" value="" id=""></th>';
+        $new_qua .= '<th>'. __('adminstaticword.question').'</th>';
+
+        $new_qua .= '<th>'. __('adminstaticword.Weightage').'</th>';
+
+        if($paper_structure_details_info->have_negative_marks == 'on')
+        $new_qua .= '<th>'. __('adminstaticword.Negative_marks_p').'</th>';
+
+        if($paper_structure_details_info->have_partial_marks == 'on')
+        $new_qua .= '<th>'. __('adminstaticword.Partial_marks_p').'</th>';
+
+        $new_qua .= '<th>'.__('adminstaticword.view').'</th>';
+
+        $new_qua .= '</tr>';
+        $new_qua .= '</thead>';
+
+        $new_qua .= '<tbody>';
+
+        
+        foreach ($get_question as $key => $value) {
+            
+        
+        $new_qua .= '<tr>';
+        
+        $new_qua .= '<td></td>';
+
+        $new_qua .= '<td><input class="form-check-input"  type="checkbox" name="question_id[]"  value="'.$value->question_id.'"></td>';
+        $new_qua .= '<td>'.strip_tags($value->question_txt).'</td>';
+        $new_qua .= '<td><input value="'.$paper_structure_details_info->weightage.'" required="required" name="weightage[]" type="text" class="form-control clear_txt" placeholder=""/></td>'; 
+
+
+        if($paper_structure_details_info->have_negative_marks == 'on')
+        $new_qua .= '<td><input value="'.$paper_structure_details_info->negative_marks.'"  name="negative_marks[]" type="text" class="form-control clear_txt" placeholder=""/></td>';
+
+
+        if($paper_structure_details_info->have_partial_marks == 'on')
+        $new_qua .= '<td><input value="'.$paper_structure_details_info->partial_marks.'"  name="partial_marks[]" type="text" class="form-control clear_txt" placeholder=""/></td>';
+
+
+        $new_qua .= '<td>';
+        $new_qua .= '<a data-toggle="modal" data-target="#myModalJ" class="btn btn-success btn-sm view_qustion" href="#" model-data="">';
+        $new_qua .= '<i class="fa fa-fw fa-eye"></i></a>';
+        $new_qua .= '</td>';              
+
+        $new_qua .= '</tr>';
+
+        }
+
+      
+
+        $new_qua .= '</tbody>';
+        $new_qua .= '</table>';
+
+        echo $new_qua;  
+
+    }
+
+    public function getCourseSubject(Request $request)
+    {
+
+
+
+        $course_list = Course::getInfo();
+        
+
+
+        $i = $request->input('i');
+        $new_qua = '';
+     
+                $new_qua .='<tr>';
+                $new_qua .='<td>'.$i.'</td>';
+                $new_qua .='<td>';
+
+                $new_qua .='<select class="form-control js-example-basic-single courses_id hierarch_tagging" name="courses_id[]"  required>';
+                $new_qua .='<option value="" selected >'. __('adminstaticword.Select').'</option>';
+
+
+                foreach($course_list as $key=>$value)
+                {
+
+                    $new_qua .='<option value="'.$value->id.'">'.$value->title.'</option>';
+
+                }
+
+
+                $new_qua .='</td>';
+
+
+             
+
+                
+            
+                $new_qua .='</tr>';
+                echo $new_qua;
+
+    }
+
+    public function getCourseSubjectEdit(Request $request)
+    {
+
+
+
+        $course_list = Course::getInfo();
+   
+
+
+        $i = $request->input('i');
+        $new_qua = '';
+     
+                $new_qua .='<tr>';
+                
+                $new_qua .='<td>';
+
+                $new_qua .='<select class="form-control js-example-basic-single courses_id hierarch_tagging" name="courses_id[]"  required>';
+                $new_qua .='<option value="" selected >'. __('adminstaticword.Select').'</option>';
+
+
+                foreach($course_list as $key=>$value)
+                {
+
+                    $new_qua .='<option value="'.$value->id.'">'.$value->title.'</option>';
+
+                }
+
+
+                $new_qua .='</td>';
+
+
+
+                $new_qua.='<td><input type="button" name="btn_rem_dificalty" value="Remove Course"  class="btn btn-danger bW remove_course"><td>';
+
+                
+            
+                $new_qua .='</tr>';
+                echo $new_qua;
+
+    }
+
+    public function image_uploader(Request $request)
+    {
+        $CKEditor = $request->input('CKEditor');
+        $CKEditorFuncNum = $request->input('CKEditorFuncNum');
+        return view('media.index',compact('CKEditor','CKEditorFuncNum'));
+    }
+
+    public function ckeditor_upload(Request $request)
+    {
+        $base64image = $request->input('base64image');
+        $fileName = "cke-".time().".png";
+        $path = public_path('ckeditor/' . $fileName);
+        Image::make(file_get_contents($base64image))->save($path);
+        $url = asset('ckeditor/'.$fileName); 
+        return response()->json(['status'=>1, 'url'=> $url]);
+    }
+
+    
+
+
+    public function programTearmCourse(Request $request)
+    {
+
+        $term_id =$request->input('term_id');
+        $program_id =$request->input('program_id');
+        $result = Course::programTearmCourse($program_id,$term_id);
+        return response()->json($result);
+
+    }
+
+
+    public function courseSection(Request $request)
+    {
+
+        $course_id =$request->input('course_id');
+        $result = SectionModel::courseSection($course_id);
+        return response()->json($result);
+
+    }
+
+    public function sectionTeacher(Request $request)
+    {
+
+ 
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+        $result = SectionModel::sectionTeacher($course_id,$section_id);
+        return response()->json($result);
+
+    }
+
+    public function getCourseByProgramTerm(Request $request)
+    {
+        $program_id = $request['program_id'];
+        $term_id = $request['term_id'];
+        if($program_id || $term_id)
+        {
+            $course = Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
+                                            ->join('users as u','cs.user_id','u.id');
+            if($program_id && $term_id) {
+                $course = $course->where('courses.program_id', $program_id);
+                $course = $course->where('courses.term_id', $term_id);
+            }
+            else if($program_id && !$term_id) {
+                $course = $course->where('courses.program_id', $program_id);
+            }
+            else {
+                $course = $course->where('courses.term_id', $term_id);
+            }
+            $course = $course->where('courses.client_id', Auth::User()->client_id)
+                                            ->where('courses.is_active', 'y')
+                                            ->where('cs.user_id', Auth::User()->id)
+                                            ->pluck('courses.title','courses.id')->all();
+        }
+        return response()->json($course);
+    }
+
+    public function getCourseByProgramTermUser(Request $request)
+    {
+        $program_id = $request['program_id'];
+        $term_id = $request['term_id'];
+        if($program_id || $term_id)
+        {
+            $course = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
+                                            ->join('users as u','cs.user_id','u.id');
+            if($program_id) {
+                $course = $course->where('courses.program_id', $program_id);
+                $course = $course->where('courses.term_id', $term_id);
+            }
+            if($term_id) {
+                $course = $course->where('courses.program_id', $program_id);
+            }
+           
+            $course = $course->where('courses.client_id', Auth::User()->client_id)
+            ->where('courses.is_active', 'y');
+            if(Auth::User()->type == 't')
+            {
+            $course = $course->where('cs.user_id', Auth::User()->id);
+            }
+
+
+            $course = $course->pluck('courses.title','courses.id')->all();
+        }
+        return response()->json($course);
+    }
+
+    public function getExamByCourse(Request $request)
+    {
+            $id = $request['id'];
+            $exams = DB::table('adm_tran_examination as e')
+                                    ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
+                                    ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+                                    ->join('users as u','aes.student_id','u.id')
+                                    ->where('ed.course_id', $id)
+
+
+                                    ->where('e.client_id', Auth::User()->client_id)
+                                    ->where('e.is_active', 'y');
+
+                                    if(Auth::User()->user_type == 's')
+                                    {
+                                        $exams =  $exams->where('aes.student_id', Auth::User()->id);
+                                    }
+
+                                   
+
+                                    $exams =  $exams->pluck('e.name','e.examination_id')->all();
+            return response()->json($exams);
+    }
+
+
+
+    public function getCourseByTerm(Request $request)
+    {
+
+        $term_id = $request['id'];
+        $course = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
+                                            ->where('cs.term_id', $term_id)
+                                            ->where('courses.client_id', Auth::User()->client_id);
+                                            //->where('courses.is_active', 'y');
+
+                                            if(Auth::User()->user_type != 's')
+                                            {
+                                                $course = $course->where('cs.user_id', Auth::User()->id);
+                                            }
+                                            
+                                            $course = $course->pluck('courses.title','courses.id')->all();
+        return response()->json($course);
+    }
+
+    public function getSectionByCourse(Request $request)
+    {
+        $course_id = $request['id'];
+        $course = SectionModel::join('adm_trn_course_user as cs','cs.section_id','adm_mst_section.section_id')
+                                            ->where('cs.course_id', $course_id)
+                                            ->where('cs.client_id', Auth::User()->client_id)
+                                            ->where('adm_mst_section.client_id', Auth::User()->client_id)
+                                            ->where('adm_mst_section.is_active', 'y');
+                                            if( Auth::User()->type == 't')
+                                            {
+                                            $course =  $course->where('cs.user_id', Auth::User()->id);  
+                                            }
+
+                                            
+                                            $course =  $course->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+        return response()->json($course);
+    }
+
+    public function global_search(Request $request)
+    {
+        $users = [];
+        $courses = [];
+        $modules = [ 
+            ["name" => "Dashboard", "icon" => "ti-dashboard", "url" => route('admin.index')]
+        ];
+        if(Auth::User()->user_type == 't')
+        {
+            $modules[] = ["name" => "Course",                   "icon" => "ti-writing",         "url" => route('teacher.course.index')];
+            $modules[] = ["name" => "Question Bank",            "icon" => "ti-clipboard-list",  "url" => route('teacher.question.index')];
+            $modules[] = ["name" => "Examination",              "icon" => "ti-clipboard-list",  "url" => route('teacher.examination.index')];
+            $modules[] = ["name" => "Routine",                  "icon" => "ti-calendar-stats",  "url" => route('teacher.routine.index')];
+            $modules[] = ["name" => "Holiday",                  "icon" => "ti-stack-2",         "url" => route('teacher.holiday.index')];
+            $modules[] = ["name" => "Announcement",             "icon" => "ti-speakerphone",    "url" => route('teacher.announcement.index')];
+            $modules[] = ["name" => "Report - Course Activity", "icon" => "ti-chart-pie-3",     "url" => route('teacher.reports.course_activity')];
+            $modules[] = ["name" => "Report - Course Progress", "icon" => "ti-chart-pie-3",     "url" => route('teacher.reports.course_progress')];
+            $modules[] = ["name" => "Report - Attendance",      "icon" => "ti-chart-pie-3",     "url" => route('teacher.reports.attendance')];
+            
+            
+            //Find Course
+            $all_courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->join('users as u','cu.user_id','u.id')
+                    ->where('cu.user_id',Auth::User()->id)
+                    ->groupBy('courses.id')
+                    ->get(['courses.id', 'courses.course_code', 'courses.title', 'courses.preview_image']);
+            foreach($all_courses as $each_course)
+            {
+                $shortname = strtoupper(substr($each_course->title, 0, 1));
+                $courses[] = array(
+                    'name' => $each_course->title,
+                    'subtitle' => $each_course->course_code,
+                    'src' => ($each_course->preview_image && file_exists(AWS_PATH.'/course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                    'url'  => route('teacher.course.content',$each_course->id)
+                ); 
+            }
+        }
+        else if(Auth::User()->user_type == 's')
+        {
+            $modules[] = ["name" => "Course",                       "icon" => "ti-writing",         "url" => route('student.course.index')];
+            $modules[] = ["name" => "Examination",                  "icon" => "ti-clipboard-list",  "url" => route('myexams.show')];
+            $modules[] = ["name" => "Routine",                      "icon" => "ti-calendar-stats",  "url" => route('student.routine.index')];
+            $modules[] = ["name" => "Holiday",                      "icon" => "ti-stack-2",         "url" => route('student.holiday.index')];
+            $modules[] = ["name" => "Announcement",                 "icon" => "ti-speakerphone",    "url" => route('student.announcement.index')];
+            $modules[] = ["name" => "Report - Examination",         "icon" => "ti-chart-pie-3",     "url" => route('student.reports.exam')];
+            $modules[] = ["name" => "Report - Course Performance",  "icon" => "ti-chart-pie-3",     "url" => route('student.reports.course')];
+            $modules[] = ["name" => "Report - Exam Leaderboard",    "icon" => "ti-chart-pie-3",     "url" => route('student.reports.exam_leaderboard')];
+            $modules[] = ["name" => "Report - Term",                "icon" => "ti-chart-pie-3",     "url" => route('student.reports.term')];
+            $modules[] = ["name" => "Report - Attendance",          "icon" => "ti-chart-pie-3",     "url" => route('student.reports.attendance')];
+
+            //Find Course
+            $all_courses = DB::table('adm_tran_course_student as course_students')
+                        ->join('users','course_students.user_id','users.id')
+                        ->join('courses', 'course_students.course_id', '=', 'courses.id')
+                        ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
+                        ->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
+                            $join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
+                                ->whereNotNull('course_structure_content_sessions.course_content_id');
+                        })
+                        ->leftJoin('adm_tran_course_content as course_contents', 'course_contents.course_content_id', '=', 'course_structure_content_sessions.course_content_id')
+                        ->leftJoin('adm_tran_course_student_performance as course_student_performances', function ($join) {
+                            $join->on('course_student_performances.course_structure_content_session_id', '=', 'course_structure_content_sessions.course_structure_content_session_id')
+                                ->where('course_students.user_id', '=', Auth::User()->id)
+                                ->on('course_student_performances.student_id', '=', 'course_students.user_id');
+                        })
+                        // -----For instructor----- // 
+                        ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                        ->leftJoin('users as u','cu.user_id','u.id')
+                        // -----For instructor----- // 
+                        ->whereNotNull('course_contents.course_content_id')
+                        ->where('courses.is_active', '=', 'y')
+                        ->where('course_students.user_id', '=', Auth::User()->id)
+                        ->where('courses.client_id', '=' , Auth::User()->client_id)
+                        ->groupBy('course_students.course_student_id')
+                        ->get(['courses.id', 'courses.course_code', 'courses.title', 'courses.preview_image']);
+            foreach($all_courses as $each_course)
+            {
+                $shortname = strtoupper(substr($each_course->title, 0, 1));
+                $courses[] = array(
+                    'name' => $each_course->title,
+                    'subtitle' => $each_course->course_code,
+                    'src' => ($each_course->preview_image && file_exists(AWS_PATH.'/course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                    'url'  => route('teacher.course.content',$each_course->id)
+                ); 
+            }
+        }
+        else
+        {
+            $modules[] = ["name" => "Master Setup",                 "icon" => "ti-settings",       "url" => route('master_setup.index')];
+            $modules[] = ["name" => "Academic Structure",           "icon" => "ti-sitemap",        "url" => route('academic_structure.group.index')];
+            $modules[] = ["name" => "User - Staffs",                "icon" => "ti-users",          "url" => route('user.index')];
+            $modules[] = ["name" => "User - Teachers",              "icon" => "ti-users",          "url" => route('adminteacher.index')];
+            $modules[] = ["name" => "User - Students",              "icon" => "ti-users",          "url" => route('student.index')];
+            $modules[] = ["name" => "Role & Permission",            "icon" => "ti-click",          "url" => route('role.index')];
+            $modules[] = ["name" => "Programs",                     "icon" => "ti-stack-2",        "url" => route('courseprogram.index')];
+            $modules[] = ["name" => "Terms",                        "icon" => "ti-stack-2",        "url" => route('terms.index')];
+            $modules[] = ["name" => "Holiday",                      "icon" => "ti-stack-2",        "url" => route('holiday.index')];
+            $modules[] = ["name" => "Curriculum - Course Template", "icon" => "ti-writing",        "url" => route('coursetemplate.index')];
+            $modules[] = ["name" => "Curriculum - Course Master",   "icon" => "ti-writing",        "url" => route('course-mst.index')];
+            $modules[] = ["name" => "Curriculum - Active Course",   "icon" => "ti-writing",        "url" => route('course.index')];
+            $modules[] = ["name" => "Routine - OMP",                "icon" => "ti-clipboard-list", "url" => route('omp.index')];
+            $modules[] = ["name" => "Routine - Schedule",           "icon" => "ti-clipboard-list", "url" => route('routine.route_schedule')];
+            $modules[] = ["name" => "Routine - Calendar",           "icon" => "ti-calendar",       "url" => route('routine.index')];
+
+            // Find Users
+            $all_users = User::where('client_id', Auth::User()->client_id)->get(['id','fname','lname','user_img','user_type']);
+            foreach($all_users as $each_user)
+            {
+                $subtitle = 'Client';
+                $route_profile = 'user.profile';
+                if($each_user->user_type=='t') {
+                    $subtitle = 'Teacher';
+                    $route_profile = 'adminteacher.profile'; 
+                } else if($each_user->user_type=='s') {
+                    $subtitle = 'Student';
+                    $route_profile = 'student.profile';
+                } else if($each_user->user_type=='op') {
+                    $subtitle = 'Admin';
+                    $route_profile = 'user.profile';
+                }
+                $users[] = array(
+                    'name' => $each_user->fname.' '.$each_user->lname,
+                    'subtitle' => $subtitle,
+                    'src' => ($each_user->user_img && file_exists(AWS_PATH.'/profile_img/'.$each_user->user_img)) ? AWS_PATH_SHOW."/profile_img/".$each_user->user_img : Avatar::create($each_user->short_name)->toBase64(),
+                    'url'  => route($route_profile,$each_user->id)
+                ); 
+            }
+            //Find Course
+            $all_courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->groupBy('id')
+                    ->get(['id', 'course_code', 'title', 'preview_image']);
+            foreach($all_courses as $each_course)
+            {
+                $shortname = strtoupper(substr($each_course->title, 0, 1));
+                $courses[] = array(
+                    'name' => $each_course->title,
+                    'subtitle' => $each_course->course_code,
+                    'src' => ($each_course->preview_image && file_exists(AWS_PATH.'/course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                    'url'  => route('course.content',$each_course->id)
+                ); 
+            }
+            
+        }
+        $search_data = [
+            "modules" => $modules,
+            "users" => $users,
+            "courses" => $courses
+        ];
+        return response()->json($search_data);
+    }
+
+
+    public function content_search(Request $request, $id)
+    {
+        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+                                                        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
+                                                        [
+                                                            'course_structure_content_session_id',
+                                                            'adm_tran_course_content.media_title',
+                                                            'adm_mst_media_type.icon'
+                                                        ]);
+        $content_array = [];
+        foreach($contents as $content) {
+            $content_array[] = array(
+                'name' => $content->media_title,
+                'icon' => 'ti-'.$content->icon,
+                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
+            ); 
+        }
+        $search_data = [
+        "content" => $content_array 
+        ];
+        return response()->json($search_data);
+    }
+} 
+
+ 

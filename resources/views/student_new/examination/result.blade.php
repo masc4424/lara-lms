@@ -21,6 +21,8 @@
 @php Session::forget('success'); @endphp
 @endif
 
+      @if(($exam_per_info->result_publish_type == 'ba' && $exam_per_info->result_process_status == 'c') || ($exam_per_info->result_publish_type != 'ba' && strtotime(date('Y-m-d H:m:s')) > strtotime($exam_per_info->end_at)))
+
       <div class="tab-content px-0">
         <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
           <div class="row">
@@ -31,20 +33,24 @@
                     <h5 class="mb-0"> My Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
                   </div>
                   <div class="me-4">
+
+
                     <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}<sub>/{{count($Rank_list)}}</sub></span> </h5>
                   </div>
                   <div class="me-4">
+
                     <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                   <div>
-                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]['get_marks']}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    
+                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
-         {{--       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
-                  <i class="ti ti-download me-1"></i>Download Report
-                </a> !--}}
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <i class="ti ti-download me-1"></i>Download Report
+                </a> 
 
-                <a href="{{route('myexams.view_exam_paper')}}" class="btn btn-primary waves-effect waves-light form-open">
+                <a href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open">
                   View Exam Paper
                 </a>
               </div>
@@ -59,7 +65,7 @@
                   <th class="border-bottom">Correct</th>
                   <th class="border-bottom">Incorrect</th>
                   <th class="border-bottom">Not Attempted</th>
-                  <th class="border-bottom">Time Taken</th>
+                  {{-- <th class="border-bottom">Time Taken</th> !--}}
                 </tr>
               </thead>
               <tbody>
@@ -71,7 +77,7 @@
                   <td class="py-3">{{$my_rank->get_incorrect}}<sub>/{{$my_rank->total_question}}</sub></td>
                   <td class="py-3">{{$my_rank->not_attempted}}<sub>/{{$my_rank->total_question}}</sub></td>
 
-                  <td class="py-3">5 min<sub>/{{$exam_info->duration}} min</sub></td>
+                  {{-- <td class="py-3">5 min<sub>/{{$exam_info->duration}} min</sub></td> !--}}
                 </tr>
               </tbody>
             </table>
@@ -129,7 +135,7 @@
                     <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                   <div>
-                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]['get_marks']}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
                 <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
@@ -151,18 +157,18 @@
 
                 @foreach($Rank_list as $key=>$value)
                 <tr>
-                  <td><div class="d-flex justify-content-start align-items-center user-name">{{$value['student_rank']}}</div></td>
+                  <td><div class="d-flex justify-content-start align-items-center user-name">{{$value->student_rank}}</div></td>
                   <td>
                     <div class="d-flex justify-content-start align-items-center user-name">
                       <div class="avatar-wrapper">
                         <div class="avatar me-2"><img src='{{asset(theme."assets/img/avatars/2.png")}}' alt="Avatar" class="rounded-circle"></div>
                       </div>
                       <div class="d-flex flex-column">
-                        <span class="emp_name text-truncate">{{$value['fname']}} {{$value['mname']}} {{$value['lname']}} </span>
+                        <span class="emp_name text-truncate">{{$value->full_name}}</span>
                       </div>
                     </div>
                   </td>
-                  <td><div class="d-flex justify-content-start align-items-center user-name">{{$value['get_marks']}}</div></td>
+                  <td><div class="d-flex justify-content-start align-items-center user-name">{{$value->get_marks}}</div></td>
                 </tr>
                 @endforeach
                 
@@ -171,9 +177,16 @@
           </div>
         </div>
       </div>
-     
+
+
+      @endif
+
+
+
 
 <div class="card">
+
+  @if($result_summary_details)
   <div class="table-responsive text-nowrap">
     <table class="table">
       <thead>
@@ -184,7 +197,7 @@
           <th>{{ __('adminstaticword.Correct') }}</th>
           <th>{{ __('adminstaticword.In') }} {{ __('adminstaticword.Correct') }}</th>
           <th>{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Attempted') }}</th>
-          <th>{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Taken') }}</th>
+          {{-- <th>{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Taken') }}</th> !--}}
           <th class="text-center">{{ __('adminstaticword.Result') }}</th>
         </tr>
       </thead>
@@ -196,7 +209,7 @@
               <td><b>{{$value->get_correct}}/</b>{{$value->total_question}}</td>
               <td><b>{{$value->get_incorrect}}/</b>{{$value->total_question}}</td>
               <td><b>{{$value->not_attempted}}/</b>{{$value->total_question}}</td>
-              <td><b>23/</b>90 min</td>
+              {{-- <td><b>23/</b>90 min</td> !--}}
               @if($value->pass_marks <= $value->get_marks)
               <td class="text-center"><sapan class="text-success">Pass</sapan></td>
               @else
@@ -208,7 +221,12 @@
             </tbody>
     </table>
   </div>
+  @else
+    <p class="p-5 text-danger">Result Not to Publish</p>
+  @endif
 </div>
+
+
 @endsection
 
 @section('scripts')

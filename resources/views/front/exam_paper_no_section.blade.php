@@ -6,7 +6,7 @@
     display: flex;
 }
 </style>
-<section class="exam-instruction pb-3" id="exam_panel">
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
@@ -111,7 +111,7 @@
 					<div class="exam-question-section">
 						@foreach($examination_questions as $question)
 						<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$question->examination_configuration_details_id}}">
-							@include('front.exam_paper_question', [$question])
+							@include('front.exam_paper_question_ais', [$question])
 						</div>
 						@endforeach
 					</div>
@@ -206,5 +206,4 @@
 @include('theme.scripts')
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
-<script src="{{ url('student/js/exam_paper_common.js')}}"></script>
-<script src="{{ url('student/js/exam_paper_no_section.js')}}"></script>
+<script src="{{ url('theme/assets/page/common/examination.js')}}"></script>

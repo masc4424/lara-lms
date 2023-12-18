@@ -92,7 +92,11 @@ class ExaminationModel extends Model
 		$sql = "SELECT
     ecd.group_name,
     ec.configuration_name,
-    sum(COALESCE(rd.weightage)) as get_marks,
+    sum(COALESCE(rd.weightage)) as get_marks_,
+     sum(COALESCE(rd.negative_marks)) as negative_marks,
+
+    sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+
     if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
     sum(if(rd.answer_status='c',1,0)) as get_correct,
     ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
