@@ -32,7 +32,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
     Route::get('/exam-result/{id}', 'StudentExaminationController@exam_result')->name('myexams.result');
 
-    Route::get('/view-exam-paper', 'StudentExaminationController@view_exam_paper')->name('myexams.view_exam_paper');
+    Route::any('/view-exam-paper/{id}', 'StudentExaminationController@view_exam_paper')->name('myexams.view_exam_paper');
 
     Route::get('/print-view-exam-paper', 'StudentExaminationController@print_view_exam_paper')->name('myexams.print_view_exam_paper');
 

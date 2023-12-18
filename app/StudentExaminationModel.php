@@ -10,6 +10,7 @@ use DB;
 class StudentExaminationModel extends Model
 {
 	protected $table = 'adm_tran_student_examination';
+	protected $primaryKey = 'student_examination_id';
 
 	public Static function get_student_examination($student_id,$search_param=array())
 	{
