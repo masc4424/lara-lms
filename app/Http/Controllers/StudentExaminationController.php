@@ -226,14 +226,35 @@ class StudentExaminationController extends Controller
 
     public function start_exam()
     {
-     
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
+        $student_id = Auth::user()->id;
+        $student_role = Auth::user()->role;
+        $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
+        $update_data = array(
+            'time_elapsed' => NULL,
+            'total_time_elapsed' => $assign_exam_data->total_time_elapsed + $assign_exam_data->time_elapsed,
+            'updated_by' => Auth::user()->id
+        );
+        AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
+        if(Auth::user()->user_type != 's' && Gate::check('myexams.preprocessing')) 
+        {
+            $current_exam = StudentExaminationModel::get_student_examination($student_id, $exam_session['examination_id'])->first();
+        } else if(Auth::user()->user_type == 's') {
+            $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$exam_session['examination_id']])->first();
+        }
+        if(!$current_exam) {
+            return redirect()->back();
+        }
+        $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
+        $exam_session = ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed];
+        Session::put('exam_session', $exam_session);
         if(empty($exam_session)) {
             return redirect()->route('myexams.show');
         }
         $student_id = Auth::user()->id;
         $exam_session['exam_start_time'] = $current_datetime;
+        AssignExamStudentModel::where('examination_id',$exam_session['examination_id'])->where('student_id',$student_id)->update(['start_time'=>$current_datetime]);
         Session::put('exam_session',$exam_session);
         $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
                                         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
@@ -257,7 +278,8 @@ class StudentExaminationController extends Controller
                         }
                     }
                 }
-                return view('front.exam_paper_sectional_non_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload'));
+              
+                return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload'));
             }
             else
             {
@@ -273,10 +295,17 @@ class StudentExaminationController extends Controller
                 }
                 $exam_session['duration'] = (int)$duration.':00';
                 Session::put('exam_session',$exam_session);
-                return view('front.exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload'));
+
+           
+                return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload')); 
             }
         } else {
-            return view('front.exam_paper_no_section',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
+
+
+
+            //return view('front.exam_paper_no_section',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
+
+            return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
         }
     }
 
@@ -366,7 +395,7 @@ class StudentExaminationController extends Controller
         return Response::json($data);
     }
 
-    public function resume_exam(Request $request, $id)
+    public function resume_exam(Request $request,$slug,$id)
     {
         $student_id = Auth::user()->id;
         if(Auth::user()->user_type != 's' && Gate::check('myexams.preprocessing')) {
@@ -378,10 +407,11 @@ class StudentExaminationController extends Controller
             'is_paused' => 'n',
             'updated_by' => Auth::user()->id
         );
-        AssignExamStudentModel::where('assign_exam_student_id', $current_exam->assign_exam_student_id)->update($update_data);
         if(!$current_exam) {
             return redirect()->back();
         }
+        AssignExamStudentModel::where('assign_exam_student_id', $current_exam->assign_exam_student_id)->update($update_data);
+        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$id])->first();
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
         Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
         return redirect()->route('myexams.start');
@@ -391,9 +421,12 @@ class StudentExaminationController extends Controller
     {
         $current_datetime = date('Y-m-d H:i:s');
         $to_time = strtotime($current_datetime);
-        $from_time = strtotime($exam_session['exam_start_time']);
+        $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
+        $from_time = strtotime($assign_exam_data->start_time); 
+        $time_elapsed = round(abs($to_time - $from_time) / 60);
+        $time_elapsed = ($time_elapsed==0) ? 1 : $time_elapsed;
         $update_data = array(
-            'time_elapsed' => round(abs($to_time - $from_time) / 60),
+            'time_elapsed' => $time_elapsed,
             'updated_by' => Auth::user()->id
         );
         AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);

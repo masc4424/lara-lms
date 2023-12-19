@@ -109,7 +109,7 @@ onlineExam = new function() {
       var delay = minutes*60*1000;
       setTimeout(function(){ 
         onlineExam.saveAnswer().then(
-          function(value) {window.location.href = APP_URL+'/end-exam';}
+          function(value) {sessionStorage.setItem("isExamStart", "n"); window.location.href = APP_URL+'/end-exam';}
         );
       }, delay);
       setInterval(function() {
@@ -206,7 +206,7 @@ onlineExam = new function() {
         onlineExam.startSectionalTimer();
       } else {
         onlineExam.saveAnswer().then(
-          function(value) {window.location.href = APP_URL+'/end-exam'; }
+          function(value) {sessionStorage.setItem("isExamStart", "n"); window.location.href = APP_URL+'/end-exam'; }
         );
       }
     }
@@ -472,6 +472,7 @@ onlineExam = new function() {
         allowEscapeKey: false
       }).then((result) => {
         if (result.isConfirmed) {
+          sessionStorage.setItem("isExamStart", "n");
           window.location.href = APP_URL+'/student/resume-exam/8';
         } else {
           alert('Leave');
@@ -493,6 +494,7 @@ onlineExam = new function() {
         }).then((result) => {
           /* Read more about isConfirmed, isDenied below */
           if (result.isConfirmed) {
+            sessionStorage.setItem("isExamStart", "n");
             window.location.href = APP_URL+'/end-exam';
           }
         })
