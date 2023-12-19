@@ -101,15 +101,20 @@ onlineExam = new function() {
       //by parsing integer, I avoid all extra string processing
       var minutes = parseInt(timer[0],10);
       var seconds = parseInt(timer[1],10);
-      var delay = minutes*60*1000; 
+      var delay = minutes*60*1000;
       setTimeout(function(){ 
-        this.saveAnswer().then(
+        onlineExam.saveAnswer().then(
           function(value) {window.location.href = APP_URL+'/end-exam';}
         );
       }, delay);
       setInterval(function() {
         --seconds;
-        minutes = (seconds < 0) ? --minutes : minutes;
+        if(seconds < 0) {
+          minutes = --minutes;
+          onlineExam.saveAnswer();
+        } else {
+          minutes = minutes;
+        }
         if (minutes < 0) clearInterval(interval);
         seconds = (seconds < 0) ? 59 : seconds;
         seconds = (seconds < 10) ? '0' + seconds : seconds;

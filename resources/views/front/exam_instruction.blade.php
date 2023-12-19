@@ -70,3 +70,4 @@
 
 <div class="clearfix"></div>
 @include('theme.scripts')
+@include('theme.bottom')

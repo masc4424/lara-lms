@@ -222,3 +222,4 @@
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
 <script src="{{ url('theme/assets/page/common/examination.js')}}"></script>
+@include('theme.bottom')

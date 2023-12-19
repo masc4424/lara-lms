@@ -1,3 +1,5 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
 @if(env('GOOGLE_TAG_MANAGER_ENABLED') == 'true' && env('GOOGLE_TAG_MANAGER_ID') == !NULL)
 @include('googletagmanager::head')
@@ -116,3 +118,4 @@ if(Schema::hasTable('color_options')){
 
 @yield('custom-head')
 </head>
+<body onLoad="noBack();" onpageshow="if (event.persisted) noBack();" onUnload="">
