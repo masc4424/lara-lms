@@ -11,7 +11,9 @@ use Auth;
 use Redirect;
 use Session;
 use Cookie;
+use Avatar;
 
+use App\User;
 use App\QuestionModel;
 use App\QuestionTypeModel;
 use App\QuestionDifficultyModel;
