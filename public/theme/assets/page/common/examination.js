@@ -508,7 +508,7 @@ $(document).ready(function() {
   let isExamStart = sessionStorage.getItem("isExamStart");
   if(isExamStart == 'y') {
     sessionStorage.setItem("isExamStart", "n");
-    window.location.href = APP_URL+'/exam_setup';
+    window.location.href = APP_URL+'/dashboard';
   } else {
     sessionStorage.setItem("isExamStart", "y");
   }
