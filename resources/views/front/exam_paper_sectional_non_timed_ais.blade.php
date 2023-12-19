@@ -91,7 +91,7 @@
 															</div>
 															<div class="row">
 																<div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-answered">0</button> {{ __('frontstaticword.Answered') }}</div>
-																<div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-not-answered">0</button> {{ __('frontstaticword.Marked') }}</div>
+																<div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-not-answered">0</button> Marked for review</div>
 															</div>
 															
 														</div>

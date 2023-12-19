@@ -21,6 +21,8 @@
 @php Session::forget('success'); @endphp
 @endif
 
+@if(5==6)
+
       @if(($exam_per_info->result_publish_type == 'ba' && $exam_per_info->result_process_status == 'c') || ($exam_per_info->result_publish_type != 'ba' && strtotime(date('Y-m-d H:m:s')) > strtotime($exam_per_info->end_at)))
 
       <div class="tab-content px-0">
@@ -46,6 +48,8 @@
                     <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
+
+                {{-- 
                 <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                 <i class="ti ti-download me-1"></i>Download Report
                 </a> 
@@ -53,6 +57,7 @@
                 <a href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open">
                   View Exam Paper
                 </a>
+                !--}}
               </div>
             </div>
           </div>
@@ -126,7 +131,9 @@
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="me-4">
+                    {{--
                     <h5 class="mb-0"> My Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
+                    !--}}
                   </div>
                   <div class="me-4">
                     <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}</span> </h5>
@@ -181,6 +188,8 @@
 
       @endif
 
+@endif      
+
 
 
 
@@ -198,7 +207,7 @@
           <th>{{ __('adminstaticword.In') }} {{ __('adminstaticword.Correct') }}</th>
           <th>{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Attempted') }}</th>
           {{-- <th>{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Taken') }}</th> !--}}
-          <th class="text-center">{{ __('adminstaticword.Result') }}</th>
+          {{-- <th class="text-center">{{ __('adminstaticword.Result') }}</th> !--}}
         </tr>
       </thead>
       <tbody>
@@ -210,11 +219,13 @@
               <td><b>{{$value->get_incorrect}}/</b>{{$value->total_question}}</td>
               <td><b>{{$value->not_attempted}}/</b>{{$value->total_question}}</td>
               {{-- <td><b>23/</b>90 min</td> !--}}
+              {{-- 
               @if($value->pass_marks <= $value->get_marks)
               <td class="text-center"><sapan class="text-success">Pass</sapan></td>
               @else
               <td class="text-center"><sapan class="text-danger">Faild</sapan></td>
               @endif
+              !--}}
               </tr>
               @endforeach
               
