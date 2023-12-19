@@ -144,9 +144,9 @@
         </div>
         <div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
           <div class="row">
-            <div class="col-md-2 col-sm-6 col-xs-6 text-md-left">
+         {{--   <div class="col-md-2 col-sm-6 col-xs-6 text-md-left">
               <button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="prev"><i class="fa fa-chevron-left mr-2"></i> {{ __('frontstaticword.Previous') }}</button>
-            </div>
+            </div> !--}}
           <div class="col-md-5 col-sm-12 text-md-center">
 
             <a target="_blank" href="{{ route('myexams.print_view_exam_paper') }}" type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1">{{ __('frontstaticword.Print') }} {{ __('frontstaticword.View') }}</a>
@@ -155,9 +155,9 @@
            {{--       <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>
               <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button>!--}}
             </div>  
-            <div class="col-md-5 col-sm-6 col-xs-6 text-md-right">
+         {{--   <div class="col-md-5 col-sm-6 col-xs-6 text-md-right">
               <button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="next">{{ __('frontstaticword.Next') }} <i class="fa fa-chevron-right ml-2"></i></button>
-            </div>
+            </div> !--}}
           {{--  <div class="col-md-3 text-md-right ">
               <button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" id="instruction"><i class="fa fa-info-circle"></i></button>
              
@@ -228,4 +228,4 @@
 @include('theme.scripts')
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
-<script src="{{ url('theme/assets/page/common/examination.js')}}"></script>   
+<script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>

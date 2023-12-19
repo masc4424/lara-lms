@@ -80,50 +80,22 @@ onlineExam = new function() {
     }
   }
 
-  this.fullScreen = function() {
-    var elem = document.getElementById("exam_panel");
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen();
-    } else if (elem.webkitRequestFullscreen) { /* Safari */
-      elem.webkitRequestFullscreen();
-    } else if (elem.msRequestFullscreen) { /* IE11 */
-      elem.msRequestFullscreen();
-    }
-  }
-
   this.closeBrowser = function() {
     return "Any string value here forces a dialog box to \n" + 
           "appear before closing the window.";
   }
 
   this.initExam = function () {
-    Swal.fire({
-      title: 'Welcome',
-      text: "Please click on START button to start your exam",
-      icon: 'success',
-      showCancelButton: false,
-      confirmButtonText: 'START',
-      allowOutsideClick: false,
-      allowEscapeKey: false
-    }).then((result) => {
-      if (result.isConfirmed) {
-        document.onkeydown = function (e) {
-          return false;
-        }
-        if(onlineExam.examConfig == 'st')
-        {
-          onlineExam.startTimer();
-          onlineExam.startSectionalTimer();
-          onlineExam.checkVisitedQuestion();
-          onlineExam.fullScreen();
-        }
-        else {
-          onlineExam.startTimer();
-          onlineExam.checkVisitedQuestion();
-          onlineExam.fullScreen();
-        }
-      }
-    })
+    if(onlineExam.examConfig == 'st')
+    {
+      onlineExam.startTimer();
+      onlineExam.startSectionalTimer();
+      onlineExam.checkVisitedQuestion();
+    }
+    else {
+      onlineExam.startTimer();
+      onlineExam.checkVisitedQuestion();
+    }
   }
 
   this.startTimer = function () {
@@ -533,6 +505,13 @@ $(document).ready(function() {
   onlineExam.htmlElement.textEditor.each(function() {
     onlineExam.initCkeditor($(this).attr('id'));
   })
+  let isExamStart = sessionStorage.getItem("isExamStart");
+  if(isExamStart == 'y') {
+    sessionStorage.setItem("isExamStart", "n");
+    window.location.href = APP_URL+'/exam_setup';
+  } else {
+    sessionStorage.setItem("isExamStart", "y");
+  }
   onlineExam.initExam();
   $(".overview-toggle-btn").css({"top":((onlineExam.htmlElement.qtnOverviewSection.height()/2)-20)+"px"})
   $(".overview-toggle-btn").on('click',function() {
