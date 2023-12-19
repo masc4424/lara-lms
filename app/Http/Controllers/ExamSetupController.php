@@ -165,10 +165,10 @@ class ExamSetupController extends Controller
 
 
                 	$btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="btn btn-sm btn-icon item-edit"><button type="submit"  class="dropdown-item text-primary">questions Details </button></a>';
+                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
 
                   $btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="btn btn-sm btn-icon item-edit"><button type="submit"  class="dropdown-item text-primary">Answer Paper</button></a>';          
+                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>';          
                 
 
 

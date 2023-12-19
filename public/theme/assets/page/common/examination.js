@@ -107,9 +107,6 @@ onlineExam = new function() {
       allowEscapeKey: false
     }).then((result) => {
       if (result.isConfirmed) {
-        document.onkeydown = function (e) {
-          return false;
-        }
         if(onlineExam.examConfig == 'st')
         {
           onlineExam.startTimer();
@@ -533,6 +530,13 @@ $(document).ready(function() {
   onlineExam.htmlElement.textEditor.each(function() {
     onlineExam.initCkeditor($(this).attr('id'));
   })
+  let isExamStart = sessionStorage.getItem("isExamStart");
+  if(isExamStart == 'y') {
+    sessionStorage.setItem("isExamStart", "n");
+    window.location.href = APP_URL+'/exam_setup';
+  } else {
+    sessionStorage.setItem("isExamStart", "y");
+  }
   onlineExam.initExam();
   $(".overview-toggle-btn").css({"top":((onlineExam.htmlElement.qtnOverviewSection.height()/2)-20)+"px"})
   $(".overview-toggle-btn").on('click',function() {
