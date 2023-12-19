@@ -127,11 +127,11 @@ class LibraryController extends Controller
 
     $this->data['course_list'] = Course::getInfo();
 
-    //dd($request->input());
+ 
    
 
     if($request->isMethod('post')){
-   
+
       $validator = Validator::make($request->all(), [
         'name' => ['required',Rule::unique('adm_mst_library')->where('client_id',Auth::User()->client_id)],
        
@@ -172,7 +172,6 @@ class LibraryController extends Controller
           'created_by'=>Auth::User()->id
         ];
         $insertId = LibraryModel::insertGetId($saveData);
-
 
         $courses_id_array = $request->input('courses_id');
         $insertLibraryCourseSubject = false;
@@ -221,7 +220,9 @@ class LibraryController extends Controller
 
       }
       catch(\Throwable  $e){ 
-   
+
+        dd($e);
+    
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('library'));
