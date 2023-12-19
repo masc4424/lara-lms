@@ -80,17 +80,6 @@ onlineExam = new function() {
     }
   }
 
-  this.fullScreen = function() {
-    var elem = document.getElementById("exam_panel");
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen();
-    } else if (elem.webkitRequestFullscreen) { /* Safari */
-      elem.webkitRequestFullscreen();
-    } else if (elem.msRequestFullscreen) { /* IE11 */
-      elem.msRequestFullscreen();
-    }
-  }
-
   this.closeBrowser = function() {
     return "Any string value here forces a dialog box to \n" + 
           "appear before closing the window.";
@@ -112,12 +101,10 @@ onlineExam = new function() {
           onlineExam.startTimer();
           onlineExam.startSectionalTimer();
           onlineExam.checkVisitedQuestion();
-          onlineExam.fullScreen();
         }
         else {
           onlineExam.startTimer();
           onlineExam.checkVisitedQuestion();
-          onlineExam.fullScreen();
         }
       }
     })
