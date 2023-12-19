@@ -392,6 +392,10 @@ label.modal-title {
     color: var(--text-white-color);
 }
 
+.exam-instruction {
+    background:#ffffff
+}
+
 .exam-instruction .card {
     border:none;
 }

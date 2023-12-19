@@ -80,17 +80,50 @@ onlineExam = new function() {
     }
   }
 
-  this.initExam = function (editor) {
-    if(this.examConfig == 'st')
-    {
-      this.startTimer();
-      this.startSectionalTimer();
-      this.checkVisitedQuestion();
+  this.fullScreen = function() {
+    var elem = document.getElementById("exam_panel");
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen();
+    } else if (elem.webkitRequestFullscreen) { /* Safari */
+      elem.webkitRequestFullscreen();
+    } else if (elem.msRequestFullscreen) { /* IE11 */
+      elem.msRequestFullscreen();
     }
-    else {
-      this.startTimer();
-      this.checkVisitedQuestion();
-    }
+  }
+
+  this.closeBrowser = function() {
+    return "Any string value here forces a dialog box to \n" + 
+          "appear before closing the window.";
+  }
+
+  this.initExam = function () {
+    Swal.fire({
+      title: 'Welcome',
+      text: "Please click on START button to start your exam",
+      icon: 'success',
+      showCancelButton: false,
+      confirmButtonText: 'START',
+      allowOutsideClick: false,
+      allowEscapeKey: false
+    }).then((result) => {
+      if (result.isConfirmed) {
+        document.onkeydown = function (e) {
+          return false;
+        }
+        if(onlineExam.examConfig == 'st')
+        {
+          onlineExam.startTimer();
+          onlineExam.startSectionalTimer();
+          onlineExam.checkVisitedQuestion();
+          onlineExam.fullScreen();
+        }
+        else {
+          onlineExam.startTimer();
+          onlineExam.checkVisitedQuestion();
+          onlineExam.fullScreen();
+        }
+      }
+    })
   }
 
   this.startTimer = function () {

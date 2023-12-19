@@ -118,4 +118,4 @@ if(Schema::hasTable('color_options')){
 
 @yield('custom-head')
 </head>
-<body onLoad="noBack();" onpageshow="if (event.persisted) noBack();" onUnload="">
+<body onLoad="noBack();" onpageshow="if (event.persisted) noBack();" onUnload="" style="background:#fff;">
