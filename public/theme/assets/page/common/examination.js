@@ -157,7 +157,7 @@ onlineExam = new function() {
         this.htmlElement.btnPrev.prop('disabled',false);
         this.htmlElement.btnNext.prop('disabled',false);
         if(this.qtnCurrent==gql) {
-          btnNext.prop('disabled',true);
+          this.htmlElement.btnNext.prop('disabled',true);
         }
       }
     }
@@ -191,11 +191,11 @@ onlineExam = new function() {
         $('[data-subject-group="'+this.qtnCurrentGroup+'"]').removeClass('disabled');
         $('.nav-tabs a[href="#subject-group-'+this.qtnCurrentGroup+'"]').tab('show');
         var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").attr('data-question-id');
-        this.switchQuestion(gqf);
+        onlineExam.switchQuestion(gqf);
         clearInterval(this.sectionalInterval);
-        this.startSectionalTimer();
+        onlineExam.startSectionalTimer();
       } else {
-        this.saveAnswer().then(
+        onlineExam.saveAnswer().then(
           function(value) {window.location.href = APP_URL+'/end-exam'; }
         );
       }
@@ -614,10 +614,13 @@ onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
 })
 
 //On change subject group
-onlineExam.htmlElement.qtnGroupTab.on('shown.bs.tab', function (e) {
-  onlineExam.qtnCurrentGroup = $(e.target).data("subject-group") // activated tab
-  onlineExam.changeGroup();
-});
+if(onlineExam.examConfig == 'snt')
+{
+  onlineExam.htmlElement.qtnGroupTab.on('shown.bs.tab', function (e) {
+    onlineExam.qtnCurrentGroup = $(e.target).data("subject-group") // activated tab
+    onlineExam.changeGroup();
+  });
+}
 
 //PauseTime
 onlineExam.htmlElement.pauseTime.on('click',function() { 
@@ -637,7 +640,7 @@ onlineExam.htmlElement.pauseTime.on('click',function() {
 })
 
 //Submit Section
-$(document).on('click',onlineExam.btnSaveSection).on('click',function() { 
+$(document).on('click',onlineExam.btnSaveSection,function() { 
   Swal.fire({
     title: 'Warning!',text: "You can't switch to the previous section. Are you sure to want to complete this section?",icon: 'warning',showCancelButton: true,confirmButtonText: 'Yes',cancelButtonText: 'No'
   }).then((result) => {
