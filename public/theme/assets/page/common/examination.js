@@ -86,28 +86,16 @@ onlineExam = new function() {
   }
 
   this.initExam = function () {
-    Swal.fire({
-      title: 'Welcome',
-      text: "Please click on START button to start your exam",
-      icon: 'success',
-      showCancelButton: false,
-      confirmButtonText: 'START',
-      allowOutsideClick: false,
-      allowEscapeKey: false
-    }).then((result) => {
-      if (result.isConfirmed) {
-        if(onlineExam.examConfig == 'st')
-        {
-          onlineExam.startTimer();
-          onlineExam.startSectionalTimer();
-          onlineExam.checkVisitedQuestion();
-        }
-        else {
-          onlineExam.startTimer();
-          onlineExam.checkVisitedQuestion();
-        }
-      }
-    })
+    if(onlineExam.examConfig == 'st')
+    {
+      onlineExam.startTimer();
+      onlineExam.startSectionalTimer();
+      onlineExam.checkVisitedQuestion();
+    }
+    else {
+      onlineExam.startTimer();
+      onlineExam.checkVisitedQuestion();
+    }
   }
 
   this.startTimer = function () {
