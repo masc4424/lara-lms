@@ -971,10 +971,12 @@ function loadDT(table_id, config)
       });
       // add button and button handler
       var btn = $("<button type='button' class='btn btn-label-primary btn-icon waves-effect waves-light ms-2'><i class='ti ti-search'></i></button>");
+      $sb.next(btn).remove();
       $sb.after(btn);
       btn.on("click", function (evtObj) {
           $(table_id).DataTable().search($sb.val()).draw();
       });
+      
     },
     fnDrawCallback: function (settings) {
       $('.dataTables_filter input').attr('maxlength', 300);
