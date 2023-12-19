@@ -977,7 +977,7 @@ function loadDT(table_id, config)
       });
     },
     fnDrawCallback: function (settings) {
-      $('.dataTables_filter input').attr('maxlength', 15);
+      $('.dataTables_filter input').attr('maxlength', 300);
       if($(table_id).find('.dataTables_empty').length==0) {
         $(".create-button").removeClass('d-none')
       } else {
