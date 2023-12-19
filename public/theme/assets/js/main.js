@@ -1154,7 +1154,7 @@ function loadSelect2()
       $(this).data('placeholder');
     }
   }).on('select2:open', function() {
-    $('.select2-search__field').attr('maxlength', 30);
+    $('.select2-search__field').attr('maxlength', 300);
   });
 }
 
