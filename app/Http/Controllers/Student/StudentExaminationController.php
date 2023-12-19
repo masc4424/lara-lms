@@ -44,6 +44,8 @@ class StudentExaminationController extends Controller
     {
 
 
+
+
         $exams = DB::table('adm_tran_examination as e')
         ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
