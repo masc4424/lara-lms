@@ -44,7 +44,7 @@
 			</div>
 			<div class="card-body">
 				<div class="exam_instruction_container card-text">
-					@include('front.AIS_exam_instruction_popup', compact('exam_session'))
+					@include('front.AIS_exam_instruction_popup', [$exam_session])
 				</div>
 				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
 					<div class="row">
@@ -70,3 +70,4 @@
 
 <div class="clearfix"></div>
 @include('theme.scripts')
+@include('theme.bottom')

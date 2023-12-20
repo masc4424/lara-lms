@@ -9,7 +9,7 @@
 		<div class="question">{!! $question->question_txt !!}</div>
 	</div>
 	<div class="pull-right">
-		{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-answered">+{{(int)$question->weightage}}</button> &nbsp;<button type="button" class="btn btn-question-number-block btn-warning"> -1</button>
+		{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-answered">+{{(int)$question->weightage}}</button> &nbsp;<button type="button" class="btn btn-question-number-block btn-danger"> -1</button>
 	</div>
 	<div class="clearfix"></div>
 </div>

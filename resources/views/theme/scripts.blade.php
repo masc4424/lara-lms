@@ -188,13 +188,11 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
 
 </script>
 @endif
-
-
 <script>
-  var ONESIGNAL_APP_ID = @json(env('ONESIGNAL_APP_ID'));
-  var USER_ID = '{{  auth()->user()?auth()->user()->id:"" }}';
+  window.history.forward();
+  function noBack()
+  {
+      window.history.forward();
+  }
 </script>
-<script  src="{{ url('js/onesignal.js') }}"></script>
-
-
 @yield('custom-script')

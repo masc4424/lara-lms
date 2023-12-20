@@ -25,7 +25,7 @@ class AcademicStructureController extends Controller
   */
   public function group_list(Request $request) {
     if ($request->ajax()) {
-      $academic_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->get();
+      $academic_group = AcademicGroupModel::where('client_id',Auth::user()->client_id);
       return DataTables::of($academic_group)
               ->addIndexColumn()
               ->addColumn('action', function($row){

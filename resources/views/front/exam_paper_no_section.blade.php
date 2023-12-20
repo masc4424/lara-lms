@@ -1,5 +1,6 @@
 @section('title', 'Question Paper')
 @include('theme.head')
+
 <style type="text/css">
 .form-check-input, .form-check-label {
     cursor: pointer;
@@ -165,7 +166,7 @@
 				</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal"><i class="fa fa-close mr-1"></i> {{ __('frontstaticword.close') }}</button>
+        <button type="button" class="btn btn-secondary btn-question-action btn-clear-review" data-dismiss="modal"><i class="fa fa-eraser mr-1"></i> Clear Review</button>
         <button type="button" class="btn btn-primary btn-question-action btn-submit-review"><i class="fa fa-floppy-o mr-1"></i> {{ __('frontstaticword.SaveAndMarkReview') }}</button>
       </div>
     </div>
@@ -206,4 +207,5 @@
 @include('theme.scripts')
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
-<script src="{{ url('theme/assets/page/common/examination.js')}}"></script>
+<script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>
+@include('theme.bottom')

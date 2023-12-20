@@ -61,5 +61,5 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('teacher.examination.index')}}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/teacher/examination.js")}}'></script>
+<script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>
 @endsection

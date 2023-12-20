@@ -10,7 +10,7 @@
 }
 </style>
 
-<section class="exam-instruction pb-3" id="exam_panel">
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-type="st" data-paused="{{$exam_session['is_paused']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
@@ -92,7 +92,7 @@
 															</div>
 															<div class="row">
 																<div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-answered">0</button> {{ __('frontstaticword.Answered') }}</div>
-																<div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-not-answered">0</button> {{ __('frontstaticword.Marked') }}</div>
+																<div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-not-answered">0</button>{{-- {{ __('frontstaticword.Marked') }} !--}} Marked and Answered for review</div>
 															</div>
 														{{--	<div class="row">
 																<div class="col-sm-12 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-answered">0</button> {{ __('frontstaticword.MarkedAndAnswered') }}</div>
@@ -186,7 +186,7 @@
 				</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal"><i class="fa fa-close mr-1"></i> {{ __('frontstaticword.close') }}</button>
+				<button type="button" class="btn btn-secondary btn-question-action btn-clear-review" data-dismiss="modal"><i class="fa fa-eraser mr-1"></i> Clear Review</button>
         <button type="button" class="btn btn-primary btn-question-action btn-submit-review"><i class="fa fa-floppy-o mr-1"></i> {{ __('frontstaticword.SaveAndMarkReview') }}</button>
       </div>
     </div>
@@ -225,8 +225,7 @@
 
 <div class="clearfix"></div>
 @include('theme.scripts')
-<script src="{{ url('admin/bower_components/ckeditor/ckeditor.js')}}"></script>
-<script src="{{ url('admin/ckeditor/ckeditor.js')}}"></script>
+<script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
-<script src="{{ url('student/js/exam_paper_common.js')}}"></script>
-<script src="{{ url('student/js/exam_paper_sectional_timed.js')}}"></script>
+<script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>
+@include('theme.bottom')
