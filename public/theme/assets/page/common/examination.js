@@ -536,6 +536,11 @@ $(document).ready(function() {
   })
 });
 
+$(document).on('submit', '.examination', function(event) {
+  event.preventDefault();
+  onlineExam.htmlElement.btnNext.click();
+})
+
 //Jump any question through question overview button
 onlineExam.htmlElement.qtnNavigation.find('button').on('click',function() {
   onlineExam.switchQuestion($(this).data('question-btn-id'));
