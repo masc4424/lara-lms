@@ -44,11 +44,11 @@ body {
 	<div class="d-flex mt-4">
 		<div class="col-md-3">
 			<div class="exam-details">
-				{{--<div>No. of printed Q/Paper : 2 pgs</div>!--}}
-				<div>Q/Pattern : Answer Sheet</div>
-				<div>Exam in {{$exam_session['exam_meridiem']}}</div>
-				@if($exam_session['duration'])
-				<div>Writing Time : {{$exam_session['duration']}}</div>
+				{{--<div>No. of printed Q/Paper : 2 pgs</div> !--}}
+				{{-- <div>Q/Pattern : Answer Sheet</div> !--}}
+				<div>{{$examination_info->examinamtion_name}}</div>
+				@if($examination_info->duration)
+				<div>Writing Time : {{$examination_info->duration}}</div>
 				@endif
 			</div>
 		</div>
@@ -66,14 +66,14 @@ body {
 					<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
 					</a>
 				</div>
-				<div class="my-1"><strong>{{$exam_session['exam_name']}}</strong></div>
+				<div class="my-1"><strong>{{$examination_info->name}}</strong></div>
 				{{--<div class="my-1">Subject : English Literature (Paper-I)</div>
 				<div class="my-1"><strong>Class X</strong></div> !--}}
 			</div>
 		</div>
 		<div class="col-md-3">
 			<div class="my-1">Date : {{$exam_session['exam_date']}}</strong></div>
-			<h6 class="my-1">Full Marks : {{round($exam_session['full_marks'])}}</h6>
+			<h6 class="my-1">Full Marks : {{round($examination_info->total_marks)}}</h6>
 		</div>
 	</div>
 
@@ -109,7 +109,7 @@ body {
 						@endphp						
 						<div class="question-container">
 
-							@if($type == 'woa');
+							@if($type == 'woa')
 										
 								@include('front.question_paper_template.questions_without_ans', [$question])
 

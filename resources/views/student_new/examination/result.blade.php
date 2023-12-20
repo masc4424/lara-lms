@@ -242,7 +242,7 @@
 
 @section('scripts')
 <script>
-  var chartData = JSON.parse('{!!$chartData!!}');
+
   var columns = [0,1];
 </script>
 <script src='{{asset(theme."assets/page/student/exam_result.js?v=".time())}}'></script>

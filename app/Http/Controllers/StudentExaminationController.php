@@ -556,6 +556,14 @@ class StudentExaminationController extends Controller
     {
 
 
+        $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+        ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+        ->where('examination_id',$examination_id)
+        ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+
+
+
+
  
         $student_id = Auth::user()->id;
         if(AssignExamStudentModel::where('student_id',$student_id)->exists()) {
@@ -677,7 +685,8 @@ class StudentExaminationController extends Controller
             }
         }
         */
-        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','type'));
+
+        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
     }
 
 }

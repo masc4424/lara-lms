@@ -43,9 +43,6 @@ class StudentExaminationController extends Controller
     public function index(Request $request)
     {
 
-
-
-
         $exams = DB::table('adm_tran_examination as e')
         ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
@@ -628,236 +625,246 @@ class StudentExaminationController extends Controller
         $this->data['result_summary_details'] = ExaminationModel::getResultSummaryDetails($assign_exam_student_id);
         
 
-        if($this->data['exam_per_info']->examination_id)
+        if(5==6)
+
         {
-            $exam_info = DB::select("
 
-                  SELECT
-                c.examination_id,
-                IF(
-                    c.exam_type = 'e',
-                    'Examination',
+
+            
+            if($this->data['exam_per_info']->examination_id)
+            {
+                $exam_info = DB::select("
+
+                      SELECT
+                    c.examination_id,
                     IF(
-                        c.exam_type = 'q',
-                        'Quizze',
-                        'Assessment'
-                    )
-                ) AS exam_type,
-                c.start_time,
-                c.end_at,
-                c.name,
-                if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
-                if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
-                ec.duration,
-                sum(cd.pass_marks) as pass_marks,
-                sum(cd.total_marks) as total_marks,
-                sum(cd.max_attempt_question) as max_attempt_question,
-                sum(cd.total_number_question) as total_number_question 
-                FROM
-                adm_tran_examination AS c
-                JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
-                JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
+                        c.exam_type = 'e',
+                        'Examination',
+                        IF(
+                            c.exam_type = 'q',
+                            'Quizze',
+                            'Assessment'
+                        )
+                    ) AS exam_type,
+                    c.start_time,
+                    c.end_at,
+                    c.name,
+                    if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
+                    if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
+                    ec.duration,
+                    sum(cd.pass_marks) as pass_marks,
+                    sum(cd.total_marks) as total_marks,
+                    sum(cd.max_attempt_question) as max_attempt_question,
+                    sum(cd.total_number_question) as total_number_question 
+                    FROM
+                    adm_tran_examination AS c
+                    JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
+                    JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
 
-                left JOIN courses as c1 on c1.id = cd.course_id
-                LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-
-
-
-                WHERE
-                c.examination_id = ".$this->data['exam_per_info']->examination_id."  group by c.examination_id having c.examination_id is not null Limit 1"
-                      
-            );
-          
-            if(count($exam_info)){
-
-              $this->data['exam_info'] = $exam_info[0];
-
-             /*Rank List*/
-
-             $this->data['Rank_list'] = DB::Select("
-              select t1.*,
-              ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
-               from(
+                    left JOIN courses as c1 on c1.id = cd.course_id
+                    LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
 
 
 
-                SELECT
-                u.id ,u.fname ,u.mname ,u.lname ,u.full_name,u.email ,
-                ecd.group_name,
-                ec.configuration_name,
-
-                sum(COALESCE(rd.weightage)) as get_marks_,
-                sum(COALESCE(rd.negative_marks)) as negative_marks,
-
-                sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
-
-                if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
-                sum(if(rd.answer_status='c',1,0)) as get_correct,
-                ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
-                ecd.max_attempt_question as total_question,
-
-                sum(if(rd.answer_status='i',1,0))  as get_incorrect,
-   
-                ecd.pass_marks,
-                rd.examination_configuration_details_id
-                ,rd.examination_id
-
-            FROM
-                `adm_tran_result_details` AS rd
-            JOIN adm_mst_examination_configuration_details AS ecd
-            ON
-                ecd.examination_configuration_details_id = rd.examination_configuration_details_id
-            JOIN adm_mst_examination_configuration ec ON
-                ec.examination_configuration_id = ecd.examination_configuration_id
-            JOIN adm_tran_examination_question AS eq
-            ON
-                eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-            JOIN adm_tran_student_examination AS se
-            ON
-                se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
-            JOIN users as u on u.id=rd.student_id    
-            WHERE
-                rd.examination_id = ".$this->data['exam_per_info']->examination_id."
-            GROUP BY
-                rd.student_id
-
-            ORDER BY get_marks DESC) as t1 
-
-            ");
-           // dd($this->data['Rank_list']);
-            
-            if(count($this->data['Rank_list'])){
-
-              $my_rank_sql = DB::Select("
-              select t2.* from(
-              select t1.*,
-              ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
-               from(
-
-
-
-                SELECT
-                u.id ,u.fname ,u.mname ,u.lname ,u.email ,
-                ecd.group_name,
-                ec.configuration_name,
-
-                sum(COALESCE(rd.weightage)) as get_marks_,
-                sum(COALESCE(rd.negative_marks)) as negative_marks,
-
-                sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
-
-                if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
-                sum(if(rd.answer_status='c',1,0)) as get_correct,
-                ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
-                ecd.max_attempt_question as total_question,
-
-                sum(if(rd.answer_status='i',1,0))  as get_incorrect,
-                ecd.pass_marks,
-                rd.examination_configuration_details_id
-                ,rd.examination_id
-
-            FROM
-                `adm_tran_result_details` AS rd
-            JOIN adm_mst_examination_configuration_details AS ecd
-            ON
-                ecd.examination_configuration_details_id = rd.examination_configuration_details_id
-            JOIN adm_mst_examination_configuration ec ON
-                ec.examination_configuration_id = ecd.examination_configuration_id
-            JOIN adm_tran_examination_question AS eq
-            ON
-                eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-            JOIN adm_tran_student_examination AS se
-            ON
-                se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
-            JOIN users as u on u.id=rd.student_id    
-            WHERE
-                rd.examination_id = ".$this->data['exam_per_info']->examination_id."
-            GROUP BY
-                rd.student_id
-
-            ORDER BY get_marks DESC) as t1) as t2 where t2.id =".Auth::User()->id
-
-                    );
-
-             $this->data['my_rank'] = $my_rank = $my_rank_sql[0];
-
-
-
-            //dd($this->data['my_rank']); 
-            /*Get persentage*/
-            $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $my_rank->total_marks * 100) : 0; 
-
-            $get_persentage = round($get_persentage);
-
-            /*Get Accuracy*/
-            $get_accuracy = ($my_rank->total_question - $my_rank->not_attempted) ? ($my_rank->get_correct * 100) / ($my_rank->total_question - $my_rank->not_attempted)  : 0;
-
-            $get_accuracy = round($get_accuracy); 
-
-            /*Correct Persentage*/
-            $correct_persentage = round($my_rank->get_correct*100/$my_rank->total_question);
-
-            $correct_persentage = round($correct_persentage); 
-
-
-
-            /*In correct Persentage*/
-            $incorrect_persentage = $my_rank->get_incorrect*100/$my_rank->total_question;
-
-            $incorrect_persentage = round($incorrect_persentage); 
-
-
-            /*Not Attemp*/
-
-            $not_atm_persentage = $my_rank->not_attempted*100/$my_rank->total_question;
-
-            $not_atm_persentage = round($not_atm_persentage); 
-
-            $chartData = array(
-              'analysisChart' => array(
-                'labels' => ['Correct '.$correct_persentage.'%', 'Incorrect '.$incorrect_persentage.'%', 'Not Attempted '.$not_atm_persentage.'%'],
-                'series' => [$correct_persentage, $incorrect_persentage, $not_atm_persentage],
-                'correctValue' => $correct_persentage
-              ),
-              'accuracyChart' => array(
-                'series' => [$get_accuracy],
-              ),
-
+                    WHERE
+                    c.examination_id = ".$this->data['exam_per_info']->examination_id."  group by c.examination_id having c.examination_id is not null Limit 1"
+                          
+                );
               
-            
-              'percentileChart' => array(
-                'series' => [$get_persentage],
-              )
-            );
+                if(count($exam_info)){
+
+                  $this->data['exam_info'] = $exam_info[0];
+
+                 /*Rank List*/
+
+                 $this->data['Rank_list'] = DB::Select("
+                  select t1.*,
+                  ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
+                   from(
 
 
 
-            } 
-            else
-            {
-              $this->data['exam_id'] = null;
+                    SELECT
+                    u.id ,u.fname ,u.mname ,u.lname ,u.full_name,u.email ,
+                    ecd.group_name,
+                    ec.configuration_name,
+
+                    sum(COALESCE(rd.weightage)) as get_marks_,
+                    sum(COALESCE(rd.negative_marks)) as negative_marks,
+
+                    sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+
+                    if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+                    sum(if(rd.answer_status='c',1,0)) as get_correct,
+                    ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
+                    ecd.max_attempt_question as total_question,
+
+                    sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+       
+                    ecd.pass_marks,
+                    rd.examination_configuration_details_id
+                    ,rd.examination_id
+
+                FROM
+                    `adm_tran_result_details` AS rd
+                JOIN adm_mst_examination_configuration_details AS ecd
+                ON
+                    ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+                JOIN adm_mst_examination_configuration ec ON
+                    ec.examination_configuration_id = ecd.examination_configuration_id
+                JOIN adm_tran_examination_question AS eq
+                ON
+                    eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
+                JOIN adm_tran_student_examination AS se
+                ON
+                    se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
+                JOIN users as u on u.id=rd.student_id    
+                WHERE
+                    rd.examination_id = ".$this->data['exam_per_info']->examination_id."
+                GROUP BY
+                    rd.student_id
+
+                ORDER BY get_marks DESC) as t1 
+
+                ");
+               // dd($this->data['Rank_list']);
+                
+                if(count($this->data['Rank_list'])){
+
+                  $my_rank_sql = DB::Select("
+                  select t2.* from(
+                  select t1.*,
+                  ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
+                   from(
+
+
+
+                    SELECT
+                    u.id ,u.fname ,u.mname ,u.lname ,u.email ,
+                    ecd.group_name,
+                    ec.configuration_name,
+
+                    sum(COALESCE(rd.weightage)) as get_marks_,
+                    sum(COALESCE(rd.negative_marks)) as negative_marks,
+
+                    sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+
+                    if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+                    sum(if(rd.answer_status='c',1,0)) as get_correct,
+                    ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
+                    ecd.max_attempt_question as total_question,
+
+                    sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+                    ecd.pass_marks,
+                    rd.examination_configuration_details_id
+                    ,rd.examination_id
+
+                FROM
+                    `adm_tran_result_details` AS rd
+                JOIN adm_mst_examination_configuration_details AS ecd
+                ON
+                    ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+                JOIN adm_mst_examination_configuration ec ON
+                    ec.examination_configuration_id = ecd.examination_configuration_id
+                JOIN adm_tran_examination_question AS eq
+                ON
+                    eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
+                JOIN adm_tran_student_examination AS se
+                ON
+                    se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
+                JOIN users as u on u.id=rd.student_id    
+                WHERE
+                    rd.examination_id = ".$this->data['exam_per_info']->examination_id."
+                GROUP BY
+                    rd.student_id
+
+                ORDER BY get_marks DESC) as t1) as t2 where t2.id =".Auth::User()->id
+
+                        );
+
+                 $this->data['my_rank'] = $my_rank = $my_rank_sql[0];
+
+
+
+                //dd($this->data['my_rank']); 
+                /*Get persentage*/
+                $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $my_rank->total_marks * 100) : 0; 
+
+                $get_persentage = round($get_persentage);
+
+                /*Get Accuracy*/
+                $get_accuracy = ($my_rank->total_question - $my_rank->not_attempted) ? ($my_rank->get_correct * 100) / ($my_rank->total_question - $my_rank->not_attempted)  : 0;
+
+                $get_accuracy = round($get_accuracy); 
+
+                /*Correct Persentage*/
+                $correct_persentage = round($my_rank->get_correct*100/$my_rank->total_question);
+
+                $correct_persentage = round($correct_persentage); 
+
+
+
+                /*In correct Persentage*/
+                $incorrect_persentage = $my_rank->get_incorrect*100/$my_rank->total_question;
+
+                $incorrect_persentage = round($incorrect_persentage); 
+
+
+                /*Not Attemp*/
+
+                $not_atm_persentage = $my_rank->not_attempted*100/$my_rank->total_question;
+
+                $not_atm_persentage = round($not_atm_persentage); 
+
+                $chartData = array(
+                  'analysisChart' => array(
+                    'labels' => ['Correct '.$correct_persentage.'%', 'Incorrect '.$incorrect_persentage.'%', 'Not Attempted '.$not_atm_persentage.'%'],
+                    'series' => [$correct_persentage, $incorrect_persentage, $not_atm_persentage],
+                    'correctValue' => $correct_persentage
+                  ),
+                  'accuracyChart' => array(
+                    'series' => [$get_accuracy],
+                  ),
+
+                  
+                
+                  'percentileChart' => array(
+                    'series' => [$get_persentage],
+                  )
+                );
+
+
+
+                } 
+                else
+                {
+                  $this->data['exam_id'] = null;
+                }
+
+
+               /*My rank*/
+
+
+
+
+
+                 
+
+
+
+                }
+                else
+                {
+                  $this->data['exam_id'] = NULL;
+                }
             }
+           // $this->data['chartData'] = json_encode($chartData);
+
+            $this->data['chartData'] = json_encode([]);
 
 
-           /*My rank*/
-
-
-
-
-
-             
-
-
-
-            }
-            else
-            {
-              $this->data['exam_id'] = NULL;
-            }
         }
-        $this->data['chartData'] = json_encode($chartData);
-
-      
+        
 
 
 
