@@ -26,7 +26,7 @@ Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
 
 
-Route::any('/question-paper/{id}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
+Route::any('/question-paper/{id}/{type}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
 
 Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(function () {
     Route::middleware(['is_active', 'auth'])->group(function () {
