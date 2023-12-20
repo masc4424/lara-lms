@@ -888,7 +888,7 @@ if (typeof $ !== 'undefined') {
 function initCkeditor(editor,height)
 {
   CKEDITOR.replace(editor, {
-    extraPlugins: ((matheditor_enable) ? 'font,mathjax,justify,ckeditor_wiris' : 'font,mathjax,justify'),
+    extraPlugins: 'font,mathjax,justify,ckeditor_wiris',
     filebrowserBrowseUrl: "/image-uploader",
     filebrowserUploadMethod: 'form',
     mathJaxLib: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML&locale=en',
@@ -919,11 +919,11 @@ function initCkeditor(editor,height)
         }
     }
   });
-  CKEDITOR.config.coreStyles_subscript = {
-      element: 'span',
-      attributes: { 'class': 'Subscript' },
-      overrides: 'sub'
-  }
+  // CKEDITOR.config.coreStyles_subscript = {
+  //     element: 'span',
+  //     attributes: { 'class': 'Subscript' },
+  //     overrides: 'sub'
+  // }
   if (CKEDITOR.env.ie && CKEDITOR.env.version == 8) {
     document.getElementById('ie8-warning').className = 'tip alert';
   }
@@ -960,9 +960,26 @@ function loadDT(table_id, config)
     bDestroy      : true,
     initComplete  : function() {
       $('.dataTables_filter input[type="search"]').css({ 'width' : '270px', 'display' : 'inline-block', 'font-size' : '0.9375rem' });
+      var $sb = $(".dataTables_filter input[type='search']");
+      // remove current handler
+      $sb.off();
+      // Add key hander
+      $sb.on("keypress", function (evtObj) {
+          if (evtObj.keyCode == 13) {
+              $(table_id).DataTable().search($sb.val()).draw();
+          }
+      });
+      // add button and button handler
+      var btn = $("<button type='button' class='btn btn-label-primary btn-icon waves-effect waves-light ms-2'><i class='ti ti-search'></i></button>");
+      $sb.next(btn).remove();
+      $sb.after(btn);
+      btn.on("click", function (evtObj) {
+          $(table_id).DataTable().search($sb.val()).draw();
+      });
+      
     },
     fnDrawCallback: function (settings) {
-      $('.dataTables_filter input').attr('maxlength', 15);
+      $('.dataTables_filter input').attr('maxlength', 300);
       if($(table_id).find('.dataTables_empty').length==0) {
         $(".create-button").removeClass('d-none')
       } else {
@@ -1139,7 +1156,7 @@ function loadSelect2()
       $(this).data('placeholder');
     }
   }).on('select2:open', function() {
-    $('.select2-search__field').attr('maxlength', 30);
+    $('.select2-search__field').attr('maxlength', 300);
   });
 }
 

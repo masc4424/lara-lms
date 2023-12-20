@@ -68,7 +68,7 @@ class ExaminationResultDetailsModel extends Model
                 ELSE NULL                
 				END AS answer_status,
 				CASE WHEN(
-						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8) ,CONVERT(CAST(ans1 as BINARY) USING utf8) )
+						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8) ,CONVERT(CAST(correct_option_value as BINARY) USING utf8) )
 				) THEN qpq.weightage WHEN(
 						q.question_type_id = 2 AND(
 								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) OR FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
@@ -246,7 +246,7 @@ class ExaminationResultDetailsModel extends Model
                 ELSE NULL                
 				END AS answer_status,
 				CASE WHEN(
-						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8) ,CONVERT(CAST(ans1 as BINARY) USING utf8) )
+						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8) ,CONVERT(CAST(correct_option_value as BINARY) USING utf8) )
 				) THEN qpq.weightage WHEN(
 						q.question_type_id = 2 AND(
 								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) OR FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))

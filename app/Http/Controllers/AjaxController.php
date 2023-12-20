@@ -11,7 +11,9 @@ use Auth;
 use Redirect;
 use Session;
 use Cookie;
+use Avatar;
 
+use App\User;
 use App\QuestionModel;
 use App\QuestionTypeModel;
 use App\QuestionDifficultyModel;
@@ -1120,7 +1122,32 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
-     public function global_search(Request $request)
+    public function content_search(Request $request, $id)
+    {
+        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+                                                        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
+                                                        [
+                                                            'course_structure_content_session_id',
+                                                            'adm_tran_course_content.media_title',
+                                                            'adm_mst_media_type.icon'
+                                                        ]);
+        $content_array = [];
+        foreach($contents as $content) {
+            $content_array[] = array(
+                'name' => $content->media_title,
+                'icon' => 'ti-'.$content->icon,
+                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
+            ); 
+        }
+        $search_data = [
+        "content" => $content_array 
+        ];
+        return response()->json($search_data);
+    }
+
+    public function global_search(Request $request)
     {
         $users = [];
         $courses = [];
@@ -1271,55 +1298,7 @@ class AjaxController extends Controller
             "courses" => $courses
         ];
         return response()->json($search_data);
-    } 
-
-
-    public function content_search(Request $request, $id)
-      {
-        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                                                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
-                                                        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
-                                                        [
-                                                            'course_structure_content_session_id',
-                                                            'adm_tran_course_content.media_title',
-                                                            'adm_mst_media_type.icon'
-                                                        ]);
-        $content_array = [];
-        foreach($contents as $content) {
-            $content_array[] = array(
-                'name' => $content->media_title,
-                'icon' => 'ti-'.$content->icon,
-                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
-            ); 
-        }
-        $search_data = [
-          "content" => $content_array 
-        ];
-        return response()->json($search_data);
-      }
-
-
-
-    public function getCourseListByTerm(Request $request)
-    {
-
-        $term_id = $request['program_term_id'];
-        $course = Course::where('term_id', $term_id);
-        $course = $course->pluck('courses.title','courses.id')->all();
-        return response()->json($course);
     }
-
-    public function getSectionListByCourse(Request $request){
-        $course_id = $request['course_id'];
-        $section = DB::table('adm_trn_course_user as cu');
-        $section = $section->join('adm_mst_section','cu.section_id','adm_mst_section.section_id');
-        $section = $section->where('cu.course_id', $course_id);
-        $section = $section->groupBy('adm_mst_section.section_id');
-        $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
-        return response()->json($section);
-    }
-
 } 
 
  

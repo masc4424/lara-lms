@@ -43,7 +43,7 @@ class MasterSetupController extends Controller
         $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
         $model_name = $master_setup->model_name;
         $primary_key = app("App\\".$model_name)->getKeyName();
-        $examinations = app("App\\".$model_name)::where('client_id',Auth::user()->client_id)->get();
+        $examinations = app("App\\".$model_name)::where('client_id',Auth::user()->client_id);
           return DataTables::of($examinations)
                 ->addIndexColumn()
                 ->addColumn('action', function($row) use($primary_key, $master_setup){
