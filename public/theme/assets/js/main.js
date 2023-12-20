@@ -979,7 +979,7 @@ function loadDT(table_id, config)
       
     },
     fnDrawCallback: function (settings) {
-      $('.dataTables_filter input').attr('maxlength', 300);
+      $('.dataTables_filter input').attr('maxlength', 15);
       if($(table_id).find('.dataTables_empty').length==0) {
         $(".create-button").removeClass('d-none')
       } else {
@@ -1156,7 +1156,7 @@ function loadSelect2()
       $(this).data('placeholder');
     }
   }).on('select2:open', function() {
-    $('.select2-search__field').attr('maxlength', 300);
+    $('.select2-search__field').attr('maxlength', 30);
   });
 }
 
