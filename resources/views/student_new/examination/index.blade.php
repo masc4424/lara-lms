@@ -127,6 +127,8 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('myexams.show')}}",
     ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 </script>
-<script src='{{asset(theme."assets/page/student/examination.js")}}'></script>
+
+<script src='{{asset(theme."assets/page/student/examination.js?v=".time())}}'></script>
+
 @endsection
 

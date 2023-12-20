@@ -33,6 +33,7 @@ onlineExam = new function() {
     btnNext: $("#next"),
     btnMarkReview:$("#mark_for_review"),
     btnSubmitReview:$(".btn-submit-review"),
+    btnClearReview:$(".btn-clear-review"),
     btnAnswer:$('.answer-option'),
     btnFileUpload:$('#btn_file_upload'),
     btnClearAnswer:$("#clear_answer"),
@@ -79,16 +80,21 @@ onlineExam = new function() {
     }
   }
 
-  this.initExam = function (editor) {
-    if(this.examConfig == 'st')
+  this.closeBrowser = function() {
+    return "Any string value here forces a dialog box to \n" + 
+          "appear before closing the window.";
+  }
+
+  this.initExam = function () {
+    if(onlineExam.examConfig == 'st')
     {
-      this.startTimer();
-      this.startSectionalTimer();
-      this.checkVisitedQuestion();
+      onlineExam.startTimer();
+      onlineExam.startSectionalTimer();
+      onlineExam.checkVisitedQuestion();
     }
     else {
-      //this.startTimer();
-      this.checkVisitedQuestion();
+      onlineExam.startTimer();
+      onlineExam.checkVisitedQuestion();
     }
   }
 
@@ -100,15 +106,20 @@ onlineExam = new function() {
       //by parsing integer, I avoid all extra string processing
       var minutes = parseInt(timer[0],10);
       var seconds = parseInt(timer[1],10);
-      var delay = minutes*60*1000; 
+      var delay = minutes*60*1000;
       setTimeout(function(){ 
-        this.saveAnswer().then(
-          function(value) {window.location.href = APP_URL+'/end-exam';}
+        onlineExam.saveAnswer().then(
+          function(value) {sessionStorage.setItem("isExamStart", "n"); window.location.href = APP_URL+'/end-exam';}
         );
       }, delay);
       setInterval(function() {
         --seconds;
-        minutes = (seconds < 0) ? --minutes : minutes;
+        if(seconds < 0) {
+          minutes = --minutes;
+          onlineExam.saveAnswer();
+        } else {
+          minutes = minutes;
+        }
         if (minutes < 0) clearInterval(interval);
         seconds = (seconds < 0) ? 59 : seconds;
         seconds = (seconds < 10) ? '0' + seconds : seconds;
@@ -156,7 +167,7 @@ onlineExam = new function() {
         this.htmlElement.btnPrev.prop('disabled',false);
         this.htmlElement.btnNext.prop('disabled',false);
         if(this.qtnCurrent==gql) {
-          btnNext.prop('disabled',true);
+          this.htmlElement.btnNext.prop('disabled',true);
         }
       }
     }
@@ -190,12 +201,12 @@ onlineExam = new function() {
         $('[data-subject-group="'+this.qtnCurrentGroup+'"]').removeClass('disabled');
         $('.nav-tabs a[href="#subject-group-'+this.qtnCurrentGroup+'"]').tab('show');
         var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").attr('data-question-id');
-        this.switchQuestion(gqf);
+        onlineExam.switchQuestion(gqf);
         clearInterval(this.sectionalInterval);
-        this.startSectionalTimer();
+        onlineExam.startSectionalTimer();
       } else {
-        this.saveAnswer().then(
-          function(value) {window.location.href = APP_URL+'/end-exam'; }
+        onlineExam.saveAnswer().then(
+          function(value) {sessionStorage.setItem("isExamStart", "n"); window.location.href = APP_URL+'/end-exam'; }
         );
       }
     }
@@ -203,9 +214,9 @@ onlineExam = new function() {
     {
       $('.nav-tabs a[href="#subject-group-'+this.qtnCurrentGroup+'"]').tab('show');
       if(this.lastVisitedQuestion[this.qtnCurrentGroup]=='undefined' || this.lastVisitedQuestion[this.qtnCurrentGroup] == null || this.lastVisitedQuestion[this.qtnCurrentGroup] == '') {
-        let gq = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
+        var gq = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
       } else {
-        let gq = this.lastVisitedQuestion[this.qtnCurrentGroup];
+        var gq = this.lastVisitedQuestion[this.qtnCurrentGroup];
       }
       this.switchQuestion(gq);
     }
@@ -214,12 +225,12 @@ onlineExam = new function() {
   this.shiftPreviousQuestion = function () {
     if(this.examConfig == 'st')
     {
-      let gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
+      var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
       if(Number(this.qtnCurrent)>Number(gqf)) {
         if($("[data-question-btn-id='"+this.qtnCurrent+"']").hasClass('btn-not-visited')) {
           $("[data-question-btn-id='"+this.qtnCurrent+"']").removeClass('btn-not-visited').addClass('btn-not-answered');
         }
-        let pq = Number(this.qtnCurrent)-1;
+        var pq = Number(this.qtnCurrent)-1;
         this.switchQuestion(pq);
       }
     }
@@ -229,8 +240,8 @@ onlineExam = new function() {
         if($("[data-question-btn-id='"+this.qtnCurrent+"']").hasClass('btn-not-visited')) {
           $("[data-question-btn-id='"+this.qtnCurrent+"']").removeClass('btn-not-visited').addClass('btn-not-answered');
         }
-        let pq = Number(this.qtnCurrent)-1;
-        let nqg = $("[data-question-id='"+pq+"']").data('question-group');
+        var pq = Number(this.qtnCurrent)-1;
+        var nqg = $("[data-question-id='"+pq+"']").data('question-group');
         this.qtnCurrentGroup!=nqg?(this.qtnCurrentGroup=nqg,this.lastVisitedQuestion[this.qtnCurrentGroup]=pq,this.changeGroup()):this.switchQuestion(pq);
       }
     }
@@ -240,7 +251,7 @@ onlineExam = new function() {
         if($("[data-question-btn-id='"+this.qtnCurrent+"']").hasClass('btn-not-visited')) {
           $("[data-question-btn-id='"+this.qtnCurrent+"']").removeClass('btn-not-visited').addClass('btn-not-answered');
         }
-        let pq = Number(this.qtnCurrent)-1;
+        var pq = Number(this.qtnCurrent)-1;
         this.switchQuestion(pq);
       }
     }
@@ -249,24 +260,24 @@ onlineExam = new function() {
   this.shiftNextQuestion = function () {
     if(this.examConfig == 'st')
     {
-      let gql = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:last").data('question-id');
+      var gql = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:last").data('question-id');
       if(Number(this.qtnCurrent)<Number(gql)) {
-        let nq = Number(this.qtnCurrent)+1;
+        var nq = Number(this.qtnCurrent)+1;
         this.switchQuestion(nq);
       }
     }
     else if(this.examConfig == 'snt')
     {
       if(this.qtnCurrent<this.qtnTotal) {
-        let nq = Number(this.qtnCurrent)+1;
-        let nqg = $("[data-question-id='"+nq+"']").data('question-group');
+        var nq = Number(this.qtnCurrent)+1;
+        var nqg = $("[data-question-id='"+nq+"']").data('question-group');
         this.qtnCurrentGroup!=nqg?(this.qtnCurrentGroup=nqg,this.lastVisitedQuestion[this.qtnCurrentGroup]=nq,this.changeGroup()):this.switchQuestion(nq);
       }
     }
     else
     {
       if(this.qtnCurrent<this.qtnTotal) {
-        let nq = Number(this.qtnCurrent)+1;
+        var nq = Number(this.qtnCurrent)+1;
         this.switchQuestion(nq);
       }
     }
@@ -281,8 +292,8 @@ onlineExam = new function() {
   }
 
   this.openReviewModal = function () {
-    let qn = $('.exam_question_container.active').find('.question_number').html();
-    let qr = $('.exam_question_container.active').find(".question_review").text();
+    var qn = $('.exam_question_container.active').find('.question_number').html();
+    var qr = $('.exam_question_container.active').find(".question_review").text();
         qr = qr.replace("Review : ", "");
         qr = $.trim(qr);
     this.htmlElement.qtnReview.html(qn);
@@ -291,7 +302,7 @@ onlineExam = new function() {
   }
 
   this.markReview = function () {
-    let qr = this.htmlElement.qtnReviewInput.val();
+    var qr = this.htmlElement.qtnReviewInput.val();
     if(qr == '') {
       Swal.fire({title: 'Warning!',text: "Please write a review",icon: 'warning',confirmButtonText: 'Ok'})
     } else {
@@ -313,6 +324,27 @@ onlineExam = new function() {
         }
       })
     }
+  }
+
+  this.clearReview = function () {
+    var qr = '';
+    $.ajax({
+      url: APP_URL+'/mark-review',
+      type: 'POST',
+      data: $("#examination_"+this.qtnCurrent).serialize() + "&question_review="+qr,
+      dataType: 'JSON',
+      success: function (data) {
+        $('.exam_question_container.active').find('.question_review').html('');
+        onlineExam.htmlElement.modalReview.modal('hide');
+        if($("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").hasClass('btn-marked')) {
+          $("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").removeClass('btn-marked');
+        }
+        if($('.exam_question_container.active').hasClass('qtn-marked')) {
+          $('.exam_question_container.active').removeClass('qtn-marked');
+        }
+        onlineExam.countOverviewQuestionStatus();
+      }
+    })
   }
 
   this.clearAnswer = function () {
@@ -382,7 +414,7 @@ onlineExam = new function() {
   }
 
   this.countUnansweredQuestions = async function () {
-    let qtnNotanswered = 0;
+    var qtnNotanswered = 0;
     this.htmlElement.qtnContainer.each(function() {
       var q = $(this).data('question-id');
       var qt = $(this).data('question-type');
@@ -440,7 +472,8 @@ onlineExam = new function() {
         allowEscapeKey: false
       }).then((result) => {
         if (result.isConfirmed) {
-          alert('Resume');
+          sessionStorage.setItem("isExamStart", "n");
+          window.location.href = APP_URL+'/student/resume-exam/8';
         } else {
           alert('Leave');
         }
@@ -461,6 +494,7 @@ onlineExam = new function() {
         }).then((result) => {
           /* Read more about isConfirmed, isDenied below */
           if (result.isConfirmed) {
+            sessionStorage.setItem("isExamStart", "n");
             window.location.href = APP_URL+'/end-exam';
           }
         })
@@ -473,6 +507,13 @@ $(document).ready(function() {
   onlineExam.htmlElement.textEditor.each(function() {
     onlineExam.initCkeditor($(this).attr('id'));
   })
+  let isExamStart = sessionStorage.getItem("isExamStart");
+  if(isExamStart == 'y') {
+    sessionStorage.setItem("isExamStart", "n");
+    window.location.href = APP_URL+'/dashboard';
+  } else {
+    sessionStorage.setItem("isExamStart", "y");
+  }
   onlineExam.initExam();
   $(".overview-toggle-btn").css({"top":((onlineExam.htmlElement.qtnOverviewSection.height()/2)-20)+"px"})
   $(".overview-toggle-btn").on('click',function() {
@@ -482,9 +523,14 @@ $(document).ready(function() {
       $(this).parent().parent().find(".exam-question-section").animate({"width":"99%"})
       $(this).find(".fa").removeClass("fa-chevron-right").addClass("fa-chevron-left")
     } else {
+      if(this.examConfig == 'nt') {
+        var questionWrapperWidth = $('.question-wrapper').width();
+      } else {
+        var questionWrapperWidth = $("#subject-group-"+onlineExam.qtnCurrentGroup).find('.question-wrapper').width();
+      }
       $(this).parent().addClass("open")
       $(this).parent().animate({"right":"0"})
-      $(this).parent().parent().find(".exam-question-section").animate({"width": (onlineExam.htmlElement.qtnWrapper.width()-360)+"px"})
+      $(this).parent().parent().find(".exam-question-section").animate({"width": (questionWrapperWidth-360)+"px"})
       $(this).find(".fa").removeClass("fa-chevron-left").addClass("fa-chevron-right")
     }
   })
@@ -510,6 +556,11 @@ onlineExam.htmlElement.btnMarkReview.on('click', function() {
 //Submit for review
 onlineExam.htmlElement.btnSubmitReview.on('click', function() {
   onlineExam.markReview();
+})
+
+//Clear for review
+onlineExam.htmlElement.btnClearReview.on('click', function() {
+  onlineExam.clearReview();
 })
 
 //Skip any question to next
@@ -582,10 +633,13 @@ onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
 })
 
 //On change subject group
-onlineExam.htmlElement.qtnGroupTab.on('shown.bs.tab', function (e) {
-  onlineExam.qtnCurrentGroup = $(e.target).data("subject-group") // activated tab
-  onlineExam.changeGroup();
-});
+if(onlineExam.examConfig == 'snt')
+{
+  onlineExam.htmlElement.qtnGroupTab.on('shown.bs.tab', function (e) {
+    onlineExam.qtnCurrentGroup = $(e.target).data("subject-group") // activated tab
+    onlineExam.changeGroup();
+  });
+}
 
 //PauseTime
 onlineExam.htmlElement.pauseTime.on('click',function() { 
@@ -605,7 +659,7 @@ onlineExam.htmlElement.pauseTime.on('click',function() {
 })
 
 //Submit Section
-$(document).on('click',onlineExam.btnSaveSection).on('click',function() { 
+$(document).on('click',onlineExam.btnSaveSection,function() { 
   Swal.fire({
     title: 'Warning!',text: "You can't switch to the previous section. Are you sure to want to complete this section?",icon: 'warning',showCancelButton: true,confirmButtonText: 'Yes',cancelButtonText: 'No'
   }).then((result) => {

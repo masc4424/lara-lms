@@ -392,6 +392,10 @@ label.modal-title {
     color: var(--text-white-color);
 }
 
+.exam-instruction {
+    background:#ffffff
+}
+
 .exam-instruction .card {
     border:none;
 }
@@ -534,7 +538,7 @@ table .instruction-heading {
 
 .table_exam_instruction td.column-left {
     width:50%;
-    text-align: center;
+    text-align: left;
     vertical-align: top;
 }
 
@@ -668,7 +672,7 @@ table .instruction-heading {
 
 .exam-card-body .exam-question-overview-section {
     position: fixed;
-    top: 60px;
+    top: 20%;
     right: 0;
     width: 350px;
     background: #ffffff;

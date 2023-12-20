@@ -163,15 +163,16 @@ class ExamSetupController extends Controller
                               <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
                             </form>';
 
-                if($row->start_time)
-                {
 
                 	$btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.questionPaperTemplate",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit"  class="dropdown-item text-primary">questions Details</button></a>';
+                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
+
+                  $btn .=   '<div class="dropdown-divider"></div>
+                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>';          
                 
 
 
-                }            
+                         
                 if($row->total_student_give_exam == 0)
                 {
                   $btn .=   '<div class="dropdown-divider"></div>
@@ -2316,10 +2317,10 @@ class ExamSetupController extends Controller
 	                            <div class="dropdown-menu dropdown-menu-end m-0">
 	                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
 	                              <div class="dropdown-divider"></div>
-	                              <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->question_id).'" method="post">
-	                              '.csrf_field().'
-	                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-	                              </form>
+
+	                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view Question</a>
+
+	                            
 	                            </div>
 	                          </div>';
 	                  
@@ -2459,6 +2460,11 @@ class ExamSetupController extends Controller
 	                            <div class="dropdown-menu dropdown-menu-end m-0">
 	                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
 	                              <div class="dropdown-divider"></div>
+
+
+	                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view Question</a>
+
+	                              
 	                              <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
 	                              '.csrf_field().'
 	                              <button type="submit" class="dropdown-item text-danger">Delete</button>

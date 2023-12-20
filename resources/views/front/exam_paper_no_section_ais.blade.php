@@ -92,7 +92,9 @@
 										<div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-answered">0</button> {{ __('frontstaticword.Answered') }}</div>
 										<div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-not-answered">0</button> {{ __('frontstaticword.Marked') }}</div>
 									</div>
-								
+									<div class="row">
+										<div class="col-sm-12 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-answered">0</button> {{ __('frontstaticword.MarkedAndAnswered') }}</div>
+									</div>
 								</div>
 								@if($exam_settings->question_navigation=='y')
 								<div class="row question-navigation">
@@ -163,7 +165,7 @@
 				</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal"><i class="fa fa-close mr-1"></i> {{ __('frontstaticword.close') }}</button>
+				<button type="button" class="btn btn-secondary btn-question-action btn-clear-review" data-dismiss="modal"><i class="fa fa-eraser mr-1"></i> Clear Review</button>
         <button type="button" class="btn btn-primary btn-question-action btn-submit-review"><i class="fa fa-floppy-o mr-1"></i> {{ __('frontstaticword.SaveAndMarkReview') }}</button>
       </div>
     </div>
@@ -204,4 +206,4 @@
 @include('theme.scripts')
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
-<script src="{{ url('theme/assets/page/common/examination.js')}}"></script>
+<script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>
