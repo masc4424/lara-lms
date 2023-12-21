@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class BaseController extends Controller
 {
@@ -43,5 +44,19 @@ class BaseController extends Controller
             'data'    => (object)[]
         ];
         return response()->json($response, $code);
+    }
+
+    /**
+     * Validate Client ID and Client Secret
+     *
+     * 
+     */
+    protected function validateAccessToken($client)
+    {
+        if(empty(Auth::user()->id) && $client->id != Auth::user()->token()->client->id && $client->secret != Auth::user()->token()->client->secret)
+        {
+            return false;
+        }
+        return true;
     }
 }
