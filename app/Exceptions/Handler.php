@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 Use Throwable;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Auth\AuthenticationException;
 
 class Handler extends ExceptionHandler
 {
@@ -47,5 +48,23 @@ class Handler extends ExceptionHandler
     public function render($request, Throwable $exception)
     {
         return parent::render($request, $exception);
+    }
+
+    protected function unauthenticated($request, AuthenticationException $exception)
+    {
+        if ($request->expectsJson()) {
+            $response_segment = last($request->segments());
+            $response_type = 'obj';
+            if($response_segment == 'get-event' || $response_segment == 'get-agenda')
+            {
+                $response_type = 'arr';
+            }
+            return response()->json([
+                'status' => (string)401,
+                'message' => $exception->getMessage(),
+                'data'    => $response_type=='obj' ? (object)[] : [],
+            ], 200);
+        }
+        return redirect()->guest($exception->redirectTo() ?? route('login'));
     }
 }
