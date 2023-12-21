@@ -44,7 +44,7 @@ class HomeController extends BaseController
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {   
-				return response()->json('Forbidden', 403);
+			return $this->sendError('Forbidden', 403);
 		}  
 	}
 }
