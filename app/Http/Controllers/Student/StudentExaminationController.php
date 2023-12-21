@@ -898,8 +898,9 @@ class StudentExaminationController extends Controller
         $this->data['examination_question_groups'] = $examination_question_groups;
         $this->data['examination_questions'] = $examination_questions;
 
+        //dd($this->data['examination_questions']);
 
-       
+
         return view(view_student.'.examination.view_exam_paper',$this->data);
     }
     public function print_view_exam_paper(Request $request)
