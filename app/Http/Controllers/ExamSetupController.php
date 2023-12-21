@@ -47,7 +47,7 @@ use App\ExaminationNameModel;
 use Carbon\Carbon;
 use App\SectionModel;
 
-
+use DateTime;
 
 class ExamSetupController extends Controller
 {
@@ -157,15 +157,21 @@ class ExamSetupController extends Controller
               ->addColumn('action', function($row){
               	$btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                            <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
+                          <div class="dropdown-menu dropdown-menu-end m-0">';
+                 // Get the current date and time
+                 $currentDate = new DateTime();
+                 // Set another date
+									$targetDate = new DateTime($row->end_at);
+
+	
+									if ($currentDate < $targetDate) {
+                  $btn .=   '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
                               '.csrf_field().'
                               <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
-                            </form>';
+                            </form><div class="dropdown-divider"></div>';
+                   }
 
-
-                	$btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
+                	$btn .=   '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
 
                   $btn .=   '<div class="dropdown-divider"></div>
                             <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>';          
