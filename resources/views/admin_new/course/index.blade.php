@@ -94,8 +94,8 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="course_type" name="course_type" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Course Type">
-                <option value="A">All Type Course</option>
+              <select id="course_type" name="course_type" class="form-select  filter_multi"  data-allow-clear="true" data-placeholder="Course Type">
+                <option value="">Type Course</option>
                 
                 <option value="y">Electrive</option>
                 <option value="n">Major</option>

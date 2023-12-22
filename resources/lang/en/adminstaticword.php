@@ -952,6 +952,9 @@ return [
     'BulkActionFilesUploadedOn' => 'Files Uploaded On',
     'BulkActionDataStatus' => 'Data Status',
 
+    'BulkActionUploadeddataName'=>'Name',
+    'BulkActionUploadeddataEmail'=>'Email',
+    'BulkActionUploadeddataMobile'=>'Mobile',
 
    
 

@@ -87,40 +87,163 @@ class ExaminationModel extends Model
 
 
 
-		
+
 
 		$sql = "SELECT
-    ecd.group_name,
-    ec.configuration_name,
-    sum(COALESCE(rd.weightage)) as get_marks_,
-     sum(COALESCE(rd.negative_marks)) as negative_marks,
+		ecd.group_name,
+		ec.configuration_name,
+		sum(COALESCE(rd.weightage)) as get_marks_,
+		sum(COALESCE(rd.negative_marks)) as negative_marks,
 
-    sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+		sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
 
-    if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
-    sum(if(rd.answer_status='c',1,0)) as get_correct,
-    ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
-    ecd.max_attempt_question as total_question,
-   	
-   sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+		if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+		sum(if(rd.answer_status='c',1,0)) as get_correct,
+		ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
+		ecd.max_attempt_question as total_question,
 
-    ecd.pass_marks,
-    
-    rd.examination_configuration_details_id
-FROM
-    `adm_tran_result_details` as rd
-    
-    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
-    JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
-    JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
-    JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
-WHERE
-rd.`assign_exam_student_id` = ".$assign_exam_student_id."
-GROUP BY rd.examination_configuration_details_id";
-	$result = DB::select($sql);
-	return $result;
+		sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+
+		ecd.pass_marks,
+
+		rd.examination_configuration_details_id
+		FROM
+		`adm_tran_result_details` as rd
+
+		JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
+		JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
+		JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
+		JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
+		WHERE
+		rd.`assign_exam_student_id` = ".$assign_exam_student_id."
+		GROUP BY rd.examination_configuration_details_id";
+		$result = DB::select($sql);
+		return $result;
 
 	} 
+
+
+
+	public static function getAdminResult($examination_id)
+	{
+
+		$details_result = DB::select("
+
+		SELECT
+		rd.`assign_exam_student_id`,
+		ecd.group_name,
+		ec.configuration_name,
+		sum(COALESCE(rd.weightage)) as get_marks_,
+		sum(COALESCE(rd.negative_marks)) as negative_marks,
+
+		sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+
+		if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+		sum(if(rd.answer_status='c',1,0)) as get_correct,
+		ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
+		ecd.max_attempt_question as total_question,
+
+		sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+
+		ecd.pass_marks,
+
+		rd.examination_configuration_details_id
+		FROM
+		`adm_tran_result_details` as rd
+
+		JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
+		JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
+		JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
+		JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
+		WHERE
+		rd.examination_id = $examination_id
+		-- rd.`assign_exam_student_id` = 26
+
+		GROUP BY rd.examination_configuration_details_id,rd.assign_exam_student_id;
+		");
+
+		$result = array();
+		foreach($details_result as $key=>$value)
+		{
+			$result[$value->assign_exam_student_id][]=$value;
+		}
+
+
+
+
+		$result_samary = DB::select("SELECT 
+		users.id,
+		users.full_name,
+		users.dob,
+		users.email,
+		t1.assign_exam_student_id,
+		sum(t1.get_marks) as actual_total_get_marks,
+		sum(t1.get_marks_) as original_total_get_marks,
+		sum(t1.negative_marks) as original_total_negative_marks,
+
+		count(*) as total_row,
+		ROW_NUMBER() OVER(ORDER BY sum(t1.get_marks) DESC) as rank_
+		-- ROW_NUMBER() OVER(ORDER BY sum(t1.get_marks) DESC) as rank
+
+
+		FROM adm_tran_assign_exam_student  as t2
+
+		JOIN users on t2.student_id = users.id and users.user_type='s'
+		JOIN
+		(
+		SELECT
+		rd.`assign_exam_student_id`,
+		ecd.group_name,
+		ec.configuration_name,
+		sum(COALESCE(rd.weightage)) as get_marks_,
+		sum(COALESCE(rd.negative_marks)) as negative_marks,
+
+		sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+
+		if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+		sum(if(rd.answer_status='c',1,0)) as get_correct,
+		ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
+		ecd.max_attempt_question as total_question,
+
+		sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+
+		ecd.pass_marks,
+
+		rd.examination_configuration_details_id
+
+		FROM
+		`adm_tran_result_details` as rd
+
+		JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
+		JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
+		JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
+		JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
+		WHERE
+		rd.examination_id = 1
+		-- rd.`assign_exam_student_id` = 26
+
+		GROUP BY rd.examination_configuration_details_id,rd.assign_exam_student_id) as t1 on t1.assign_exam_student_id = t2.assign_exam_student_id
+		GROUP BY t1.assign_exam_student_id ORDER BY actual_total_get_marks DESC;");
+
+		$final_result = array();
+
+
+		foreach($result_samary as $key=>$value)
+		{
+			$final_result[]=[
+
+				'result_samary'=>$value,
+				'result_details'=>$result[$value->assign_exam_student_id]
+
+			];
+		}
+
+		return($final_result);
+
+
+
+
+	}
 
 
 
