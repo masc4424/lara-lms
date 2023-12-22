@@ -41,7 +41,6 @@ class RoleController extends Controller
   public function index(Request $request)
   {
 
-
     $client_id = Auth::User()->client_id;
     if ($request->ajax()) {
       $programs = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
@@ -92,8 +91,6 @@ class RoleController extends Controller
   {
 
     if($request->ajax()) {
-
-
 
         $column_list = [
             "1" => 'id',

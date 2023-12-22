@@ -296,6 +296,7 @@ class CourseController extends Controller
                     ->groupBy('courses.program_id')
                     ->orderBy('p.program_id')
                     ->get();
+
         return DataTables::of($courses)
               ->addIndexColumn()
 

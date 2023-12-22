@@ -61,7 +61,9 @@ class ExamSetupController extends Controller
 	public function index(Request $request)
 	{
 
+
     if ($request->ajax()) {
+
 
 
       $examType = $request->exam_type;
@@ -168,7 +170,11 @@ class ExamSetupController extends Controller
                             <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
 
                   $btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>';          
+                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
+
+
+                  $btn .=   '<div class="dropdown-divider"></div>
+                            <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
                 
 
 
