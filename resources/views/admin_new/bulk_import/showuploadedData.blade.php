@@ -40,10 +40,9 @@
       <thead>
         <tr>
           <th></th>
-          <th>{{ __('adminstaticword.BulkActionFilesUploaded') }}</th>
-          <th>{{ __('adminstaticword.BulkActionUploadedBy') }}</th>
-          <th>{{ __('adminstaticword.BulkActionFilesUploadedOn') }}</th>
-          <th>{{ __('adminstaticword.BulkActionDataStatus') }}</th>          
+          <th>{{ __('adminstaticword.BulkActionUploadeddataName') }}</th>
+          <th>{{ __('adminstaticword.BulkActionUploadeddataEmail') }}</th>
+          <th>{{ __('adminstaticword.BulkActionUploadeddataMobile') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
@@ -59,6 +58,6 @@ var page = "{{ $title }}",
    
     
 </script>
-<script src='{{asset(theme."assets/page/showfiles.js")}}'></script>
+<script src='{{asset(theme."assets/page/showuploadeddata.js")}}'></script>
 
 @endsection

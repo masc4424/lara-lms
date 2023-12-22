@@ -28,6 +28,8 @@ Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
 Route::any('/question-paper/{id}/{type}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
 
+Route::any('/admin-result/{examination_id}/{type?}','StudentExaminationController@adminResult')->name('myexams.adminResult');
+
 Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(function () {
     Route::middleware(['is_active', 'auth'])->group(function () {
         Route::get('/clear-cache',function(){
@@ -343,9 +345,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/create/{type}/{cid?}/{lid?}','CourseContainExamSetupController@create')->name('course_contain_exam_setup.create');
 
+             Route::any('/create-assignment/{type}/{cid?}/{lid?}','CourseContainExamSetupController@createAssignment')->name('course_contain_exam_setup.createAssignment');
+
             Route::any('/template','CourseContainExamSetupController@template')->name('course_contain_exam_setup.template');
             
             Route::any('/edit/{id}/{cid?}/{lid?}','CourseContainExamSetupController@edit')->name('course_contain_exam_setup.edit');
+
+            Route::any('/edit-assignment/{id}/{cid?}/{lid?}','CourseContainExamSetupController@assignmentEdit')->name('course_contain_exam_setup.assignmentEdit');
             
             Route::get('/exam-configuration','CourseContainExamSetupController@examConfiguationAjax')->name('course_contain_exam_setup.examConfiguationAjax');
 

@@ -20,12 +20,26 @@
 							@for($i=1;$i<=$question->maxoption;$i++)
 							@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; @endphp
 							@if($question->$option_id)
-							<div class="form-group mb-2">
-								<div class="form-check answer-option-block">
-									<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
-									<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+
+
+							{{$question->question_type_id}}
+
+
+
+							@if($question->student_give_ans_status == 'i')
+							sattajit
+							<div class="form-group mb-2 ">
+								<div class="form-check answer-option-block col-sm-8">
+									<input type="radio" class="answer-option form-check-input" @if($question->$option_id==$question->ans1) checked @endif>
+									<label class="form-check-label" ><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 								</div>
+								<div class="col-sm-4 response-msg"><i class="fa fa-times-circle"></i> Your Response</div>
 							</div>
+							@else
+								test 123 <br/>
+							@endif
+
+
 							@endif
 							@endfor
 						</div>
@@ -36,7 +50,7 @@
 							@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 							@if($question->$option_id)
 							<div class="form-group mb-2">
-								<div class="form-check answer-option-block">
+								<div class="form-check answer-option-block">sdfsdf
 									<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}][]" value="{{$question->$option_id}}" @if($question->$option_id==$question->$ans) checked @endif>
 									<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 								</div>

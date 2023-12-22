@@ -11,7 +11,7 @@ class Bulkimport implements ToModel,WithHeadingRow
     public function model(array $row)
     { 
         $bulk_import_header_id=DB::table('adm_tran_bulk_import_header')->max('bulk_import_header_id');
-        $bulk_import_header_id=$bulk_import_header_id+1;
+        $bulk_import_header_id=$bulk_import_header_id;
         return new Bulkimportdetail([
             'bulk_import_header_id'=>$bulk_import_header_id,
             'c1' => $row['first_name'],
