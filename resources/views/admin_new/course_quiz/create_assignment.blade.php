@@ -23,7 +23,9 @@
     </ul>
 </div>
 @endif
-
+@php
+$have_same_marks = isset($examination_configuration_details) ? ($examination_configuration_details->question_marks ? 'on' : 'off') : '';
+@endphp
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
@@ -31,7 +33,7 @@
     </div>
   </div>
 </div>
-<form id="exam_configuration_form" method="post" action="{{ route('course_contain_exam_setup.create',[$exam_type, $cid, $lid]) }}">
+<form id="exam_configuration_form" method="post" action="{{ route('course_contain_exam_setup.createAssignment',[$exam_type, $cid, $lid]) }}">
 	{{csrf_field()}} 
 	
 	<div id="wizard-validation" class="bs-stepper linear">
@@ -98,6 +100,27 @@
 							</div>
 						</div>
 
+						
+
+						<div class="row">
+							<div class="col-md col-xs-12" id="exam_schedule_type_container">
+								<div class="form-group mb-2">
+									<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
+									<input  required name="total_number_question[0]" type="number" value="" data-index="0" class="form-control total-number-question clear_txt" placeholder=""/>
+								</div>
+							</div>
+
+							<div class="col-md col-xs-12" id="exam_schedule_type_container">
+								<div class="form-group mb-2">
+									<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
+									<input value="" name="pass_marks[0]" type="text" class="form-control" placeholder="" required />
+									
+								</div>
+							</div>							
+						</div>
+
+
+
 
 						<div class="col-md-12">
 							<div class="form-group mb-3">
@@ -145,6 +168,25 @@
 							</div>
 						</div>
 
+						<div class="col-md col-xs-12 same-marks-container">
+							<div class="card m-1">
+								<div class="card-body px-2 py-2">
+									<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+										<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
+										<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
+											<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks00" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
+											<label class="btn btn-outline-primary waves-effect" for="have_same_marks00">{{ __('adminstaticword.Yes') }}</label>
+											<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks10"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}}>
+											<label class="btn btn-outline-primary waves-effect" for="have_same_marks11">{{ __('adminstaticword.No') }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="form-group mt-2 px-1">
+								<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}}/>
+							</div>
+						</div>
+
 						<div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
@@ -155,14 +197,14 @@
 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
-									<label class="form-label" for="name">End Date<span class="text-danger">*</span></label>
+									<label class="form-label" for="name">Last Date to Submit<span class="text-danger">*</span></label>
 									<input type="text" name="end_date" value="" class="form-control datepicker-disable-past" placeholder="">
 									
 								</div>
 							</div>							
 						</div>
 
-						<div class="row">
+						<div class="row d-none">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="schedule_type">{{ __('adminstaticword.schedule_type') }} <span class="text-danger">*</span></label>
@@ -170,7 +212,7 @@
 										<option value="">Select {{ __('adminstaticword.schedule_type') }}</option>
 										<option value="npt" >{{ __('adminstaticword.timer_doesnot_pause') }}</option>
 										<option value="pt" >{{ __('adminstaticword.timer_pauses') }}</option>
-										<option value="nt" >{{ __('adminstaticword.no_timer') }}</option>
+										<option value="nt" selected>{{ __('adminstaticword.no_timer') }}</option>
 									</select>
 								</div>
 							</div>
@@ -199,7 +241,7 @@
 				</div>
 			</div>
 			<div class="col-md-6 col-xs-12">
-				<h6>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Instruction') }}</h6>
+				<h6>Assignment Instruction</h6>
 				<div class="form-group mb-3">
 					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction"></textarea>
 				</div>
@@ -207,6 +249,7 @@
 			</div>
 		</div>
 	</div>
+	
 	<div id="exam_configuration"></div>
 </form>
 @endsection
@@ -215,5 +258,5 @@
 var route_template = "{{route('course_contain_exam_setup.template')}}?";
 var route_exam_config = '{!! $exam_config_ajax_url !!}';
 </script>
-<script src='{{asset(theme."assets/page/course_contain_exam_configuration.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/course_contain_exam_configuration_assignment.js?v=".time())}}'></script>
 @endsection  

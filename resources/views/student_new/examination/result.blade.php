@@ -21,7 +21,6 @@
 @php Session::forget('success'); @endphp
 @endif
 
-@if(5==6)
 
       @if(($exam_per_info->result_publish_type == 'ba' && $exam_per_info->result_process_status == 'c') || ($exam_per_info->result_publish_type != 'ba' && strtotime(date('Y-m-d H:m:s')) > strtotime($exam_per_info->end_at)))
 
@@ -188,7 +187,7 @@
 
       @endif
 
-@endif      
+     
 
 
 
@@ -242,7 +241,7 @@
 
 @section('scripts')
 <script>
-
+  var chartData = JSON.parse('{!!$chartData!!}');
   var columns = [0,1];
 </script>
 <script src='{{asset(theme."assets/page/student/exam_result.js?v=".time())}}'></script>

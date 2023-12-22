@@ -116,9 +116,62 @@ class BulkImportContoller extends Controller
 
   public function showimportdata(Request $request,$slug)
   {
-    $this->data['title'] = "Staff";
-    $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]); 
-    return view(view_admin.'.bulk_import.showuploadedData',$this->data);
+    if(!(Gate::check('All Permission') || Gate::check('user.index')))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
+
+    if($request->ajax()) 
+    {
+        //dd(11);
+        try 
+        {
+          //sleep(1);
+          
+          $rs = DB::table('adm_tran_bulk_import_details as t1')
+          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
+          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(t1.c1,' ',t1.c2,' ',t1.c3) as userName"),'t1.c5','t1.c6')
+          ->where('t2.module_name',$slug)
+          ->get();
+
+          
+          return DataTables::of($rs)
+                  ->addIndexColumn()
+                  ->addColumn('action', function($row){
+
+                      $btn = '<div class="d-inline-block">
+                                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                                <div class="dropdown-menu dropdown-menu-end m-0">
+                                  <form class="form-delete" id="form_delete_'.$row->bulk_import_details_id.'" data-title="aa" action="#" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                  </form>
+                                </div>
+                              </div>';
+                    $btn.= '<a href="#" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                      return $btn;
+                  })
+                  ->rawColumns(['action','created_at'])
+                  ->make(true);          
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }   
+      }
+      else
+      { 
+        if(!(Gate::check('All Permission') || Gate::check('user.index')))
+        {
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+
+        $this->data['title'] = "Staff";
+        $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]); 
+        return view(view_admin.'.bulk_import.showuploadedData',$this->data);
+      }
+
+
     // Receive header ID //
     
   }
