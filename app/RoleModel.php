@@ -57,6 +57,10 @@ class RoleModel extends Model
 		{
 			$result = $result->where('roles.student_specific','y');
 		}
+		else
+		{
+			$result = $result->where('roles.student_specific','n');
+		}
 		
 
 		$result = $result->where(function ($query) use ($client_id) {

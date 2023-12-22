@@ -121,14 +121,12 @@ class CourseController extends Controller
           }
           if($request->course_type)
           {
-            if($request->course_type != 'A')
-            {
-              $courses =$courses->where('courses.is_elective_course',$request->course_type);
-            }  
+           $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
           }
-          $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',u.user_img)) as instructors")])
+          $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
           ->groupBy('courses.id')
           ->get();
+
         return DataTables::of($courses)
               ->addIndexColumn()
               ->addColumn('instructors', function($row){

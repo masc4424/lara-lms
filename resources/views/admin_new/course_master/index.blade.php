@@ -83,6 +83,17 @@
               <input type="text" name="code" id="code" value="" placeholder="code" class="form-control" maxlength="15">
             </div>
 
+            <div class="col-md-4 mb-4">
+               <select id="course_type" name="course_type" class="form-select">
+                <option value="">Course Type</option>
+            
+                <option value="y">Elective Course</option>
+                <option value="n">Major Course</option>
+               
+              </select>
+            </div>
+
+
            
          
            
