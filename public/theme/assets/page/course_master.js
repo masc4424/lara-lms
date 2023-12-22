@@ -67,6 +67,7 @@ $(function () {
     config.data = {
       name: $('#name').val(),
       code: $('#code').val(),
+      course_type : $('#course_type').val(),
     
       datatable:true
     };

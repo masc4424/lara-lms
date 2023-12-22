@@ -625,10 +625,6 @@ class StudentExaminationController extends Controller
         $this->data['result_summary_details'] = ExaminationModel::getResultSummaryDetails($assign_exam_student_id);
         
 
-        if(5==6)
-
-        {
-
 
             
             if($this->data['exam_per_info']->examination_id)
@@ -858,12 +854,12 @@ class StudentExaminationController extends Controller
                   $this->data['exam_id'] = NULL;
                 }
             }
-           // $this->data['chartData'] = json_encode($chartData);
+            $this->data['chartData'] = json_encode($chartData);
 
-            $this->data['chartData'] = json_encode([]);
+            //$this->data['chartData'] = json_encode([]);
 
 
-        }
+        
         
 
 
@@ -915,8 +911,9 @@ class StudentExaminationController extends Controller
         $this->data['examination_question_groups'] = $examination_question_groups;
         $this->data['examination_questions'] = $examination_questions;
 
+        //dd($this->data['examination_questions']);
 
-       
+
         return view(view_student.'.examination.view_exam_paper',$this->data);
     }
     public function print_view_exam_paper(Request $request)
@@ -1014,5 +1011,7 @@ class StudentExaminationController extends Controller
         }
         return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_questions'));
     }
+
+  
 
 }

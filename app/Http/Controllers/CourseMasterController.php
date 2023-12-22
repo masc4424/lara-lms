@@ -99,6 +99,11 @@ class CourseMasterController extends Controller
             $courses =$courses->where('course_code','like','%'.$request->code.'%');
           }
 
+          if($request->course_type)
+          {
+            $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
+          }
+
 
           $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active'])
           ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.mst_courses_id) as Serial')
@@ -267,6 +272,9 @@ class CourseMasterController extends Controller
           DB::beginTransaction();
           try {
             $input = $request->all();
+
+            $input['is_elective_course'] = $request->input('is_elective_course') ? $request->input('is_elective_course') : 'n';
+
             $input['client_id'] = Auth::User()->client_id;
             if(!isset($request->featured)) {
               $input['featured'] = 0;
