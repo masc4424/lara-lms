@@ -9,6 +9,8 @@ use Laravel\Passport\Client;
 
 //Model
 use App\Models\Event;
+use ArrayObject;
+use DB;
 
 class HomeController extends BaseController
 {
@@ -47,4 +49,126 @@ class HomeController extends BaseController
 			return $this->sendError('Forbidden', 403);
 		}  
 	}
+
+	public function getProfileDetails(Request $request)
+	{
+		if(!$this->validateAccessToken($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+
+		try {
+			$user_details = Auth::user();
+			$use_profile_details = [
+				'id' => Auth::user()->id,
+				'full_name' => Auth::user()->full_name,
+				"mobile" => Auth::user()->mobile,
+				"dob" => Auth::user()->dob,
+				"email" => Auth::user()->email,
+				"user_img" => Auth::user()->user_img,
+				"created_at" => Auth::user()->created_at,
+				"status" => Auth::user()->status,
+				"uniqueId" => null,
+			];
+
+			$this->data = [
+				'user_details' => $use_profile_details
+			];
+
+			return $this->sendResponse($this->data,'', 'array');
+		}   
+		catch(Exception $e) {   
+			return response()->json('Forbidden', 403);
+		} 
+	}
+
+	public function getEnrolledProgramList(Request $request){
+
+		if(!$this->validateAccessToken($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+
+		try {
+			$user_details = Auth::user();
+
+			$result = DB::table('adm_mst_program AS p')
+					->select('p.name as programName', 'raw_data.program_id', 'raw_data.term_id', 't.term_name as termsName', 't.start_date as sessionStartDate', 't.end_date as sessionEndDate')
+					->join(DB::raw('(SELECT c.*
+									FROM `courses` AS c
+									JOIN adm_tran_course_student AS cs
+									ON c.id = cs.course_id AND cs.user_id = '.$user_details->id.') AS raw_data'), function ($join) {
+										$join->on('raw_data.program_id', '=', 'p.program_id');
+									})
+					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
+					->get();
+
+			
+
+			dd($result);
+			$programList = 
+			[
+				[
+					'id' => 1,
+					'programName' => "Masters of Communciation",
+					"programShortName" => null,
+					"sessionStartDate" => null,
+					"sessionEndDate" => null,
+					"termsList" => 
+					[
+						[
+							"id" => 1,
+							"termsName" => "Semester I",
+							"sessionStartDate" => "2023-06-26T07:16:06.000000Z",
+							"sessionEndDate" => "2023-12-26T07:16:06.000000Z"
+						],
+						[
+							"id" => 2,
+							"termsName" => "Semester II",
+							"sessionStartDate" => "2023-06-26T07:16:06.000000Z",
+							"sessionEndDate" => "2023-12-26T07:16:06.000000Z"
+						],
+
+						
+
+					],
+				],
+				[
+					'id' => 2,
+					'programName' => "Bachelor of Communciation",
+					"programShortName" => null,
+					"sessionStartDate" => null,
+					"sessionEndDate" => null,
+					"termsList" => 
+					[
+						[
+							"id" => 1,
+							"termsName" => "Semester I",
+							"sessionStartDate" => "2023-06-26T07:16:06.000000Z",
+							"sessionEndDate" => "2023-12-26T07:16:06.000000Z"
+						],
+						[
+							"id" => 2,
+							"termsName" => "Semester II",
+							"sessionStartDate" => "2023-06-26T07:16:06.000000Z",
+							"sessionEndDate" => "2023-12-26T07:16:06.000000Z"
+						],							
+
+					],
+				]			
+				
+			];
+
+			$this->data = [
+				'programList' => $programList
+			];
+
+			return $this->sendResponse($this->data,'', 'array');
+		}   
+		catch(Exception $e) {   
+			return response()->json('Forbidden', 403);
+		}
+	}
+
+
 }
