@@ -296,7 +296,8 @@ class CourseController extends Controller
                     ->groupBy('courses.program_id')
                     ->orderBy('p.program_id')
                     ->get();
-        return DataTables::of($courses)
+         
+        return DataTables::of($courseSubject)
               ->addIndexColumn()
 
 
@@ -956,7 +957,7 @@ class CourseController extends Controller
 
   public function assign_students_by_section(Request $request, $id, $sid)
   {
-
+    
 
     if($request->isMethod('post')) {
       $rule  =  array(
@@ -991,13 +992,14 @@ class CourseController extends Controller
         }
       }
     } else {
-
+        
         $this->data['row'] = Course::find($id);
         $course_sections = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                       ->join('users','users.id','cu.user_id')
                                       ->where('cu.client_id',Auth::user()->client_id)
                                       ->where('cu.course_id',$id)
+                                      
                                       ->groupBy('cu.section_id')
                                       ->select(['cu.course_user_id','cu.section_id','sec.name'])
                                       ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
@@ -1076,7 +1078,7 @@ class CourseController extends Controller
           ->make(true);
       } else {
 
-
+        $course_details= Course::find($id);
         $students = User::join('adm_student','adm_student.user_id','users.id')
                       ->join('adm_tran_program_student as ps','ps.user_id','adm_student.user_id')
                       ->join('courses as c','c.program_id','ps.program_id')
@@ -1091,6 +1093,9 @@ class CourseController extends Controller
                       ->where('users.verified','1')
                     
                       ->where('users.is_deleted','n')
+                      ->where(['ps.program_id' => $course_details->program_id, 'ps.term_id' => $course_details->term_id])
+
+                      
 
                       ->select(['users.id as student_id','email','adm_student.system_generte_id as roll_no'])
                       ->selectRaw("CONCAT(users.fname, ' ', users.lname) AS student_name")->get();

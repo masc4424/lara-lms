@@ -28,6 +28,8 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('logout','Api\Auth\LoginController@logoutApi');
 		
 		Route::get('getHomeDetails','Api\HomeController@getHomeDetails');
+		Route::get('getProfileDetails','Api\HomeController@getProfileDetails');
+		Route::get('getEnrolledProgramList','Api\HomeController@getEnrolledProgramList');
 	});
 
 });
