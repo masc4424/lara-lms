@@ -157,8 +157,10 @@ class BulkImportContoller extends Controller
           
           $rs = DB::table('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
+          ->join("adm_trn_bulk_import_validation_ind_status as t3","t3.bulk_import_details_id","=","t1.bulk_import_details_id")
           ->select('t1.bulk_import_details_id',DB::raw("CONCAT(t1.c1,' ',t1.c2,' ',t1.c3) as userName"),'t1.c5','t1.c6')
           ->selectRaw('t2.module_name as slug')
+          
           ->where('t2.module_name',$slug)
           ->get();
 
