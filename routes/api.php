@@ -30,6 +30,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('getHomeDetails','Api\HomeController@getHomeDetails');
 		Route::get('getProfileDetails','Api\HomeController@getProfileDetails');
 		Route::get('getEnrolledProgramList','Api\HomeController@getEnrolledProgramList');
+		Route::get('getScheduledClassDetails','Api\HomeController@getScheduledClassDetails');
 	});
 
 });

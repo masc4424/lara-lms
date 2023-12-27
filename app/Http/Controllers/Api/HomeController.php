@@ -103,25 +103,49 @@ class HomeController extends BaseController
 					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
 					->get();
 
-			$grouped = $result->groupBy('program_id')->map(function ($items) {
-			$firstItem = $items->first();
-			//dd($firstItem);
-			return [
-				"id" => $firstItem->program_id, // You might need to set an actual ID here
-				"programName" => $firstItem->programName,
-				"programShortName" => null, // Example value, replace it accordingly
-				"sessionStartDate" => null,
-				"sessionEndDate" => null,
-				"termsList" => $items->map(function ($item) {
-					return [
-						"id" => $item->term_id, // You might need to set an actual ID here
-						"termsName" => $item->termsName,
-						"sessionStartDate" => $item->sessionStartDate,
-						"sessionEndDate" => $item->sessionEndDate
-					];
-				})->all()
-			];
-		})->values()->all();
+			//=======ROW Query=========//
+			/*SELECT
+				p.name as programName,
+				raw_data.program_id,    
+				raw_data.term_id,
+				t.term_name as termsName,
+				t.start_date as sessionStartDate,
+				t.end_date as sessionEndDate
+			FROM
+				adm_mst_program AS p
+			JOIN(
+				SELECT c.*
+				FROM
+					`courses` AS c
+				JOIN adm_tran_course_student AS cs
+				ON
+					c.id = cs.course_id AND cs.user_id = 147
+			) AS raw_data
+			ON
+				raw_data.program_id = p.program_id
+			JOIN adm_trn_term AS t
+			ON
+				t.term_id = raw_data.term_id;*/
+
+			//========================//
+
+			$grouped = $result->groupBy('program_id')->map(function ($items) 
+			{
+				$firstItem = $items->first();
+				return 
+				[
+					"id" => $firstItem->program_id,
+					"programName" => $firstItem->programName,
+					"termsList" => $items->map(function ($item) {
+						return [
+							"id" => $item->term_id,
+							"termsName" => $item->termsName,
+							"sessionStartDate" => $item->sessionStartDate,
+							"sessionEndDate" => $item->sessionEndDate
+						];
+					})->all()
+				];
+			})->values()->all();
 
 			$this->data = [
 				'programList' => $grouped
@@ -129,6 +153,65 @@ class HomeController extends BaseController
 
 			return $this->sendResponse($this->data,'', 'array');
 		}   
+		catch(Exception $e) {   
+			return response()->json('Forbidden', 403);
+		}
+	}
+
+	public function getScheduledClassDetails(Request $request){
+		if(!$this->validateAccessToken($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+
+		try {
+			$programId = $request->programId;
+			$termId = $request->termId;
+
+			$data = [
+						[
+							"class_status" => "Scheduled",
+							"date" => "2023-06-26T07:16:06.000000Z",
+							"subject_name" => "JMC",
+							"class_mode" => "Online",
+							"present" => false,
+							"programName" => "Mcom(2023-2024)",
+							"courseName" => "Media & Coummunication",
+							"duration" => "60 Mins",
+							"join_link" => "yuuuuu",
+							"record_link" => null,
+							"teacherDetails" => 
+							[
+								"name" => "User",
+								"profileImage" => ""
+							]
+						],
+						[
+							"class_status" => "Scheduled",
+							"date" => "2023-06-26T07:16:06.000000Z",
+							"subject_name" => "JMC",
+							"class_mode" => "Online",
+							"present" => false,
+							"programName" => "Mcom(2023-2024)",
+							"courseName" => "Media & Coummunication",
+							"duration" => "60 Mins",
+							"join_link" => "yuuuuu",
+							"record_link" => null,
+							"teacherDetails" => 
+							[
+								"name" => "User",
+								"profileImage" => ""
+							]
+						]
+					];
+
+			$this->data = [
+				"ScheduledClass" => $data
+			];
+
+			return $this->sendResponse($this->data,'', 'array');
+
+		}
 		catch(Exception $e) {   
 			return response()->json('Forbidden', 403);
 		}
