@@ -103,64 +103,28 @@ class HomeController extends BaseController
 					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
 					->get();
 
-			
-
-			dd($result);
-			$programList = 
-			[
-				[
-					'id' => 1,
-					'programName' => "Masters of Communciation",
-					"programShortName" => null,
-					"sessionStartDate" => null,
-					"sessionEndDate" => null,
-					"termsList" => 
-					[
-						[
-							"id" => 1,
-							"termsName" => "Semester I",
-							"sessionStartDate" => "2023-06-26T07:16:06.000000Z",
-							"sessionEndDate" => "2023-12-26T07:16:06.000000Z"
-						],
-						[
-							"id" => 2,
-							"termsName" => "Semester II",
-							"sessionStartDate" => "2023-06-26T07:16:06.000000Z",
-							"sessionEndDate" => "2023-12-26T07:16:06.000000Z"
-						],
-
-						
-
-					],
-				],
-				[
-					'id' => 2,
-					'programName' => "Bachelor of Communciation",
-					"programShortName" => null,
-					"sessionStartDate" => null,
-					"sessionEndDate" => null,
-					"termsList" => 
-					[
-						[
-							"id" => 1,
-							"termsName" => "Semester I",
-							"sessionStartDate" => "2023-06-26T07:16:06.000000Z",
-							"sessionEndDate" => "2023-12-26T07:16:06.000000Z"
-						],
-						[
-							"id" => 2,
-							"termsName" => "Semester II",
-							"sessionStartDate" => "2023-06-26T07:16:06.000000Z",
-							"sessionEndDate" => "2023-12-26T07:16:06.000000Z"
-						],							
-
-					],
-				]			
-				
+			$grouped = $result->groupBy('program_id')->map(function ($items) {
+			$firstItem = $items->first();
+			//dd($firstItem);
+			return [
+				"id" => $firstItem->program_id, // You might need to set an actual ID here
+				"programName" => $firstItem->programName,
+				"programShortName" => null, // Example value, replace it accordingly
+				"sessionStartDate" => null,
+				"sessionEndDate" => null,
+				"termsList" => $items->map(function ($item) {
+					return [
+						"id" => $item->term_id, // You might need to set an actual ID here
+						"termsName" => $item->termsName,
+						"sessionStartDate" => $item->sessionStartDate,
+						"sessionEndDate" => $item->sessionEndDate
+					];
+				})->all()
 			];
+		})->values()->all();
 
 			$this->data = [
-				'programList' => $programList
+				'programList' => $grouped
 			];
 
 			return $this->sendResponse($this->data,'', 'array');
