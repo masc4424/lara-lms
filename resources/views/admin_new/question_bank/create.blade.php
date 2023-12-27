@@ -309,7 +309,7 @@ $('#question_type_id').on('change',function(){
 
 
 
-      $(".js-example-basic-single").select2();
+      //$(".js-example-basic-single").select2();
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       console.log(XMLHttpRequest);
@@ -729,8 +729,7 @@ $(document).on('click', '.form-open_question_show', function() {
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
-          loadModalSelect2();
-          loadDatePicker();
+       
         }
 
       },

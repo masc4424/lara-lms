@@ -124,8 +124,6 @@ class RoutineController extends Controller
   public function create(Request $request)
   {
 
-
-
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['programs'] = ProgramModel::getClientProgram();
     $this->data['term_list'] = Terms::getClientTerms();
@@ -324,7 +322,7 @@ class RoutineController extends Controller
         }
       }
       catch(Exception $e) {
-
+        dd($e);
 
           DB::rollback(); 
           return back();

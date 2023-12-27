@@ -368,28 +368,7 @@ $('#createquestionfrom').on('submit',function(e){
   });
 });
 
-/*Today question*/
-$('#question_body').on('click','#today_add_qustion',function(){
-  $('.modal-content').html('');
-  var urlLike = "{{route('ajax.todayAddQuestion')}}";
-  var question_type_id = $('#question_type_id').val();
-  $.ajax({
-    headers: {
-    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"GET",
-    url: urlLike,
-    data: {question_type_id: question_type_id},
-    success:function(data){   
-      $('.modal-content').append(data);
-      
-      MathJax.Hub.Typeset();
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      console.log(XMLHttpRequest);
-    }
-  });
-});
+
 
 
 $('#question_body').on('click','#select_previous_contain',function(){
