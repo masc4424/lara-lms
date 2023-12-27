@@ -40,7 +40,21 @@ class BulkImportContoller extends Controller
       $this->data['required_role'] = true;
       $this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
 			$formHtml = view(view_admin.'.bulk_import.import-form', $this->data)->render();
-			return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff')]);
+			return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff')]);
+    }
+    elseif($slug == 'teacher')
+    {
+      $this->data['required_role'] = true;
+      $this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
+      $formHtml = view(view_admin.'.bulk_import.import-form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','teacher')]);
+    }
+    elseif($slug == 'student')
+    {
+      $this->data['required_role'] = true;
+      $this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
+      $formHtml = view(view_admin.'.bulk_import.import-form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student')]);
     }
   }
 
@@ -205,10 +219,10 @@ class BulkImportContoller extends Controller
 
  
 
-  public function blukImporStaff(Request $request) 
+  public function blukImporStaff(Request $request,$slug) 
   {
     $uploaded_file_name=$request->file('formFile')->getClientOriginalName();
-    $module_name="staff";
+    $module_name=$slug;
     $status=3; //it will decide from sp;
     $created_by=Auth::User()->id;
     $updated_by=Auth::User()->id;
@@ -223,7 +237,18 @@ class BulkImportContoller extends Controller
 
 
     Excel::import(new Bulkimport, request()->file('formFile'));
-    return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data'])]);    
+
+
+    if($slug == 'staff')
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data'])]);
+    }
+    elseif($slug == 'teacher')
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Teacher Data'])]);
+    }
+
+        
   }
 
   public function bulkEdit_staff(Request $request ,$id )
