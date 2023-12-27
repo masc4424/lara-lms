@@ -27,8 +27,7 @@ trait IssueTokenTrait{
 		}
 		else
 		{
-			$response = $data;
-			$response['user_details'] = $request->user; 
+			$response = $data; 
 			return $this->sendResponse($response,'');
 		}
 	}
