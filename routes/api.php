@@ -20,9 +20,9 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('login', 'Api\Auth\LoginController@login');
 	Route::post('refresh', 'Api\Auth\LoginController@refresh');
 	
-	Route::post('forgotpassword', 'Api\Auth\LoginController@forgotApi');
-	Route::post('verifycode', 'Api\Auth\LoginController@verifyApi');
-	Route::post('resetpassword', 'Api\Auth\LoginController@resetApi');
+	Route::post('forgotPassword', 'Api\Auth\LoginController@forgotApi');
+	Route::post('validateOtp', 'Api\Auth\LoginController@verifyApi');
+	Route::post('updatePassword', 'Api\Auth\LoginController@resetApi');
 
 	Route::group(['middleware' => ['oauth:api']], function (){
 		Route::post('logout','Api\Auth\LoginController@logoutApi');
