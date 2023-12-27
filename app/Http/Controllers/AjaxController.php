@@ -428,7 +428,10 @@ class AjaxController extends Controller
     public function todayAddQuestion(Request $request)
     {
 
+
         $question_type_id =  QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
+
+    
         $this->data['question_header'] = [];
 
        $today = $date = date('Y-m-d 00:00:01');
@@ -436,7 +439,7 @@ class AjaxController extends Controller
        //dd($today);
        
 
-        $this->data['question_array'] = QuestionModel::getQuestionDetails(null,$question_type_id,$today);
+        $this->data['question_array'] = QuestionModel::getQuestionDetails(null,$request->input('question_type_id'));
 
         //dd($this->data['question_array']);
 

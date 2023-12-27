@@ -1,10 +1,11 @@
 @php
-$question_navigation = $exam_info ? $exam_info->question_navigation : '';
-$shuffle_question = $exam_info ? $exam_info->shuffle_question : '';
-$exam_review_by_student = $exam_info ? $exam_info->exam_review_by_student : '';
-$have_grace_time = $exam_info ? $exam_info->have_grace_time : '';
-$grace_time = $have_grace_time == 'off' ? null : ($exam_info ? $exam_info->grace_time : '');
-$is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
+
+$question_navigation = $exam_info ? $exam_info->question_navigation : 'y';
+$shuffle_question = $exam_info ? $exam_info->shuffle_question : 'n';
+$exam_review_by_student = $exam_info ? $exam_info->exam_review_by_student : 'n';
+$have_grace_time = $exam_info ? $exam_info->have_grace_time : 'n';
+$grace_time = $have_grace_time == 'off' ? null : ($exam_info ? $exam_info->grace_time : 'n');
+$is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'n';
 @endphp
 
 <div class="card mt-3 py-2 px-2">
@@ -15,9 +16,9 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
 						<label class="form-label" for="question_navigation">{{ __('adminstaticword.question_navigation') }} <span class="text-danger">*</span></label>
 						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-							<input type="radio" class="btn-check" name="question_navigation" id="question_navigation1" value="y" checked="">
+							<input type="radio" class="btn-check" name="question_navigation" id="question_navigation1" value="y" {{$question_navigation == 'y' ? 'checked' : ''}}>
 							<label class="btn btn-outline-primary waves-effect" for="question_navigation1">{{ __('adminstaticword.Yes') }}</label>
-							<input type="radio" class="btn-check" name="question_navigation" id="question_navigation2" value="n">
+							<input type="radio" class="btn-check" name="question_navigation" id="question_navigation2" value="n" {{$question_navigation == 'n' ? 'checked' : ''}}>
 							<label class="btn btn-outline-primary waves-effect" for="question_navigation2">{{ __('adminstaticword.No') }}</label>
 						</div>
 					</div>
@@ -45,9 +46,9 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
 						<label class="form-label" for="template_name">{{ __('adminstaticword.exam_review_by_student') }} <span class="text-danger">*</span></label>
 						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student1" checked="">
+							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student1" value="y" {{$shuffle_question == 'y' ? 'checked' : ''}}>
 							<label class="btn btn-outline-primary waves-effect" for="exam_review_by_student1">{{ __('adminstaticword.Yes') }}</label>
-							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student2">
+							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student2" value="n" {{$shuffle_question == 'n' ? 'checked' : ''}}>
 							<label class="btn btn-outline-primary waves-effect" for="exam_review_by_student2">{{ __('adminstaticword.No') }}</label>
 						</div>
 					</div>
