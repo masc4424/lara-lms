@@ -428,7 +428,10 @@ class AjaxController extends Controller
     public function todayAddQuestion(Request $request)
     {
 
+
         $question_type_id =  QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
+
+    
         $this->data['question_header'] = [];
 
        $today = $date = date('Y-m-d 00:00:01');
@@ -436,7 +439,7 @@ class AjaxController extends Controller
        //dd($today);
        
 
-        $this->data['question_array'] = QuestionModel::getQuestionDetails(null,$question_type_id,$today);
+        $this->data['question_array'] = QuestionModel::getQuestionDetails(null,$request->input('question_type_id'));
 
         //dd($this->data['question_array']);
 
@@ -1299,6 +1302,25 @@ class AjaxController extends Controller
         ];
         return response()->json($search_data);
     }
+
+
+    public function getCourseListByTerm(Request $request)
+    {
+        $term_id = $request['program_term_id'];
+        $course = Course::where('term_id', $term_id);
+        $course = $course->pluck('courses.title','courses.id')->all();
+        return response()->json($course);
+    }
+    public function getSectionListByCourse(Request $request){
+        $course_id = $request['course_id'];
+        $section = DB::table('adm_trn_course_user as cu');
+        $section = $section->join('adm_mst_section','cu.section_id','adm_mst_section.section_id');
+        $section = $section->where('cu.course_id', $course_id);
+        $section = $section->groupBy('adm_mst_section.section_id');
+        $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+        return response()->json($section);
+    }
+    
 } 
 
  

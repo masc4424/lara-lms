@@ -39,7 +39,7 @@ class QuestionModel extends Model
 		return $result;			
 	} 
 
-	public static function getQuestionDetails($question_id = null,$question_type_id =null,$start_date=null,$end_date=null)
+	public static function getQuestionDetails($question_id = null,$question_type_label_id =null,$start_date=null,$end_date=null)
 	{
 
 
@@ -50,9 +50,9 @@ class QuestionModel extends Model
 			$condition .= $condition !='' ? ' And atq.question_id ='.$question_id : ' where atq.question_id ='.$question_id;
 		}
 
-		if($question_type_id !=null)
+		if($question_type_label_id !=null)
 		{
-			$condition .= $condition !='' ? ' And atq.question_type_id ='.$question_type_id : ' where atq.question_type_id ='.$question_type_id;
+			$condition .= $condition !='' ? ' And atq.question_type_label_id ='.$question_type_label_id : ' where atq.question_type_label_id ='.$question_type_label_id;
 
 			
 		}
@@ -65,6 +65,7 @@ class QuestionModel extends Model
 		
 
 		$sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM adm_tran_question AS atq JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id ".$condition." GROUP BY atq.question_id ) AS temp";
+
 
 	
 
@@ -95,7 +96,7 @@ class QuestionModel extends Model
 
 			$result = DB::select($details_sql);
 
-			switch ($question_type_id) {
+			switch ($question_type_label_id) {
 				case (1):
 					$final_result = $result;
 					
@@ -163,7 +164,7 @@ class QuestionModel extends Model
 					break;			
 				
 				default:
-					# code...
+					$final_result = $result;
 					break;
 			}
 
@@ -172,7 +173,7 @@ class QuestionModel extends Model
 		else
 		{
 			
-			if($question_type_id == 6)
+			if($question_type_label_id == 6)
 			{
 				$details_sql = "select * from adm_tran_question as atq ".$condition." order by atq.question_id desc ";
 				$final_result = array();
