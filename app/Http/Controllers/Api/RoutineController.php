@@ -21,29 +21,63 @@ class RoutineController extends BaseController
 		$this->client = Client::find(2);
 	}
 
-	public function getCompletedClassDetails(Request $request)
-	{
+	public function getCompletedClassDetails(Request $request){
 		if(!$this->validateAccessToken($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 
 		try {
-	
-			$courseDetails = [
-				'semester'	=> 'III',
-				'course'		=> 'M.Com',
-				'year'			=> '2023-24'
-			];
+			$programId = $request->programId;
+			$termId = $request->termId;
+
+			$data = [
+						[
+							"class_status" => "Completed",
+							"date" => "2023-06-26T07:16:06.000000Z",
+							"subject_name" => "JMC",
+							"class_mode" => "Online",
+							"present" => false,
+							"programName" => "Mcom(2023-2024)",
+							"courseName" => "Media & Coummunication",
+							"duration" => "60 Mins",
+							"join_link" => "yuuuuu",
+							"record_link" => null,
+							"teacherDetails" => 
+							[
+								"name" => "User",
+								"profileImage" => ""
+							]
+						],
+						[
+							"class_status" => "Completed",
+							"date" => "2023-06-26T07:16:06.000000Z",
+							"subject_name" => "JMC",
+							"class_mode" => "Online",
+							"present" => false,
+							"programName" => "Mcom(2023-2024)",
+							"courseName" => "Media & Coummunication",
+							"duration" => "60 Mins",
+							"join_link" => "yuuuuu",
+							"record_link" => null,
+							"teacherDetails" => 
+							[
+								"name" => "User",
+								"profileImage" => ""
+							]
+						]
+					];
 
 			$this->data = [
-				'courseDetails' => $courseDetails
+				"ScheduledClass" => $data
 			];
 
 			return $this->sendResponse($this->data,'', 'array');
-		}   
+
+		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
-		}  
+		}
 	}
+
 }
