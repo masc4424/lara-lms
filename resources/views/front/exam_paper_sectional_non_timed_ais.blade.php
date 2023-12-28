@@ -31,7 +31,7 @@
 						<div class="exam-information text-center">
 							<p>
 								<strong class="text-uppercase">{{$exam_session['exam_name']}}</strong>
-								<span class="ml-3" id="exam_timer">{{$exam_session['duration']}}</span> mins left
+								<span id="exam_timer_container"><span class="ml-3" id="exam_timer">{{$exam_session['duration']}}</span> mins left</span>
 							</p>
 						</div>
 					</div>
