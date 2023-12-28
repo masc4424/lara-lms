@@ -981,6 +981,10 @@ return [
 
     'Admission' => 'admission',
     'Assign_student' => 'Assign Student',
+    'blukImportConfiguration' => 'Bluk Import Configuration',
+    'type' => 'Type',
+    'fild' => 'Fild',
+    'decidetorecord' => 'Decide to record'
 
 
 
