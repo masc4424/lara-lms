@@ -52,8 +52,17 @@ class BulkImportContoller extends Controller
     elseif($slug == 'student')
     {
       $this->data['required_role'] = true;
-      $this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
-      $formHtml = view(view_admin.'.bulk_import.import-form', $this->data)->render();
+      //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
+      $this->data['programs'] = ProgramModel::join('courses','courses.program_id','adm_mst_program.program_id')
+        ->Join('adm_trn_term as t','courses.term_id','t.term_id')
+        ->where('t.is_admission','y')
+        ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id)
+        ->where('adm_mst_program.is_active','y')
+        ->select('adm_mst_program.*')
+        ->groupBy('adm_mst_program.program_id')
+        ->orderBy("adm_mst_program.name")
+        ->get();
+      $formHtml = view(view_admin.'.bulk_import.import-form-student', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student')]);
     }
   }
@@ -698,5 +707,131 @@ class BulkImportContoller extends Controller
         //return view('admin.student.edit',$this->data);
       }
   }
+  public function blukImportConfiguration(Request $request, $slug)
+  {
+
+      $field_name = array(
+        'c1' => 'First Name',
+        'c2' => 'Middle Name',
+        'c3' => 'Last Name',
+        'c4' => 'Gende',
+        'c5' => 'Emai',
+        'c6' => 'Mobile No',
+        'c7' => 'Date of Birth',
+        'c9' => 'Employee Id',
+        'c24' => 'Availability',
+        'c10' => 'Role',
+        'c11' => 'Detail',
+        'c12' => 'Status',
+        'c13' => 'Verified',
+        'c14' => 'Address',
+        'c15' => 'Country Id',
+        'c16' => 'State Id',
+        'c17' => 'City Id',
+        'c18' => 'Pin Code',
+        'c19' => 'Residential Address',
+        'c20' => 'Residential Country Id',
+        'c21' => 'Residential State Id',
+        'c22' => 'Residential City Id',
+        'c23' => 'Residential Pin Code'
+      );
+      $this->data['field_name'] = $field_name;
+
+      $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
+            ->select('ambivr.*')
+            ->get();
+
+       $this->data['select_type'] = $select_type;
+       $this->data['slug'] = $slug;
+
+        $this->data['title'] = 'Bulk Import Configuration';
+        $this->data['route_list'] = route('bulkimport.index');
+        $this->data['is_student'] = true;
+        $this->data['required_role'] = false;
+        return view(view_admin.'.bulk_import.bulk_import_configuration',$this->data);
+  }
+
+  public function getBulkImportRow(Request $request)
+    {
+      $field_name = array(
+        'c1' => 'First Name',
+        'c2' => 'Middle Name',
+        'c3' => 'Last Name',
+        'c4' => 'Gende',
+        'c5' => 'Emai',
+        'c6' => 'Mobile No',
+        'c7' => 'Date of Birth',
+        'c9' => 'Employee Id',
+        'c24' => 'Availability',
+        'c10' => 'Role',
+        'c11' => 'Detail',
+        'c12' => 'Status',
+        'c13' => 'Verified',
+        'c14' => 'Address',
+        'c15' => 'Country Id',
+        'c16' => 'State Id',
+        'c17' => 'City Id',
+        'c18' => 'Pin Code',
+        'c19' => 'Residential Address',
+        'c20' => 'Residential Country Id',
+        'c21' => 'Residential State Id',
+        'c22' => 'Residential City Id',
+        'c23' => 'Residential Pin Code'
+      );
+
+      $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
+            ->select('ambivr.*')
+            ->get();
+
+        $i = $request->input('i');
+        $new_qua = '';
+        
+
+        $new_qua .='<tr>';
+                $new_qua .='<td>'.$i.'</td>';
+             //   $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+             //   $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/></td>';
+
+                $new_qua .='<td>
+                                <select id="field_name_'.($i).'" name="field_name[]" class="form-select select2 copy-same country-state-city field_name"  data-placeholder="Select">
+                                <option value="">Select</option>';
+                foreach($field_name as $key => $val)
+                {
+                  $new_qua .='<option value='.$key.'>'.$val.'</option>';
+                }
+                $new_qua .='</select>
+                            </td>';
+
+                $new_qua .='<td><select id="field_type_'.($i).'" name="field_type[]" class="form-select select2 copy-same country-state-city"  data-placeholder="Select">';
+
+                $new_qua .='<option value="">Select</option>';
+                foreach($select_type as $type_key => $type_val)
+                {
+                  $new_qua .='<option value='.$type_val->rule_id.'>'.$type_val->rule_name.'</option>';
+                }
+                $new_qua .='</select></td>';
+
+                $new_qua .='<td class="text-center"><label class="switch">
+                <input type="checkbox" class="switch-input" id="decidetorecord_'.($i).'" name="decidetorecord[]"  >
+                <span class="switch-toggle-slider mx-1">
+                  <span class="switch-on"></span>
+                  <span class="switch-off"></span>
+                </span>
+              </label></td>';
+
+
+                $new_qua .='</tr>';
+
+        echo $new_qua;
+
+    }
+
+    public function getBulkImportSubmit(Request $request)
+    {
+      echo "<pre>";
+      print_r($request->All());
+      echo "</pre>";
+      dd();
+    }
 
 }
