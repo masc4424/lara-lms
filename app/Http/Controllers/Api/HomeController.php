@@ -77,8 +77,8 @@ class HomeController extends BaseController
 
 			return $this->sendResponse($this->data,'', 'array');
 		}   
-		catch(Exception $e) {   
-			return response()->json('Forbidden', 403);
+		catch(Exception $e) {
+			return $this->sendError('Forbidden', 403);
 		} 
 	}
 
@@ -102,7 +102,7 @@ class HomeController extends BaseController
 									})
 					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
 					->get();
-
+			//dd($result);
 			//=======ROW Query=========//
 			/*SELECT
 				p.name as programName,
@@ -125,7 +125,7 @@ class HomeController extends BaseController
 				raw_data.program_id = p.program_id
 			JOIN adm_trn_term AS t
 			ON
-				t.term_id = raw_data.term_id;*/
+			t.term_id = raw_data.term_id;*/
 
 			//========================//
 
@@ -154,7 +154,7 @@ class HomeController extends BaseController
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {   
-			return response()->json('Forbidden', 403);
+			return $this->sendError('Forbidden', 403);
 		}
 	}
 
@@ -213,9 +213,123 @@ class HomeController extends BaseController
 
 		}
 		catch(Exception $e) {   
-			return response()->json('Forbidden', 403);
+			return $this->sendError('Forbidden', 403);
 		}
 	}
+
+	public function getPendingTasks(Request $request)
+	{
+		if(!$this->validateAccessToken($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+
+		try {
+			$programId = $request->programId;
+			$termId = $request->termId;
+			$data = [
+				
+					"pendingAssignments" => [
+						[
+							"id" => "",
+							"assignmaneName" => "Submission Physics",
+							"assignDate" => "2023-06-26T07:16:06.000000Z",
+							"dueDate" => "2023-06-26T07:16:06.000000Z",
+							"programName" => "Msc",
+							"termName" => "2023",
+							"courseName" => "Msc in physics"
+						],
+						[
+							"id" => "",
+							"assignmaneName" => "Submission Physics",
+							"assignDate" => "2023-06-26T07:16:06.000000Z",
+							"dueDate" => "2023-06-26T07:16:06.000000Z",
+							"programName" => "Msc",
+							"termName" => "2023",
+							"courseName" => "Msc in physics"
+						]
+					],
+					"pendingQuiz" => [
+					[
+						"id" => "",
+						"quizName" => "Monthly Quiz II",
+						"assignDate" => "2023-06-26T07:16:06.000000Z",
+						"dueDate" => "2023-06-26T07:16:06.000000Z",
+						"programName" => "Msc",
+						"termName" => "2023",
+						"courseName" => "Msc in physics",
+						"status" => "Started",
+						"completedPercentage" => "10"
+					],
+					[
+						"id" => "",
+						"quizName" => "Monthly Quiz II",
+						"assignDate" => "2023-06-26T07:16:06.000000Z",
+						"dueDate" => "2023-06-26T07:16:06.000000Z",
+						"programName" => "Msc",
+						"termName" => "2023",
+						"courseName" => "Msc in physics",
+						"status" => "Started",
+						"completedPercentage" => "10"
+					]
+				]
+			];
+
+			$this->data = $data;
+
+			return $this->sendResponse($this->data,'', 'array');
+
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+
+	}
+
+	public function getContinuedCourses(Request $request){
+		if(!$this->validateAccessToken($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+
+		try {
+			$programId = $request->programId;
+			$termId = $request->termId;
+			$isComplete = $request->isComplete;			
+			$ContinuedCourses = [
+				[
+					"id" => "1",
+					"courseName" => "Msc Physics",
+					"completedPercentage" => "80",
+					"lastViewedContent" => "",
+					"teacherDetails" => [
+						"name" => "Ankit",
+						"profileImage" => ""
+					]
+				],
+				[
+					"id" => "2",
+					"courseName" => "Msc Physics",
+					"completedPercentage" => "80",
+					"lastViewedContent" => "",
+					"teacherDetails" => [
+						"name" => "Ankit",
+						"profileImage" => ""
+					]
+				]
+			];
+
+			$this->data = [
+				"ContinuedCourses" => $ContinuedCourses
+			];
+			return $this->sendResponse($this->data,'', 'array');
+
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
 
 
 }
