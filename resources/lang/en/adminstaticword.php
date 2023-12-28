@@ -955,6 +955,7 @@ return [
     'BulkActionUploadeddataName'=>'Name',
     'BulkActionUploadeddataEmail'=>'Email',
     'BulkActionUploadeddataMobile'=>'Mobile',
+    'BulkActionUploadeddataError'=>'Error',
 
    
 
