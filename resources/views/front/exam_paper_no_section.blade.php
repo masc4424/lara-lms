@@ -31,7 +31,7 @@
 							<p>
 								<strong class="text-uppercase">{{$exam_session['exam_name']}}</strong>
 								@if($exam_settings->schedule_type !='nt')
-								<span class="ml-3" id="exam_timer">{{$exam_session['duration']}}</span> mins left
+								<span id="exam_timer_container"><span class="ml-3" id="exam_timer">{{$exam_session['duration']}}</span> mins left</span>
 								@endif
 							</p>
 						</div>
