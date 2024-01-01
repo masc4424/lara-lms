@@ -65,7 +65,11 @@
           
 
             <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2" data-next-id="course_id"  data-next-value="" data-allow-clear="true" data-placeholder="Term">
+              
+
+                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true" data-placeholder="Select term" style="width:100%" data-next-url="{{route('ajax.getProgramListByTerm')}}">
+
+
                 <option value="">Term</option>
 
                 @foreach($term_list as $value)
@@ -76,8 +80,10 @@
               </select>
             </div>
 
+
+
             <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2" data-next-id="course_id"  data-next-value="" data-allow-clear="true" data-placeholder="Programme">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-allow-clear="true" data-placeholder="Select Programme" style="width:100%" data-next-url="{{route('ajax.program_term_course')}}">
                 <option value="">Programme</option>
 
                 @foreach($programs as $value)
@@ -90,7 +96,7 @@
             </div>
 
             <div class="col-md-3 mb-3">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
+              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="Course" data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}" style="width:100%">
                 <option value="">Course</option>
 
                 @foreach($courses as $value)
@@ -98,6 +104,12 @@
                 @endforeach
               </select>
             </div>
+
+
+          <div id="dynamic_course_Structure_1">
+
+
+          </div>
 
            
          
@@ -140,5 +152,5 @@ var page = "{{__('adminstaticword.Question')}} {{__('adminstaticword.Bank')}}",
     ajaxUrl = "{{route('question.index')}}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/question_bank.js")}}'></script>
+<script src='{{asset(theme."assets/page/question_bank_index.js")}}'></script>
 @endsection

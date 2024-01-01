@@ -28,9 +28,10 @@ $contain= isset($contain_info) ? $contain_info->contain : null;
 
 $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_id : null;
 ?>
-  <form action="{{ route('question.store') }}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
+  <form action="{{ route('question.updatestore',$question_header->question_id) }}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
     {{ csrf_field() }}
     <input type="hidden" name="question_type_id" id="question_type_id" value="{{$question_header->question_type_id}}">
+    <input type="hidden" name="question_type_label_id" id="question_type_label_id" value="{{$question_header->question_type_label_id}}">
     
     <div class="card g-3 mt-5">
       <div class="card-body row g-3">
@@ -98,7 +99,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                   <div class="form-check d-flex align-items-center mb-3">
                     <div class="col-md-12">
                       <label for="select2Basic" class="form-label">Question Type</label>
-                      <select name="" id="question_type" class="form-select form-select-lg" required disabled>
+                      <select name="" id="" class="form-select form-select-lg" required disabled>
                         <option value="none" > 
                         Select a type of question
                         </option>
@@ -111,7 +112,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
 
                   <div class="form-check d-flex align-items-center mb-3">
                     <div class="demo-inline-spacing"> 
-                      {{-- 
+                      {{-- question_type_label_id
 
                       <label  class="btn btn-info  previous" data-id="1" >
                           <i class="ti ti-x ti-xs"></i>
@@ -339,7 +340,7 @@ $(document).on("click", ".text-editor", function() {
 
 /* Remove dynamic option */
 $('#question_body').on('click','#rem_qua',function(){
-  if($('#i').val()>2) {
+  if($('#i').val()>1) {
     var i = parseInt($('#i').val()) - 1;
     $('#i').val(i);
     $('#dynamic_table tbody tr:last-child').remove();
@@ -412,12 +413,16 @@ $('#question_body').on('click','#match_rem_qua',function(){
 $('#createquestionfrom').on('submit',function(e){
   e.preventDefault();
   var urlLike = "{{ route('question.updatestore',$question_header->question_id) }}";
+
+  //console.log(urlLike);
   var question_type_id = $('#question_type_id').val();
   
   for(var instanceName in CKEDITOR.instances) {
     CKEDITOR.instances[ instanceName ].updateElement();
   }
-  $.ajax({
+  
+
+   $.ajax({
     headers: {
     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     },
@@ -425,55 +430,65 @@ $('#createquestionfrom').on('submit',function(e){
     url: urlLike,
     data: $(this).serialize(),
     success:function(data){
-      if($.isEmptyObject(data.error)) {   
-        Swal.fire({title: 'Success!',text: "Question updated successfully",icon: 'success',confirmButtonText: 'Ok'})
+      var selectedCat = $('input[name="categories"]:checked').val();
+
+      if($.isEmptyObject(data.error)) {
+          
+
+        $('#paragraph_contain_id').val(data.paragraph_contain_id);
+        $('#question_type_id').change();
+
+        //Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'});
+        Swal.fire({
+          title: "Success",
+          text:  "Question Edit successfully",
+          icon: 'success',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        });
+
+        //$('#nxt_2').click();
       }
       else
       {
-        Swal.fire({title: 'Error!',text: data.error,icon: 'Error',confirmButtonText: 'Ok'})
+        
+        //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
+        Swal.fire({
+          title: 'Warning',
+          html:  ajaxError(response.errors),
+          icon: 'warning',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        });
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       console.log(XMLHttpRequest);
     }
   });
+
 });
 
 
-$('#question_body').on('click','#today_add_qustion',function(){
-  $('.modal-content').html('');
-  var urlLike = "{{route('ajax.todayAddQuestion')}}";
-  var question_type_id = $('#question_type_id').val();
-  $.ajax({
-    headers: {
-    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"GET",
-    url: urlLike,
-    data: {question_type_id: question_type_id},
-    success:function(data){   
-      $('.modal-content').append(data);
-     
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      console.log(XMLHttpRequest);
-    }
-  });
-});
+
 
 /*deficalty qution course*/
 $('#question_body1').on('click','#rem_qua_difficulty',function(){
   if($('#i_difficulty').val()>1)
   {
+    console.log(11)
     var i = parseInt($('#i_difficulty').val()) - 1;
     $('#i_difficulty').val(i);
     $('#dynamic_course_mapping .box-custom:last-child').remove();
-    if($('#i_difficulty').val()<=1) $("#rem_qua_difficulty").prop("disabled",true);
+    //$('#dynamic_course_mapping .box-custom').remove();
+    //if($('#i_difficulty').val()<=1) $("#rem_qua_difficulty").prop("disabled",true);
   }
-  else
-  {
-    Swal.fire({title: 'Error!',text:'Minimum one recode is require',icon: 'Error',confirmButtonText: 'Ok'});
-    $("#rem_qua_difficulty").prop("disabled",true);
+  else {
+    console.log(222);
   }
   
 });
@@ -505,7 +520,7 @@ $('#question_body1').on('click','#add_qua_difficulty',function(){
 
 
 /*get hierarch_tagging*/
-$('#question_body').on('change','.hierarch_tagging',function() {
+$('#question_body1').on('change','.hierarch_tagging',function() {
   var hierarch_tagging = $(this);
   var row = $(this).attr('data-row');
 
@@ -536,8 +551,45 @@ $('#question_body').on('change','.hierarch_tagging',function() {
 
 
 
+/*Select term program*/
+
+$('#question_body1').on('change','.program_term_id',function(){
+  var program_term_id = $(this).val();
+  var row = $(this).attr('data-row');
+  $('#course_id_'+row).empty();
+  
+
+  var urlLike = "{{route('ajax.program_term_course')}}";
+  $.ajax({
+    
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"GET",
+    url: urlLike,
+    data: {program_term_id:program_term_id},
+    success:function(data) {
+
+      $('#course_id_'+row).append('<option value="" selected>Select a Option</option>');
+      $.each(data, function(i, v){
+         $('#course_id_'+row).append('<option value="'+i+'">'+v+'</option>');
+        });
+      
+     //$('#dynamic_course_Structure_'+row).append(data);
+      
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      console.log(XMLHttpRequest);
+    }
+  });
+
+  //ajax.course_by_programterm
+});
+
+
+
 /*Course structure label changing*/
-$('#question_body').on('change','.course_struct_opt',function() {
+$('#question_body1').on('change','.course_struct_opt',function() {
   var course_struct_opt = $(this);
   var row = $(this).attr('data-row');
   console.log(row);

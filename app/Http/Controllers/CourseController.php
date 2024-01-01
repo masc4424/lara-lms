@@ -170,7 +170,13 @@ class CourseController extends Controller
                   $btn.= '<a href="'.route("course.edit",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   return $btn;
               })
-              ->rawColumns(['instructors','action','programs'])
+
+              ->addColumn('title_link', function($row){
+                  
+                  $btn= '<a href="'.route("course.content",$row->id).'"> '.$row->title.' </a>';
+                  return $btn;
+              })
+              ->rawColumns(['instructors','action','programs','title_link'])
               ->make(true);
 
 

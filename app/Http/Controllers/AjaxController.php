@@ -35,6 +35,8 @@ use App\QuestionCategoriesModel;
 use App\SectionModel;
 use App\CourseStructureContentSessionModel;
 
+use App\ProgramModel;
+
 
 class AjaxController extends Controller
 {
@@ -134,8 +136,12 @@ class AjaxController extends Controller
     /* Edit Question */
     public function getQuestionEditTemplate(Request $request, $question_id)
     {
-        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
+        $question_type = QuestionTypeModel::where('question_type_id',$request->input('question_type_id'))->first()->question_type_id;
+
+
         $question_header = QuestionModel::getInfo($question_id);
+
+
 
         $new_qua = '';
 
@@ -145,6 +151,7 @@ class AjaxController extends Controller
 
 
         $this->data['question_array'] = QuestionModel::getQuestionDetails($question_id,$question_header->question_type_id)[0];
+        //dd($this->data['question_array']);
 
 
 
@@ -287,6 +294,12 @@ class AjaxController extends Controller
 
         $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
         $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+
+
+
+        $this->data['program_list'] = ProgramModel::getActiveTermProgram();
+
+
 
         $new_qua = view('admin.question.course_question_difficulty_row', $this->data)->render();
         echo $new_qua;
@@ -980,9 +993,28 @@ class AjaxController extends Controller
     public function programTearmCourse(Request $request)
     {
 
-        $term_id =$request->input('term_id');
-        $program_id =$request->input('program_id');
+         if($request->program_term_id)
+        {
+            $program_term = explode('###',$request['program_term_id']);
+
+          
+
+            $program_id = $program_term[0];
+            $term_id = $program_term[1];
+        }
+        else
+        {
+
+            $program_id = $request['program_id'];
+            $term_id = $request['term_id'];
+
+        }
+
+        //$term_id =$request->input('term_id');
+        //$program_id =$request->input('program_id');
         $result = Course::programTearmCourse($program_id,$term_id);
+
+       
         return response()->json($result);
 
     }
@@ -1010,8 +1042,27 @@ class AjaxController extends Controller
 
     public function getCourseByProgramTerm(Request $request)
     {
-        $program_id = $request['program_id'];
-        $term_id = $request['term_id'];
+
+        if($request->program_term_id)
+        {
+            $program_term = explode('###',$request['program_term_id']);
+
+
+
+            $program_id = $program_term[0];
+            $term_id = $program_term[1];
+        }
+        else
+        {
+
+            $program_id = $request['program_id'];
+            $term_id = $request['term_id'];
+
+        }
+
+        
+
+      
         if($program_id || $term_id)
         {
             $course = Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
@@ -1311,6 +1362,7 @@ class AjaxController extends Controller
         $course = $course->pluck('courses.title','courses.id')->all();
         return response()->json($course);
     }
+
     public function getSectionListByCourse(Request $request){
         $course_id = $request['course_id'];
         $section = DB::table('adm_trn_course_user as cu');
@@ -1319,6 +1371,14 @@ class AjaxController extends Controller
         $section = $section->groupBy('adm_mst_section.section_id');
         $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
         return response()->json($section);
+    }
+
+    public function getProgramListByTerm(Request $request)
+    {
+        $term_id = $request['term_id'];
+        $program = Course::join('adm_mst_program as p','courses.program_id','p.program_id')->where('courses.term_id', $term_id)->where('p.is_active','y');
+        $program = $program->pluck('p.name','p.program_id')->all();
+        return response()->json($program);
     }
     
 } 
