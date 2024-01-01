@@ -32,7 +32,7 @@
   </div>
 </div>
 
-<form id="exam_configuration_form" method="post" action="{{ route('exam_setup.edit',$per_info->examination_id) }}">
+<form id="validation-form" method="post" action="{{ route('exam_setup.edit',$per_info->examination_id) }}">
 	{{csrf_field()}}
 	<input type="hidden" id="examination_configuration_id" name="examination_configuration_id" value="{{$per_info->examination_configuration_id}}"> 
 	<input type="hidden" name="exam_type" value="{{$exam_type_arr[$exam_type]}}">

@@ -66,27 +66,28 @@ class QuestionController extends Controller
     {
 
 
-      if ($request->ajax()) {
+      if ($request->ajax()) 
+      {
 
 
         try
         {
           sleep(1);
 
-        /*$programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)
-                                ->selectRaw("program_id, name as question, is_active, 'Semister II +5 more' AS question_type")
-                                ->get();*/
+          /*$programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)
+          ->selectRaw("program_id, name as question, is_active, 'Semister II +5 more' AS question_type")
+          ->get();*/
 
-        $questions = new QuestionModel;
-              $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
-              $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
-              $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
+          $questions = new QuestionModel;
+          $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+          $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+          $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
 
 
-              $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
+          $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
 
-              $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
-             from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
+          $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
+          from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
 
 
           if($request->term_id)
@@ -101,52 +102,83 @@ class QuestionController extends Controller
           {
             $questions =$questions->where('tqt.courses_id',$request->course_id);
           }
-            $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+
+          /*question label checking*/
+          if($request->input('label0'))
+          {
+            $questions =$questions->where('tqt.label-0',$request->input('label0'));
+          }
+          if($request->input('label1'))
+          {
+            $questions =$questions->where('tqt.label-1',$request->input('label1'));
+          }
+          if($request->input('label2'))
+          {
+            $questions =$questions->where('tqt.label-2',$request->input('label2'));
+          }
+          if($request->input('label3'))
+          {
+            $questions =$questions->where('tqt.label-3',$request->input('label3'));
+          }
+          if($request->input('label4'))
+          {
+            $questions =$questions->where('tqt.label-4',$request->input('label4'));
+          }
+          if($request->input('label5'))
+          {
+            $questions =$questions->where('tqt.label-5',$request->input('label5'));
+          }
+          if($request->input('label6'))
+          {
+            $questions =$questions->where('tqt.label-6',$request->input('label6'));
+          }
+          if($request->input('label7'))
+          {
+            $questions =$questions->where('tqt.label-7',$request->input('label7'));
+          }
+
+          $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
 
 
+          $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
+          if($request->search['value'])
+          {
+              $programs = $programs->get();
+          }
 
-
-
-
-              $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
-        if($request->search['value'])
-        {
-            $programs = $programs->get();
-        }
-
-        return DataTables::of($programs)
+          return DataTables::of($programs)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){
-                    $btn = '<div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                              <div class="dropdown-menu dropdown-menu-end m-0">
+                  $btn = '<div class="d-inline-block">
+                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                  <div class="dropdown-menu dropdown-menu-end m-0">
 
 
-                                <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>
+                  <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>
 
 
-                                
-                                <a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                                <div class="dropdown-divider"></div>
-                                
-                                <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
-                                '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>
-                              </div>
-                            </div>';
-                    $btn.= '<a href="'.route('question.edit',$row->question_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                    return $btn;
+
+                  <a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                  <div class="dropdown-divider"></div>
+
+                  <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
+                  '.csrf_field().'
+                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                  </form>
+                  </div>
+                  </div>';
+                  $btn.= '<a href="'.route('question.edit',$row->question_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  return $btn;
                 })
-                 ->addColumn('checkbox', function($row){
-                    $btn = '<input type="checkbox" name="">';
-                    
-                    return $btn;
+                ->addColumn('checkbox', function($row){
+                  $btn = '<input type="checkbox" name="">';
+                  
+                  return $btn;
                 })
                 ->addColumn('question', function($row){
-                    $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
-                    
-                    return $btn;
+                  $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
+                  
+                  return $btn;
                 })
                 ->rawColumns(['action','checkbox','question'])
                 ->make(true);
@@ -157,7 +189,8 @@ class QuestionController extends Controller
           return null;
 
         }        
-        } else {
+      } 
+      else {
         if(!(Gate::check('All Permission') || Gate::check('question.index')))
         {
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
@@ -191,6 +224,8 @@ class QuestionController extends Controller
        
 
       $this->data['course_list'] = Course::getInfo();
+
+      $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
       $this->data['course_difficulty_count'] = 1;
       $this->data['course_difficulty'] = NULL;
@@ -572,6 +607,8 @@ class QuestionController extends Controller
 
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
 
+      $this->data['program_list'] = ProgramModel::getActiveTermProgram();
+
 
 
 
@@ -580,7 +617,7 @@ class QuestionController extends Controller
       $this->data['course_list'] = Course::getInfo();
       $this->data['course_difficulty_count'] = QuestionTaggingModel::where('question_id',$question_id)->count();
 
-      $this->data['course_difficulty'] = QuestionTaggingModel::where('question_id',$question_id)->get();
+      $this->data['course_difficulty'] = QuestionTaggingModel::join('courses as c','c.id','adm_tran_question_tagging.courses_id')->where('question_id',$question_id)->select('c.program_id','adm_tran_question_tagging.*')->get();
 
 
       /*course structure data*/
@@ -640,6 +677,7 @@ class QuestionController extends Controller
 
     public function updatestore(Request $request,$question_id)
     {
+
       $validator = Validator::make($request->all(), [
       'question_type_id'=>'required',
       'question_txt'=>'required',
@@ -649,7 +687,7 @@ class QuestionController extends Controller
         if($request->ajax())
         {
           return response()->json([
-            'error' => $validator->errors()->all()
+            'errors' => $validator->errors()->all()
           ]);
         }
         else
@@ -666,7 +704,10 @@ class QuestionController extends Controller
       DB::beginTransaction();
       try {
 
-         $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
+
+
+         $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
+
 
         //dd($request->input());
         /* check contain allready exit */
@@ -697,7 +738,7 @@ class QuestionController extends Controller
         /* Update Data in adm_tran_question*/
         $saveData=[
           'question_type_id'=>$question_type_id,
-          'question_type_label_id'=>$request->input('question_type_id'),
+          'question_type_label_id'=>$request->input('question_type_label_id'),
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
           'updated_by'=>Auth::User()->id,

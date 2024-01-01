@@ -7,13 +7,106 @@ $(function () {
 	loadDateTimePickerDisablePreviousDay();
 	initCkeditor('instruction',285);
 	getConfigurationData();
+	// validation
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      $.ajax({
+        url: $(form).attr('action'),
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            }).then(function (result) {
+      				if (result.value) {
+      					window.location.href=response.redirect_url;
+      				}
+      			});
+          }
+        },
+        complete: function() {
+            $(form).find('button[type="submit"]').prop('disabled',false);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+          $(form).find('button[type="submit"]').prop('disabled',false);
+        }
+      });
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+      title: {
+        required: true,
+      },
+      course_code: {
+        required: true,
+      },
+      academic_group_id: {
+        required: true,
+      },
+      academic_struct_id: {
+        required: true,
+      },
+      course_template_header_id: {
+        required: true,
+      }
+    },
+    messages: {
+      title: {
+        required: "Please enter a title for the course",
+      },
+      course_code: {
+        required: "Please enter course code",
+      },
+      academic_group_id: {
+        required: "Select atleast one group",
+      },
+      academic_struct_id: {
+        required: "Select atleast one level",
+      },
+      course_template_header_id: {
+        required: "Choose one template",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
 });
 
 function getConfigurationData() {
 	$.ajax({
 		url: route_exam_config,
 		method: 'GET',
-		data: $("#exam_configuration_form").serialize(),
+		data: $("#validation-form").serialize(),
 		dataType:'json',
 		success: function (result) {
 			if(result.success == true)
@@ -41,28 +134,28 @@ function initConfigurationJS()
 		/*Grace Time*/
 		$('input[name="have_grace_time"]').on('change', function(e) {
 			var have_grace_time = $("input[name='have_grace_time']:checked").val();
-			"on"==have_grace_time?$("#grace_time").attr("disabled",!1):$("#grace_time").attr("disabled",!0)
+			"on"==have_grace_time?$("#grace_time").attr("disabled",!1).attr("required",!0):$("#grace_time").attr("disabled",!0).val("").attr("required",!1)
 		});
 
 		/*duration*/
 		$('input[name="is_fixed_end_time"]').on('change', function(e) {
 			var is_fixed_end_time = $("input[name='is_fixed_end_time']:checked").val();
-			"off"==is_fixed_end_time?$("#duration").attr("disabled",!1):$("#duration").attr("disabled",!0)
+			"off"==is_fixed_end_time?$("#duration").attr("disabled",!1).attr("required",!0):$("#duration").attr("disabled",!0).val("").attr("required",!1)
 		});
 
 		/*Same Marks*/
 		$('.have-same-marks').find('input[type="radio"]').on("change",function(){
-			"off"==$(this).val()?$(this).parents(".same-marks-container").find(".question-marks").val("").attr("disabled",!0):$(this).parents(".same-marks-container").find(".question-marks").attr("disabled",!1)
+			"off"==$(this).val()?$(this).parents(".same-marks-container").find(".question-marks").val("").attr("disabled",!0).attr("required",!1):$(this).parents(".same-marks-container").find(".question-marks").attr("disabled",!1).attr("required",!0)
 		});
 
 		/*Negative Marks*/
 		$('.have-negative-marks').find('input[type="radio"]').on("change",function(){
-			"off"==$(this).val()?$(this).parents(".negative-marks-container").find(".negative-marks").val("").attr("disabled",!0):$(this).parents(".negative-marks-container").find(".negative-marks").attr("disabled",!1)
+			"off"==$(this).val()?$(this).parents(".negative-marks-container").find(".negative-marks").val("").attr("disabled",!0).attr("required",!1):$(this).parents(".negative-marks-container").find(".negative-marks").attr("disabled",!1).attr("required",!0)
 		});
 
 		/*Partial Marks*/
 			$('.have-partial-marks').find('input[type="radio"]').on("change",function(){
-			"off"==$(this).val()?$(this).parents(".partial-marks-container").find(".partial-marks").val("").attr("disabled",!0):$(this).parents(".partial-marks-container").find(".partial-marks").attr("disabled",!1)
+			"off"==$(this).val()?$(this).parents(".partial-marks-container").find(".partial-marks").val("").attr("disabled",!0).attr("required",!1):$(this).parents(".partial-marks-container").find(".partial-marks").attr("disabled",!1).attr("required",!0)
 		});
 
 		$(".total-number-question").on("keyup", function() {

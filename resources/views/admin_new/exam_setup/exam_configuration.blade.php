@@ -3,9 +3,10 @@
 $question_navigation = $exam_info ? $exam_info->question_navigation : 'y';
 $shuffle_question = $exam_info ? $exam_info->shuffle_question : 'n';
 $exam_review_by_student = $exam_info ? $exam_info->exam_review_by_student : 'n';
-$have_grace_time = $exam_info ? $exam_info->have_grace_time : 'n';
-$grace_time = $have_grace_time == 'off' ? null : ($exam_info ? $exam_info->grace_time : 'n');
-$is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'n';
+$have_grace_time = $exam_info ? $exam_info->have_grace_time : 'off';
+
+$grace_time = $have_grace_time == 'off' ? 'off' : ($exam_info ? $exam_info->grace_time : 'off');
+$is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 @endphp
 
 <div class="card mt-3 py-2 px-2">
@@ -84,7 +85,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'n';
 					</div>
 				</div>
 				<div class="form-group mt-2 px-1">
-					<input type="number" step="1" min="1" name="grace_time" value="{{$grace_time}}" id="grace_time" class="form-control" placeholder="Duration in mins"  {{$have_grace_time == 'on' ? '' : 'disabled'}} >
+					<input type="number" step="1" min="1" name="grace_time" value="{{$grace_time}}" id="grace_time" class="form-control" placeholder="Duration in mins"  {{$have_grace_time == 'on' ? 'required' : 'disabled'}} >
 				</div>
 			</div>
 			<div class="col-md-6 col-xs-12">
@@ -102,7 +103,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'n';
 					</div>
 				</div>
 				<div class="form-group mt-2 px-1">
-					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins">
+					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins"  {{$is_fixed_end_time == 'on' ? 'disabled' : 'required'}} >
 				</div>
 			</div>
 		</div>
@@ -270,7 +271,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'n';
 				@if($exam_template_type != 'snt')
 				<div class="col-md-2 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Duration')}} {{__('adminstaticword.InMinutes')}} <span class="text-danger">*</span></label>
-					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[{{$i}}]" id="duration" class="form-control" placeholder="" >
+					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[{{$i}}]" id="duration" class="form-control" placeholder="" required>
 				</div>
 				@endif
 			</div>
@@ -337,7 +338,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'n';
 	@endfor
 @endif
 <div class="col-12">
-	<button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+	<button type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
 		Proceed to add questions
 	</button>
 	<button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
