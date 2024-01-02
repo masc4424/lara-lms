@@ -58,23 +58,20 @@ class HomeController extends BaseController
 		}
 
 		try {
-			$user_details = Auth::user();
-			$use_profile_details = [
-				'id' => Auth::user()->id,
-				'full_name' => Auth::user()->full_name,
-				"mobile" => Auth::user()->mobile,
-				"dob" => Auth::user()->dob,
-				"email" => Auth::user()->email,
-				"user_img" => Auth::user()->user_img,
-				"created_at" => Auth::user()->created_at,
-				"status" => Auth::user()->status,
+			$user = Auth::user();
+			$user_img = (!empty($user->user_img) && file_exists(AWS_PATH.'/profile_img/'.$user->user_img)) ? AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
+			$this->data = [
+				'user_id' => $user->id,
+				'full_name' => $user->full_name,
+				"mobile" => $user->mobile,
+				"dob" => $user->dob,
+				"email" => $user->email,
+				"user_img" => $user_img,
+				"created_at" => $user->created_at,
+				"status" => $user->status,
 				"uniqueId" => null,
 			];
-
-			$this->data = [
-				'user_details' => $use_profile_details
-			];
-
+			
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {
