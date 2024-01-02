@@ -24,32 +24,6 @@ class HomeController extends BaseController
 		$this->client = Client::find(2);
 	}
 
-	public function getHomeDetails(Request $request)
-	{
-		if(!$this->validateAccessToken($this->client))
-		{
-			return $this->sendError('Invalid Client ID or Secret', 401);
-		}
-
-		try {
-	
-			$courseDetails = [
-				'semester'	=> 'III',
-				'course'		=> 'M.Com',
-				'year'			=> '2023-24'
-			];
-
-			$this->data = [
-				'courseDetails' => $courseDetails
-			];
-
-			return $this->sendResponse($this->data,'', 'array');
-		}   
-		catch(Exception $e) {   
-			return $this->sendError('Forbidden', 403);
-		}  
-	}
-
 	public function getProfileDetails(Request $request)
 	{
 		if(!$this->validateAccessToken($this->client))
