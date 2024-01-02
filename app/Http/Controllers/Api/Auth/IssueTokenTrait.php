@@ -21,7 +21,6 @@ trait IssueTokenTrait{
 		$proxy = Request::create('oauth/token', 'POST');
 		$response =  Route::dispatch($proxy);
 		$data = (array)json_decode($response->getContent());
-		return $this->sendResponse($data,'');
 		if(array_key_exists('error', $data))
 		{
 			return $this->sendError('Invalid Password', 401);
