@@ -660,13 +660,18 @@ class ProgramController extends Controller
         $students->join('adm_trn_term','ps.term_id', '=', 'adm_trn_term.term_id');
         
 
-        if($request->exam_type == "e"){
+        if($request->exam_type == "e"){ // Assigned
           $students = $students->where('adm_mst_program.program_id','=', $id);
+
           if($request->active_term_id){
             $students = $students->where('adm_trn_term.term_id','=', $request->active_term_id);
+          } else {
+            $active_term_id = Course::where('program_id', $id)->count() ? Course::join('adm_trn_term','adm_trn_term.term_id','=', 'courses.term_id')->
+            where(['courses.program_id' => $id, 'adm_trn_term.is_active' => 'y'])->orderBy('id', 'DESC')->first()->term_id : "amit";
+            $students = $students->where('adm_trn_term.term_id','=', $active_term_id);
           }
         }
-        if($request->exam_type == "q"){  
+        if($request->exam_type == "q"){  // to be assigned
                   
           if($request->term_id){
             $students = $students->where('adm_trn_term.term_id','=', $request->term_id);
@@ -692,18 +697,6 @@ class ProgramController extends Controller
               ->addIndexColumn()
               
               ->addColumn('action', function($row){
-                  // $btn = '<div class="d-inline-block">
-                  //           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                  //           <div class="dropdown-menu dropdown-menu-end m-0">';
-                              
-
-                  //             $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
-                  //             <div class="dropdown-divider"></div>
-                              
-                              
-                  //           </div>
-                  //         </div>';
-                  // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
                   $btn = '';
                   return $btn;
               })
@@ -802,14 +795,6 @@ class ProgramController extends Controller
       }
     }
 
-    // INSERT INTO destTable
-    // SELECT Field1,Field2,Field3,... 
-    // FROM srcTable
-    // WHERE NOT EXISTS(SELECT * 
-    //                 FROM destTable 
-    //                 WHERE (srcTable.Field1=destTable.Field1 and
-    //                       SrcTable.Field2=DestTable.Field2...etc.)
-    //                 )
   }
 
 
