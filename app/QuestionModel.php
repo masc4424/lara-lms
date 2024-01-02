@@ -39,7 +39,7 @@ class QuestionModel extends Model
 		return $result;			
 	} 
 
-	public static function getQuestionDetails($question_id = null,$question_type_label_id =null,$start_date=null,$end_date=null)
+	public static function getQuestionDetails($question_id = null,$question_type_id =null,$start_date=null,$end_date=null)
 	{
 
 
@@ -50,9 +50,9 @@ class QuestionModel extends Model
 			$condition .= $condition !='' ? ' And atq.question_id ='.$question_id : ' where atq.question_id ='.$question_id;
 		}
 
-		if($question_type_label_id !=null)
+		if($question_type_id !=null)
 		{
-			$condition .= $condition !='' ? ' And atq.question_type_label_id ='.$question_type_label_id : ' where atq.question_type_label_id ='.$question_type_label_id;
+			$condition .= $condition !='' ? ' And atq.question_type_id ='.$question_type_id : ' where atq.question_type_id ='.$question_type_id;
 
 			
 		}
@@ -96,7 +96,7 @@ class QuestionModel extends Model
 
 			$result = DB::select($details_sql);
 
-			switch ($question_type_label_id) {
+			switch ($question_type_id) {
 				case (1):
 					$final_result = $result;
 					

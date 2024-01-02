@@ -736,6 +736,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('bulkimport.blukImporTeacher');
 
+            Route::any('/blukImportConfiguration/{slug?}','BulkImportContoller@blukImportConfiguration')->name('bulkimport.blukImportConfiguration');
+
+            Route::any('/getBulkImportRow','BulkImportContoller@getBulkImportRow')->name('bulkimport.getBulkImportRow');
+
+            Route::any('/getBulkImportSubmit','BulkImportContoller@getBulkImportSubmit')->name('bulkimport.getBulkImportSubmit');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');

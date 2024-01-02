@@ -114,8 +114,10 @@ class Course extends Model
             $sql = $sql->where('term_id',$term_id);
         }
         $sql = $sql->where('client_id',Auth::User()->client_id);
-        $sql= $sql->select('id','title');
-        $result = $sql->get();
+        $sql = $sql->where('courses.is_active','y');
+
+        $sql= $sql->pluck('title','id');
+        $result = $sql->all();
         return $result;
 
 

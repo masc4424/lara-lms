@@ -351,7 +351,7 @@ class ExamSetupController extends Controller
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
-    if($request->isMethod('post')) {
+    if($request->ajax()) {
 
 
 
@@ -375,10 +375,8 @@ class ExamSetupController extends Controller
       if ($validator->fails()) {
         if($request->ajax())
         {
-
-        	dd(1234);
           return response()->json([
-            'error' => $validator->errors()->all()
+            'errors' => $validator->errors()->all()
           ]);
         }
         else
@@ -511,7 +509,7 @@ class ExamSetupController extends Controller
           DB::commit();
           if($request->ajax())
           {
-            return true;
+          	return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examId), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
           }
           else
           {
@@ -596,7 +594,7 @@ class ExamSetupController extends Controller
 
 
 
-    if($request->isMethod('post')) {
+    if($request->ajax()) {
 
 
   
@@ -619,7 +617,7 @@ class ExamSetupController extends Controller
         if($request->ajax())
         {
           return response()->json([
-            'error' => $validator->errors()->all()
+            'errors' => $validator->errors()->all()
           ]);
         }
         else
@@ -751,9 +749,9 @@ class ExamSetupController extends Controller
         {
 
           DB::commit();
-          if($request->ajax())
+         	if($request->ajax())
           {
-            return true;
+          	return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examination_id), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
           }
           else
           {
