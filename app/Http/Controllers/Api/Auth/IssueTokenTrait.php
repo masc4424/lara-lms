@@ -8,40 +8,27 @@ use Illuminate\Support\Facades\Route;
 
 trait IssueTokenTrait{
 
-	// public function issueToken(Request $request, $grantType, $scope = "*"){
-	// 	$params = [
-	// 		'grant_type' => $grantType,
-	// 		'client_id' => $this->client->id,
-	// 		'client_secret' => $this->client->secret, 
-	// 		'username' => $request->email, 		
-	// 		'scope' => $scope
-	// 	];
-	// 	$request->request->add($params);
-	// 	$proxy = Request::create('oauth/token', 'POST');
-	// 	return Route::dispatch($proxy);
-	// }
-
 	public function issueToken(Request $request, $grantType, $scope = "*")
 	{
 		$params = [
 			'grant_type' => $grantType,
 			'client_id' => $this->client->id,
 			'client_secret' => $this->client->secret, 
-			'username' => $request->email, 		
+			'username' => $request->emailId, 		
 			'scope' => $scope
 		];
 		$request->request->add($params);
 		$proxy = Request::create('oauth/token', 'POST');
 		$response =  Route::dispatch($proxy);
 		$data = (array)json_decode($response->getContent());
+		return $this->sendResponse($data,'');
 		if(array_key_exists('error', $data))
 		{
 			return $this->sendError('Invalid Password', 401);
 		}
 		else
 		{
-			$response = $data;
-			$response['user_details'] = $request->user; 
+			$response = $data; 
 			return $this->sendResponse($response,'');
 		}
 	}

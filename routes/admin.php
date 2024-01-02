@@ -723,11 +723,25 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('bulk-import')->group(function (){
             Route::any('/','BulkImportContoller@index')->name('bulkimport.index');
             Route::any('/blukImportForm/{type?}','BulkImportContoller@blukImportForm')->name('bulkimport.blukImportForm');
-            Route::any('/blukImporStaff','BulkImportContoller@blukImporStaff')->name('bulkimport.blukImporStaff');
+            Route::any('/blukImporStaff/{slug?}','BulkImportContoller@blukImporStaff')->name('bulkimport.blukImporStaff');
             Route::any('/blukImportShowimportfiles/{type?}','BulkImportContoller@showimportfiles')->name('bulkimport.showimportfiles');
             Route::any('/blukImportShowimportdata/{type?}','BulkImportContoller@showimportdata')->name('bulkimport.showimportdata');
 
             //Route::any('/bulkimport', ['BulkImportContoller@bulkimport'])->name('bulkimport.import');
+
+
+            Route::any('/bulkedit_staff/{id}', 'BulkImportContoller@bulkEdit_staff')->name('bulkimport.bulkedit_staff');
+            Route::any('/bulkedit_teacher/{id}', 'BulkImportContoller@bulkEdit_teacher')->name('bulkimport.bulkedit_teacher');
+            Route::any('/bulkedit_student/{id}', 'BulkImportContoller@bulkEdit_student')->name('bulkimport.bulkedit_student');
+
+            Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('bulkimport.blukImporTeacher');
+
+            Route::any('/blukImportConfiguration/{slug?}','BulkImportContoller@blukImportConfiguration')->name('bulkimport.blukImportConfiguration');
+
+            Route::any('/getBulkImportRow','BulkImportContoller@getBulkImportRow')->name('bulkimport.getBulkImportRow');
+
+            Route::any('/getBulkImportSubmit','BulkImportContoller@getBulkImportSubmit')->name('bulkimport.getBulkImportSubmit');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');

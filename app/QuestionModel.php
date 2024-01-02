@@ -66,6 +66,7 @@ class QuestionModel extends Model
 
 		$sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM adm_tran_question AS atq JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id ".$condition." GROUP BY atq.question_id ) AS temp";
 
+
 	
 
 		$get_max_option = DB::select($sql)[0]->max_option;
@@ -163,7 +164,7 @@ class QuestionModel extends Model
 					break;			
 				
 				default:
-					# code...
+					$final_result = $result;
 					break;
 			}
 
@@ -172,7 +173,7 @@ class QuestionModel extends Model
 		else
 		{
 			
-			if($question_type_id == 6)
+			if($question_type_label_id == 6)
 			{
 				$details_sql = "select * from adm_tran_question as atq ".$condition." order by atq.question_id desc ";
 				$final_result = array();
