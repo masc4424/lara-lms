@@ -185,3 +185,7 @@ input::-ms-reveal, input::-ms-clear {
 { 
   margin-bottom: 20px; margin-top: 15px; 
 }
+.bulk-config
+{
+  min-height: 400px;
+}
