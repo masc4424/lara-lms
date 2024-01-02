@@ -29,7 +29,7 @@ $(function () {
           }
         },
         {
-          targets: 3,
+          targets: 2,
           orderable:  false,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];

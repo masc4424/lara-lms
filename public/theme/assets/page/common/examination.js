@@ -16,6 +16,7 @@ onlineExam = new function() {
 
   this.htmlElement = {
 		examInstruction: $('.exam-instruction'),
+    examTimerContainer:$("#exam_timer_container"),
     examTimer: $('#exam_timer'),
     pauseTime: $('#pause_time'),
     qtnWrapper: $('.question-wrapper'),
@@ -106,7 +107,9 @@ onlineExam = new function() {
       //by parsing integer, I avoid all extra string processing
       var minutes = parseInt(timer[0],10);
       var seconds = parseInt(timer[1],10);
+      var hours = (minutes>0) ? parseInt(minutes/60) : 0;
       var delay = minutes*60*1000;
+      if(hours>10) onlineExam.htmlElement.examTimerContainer.html('');
       setTimeout(function(){ 
         onlineExam.saveAnswer().then(
           function(value) {sessionStorage.setItem("isExamStart", "n"); window.location.href = APP_URL+'/end-exam';}

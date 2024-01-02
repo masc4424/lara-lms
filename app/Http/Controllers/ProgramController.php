@@ -654,10 +654,10 @@ class ProgramController extends Controller
       try
       {
         //dd($request->exam_type);
-        $students = ProgramModel::join('adm_tran_program_student as ps','ps.program_id', '=', 'adm_mst_program.program_id');
-        $students->join('users','ps.user_id', '=', 'users.id');
+        $students = ProgramModel::join('courses as ps','ps.program_id', '=', 'adm_mst_program.program_id'); 
+        $students->join('adm_tran_course_student as cs','cs.course_id', '=', 'ps.id');       
+        $students->join('users','cs.user_id', '=', 'users.id');        
         $students->join('adm_trn_term','ps.term_id', '=', 'adm_trn_term.term_id');
-
         
 
         if($request->exam_type == "e"){
@@ -672,17 +672,17 @@ class ProgramController extends Controller
             $students = $students->where('adm_trn_term.term_id','=', $request->term_id);
           }
           else{
-            $students = $students->where('adm_trn_term.term_id','=', 'satyajit');
+            $students = $students->where('adm_trn_term.term_id','=', 'testss1111');
           }
           if($request->program_id){
             $students = $students->where('adm_mst_program.program_id','=', $request->program_id);
           }
           else{
-            $students = $students->where('adm_mst_program.program_id','=', 'satyajit');
+            $students = $students->where('adm_mst_program.program_id','=', 'testss1111');
           }
         }  
 
-        $students = $students->select('users.id as user_id','users.full_name','users.email','adm_trn_term.term_id','ps.program_id');
+        $students = $students->select( 'users.id as user_id','users.full_name','users.email')->groupBy('users.id');
 
         if($request->search['value'])
         {
@@ -692,18 +692,19 @@ class ProgramController extends Controller
               ->addIndexColumn()
               
               ->addColumn('action', function($row){
-                  $btn = '<div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">';
+                  // $btn = '<div class="d-inline-block">
+                  //           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                  //           <div class="dropdown-menu dropdown-menu-end m-0">';
                               
 
-                              $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
-                              <div class="dropdown-divider"></div>
+                  //             $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
+                  //             <div class="dropdown-divider"></div>
                               
                               
-                            </div>
-                          </div>';
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  //           </div>
+                  //         </div>';
+                  // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn = '';
                   return $btn;
               })
               ->rawColumns(['action'])

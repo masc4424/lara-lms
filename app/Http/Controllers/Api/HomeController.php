@@ -9,6 +9,8 @@ use Laravel\Passport\Client;
 
 //Model
 use App\Models\Event;
+use ArrayObject;
+use DB;
 
 class HomeController extends BaseController
 {
@@ -47,4 +49,287 @@ class HomeController extends BaseController
 			return $this->sendError('Forbidden', 403);
 		}  
 	}
+
+	public function getProfileDetails(Request $request)
+	{
+		if(!$this->validateAccessToken($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+
+		try {
+			$user_details = Auth::user();
+			$use_profile_details = [
+				'id' => Auth::user()->id,
+				'full_name' => Auth::user()->full_name,
+				"mobile" => Auth::user()->mobile,
+				"dob" => Auth::user()->dob,
+				"email" => Auth::user()->email,
+				"user_img" => Auth::user()->user_img,
+				"created_at" => Auth::user()->created_at,
+				"status" => Auth::user()->status,
+				"uniqueId" => null,
+			];
+
+			$this->data = [
+				'user_details' => $use_profile_details
+			];
+
+			return $this->sendResponse($this->data,'', 'array');
+		}   
+		catch(Exception $e) {
+			return $this->sendError('Forbidden', 403);
+		} 
+	}
+
+	public function getEnrolledProgramList(Request $request){
+
+		if(!$this->validateAccessToken($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+
+		try {
+			$user_details = Auth::user();
+
+			$result = DB::table('adm_mst_program AS p')
+					->select('p.name as programName', 'raw_data.program_id', 'raw_data.term_id', 't.term_name as termsName', 't.start_date as sessionStartDate', 't.end_date as sessionEndDate')
+					->join(DB::raw('(SELECT c.*
+									FROM `courses` AS c
+									JOIN adm_tran_course_student AS cs
+									ON c.id = cs.course_id AND cs.user_id = '.$user_details->id.') AS raw_data'), function ($join) {
+										$join->on('raw_data.program_id', '=', 'p.program_id');
+									})
+					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
+					->get();
+			//dd($result);
+			//=======ROW Query=========//
+			/*SELECT
+				p.name as programName,
+				raw_data.program_id,    
+				raw_data.term_id,
+				t.term_name as termsName,
+				t.start_date as sessionStartDate,
+				t.end_date as sessionEndDate
+			FROM
+				adm_mst_program AS p
+			JOIN(
+				SELECT c.*
+				FROM
+					`courses` AS c
+				JOIN adm_tran_course_student AS cs
+				ON
+					c.id = cs.course_id AND cs.user_id = 147
+			) AS raw_data
+			ON
+				raw_data.program_id = p.program_id
+			JOIN adm_trn_term AS t
+			ON
+			t.term_id = raw_data.term_id;*/
+
+			//========================//
+
+			$grouped = $result->groupBy('program_id')->map(function ($items) 
+			{
+				$firstItem = $items->first();
+				return 
+				[
+					"id" => $firstItem->program_id,
+					"programName" => $firstItem->programName,
+					"termsList" => $items->map(function ($item) {
+						return [
+							"id" => $item->term_id,
+							"termsName" => $item->termsName,
+							"sessionStartDate" => $item->sessionStartDate,
+							"sessionEndDate" => $item->sessionEndDate
+						];
+					})->all()
+				];
+			})->values()->all();
+
+			$this->data = [
+				'programList' => $grouped
+			];
+
+			return $this->sendResponse($this->data,'', 'array');
+		}   
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function getScheduledClassDetails(Request $request){
+		if(!$this->validateAccessToken($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+
+		try {
+			$programId = $request->programId;
+			$termId = $request->termId;
+
+			$data = [
+						[
+							"class_status" => "Scheduled",
+							"date" => "2023-06-26T07:16:06.000000Z",
+							"subject_name" => "JMC",
+							"class_mode" => "Online",
+							"present" => false,
+							"programName" => "Mcom(2023-2024)",
+							"courseName" => "Media & Coummunication",
+							"duration" => "60 Mins",
+							"join_link" => "yuuuuu",
+							"record_link" => null,
+							"teacherDetails" => 
+							[
+								"name" => "User",
+								"profileImage" => ""
+							]
+						],
+						[
+							"class_status" => "Scheduled",
+							"date" => "2023-06-26T07:16:06.000000Z",
+							"subject_name" => "JMC",
+							"class_mode" => "Online",
+							"present" => false,
+							"programName" => "Mcom(2023-2024)",
+							"courseName" => "Media & Coummunication",
+							"duration" => "60 Mins",
+							"join_link" => "yuuuuu",
+							"record_link" => null,
+							"teacherDetails" => 
+							[
+								"name" => "User",
+								"profileImage" => ""
+							]
+						]
+					];
+
+			$this->data = [
+				"ScheduledClass" => $data
+			];
+
+			return $this->sendResponse($this->data,'', 'array');
+
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function getPendingTasks(Request $request)
+	{
+		if(!$this->validateAccessToken($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+
+		try {
+			$programId = $request->programId;
+			$termId = $request->termId;
+			$data = [
+				
+					"pendingAssignments" => [
+						[
+							"id" => "",
+							"assignmaneName" => "Submission Physics",
+							"assignDate" => "2023-06-26T07:16:06.000000Z",
+							"dueDate" => "2023-06-26T07:16:06.000000Z",
+							"programName" => "Msc",
+							"termName" => "2023",
+							"courseName" => "Msc in physics"
+						],
+						[
+							"id" => "",
+							"assignmaneName" => "Submission Physics",
+							"assignDate" => "2023-06-26T07:16:06.000000Z",
+							"dueDate" => "2023-06-26T07:16:06.000000Z",
+							"programName" => "Msc",
+							"termName" => "2023",
+							"courseName" => "Msc in physics"
+						]
+					],
+					"pendingQuiz" => [
+					[
+						"id" => "",
+						"quizName" => "Monthly Quiz II",
+						"assignDate" => "2023-06-26T07:16:06.000000Z",
+						"dueDate" => "2023-06-26T07:16:06.000000Z",
+						"programName" => "Msc",
+						"termName" => "2023",
+						"courseName" => "Msc in physics",
+						"status" => "Started",
+						"completedPercentage" => "10"
+					],
+					[
+						"id" => "",
+						"quizName" => "Monthly Quiz II",
+						"assignDate" => "2023-06-26T07:16:06.000000Z",
+						"dueDate" => "2023-06-26T07:16:06.000000Z",
+						"programName" => "Msc",
+						"termName" => "2023",
+						"courseName" => "Msc in physics",
+						"status" => "Started",
+						"completedPercentage" => "10"
+					]
+				]
+			];
+
+			$this->data = $data;
+
+			return $this->sendResponse($this->data,'', 'array');
+
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+
+	}
+
+	public function getContinuedCourses(Request $request){
+		if(!$this->validateAccessToken($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+
+		try {
+			$programId = $request->programId;
+			$termId = $request->termId;
+			$isComplete = $request->isComplete;			
+			$ContinuedCourses = [
+				[
+					"id" => "1",
+					"courseName" => "Msc Physics",
+					"completedPercentage" => "80",
+					"lastViewedContent" => "",
+					"teacherDetails" => [
+						"name" => "Ankit",
+						"profileImage" => ""
+					]
+				],
+				[
+					"id" => "2",
+					"courseName" => "Msc Physics",
+					"completedPercentage" => "80",
+					"lastViewedContent" => "",
+					"teacherDetails" => [
+						"name" => "Ankit",
+						"profileImage" => ""
+					]
+				]
+			];
+
+			$this->data = [
+				"ContinuedCourses" => $ContinuedCourses
+			];
+			return $this->sendResponse($this->data,'', 'array');
+
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+
+
 }
