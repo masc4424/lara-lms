@@ -34,16 +34,19 @@
   </div>
 </div>
 
-<form action="{{ route('bulkimport.getBulkImportSubmit') }}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
+<form action="{{ route('bulkimport.getBulkImportSubmit') }}" method="POST" id="" enctype="multipart/form-data">
     {{ csrf_field() }}
-<div class="card">
+<div class="card bulk-config">
   <div class="table-responsive" >
-
-    <input type="text" id="i" name="i" value="1" hidden>
+    @if(isset($select_validation) && count($select_validation) > 0)
+      <input type="text" id="i" name="i" value="{{ count($select_validation) }}" hidden>
+    @else
+      <input type="text" id="i" name="i" value="1" hidden>
+    @endif
     <input type="text" id="slug" name="slug" value="{{$slug}}" hidden>
    
     <div class="demo-inline-spacing">
-      <button type="button" name="btn_rem" id="rem_qua" class="btn btn-warning waves-effect waves-light float-end mt-2" data-repeater-create=""><i class="ti ti-x ti-xs"></i><span class="align-middle">Remove</span></button>
+     {{-- <button type="button" name="btn_rem" id="rem_qua" class="btn btn-warning waves-effect waves-light float-end mt-2" data-repeater-create=""><i class="ti ti-x ti-xs"></i><span class="align-middle">Remove</span></button> !--}}
       <button type="button" name="btn_add" id="add_qua" class="btn btn-primary waves-effect waves-light float-end mt-2" data-repeater-create=""><i class="ti ti-plus me-1"></i><span class="align-middle">More</span></button>    
     </div>
     
@@ -51,54 +54,80 @@
     <table id="dynamic_table" class="table">
       <thead>
         <tr>
-          <th>{{ __('adminstaticword.No') }}</th>
+          <th>{{ __('adminstaticword.No') }}.</th>
           <th>{{ __('adminstaticword.fild') }} {{ __('adminstaticword.name') }}</th>
           <th>{{ __('adminstaticword.type') }} </th>
-          <th class="text-center">{{ __('adminstaticword.decidetorecord') }}</th>
+          <th class="text-center" width="200">{{ __('adminstaticword.decidetorecord') }}</th>
           
-          {{--<th class="text-left">{{ __('adminstaticword.Action') }}</th>!--}}
+          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
       <tbody>
+      @if(isset($select_validation) && count($select_validation) > 0)
+        @foreach($select_validation as $sl => $val_select_data)
+          <tr>
+            <td>{{$sl += 1}}.
+              <input type="text" id="validation_id" name="validation_id[]" value="{{$val_select_data->fieldvalidation_id}}" hidden>
 
-        @php
-        $sl = 0;
-        @endphp
-        <tr>
-          <td>{{$sl += 1}}.</td>
-          <td>
-               <select id="field_name_1" name="field_name[]" class="form-select select2 copy-same country-state-city field_name"  data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                @foreach ($field_name as $key => $val)
-                  <option value="{{ $key }}">{{ $val }}</option>
-                @endforeach
-                </select>
-          </td>
-          <td>
-            <select id="field_type_1" name="field_type[]" class="form-select select2 copy-same country-state-city"  data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @foreach ($select_type as $type_key => $type_val)
-                  <option value="{{ $type_val->rule_id }}">{{ $type_val->rule_name }}</option>
+            </td>
+            <td>
+                 <select id="field_name_1" name="field_name[]" class="form-select select2 copy-same country-state-city field_name"  data-placeholder="{{ __('adminstaticword.Select') }}">
+                    <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @foreach ($field_name as $key => $val)
+                    <option value="{{ $key }}" {{(isset($val_select_data) && ($val_select_data->field_name==$key)) ? 'selected="selected"' : ''}}>{{ $val }}</option>
                   @endforeach
+                  </select>
+            </td>
+            <td>
+
+              <select id="field_type_1" name="field_type[]" class="form-select select2 copy-same country-state-city"  data-placeholder="{{ __('adminstaticword.Select') }}">
+                    <option value="">{{ __('adminstaticword.Select') }}</option>
+                    @foreach ($select_type as $type_key => $type_val)
+                    <option value="{{ $type_val->rule_id }}" {{(isset($val_select_data) && ($val_select_data->rule_id==$type_val->rule_id)) ? 'selected="selected"' : ''}}>{{ $type_val->rule_name }}</option>
+                    @endforeach
+                  </select>
+            </td>
+            <td class="text-center">
+                <select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="{{ __('adminstaticword.Select') }}">                  
+                    <option value="y" {{(isset($val_select_data) && ($val_select_data->status=='y')) ? 'selected="selected"' : ''}}>Yes</option>
+                    <option value="n" {{(isset($val_select_data) && ($val_select_data->status=='n')) ? 'selected="selected"' : ''}}>No</option>
                 </select>
-          </td>
-          <td class="text-center">
-            <label class="switch">
-                <input type="checkbox" class="switch-input" id="decidetorecord_1" name="decidetorecord[]"  >
-                <span class="switch-toggle-slider mx-1">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-              </label>
-            
-          </td>
-        </tr>
-        
-
-        
-
-
-
+            </td>
+            <td class="text-center">
+                <a type="button" name="btn_rem" href="{{ route('bulkimport.getBulkImportDeleteRow',['slug' => $slug, 'fieldvalidation_id' => $val_select_data->fieldvalidation_id]) }}" class="btn btn-error"><i class="ti ti-x ti-xs"></i></a>
+            </td>
+          </tr>
+          @endforeach
+        @else        
+          @php
+          $sl = 0;
+          @endphp
+          <tr>
+            <td>{{$sl += 1}}.<input type="text" id="validation_id" name="validation_id[]" value="new" hidden></td>
+            <td>
+                 <select id="field_name_1" name="field_name[]" class="form-select select2 copy-same country-state-city field_name"  data-placeholder="{{ __('adminstaticword.Select') }}">
+                    <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @foreach ($field_name as $key => $val)
+                    <option value="{{ $key }}">{{ $val }}</option>
+                  @endforeach
+                  </select>
+            </td>
+            <td>
+              <select id="field_type_1" name="field_type[]" class="form-select select2 copy-same country-state-city"  data-placeholder="{{ __('adminstaticword.Select') }}">
+                    <option value="">{{ __('adminstaticword.Select') }}</option>
+                    @foreach ($select_type as $type_key => $type_val)
+                    <option value="{{ $type_val->rule_id }}">{{ $type_val->rule_name }}</option>
+                    @endforeach
+                  </select>
+            </td>
+            <td class="text-center">
+                <select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="{{ __('adminstaticword.Select') }}">                  
+                    <option value="y">Yes</option>
+                    <option value="n">No</option>
+                </select>
+            </td>
+          </tr>
+        @endif
 
 
 
