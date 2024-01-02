@@ -46,7 +46,6 @@ class HomeController extends BaseController
 				"status" => $user->status,
 				"uniqueId" => null,
 			];
-			
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {
