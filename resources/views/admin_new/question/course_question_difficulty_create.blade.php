@@ -40,7 +40,23 @@
           </div>
 
           <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-            <label class="form-label" for="form-repeater-1-1">Subject :</label>
+            <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Program')}} :</label>
+            
+
+              <select class="form-select program_term_id select2" name="program_term_id[1]" id="program_1" data-row="1">
+
+                <option value="" selected >Select a {{ __('adminstaticword.Program')}}</option>
+
+                @foreach($program_list as $key => $value)
+                <option value="{{$value->program_id.'###'.$value->term_id }}">{{$value->name}} - {{$value->t_name}}</option>
+                @endforeach
+                
+              </select>
+
+          </div>
+
+          <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+            <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} :</label>
 							<select class="form-select course_id hierarch_tagging select2" name="courses_id[1]" id="course_id_1" data-row="1" required>
 								<option value="" selected >Select a {{ __('adminstaticword.Course')}} </option>
 								@foreach($course_list as $key => $value)

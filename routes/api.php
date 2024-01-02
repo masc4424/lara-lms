@@ -20,14 +20,21 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('login', 'Api\Auth\LoginController@login');
 	Route::post('refresh', 'Api\Auth\LoginController@refresh');
 	
-	Route::post('forgotpassword', 'Api\Auth\LoginController@forgotApi');
-	Route::post('verifycode', 'Api\Auth\LoginController@verifyApi');
-	Route::post('resetpassword', 'Api\Auth\LoginController@resetApi');
+	Route::post('forgotPassword', 'Api\Auth\LoginController@forgotApi');
+	Route::post('validateOtp', 'Api\Auth\LoginController@verifyApi');
+	Route::post('updatePassword', 'Api\Auth\LoginController@resetApi');
 
 	Route::group(['middleware' => ['oauth:api']], function (){
 		Route::post('logout','Api\Auth\LoginController@logoutApi');
 		
 		Route::get('getHomeDetails','Api\HomeController@getHomeDetails');
+		Route::get('getProfileDetails','Api\HomeController@getProfileDetails');
+		Route::get('getEnrolledProgramList','Api\HomeController@getEnrolledProgramList');
+		Route::get('getScheduledClassDetails','Api\HomeController@getScheduledClassDetails');
+
+		Route::get('getCompletedClassDetails','Api\RoutineController@getCompletedClassDetails');
+		Route::get('getPendingTasks','Api\HomeController@getPendingTasks');
+		Route::get('getContinuedCourses','Api\HomeController@getContinuedCourses');
 	});
 
 });

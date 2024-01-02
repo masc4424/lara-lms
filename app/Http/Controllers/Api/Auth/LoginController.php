@@ -12,6 +12,7 @@ use Laravel\Passport\HasApiTokens;
 use Laravel\Passport\Token;
 use Laravel\Passport\RefreshToken;
 use App\User;
+use App\Setting;
 use Mail;
 use Validator;
 use Hash;
@@ -30,7 +31,7 @@ class LoginController extends BaseController
 		$validator = Validator::make($request->all(), [
 			'client_id' => 'required',
 			'client_secret' => 'required',
-			'email' => 'required',
+			'emailId' => 'required',
 			'password' => 'required'
 		]);
 		if($validator->fails()) 
@@ -42,7 +43,7 @@ class LoginController extends BaseController
 			try {
 				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 				{
-					$authUser = User::where('email', $request->email)->where('is_deleted', 'n')->first(['id','full_name','mobile','dob','email','user_img','created_at','status','email_verified_at']);
+					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','full_name','mobile','dob','email','user_img','created_at','status','email_verified_at']);
 					if(isset($authUser) && $authUser->status == 0)
 					{
 						return $this->sendError('Blocked User', 401);
@@ -92,85 +93,114 @@ class LoginController extends BaseController
     
 	public function forgotApi(Request $request)
 	{ 
-		$user = User::whereEmail($request->email)->first();
-		if($user)
+		$validator = Validator::make($request->all(), [
+			'client_id' => 'required',
+			'client_secret' => 'required',
+			'emailId' => 'required'
+		]);
+		if($validator->fails()) 
 		{
-			$uni_col = array(User::pluck('code'));
-			do {
-				$code = str_random(5);
-			} while (in_array($code, $uni_col));            
-			try{
-					$config = Setting::findOrFail(1);
-					$logo = $config->logo;
-					$email = $config->wel_email;
-					$company = $config->project_title;
-					Mail::send('forgotemail', ['code' => $code, 'logo' => $logo, 'company'=>$company], function($message) use ($user, $email) {
-							$message->from($email)->to($user->email)->subject('Reset Password Code');
-					});
-					$user->code = $code;
-					$user->save();
-					return response()->json('ok', 200);
-			}
-			catch(\Swift_TransportException $e){
-					return response()->json('Mail Sending Error', 400);
-			}
+			return $this->sendError('Invalid Input', 403);
 		}
-		else{          
-				return response()->json('user not found', 401);  
+		else 
+		{
+			if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
+			{
+				$user = User::whereEmail($request->emailId)->first();
+				if($user)
+				{
+					$uni_col = array(User::pluck('code'));
+					do {
+						$code = str_random(5);
+					} while (in_array($code, $uni_col));            
+					try{
+						$config = Setting::findOrFail(1);
+						$logo = $config->logo;
+						$email = $config->wel_email;
+						$company = $config->project_title;
+						Mail::send('forgotemail', ['code' => $code, 'logo' => $logo, 'company'=>$company], function($message) use ($user, $email) {
+								$message->from($email)->to($user->email)->subject('Reset Password Code');
+						});
+						$user->code = $code;
+						$user->save();
+						return $this->sendResponse('','', 'array');
+					}
+					catch(\Swift_TransportException $e){
+						return $this->sendError('Mail Sending Error', 400);
+					}
+				}
+				else
+				{           
+					return $this->sendError('User not found', 401); 
+				}
+			}
+			else
+			{
+				return $this->sendError('Invalid Client ID or Secret', 401);
+			}
 		}
 	}
 
 	public function verifyApi(Request $request)
 	{ 
-		if( ! $request->code || ! $request->email)
+		$validator = Validator::make($request->all(), [
+			'client_id' => 'required',
+			'client_secret' => 'required',
+			'emailId' => 'required',
+			'otp' => 'required'
+		]);
+		if($validator->fails()) 
 		{
-				return response()->json('email and code required', 449);
+			return $this->sendError('Invalid Input', 403);
 		}
-
-		$user = User::whereEmail($request->email)->whereCode($request->code)->first();
-
-		if( ! $user)
-		{            
-				return response()->json('not found', 401);
-		}
-		else
+		else 
 		{
-			$user->code = null;
-			$user->save();
-			return response()->json('ok', 200);
-		}
+			$user = User::whereEmail($request->emailId)->whereCode($request->otp)->first();
+			if(!$user)
+			{
+				return $this->sendError('User not found', 401);
+			}
+			else
+			{
+				$user->code = null;
+				$user->save();
+				return $this->sendResponse('','', 'array');
+			}
+		}		
 	}
 
 	public function resetApi(Request $request)
 	{ 
-
-			$validator = Validator::make($request->all(), [
-					'password' => 'required|confirmed|min:6',
-			]);
-
-			$user = User::whereEmail($request->email)->first();
-
+		$validator = Validator::make($request->all(), [
+			'client_id' => 'required',
+			'client_secret' => 'required',
+			'emailId' => 'required',
+			'password' => 'required|confirmed|min:6',
+		]);
+		if($validator->fails()) 
+		{
+			return $this->sendError('Invalid Input', 403);
+		}
+		else 
+		{
+			$user = User::whereEmail($request->emailId)->first();
 			if($user){
-
-					$user->update(['password' => bcrypt($request->password)]);
-
-					$user->save(); 
-					
-					return response()->json('ok', 200);
+				$user->update(['password' => Hash::make($request->password)]);
+				$user->save();
+				return $this->sendResponse('','', 'array');
 			}
 			else{          
-					return response()->json('not found', 401);
+				return $this->sendError('User not found', 401);
 			}
+		}
 	}
 
 	public function logoutApi()
 	{
-
-			$token = Auth::user()->token();
-			$token->revoke();
-			$response = ['message' => 'You have been successfully logged out!'];
-			return response($response, 200);
-
+		$token = Auth::user()->token();
+		$token->revoke();
+		$response = ['message' => 'You have been successfully logged out!'];
+		return response($response, 200);
 	}
     
 }

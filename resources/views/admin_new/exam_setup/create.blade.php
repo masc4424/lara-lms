@@ -31,7 +31,7 @@
     </div>
   </div>
 </div>
-<form id="exam_configuration_form" method="post" action="{{ route('exam_setup.create',$exam_type) }}">
+<form id="validation-form" method="post" action="{{ route('exam_setup.create',$exam_type) }}">
 	{{csrf_field()}} 	
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
@@ -99,7 +99,7 @@
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
-								<input type="text" name="total_marks" value="" class="form-control" placeholder="">
+								<input type="number" name="total_marks" value="" class="form-control" placeholder="" step="=2">
 							</div>
 						</div>
 
