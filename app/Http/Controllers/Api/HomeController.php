@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Api\BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 
 //Model
@@ -33,7 +34,7 @@ class HomeController extends BaseController
 
 		try {
 			$user = Auth::user();
-			$user_img = (!empty($user->user_img) && file_exists(AWS_PATH.'/profile_img/'.$user->user_img)) ? AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
+			$user_img = (!empty($user->user_img) && file_exists(AWS_PATH.'/profile_img/'.$user->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
 			$this->data = [
 				'user_id' => $user->id,
 				'full_name' => $user->full_name,
