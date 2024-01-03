@@ -226,6 +226,12 @@ class UserController extends Controller
           if($insertId)
           {
             DB::commit();
+
+            $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+              DB::select("update users set role=".$role_id." where id=".$data->id);
+
+              DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+            
             $setting = Setting::first();
             if($setting->w_email_enable == 1){
               try{

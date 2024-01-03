@@ -289,6 +289,13 @@ class StudentController extends Controller
             if($insertId)
             {
               DB::commit();
+
+              $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+              DB::select("update users set role=".$role_id." where id=".$data->id);
+
+              DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+
+         
               Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
               Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
               return redirect()->route('student.index');
@@ -303,7 +310,7 @@ class StudentController extends Controller
     
           }
           catch(Exception $e) {
-          
+         
             DB::rollback(); 
             return back();
           }
