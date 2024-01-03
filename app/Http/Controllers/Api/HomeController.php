@@ -69,6 +69,7 @@ class HomeController extends BaseController
 										$join->on('raw_data.program_id', '=', 'p.program_id');
 									})
 					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
+					->orderBy('t.start_date','asc')
 					->get();
 			//dd($result);
 			//=======ROW Query=========//
