@@ -734,19 +734,28 @@ class LibraryController extends Controller
           $records["customActionMessage"] = "Group action has been successfully completed. Well done!";
       }
 
+
+
       $questions = new QuestionModel;
 
 
      
       $questions =$questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id')
-        ->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id')
-        ->Join('adm_tran_library_course as lcs',function($join) use ($library_id){
-            $join->on('lcs.courses_id','tqt.courses_id')
-          
-            ->where('lcs.library_id',$library_id);
-          })
+        ->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
 
-        ->leftJoin('adm_trn_library_integrate_question as qpiq',function($join) use ($library_id){
+
+
+        if(LibraryCourseModel::where('library_id',$library_id)->count())
+        {
+    
+          $questions =$questions->Join('adm_tran_library_course as lcs',function($join) use ($library_id){
+          $join->on('lcs.courses_id','tqt.courses_id')
+          ->where('lcs.library_id',$library_id);
+          });
+        }
+       
+
+        $questions =$questions->leftJoin('adm_trn_library_integrate_question as qpiq',function($join) use ($library_id){
             $join->on('qpiq.question_id','adm_tran_question.question_id')->where('qpiq.library_id',$library_id);
           });
 
