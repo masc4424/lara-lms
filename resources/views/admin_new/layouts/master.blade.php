@@ -161,44 +161,36 @@ $met = App\Setting::first();
               </div>
               <!-- /Search -->
 
-
+              @php
+              $roll = getUserRolll();
+              @endphp
+              @if($roll)
               <ul class="navbar-nav flex-row align-items-center ms-auto roll-nav">
                  <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                    @php
-                      $roll = RoleHelper::get();
-                    @endphp
-                   Login as Admin
+                   
+                   {{$roll[0]->name}}
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
-                    @if(isset($roll))
-                    @php
-                    $a = 0;
-                    @endphp
+                 
                       @foreach($roll as $roll_val)
-                      @php
-                        $a++;
-                      @endphp
+                   
                         <li>
-                          <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val['id'])}}">
-                            <span class="align-middle">{{ $roll_val['role_name'] }}
-                              @if($roll_val['system_create'] == 'y')
-                               <span class="text-danger">(System Generated)</span>
-                               @endif
+                          <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->id)}}">
+                            <span class="align-middle">
+                              {{ $roll_val->name}}
+                             
 
                             </span>
                           </a>
                         </li>
                         
-                        @if($a < count($roll))
-                        <li>
-                          <div class="dropdown-divider"></div>
-                        </li>
-                        @endif
+                      
                       @endforeach
-                    @endif
+                
                     
                   </ul>
               </ul>
+              @endif
 
 
 
