@@ -8,10 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 
-//Model
-use App\Models\Event;
-use ArrayObject;
 use DB;
+use App\Models\Api\RoutineModel;
 
 class HomeController extends BaseController
 {
@@ -25,39 +23,12 @@ class HomeController extends BaseController
 		$this->client = Client::find(2);
 	}
 
-	public function getHomeDetails(Request $request)
-	{
-		if(!$this->validateAccessToken($this->client))
-		{
-			return $this->sendError('Invalid Client ID or Secret', 401);
-		}
-
-		try {
-	
-			$courseDetails = [
-				'semester'	=> 'III',
-				'course'		=> 'M.Com',
-				'year'			=> '2023-24'
-			];
-
-			$this->data = [
-				'courseDetails' => $courseDetails
-			];
-
-			return $this->sendResponse($this->data,'', 'array');
-		}   
-		catch(Exception $e) {   
-			return $this->sendError('Forbidden', 403);
-		}  
-	}
-
 	public function getProfileDetails(Request $request)
 	{
 		if(!$this->validateAccessToken($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
-
 		try {
 			$user = Auth::user();
 			$user_img = (!empty($user->user_img) && file_exists(AWS_PATH.'/profile_img/'.$user->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
@@ -72,7 +43,6 @@ class HomeController extends BaseController
 				"status" => $user->status,
 				"uniqueId" => null,
 			];
-			
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {
@@ -161,54 +131,32 @@ class HomeController extends BaseController
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
-
 		try {
 			$programId = $request->programId;
 			$termId = $request->termId;
-
-			$data = [
-						[
-							"class_status" => "Scheduled",
-							"date" => "2023-06-26T07:16:06.000000Z",
-							"subject_name" => "JMC",
-							"class_mode" => "Online",
-							"present" => false,
-							"programName" => "Mcom(2023-2024)",
-							"courseName" => "Media & Coummunication",
-							"duration" => "60 Mins",
-							"join_link" => "yuuuuu",
-							"record_link" => null,
-							"teacherDetails" => 
-							[
-								"name" => "User",
-								"profileImage" => ""
-							]
-						],
-						[
-							"class_status" => "Scheduled",
-							"date" => "2023-06-26T07:16:06.000000Z",
-							"subject_name" => "JMC",
-							"class_mode" => "Online",
-							"present" => false,
-							"programName" => "Mcom(2023-2024)",
-							"courseName" => "Media & Coummunication",
-							"duration" => "60 Mins",
-							"join_link" => "yuuuuu",
-							"record_link" => null,
-							"teacherDetails" => 
-							[
-								"name" => "User",
-								"profileImage" => ""
-							]
-						]
-					];
-
-			$this->data = [
-				"ScheduledClass" => $data
-			];
-
+			$classes = RoutineModel::getClassDetails(Auth::user()->id,'scheduled',$termId,$programId);
+			$this->data = array();
+			foreach($classes as $class)
+			{
+				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
+				$this->data[] = array(
+					"class_status" => "Scheduled",
+					"date" => $class->date,
+					"class_mode" => $class->class_mode,
+					"present" => $class->present,
+					"programName" => $class->programName,
+					"courseName" => $class->courseName,
+					"duration" => $class->duration,
+					"join_link" => $class->join_link,
+					"record_link" => $class->record_link,
+					"teacherDetails" => 
+					[
+						"name" => $class->teacher_name,
+						"profileImage" => $teacher_image
+					]
+				);
+			}
 			return $this->sendResponse($this->data,'', 'array');
-
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
@@ -226,7 +174,6 @@ class HomeController extends BaseController
 			$programId = $request->programId;
 			$termId = $request->termId;
 			$data = [
-				
 					"pendingAssignments" => [
 						[
 							"id" => "",
@@ -289,7 +236,6 @@ class HomeController extends BaseController
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
-
 		try {
 			$programId = $request->programId;
 			$termId = $request->termId;
@@ -317,9 +263,7 @@ class HomeController extends BaseController
 				]
 			];
 
-			$this->data = [
-				"ContinuedCourses" => $ContinuedCourses
-			];
+			$this->data = $ContinuedCourses;
 			return $this->sendResponse($this->data,'', 'array');
 
 		}
