@@ -23,6 +23,10 @@ use App\Terms;
 use App\RoutineModel;
 use App\RoutineHeaderModel;
 
+
+
+
+
 use Carbon\Carbon;
 
 
@@ -42,6 +46,16 @@ class AdminController extends Controller
    
     public function index()
     {
+
+
+        //permissionCheck(['user_management']);
+
+        $user = Auth::user();
+
+
+
+
+
         if( Auth::User()->user_type == 't')
         {
 
