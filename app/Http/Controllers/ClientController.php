@@ -48,12 +48,12 @@ class ClientController extends Controller
   public function index(Request $request)
   {
 
-    if(!(Gate::check('All Permission') || Gate::check('client.index')))
-    {
+    // if(!(Gate::check('All Permission') || Gate::check('client.index')))
+    // {
 
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
       
-    }
+    // }
     
 
     $columnSort = array();
@@ -613,6 +613,8 @@ class ClientController extends Controller
             $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$insertId);
 
             User::where('id',$insertId)->update(['role'=>$role->id]);
+
+            DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = $data->id");
 
             DB::commit();
 
