@@ -279,6 +279,7 @@ return [
         'DotenvEditor' => Jackiedo\DotenvEditor\Facades\DotenvEditor::class,
         'Google2FA' => PragmaRX\Google2FALaravel\Facade::class,
         'Excel' => Maatwebsite\Excel\Facades\Excel::class,
+        'RoleHelper' => App\Helpers\RoleHelper::class,
 
         
     ],

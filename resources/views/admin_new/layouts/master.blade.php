@@ -93,6 +93,18 @@ $met = App\Setting::first();
     <noscript>
       <img style="display:none" src="https://www.facebook.com/tr?id={{ $met->fb_pixel }}&ev=PageView&noscript=1"/>
     </noscript>
+
+    <style type="text/css">
+      .roll-nav
+      {
+        margin: 0 24px 0px 0;
+      }
+      .roll-nav-dropdown {
+        margin: 0 100px 0 0;
+        position: absolute !important;
+      }
+    </style>
+
     @yield('stylesheets')
   </head>
 
@@ -149,7 +161,48 @@ $met = App\Setting::first();
               </div>
               <!-- /Search -->
 
-              <ul class="navbar-nav flex-row align-items-center ms-auto">
+
+              <ul class="navbar-nav flex-row align-items-center ms-auto roll-nav">
+                 <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
+                    @php
+                      $roll = RoleHelper::get();
+                    @endphp
+                   Login as Admin
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
+                    @if(isset($roll))
+                    @php
+                    $a = 0;
+                    @endphp
+                      @foreach($roll as $roll_val)
+                      @php
+                        $a++;
+                      @endphp
+                        <li>
+                          <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val['id'])}}">
+                            <span class="align-middle">{{ $roll_val['role_name'] }}
+                              @if($roll_val['system_create'] == 'y')
+                               <span class="text-danger">(System Generated)</span>
+                               @endif
+
+                            </span>
+                          </a>
+                        </li>
+                        
+                        @if($a < count($roll))
+                        <li>
+                          <div class="dropdown-divider"></div>
+                        </li>
+                        @endif
+                      @endforeach
+                    @endif
+                    
+                  </ul>
+              </ul>
+
+
+
+              <ul class="navbar-nav flex-row align-items-center">
                 <!-- Notification -->
                 <!-- <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                   <a

@@ -49,7 +49,7 @@ class CourseTemplateController extends Controller
                         </form>
                       </div>
                     </div>';
-            $btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            //$btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             return $btn;
           })
           ->rawColumns(['action'])
@@ -309,11 +309,22 @@ class CourseTemplateController extends Controller
       DB::beginTransaction();
       try {
 
-        $courseTemp = CourseTemplateHeaderModel::where('course_template_header_id', $id)->first();
-        $value = CourseTemplateHeaderModel::where('course_template_header_id',$id)->delete();   
-        DB::commit();
-        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.CourseTemplate')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$courseTemp->name])]);
+          $existsInTable1 = DB::table('adm_mst_courses')
+              ->where('course_template_header_id', $id)
+              ->exists();
 
+          $existsInTable2 = DB::table('courses')
+              ->where('course_template_header_id', $id)
+              ->exists();
+        
+        if ($existsInTable1 || $existsInTable2) {
+            return response()->json(['error' => "Course Template is already used in Courses."]);
+        } else {    
+            $courseTemp = CourseTemplateHeaderModel::where('course_template_header_id', $id)->first();        
+            $value = CourseTemplateHeaderModel::where('course_template_header_id',$id)->delete();   
+            DB::commit();
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.CourseTemplate')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$courseTemp->name])]);
+        }
             
       }   
       catch(Exception $e) {   
