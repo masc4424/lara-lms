@@ -128,6 +128,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('/change-status','UserController@change_status')->name('user.change_status');
             Route::get('assigned-program/{id}','StudentController@assignedProgram')->name('student.assigned_program');
             Route::any('assign-course/{id}','StudentController@assignCourse')->name('student.assign_course');
+            Route::any('course_details/{id}','StudentController@courseDetails')->name('student.course_details');
         });
 
 
