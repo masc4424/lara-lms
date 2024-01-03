@@ -25,6 +25,7 @@ use App\RoleHasPermissionsModel;
 use App\ModuleModel;
 use Spatie\Permission\Models\Role;
 use App\PermissionsModel;
+use App\User;
 
 
 
@@ -1110,6 +1111,17 @@ public function permissionAdd(Request $request)
     
   }
 
+  public function updateUserLastlogin(Request $request,$role_id)
+  {
+    $user_id =  Auth::User()->id;
 
+    $data = Role::where('id',$role_id)->first()->toArray();
+    
+    $user = User::find($user_id);
+    $user->last_login_role = $data['name'];
+    $user->update();
+    Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>$data['name']]));
+    return redirect(Route('admin.index'));
+  }
        
 }
