@@ -36,7 +36,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Your bulk actions at one place1</h5>
+      <h5 class="card-header">Your bulk actions at one place</h5>
     </div>
   </div>
 </div>
@@ -55,24 +55,37 @@
         <tr>
           <td><div class="ms-4">Staff</div></td>
           <td class="text-center">
-            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm')}}/staff" data-title="Bulk Import - Staff"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
-            <button type="button" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</button>
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','staff')}}" data-title="Bulk Import - Staff"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            <a href="{{route('bulkimport.showimportfiles','staff')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+
+            <a href="{{route('bulkimport.blukImportConfiguration','staff')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+
           </td>
           <td><b>Users</b></td>
         </tr>
         <tr>
           <td><div class="ms-4">Teachers</div></td>
           <td class="text-center">
-            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
-            <button type="button" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</button>
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','teacher')}}" data-title="Bulk Import - Teacher"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            <a href="{{route('bulkimport.showimportfiles','teacher')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+            <a href="{{route('bulkimport.blukImportConfiguration','teacher')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+
           </td>
           <td><b>Users</b></td>
         </tr>
         <tr>
           <td><div class="ms-4">Students</div></td>
           <td class="text-center">
-            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
-            <button type="button" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</button>
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student')}}" data-title="Bulk Import - Student"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            <a href="{{route('bulkimport.showimportfiles','student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+            <a href="{{route('bulkimport.blukImportConfiguration','student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+
           </td>
           <td><b>Users</b></td>
         </tr>

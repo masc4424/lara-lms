@@ -87,17 +87,33 @@ class CourseMasterController extends Controller
 
           sleep(1);
 
-          $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
+          $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id);
 
-          ->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active'])
-          ->selectRaw('adm_mst_courses.mst_courses_id as Serial')
+          if($request->name)
+          {
+            $courses =$courses->where('title','like','%'.$request->name.'%');
+          }
+
+          if($request->code)
+          {
+            $courses =$courses->where('course_code','like','%'.$request->code.'%');
+          }
+
+          if($request->course_type)
+          {
+            $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
+          }
+
+
+          $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active'])
+          ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.mst_courses_id) as Serial')
 
           ->get();
 
 
 
           $sl = 1;            
-          return DataTables::of($courses,$sl)
+          return DataTables::of($courses)
           ->addIndexColumn()
 
           ->addColumn('title', function($row){
@@ -159,15 +175,35 @@ class CourseMasterController extends Controller
     public function create(Request $request)
     {
       
-      if($request->isMethod('post')) {
+      if($request->isMethod('post')) { 
+
+
+
+
+
         $rule  =  array(
           'title' => 'required',
+          'course_code'=>'required',
           //'slug' => 'required|unique:courses,slug',
           'academic_group_id' => 'required',
           'academic_struct_id' => 'required',
           'course_template_header_id' => 'required',
         );
-        $validator = Validator::make($request->all(),$rule);
+        $validator = Validator::make($request->all(),$rule,[]);
+
+        $course_code =$request->course_code;
+
+        /*Unique course code check*/
+        $haveCode = DB::table('adm_mst_courses')->where('course_code',$request->course_code)->where('client_id',Auth::User()->client_id)->count();
+        if($haveCode)
+        {
+          $validator->after(function ($validator) use ($course_code){
+            $validator->errors()->add('Duplicate_course_code', $course_code.' course code already exist in system');
+          });
+        }
+
+
+
         if($validator->fails()) {
           return \Response::json(['errors'=>$validator->errors()]);
         } else {
@@ -214,12 +250,31 @@ class CourseMasterController extends Controller
           'course_template_header_id' => 'required',
         );
         $validator = Validator::make($request->all(),$rule);
+
+        $course_code =$request->course_code;
+
+        /*Unique course code check*/
+        $haveCode = DB::table('adm_mst_courses')->where('course_code',$request->course_code)
+        ->where('client_id',Auth::User()->client_id)
+        ->where('mst_courses_id','!=',$id)
+        ->count();
+        if($haveCode)
+        {
+          $validator->after(function ($validator) use ($course_code){
+            $validator->errors()->add('Duplicate_course_code', $course_code.' course code already exist in system');
+          });
+        }
+
+
         if($validator->fails()) {
           return \Response::json(['errors'=>$validator->errors()]);
         } else {
           DB::beginTransaction();
           try {
             $input = $request->all();
+
+            $input['is_elective_course'] = $request->input('is_elective_course') ? $request->input('is_elective_course') : 'n';
+
             $input['client_id'] = Auth::User()->client_id;
             if(!isset($request->featured)) {
               $input['featured'] = 0;

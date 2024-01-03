@@ -88,9 +88,11 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                   <div class="form-check d-flex align-items-center mb-3  @if($paragraph_contain_id == null) d-none @endif" id="categories">
                     <div class="col-md-12">
                       <div class="form-group mb-3">
-                        <a  href="{{Route('question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click for Add question in pevious contain<i class="text-primary ti ti-pencil"></i> </a>
+                        {{-- <a  href="{{Route('question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger m-lg-n4 p-xxl-1" for="formValidationName"> Click for Add question in pevious contain<i class="text-primary ti ti-pencil "></i> </a> --}}
 
-                        <textarea id="editor99" name="passage" rows="2" class="form-control editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
+
+
+                        <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
                       </div>
                     </div>
                   </div>
@@ -98,7 +100,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                   <div class="form-check d-flex align-items-center mb-3">
                     <div class="col-md-12">
                       <label for="select2Basic" class="form-label">Question Type</label>
-                      <select name="question_type_id" id="question_type_id" class="select2 form-select form-select-lg" data-allow-clear="true" required>
+                      <select name="question_type_id" id="question_type_id" class="form-select select2" data-allow-clear="true" required>
                         <option value="none" selected disabled hidden> 
                         Select a type of question
                         </option>
@@ -157,6 +159,13 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
               </div>
               <div id="chapterTwo" class="accordion-collapse collapse" data-bs-parent="#courseContent">
                 <div class="accordion-body py-3 border-top">
+
+                  <a href="javascript:void(0);" class="form-open_question_show" data-action="{{route('ajax.todayAddQuestion')}}" data-title="{{ __('adminstaticword.View').' '.__('adminstaticword.Question')}}">
+
+                     <label class="btn-label-danger float-end waves-effect"><i class="text-primary ti ti-eye"></i> View Question</label>
+
+                  </a>
+                 
                   
                   <div id="question_body">
 
@@ -251,6 +260,12 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
 
 <script>
 
+
+  loadSelect2();
+  loadDatePicker();
+
+
+
 $('.categories').on('click',function(){
   var categories = $(this).val();
   if(categories == 'gq')
@@ -294,12 +309,7 @@ $('#question_type_id').on('change',function(){
 
 
 
-
-
-
-
-
-      $(".js-example-basic-single").select2();
+      //$(".js-example-basic-single").select2();
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       console.log(XMLHttpRequest);
@@ -357,7 +367,7 @@ $('#download_template').on('click',function(){
 });
 
 /* Convert to Ckeditor on clicking text area input  */
-$(document).on("click", ".editor", function() {
+$(document).on("click", ".text-editor", function() {
   var editorID = $(this).attr('id');
   initCkeditor(editorID);
   //CKEDITOR.instances[editorID].destroy();
@@ -459,14 +469,32 @@ $('#createquestionfrom').on('submit',function(e){
         $('#paragraph_contain_id').val(data.paragraph_contain_id);
         $('#question_type_id').change();
 
-        Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'});
+        //Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'});
+        Swal.fire({
+          title: "Success",
+          text:  "Question added successfully",
+          icon: 'success',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        });
 
         $('#nxt_2').click();
       }
       else
       {
         
-        Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
+        //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
+        Swal.fire({
+          title: 'Warning',
+          html:  ajaxError(response.errors),
+          icon: 'warning',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        });
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -524,10 +552,15 @@ $('#question_body').on('click','#select_previous_contain',function(){
 $('#question_body1').on('click','#rem_qua_difficulty',function(){
   if($('#i_difficulty').val()>1)
   {
+    console.log(11)
     var i = parseInt($('#i_difficulty').val()) - 1;
     $('#i_difficulty').val(i);
     $('#dynamic_course_mapping .box-custom:last-child').remove();
+    //$('#dynamic_course_mapping .box-custom').remove();
     if($('#i_difficulty').val()<=1) $("#rem_qua_difficulty").prop("disabled",true);
+  }
+  else {
+    console.log(222);
   }
   
 });
@@ -585,6 +618,43 @@ $('#question_body1').on('change','.hierarch_tagging',function() {
   });
 });
 
+
+/*Select term program*/
+
+$('#question_body1').on('change','.program_term_id',function(){
+  var program_term_id = $(this).val();
+  var row = $(this).attr('data-row');
+  $('#course_id_'+row).empty();
+  
+
+  var urlLike = "{{route('ajax.program_term_course')}}";
+  $.ajax({
+    
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"GET",
+    url: urlLike,
+    data: {program_term_id:program_term_id},
+    success:function(data) {
+
+      $('#course_id_'+row).append('<option value="" selected>Select a Option</option>');
+      $.each(data, function(i, v){
+         $('#course_id_'+row).append('<option value="'+i+'">'+v+'</option>');
+        });
+      
+     //$('#dynamic_course_Structure_'+row).append(data);
+      
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      console.log(XMLHttpRequest);
+    }
+  });
+
+  //ajax.course_by_programterm
+  
+
+});
 
 
 /*Course structure label changing*/
@@ -662,8 +732,50 @@ $('.previous').on('click',function(){
 });
 
 
-(function($) {
-  "use strict";
-})(jQuery);
+
+
+
+/*view question*/
+$(document).on('click', '.form-open_question_show', function() {
+    var title = $(this).data('title'),
+    ajaxFormUrl = $(this).data('action');
+    var question_type_id = $('#question_type_id').val();
+
+    $('.modal-footer').hide();
+
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      data:{question_type_id:question_type_id},
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+       
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
+
 </script>
 @endsection

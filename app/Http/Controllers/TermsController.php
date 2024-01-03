@@ -28,8 +28,14 @@ class TermsController extends Controller
 
 					sleep(1);
 
-					$terms = Terms::where('client_id', '=' , Auth::User()->client_id)
-									->get(['term_id','term_serial_id','term_name','end_date','is_active']);
+					$terms = Terms::where('client_id', '=' , Auth::User()->client_id);
+
+					if($request->term_name)
+		      {
+		        $terms =$terms->where('term_name','like','%'.$request->term_name.'%');
+		      }
+
+					$terms =$terms->get(['term_id','term_serial_id','term_name','end_date','is_active','is_admission']);
 					return DataTables::of($terms)
 						->addIndexColumn()
 
@@ -46,7 +52,11 @@ class TermsController extends Controller
 								$btn = '<div class="d-inline-block">
 												<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 												<div class="dropdown-menu dropdown-menu-end m-0">
+
+														<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>
+
 														<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->term_id.'" data-action="'.route('terms.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+
 														<div class="dropdown-divider"></div>
 														<form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term_name.'" action="'.route("terms.delete",$row->term_id).'" method="post">
 														'.csrf_field().'
@@ -92,7 +102,8 @@ class TermsController extends Controller
 	public function create(Request $request)
 	{
 		
-		if($request->isMethod('post')) {
+		if($request->isMethod('post')) { 
+			
 			$rule  =  array(
 				'term_name' => 'required',
 				'academic_group_id' => 'required',
@@ -225,6 +236,38 @@ class TermsController extends Controller
     }
   }
 
+
+  public function change_admission(Request $request)
+  {
+
+		// if(!(Gate::check('All Permission') || Gate::check('term.update')))
+		// {
+		// 	return response()->json(['error' => trans('flash.NoPermission')]);
+		// }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = Terms::findOrFail($request->id);
+              $is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
+              $set_as_addmission_term = Terms::where('term_id',$request->id)->update(['is_admission'=>'y']);
+              DB::commit();
+							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
 	/**
    * Delete
    * @param Request

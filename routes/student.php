@@ -8,36 +8,33 @@ use App\Setting;
 use App\CourseClass;
 use App\Course;
 
-
-
-
 Route::middleware(['is_active', 'auth'])->group(function () {
-     // Route::get('/assigned-exam', 'StudentExaminationController@index')->name('myexams.show');
-
-      Route::get('/assigned-course', 'StudentExaminationController@courses')->name('mycourse.list');
-      Route::get('/course-view/{id}', 'StudentExaminationController@view_course')->name('mycourse.show');
-      Route::get('/course-grid','StudentExaminationController@show_grid')->name('mycourse.show_grid');
-      Route::any('course-content/{content_session_id}','StudentExaminationController@view_course_content')->name('mycourse.view_course_content');
-      Route::any('/pre-processing-exam/{slug}/{id}', 'StudentExaminationController@pre_processing_exam')->name('myexams.preprocessing');
-      
-     
-     
-
- Route::post('/save-answer', 'StudentExaminationController@save_answer')->name('myexams.saveanswer');
-
-Route::post('/mark-review', 'StudentExaminationController@mark_review')->name('myexams.markreview');
-Route::post('/upload-answer-file', 'StudentExaminationController@save_answer_file')->name('myexams.upload_answer_file');
-Route::get('/end-exam', 'StudentExaminationController@end_exam')->name('myexams.end');
-
-Route::any('/question-paper/{id}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');    
+    // Route::get('/assigned-exam', 'StudentExaminationController@index')->name('myexams.show');
+    Route::get('/assigned-course', 'StudentExaminationController@courses')->name('mycourse.list');
+    Route::get('/course-view/{id}', 'StudentExaminationController@view_course')->name('mycourse.show');
+    Route::get('/course-grid','StudentExaminationController@show_grid')->name('mycourse.show_grid');
+    Route::any('course-content/{content_session_id}','StudentExaminationController@view_course_content')->name('mycourse.view_course_content');
+    
+    Route::post('/save-answer', 'StudentExaminationController@save_answer')->name('myexams.saveanswer');
+    Route::post('/pause-exam', 'StudentExaminationController@pause_exam')->name('myexams.pauseexam');
+    Route::post('/mark-review', 'StudentExaminationController@mark_review')->name('myexams.markreview');
+    Route::post('/upload-answer-file', 'StudentExaminationController@save_answer_file')->name('myexams.upload_answer_file');
+    Route::get('/end-exam', 'StudentExaminationController@end_exam')->name('myexams.end');
+    
 
 
 Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 {
 
+    Route::any('/pre-processing-exam/{slug}/{id}', 'StudentExaminationController@pre_processing_exam')->name('myexams.preprocessing');
+
     Route::get('/exam-instruction', 'StudentExaminationController@instruction')->name('myexams.instruction');
 
     Route::get('/exam-result/{id}', 'StudentExaminationController@exam_result')->name('myexams.result');
+
+    Route::any('/view-exam-paper/{id}', 'StudentExaminationController@view_exam_paper')->name('myexams.view_exam_paper');
+
+    Route::get('/print-view-exam-paper', 'StudentExaminationController@print_view_exam_paper')->name('myexams.print_view_exam_paper');
 
     Route::get('/attandance','AttandanceController@attandance')->name('student.attandance');
 
@@ -45,8 +42,8 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
 
 
-    Route::post('/resume-exam', 'StudentExaminationController@resume_exam')->name('myexams.resume_exam');
-    Route::get('/start-exam', 'StudentExaminationController@start_exam')->name('myexams.start');
+    Route::any('/resume-exam/{slug}/{id}', 'StudentExaminationController@resume_exam')->name('myexams.resume_exam');
+    Route::any('/start-exam', 'StudentExaminationController@start_exam')->name('myexams.start');
     
     
 
@@ -76,6 +73,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
         Route::prefix('pages')->group(function (){
             Route::any('/{id}','CourseController@page')->name('student.course.page')->where('id', '[0-9]+');
+            Route::any('/viewpage/{id}/{course_id}','CourseController@viewpage')->name('student.pages.viewpage');
         });
 
         Route::prefix('announcement')->group(function (){
@@ -83,7 +81,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         });
       });
 
-      Route::get('/examination','StudentExaminationController@index')->name('myexams.show');
+      Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
 
       
 

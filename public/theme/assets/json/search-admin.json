@@ -1,0 +1,86 @@
+{
+  "pages": [
+    {
+      "name": "Dashboard",
+      "icon": "ti-dashboard",
+      "url": "/dashboard"
+    },
+    {
+      "name": "Master Setup",
+      "icon": "ti-settings",
+      "url": "/master-setup"
+    },
+    {
+      "name": "User - Staffs",
+      "icon": "ti-users",
+      "url": "/user-staff"
+    },
+    {
+      "name": "User - Teachers",
+      "icon": "ti-users",
+      "url": "/user-teacher"
+    },
+    {
+      "name": "User - Students",
+      "icon": "ti-users",
+      "url": "/user-student"
+    },
+    {
+      "name": "Role & Permission",
+      "icon": "ti-click",
+      "url": "/role"
+    },
+    {
+      "name": "Programs",
+      "icon": "ti-stack-2",
+      "url": "/course-program"
+    },
+    {
+      "name": "Terms",
+      "icon": "ti-stack-2",
+      "url": "/course-program"
+    },
+    {
+      "name": "Holiday",
+      "icon": "ti-stack-2",
+      "url": "/holiday"
+    },
+    {
+      "name": "Active Course",
+      "icon": "ti-stack-2",
+      "url": "/course-mgt"
+    },
+    {
+      "name": "Routine",
+      "icon": "ti-clipboard-list",
+      "url": "/routine"
+    }
+  ],
+  "reports": [
+    {
+      "name": "Examination",
+      "icon": "ti-report-analytics",
+      "url": "/report/examinations"
+    },
+    {
+      "name": "Student Activity",
+      "icon": "ti-report-analytics",
+      "url": "/report/student-activity/attandance"
+    },
+    {
+      "name": "Teacher Activity",
+      "icon": "ti-report-analytics",
+      "url": "/report/teacher-activity/attandance"
+    },
+    {
+      "name": "Course Students",
+      "icon": "ti-report-analytics",
+      "url": "/report/course-students"
+    },
+    {
+      "name": "Course Teachers",
+      "icon": "ti-report-analytics",
+      "url": "/report/course-teachers"
+    }
+  ]
+}

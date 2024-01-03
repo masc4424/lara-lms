@@ -37,50 +37,63 @@ class AnnouncementsContoller extends Controller
   public function index(Request $request)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_tran_announcements as ca')
-                      ->leftJoin('users as u','u.id','ca.created_by')
-                      ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
-                      ->leftJoin("courses as c",'c.id','ca.course_id')
-                      ->leftJoin("adm_mst_program as p",'p.program_id','ca.program_id')
 
-                      ->where('ca.client_id', Auth::User()->client_id)
-                      //->where('ca.course_id', $id)
-                      ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description','ca.is_active', 's.name as section_name'])
-                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by,p.name as program,c.title as course");
-      if(isset($request->sortby) && $request->sortby) {
-        if($request->sortby == 'id_desc') {
-          $pages = $pages->orderBy('cp.course_page_id', 'desc');
-        } else if($request->sortby == 'date_asc') {
-          $pages = $pages->orderBy('cp.publish_on', 'asc');
-        } else {
-          $pages = $pages->orderBy('cp.publish_on', 'desc');
-        }
+      try
+      {
+        sleep(1);
+
+        $pages = DB::table('adm_tran_announcements as ca')
+                        ->leftJoin('users as u','u.id','ca.created_by')
+                        ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
+                        ->leftJoin("courses as c",'c.id','ca.course_id')
+                        ->leftJoin("adm_mst_program as p",'p.program_id','ca.program_id')
+
+                        ->where('ca.client_id', Auth::User()->client_id);
+
+                        if($request->course_id)
+                        {
+
+                          $pages = $pages->where('c.id',$request->course_id)
+                        ->WhereNotNull('c.id');
+                        }
+
+
+                        //->where('ca.course_id', $id)
+                      $pages = $pages->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description','ca.is_active', 's.name as section_name'])
+                        ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by,p.name as program,c.title as course");  
+        $pages = $pages->get();
+        return DataTables::of($pages)
+          ->addIndexColumn()
+          ->addColumn('action', function($row){
+              $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">
+                        <a href="'.route('announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                        <div class="dropdown-divider"></div>
+                        <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("announcement.delete",$row->announcements_id).'" method="post">
+                        '.csrf_field().'
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>
+                      </div>
+                      </div>';
+                      $btn.= '<a href="'.route('announcement.update', $row->announcements_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              return $btn;
+          })
+          ->rawColumns(['action'])
+          ->make(true);
       }
-      $pages = $pages->get();
-      return DataTables::of($pages)
-        ->addIndexColumn()
-        ->addColumn('action', function($row){
-            $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                      <a href="'.route('announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
-                      <div class="dropdown-divider"></div>
-                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                      <div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("announcement.delete",$row->announcements_id).'" method="post">
-                      '.csrf_field().'
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>
-                    </div>';
-                    $btn.= '<a href="'.route('announcement.update', $row->announcements_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            return $btn;
-        })
-        ->rawColumns(['action'])
-        ->make(true);
+      catch(Exception $e)
+      {
+        return null;
+      }    
     } 
     else {
       $this->data['title'] = __('adminstaticword.Announcements');
+
+      $this->data['courses'] = Course::getClientCourse();
+
       return view(view_admin.'.announcements.index',$this->data);
     } 
   }

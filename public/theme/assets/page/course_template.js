@@ -13,13 +13,26 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'course_template_header_id', width: '5%'},
         {data: 'name', name: 'name', width: '40%'},
         {data: 'is_active', name: 'is_active', width: '30%'},
         {data: 'action', name: 'action', width: '30%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
-          targets: 1,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -35,14 +48,27 @@ $(function () {
           }
         },
         { 
-          targets: 2, 
+          targets: 3, 
           orderable:  false
         }
       ],
-      order: []
+      order: [],
+      select:{
+        style:"milti",
+      },
     };
     loadDT(dt_ajax_table, config);
   }
+
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      name: $('#name').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 
   // Change Status
   $(document).on('click', '.change-status', function() {
@@ -100,7 +126,7 @@ $(function () {
     },
     messages: {
       name: {
-        required: "Please template name",
+        required: "Please enter the template name",
       },
     },
     errorElement: 'span',
@@ -180,6 +206,16 @@ $(function () {
               toastr.error(response.error);
             } else {
               loadDT(dt_ajax_table, config);
+              // Swal.fire({
+              //   title: "Success",
+              //   text:  "Course Temple",
+              //   icon: 'success',
+              //   customClass: {
+              //     confirmButton: 'btn btn-primary'
+              //   },
+              //   buttonsStyling: false
+              // }); 
+
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,
@@ -211,16 +247,24 @@ $(function () {
   if (formRepeater.length) {
     formRepeater.repeater({
       initEmpty: false,
+      isFirstItemUndeletable: true,
       show: function () {
         var fromControl = $(this).find('.form-control, .form-select');
         var formLabel = $(this).find('.form-label');
         var level = row+1;
+
+        // if(row > 5)
+        //   {
+        //     swal.close();
+        //   }
+
         fromControl.each(function (i) {
           var id = 'form-repeater-' + row;
           $(fromControl[i]).attr('id', id);
           $(formLabel[i]).attr('for', id);
           $(formLabel[i]).html('Tag for level '+level);
-          $(formLabel[i]).parent().removeClass('pl-'+row).addClass('pl-'+level);
+          $(formLabel[i]).parent().removeAttr('style').css("--depth", level);
+          //$(formLabel[i]).parent().removeClass('plft-'+row).addClass('plft-'+level);
           $(formLabel[i]).parents('.repeater').attr('data-row', level);
         });
         row++;

@@ -71,3 +71,24 @@ function validateForm(id)
     }
   });
 }
+
+$(document).on('click', '.delete-section', function(event) {
+  var form = '#form_delete_'+$(this).data('key');
+  var swalText = $(this).data('title');
+  Swal.fire({
+    title: 'Are you sure you want to delete '+swalText+' ?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes',
+    cancelButtonText: 'No',
+    customClass: {
+      confirmButton: 'btn btn-primary me-3',
+      cancelButton: 'btn btn-label-secondary'
+    },
+    buttonsStyling: false
+  }).then(function (result) {
+    if (result.value) {
+      $(form).submit();
+    }
+  });    
+});

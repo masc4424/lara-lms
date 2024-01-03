@@ -48,12 +48,12 @@ class ClientController extends Controller
   public function index(Request $request)
   {
 
-    if(!(Gate::check('All Permission') || Gate::check('client.index')))
-    {
+    // if(!(Gate::check('All Permission') || Gate::check('client.index')))
+    // {
 
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
       
-    }
+    // }
     
 
     $columnSort = array();
@@ -208,7 +208,7 @@ class ClientController extends Controller
     $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       $validator = Validator::make($request->all(), [
         'name' => 'required',
@@ -306,7 +306,7 @@ class ClientController extends Controller
     $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
     $this->data['active_tab'] = 1;
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
 
 
@@ -405,7 +405,7 @@ class ClientController extends Controller
 
     $this->data['active_tab'] = 2;
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       $validator = Validator::make($request->all(), [
         'package_option' => 'required',
@@ -508,7 +508,7 @@ class ClientController extends Controller
 
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
 
 
@@ -614,6 +614,8 @@ class ClientController extends Controller
 
             User::where('id',$insertId)->update(['role'=>$role->id]);
 
+            DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = $data->id");
+
             DB::commit();
 
 
@@ -682,7 +684,7 @@ class ClientController extends Controller
     $this->data['active_tab'] = 4;
     
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
 
 

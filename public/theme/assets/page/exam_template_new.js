@@ -7,19 +7,30 @@ $(function () {
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search "+page.toLowerCase()+" ",
       },
       columns: [
-         {data: 'checkbox', name: 'checkbox', width: '10%'},
+        {data: 'examination_configuration_id', width: '5%'},
         {data: 'name', name: 'name', width: '45%'},
-
-        {data: 'is_active', name: 'is_active', width: '10%'},
-        
+        {data: 'is_active', name: 'is_active', width: '10%'},        
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
           targets: 2,
+          orderable:  false,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -34,12 +45,11 @@ $(function () {
             );
           }
         },
-        { 
-          targets: 2, 
-          orderable:  false,
-        }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
     loadDT(dt_ajax_table, config);
   }

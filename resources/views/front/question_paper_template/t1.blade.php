@@ -10,7 +10,11 @@
 <link href="https://fonts.googleapis.com/css?family=Great+Vibes|Poppins:300,400,500,700" rel="stylesheet"> <!--  google fonts -->
 <link href="https://fonts.googleapis.com/css?family=Muli&display=swap:400,500,600,700" rel="stylesheet"><!-- google fonts -->
 <link href="{{ url('css/question-paper.css') }}" rel="stylesheet" type="text/css"/> <!-- bootstrap css -->
+<link rel="stylesheet" href="{{ url('vendor/fontawesome/css/all.css') }}" />
+<link href="{{ url('css/bootstrap.min.css') }}" rel="stylesheet" type="text/css"/>
 <style>
+
+
 body {
   font-family: Verdana, Geneva, Tahoma, sans-serif;
   margin: 0;
@@ -26,6 +30,9 @@ body {
 
 .question-wrapper { page-break-inside:auto }
 .question-container { page-break-inside:avoid; page-break-after:auto }
+#print_button{
+	margin-bottom: 10px;
+}
 </style>
 
 
@@ -34,14 +41,14 @@ body {
 <body>
 
 <div class="container">
-	<div class="row mt-4">
+	<div class="d-flex mt-4">
 		<div class="col-md-3">
 			<div class="exam-details">
-				<div>No. of printed Q/Paper : 2 pgs</div>
-				<div>Q/Pattern : Answer Sheet</div>
-				<div>Exam in {{$exam_session['exam_meridiem']}}</div>
-				@if($exam_session['duration'])
-				<div>Writing Time : {{$exam_session['duration']}}</div>
+				{{--<div>No. of printed Q/Paper : 2 pgs</div> !--}}
+				{{-- <div>Q/Pattern : Answer Sheet</div> !--}}
+				<div>{{$examination_info->examinamtion_name}}</div>
+				@if($examination_info->duration)
+				<div>Writing Time : {{$examination_info->duration}}</div>
 				@endif
 			</div>
 		</div>
@@ -59,14 +66,14 @@ body {
 					<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
 					</a>
 				</div>
-				<div class="my-1"><strong>{{$exam_session['exam_name']}}</strong></div>
-				<div class="my-1">Subject : English Literature (Paper-I)</div>
-				<div class="my-1"><strong>Class X</strong></div>
+				<div class="my-1"><strong>{{$examination_info->name}}</strong></div>
+				{{--<div class="my-1">Subject : English Literature (Paper-I)</div>
+				<div class="my-1"><strong>Class X</strong></div> !--}}
 			</div>
 		</div>
 		<div class="col-md-3">
 			<div class="my-1">Date : {{$exam_session['exam_date']}}</strong></div>
-			<h6 class="my-1">Full Marks : {{$exam_session['total_marks']}}</h6>
+			<h6 class="my-1">Full Marks : {{round($examination_info->total_marks)}}</h6>
 		</div>
 	</div>
 
@@ -85,16 +92,45 @@ body {
 	<div class="row mt-3">
 		<div class="col-md-12">
 			<div class="question-wrapper">
-				@foreach($examination_questions as $question)
-					<div class="question-container">
-						@include('front.question_paper_template.questions', compact($question))
-						<hr/>
-					</div>
+				@foreach($examination_question_groups as $examination_question_groups_val)
+				@php
+					$question_new = $examination_question_groups_val->examination_questions;
+
+
+								
+				@endphp
+				<h5 class="question-number text-center text-info">{{$examination_question_groups_val->group_name}}</h5><hr>
+					@foreach($question_new as $question_new_val)
+						@php
+							$question = $question_new_val;
+
+
+							//dd($examination_question_groups);
+						@endphp						
+						<div class="question-container">
+
+							@if($type == 'woa')
+										
+								@include('front.question_paper_template.questions_without_ans', [$question])
+
+							@else
+
+
+								@include('front.question_paper_template.questions', [$question])	
+
+							@endif
+							<hr/>
+						</div>
+					@endforeach
 				@endforeach
 			</div>
 		</div>
 	</div>
+	<button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
+		Print Question
+	</button>
 </div>
+    <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
 <script type="text/javascript">
 	// window.onload = addPageNumbers;
 	// function addPageNumbers() {
@@ -110,6 +146,20 @@ body {
 	// 		pageNumberDiv.style.left = "calc(100% - (" + pageNumberDiv.offsetWidth + "px + 20px))";
 	// 	}
 	// }
+// 	(function () {
+//   window.print();
+// })();
+// 	$("#print_page").click(function(){
+//   alert("The paragraph was clicked.");
+// });
+// function print() {alert("");
+// 		window.print();
+// }
+$("#print_button").click(function(){
+	$("#print_button").hide();
+  window.print();
+  window.location.reload(true);
+});
 </script>
 </body>
 </html>

@@ -30,9 +30,12 @@ class HolidayContoller extends Controller
       if ($request->ajax()) {
         $pages = DB::table('adm_tran_holy_day_calendar as ca')
         ->join('adm_mst_holy_day_type as u','u.holy_type_id','ca.holy_type_id')
+        ->select('ca.*','u.name as type')
+        ->where('ca.client_id', Auth::User()->client_id);
 
-        ->where('ca.client_id', Auth::User()->client_id)
-        ->select('ca.*','u.name as type');
+        if(isset($request->holiday_name) && !empty($request->holiday_name)) {
+          $pages->where('ca.name', 'like', $request->holiday_name.'%');
+        }
                      
 
       $pages = $pages->get();

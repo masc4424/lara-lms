@@ -5,24 +5,26 @@
 @endif
 
 <h5 class="question-number">{{ __('frontstaticword.Question') }} {{$question->sequence_number}}</h5>
-
+{{-- <small> ({{$question->question_type_name}})</small> !--}}
 <div class="row">
 	<div class="col-md-6">
-		<div class="question">{!! $question->question_txt !!}</div>
+			<div class="question">{!! $question->question_txt !!}</div>
 	</div>
 	<div class="col-md-6">
 		<div class="question-marks float-right">[{{(int)$question->weightage}}]</div>
 	</div>
 </div>
 
+
 @switch($question->question_type_id)
 	@case(1)
 		<div class="row">
 			@for($i=1;$i<=$question->maxoption;$i++)
-				@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; @endphp
+				@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; @endphp
 				@if($question->$option_id)
 				<div class="col-md-6">
-					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}})</b> <span class="answer ml-2">{!! $question->$option_value !!}</span></label>
+
+					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">{!! $question->$is_correct == 'on' ? '<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}   <b>{{NUMTOALPHACAP[$i]}})</b> <span class="answer ml-2">{!! $question->$option_value !!} </span></label>
 				</div>
 				@endif
 			@endfor
@@ -33,6 +35,7 @@
 			@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
+
 				<div class="col-md-6">
 					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 				</div>
@@ -84,25 +87,33 @@
 		</div>
 		@break
 	@case(5)
-		<div class="row">
-			<div class="col-md-8">
-				<div class="form-group mt-3">
-					<input type="text" class="answer-option form-control input-text" id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
+	
+
+			<div class="row">
+			@for($i=1;$i<=$question->maxoption;$i++)
+				@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; @endphp
+				@if($question->$option_id)
+				<div class="col-md-6">
+
+					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">{!! $question->$is_correct == 'on' ? '<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}    <span class="answer ml-2">{!! $question->$option_value !!} </span></label>
+
+				
 				</div>
-			</div>
+				@endif
+			@endfor
 		</div>
 		@break
 	@case(7)
 		<div class="row">
 			<div class="col-md-4">
-				<div class="answer-block">
-					<div class="form-group mb-2">
+				<div class="answer-block row">
+					<div class="form-group col-md-3">
 						<div class="form-check answer-option-block">
 							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}1" name="answer_option[{{$question->sequence_number}}]" value="True" @if($question->ans1 == 'True') checked @endif>
 							<label class="form-check-label" for="answer_option{{$question->sequence_number}}1"> <span class="answer"><p>True</p></span></label>
 						</div>
 					</div>
-					<div class="form-group mb-2">
+					<div class="form-group col-md-4 float-right">
 						<div class="form-check answer-option-block">
 							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}2" name="answer_option[{{$question->sequence_number}}]" value="False" @if($question->ans1 == 'False') checked @endif>
 							<label class="form-check-label" for="answer_option{{$question->sequence_number}}2"> <span class="answer"><p>False</p></span></label>

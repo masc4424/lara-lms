@@ -150,3 +150,42 @@
 input::-ms-reveal, input::-ms-clear {
   display: none;
 }
+
+.select2-results__message {
+    text-align: center;
+}
+.flatpickr-day.today {
+    background-color: #43aa43 !important;;
+    color: white;
+}
+.light-style .flatpickr-day.today:hover {
+    background-color: #43aa43 !important;;
+    color: white;
+}
+.jtree-active {
+  color: #5E3FB8;
+  font-weight: bold;
+}
+
+.pl-n {
+  padding-left: calc(1rem * var(--depth));
+}
+
+#hidden-print-div 
+{
+  display: none;
+}
+@media print {
+  #hidden-print-div 
+  {
+    display: block;margin: 10px;
+  }
+}
+.pdf-header 
+{ 
+  margin-bottom: 20px; margin-top: 15px; 
+}
+.bulk-config
+{
+  min-height: 400px;
+}

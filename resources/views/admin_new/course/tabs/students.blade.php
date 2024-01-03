@@ -4,6 +4,14 @@
     <div class="nav-align-top nav-tabs-shadow">
       <ul class="nav nav-tabs" role="tablist">
         @foreach($course_sections as $key => $course_user)
+
+        @php
+        if($active_section->section_id==$course_user->section_id)
+        {
+          $activeSectionTotalStudent = (int)$course_user->total_student;
+        }
+
+        @endphp
         <li class="nav-item" role="presentation">
           <a href="{{route('course.section_student',[$row->id, $course_user->section_id])}}" class="nav-link @if($active_section->section_id==$course_user->section_id) active @endif" role="tab">
             {{$course_user->name}} ({{(int)$course_user->total_student}})
@@ -22,9 +30,11 @@
       <i class="ti ti-chalkboard me-1"></i>
     </a>
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+      @if($activeSectionTotalStudent)
       <button type="submit" class="btn btn-label-danger waves-effect waves-light remove-student">
         <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ __("adminstaticword.Students") }}
       </button>
+      @endif
       <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-primary waves-effect waves-light">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
       </a>

@@ -56,6 +56,7 @@ $met = App\Setting::first();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/plyr/plyr.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
 
     <!-- Page CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.css")}}' />
@@ -76,7 +77,7 @@ $met = App\Setting::first();
     </script>
     <!-- Facebook Pixel Code -->
     <script>
-      !function(f,b,e,v,n,t,s)
+     /* !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};
       if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
@@ -85,13 +86,25 @@ $met = App\Setting::first();
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', '{{ $met->fb_pixel }}');
-      fbq('track', 'PageView');
+      fbq('track', 'PageView');*/
     </script>
 
     <script>(function(e,t,n){var r=e.querySelectorAll("html")[0];r.className=r.className.replace(/(^|\s)no-js(\s|$)/,"$1js$2")})(document,window,0);</script>
     <noscript>
       <img style="display:none" src="https://www.facebook.com/tr?id={{ $met->fb_pixel }}&ev=PageView&noscript=1"/>
     </noscript>
+
+    <style type="text/css">
+      .roll-nav
+      {
+        margin: 0 24px 0px 0;
+      }
+      .roll-nav-dropdown {
+        margin: 0 100px 0 0;
+        position: absolute !important;
+      }
+    </style>
+
     @yield('stylesheets')
   </head>
 
@@ -148,9 +161,42 @@ $met = App\Setting::first();
               </div>
               <!-- /Search -->
 
-              <ul class="navbar-nav flex-row align-items-center ms-auto">
+              @php
+              $roll = getUserRolll();
+              @endphp
+              @if($roll)
+              <ul class="navbar-nav flex-row align-items-center ms-auto roll-nav">
+                 <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
+                   
+                   {{$roll[0]->name}}
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
+                 
+                      @foreach($roll as $roll_val)
+                   
+                        <li>
+                          <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->id)}}">
+                            <span class="align-middle">
+                              {{ $roll_val->name}}
+                             
+
+                            </span>
+                          </a>
+                        </li>
+                        
+                      
+                      @endforeach
+                
+                    
+                  </ul>
+              </ul>
+              @endif
+
+
+
+              <ul class="navbar-nav flex-row align-items-center">
                 <!-- Notification -->
-                <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+                <!-- <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                   <a
                     class="nav-link dropdown-toggle hide-arrow"
                     href="javascript:void(0);"
@@ -390,14 +436,14 @@ $met = App\Setting::first();
                       </a>
                     </li>
                   </ul>
-                </li>
+                </li> -->
                 <!--/ Notification -->
 
                 <!-- User -->
                 <li class="nav-item navbar-dropdown dropdown-user dropdown">
                   <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                      @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
+                      @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
                       <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                       @else
                       <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
@@ -410,7 +456,7 @@ $met = App\Setting::first();
                         <div class="d-flex">
                           <div class="flex-shrink-0 me-3">
                             <div class="avatar avatar-online">
-                              @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
+                              @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
                               <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                               @else
                               <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
@@ -580,36 +626,13 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.js")}}'></script>
-
+    <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
+    <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
-
-
-    <script type="text/javascript">
-
-      $('.modal-body').on('change','#start_date',function(){
-      $('#end_date').val('');
-      loadDatePickerEnd();
-      });
-
-      /*
-      $('form').submit(function () {
-        if ($(this).valid()) {
-        $(':submit').attr('disabled', 'disabled');
-        }
-      });
-      */
-
-
-    </script>
-
-
-    <script type="text/javascript">
-      var APP_URL = {!! json_encode(url('/')) !!};
-    </script>
     @yield('scripts')
   </body>
 </html>

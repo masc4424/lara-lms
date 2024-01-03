@@ -1,8 +1,10 @@
+
+<input type="hidden" name="is_redirac" id="is_redirect" value="y">
 <div class="row">
   <div class="col-md-12">
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.name') }} <span class="text-danger">*</span></label>
-      <input type="text" id="name" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.name') }}" name="name" />
+      <input type="text" id="name" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.name') }}" name="name" />
     </div>
   </div>
   <div class="col-md-12">

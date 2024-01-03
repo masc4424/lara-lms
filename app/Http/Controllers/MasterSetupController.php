@@ -43,7 +43,7 @@ class MasterSetupController extends Controller
         $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
         $model_name = $master_setup->model_name;
         $primary_key = app("App\\".$model_name)->getKeyName();
-        $examinations = app("App\\".$model_name)::where('client_id',Auth::user()->client_id)->get();
+        $examinations = app("App\\".$model_name)::where('client_id',Auth::user()->client_id);
           return DataTables::of($examinations)
                 ->addIndexColumn()
                 ->addColumn('action', function($row) use($primary_key, $master_setup){
@@ -131,7 +131,8 @@ class MasterSetupController extends Controller
     $header_code = $request->header_code;
     $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
     $model_name = $master_setup->model_name;
-		if($request->isMethod('post')) {
+		if($request->isMethod('post')) { 
+      
 			$rule  =  array(
 				'name' => 'required',
         'header_code' => 'required'
@@ -223,6 +224,9 @@ class MasterSetupController extends Controller
         $model_name = $master_setup->model_name;
         $data = app("App\\".$model_name)::findOrFail($request->id);
         $old_data = $data;
+
+        
+
         $data->delete();
         DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>$master_setup->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);

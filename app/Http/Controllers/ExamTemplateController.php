@@ -90,9 +90,9 @@ class ExamTemplateController extends Controller
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_configuration_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_configuration_id.'" data-action="'.route('exam_template.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                               <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->examination_configuration_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->examination_configuration_id).'" method="post">
+                              <form class="form-delete" id="form_delete_'.$row->examination_configuration_id.'" data-title="'.$row->name.'" action="'.route("exam_template.delete",$row->examination_configuration_id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>
@@ -117,7 +117,7 @@ class ExamTemplateController extends Controller
   {
   
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       //dd($Request->input());
 
@@ -130,6 +130,14 @@ class ExamTemplateController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
+
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','y')->count())
+      {
+        $validator->after(function ($validator){
+          $validator->errors()->add('name', 'Name already exist');
+        });
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -222,8 +230,12 @@ class ExamTemplateController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('exam_template'));
+
+
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.ExamTemplate')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$request->input('name')]));
+
+             return redirect(Route('exam_template'));
           }
         }
         else
@@ -260,7 +272,7 @@ class ExamTemplateController extends Controller
 
     $this->data['per_info'] = ExaminationConfigurationModel::find($examination_configuration_id);
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
   
       $validator = Validator::make($request->all(), [
       
@@ -271,6 +283,15 @@ class ExamTemplateController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
+
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','y')->count())
+      {
+        $validator->after(function ($validator){
+          $validator->errors()->add('name', 'Name already exist');
+        });
+      }
+
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -304,7 +325,7 @@ class ExamTemplateController extends Controller
 
           'description'=>$request->input('description'),
 
-          'client_id'=>1,
+          'client_id'=>Auth::user()->client_id,
           'created_by'=>Auth::User()->id
         ];
 
@@ -376,7 +397,9 @@ class ExamTemplateController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.ExamTemplate')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')]));
             return redirect(Route('exam_template'));
           }
         }
@@ -417,7 +440,7 @@ class ExamTemplateController extends Controller
 
   public function delete(Request $request,$examination_configuration_id)
   {
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       DB::beginTransaction();
       try {
@@ -487,8 +510,40 @@ class ExamTemplateController extends Controller
    
 
     $this->data['client_course'] = Course::getClientCourse();
+
+
     
     $returnHTML = view('admin.exam_template.exam_configuration', $this->data)->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) ); 
-  }     
+  }
+
+  public function change_status(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+            $data = ExaminationConfigurationModel::findOrFail($request->id);
+            $data->is_active = $request->status;
+            $data->save();
+            DB::commit();
+            $status_change = ['module'=>__('adminstaticword.Template'),'title'=>$data->configuration_name];
+            return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+   
+
 }

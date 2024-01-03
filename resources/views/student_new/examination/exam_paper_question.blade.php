@@ -1,0 +1,206 @@
+
+	<div class="card-header bg-white question-number">
+		<div class="question_number pull-left">
+			<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$question->sequence_number}}</h5>
+			<div class="question">{!! $question->question_txt !!}</div>
+		</div>
+		<div class="pull-right">
+			{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-answered">+{{(int)$question->weightage}}</button>
+		</div>
+		<div class="clearfix"></div>
+	</div>
+	<div class="card-text">
+			<div class="row">
+				<div class="col-md-12">
+					<h5 class="response-text text-uppercase mt-3">Response</h5>
+
+						@switch($question->question_type_id)
+					@case(1)
+						<div class="answer-block">
+							@for($i=1;$i<=$question->maxoption;$i++)
+							@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; @endphp
+							@if($question->$option_id)
+
+
+							{{$question->question_type_id}}
+
+
+
+							@if($question->student_give_ans_status == 'i')
+							sattajit
+							<div class="form-group mb-2 ">
+								<div class="form-check answer-option-block col-sm-8">
+									<input type="radio" class="answer-option form-check-input" @if($question->$option_id==$question->ans1) checked @endif>
+									<label class="form-check-label" ><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+								</div>
+								<div class="col-sm-4 response-msg"><i class="fa fa-times-circle"></i> Your Response</div>
+							</div>
+							@else
+								test 123 <br/>
+							@endif
+
+
+							@endif
+							@endfor
+						</div>
+						@break
+					@case(2)
+						<div class="answer-block">
+							@for($i=1;$i<=$question->maxoption;$i++)
+							@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+							@if($question->$option_id)
+							<div class="form-group mb-2">
+								<div class="form-check answer-option-block">sdfsdf
+									<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}][]" value="{{$question->$option_id}}" @if($question->$option_id==$question->$ans) checked @endif>
+									<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+								</div>
+							</div>
+							@endif
+							@endfor
+						</div>
+						@break
+					@case(3)
+						<div class="row">
+							<div class="col-md-6">
+								<div class="matching-block">
+									<table id="matching_table" class="table table-bordered">
+										<thead>
+											<tr>
+												<th style="width:5%"></th>
+												<th style="width:45%">Left Column Value</th>
+												<th style="width:5%"></th>
+												<th style="width:45%">Right Column Value</th>
+											</tr>
+										</thead>
+										<tbody>
+											@for($i=1;$i<=$question->maxmatching;$i++)
+											@php $left_matching = 'left_matching_'.$i; $right_matching = 'right_matching_'.$i; @endphp
+											@if($question->$left_matching && $question->$right_matching)
+											<tr>
+												<td>{{$i}}.</td>
+												<td>
+													{!! $question->$left_matching !!}
+												</td>
+												<td>{{NUMTOALPHACAP[$i]}}.</td>
+												<td>
+													{!! $question->$right_matching !!}
+												</td>
+											</tr>
+											@endif
+											@endfor
+										</tbody>
+									</table>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="answer-block">
+									@for($i=1;$i<=$question->maxoption;$i++)
+									@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; @endphp
+									@if($question->$option_id)
+									<div class="form-group mb-2">
+										<div class="form-check answer-option-block">
+											<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
+											<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+										</div>
+									</div>
+									@endif
+									@endfor
+								</div>
+							</div>
+						</div>
+						@break
+					@case(5)
+						<div class="row">
+							<div class="col-md-8">
+								<div class="form-group mt-3">
+									<input type="text" class="answer-option form-control input-text" id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
+								</div>
+							</div>
+						</div>
+						@break
+					@case(6)
+						<div class="row">
+							<div class="col-md-12">
+								<textarea id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" rows="2" class="answer-option form-control editor" placeholder="">{{$question->desc_ans1}}</textarea>
+							</div>
+						</div>
+						@break
+					@case(7)
+						<div class="row">
+							<div class="col-md-4">
+								<div class="answer-block">
+									<div class="form-group mb-2">
+										<div class="form-check answer-option-block">
+											<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}1" name="answer_option[{{$question->sequence_number}}]" value="True" @if($question->ans1 == 'True') checked @endif>
+											<label class="form-check-label" for="answer_option{{$question->sequence_number}}1"> <span class="answer"><p>True</p></span></label>
+										</div>
+									</div>
+									<div class="form-group mb-2">
+										<div class="form-check answer-option-block">
+											<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}2" name="answer_option[{{$question->sequence_number}}]" value="False" @if($question->ans1 == 'False') checked @endif>
+											<label class="form-check-label" for="answer_option{{$question->sequence_number}}2"> <span class="answer"><p>False</p></span></label>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						@break
+				@endswitch
+
+
+
+			{{--			<div class="answer-block">
+
+
+
+							<div class="form-group mb-2 student-response">
+								<div class="d-flex">
+									<div class="form-check answer-option-block col-sm-8">
+										<input type="radio" class="answer-option form-check-input" id="answer_option21" name="answer_option[2]" value="35">
+										<label class="form-check-label" for="answer_option21"><b>A.</b> <span class="answer"><p>valid, d)voidable.</p></span></label>
+									</div>
+									<div class="col-sm-4 response-msg"><i class="fa fa-times-circle"></i> Your Response</div>
+								</div>
+							</div>
+
+							<div class="form-group mb-2">
+								<div class="d-flex">
+									<div class="form-check answer-option-block col-sm-8">
+										<input type="radio" class="answer-option form-check-input" id="answer_option22" name="answer_option[2]" value="34">
+										<label class="form-check-label" for="answer_option22"><b>B.</b> <span class="answer"><p>unlawful because it becomes difficult to be performed</p></span></label>
+									</div>
+									<div class="col-sm-4 response-msg"></div>
+								</div>
+							</div>
+
+							<div class="form-group mb-2 correct-answer">
+								<div class="d-flex">
+									<div class="form-check answer-option-block col-sm-8">
+										<input type="radio" class="answer-option form-check-input" id="answer_option23" name="answer_option[2]" value="33">
+										<label class="form-check-label" for="answer_option23"><b>C.</b> <span class="answer"><p>unlawful on the ground of public policy</p></span></label>
+									</div>
+									<div class="col-sm-4 response-msg"><i class="fa fa-check-circle"></i> Correct Answer</div>
+								</div>
+							</div>
+
+
+
+						</div>
+
+						!--}}
+
+
+				</div>
+			</div>
+	</div>
+	<div class="question_review mt-2"></div>
+	<hr class="my-0">
+    <div class="custom-option">
+      <h5 class="question-heading text-uppercase">Hint -</h5>
+      <p>Use the concept of Simultaneous Equations.</p>
+      <h5 class="question-heading text-uppercase">SOLUTION -</h5>
+    </div>
+
+
+
+

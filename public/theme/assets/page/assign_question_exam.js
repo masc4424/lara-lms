@@ -11,7 +11,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'checkbox', name: 'checkbox', width: '10%'},
+        {data: 'question_id', width: '10%'},
         
         {data: 'question', name: 'question', width: '25%'},
         {data: 'type', name: 'type', width: '25%'},
@@ -21,13 +21,29 @@ $(function () {
 
       ],
       columnDefs  : [
+
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="question_id["'+full.question_id+'"]" value="'+full.question_id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
         
         { 
           targets: 3, 
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
      var config2 = {
       url: ajaxUrl2,
@@ -35,7 +51,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'checkbox', name: 'checkbox', width: '10%'},
+         {data: 'question_id', width: '10%'},
         
         {data: 'question', name: 'question', width: '25%'},
         {data: 'type', name: 'type', width: '25%'},
@@ -45,13 +61,31 @@ $(function () {
 
       ],
       columnDefs  : [
+
+
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="question_id['+full.question_id+']" value="'+full.question_id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+
         
         { 
           targets: 3, 
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
 
     if(tab_name == 'new')
@@ -67,6 +101,21 @@ $(function () {
 
     
   }
+
+
+  $(document).on('click', '#search', function() {
+    config2.data = {
+ 
+      course_id : $('#course_id').val(),
+      question_difficulty_id : $('#question_difficulty_id').val(),
+      question_type_id : $('#question_type_id').val(),
+      marks : $('#marks').val(),
+      library_id : $('#library_id').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table2, config2);
+  });
 
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
@@ -172,6 +221,24 @@ $(function () {
       }
     });    
   });
+
+
+  $(document).on('click', '#inlineRadio1', function(e){
+    if($(this).is(":checked")){
+      $('.library').addClass('d-none');
+    
+      $('.question').removeClass('d-none');
+    }
+  });
+
+  $(document).on('click', '#inlineRadio2', function(e){
+    if($(this).is(":checked")){
+      $('.question').addClass('d-none');
+      $('.library').removeClass('d-none');
+    }
+  });
+
+
 });
 
 
@@ -238,3 +305,43 @@ $(function () {
     }
   });
 });
+
+/*view question*/
+$(document).on('click', '.form-open_question_show', function() {
+    var title = $(this).data('title'),
+    ajaxFormUrl = $(this).data('action');
+
+    $('.modal-footer').hide();
+
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })

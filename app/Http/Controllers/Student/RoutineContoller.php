@@ -45,9 +45,11 @@ class RoutineContoller extends Controller
 
     public function fetch_events(Request $request)
     {
-
       $calendar_events = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                            ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
+                            ->leftJoin('courses','routine.course_id','courses.id')
+                            ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
                             ->join('users as u', 'u.id', 'routine_head.user_id');
 
       $calendar_events =  $calendar_events->Join('adm_tran_course_student as cs', function ($join) {
@@ -71,8 +73,13 @@ class RoutineContoller extends Controller
                               CONCAT(routine.date, 'T', routine_head.start_time)  as start,
                               CONCAT(routine.date, 'T', routine_head.end_time)  as end,
                               concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
+                              concat(u.fname,' ',u.lname) as instructor_full_name,
                               routine_head.routine_type,
-                              routine_head.routine_categories
+                              routine_head.routine_categories,
+                              routine.location,
+                              program.name as program_name,
+                              courses.title as course_name,
+                              section.name as section_name
                           ")->groupBy('routine.routine_id')->get();
       $calendar_events = $calendar_events->map(function($calendar_event){
         if(!isset($calendar_event->extendedProps)) {   // checking if a key exist

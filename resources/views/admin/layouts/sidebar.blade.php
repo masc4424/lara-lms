@@ -1,3 +1,5 @@
+
+
 <aside class="main-sidebar">
   <!-- sidebar: style can be found in sidebar.less -->
   <section class="sidebar">
@@ -24,7 +26,7 @@
 
         <li class="{{ Nav::isRoute('admin.index') }}"><a href="{{route('admin.index')}}" class="hvr-sweep-to-right"><i class="flaticon-home" aria-hidden="true"></i><span>{{ __('adminstaticword.Dashboard') }}</span></a></li>
 
-        @if(Gate::check('access_module.index') || Gate::check('access_module.view') || Gate::check('All Permission'))
+        @if((Gate::check('access_module.index')) || Gate::check('access_module.view') || Gate::check('All Permission'))
         <li class="{{ Nav::isRoute('access_module.index') }} {{ Nav::isRoute('access_module.view') }}"><a href="{{route('access_module.index')}}" class="hvr-sweep-to-right"><i class="flaticon-user" aria-hidden="true"></i><span>{{ __('adminstaticword.AccessModule') }}</span></a></li>
         @endif
 

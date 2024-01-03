@@ -5,6 +5,8 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
+use Auth;
+
 use DB;
 
 class LibraryModel extends Model
@@ -20,6 +22,7 @@ class LibraryModel extends Model
 
 	protected $fillable = [
 	'name'
+	
 	]; 
 
 
@@ -44,7 +47,7 @@ class LibraryModel extends Model
 
 	public Static function getSelectOption()
     {
-    	$result =  LibraryModel::where('status','on')->select('library_id as id','name')->get();
+    	$result =  LibraryModel::where('is_active','y')->where('client_id',Auth::User()->client_id)->select('library_id as id','name')->get();
     	return $result;
     }
 
@@ -54,16 +57,15 @@ class LibraryModel extends Model
 	public Static function deleteQuestion($library_id)
 	{
 
-		$sql = "delete t1.*,t2.*,t3.*
-		FROM adm_mst_library AS t1 
-		join adm_tran_library_course_subject as t2 on t2.library_id = t1.library_id
+		$sql = "delete t1.*, t3.*
+		FROM adm_mst_library AS t1
 		LEFT JOIN adm_trn_library_integrate_question as t3 on t3.library_id = t1.library_id
 		
 		WHERE t1.library_id  = ".$library_id;
-		//dd($sql);
 		$is_delete = DB::select($sql);
 
-		return true;
+		return true; 
+		// join adm_tran_library_course_subject as t2 on t2.library_id = t1.library_id
 
 	}
 

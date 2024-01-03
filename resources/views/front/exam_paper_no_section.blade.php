@@ -1,12 +1,13 @@
 @section('title', 'Question Paper')
 @include('theme.head')
+
 <style type="text/css">
 .form-check-input, .form-check-label {
     cursor: pointer;
     display: flex;
 }
 </style>
-<section class="exam-instruction pb-3" id="exam_panel">
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
@@ -30,7 +31,7 @@
 							<p>
 								<strong class="text-uppercase">{{$exam_session['exam_name']}}</strong>
 								@if($exam_settings->schedule_type !='nt')
-								<span class="ml-3" id="exam_timer">{{$exam_session['duration']}}</span> mins left
+								<span id="exam_timer_container"><span class="ml-3" id="exam_timer">{{$exam_session['duration']}}</span> mins left</span>
 								@endif
 							</p>
 						</div>
@@ -111,7 +112,7 @@
 					<div class="exam-question-section">
 						@foreach($examination_questions as $question)
 						<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$question->examination_configuration_details_id}}">
-							@include('front.exam_paper_question', [$question])
+							@include('front.exam_paper_question_ais', [$question])
 						</div>
 						@endforeach
 					</div>
@@ -128,7 +129,7 @@
 						<div class="col-md-2 col-sm-12 text-md-right">
 							<button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="next">{{ __('frontstaticword.Next') }} <i class="fa fa-chevron-right ml-2"></i></button>
 						</div>
-						<div class="col-md-3 @if($exam_settings->schedule_type!='pt') text-md-right @endif">
+						<div class="col-md-3 text-md-right">
 							<button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" id="instruction"><i class="fa fa-info-circle"></i></button>
 							@if($exam_settings->schedule_type=='pt')
 							<button type="button" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-1" id="pause_time"><i class="fa fa-pause mr-1"></i>{{ __('frontstaticword.PauseExam') }}</button>
@@ -165,7 +166,7 @@
 				</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal"><i class="fa fa-close mr-1"></i> {{ __('frontstaticword.close') }}</button>
+        <button type="button" class="btn btn-secondary btn-question-action btn-clear-review" data-dismiss="modal"><i class="fa fa-eraser mr-1"></i> Clear Review</button>
         <button type="button" class="btn btn-primary btn-question-action btn-submit-review"><i class="fa fa-floppy-o mr-1"></i> {{ __('frontstaticword.SaveAndMarkReview') }}</button>
       </div>
     </div>
@@ -204,8 +205,7 @@
 
 <div class="clearfix"></div>
 @include('theme.scripts')
-<script src="{{ url('admin/bower_components/ckeditor/ckeditor.js')}}"></script>
-<script src="{{ url('admin/ckeditor/ckeditor.js')}}"></script>
+<script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
-<script src="{{ url('student/js/exam_paper_common.js')}}"></script>
-<script src="{{ url('student/js/exam_paper_no_section.js')}}"></script>
+<script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>
+@include('theme.bottom')

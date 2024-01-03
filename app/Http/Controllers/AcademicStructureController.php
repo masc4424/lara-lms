@@ -25,7 +25,7 @@ class AcademicStructureController extends Controller
   */
   public function group_list(Request $request) {
     if ($request->ajax()) {
-      $academic_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->get();
+      $academic_group = AcademicGroupModel::where('client_id',Auth::user()->client_id);
       return DataTables::of($academic_group)
               ->addIndexColumn()
               ->addColumn('action', function($row){
@@ -88,8 +88,10 @@ class AcademicStructureController extends Controller
           $input['created_by'] = Auth::User()->id;
           $data = AcademicGroupModel::create($input);
           $data->save();
+          $id = $data->academic_group_id;
+          // dd($id);
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.AcademicStructure')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.AcademicStructure')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name]),'readnotification_url'=>route('academic_structure.group.update',$id)]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -161,7 +163,7 @@ class AcademicStructureController extends Controller
 			try {
 					$data = AcademicGroupModel::findOrFail($id);
 					$old_data = $data;
-					//$data->delete();
+					$data->delete();
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.AcademicStructure')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   

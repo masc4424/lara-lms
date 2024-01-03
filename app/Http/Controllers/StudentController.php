@@ -8,6 +8,7 @@ use App\Allcity;
 use App\Allcountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Hash;
 use Session;
 use Image;
@@ -40,7 +41,6 @@ use App\BatchAllowedUsers;
 use App\StudentSessionModel;
 use App\SessionModel;
 use Carbon\Carbon;
-use Illuminate\Validation\Rule;
 
 use App\Terms;
 use DataTables;
@@ -68,7 +68,38 @@ class StudentController extends Controller
       }
       if ($request->ajax()) {
 
-        $users = User::getStudent(Auth::User()->client_id);
+        try
+        {
+          sleep(1);
+
+
+
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+        ->join('roles as r','r.id','mhr.role_id')
+        ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+        ->where('users.role',2)->where('users.client_id',Auth::User()->client_id)
+        ->where('users.is_deleted','n');
+
+        if($request->mobile_no)
+        {
+        $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
+        }
+        if($request->email)
+        {
+        $users =$users->where('users.email','like','%'.$request->email.'%');
+        }
+        if($request->role)
+        {
+        $users =$users->where('r.id',$request->role);
+        } 
+        if($request->status!='')
+        {
+          $users =$users->where('users.status',$request->status);
+        }
+        $users = $users->select('users.*')
+        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+        ->groupBy('users.id')
+        ->get();
         return DataTables::of($users)
                 ->addIndexColumn()
                 ->addColumn('full_name', function($row){
@@ -94,6 +125,17 @@ class StudentController extends Controller
                 })
                 ->rawColumns(['full_name','email','action'])
                 ->make(true);
+
+
+
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }        
+
+
+
       } else {
         if(!(Gate::check('All Permission') || Gate::check('user.index')))
         {
@@ -105,6 +147,8 @@ class StudentController extends Controller
         $this->data['route_change_status'] = route('adminteacher.change_status');
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
+
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
         return view(view_admin.'.user.index',$this->data);
    
         // $users = User::getStudent(Auth::User()->client_id);
@@ -127,6 +171,7 @@ class StudentController extends Controller
           'lname' => 'required',
           'email'=> 'required|email|unique:users',
           //'email'=> ['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
+          'roll_no'=>'required|unique:adm_tran_program_student',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
         ];
@@ -142,6 +187,21 @@ class StudentController extends Controller
           //     });
           //   }
           // }
+
+
+          /*Check have any term*/
+
+
+
+
+        
+          if(Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->count() == 0)
+          {
+            $validator->after(function ($validator){
+              $validator->errors()->add('Terms not exist', "Please create a terms..");
+            });
+          }
+         
           if($validator->fails()) {
             return back()->withErrors($validator)->withInput();
           }
@@ -154,6 +214,9 @@ class StudentController extends Controller
             $insertData['fname'] = $request->fname;
             $insertData['mname'] = $request->mname;
             $insertData['lname'] = $request->lname;
+
+            $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
             $insertData['email'] = $request->email;
             $insertData['mobile'] = $request->mobile;
             $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -178,6 +241,18 @@ class StudentController extends Controller
             $insertData['detail'] = $request->detail;
             $data = User::create($insertData);
             $data->save();
+
+            /*Generate student Id*/
+
+            $lastStudentId = DB::table('adm_user_generate_id')->where('is_active','y')->first();
+
+            $system_generte_id = $lastStudentId->student_id_prefix.''.str_pad($lastStudentId->last_student_id, 4, '0', STR_PAD_LEFT);
+            DB::table('adm_user_generate_id')->where('is_active','y')->update(['last_student_id'=>$lastStudentId->last_student_id+1]);
+            DB::table('adm_student')->insert(['system_generte_id'=>$system_generte_id,'user_id'=>$data->id]);
+
+
+
+
             $insertId = $data->id;
             $role_array = $request->input('role');
             $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>2,'model_type'=>'App\User','model_id'=>$insertId]);
@@ -191,9 +266,9 @@ class StudentController extends Controller
             /*Get Active term*/
             //dd(Auth::User()->client_id);
             $trans_id = Terms::where('is_active','y')->where('client_id',Auth::User()->client_id)
-            ->where('term_type','a')->first()->term_id;
+            ->where('is_admission','y')->first()->term_id;
     
-            
+            //dd($trans_id);
             /*insert data to student program*/
             $subinput = array(
               'program_id'  => $request->program_id,
@@ -207,12 +282,20 @@ class StudentController extends Controller
             ProgramStudentModel::insert($subinput);
     
           
-    
+           
             /* Assign course to student */
-            CourseStudentModel::insertStudentCourse($data->id,$request->program_id,$trans_id);
+            //CourseStudentModel::insertStudentCourse($data->id,$request->program_id,$trans_id);
+
             if($insertId)
             {
               DB::commit();
+
+              $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+              DB::select("update users set role=".$role_id." where id=".$data->id);
+
+              DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+
+         
               Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
               Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
               return redirect()->route('student.index');
@@ -227,7 +310,7 @@ class StudentController extends Controller
     
           }
           catch(Exception $e) {
-          
+         
             DB::rollback(); 
             return back();
           }
@@ -236,7 +319,15 @@ class StudentController extends Controller
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,'y');
-        $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+        $this->data['programs'] = ProgramModel::join('courses','courses.program_id','adm_mst_program.program_id')
+        ->Join('adm_trn_term as t','courses.term_id','t.term_id')
+        ->where('t.is_admission','y')
+        ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id)
+        ->where('adm_mst_program.is_active','y')
+        ->select('adm_mst_program.*')
+        ->groupBy('adm_mst_program.program_id')
+        ->orderBy("adm_mst_program.name")
+        ->get();
         $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Student');
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
@@ -261,7 +352,6 @@ class StudentController extends Controller
       $data = [
         'fname' => 'required',
         'lname' => 'required',
-       
         'email'=>['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
         'mobile' => 'required|regex:/[0-9]{9}/',
        
@@ -289,7 +379,8 @@ class StudentController extends Controller
             'lname' => 'required',
             'email'=>['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
             'mobile' => 'required|regex:/[0-9]{9}/',
-            'dob'=>'required'
+            'dob'=>'required',
+            'program_id'=>'required'
           ];
           $validator = Validator::make($request->all(),$data, []);
             /* Check unique account */
@@ -315,6 +406,9 @@ class StudentController extends Controller
               $insertData['fname'] = $request->fname;
               $insertData['mname'] = $request->mname;
               $insertData['lname'] = $request->lname;
+
+              $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
               $insertData['email'] = $request->email;
               $insertData['mobile'] = $request->mobile;
               $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -351,8 +445,8 @@ class StudentController extends Controller
               }
               /*Get Active term*/
               //dd(Auth::User()->client_id);
-              $trans_id = Terms::where('status','y')->where('client_id',Auth::User()->client_id)
-              ->where('term_type','a')->first()->term_id;
+              $trans_id = Terms::where('is_admission','y')->where('client_id',Auth::User()->client_id)
+              ->first()->term_id;
       
               
               /*insert data to student program*/
@@ -370,7 +464,7 @@ class StudentController extends Controller
             
       
               /* Assign course to student */
-              CourseStudentModel::insertStudentCourse($data->id,$request->program_id,$trans_id);
+              //CourseStudentModel::insertStudentCourse($data->id,$request->program_id,$trans_id);
               if($insertId)
               {
                 DB::commit();
@@ -419,11 +513,18 @@ class StudentController extends Controller
     public function edit(Request $request, $id)
     {
       if($request->isMethod('post')) {
+
+   
         $user = User::where('id', $id)->first();
         $data = [
           'fname' => 'required',
           'lname' => 'required',
           'email'=>'required',
+          'roll_no'=> [ 
+            'required',
+            Rule::unique('adm_tran_program_student')->ignore($id, 'user_id')
+          ],
+          'program_id'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
         ];
@@ -436,8 +537,11 @@ class StudentController extends Controller
         try {
           $input = $request->all();
           $insertData['fname'] = $request->fname;
-          $insertData['mname'] = $request->middle_name;
+          $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -495,14 +599,19 @@ class StudentController extends Controller
             //Update Query
             $user->where('id',$id)->update($update_data);
           }
+
+          $term_id = Terms::where('is_admission','y')->where('client_id',Auth::User()->client_id)
+              ->first()->term_id;
+
           $program_students = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->get();
           if($request->program_id != $request->hidden_program_id)
           {
             ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->delete();
             $subinput = array(
             'program_id'  => $request->program_id,
+            'term_id'=>  $term_id,
             'user_id'     => $id,
-            'roll_no'=>$request->roll_no,
+            'roll_no'=> $request->roll_no,
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
             'created_by'  => Auth::User()->id
@@ -542,7 +651,7 @@ class StudentController extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
             return redirect()->route('student.index');
             // Session::flash('success', trans('flash.AddedSuccessfully'));
             // return redirect()->route('student.assigned_program',$id);
@@ -565,8 +674,18 @@ class StudentController extends Controller
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
-        $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+        $this->data['programs'] = ProgramModel::join('courses','courses.program_id','adm_mst_program.program_id')
+          ->Join('adm_trn_term as t','courses.term_id','t.term_id')
+          ->where('t.is_admission','y')
+          ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id)
+          ->where('adm_mst_program.is_active','y')
+          ->select('adm_mst_program.*')
+          ->groupBy('adm_mst_program.program_id')
+          ->orderBy("adm_mst_program.name")
+          ->get();
         $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
+        $this->data['term_id'] = Terms::where('is_admission','y')->where('client_id',Auth::User()->client_id)
+        ->first()->term_id;
         $this->data['row'] = $this->data['user'] = User::findorfail($id);
         $this->data['user_roles'] = array();
         $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
@@ -613,6 +732,9 @@ class StudentController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->middle_name;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -754,6 +876,7 @@ class StudentController extends Controller
         $this->data['route_list'] = route('student.index');
         $this->data['route_delete'] = route('student.delete', $id);
         $this->data['route_security'] = route('student.security', $id);
+        $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
         return view(view_admin.'.user.profile',$this->data);
@@ -812,6 +935,7 @@ class StudentController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
         $this->data['route_profile'] = route('student.profile', $id);
+        $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         return view(view_admin.'.user.security',$this->data);
@@ -899,9 +1023,7 @@ class StudentController extends Controller
         $data->is_deleted = 'y';
         $data->save();
         DB::commit();
-        Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Student')]));
-        Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
-        return redirect()->route('student.index');
+        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Student')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data->full_name])]);
       }   
       catch(Exception $e) {   
           DB::rollback(); 
@@ -1020,4 +1142,85 @@ class StudentController extends Controller
       Session::flash('success', trans('flash.UpdatedSuccessfully'));
       return redirect()->route('student.assigned_program',$id);
     }
+
+
+    /**
+     * Course Details Page.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function courseDetails(Request $request, $id)
+    {
+      if($request->isMethod('post')) 
+      {
+        $data = [
+          'new_password' => 'required|min:8',
+          'confirm_password'=>'required_with:new_password|same:new_password|min:8',
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) { 
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $user = User::where('id', $id)->first();
+          $input = array(
+            'password' => Hash::make($request->confirm_password),
+            'updated_by' => Auth::user()->id
+          );
+          $isUpdate = $user->update($input);
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            return redirect()->route('student.security', $id);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      } else {
+
+
+
+
+        $program_courses = Course::join('adm_tran_course_student as atcs','courses.id','=','atcs.course_id')
+                         // ->Join('adm_mst_program_course','courses.id','=','adm_mst_program_course.course_id')
+                          ->Join('adm_trn_term as term','term.term_id','=','courses.term_id')
+                          ->Join('adm_mst_program as program','program.program_id','=','courses.program_id')
+                         ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.program_id','program.name as program')
+                         ->where('atcs.user_id', '=' , $id)
+                         ->where('atcs.client_id', '=' , Auth::User()->client_id)
+                         //->groupBy('courses.id')
+                         ->get()->toArray();
+                         //->toSql();
+        $this->data['data'] = $program_courses;
+
+//         echo "<pre>";
+//         print_r($program_courses);
+//         echo "</pre>";
+// dd();
+
+        $this->data['row'] = User::findorfail($id);
+        $this->data['title'] = $this->data['row']->full_name;
+        $this->data['parent_title'] = __('adminstaticword.Student');
+        $this->data['route_list'] = route('student.index');
+        $this->data['route_profile'] = route('student.profile', $id);
+        $this->data['course_details'] = route('student.course_details', $id);
+        $this->data['route_security'] = route('student.security', $id);
+        $this->data['is_student'] = true;
+        $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        return view(view_admin.'.user.course_details',$this->data);
+      }
+    }
+
 }

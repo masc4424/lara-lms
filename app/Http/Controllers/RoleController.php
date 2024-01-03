@@ -25,6 +25,7 @@ use App\RoleHasPermissionsModel;
 use App\ModuleModel;
 use Spatie\Permission\Models\Role;
 use App\PermissionsModel;
+use App\User;
 
 
 
@@ -40,15 +41,18 @@ class RoleController extends Controller
 
   public function index(Request $request)
   {
+
     $client_id = Auth::User()->client_id;
     if ($request->ajax()) {
       $programs = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
                           ->where(function($join) use($client_id){
                             $join->where('roles.client_id', '=' , Auth::User()->client_id)
                             ->orWhere('roles.system_create','y'); 
-                        })
-                         ->select('roles.id','roles.is_active','roles.system_create')
-                         ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
+                          })
+                          ->where('roles.name','!=',$client_id)
+                          ->select('roles.id','roles.is_active','roles.system_create')
+                          ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
+                          ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
                           ->get();
       return DataTables::of($programs)
               ->addIndexColumn()
@@ -67,8 +71,9 @@ class RoleController extends Controller
                               </form>
                             </div>
                           </div>';
+                  $btn.= '<a href="'.route('role.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';          
                 }       
-                $btn.= '<a href="'.route('role.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+               
                 return $btn;
               })
               ->rawColumns(['action'])
@@ -87,8 +92,6 @@ class RoleController extends Controller
   {
 
     if($request->ajax()) {
-
-
 
         $column_list = [
             "1" => 'id',
@@ -214,6 +217,8 @@ class RoleController extends Controller
   public function create(Request $request)
   {
     if($request->isMethod('post')) {
+
+
       $validator = Validator::make($request->all(), [
         'role_name' => ['required',Rule::unique('adm_trn_client_role')->where('client_id',Auth::User()->client_id)],
       ]);
@@ -250,6 +255,7 @@ class RoleController extends Controller
           }
         }
         catch(\Throwable  $e){ 
+     
           DB::rollback(); 
           Session::flash('error',trans('flash.AddErorr'));
           return redirect(Route('role.index'));
@@ -307,52 +313,34 @@ class RoleController extends Controller
     $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Role');
     $this->data['client_role'] = $UserRole = Auth::User()->role;
     $this->data['package_model'] = ModuleModel::getModel($UserRole);
+    //dd($this->data['package_model']);
     return view(view_admin.'.role.form', $this->data);
     //return view('admin.role.edit',$this->data);
   }
 
   public function delete(Request $request,$role_id)
   {
-    
-    if($request->submit)
+    if($request->ajax()) 
     {
-
-
       DB::beginTransaction();
       try {
+        $data = Role::findOrFail($request->id);
+        $data2 = ClientRoleModel::findOrFail($data->client_role_id);
         $is_delete = RoleModel::deleteRole($role_id);
-
         if($is_delete)
         {
           DB::commit();
-
-          if($request->ajax())
-          {
-            return true;
-          }
-          else
-          {
-            Session::flash('success',trans('flash.DeletedSuccessfully'));
-            return redirect(Route('role.index'));
-          }
+          return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Role')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data2->role_name])]);
         }
         else
         {
-          Session::flash('error',trans('flash.DeletedError'));
-          return redirect(Route('role.index'));
+          return response()->json(['error' => trans('flash.DeletedError')]);
         }  
-
       }
       catch(\Throwable  $e){ 
-     
         DB::rollback(); 
         return back();
       }
-    }
-    else
-    {
-      Session::flash('error',trans('flash.DeletedError'));
-      return redirect(Route('role.index'));
     }
   }
 
@@ -392,7 +380,7 @@ class RoleController extends Controller
 
   public function permission(Request $request,$role_id)
   {
-    if($request->submit){
+    if($request->isMethod('post')){
       $validator = Validator::make($request->all(), [
         'role_name' => ['required',Rule::unique('adm_trn_client_role')->where('client_id',Auth::User()->client_id)],
       ]);
@@ -888,7 +876,7 @@ class RoleController extends Controller
   public function removeIntegratedQuestion(Request $request,$library_integrate_question_id)
   {
 
-    if($request->submit)
+    if($request->isMethod('post'))
     {
       $per_info=LibraryIntegrateQuestionModel::find($library_integrate_question_id);
       DB::beginTransaction();
@@ -1123,6 +1111,17 @@ public function permissionAdd(Request $request)
     
   }
 
+  public function updateUserLastlogin(Request $request,$role_id)
+  {
+    $user_id =  Auth::User()->id;
 
+    $data = Role::where('id',$role_id)->first()->toArray();
+    
+    $user = User::find($user_id);
+    $user->last_login_role = $data['name'];
+    $user->update();
+    Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>$data['name']]));
+    return redirect(Route('admin.index'));
+  }
        
 }

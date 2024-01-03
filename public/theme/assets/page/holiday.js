@@ -11,6 +11,7 @@ $(function () {
         searchPlaceholder: "Search Holiday here",
       },
       columns: [
+        {data: 'holy_day_calendar_id', width: '5%'},
         {data: 'start_day', name: 'start_day', width: '15%'},
         {data: 'end_day', name: 'end_day', width: '15%'},
         {data: 'name', name: 'name', width: '30%'},
@@ -21,7 +22,19 @@ $(function () {
        ],
       columnDefs: [
         {
-          targets: 4,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -38,12 +51,15 @@ $(function () {
         },
         { 
 
-          targets: 5, 
+          targets: 6, 
           orderable:  false
          
         }
       ],
       order: [],
+      select:{
+        style: "multi"
+      },
       fnDrawCallback: function (settings) {
         if($(dt_ajax_table).find('.dataTables_empty').length==0) {
           $(".create-button").removeClass('d-none')
@@ -56,6 +72,16 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   }
+
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      name: $('#name').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 
   // Change Status
   $(document).on('click', '.change-status', function() {

@@ -77,7 +77,7 @@ $met = App\Setting::first();
     </script>
     <!-- Facebook Pixel Code -->
     <script>
-      !function(f,b,e,v,n,t,s)
+      /*!function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};
       if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
@@ -86,7 +86,7 @@ $met = App\Setting::first();
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', '{{ $met->fb_pixel }}');
-      fbq('track', 'PageView');
+      fbq('track', 'PageView');*/
     </script>
 
     <script>(function(e,t,n){var r=e.querySelectorAll("html")[0];r.className=r.className.replace(/(^|\s)no-js(\s|$)/,"$1js$2")})(document,window,0);</script>
@@ -151,7 +151,7 @@ $met = App\Setting::first();
 
               <ul class="navbar-nav flex-row align-items-center ms-auto">
                 <!-- Notification -->
-                <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+                <!-- <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                   <a
                     class="nav-link dropdown-toggle hide-arrow"
                     href="javascript:void(0);"
@@ -391,7 +391,7 @@ $met = App\Setting::first();
                       </a>
                     </li>
                   </ul>
-                </li>
+                </li> -->
                 <!--/ Notification -->
 
                 <!-- User -->
@@ -546,6 +546,11 @@ $met = App\Setting::first();
 
       <!-- Drag Target Area To SlideIn Menu On Small Screens -->
       <div class="drag-target"></div>
+
+      <!-- hidden print div for print animated Graphics chart -->
+      <div id="hidden-print-div"></div>
+
+
     </div>
     <!-- / Layout wrapper -->
 
@@ -586,10 +591,8 @@ $met = App\Setting::first();
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
+    <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
-    <script type="text/javascript">
-      var APP_URL = {!! json_encode(url('/')) !!};
-    </script>
     @yield('scripts')
   </body>
 </html>

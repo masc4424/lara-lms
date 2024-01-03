@@ -393,6 +393,8 @@ use App\Course;
     });
 
 
+/* Global Search */
+Route::any('/search-global','AjaxController@global_search')->name('ajax.global_search');
 
 /*Ajax Controller*/
 Route::any('/getQuestionTemplate', 'AjaxController@getQuestionTemplate')->name('ajax.getQuestionTemplate');
@@ -410,7 +412,7 @@ Route::any('/getMatchingOptionRowTemplate', 'AjaxController@getMatchingOptionRow
 
 
 Route::any('/todayAddQuestion', 'AjaxController@todayAddQuestion')->name('ajax.todayAddQuestion');
-Route::any('/viewQuestion', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
+Route::any('/viewQuestion/{id}', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
 
 Route::any('/passageView', 'AjaxController@passageView')->name('ajax.passageView');
 
@@ -449,6 +451,12 @@ Route::get('/get-course-by-term','AjaxController@getCourseByTerm')->name('teache
 Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('teacher.section_by_course');
 
 Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectionTeacher');
+Route::any('/search-content/{id}','AjaxController@content_search')->name('ajax.content_search')->where('id', '[0-9]+');
+
+
+Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name('ajax.getCourseListByTerm');
+Route::get('/getSectionListByCourse','AjaxController@getSectionListByCourse')->name('ajax.getSectionListByCourse');
+Route::get('/getProgramListByTerm','AjaxController@getProgramListByTerm')->name('ajax.getProgramListByTerm');
 
 
 

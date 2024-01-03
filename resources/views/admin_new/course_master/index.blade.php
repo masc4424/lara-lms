@@ -45,11 +45,77 @@
   </div>
 </div>
 
+
+<div class="row g-2 mb-2">
+  <!-- <div class="col-md-2 mb-2">
+    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+      <i class="ti ti-eye me-1"></i>Show Report
+    </button>
+  </div> -->
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+
+          
+
+            <div class="col-md-4 mb-4">
+              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
+            </div>
+
+            <div class="col-md-4 mb-4">
+              <input type="text" name="code" id="code" value="" placeholder="code" class="form-control" maxlength="15">
+            </div>
+
+            <div class="col-md-4 mb-4">
+               <select id="course_type" name="course_type" class="form-select">
+                <option value="">Course Type</option>
+            
+                <option value="y">Elective Course</option>
+                <option value="n">Major Course</option>
+               
+              </select>
+            </div>
+
+
+           
+         
+           
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th></th>
           <th>{{ __('adminstaticword.SlNo') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>

@@ -1,4 +1,4 @@
-
+<div class="box-custom">
 <hr class="mt-2" />
 <div class="col-12 p-1 text-warning">
   
@@ -8,7 +8,7 @@
                     
                     
 
-<div data-repeater-list="group-a"  class=".box-custom">
+<div data-repeater-list="group-a"> <!-- class="box-custom" -->
 	<div data-repeater-item>
 	    <div class="row">
 	        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
@@ -26,6 +26,22 @@
 				</select>
 
 	        </div>
+
+	        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+            	<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Program')}} :</label>
+            
+
+				<select class="form-select program_term_id select2" name="program_term_id[{{$i}}]" id="program_{{$i}}" data-row="{{$i}}">
+
+				<option value="" selected >Select a {{ __('adminstaticword.Program')}}</option>
+
+				@foreach($program_list as $key => $value)
+				<option value="{{$value->program_id.'###'.$value->term_id }}">{{$value->name}} - {{$value->t_name}}</option>
+				@endforeach
+
+				</select>
+
+          	</div>
 
 	        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 	          <label class="form-label" for="form-repeater-1-1">Subject :</label>
@@ -84,5 +100,7 @@
 
 	  <hr />
 	</div>
+</div>
+
 </div>
                    

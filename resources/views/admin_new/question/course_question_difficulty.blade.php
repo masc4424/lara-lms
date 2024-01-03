@@ -30,34 +30,51 @@
 	@foreach ($course_difficulty as $course_difficulty_key => $course_difficulty_value)
 
 
-	  <div data-repeater-list="group-a" class=".box-custom">
+	  <div data-repeater-list="group-a" class="box-custom">
 	    <div data-repeater-item>
 	      	<div class="row">
 	          	<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 	            	<label class="form-label" for="form-repeater-1-1">Examination :</label>
 	            
 
-	  				<select class="form-select examination" name="examination[{{$course_difficulty_key+1}}]" data-row="1">
+								<select class="form-select examination select2" name="examination[{{$course_difficulty_key+1}}]" data-row="1">
 
-						<option value="null" selected >Select a {{ __('adminstaticword.Examination')}}</option>
+								<option value="null" selected >Select a {{ __('adminstaticword.Examination')}}</option>
 
-						@foreach($examination_name_list as $key => $value)
-						<option value="{{$value->examination_name_id }}" @if($course_difficulty_value->examination_name_id == $value->examination_name_id) selected @endif>{{$value->name}}</option>
-						@endforeach
-						
-					</select>
+									@foreach($examination_name_list as $key => $value)
+									<option value="{{$value->examination_name_id }}" @if($course_difficulty_value->examination_name_id == $value->examination_name_id) selected @endif>{{$value->name}}</option>
+									@endforeach
+
+								</select>
 
 	          	</div>
 
-	          	<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-		    		<label class="form-label" for="form-repeater-1-1">Subject :</label>
-					<select class="form-select course_id hierarch_tagging" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" required>
-						<option value="" selected >Select a {{ __('adminstaticword.Course')}} </option>
-						@foreach($course_list as $key => $value)
-						<option value="{{$value->id}}" @if($course_difficulty_value->courses_id == $value->id) selected @endif>{{$value->title}}</option>
-						@endforeach
-					</select>
-	          	</div>
+
+							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+							<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Program')}} :</label>
+
+
+							<select class="form-select program_term_id select2" name="program_term_id[{{$course_difficulty_key+1}}]" id="program_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}">
+
+							<option value="" selected >Select a {{ __('adminstaticword.Program')}}</option>
+
+							@foreach($program_list as $key => $value)
+							<option value="{{$value->program_id.'###'.$value->term_id }}" @if($course_difficulty_value->program_id == $value->program_id) selected @endif>{{$value->name}} - {{$value->t_name}}</option>
+							@endforeach
+
+							</select>
+
+							</div>
+
+							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+								<label class="form-label" for="form-repeater-1-1">Subject :</label>
+								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" required>
+								<option value="" selected >Select a {{ __('adminstaticword.Course')}} </option>
+								@foreach($course_list as $key => $value)
+								<option value="{{$value->id}}" @if($course_difficulty_value->courses_id == $value->id) selected @endif>{{$value->title}}</option>
+								@endforeach
+								</select>
+							</div>
 	      	</div>
 
 			<div id="dynamic_course_Structure_1">
@@ -75,7 +92,7 @@
 					<div class="col-md-4">
 						<div class="form-group">
 							<label  for="exampleInputDetails">{{$value->name}} :</label>
-							<select class="form-control js-example-basic-single course_struct_opt" id="label_{{$course_difficulty_key+1}}_{{$value->course_template_id}}" name="label[{{$course_difficulty_key+1}}][]"  data-row="{{$course_difficulty_key+1}}" data-child="{{$value->child_id}}" data-parent="{{$value->parent_course_template_id}}" data-course_template_id="{{$value->course_template_id}}" data-course="{{$course_difficulty_value->courses_id}}">
+							<select class="form-control js-example-basic-single course_struct_opt select2" id="label_{{$course_difficulty_key+1}}_{{$value->course_template_id}}" name="label[{{$course_difficulty_key+1}}][]"  data-row="{{$course_difficulty_key+1}}" data-child="{{$value->child_id}}" data-parent="{{$value->parent_course_template_id}}" data-course_template_id="{{$value->course_template_id}}" data-course="{{$course_difficulty_value->courses_id}}">
 
 								<option value="null" selected >No Data Selected</option>
 

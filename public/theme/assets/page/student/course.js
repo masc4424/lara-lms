@@ -1,5 +1,6 @@
 'use strict';
-
+var course_code = null;
+var course_name = null;
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
@@ -11,27 +12,43 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'id', width: '5%'},
         {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'title', name: 'title', width: '25%'},
         {data: 'instructors', name: 'instructors', width: '25%'},
-        {data: 'is_active', name: 'is_active', width: '15%'},
+        {data: 'progress', name: 'progress', width: '15%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
-          targets: 2,
+          targets: 0,
+          searchable: false,
+          orderable: false,
           render: function (data, type, full, meta) {
-            var $instructors = full['instructors'];
-            if($instructors == '') {
-              return '<a href="javascript:void(0);" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>'
-            } else {
-              return data
-            }
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
-        {
+        // {
+        //   targets: 2,
+        //   render: function (data, type, full, meta) {
+        //     var $instructors = full['instructors'];
+        //     if($instructors == '') {
+        //       return '<a href="javascript:void(0);" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>'
+        //     } else {
+        //       return data
+        //     }
+        //   }
+        // },
+       // Satyajit will work
+       /* {
           targets: 3,
           render: function (data, type, full, meta) {
+
+
             var $status_number = full['id'];
             var $class = ($status_number%2==0) ? 'bg-success' : 'bg-warning';
             var $value = ($status_number%2==0) ? '75' : '50';
@@ -43,13 +60,16 @@ $(function () {
             </div>'
             );
           }
-        },
+        },*/
         { 
-          targets: 4, 
+          //targets: 3, 
           orderable:  false
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
     loadDT(dt_ajax_table, config);
   }
@@ -262,6 +282,19 @@ $(function () {
         });
       }
     });    
+  });
+
+  $(document).on('click','#filter', function(){
+    course_code = $('#course_code').val();
+    course_name = $('#course_name').val();
+
+    config.data = {
+      course_code: course_code,
+      course_name: course_name,
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+
   });
 
 });

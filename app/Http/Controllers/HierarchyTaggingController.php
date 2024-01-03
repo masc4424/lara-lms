@@ -321,7 +321,7 @@ class HierarchyTaggingController extends Controller
     public function create(Request $request)
     {
 
-      if($request->submit || $request->ajax()) {
+      if($request->isMethod('post') || $request->ajax()) {
      
         $validator = Validator::make($request->all(), [
           'course_id'=>'required',
@@ -471,7 +471,7 @@ class HierarchyTaggingController extends Controller
       $this->data['topic_option'] = TopicModel::getSelectOption();
 
 
-      if($request->submit) {
+      if($request->isMethod('post')) {
         
         $validator = Validator::make($request->all(), [
           'course_id'=>'required',

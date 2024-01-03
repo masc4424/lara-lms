@@ -21,6 +21,13 @@ use App\Course;
 use App\CourseUser;
 use App\Terms;
 use App\RoutineModel;
+use App\RoutineHeaderModel;
+
+
+
+
+
+use Carbon\Carbon;
 
 
 
@@ -39,14 +46,58 @@ class AdminController extends Controller
    
     public function index()
     {
+
+
+        //permissionCheck(['user_management']);
+
+        $user = Auth::user();
+
+
+
+
+
         if( Auth::User()->user_type == 't')
         {
 
 
+            $start_date = date('Y-m-d');
+            $end_date = Carbon::createFromFormat('Y-m-d', $start_date)->subMonth(1)->format('Y-m-d');
+
+
+
+            /*Teacher Attendence percentage*/
+            $total_class = $totalPresent = RoutineHeaderModel::join('adm_tran_routine as r', 'adm_tran_routine_header.routine_header_id', '=', 'r.routine_header_id')
+            ->where('adm_tran_routine_header.user_id', '=', Auth::user()->id)
+            ->whereBetween('r.date', [$end_date,$start_date])
+            ->where('r.is_active', '=', 'y')
+            ->where('adm_tran_routine_header.is_active', '=', 'y')
+            ->count();
+
+            $totalPresent = RoutineHeaderModel::join('adm_tran_routine as r', 'adm_tran_routine_header.routine_header_id', '=', 'r.routine_header_id')
+            ->join('adm_trn_student_attendence as sa', 'sa.routine_id', '=', 'r.routine_id')
+            ->where('adm_tran_routine_header.user_id', '=', Auth::user()->id)
+            ->whereBetween('r.date',[$end_date,$start_date])
+            ->where('r.is_active', '=', 'y')
+            ->where('adm_tran_routine_header.is_active', '=', 'y')
+            ->count(\DB::raw('DISTINCT sa.routine_id'));
+            $attendence_persentage = 0;
+            if($total_class)
+            {
+                $attendence_persentage = $totalPresent * 100/$total_class;
+            }
+
+            $this->data['teacher_attendence'] = round($attendence_persentage,2);
+          
+
+
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_trn_course_user as cu','cu.course_id','courses.id')
+            ->where('courses.is_active','y')
 
             ->where('cu.user_id',Auth::User()->id)->groupby('cu.course_id');
+
+
+
 
 
             $this->data['acive_course_count'] = count($teacher_course->get());
@@ -66,7 +117,7 @@ class AdminController extends Controller
             })
 
 
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id')
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
 
 
 
@@ -104,14 +155,14 @@ class AdminController extends Controller
             $this->data['upcoming_course'] = $this->data['teacher_course'];
 
 
-//             $datetime_1 = '15:15:30'; 
-// $datetime_2 = '13:30:45'; 
- 
-// $from_time = strtotime($datetime_1); 
-// $to_time = strtotime($datetime_2); 
-// $diff_minutes = round(abs($from_time - $to_time) / 60,2). " minutes";
+            //$datetime_1 = '15:15:30'; 
+            // $datetime_2 = '13:30:45'; 
 
-// dd($diff_minutes);
+            // $from_time = strtotime($datetime_1); 
+            // $to_time = strtotime($datetime_2); 
+            // $diff_minutes = round(abs($from_time - $to_time) / 60,2). " minutes";
+
+            // dd($diff_minutes);
 
             //dd(date("H:i:s"));
 
@@ -122,10 +173,10 @@ class AdminController extends Controller
         {
 
 
-
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
-
+            
+            ->where('courses.is_active','y')
             ->where('cs.user_id',Auth::User()->id);
           
             
@@ -146,13 +197,14 @@ class AdminController extends Controller
            ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
            ->join('adm_tran_course_student as cs',function($join){
             $join->on('cs.course_id','adm_tran_routine.course_id')
-            ->on('cs.section_id','adm_tran_routine.section_id');
+            ->on('cs.section_id','adm_tran_routine.section_id')
+            ->where('cs.user_id',Auth::User()->id);
           
             })
 
            ->leftJoin('adm_trn_student_attendence as sa',function($join){
             $join->on('sa.routine_id','adm_tran_routine.routine_id')
-            ->where('cs.user_id',Auth::User()->id);
+            ->where('sa.student_id',Auth::User()->id);
             })
 
 
@@ -220,8 +272,8 @@ class AdminController extends Controller
                 ,c.course_code
                 ,c.id
                 ,sa.attendence_type
-                ,IF(sa.attendence_type = 1,1,0) prasent
-                ,IF(sa.attendence_type = 1,0,0) absent
+                ,IF(COALESCE(sa.attendence_type) = 1,1,0) prasent
+                ,IF(COALESCE(sa.attendence_type) = 0,1,0) absent
                 ,IF(sa.attendence_type,0,1) no_mark
                 ,r.date
                 FROM
@@ -233,9 +285,11 @@ class AdminController extends Controller
                 WHERE
                 NOW() >= r.`date`) as t1");
 
-
-                $this->data['attendance'] = $attendance[0]->prasent * 100/$attendance[0]->total_class;
-
+                if($attendance[0]->total_class != 0) { 
+                $this->data['attendance'] = round($attendance[0]->prasent * 100/$attendance[0]->total_class,2);
+                } else {
+                    $this->data['attendance'] = 0;
+                }
                
 
 
@@ -265,12 +319,38 @@ class AdminController extends Controller
            // dd($this->data['announcement_list']);        
 
             $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',if(u.mname,concat(u.mname,' '),''),if(u.lname,u.lname,''))   as full_name FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.routine_id;");
-
             $this->data['chart_date'] = [];
-
             return view(view_admin.'.index',$this->data);
         }
 
+    }
+
+    public function student_engagement(Request $request)
+    {
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+        $categories = array();
+        $series = array();
+        $sl = 0;
+
+        while($start_date != $end_date)
+        {
+            $categories[] = Carbon::createFromFormat('Y-m-d',$start_date)->format('d/m');
+            $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
+            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type',1)->count();
+            $start_date = Carbon::createFromFormat('Y-m-d', $start_date)->addDays(1)->format('Y-m-d');
+
+
+        }
+        $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
+            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type',1)->count();
+        $categories[] = Carbon::createFromFormat('Y-m-d',$end_date)->format('d/m');
+
+        $this->data['lineChart'] = array(
+            'series' => $series,
+            'categories' => $categories
+        );
+        return response()->json($this->data);
     }
 
     public function changedomain(Request $request)

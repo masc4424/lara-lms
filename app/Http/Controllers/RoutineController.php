@@ -124,8 +124,6 @@ class RoutineController extends Controller
   public function create(Request $request)
   {
 
-
-
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['programs'] = ProgramModel::getClientProgram();
     $this->data['term_list'] = Terms::getClientTerms();
@@ -313,7 +311,7 @@ class RoutineController extends Controller
               WHERE t1.routine_header_id=".$routineInsertId."
               ) as t1 where active_day=1;"
           );
-          Session::flash('success',trans('flash.Added'));
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Routine')]));
           return redirect()->route('routine.index');
         }
         else
@@ -324,7 +322,7 @@ class RoutineController extends Controller
         }
       }
       catch(Exception $e) {
-
+        //dd($e);
 
           DB::rollback(); 
           return back();
@@ -398,6 +396,11 @@ class RoutineController extends Controller
           curl_close($curl);
 
           $response=$response_temp = json_decode($response);
+
+          if($response->error)
+          {
+            return redirect()->back();
+          }
 
           //dd($response);
 
@@ -532,15 +535,37 @@ class RoutineController extends Controller
 
 
     if ($request->ajax()) {
-    
+
+      try
+      {
+        sleep(1);
+
 
 
       $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->join('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
-                          ->join('adm_mst_section as s','s.section_id','adm_tran_routine_header.section_id') 
-                          ->select('adm_tran_routine_header.*','t.term_name','p.name as p_name','c.title as c_title','s.name as s_name')
-                          ->get();
+                          ->join('adm_mst_section as s','s.section_id','adm_tran_routine_header.section_id');
+
+          if($request->term_id)
+          {
+            $shedule_list =$shedule_list->where('t.term_id',$request->term_id);
+          }
+          if($request->program_id)
+          {
+            $shedule_list =$shedule_list->where('p.program_id',$request->program_id);
+          }
+          if($request->course_id)
+          {
+            $shedule_list =$shedule_list->where('c.course_id',$request->course_id);
+          }
+
+          $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
+
+
+
+          $shedule_list =$shedule_list->select('adm_tran_routine_header.*','t.term_name','p.name as p_name','c.title as c_title','s.name as s_name')
+          ->get();
 
                   
 
@@ -571,18 +596,60 @@ class RoutineController extends Controller
             })
             ->rawColumns(['action'])
             ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }
+    
+
+
     } else {
         // if(!(Gate::check('All Permission') || Gate::check('term.index')))
         // {
         //    return redirect()->back()->withErrors(trans('flash.NoPermission'));
         // }
+
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['term_list'] = Terms::getClientTerms();
+
+        $this->data['courses'] = Course::getClientCourse();
+        $this->data['sections'] = SectionModel::getClientSection();
+
+
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         return view(view_admin.'.routine.shedule', $this->data);
     }      
 
   }
 
-
+  /**
+   * Remove the specified resource from storage.
+   *
+   * @param  \App\User  $user
+   * @return \Illuminate\Http\Response
+   */
+  public function deleteRoutine(Request $request)
+  {
+    // if(!(Gate::check('All Permission') || Gate::check('user.delete')))
+    // {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->id) {
+      DB::beginTransaction();
+      try {
+        $data = $temp_data = RoutineModel::findOrFail($request->id);
+        $data->delete();
+        DB::commit();
+        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
 
   public function routeScheduleDelete(Request $request,$id)
   {

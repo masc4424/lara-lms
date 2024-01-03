@@ -27,7 +27,14 @@ class CourseTemplateController extends Controller
         {
           sleep(1);
         
-          $course_template = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+          $course_template = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id);
+
+          if($request->name)
+          {
+          $course_template =$course_template->where('name','like','%'.$request->name.'%');
+          }
+
+          $course_template = $course_template->get();
           return DataTables::of($course_template)
           ->addIndexColumn()
           ->addColumn('action', function($row){
@@ -42,7 +49,7 @@ class CourseTemplateController extends Controller
                         </form>
                       </div>
                     </div>';
-            $btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            //$btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             return $btn;
           })
           ->rawColumns(['action'])
@@ -63,8 +70,11 @@ class CourseTemplateController extends Controller
       }
     }
 
-    public function create(Request $request)
+
+    public function createStep1(Request $request)
     {
+
+
       if($request->ajax()) 
       {
         if(!(Gate::check('All Permission') || Gate::check('course.templates.create')))
@@ -72,10 +82,35 @@ class CourseTemplateController extends Controller
           return response()->json(['error' => trans('flash.NoPermission')]);
         }
         $formHtml = view(view_admin.'.course_template.form_popup')->render();
-			  return \Response::json(['html'=>$formHtml, 'action'=>route('coursetemplate.create')]);
+        return \Response::json(['html'=>$formHtml, 'action'=>route('coursetemplate.create_step1')]);
       }
       else
       {
+
+
+        if(!(Gate::check('All Permission') || Gate::check('course.templates.create')))
+        {
+          return response()->json(['error' => trans('flash.NoPermission')]);
+        }
+
+        $data = [
+          
+          'name' => 'required',
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) { 
+          return back()->withErrors($validator)->withInput();
+        }
+
+        return redirect()->route('coursetemplate.create', ['name'=>$request->name]);
+      }
+    }
+
+    public function create(Request $request)
+    {
+
+   
+
         if(!(Gate::check('All Permission') || Gate::check('course.templates.create')))
         {
           return response()->json(['error' => trans('flash.NoPermission')]);
@@ -91,9 +126,7 @@ class CourseTemplateController extends Controller
           $this->data['action'] = route('coursetemplate.store');
           return view(view_admin.'.course_template.form', $this->data);
         }
-      }
-      $course_template_header_name = $request->name;
-      return view('admin.course_template.create',compact('course_template_header_name'));
+     
     }
 
     public function edit(Request $request, $id)
@@ -103,6 +136,38 @@ class CourseTemplateController extends Controller
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       if($request->isMethod('post')) {
+
+
+        
+
+      $data = [
+        'hiearchy.*' => 'required',
+        'name' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+
+
+      /*Check null value in hiearchy array*/
+
+
+
+      foreach($request->hiearchy as $key=>$value)
+      {
+
+        if($value['level']==null)
+        {
+          $validator->after(function ($validator) use ($key){
+            $validator->errors()->add('Required level-'.$key, 'Please provide Significant value in levels-'.$key+2);
+          });
+        }
+     
+        
+      }
+
+ 
+      if($validator->fails()) { 
+        return back()->withErrors($validator)->withInput();
+      }
 
         $input = $request->all();
         $courseTemplateHeaderId = $id;
@@ -144,12 +209,45 @@ class CourseTemplateController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+
+
+      $data = [
+        'hiearchy.*' => 'required',
+        'name' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+
+
+      /*Check null value in hiearchy array*/
+
+
+
+      foreach($request->hiearchy as $key=>$value)
+      {
+
+        if($value['level']==null)
+        {
+          $validator->after(function ($validator) use ($key){
+            $validator->errors()->add('Required level-'.$key, 'Please provide Significant value in levels-'.$key+2);
+          });
+        }
+     
+        
+      }
+
+ 
+      if($validator->fails()) { 
+        return back()->withErrors($validator)->withInput();
+      }
+
+
       $input = $request->all();
       $templateHeaderData['name'] = $request->name;
       $templateHeaderData['client_id'] = Auth::User()->client_id;
       $courseTemplateHeaderId = CourseTemplateHeaderModel::insertGetId($templateHeaderData);
       $countTemplateHeiarchy = isset($request->hiearchy) ? count($request->hiearchy) : 0;
       $courseTemplateId = 0;
+
       if($countTemplateHeiarchy>0) {
         for($i=0; $i<$countTemplateHeiarchy; $i++)
         {
@@ -199,35 +297,64 @@ class CourseTemplateController extends Controller
     }
   }
 
-    public function delete(Request $request)
+  public function delete(Request $request, $id)
+  {
+    if(!(Gate::check('All Permission') || Gate::check('course.templates.delete')))
     {
-      if(!(Gate::check('All Permission') || Gate::check('course.templates.delete')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
-      Session::flash('success',trans('flash.DeletedSuccessfully'));
-      return redirect()->route('coursetemplate.index');
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
 
-    public function showHeiarchy($id)
-    {
-      $key = 0;
-      $templateHeiarchyRows = CourseTemplateModel::where('course_template_header_id',$id)->get();
-      $html  = '<div class="vertical-tree"><ul><li class="pt-0">';
-      $html .= '  <a href="javascript:void(0);">'.__('adminstaticword.Course').'</a>';
-      $html .=    $this->showHeiarchyRecursion($templateHeiarchyRows,($key+1),$templateHeiarchyRows[$key]->course_template_id,$rec_html='');
-      $html .= '</li></ul></div>';
-      echo $html;
-    }
 
-    protected function showHeiarchyRecursion($templateHeiarchyRows,$key,$parent_course_template_id,$html)
-    {
-      if(!isset($templateHeiarchyRows[$key])) {
-        return $html.'</li></ul>';
-      } else {
-        $html .= '<ul><li><a href="javascript:void(0);">'.$templateHeiarchyRows[$key]->name.'</a>';
-        return $this->showHeiarchyRecursion($templateHeiarchyRows,($key+1),$templateHeiarchyRows[$key]->course_template_id,$html);
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+
+          $existsInTable1 = DB::table('adm_mst_courses')
+              ->where('course_template_header_id', $id)
+              ->exists();
+
+          $existsInTable2 = DB::table('courses')
+              ->where('course_template_header_id', $id)
+              ->exists();
+        
+        if ($existsInTable1 || $existsInTable2) {
+            return response()->json(['error' => "Course Template is already used in Courses."]);
+        } else {    
+            $courseTemp = CourseTemplateHeaderModel::where('course_template_header_id', $id)->first();        
+            $value = CourseTemplateHeaderModel::where('course_template_header_id',$id)->delete();   
+            DB::commit();
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.CourseTemplate')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$courseTemp->name])]);
+        }
+            
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
       }
     }
+
+    
+  }
+
+  public function showHeiarchy($id)
+  {
+    $key = 0;
+    $templateHeiarchyRows = CourseTemplateModel::where('course_template_header_id',$id)->get();
+    $html  = '<div class="vertical-tree"><ul><li class="pt-0">';
+    $html .= '  <a href="javascript:void(0);">'.__('adminstaticword.Course').'</a>';
+    $html .=    $this->showHeiarchyRecursion($templateHeiarchyRows,($key+1),$templateHeiarchyRows[$key]->course_template_id,$rec_html='');
+    $html .= '</li></ul></div>';
+    echo $html;
+  }
+
+  protected function showHeiarchyRecursion($templateHeiarchyRows,$key,$parent_course_template_id,$html)
+  {
+    if(!isset($templateHeiarchyRows[$key])) {
+      return $html.'</li></ul>';
+    } else {
+      $html .= '<ul><li><a href="javascript:void(0);">'.$templateHeiarchyRows[$key]->name.'</a>';
+      return $this->showHeiarchyRecursion($templateHeiarchyRows,($key+1),$templateHeiarchyRows[$key]->course_template_id,$html);
+    }
+  }
 
 }

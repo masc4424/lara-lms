@@ -179,20 +179,20 @@ if (document.getElementById('layout-menu')) {
   // ---------------------------------------
 
   if (typeof i18next !== 'undefined' && typeof i18NextHttpBackend !== 'undefined') {
-    i18next
-      .use(i18NextHttpBackend)
-      .init({
-        lng: 'en',
-        debug: false,
-        fallbackLng: 'en',
-        backend: {
-          loadPath: assetsPath + 'json/locales/{{lng}}.json'
-        },
-        returnObjects: true
-      })
-      .then(function (t) {
-        localize();
-      });
+    // i18next
+    //   .use(i18NextHttpBackend)
+    //   .init({
+    //     lng: 'en',
+    //     debug: false,
+    //     fallbackLng: 'en',
+    //     backend: {
+    //       loadPath: assetsPath + '/assets/json/locales/{{lng}}.json'
+    //     },
+    //     returnObjects: true
+    //   })
+    //   .then(function (t) {
+    //     localize();
+    //   });
   }
 
   let languageDropdown = document.getElementsByClassName('dropdown-language');
@@ -370,6 +370,21 @@ if (document.getElementById('layout-menu')) {
     }
   }
 
+  var theme = $('html').hasClass('light-style') ? 'default' : 'default-dark',
+  basicTree = $('#jstree-basic');
+  if (basicTree.length) {
+    basicTree.jstree({
+      core: {
+        themes: {
+          name: theme
+        }
+      }
+    })
+    basicTree.on("click","li.jstree-node a",function(){
+        document.location.href = this; 
+    });
+  }
+
   $(document).on('input', '.only-number', function() {
     var value = $(this).val();
     var dataLength = parseInt($(this).attr('data-length'));
@@ -403,6 +418,43 @@ if (document.getElementById('layout-menu')) {
   if($('#detail').length>0) {
     initCkeditor('detail');
   }
+
+  $('.modal-body').on('change','#start_date',function(){
+    $('#end_date').val('');
+    loadDatePickerEnd();
+  });
+
+  $('form').submit(function () {
+    if ($(this).valid()) {
+      $(':submit').attr('disabled', 'disabled');
+    }
+  });
+
+  window.setTimeout(function(){
+    $(".alert").fadeTo(300,0).slideUp(500, function(){
+      $(this).remove();
+    });
+  },3000);
+
+  function GetTextFromHtml(html) {  
+    var dv = document.createElement("DIV");  
+    dv.innerHTML = html;  
+    return dv.textContent || dv.innerText || "";  
+  }
+
+  $.validator.addMethod("ckrequired", function (value, element) {  
+    var idname = $(element).attr('id');  
+    var editor = CKEDITOR.instances[idname];  
+    var ckValue = GetTextFromHtml(editor.getData()).replace(/<[^>]*>/gi, '').trim();  
+    if (ckValue.length === 0) {  
+    //if empty or trimmed value then remove extra spacing to current control  
+            $(element).val(ckValue);  
+        } else {  
+    //If not empty then leave the value as it is  
+            $(element).val(editor.getData());  
+        }  
+        return $(element).val().length > 0;  
+  }, "This field is required");
 
   $(document).on('change', 'select#academic_group_id', function() {
     var levelSelector = $('select#academic_struct_id');
@@ -582,6 +634,9 @@ if (document.getElementById('layout-menu')) {
   $('body').on('click', function (e) {
     $("[data-bs-toggle='popover']").popover('hide'); 
   });
+  $(document).on('shown.bs.modal','#backDropModal', function () {
+    $(this).find('.modal-footer').removeClass('d-none');
+  })
 
   $(document).on('hide.bs.modal','#backDropModal', function () {
     loadSelect2();
@@ -663,15 +718,9 @@ if (typeof $ !== 'undefined') {
           cb(matches);
         };
       };
-
-      // Search JSON
-      var searchJson = 'search-vertical.json'; // For vertical layout
-      if ($('#layout-menu').hasClass('menu-horizontal')) {
-        var searchJson = 'search-horizontal.json'; // For vertical layout
-      }
       // Search API AJAX call
       var searchData = $.ajax({
-        url: assetsPath + 'json/' + searchJson, //? Use your own search api instead
+        url: APP_URL + '/search-global', //? Use your own search api instead
         dataType: 'json',
         async: false
       }).responseJSON;
@@ -688,15 +737,13 @@ if (typeof $ !== 'undefined') {
                 suggestion: 'suggestion d-flex justify-content-between px-3 py-2 w-100'
               }
             },
-            // ? Add/Update blocks as per need
-            // Pages
             {
-              name: 'pages',
+              name: 'modules',
               display: 'name',
               limit: 5,
-              source: filterConfig(searchData.pages),
+              source: filterConfig(searchData.modules),
               templates: {
-                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Pages</h6>',
+                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Modules</h6>',
                 suggestion: function ({ url, icon, name }) {
                   return (
                     '<a href="' +
@@ -715,69 +762,27 @@ if (typeof $ !== 'undefined') {
                 },
                 notFound:
                   '<div class="not-found px-3 py-2">' +
-                  '<h6 class="suggestions-header text-primary mb-2">Pages</h6>' +
+                  '<h6 class="suggestions-header text-primary mb-2">Modules</h6>' +
                   '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
                   '</div>'
               }
             },
-            // Files
             {
-              name: 'files',
+              name: 'courses',
               display: 'name',
-              limit: 4,
-              source: filterConfig(searchData.files),
+              limit: 5,
+              source: filterConfig(searchData.courses),
               templates: {
-                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Files</h6>',
-                suggestion: function ({ src, name, subtitle, meta }) {
+                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Courses</h6>',
+                suggestion: function ({ url, name, subtitle, src }) {
                   return (
-                    '<a href="javascript:;">' +
-                    '<div class="d-flex w-50">' +
-                    '<img class="me-3" src="' +
-                    assetsPath +
-                    src +
-                    '" alt="' +
-                    name +
-                    '" height="32">' +
-                    '<div class="w-75">' +
-                    '<h6 class="mb-0">' +
-                    name +
-                    '</h6>' +
-                    '<small class="text-muted">' +
-                    subtitle +
-                    '</small>' +
-                    '</div>' +
-                    '</div>' +
-                    '<small class="text-muted">' +
-                    meta +
-                    '</small>' +
-                    '</a>'
-                  );
-                },
-                notFound:
-                  '<div class="not-found px-3 py-2">' +
-                  '<h6 class="suggestions-header text-primary mb-2">Files</h6>' +
-                  '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
-                  '</div>'
-              }
-            },
-            // Members
-            {
-              name: 'members',
-              display: 'name',
-              limit: 4,
-              source: filterConfig(searchData.members),
-              templates: {
-                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Members</h6>',
-                suggestion: function ({ name, src, subtitle }) {
-                  return (
-                    '<a href="app-user-view-account.html">' +
+                    '<a href="'+url+'">' +
                     '<div class="d-flex align-items-center">' +
                     '<img class="rounded-circle me-3" src="' +
-                    assetsPath +
                     src +
                     '" alt="' +
                     name +
-                    '" height="32">' +
+                    '" height="34" width="34">' +
                     '<div class="user-info">' +
                     '<h6 class="mb-0">' +
                     name +
@@ -792,11 +797,46 @@ if (typeof $ !== 'undefined') {
                 },
                 notFound:
                   '<div class="not-found px-3 py-2">' +
-                  '<h6 class="suggestions-header text-primary mb-2">Members</h6>' +
+                  '<h6 class="suggestions-header text-primary mb-2">Courses</h6>' +
                   '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
                   '</div>'
               }
-            }
+            },
+            {
+              name: 'users',
+              display: 'name',
+              limit: 5,
+              source: filterConfig(searchData.users),
+              templates: {
+                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Users</h6>',
+                suggestion: function ({ url, name, subtitle, src }) {
+                  return (
+                    '<a href="'+url+'">' +
+                    '<div class="d-flex align-items-center">' +
+                    '<img class="rounded-circle me-3" src="' +
+                    src +
+                    '" alt="' +
+                    name +
+                    '" height="34" width="34">' +
+                    '<div class="user-info">' +
+                    '<h6 class="mb-0">' +
+                    name +
+                    '</h6>' +
+                    '<small class="text-muted">' +
+                    subtitle +
+                    '</small>' +
+                    '</div>' +
+                    '</div>' +
+                    '</a>'
+                  );
+                },
+                notFound:
+                  '<div class="not-found px-3 py-2">' +
+                  '<h6 class="suggestions-header text-primary mb-2">Users</h6>' +
+                  '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
+                  '</div>'
+              }
+            },
           )
           //On typeahead result render.
           .bind('typeahead:render', function () {
@@ -848,7 +888,7 @@ if (typeof $ !== 'undefined') {
 function initCkeditor(editor,height)
 {
   CKEDITOR.replace(editor, {
-    extraPlugins: ((matheditor_enable) ? 'font,mathjax,justify,ckeditor_wiris' : 'font,mathjax,justify'),
+    extraPlugins: 'font,mathjax,justify,ckeditor_wiris',
     filebrowserBrowseUrl: "/image-uploader",
     filebrowserUploadMethod: 'form',
     mathJaxLib: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML&locale=en',
@@ -868,7 +908,7 @@ function initCkeditor(editor,height)
       { name: 'tools' },
       { name: 'others' },
     ],
-    // removeButtons: 'PasteFromWord',
+    removeButtons: 'Source',
     removeDialogTabs: 'image:Link;image:advanced',
     image_previewText:CKEDITOR.tools.repeat(' ',1),
     on :
@@ -879,11 +919,11 @@ function initCkeditor(editor,height)
         }
     }
   });
-  CKEDITOR.config.coreStyles_subscript = {
-      element: 'span',
-      attributes: { 'class': 'Subscript' },
-      overrides: 'sub'
-  }
+  // CKEDITOR.config.coreStyles_subscript = {
+  //     element: 'span',
+  //     attributes: { 'class': 'Subscript' },
+  //     overrides: 'sub'
+  // }
   if (CKEDITOR.env.ie && CKEDITOR.env.version == 8) {
     document.getElementById('ie8-warning').className = 'tip alert';
   }
@@ -906,6 +946,7 @@ function loadDT(table_id, config)
     },
     processing    : true,
     serverSide    : true,
+    //stateSave     : true,
     scrollX       : true,
     scrollY       : false,
     paging        : true,
@@ -917,8 +958,28 @@ function loadDT(table_id, config)
     columnDefs    : config.columnDefs,
     select        : config.select,
     bDestroy      : true,
+    initComplete  : function() {
+      $('.dataTables_filter input[type="search"]').css({ 'width' : '270px', 'display' : 'inline-block', 'font-size' : '0.9375rem' });
+      var $sb = $(".dataTables_filter input[type='search']");
+      // remove current handler
+      $sb.off();
+      // Add key hander
+      $sb.on("keypress", function (evtObj) {
+          if (evtObj.keyCode == 13) {
+              $(table_id).DataTable().search($sb.val()).draw();
+          }
+      });
+      // add button and button handler
+      var btn = $("<button type='button' class='btn btn-label-primary btn-icon waves-effect waves-light ms-2'><i class='ti ti-search'></i></button>");
+      $sb.next(btn).remove();
+      $sb.after(btn);
+      btn.on("click", function (evtObj) {
+          $(table_id).DataTable().search($sb.val()).draw();
+      });
+      
+    },
     fnDrawCallback: function (settings) {
-      $('.dataTables_filter input').attr('maxlength', 30);
+      $('.dataTables_filter input').attr('maxlength', 15);
       if($(table_id).find('.dataTables_empty').length==0) {
         $(".create-button").removeClass('d-none')
       } else {
@@ -926,6 +987,10 @@ function loadDT(table_id, config)
           $(".create-button").addClass('d-none')
         }
       }
+      const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+      });
     },
   });
 }
@@ -933,7 +998,8 @@ function loadDT(table_id, config)
 function loadDatePicker()
 {
   var datePicker = $('.datepicker')
-  var datePickerDob = $('.datepicker-dob');
+  var datePickerDisableFuture = $('.datepicker-disable-future');
+  var datePickerDisablePast = $('.datepicker-disable-past');
   if(datePicker.length>0)
   {
     datePicker.each(function() {
@@ -943,12 +1009,14 @@ function loadDatePicker()
       });
     })
   }
-  if(datePickerDob.length>0)
+
+  if(datePickerDisableFuture.length>0)
   {
-    datePickerDob.each(function() {
+    datePickerDisableFuture.each(function() {
       $(this).flatpickr({
         monthSelectorType: 'static',
         dateFormat: 'd-m-Y',
+        maxDate: new Date(),
         enable: [
           {
             from: "01-01-1980",
@@ -958,8 +1026,38 @@ function loadDatePicker()
       });
     })
   }
+
+  if(datePickerDisablePast.length>0)
+  {
+    datePickerDisablePast.each(function() {
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        dateFormat: 'd-m-Y',
+        //maxDate: new Date(),
+        minDate: new Date(),
+      });
+    })
+  }
 }
 
+function customRange(input) {
+  jQuery(input).addClass('daterangepickr');
+  var min = new Date(), // Minimum date is today
+      dateMin = min,
+      dateMax = null,
+      dayRange = 7; // Set this to the range of days you want to restrict to
+
+      dateMax = new Date(dateMin.getFullYear() + 1, dateMin.getMonth(), dateMin.getDate()); //Set this to your absolute maximum date
+      if ($("#booking-start").datepicker("getDate") != null) {
+          dateMin = $("#booking-start").datepicker("getDate");
+          var rangeMax = new Date(dateMin.getFullYear(), dateMin.getMonth(), dateMin.getDate() + dayRange);
+          if (rangeMax < dateMax) {
+              dateMax = rangeMax; 
+          }
+      }
+  
+  return {minDate: dateMin, maxDate: dateMax};     
+}
 
 function loadDatePickerEnd()
 {
@@ -996,6 +1094,23 @@ function loadDateTimePicker()
   }
 }
 
+function loadDateTimePickerDisablePreviousDay()
+{
+  var dateTimePicker = $('.datetimepickerDesablePreviousDay')
+  if(dateTimePicker.length>0)
+  {
+    dateTimePicker.each(function() {
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        enableTime: true,
+        dateFormat: 'Y-m-d H:i',
+        minDate: new Date(),
+
+      });
+    })
+  }
+}
+
 function loadDateRangePicker()
 {
   var dateRangePicker = $('.daterangepickr')
@@ -1003,7 +1118,18 @@ function loadDateRangePicker()
   {
     dateRangePicker.each(function() {
       $(this).daterangepicker({
-        opens: isRtl ? 'left' : 'right'
+        opens: isRtl ? 'left' : 'right',
+        "dateLimit": {
+          "day": 14
+        },
+        locale: {
+          format: 'DD-M-YYYY',
+        },
+        startDate: moment().add(-7, 'day'),
+        ranges: {
+          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+          'Last 14 Days': [moment().subtract(13, 'days'), moment()],
+       }
       });
     })
   }
@@ -1029,6 +1155,8 @@ function loadSelect2()
     placeholder: function(){
       $(this).data('placeholder');
     }
+  }).on('select2:open', function() {
+    $('.select2-search__field').attr('maxlength', 30);
   });
 }
 

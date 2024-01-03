@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('exam_template'))
-@section('parent_title', __('adminstaticword.ExamTemplate'))
-@section('title', __('adminstaticword.edit'))
+@section('parent_url', '#')
+@section('parent_title', __('adminstaticword.Examinations'))
+@section('title', __('adminstaticword.ExamTemplate'))
 @section('body')
 
 @if ($errors->any())
@@ -84,7 +84,7 @@
 							
 									<div class="col-md-6">
 
-										<div class="form-group mb-3" style=" {{$per_info->exam_template_type == 'ns' ? 'display: none;' : ''}}" id="number_of_section_container">
+										<div class="form-group mb-3 {{$per_info->exam_template_type == 'st' || $per_info->exam_template_type == 'snt' ? '' : 'd-none'}}" style="" id="number_of_section_container">
 			
 											<label for="defaultFormControlInput" class="form-label">Number of Section</label>
 												<select class="form-control js-example-basic-single" name="number_of_section" style="width: 100%;">
@@ -146,6 +146,15 @@
 <script src="{{ url('admin/js/jquery.datetimepicker.full.js') }}"></script>
 <script type="text/javascript">
 
+	var is_istruction = '{{$per_info->description}}';
+
+	if(is_istruction){
+		initCkeditor(editor20);
+	}
+
+
+
+
 
 
 	/* Convert to Ckeditor on clicking text area input  */
@@ -196,10 +205,10 @@
 	$('select[name="exam_template_type"]').on('change', function(e) {
 		var exam_template_type = $(this).val();
 		if(exam_template_type == 'st' || exam_template_type == 'snt') {
-			$("#number_of_section_container").removeClass('hide');
+			$("#number_of_section_container").removeClass('d-none');
 			$('select[name="number_of_section"]').val(2).change();
 		} else {
-			$("#number_of_section_container").addClass('hide');
+			$("#number_of_section_container").addClass('d-none');
 			getConfigurationData();
 		}
 	})

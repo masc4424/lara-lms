@@ -1,4 +1,5 @@
 'use strict';
+var announcement_name = null;
 
 //Datatable
 $(function () {
@@ -240,12 +241,23 @@ $(function () {
     });    
   });
 
-  $(document).on('change', '#sort_by', function() {
+  // $(document).on('change', '#sort_by', function() {
+  //   config.data = {
+  //     sortby: $(this).val(),
+  //     datatable:true
+  //   };
+  //   loadDT(dt_ajax_table, config);
+  // })
+
+  $(document).on('click','#filter', function(){
+    announcement_name = $('#announcement_name').val();
+
     config.data = {
-      sortby: $(this).val(),
+      announcement_name: announcement_name,
       datatable:true
     };
     loadDT(dt_ajax_table, config);
-  })
+
+  });
 
 });

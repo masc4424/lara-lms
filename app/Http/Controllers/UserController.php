@@ -9,6 +9,7 @@ use App\Allcountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use App\Mail\WelcomeUser;
 use App\Setting;
 use Hash;
@@ -60,32 +61,66 @@ class UserController extends Controller
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       if ($request->ajax()) {
-        $users = User::getUser(Auth::User()->client_id);
-        return DataTables::of($users)
-                ->addIndexColumn()
-                ->addColumn('full_name', function($row){
-                  return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
-                })
-                ->addColumn('email', function($row){
-                  return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
-                })
-                ->addColumn('action', function($row){
-                    $btn = '<div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                              <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>
-                                <div class="dropdown-divider"></div>
-                                <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
-                                '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>
-                              </div>
-                            </div>';
-                    $btn.= '<a href="'.route('user.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                    return $btn;
-                })
-                ->rawColumns(['full_name','email','action'])
-                ->make(true);
+        try {
+          sleep(1);
+          $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                        ->join('adm_trn_employee_details as ed','ed.user_id','users.id')
+                        ->join('roles as r','r.id','mhr.role_id')
+                        ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                        ->where('users.is_deleted','n')
+                        ->where('users.client_id',Auth::User()->client_id)
+                        ->where('users.user_type','!=','c')
+                        ->where('users.user_type','!=','s');
+          if($request->mobile_no)
+          {
+            $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
+          }
+          if($request->email)
+          {
+            $users =$users->where('users.email','like','%'.$request->email.'%');
+          }
+          if($request->role)
+          {
+            $users =$users->where('r.id',$request->role);
+          }
+          if($request->status!='')
+          {
+            $users =$users->where('users.status',$request->status);
+          }          
+          $users =$users->orderBy('users.fname');
+          $users =$users->groupBy('users.id')
+          ->select('users.*','ed.employee_id')
+          ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name");
+          return DataTables::of($users)
+            ->addIndexColumn()
+            ->addColumn('full_name', function($row){
+              return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
+            })
+            ->addColumn('email', function($row){
+              return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
+            })
+            ->addColumn('action', function($row){
+                $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                          <div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>
+                            <div class="dropdown-divider"></div>
+                            <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            </form>
+                          </div>
+                        </div>';
+                $btn.= '<a href="'.route('user.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                return $btn;
+            })
+            ->rawColumns(['full_name','email','action'])
+            ->make(true);
+          }
+          catch(Exception $e)
+          {
+            return null;
+          }     
       } else {
         if(!(Gate::check('All Permission') || Gate::check('user.index')))
         {
@@ -97,6 +132,9 @@ class UserController extends Controller
         $this->data['route_change_status'] = route('user.change_status');
         $this->data['is_student'] = false;
         $this->data['required_role'] = true;
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+
+        
         return view(view_admin.'.user.index',$this->data);
       }
       //$users = User::getUser(Auth::User()->client_id);
@@ -115,7 +153,8 @@ class UserController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
-          'employee_id'=>'required',
+          'gender' => 'required',
+          'employee_id'=>'required|unique:adm_trn_employee_details',
           'email'=>'required|email|unique:users',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'role'=>'required',
@@ -133,6 +172,9 @@ class UserController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -155,7 +197,9 @@ class UserController extends Controller
           $insertData['status'] = isset($request->status) ? 1 : 0; 
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
+
           $data = User::create($insertData);
+      
           $data->save();
           $insertId = $data->id;
           $role_array = $request->input('role');
@@ -182,6 +226,12 @@ class UserController extends Controller
           if($insertId)
           {
             DB::commit();
+
+            $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+              DB::select("update users set role=".$role_id." where id=".$data->id);
+
+              DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+            
             $setting = Setting::first();
             if($setting->w_email_enable == 1){
               try{
@@ -237,7 +287,10 @@ class UserController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
-          'employee_id'=>'required',
+          'employee_id'=> [ 
+            'required',
+            Rule::unique('adm_trn_employee_details')->ignore($id, 'user_id')
+          ],
           'email'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'role'=> ($user->user_type == 'op') ? 'required' : '',
@@ -253,6 +306,9 @@ class UserController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -273,7 +329,13 @@ class UserController extends Controller
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
+
+ 
+
           $isUpdate = $user->where('id',$id)->update($insertData);
+
+
           $insertId = $id;
 
           /* Employee Details */
@@ -318,7 +380,7 @@ class UserController extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
             return redirect()->route('user.index');
           }
           else
@@ -401,6 +463,9 @@ class UserController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -610,15 +675,47 @@ class UserController extends Controller
         $data->is_deleted = 'y';
         $data->save();
         DB::commit();
-        Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]));
-        Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
-        return redirect()->route('user.index');
+        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data->full_name])]);
       }   
       catch(Exception $e) {   
           DB::rollback(); 
           return back();
       }
     } 
+
+    public function delete_all(Request $request)
+    {
+      if(!(Gate::check('All Permission') || Gate::check('user.delete')))
+      {
+        return response()->json(['error' => trans('flash.NoPermission')]);
+      }
+      DB::beginTransaction();
+      try {
+        $users = $request->user_id;
+        $user_type = $request->user_type;
+        if($users) {
+          foreach($users as $user)
+          {
+            $data = User::findOrFail($user);
+            if ($data->user_img != null)
+            { 
+              if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
+                unlink(AWS_PATH.'/profile_img/'.$data->user_img);
+              }
+            }
+            $data->user_img = NULL;
+            $data->is_deleted = 'y';
+            $data->save();
+          }
+        }
+        DB::commit();
+        return response()->json(['success' => trans('flash.Deleted',['module'=>$user_type]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> 'selected '.$user_type])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
 
   /**
    * Show the form for editing the specified resource.
@@ -647,6 +744,9 @@ class UserController extends Controller
         $insertData['fname'] = $request->fname;
         $insertData['mname'] = $request->mname;
         $insertData['lname'] = $request->lname;
+
+        $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
         // $insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -738,6 +838,8 @@ class UserController extends Controller
       if($this->data['row']->user_type=='s') {
         return view(view_student.'.user.my_profile',$this->data);
       } else if($this->data['row']->user_type=='t') {
+        $this->data['route_list'] = route('user.my_profile');
+        $this->data['parent_title'] = __('adminstaticword.Teacher');
         return view(view_teacher.'.user.my_profile',$this->data);
       } else {
         return view(view_admin.'.user.my_profile',$this->data);

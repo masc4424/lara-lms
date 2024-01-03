@@ -11,6 +11,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'mst_courses_id', width: '5%'},
         {data: 'sl_no', name: 'sl_no', width: '10%'},
         {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'title', name: 'title', width: '40%'},
@@ -20,7 +21,19 @@ $(function () {
       ],
       columnDefs: [
         {
-          targets: 3,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 4,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -36,14 +49,30 @@ $(function () {
           }
         },
         { 
-          targets: 4, 
+          targets: 5, 
           orderable:  false
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
     loadDT(dt_ajax_table, config);
   }
+
+
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      name: $('#name').val(),
+      code: $('#code').val(),
+      course_type : $('#course_type').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 
   // Change Status
   $(document).on('click', '.change-status', function() {

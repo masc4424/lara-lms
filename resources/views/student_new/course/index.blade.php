@@ -21,14 +21,70 @@
 @php Session::forget('success'); @endphp
 @endif
 
+<!-- ========================= -->
+
+
+<div class="row g-2 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          
+          <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <input type="search" class="form-control" placeholder="Course Code" name="course_code" id="course_code" aria-controls="DataTables_Table_0" maxlength="30">
+              </div>
+            </div>
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <input type="search" class="form-control" placeholder="Course Name" name="course_name" id="course_name" aria-controls="DataTables_Table_0" maxlength="30">
+              </div>
+            </div>
+            
+            <div class="col-md-2 mb-3">
+              <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
+                <i class="ti ti-eye me-1"></i>Search
+              </button>
+              <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+              </a>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== -->
+
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th></th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Instructors') }}</th>
+        
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
@@ -44,5 +100,5 @@ var page = "{{__('adminstaticword.Course')}}",
     ajaxUrl = "{{route('student.course.index')}}",
     ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 </script>
-<script src='{{asset(theme."assets/page/student/course.js")}}'></script>
+<script src='{{asset(theme."assets/page/student/course.js?v=".time())}}'></script>
 @endsection

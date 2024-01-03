@@ -1,5 +1,5 @@
 'use strict';
-var globalCourseId, globalTemplateId, globalStructId;
+var globalCourseId, globalTemplateId=0, globalStructId=0;
 
 $(function () {
   globalCourseId = $('#courseStructure0').data('course-id');
@@ -15,10 +15,10 @@ $(function () {
   $.validator.setDefaults({
     submitHandler: function(form, event){
       event.preventDefault();
-      var formData = new FormData(document.getElementById("validation-form"));
       for(var instanceName in CKEDITOR.instances) {
         CKEDITOR.instances[ instanceName ].updateElement();
       }
+      var formData = new FormData(document.getElementById("validation-form"));
       $.ajax({
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -28,6 +28,9 @@ $(function () {
         processData: false,
         contentType: false,
         type: 'POST',
+        beforeSend:function() {
+          $(form).find('button[type="submit"]').html('<span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Submitting...')
+        },
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
           if(response.errors) {
@@ -59,20 +62,50 @@ $(function () {
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
+        },
+        complete: function() {
+          $(form).find('button[type="submit"]').html('Submit');
         }
       });
     }
   });
   $('#validation-form').validate({
+    ignore: [],  
     rules: {
       title: {
         required: true,
       },
+      media_title: {
+        required: true,
+      },
+      media_content: {
+        ckrequired: true,
+      },
+      media_path: {
+        required: true,
+      },
+      media_content_url: {
+        required: true,
+        url: true,
+      }
     },
     messages: {
       title: {
         required: "Please enter title",
       },
+      media_title: {
+        required: "Please enter title",
+      },
+      media_content: {
+        ckrequired: "Please enter content",
+      },
+      media_path: {
+        required: "Please upload a file",
+      },
+      media_content_url: {
+        required: "Please enter an url",
+        url: "Please enter a validate url"
+      }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -86,6 +119,132 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  var searchContentWrapper = $('.input-group'),
+    searchContent = $('.search-content'),
+    contentBackdrop = $('.content-backdrop');
+
+  if (searchContent.length) {
+    // Filter config
+    var filterConfig = function (data) {
+      return function findMatches(q, cb) {
+        let matches;
+        matches = [];
+        data.filter(function (i) {
+          if (i.name.toLowerCase().startsWith(q.toLowerCase())) {
+            matches.push(i);
+          } else if (
+            !i.name.toLowerCase().startsWith(q.toLowerCase()) &&
+            i.name.toLowerCase().includes(q.toLowerCase())
+          ) {
+            matches.push(i);
+            matches.sort(function (a, b) {
+              return b.name < a.name ? 1 : -1;
+            });
+          } else {
+            return [];
+          }
+        });
+        cb(matches);
+      };
+    };
+
+    // Search API AJAX call
+    var searchData = $.ajax({
+      url: '/search-content/' + globalCourseId, //? Use your own search api instead
+      dataType: 'json',
+      async: false
+    }).responseJSON;
+    // Init typeahead on searchContent
+    searchContent.each(function () {
+      var $this = $(this);
+      searchContent
+        .typeahead(
+          {
+            hint: false,
+            classNames: {
+              menu: 'tt-menu navbar-search-suggestion',
+              cursor: 'active',
+              suggestion: 'suggestion d-flex justify-content-between px-3 py-2 w-100'
+            }
+          },
+          // ? Add/Update blocks as per need
+          // Pages
+          {
+            name: 'content',
+            display: 'name',
+            limit: 5,
+            source: filterConfig(searchData.content),
+            templates: {
+              header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Course Content</h6>',
+              suggestion: function ({ url, icon, name }) {
+                return (
+                  '<a href="' +
+                  url +
+                  '">' +
+                  '<div>' +
+                  '<i class="ti ' +
+                  icon +
+                  ' me-2"></i>' +
+                  '<span class="align-middle">' +
+                  name +
+                  '</span>' +
+                  '</div>' +
+                  '</a>'
+                );
+              },
+              notFound:
+                '<div class="not-found px-3 py-2">' +
+                '<h6 class="suggestions-header text-primary mb-2">Course Content</h6>' +
+                '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
+                '</div>'
+            }
+          }
+        )
+        //On typeahead result render.
+        .bind('typeahead:render', function () {
+          // Show content backdrop,
+          //contentBackdrop.addClass('show').removeClass('fade');
+        })
+        // On typeahead select
+        .bind('typeahead:select', function (ev, suggestion) {
+          // Open selected page
+          if (suggestion.url) {
+            window.location = suggestion.url;
+          }
+        })
+        // On typeahead close
+        .bind('typeahead:close', function () {
+          // Clear search
+          searchContent.val('');
+          $this.typeahead('val', '');
+          // Hide search input wrapper
+          searchContentWrapper.addClass('d-none');
+          // Fade content backdrop
+          //contentBackdrop.addClass('fade').removeClass('show');
+        });
+
+      // On searchContent keyup, Fade content backdrop if search input is blank
+      searchContent.on('keyup', function () {
+        if (searchContent.val() == '') {
+          //contentBackdrop.addClass('fade').removeClass('show');
+        }
+      });
+    });
+
+    // Init PerfectScrollbar in search result
+    var psSearch;
+    $('.navbar-search-suggestion').each(function () {
+      psSearch = new PerfectScrollbar($(this)[0], {
+        wheelPropagation: false,
+        suppressScrollX: true
+      });
+    });
+
+    searchContent.on('keyup', function () {
+      psSearch.update();
+    });
+  }
 });
 
 $(document).on('click', '.form-open', function() {
@@ -120,16 +279,64 @@ $(document).on('click', '.form-open', function() {
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
         $('.modal[data-id="commonModal"] .modal-body').html(data.html);
         $('.modal[data-id="commonModal"]').modal('show');
+        if(type=='all') $('.modal[data-id="commonModal"] .modal-footer').addClass('d-none');
+        else $('.modal[data-id="commonModal"] .modal-footer').removeClass('d-none');
         $('input[name="course_structure_id"]').val(course_structure_id);
         $('input[name="parent_course_structure_id"]').val(parent_course_structure_id);
         $('input[name="course_template_id"]').val(course_template_id);
         if($('#detail').length>0) initCkeditor('detail')
+        loadPlayer();
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       toastr.error("Something went wrong! Please try again");
     }
   });   
+})
+
+// Class Mode Change
+$(document).on('change', 'input[name="media_path_mode"]', function(e) {
+  var cm = $('input[name="media_path_mode"]:checked').val();
+  (cm=='on') ? ($(".online-fields").removeClass('d-none'),$('.offline-fields').addClass('d-none'),$('#formFile').attr('disabled','disabled'),$('#media_content').removeAttr('disabled')) : ($(".online-fields").addClass('d-none'),$('.offline-fields').removeClass('d-none'),$('#media_content').attr('disabled','disabled'),$('#formFile').removeAttr('disabled'));  
+})
+
+// Change Status
+$(document).on('click', '.change-status', function() {
+  var id = $(this).data('id'),
+      status = $(this).data('inverse-status'),
+      ajaxUpdateStatusUrl = $(this).data('action');
+      // if($(this).data('parent-template-id') && $(this).data('parent-structure'))
+      // {
+      //   globalTemplateId = $(this).data('parent-template-id');
+      //   globalStructId = $(this).data('parent-structure');
+      // }
+  if(id && status)
+  {
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"post",
+      url: ajaxUpdateStatusUrl,
+      dataType : "json",
+      data: {id:id,status:status},
+      success:function(response){
+        if(response.error) {
+          toastr.error(response.error);
+        } else { 
+          toastr.success(response.success);
+          initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+            function(resHtml) {
+              $('#courseStructure'+globalStructId).html(resHtml);
+            }
+          );
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  }   
 })
 
 $(document).on('submit', '.form-delete', function(event) {

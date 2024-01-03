@@ -15,21 +15,35 @@ $(function () {
         exam_type:exam_type,
       },
       columns: [
+        {data: 'examination_id', width: '5%'},
         {data: 'name', name: 'name', width: '15%'},
         {data: 'duration', name: 'duration', width: '10%'},
         {data: 'assign_student', name: 'assign_student', width: '15%'},
         {data: 'schedule_exam', name: 'schedule_exam', width: '25%'},
         {data: 'assign_teacher', name: 'assign_teacher', width: '15%'},
-        {data: 'is_examination_paper_generate', name: 'is_examination_paper_generate', width: '15%'},
+        {data: 'examination_step_complete', name: 'examination_step_complete', width: '15%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
+
         {
-          targets: 1,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.examination_id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 2,
           render: function (data, type, full, meta) {
             var $data = full['duration'];
             if (typeof $data === 'undefined' || $data == null) {
-              return $data;
+              return '- -';
             }
             return (
               parseInt($data)+ ' Minutes'
@@ -37,9 +51,9 @@ $(function () {
           }
         },
         {
-          targets: 5,
+          targets: 6,
           render: function (data, type, full, meta) {
-            var $status_number = full['is_examination_paper_generate'];
+            var $status_number = full['examination_step_complete'];
             var $status = {
               'on': { title: 'Generated', class: ' bg-label-success' },
               'off': { title: 'In Progress', class: ' bg-label-warning' },
@@ -53,15 +67,33 @@ $(function () {
           }
         },
         { 
-          targets: 6, 
+          targets: 7, 
           orderable:  false
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
     loadDT(dt_ajax_table, config);
     loadSelect2();
   }
+
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+ 
+      exam_name: $('#exam_name').val(),
+      sort_by : $('#sort_by').val(),
+      status : $('#status').val(),
+      exam_type : exam_type,
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+
   
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {

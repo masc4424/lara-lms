@@ -8,6 +8,7 @@ use App\Allcity;
 use App\Allcountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Hash;
 use Session;
 use Image;
@@ -57,7 +58,44 @@ class AdminTeacherController extends Controller
       }
 
       if ($request->ajax()) {
-        $users = User::getTeacher(Auth::User()->client_id);
+
+        try
+        {
+          sleep(1);
+
+
+
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                      ->join('roles as r','r.id','mhr.role_id')
+                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                      ->where('users.user_type','t')->where('users.client_id',Auth::User()->client_id)
+                      ->where('users.is_deleted','n');
+
+                      if($request->mobile_no)
+                      {
+                      $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
+                      }
+                      if($request->email)
+                      {
+                      $users =$users->where('users.email','like','%'.$request->email.'%');
+                      }
+                      if($request->role)
+                      {
+                      $users =$users->where('r.id',$request->role);
+                      } 
+                      if($request->status!='')
+                      {
+                        $users =$users->where('users.status',$request->status);
+                      }   
+
+                      $users = $users->select('users.*')
+                      //->selectRaw("r.name as role_name")
+                      ->groupBy('users.id')
+                        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                      ->get();
+
+
+
         return DataTables::of($users)
                 ->addIndexColumn()
                 ->addColumn('full_name', function($row){
@@ -83,6 +121,16 @@ class AdminTeacherController extends Controller
                 })
                 ->rawColumns(['full_name','email','action'])
                 ->make(true);
+
+
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }
+          
+
+
       } else {
         if(!(Gate::check('All Permission') || Gate::check('user.index')))
         {
@@ -94,6 +142,7 @@ class AdminTeacherController extends Controller
         $this->data['route_change_status'] = route('adminteacher.change_status');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
         return view(view_admin.'.user.index',$this->data);
       }
     }
@@ -110,7 +159,8 @@ class AdminTeacherController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
-          'employee_id'=>'required',
+          'gender' => 'required',
+          'employee_id'=>'required|unique:adm_trn_employee_details',
           'email'=>'required|email|unique:users',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
@@ -137,6 +187,10 @@ class AdminTeacherController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -180,6 +234,13 @@ class AdminTeacherController extends Controller
           if($insertId)
           {
             DB::commit();
+
+            $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+            DB::select("update users set role=".$role_id." where id=".$data->id);
+
+            DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+
+              
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
             return redirect()->route('adminteacher.index');
@@ -237,7 +298,10 @@ class AdminTeacherController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
-          'employee_id'=>'required',
+          'employee_id'=> [ 
+            'required',
+            Rule::unique('adm_trn_employee_details')->ignore($id, 'user_id')
+          ],
           'email'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
@@ -250,8 +314,12 @@ class AdminTeacherController extends Controller
         try {
           $input = $request->all();
           $insertData['fname'] = $request->fname;
-          $insertData['mname'] = $request->middle_name;
+          $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+
+
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -316,7 +384,7 @@ class AdminTeacherController extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
             return redirect()->route('adminteacher.index');
           }
           else
@@ -386,6 +454,9 @@ class AdminTeacherController extends Controller
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->middle_name;
           $insertData['lname'] = $request->lname;
+
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+          
           $insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -611,9 +682,7 @@ class AdminTeacherController extends Controller
         $data->is_deleted = 'y';
         $data->save();
         DB::commit();
-        Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]));
-        Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
-        return redirect()->route('adminteacher.index');
+        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data->full_name])]);
       }   
       catch(Exception $e) {   
           DB::rollback(); 

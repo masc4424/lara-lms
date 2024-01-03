@@ -7,47 +7,79 @@ $(function () {
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search "+page.toLowerCase()+" ",
       },
       columns: [
-        {data: 'checkbox', name: 'checkbox', width: '10%'},
+        {data: 'question_id', width: '5%'},
         {data: 'question', name: 'question', width: '45%'},
         {data: 'question_type', name: 'question_type', width: '20%'},
-        {data: 'is_active', name: 'is_active', width: '10%'},
+        //{data: 'is_active', name: 'is_active', width: '10%'},
         
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
-          targets: 3,
+          targets: 0,
+          searchable: false,
+          orderable: false,
           render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
-            var $status = {
-              'y': { title: 'Active', class: ' bg-label-success' },
-              'n': { title: 'Inactive', class: ' bg-label-danger' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
-        { 
-          targets: 3 , 
-          orderable:  false,
-        }
+        // {
+        //   targets: 3,
+        //   render: function (data, type, full, meta) {
+        //     var $status_number = full['is_active'];
+        //     var $status = {
+        //       'y': { title: 'Active', class: ' bg-label-success' },
+        //       'n': { title: 'Inactive', class: ' bg-label-danger' },
+        //     };
+        //     if (typeof $status[$status_number] === 'undefined') {
+        //       return data;
+        //     }
+        //     return (
+        //       '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+        //     );
+        //   }
+        // },
+        // { 
+        //   targets: 3 , 
+        //   orderable:  false,
+        // }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
+
     };
     loadDT(dt_ajax_table, config);
+    loadSelect2();
   }
+
+
+
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      term_id: $('#term_id').val(),
+      program_id: $('#program_id').val(),
+      course_id: $('#course_id').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 
   // Change Status
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id');
     var status = $(this).data('inverse-status');
+    ajaxUpdateStatusUrl = $(this).data('action');
     if(id && status)
     {
       $.ajax({
@@ -71,7 +103,9 @@ $(function () {
         }
       });
     }   
-  })
+  });
+
+
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
@@ -269,3 +303,43 @@ $(function () {
     }
   });
 });
+
+/*view question*/
+$(document).on('click', '.form-open_question_show', function() {
+    var title = $(this).data('title'),
+    ajaxFormUrl = $(this).data('action');
+
+    $('.modal-footer').hide();
+
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })

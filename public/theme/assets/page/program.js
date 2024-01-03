@@ -12,14 +12,27 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'program_id', width: '5%'},
         {data: 'name', name: 'name', width: '25%'},
         {data: 'is_active', name: 'is_active', width: '20%'},
-        {data: 'terms', name: 'terms', width: '30%'},
+        //{data: 'terms', name: 'terms', width: '30%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
-          targets: 1,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -39,10 +52,22 @@ $(function () {
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
     loadDT(dt_ajax_table, config);
   }
+
+  $(document).on('click', '#search', function() {
+  config.data = {
+    name: $('#name').val(),
+  
+    datatable:true
+  };
+  loadDT(dt_ajax_table, config);
+});
 
   // Change Status
   $(document).on('click', '.change-status', function() {
@@ -258,80 +283,6 @@ $(function () {
       }
     });    
   });
-});
-
-// bootstrap-maxlength & repeater (jquery)
-$(function () {
-  var formRepeater = $('#validation-form');
-  // Form Repeater
-  // ! Using jQuery each loop to add dynamic id and class for inputs. You may need to improve it based on form fields.
-  // -----------------------------------------------------------------------------------------------------------------
-
-  if (formRepeater.length) {
-    var row = 2;
-    formRepeater.repeater({
-      initEmpty: false,
-      show: function () {
-        var col = 1;
-        var fromControl = $(this).find('.form-control, .form-select');
-        var formLabel = $(this).find('.form-label');
-        fromControl.each(function (i) {
-          var id = 'form-repeater-' + row + '-' + col;
-          $(fromControl[i]).attr('id', id);
-          if(col == 1) {
-            $(fromControl[i]).attr('name', 'term[]');
-          } else {
-            $(fromControl[i]).attr('name', 'course[]');
-            $(fromControl[i]).attr('data-ref-id', 'form-repeater-' + row + '-1');
-          }
-          $(formLabel[i]).attr('for', id);
-          col++;
-        });
-        row++;
-        $(this).slideDown(function(){
-					$(this).find('.select2').select2({
-						placeholder: function(){
-              $(this).data('placeholder');
-            }
-					});
-				});
-      },
-      ready: function (setIndexes) {
-        $('#form-repeater-1-1').attr('name', 'term[]');
-        $('#form-repeater-1-2').attr('name', 'course[]');
-        $('.select2').select2({
-          placeholder: function(){
-            $(this).data('placeholder');
-          }
-        });
-     },
-      hide: function (e) {
-        var obj = this;
-        var termText = 'this row';
-        if($(obj).closest('[data-repeater-item]').find('.term option:selected').val())
-        {
-          termText = $(obj).closest('[data-repeater-item]').find('.term option:selected').text();
-        }
-        Swal.fire({
-          title: 'Are you sure you want to delete '+termText+' ?',
-          text: "All your selected courses will be lost.",
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: 'Yes',
-          cancelButtonText: 'No',
-          customClass: {
-            confirmButton: 'btn btn-primary me-3',
-            cancelButton: 'btn btn-label-secondary'
-          },
-          buttonsStyling: false
-        }).then(function (result) {
-          if (result.value) {
-            $(obj).slideUp(e)
-          }
-        });
-      }
-    });
-  }
 });
 
 // get courses by term

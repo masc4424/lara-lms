@@ -33,7 +33,7 @@ use Carbon\Carbon;
             <a href="{{route('student.index')}}">
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
-                  <h4 class="mb-2">84%</h4>
+                  <h4 class="mb-2">{{$teacher_attendence}}%</h4>
                   <p class="mb-0 fw-medium text-body">Attendance</p>
                 </div>
                 <span class="badge bg-label-success rounded-circle p-2">
@@ -75,6 +75,7 @@ use Carbon\Carbon;
                       <th>STATUS</th>
                       <th>TIME</th>
                       <th>SECTION</th>
+                      <th>Location</th>
                       <th>ACTION</th>
                       
                     </tr>
@@ -117,7 +118,7 @@ use Carbon\Carbon;
 
                       <td>{{$value->se_name}}</td>
                       
-                   
+                      <td>{{$value->location}}</td>
                    
 
                       @if(($current_time > $start_time)&&($current_time < $end_time))
@@ -212,7 +213,7 @@ use Carbon\Carbon;
 
 
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
-    <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a>
+    <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
     <label style="margin-top:40px;"><b>Upcoming Task</b></label>
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
@@ -261,7 +262,7 @@ use Carbon\Carbon;
 
 
           <div class="col-lg-3 col-sm-6 mb-4">
-            <a href="{{route('student.course.content',$value->id)}}">
+            <a href="{{route('teacher.course.content',$value->id)}}">
             <div class="card card-border-shadow-primary h-100">
               <img class="card-img-top" style="height: 100px;" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="Card image cap" />
               <div class="card-body">

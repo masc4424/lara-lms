@@ -35,18 +35,18 @@
             <hr class="mt-0" />
           </div>
           <div class="d-flex align-items-start align-items-sm-center gap-4">
-            @if(!empty($row->user_img))
+            @if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img))
               <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
             <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @endif
             <div class="button-wrapper">
               <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
-                <span class="d-none d-sm-block">@if(!empty($row->user_img)) Update @else Add @endif photo</span>
+                <span class="d-none d-sm-block">@if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img)) Update @else Add @endif photo</span>
                 <i class="ti ti-upload d-block d-sm-none"></i>
                 <input type="file" id="upload" name="user_img" class="account-file-input" hidden="" accept="image/png, image/jpeg">
               </label>
-              <button type="button" class="btn btn-label-secondary account-image-reset mb-3 waves-effect">
+              <button type="button" class="btn btn-label-secondary account-image-reset mb-3 waves-effect d-none">
                 <i class="ti ti-refresh-dot d-block d-sm-none"></i>
                 <span class="d-none d-sm-block">Reset</span>
               </button>
@@ -82,13 +82,10 @@
                 <input type="text" id="lname" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}" name="lname" maxlength="32" @if(!empty($row->lname)) value="{{$row->lname}}" @else value="{{old('lname')}}" @endif />
               </div>
             </div>
-          </div>
-
-          <div class="row">
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  </label>
-                <select id="gender" name="gender" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  <span class="text-danger">*</span></label>
+                <select id="gender" name="gender" class="form-select select2" data-allow-clear="true" data-placeholder="Select" required>
                   <option value="">Select</option>
                   @php $selected_gender = isset($row->gender_id) ? $row->gender_id : old('gender'); @endphp
                   @foreach(GenderHelper::get() as  $gender)
@@ -109,42 +106,47 @@
                 <input type="text" id="mobile" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} 10-digit {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="10" @if(!empty($row->mobile)) value="{{$row->mobile}}" @else value="{{old('mobile')}}" @endif />
               </div>
             </div>
-          </div>
-
-          <div class="row">
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.DOB') }} <span class="text-danger">*</span></label>
-                <input type="text" id="dob" class="form-control datepicker-dob" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.DOB') }} (DD/MM/YYYY)" name="dob" @if(!empty($row->dob)) value="{{date('d-m-Y',strtotime($row->dob))}}" @endif />
+                <input type="text" id="dob" class="form-control datepicker-disable-future" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.DOB') }} (DD/MM/YYYY)" name="dob" @if(!empty($row->dob)) value="{{date('d-m-Y',strtotime($row->dob))}}" @else value="{{old('dob')}}" @endif />
               </div>
             </div>
-            <div class="col-md-8">
+
+            
+							
+
+
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.SelectRole') }} @if($required_role) <span class="text-danger">*</span> @endif</label>
                 <select id="role" name="role[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" multiple>
                   <option value="">{{ __('adminstaticword.SelectRole') }}</option>
+
+                  @php $selected_role = isset($user_roles) ? $user_roles : old('role'); @endphp
+
                   @foreach($role as $key=>$value)
-                  <option value="{{$value->id}}" {{ (!empty($user_roles) && in_array($value->id, $user_roles))  ? 'selected' : ''}}>{{$value->name}}</option>
+                  <option value="{{$value->id}}" {{ (!empty($selected_role) && in_array($value->id, $selected_role))  ? 'selected' : ''}}>{{$value->role_name}}</option>
                   @endforeach
                 </select>
               </div>
             </div>
-          </div>
 
-          @if($is_student)
-          @if(!empty($program_students->program_id))
-          <input type="hidden" name="hidden_program_id" value="{{$program_students->program_id}}">
-          @endif
-          <div class="row">
+            @if($is_student)
+            @if(!empty($program_students->program_id))
+            <input type="hidden" name="hidden_program_id" value="{{$program_students->program_id}}">
+            @endif
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.rollNo') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="roll_no" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="roll_no" maxlength="16" @if(!empty($program_students->roll_no)) value="{{$program_students->roll_no}}" @else value="{{old('roll_no')}}" @endif />
+                <input required type="text" id="roll_no" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="roll_no" maxlength="16" @if(!empty($program_students->roll_no)) value="{{$program_students->roll_no}}" @else value="{{old('roll_no')}}" @endif />
               </div>
             </div>
+            @if(empty($program_students->program_id))
+
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Programs') }} </label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Programs') }} <span class="text-danger">*</span></label>
                 <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($programs as $program)
@@ -153,13 +155,30 @@
                 </select>
               </div>
             </div>
-          </div>
-          @else
-          <div class="row">
+
+            @else
+            @if($term_id == $program_students->term_id)
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Programs') }} <span class="text-danger">*</span></label>
+                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @foreach ($programs as $program)
+                  <option value="{{ $program->program_id }}" {{ (!empty($program_students->program_id) && $program->program_id==$program_students->program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+            @else
+            <input type="hidden" name="program_id" id="program_id" value="{{!empty($program_students->program_id) ? $program_students->program_id : ''}}">
+
+            @endif
+            @endif
+            @else
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="employee_id" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="employee_id" maxlength="16" @if(!empty($employeeDetails->employee_id)) value="{{$employeeDetails->employee_id}}" @endif />
+                <input type="text" id="employee_id" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="employee_id" maxlength="16" @if(!empty($employeeDetails->employee_id)) value="{{$employeeDetails->employee_id}}" @else value="{{old('employee_id')}}" @endif />
               </div>
             </div>
             <div class="col-md-4">
@@ -167,14 +186,17 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Availability') }} </label>
                 <select id="availability" name="availability" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
+
+                  @php $selected_availability = isset($employeeDetails->availability) ? $employeeDetails->availability : old('availability'); @endphp
+
                   @foreach(AVAILABILITY as $key=>$value)
-                  <option value="{{$key}}" {{ (!empty($employeeDetails->availability) && $employeeDetails->availability == $key) ? 'selected' : '' }}>{{$value}}</option>
+                  <option value="{{$key}}" {{ (!empty($selected_availability) && $selected_availability == $key) ? 'selected' : '' }}>{{$value}}</option>
                   @endforeach
                 </select>
               </div>
             </div>
+            @endif
           </div>
-          @endif
 
           <div class="col-md-12">
             <div class="form-group mb-3">

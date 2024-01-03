@@ -1,0 +1,1 @@
+RENAME TABLE `arivoo`.`adm_tran_program_course` TO `arivoo`.`adm_tran_program_course_20231213`;

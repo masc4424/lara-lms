@@ -1,4 +1,6 @@
 @extends(view_admin.'/layouts.master')
+@section('parent_url', '#')
+@section('parent_title', __('adminstaticword.Examinations'))
 @section('title', __('adminstaticword.ExamTemplate'))
 @section('body')
 
@@ -34,40 +36,13 @@
   </div>
 </div>
 
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <div class="col-md-6">
-        <div class="row">
-          <div class="col-md-5">
-            <select id="schedule_type" name="schedule_type" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-              <option value="">Schedule Type</option>
-              <option value="npt">Time Doesn't Pause</option>
-              <option value="pt">Time cant be Paused</option>
-              <option value="nt">No Timer</option>
-            </select>
-          </div>
-          <div class="col-md-5">
-            <select id="exam_template_type" name="exam_template_type" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Results" style="width:100%">
-              <option value="">Exam Type</option>
-              <option value="ns">Non-Sectional</option>
-              <option value="snt">Sectional whith No Time Limit</option>
-              <option value="nt">Sectional with Time Limit</option>
-            </select>
-          </div>
-        </div>
-      </div>
-      
-    </div>
-  </div>
-</div>
 
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th><input type="checkbox" name=""></th>
+          <th></th>
           <th>{{ __('adminstaticword.ExamTemplate') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
      
@@ -85,7 +60,7 @@
 <script>
 var page = "{{__('adminstaticword.ExamTemplate')}}",
     ajaxUrl = "{{route('exam_template')}}",
-    ajaxUpdateStatusUrl = "";
+    ajaxUpdateStatusUrl = "{{route('exam_template.change_status')}}";
 </script>
 <script src='{{asset(theme."assets/page/exam_template_new.js")}}'></script>
 @endsection

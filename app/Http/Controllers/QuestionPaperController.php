@@ -59,7 +59,7 @@ class QuestionPaperController extends Controller
   public function Create(Request $request)
   {
 
-    if($request->submit || $request->ajax()) {
+    if($request->isMethod('post') || $request->ajax()) {
 
 
       $validator = Validator::make($request->all(), [
@@ -203,7 +203,7 @@ class QuestionPaperController extends Controller
     $this->data['title']="Integrate Formate";
 
 
-    if($request->submit || $request->ajax()) {
+    if($request->isMethod('post') || $request->ajax()) {
 
 
       $validator = Validator::make($request->all(), [
@@ -336,7 +336,7 @@ class QuestionPaperController extends Controller
   public function delete(Request $request,$question_paper_master_id)
   {
     
-    if($request->submit)
+    if($request->isMethod('post'))
     {
 
       DB::beginTransaction();
@@ -743,7 +743,7 @@ class QuestionPaperController extends Controller
     $this->data['title']="Integrate Formate";
 
 
-    if($request->submit || $request->ajax()) {
+    if($request->isMethod('post') || $request->ajax()) {
 
 
       $validator = Validator::make($request->all(), [
@@ -913,7 +913,7 @@ class QuestionPaperController extends Controller
       $this->data['dt_ajax_url'] = route('question_paper.integratedQuestionGetAjax',$question_paper_master_id);
       $this->data['columnSort'] =  $columnSort;
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       
    

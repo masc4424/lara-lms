@@ -66,7 +66,7 @@
   @if($course_id)
   <div class="col-md-3 offset-md-1 mb-3">
     <div class="form-group float-end">
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open"  data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}" id="button_course_performance">
         <i class="ti ti-download me-1"></i>Download Report
       </a>
     </div>
@@ -75,8 +75,8 @@
 </form>
 @if($course_id)
 <div class="card text-center">
-  <div class="card-body">
-    <div class="card mb-3">
+  <div class="card-body" id="course-performance">
+    <div class="card mb-3" id="canvas-line-area-chart">
       <div class="card-body pt-2">
         <canvas id="lineAreaChart" class="chartjs" data-height="450"></canvas>
       </div>
@@ -155,6 +155,7 @@
   var chartData = JSON.parse('{!!$chartData!!}');
   var columns = [0,1];
 </script>
+<script type="text/JavaScript" src="https://cdnjs.cloudflare.com/ajax/libs/jQuery.print/1.6.0/jQuery.print.js"></script>
 <script src='{{asset(theme."assets/page/student/report_course.js?v=".time())}}'></script>
 @endsection
 

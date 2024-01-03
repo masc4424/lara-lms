@@ -1,7 +1,6 @@
 @extends(view_admin.'/layouts.master')
 
-@section('parent_title', __('adminstaticword.Curriculum'))
-@section('parent_url', __('#'))
+
 
 
 @section('title', __('adminstaticword.Terms'))
@@ -37,14 +36,68 @@
   </div>
 </div>
 
+
+<div class="row g-2 mb-2">
+  <!-- <div class="col-md-2 mb-2">
+    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+      <i class="ti ti-eye me-1"></i>Show Report
+    </button>
+  </div> -->
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+
+          
+
+            <div class="col-md-4 mb-4">
+              <input type="text" name="term_name" id="term_name" value="" placeholder="Name" class="form-control" maxlength="15">
+            </div>
+
+           
+         
+           
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('terms.index')}}" data-page="{{__('adminstaticword.Term')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th></th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.id') }}</th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.ExpiresOn') }}</th>
+          <th>{{ __('adminstaticword.Active') }} {{ __('adminstaticword.For') }} {{ __('adminstaticword.Admission') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

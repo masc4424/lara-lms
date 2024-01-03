@@ -8,9 +8,10 @@ $(function () {
     var config = {
       url: ajaxAnnouncementUrl,
       language: {
-        searchPlaceholder: "Search announcement here",
+        searchPlaceholder: "Search announcement ",
       },
       columns: [
+        {data: 'announcements_id', width: '5%'},
         {data: 'title', name: 'title', width: '20%'},
         {data: 'created_by', name: 'created_by', width: '20%'},
         {data: 'section_name', name: 'section_name', width: '20%'},
@@ -19,7 +20,19 @@ $(function () {
       ],
       columnDefs: [
         {
-          targets: 3,
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 4,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -35,11 +48,14 @@ $(function () {
           }
         },
         { 
-          targets: 4, 
+          targets: 5, 
           orderable:  false
         }
       ],
-      order: []
+      order: [],
+      select: {
+        style: 'multi'
+      }
     };
     loadDT(dt_ajax_table, config);
   }
@@ -138,9 +154,9 @@ $(function () {
       name: {
         required: true,
       },
-      section_id: {
-        required: true,
-      },
+      // section_id: {
+      //   required: true,
+      // },
       publish_on: {
         required: true,
       },
@@ -254,9 +270,10 @@ $(function () {
     });    
   });
 
-  $(document).on('change', '#sort_by', function() {
+  $(document).on('change', '.announcement_search', function() {
     config.data = {
-      sortby: $(this).val(),
+      sortby: $('#sort_by').val(),
+      section_id: $('#section_id').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);

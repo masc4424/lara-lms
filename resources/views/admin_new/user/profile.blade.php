@@ -45,6 +45,15 @@
           {{ __('adminstaticword.Account') }}
         </a>
       </li>
+      <li class="nav-item me-2" role="presentation">
+        <a class="nav-link" 
+          href="{{$course_details}}" 
+          aria-selected="true" 
+          tabindex="-1">
+          <i class="tf-icons ti ti-book ti-xs me-1"></i>
+          {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}
+        </a>
+      </li>
       <li class="nav-item" role="presentation">
         <a class="nav-link" 
           href="{{$route_security}}" 
@@ -71,14 +80,14 @@
             <h6>Profile Details</h6>
           </div>
           <div class="d-flex align-items-start align-items-sm-center gap-4">
-            @if(!empty($row->user_img))
+            @if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img))
               <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
             <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @endif
             <div class="button-wrapper">
               <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
-                <span class="d-none d-sm-block">@if(!empty($row->user_img)) Update @else Add @endif photo</span>
+                <span class="d-none d-sm-block">@if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img)) Update @else Add @endif photo</span>
                 <i class="ti ti-upload d-block d-sm-none"></i>
                 <input type="file" id="upload" name="user_img" class="account-file-input" hidden="" accept="image/png, image/jpeg">
               </label>

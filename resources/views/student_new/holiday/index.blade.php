@@ -21,7 +21,7 @@
 @php Session::forget('success'); @endphp
 @endif
 
-<div class="row">
+<!-- <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
       <div class="col-md-2">
@@ -35,18 +35,66 @@
      
     </div>
   </div>
+</div> -->
+
+<!-- ========================= -->
+
+
+<div class="row g-2 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          
+          <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <input type="search" class="form-control" placeholder="Name" name="holiday_name" id="holiday_name" aria-controls="DataTables_Table_0" maxlength="100">
+              </div>
+            </div>
+            
+            <div class="col-md-2 mb-3">
+              <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
+                <i class="ti ti-eye me-1"></i>Search
+              </button>
+              <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+              </a>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<!-- ====================== -->
 
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
-        <tr>
+        <tr>          
           <th>{{ __('adminstaticword.Start') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.End') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.Holiday') }} {{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Type') }}</th>
-        
+          <th>{{ __('adminstaticword.Type') }}</th>        
         </tr>
       </thead>
     </table>

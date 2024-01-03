@@ -45,16 +45,21 @@ class RoleModel extends Model
 			->where('hr.model_id',$user_id);
 
 			});
-			$result = $result->select('hr.role_id as role_id','roles.*','cr.role_name');
+			$result = $result->select('hr.role_id as role_id','roles.*');
 		}
 		else
 		{
-			$result = $result->selectRaw('"null" as role_id')->select('roles.*','cr.role_name');
-
+			$result = $result->selectRaw('"null" as role_id')->select('roles.*');
 		}
+		$result = $result->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name");
+
 		if($student_spacific=='y')
 		{
 			$result = $result->where('roles.student_specific','y');
+		}
+		else
+		{
+			$result = $result->where('roles.student_specific','n');
 		}
 		
 
@@ -68,6 +73,7 @@ class RoleModel extends Model
 		});
 		})
 		->where('roles.is_hidden', 'n')
+		->where('roles.is_active', 'y')
 		->get();
 
 		return $result;

@@ -1,0 +1,209 @@
+@section('title', 'Question Paper')
+@include('theme.head')
+<style type="text/css">
+.form-check-input, .form-check-label {
+    cursor: pointer;
+    display: flex;
+}
+</style>
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}">
+	<div class="bg-white">
+		<div class="card">
+			<div class="card-header bg-white">
+				<div class="row">
+					<div class="col-md-3">
+						<div class="logo">
+							@php
+							$setting = App\Setting::first();
+							@endphp
+							@if(Auth::user()->role=='admin')
+							<a href="{{ route('exam_setup') }}">
+							@else
+							<a href="{{ route('myexams.show') }}">
+							@endif
+							<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
+							</a>
+						</div>
+					</div>
+					<div class="col-md-6 mt-2">
+						<div class="exam-information text-center">
+							<p>
+								<strong class="text-uppercase">{{$exam_session['exam_name']}}</strong>
+								@if($exam_settings->schedule_type !='nt')
+								<span id="exam_timer_container"><span class="ml-3" id="exam_timer">{{$exam_session['duration']}}</span> mins left</span>
+								@endif
+							</p>
+						</div>
+					</div>
+					<div class="col-md-3 mt-3 mt-md-0 text-md-right text-sm-center">
+						<div class="student-information">
+							<p>
+								@if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents('images/user_img/'.Auth::user()['user_img']))
+									<img src="{{ url('/images/user_img/'.Auth::User()->user_img) }}" class="circle" alt="">
+								@else
+										<img src="{{ asset('images/default/user.jpg')}}"  class="circle" alt="">
+								@endif
+								<span class="ml-2">{{Auth::user()->fname}} {{Auth::user()->lname}}</span>
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="card-body exam-card-body">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="vertical-tabs paper-group mb-60">
+							<ul class="nav nav-tabs mx-auto" role="tablist">
+								<li>
+									<div class="upload-btn-wrapper d-none">
+										<form class="examination" id="examination_file_upload" name="examination_file_upload" method="post" action="{{ route('myexams.upload_answer_file') }}" enctype="multipart/form-data">
+											<button type="button" class="btn btn-primary btn-question-action" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
+											@if($all_question_one_file_upload)
+											<i class="fa fa-exchange"></i> Change file
+											@else
+											<i class="fa fa-upload"></i> Upload a file
+											@endif	
+											</button>
+											<div class="text-center" id="uploaded_file">{{str_replace('student_ans_files/', ' ', $all_question_one_file_upload)}}</div>
+											<input class="exam-upload-file" name="all_question_one_file_upload" type="file">
+										</form>
+									</div>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div class="clearfix"></div>
+
+				<div class="question-wrapper">
+					<div class="exam-question-overview-section open">
+						<div class="overview-toggle-btn">
+							<i class="fa fa-chevron-right"></i>
+						</div>
+						<div class="card-header question-overview text-uppercase text-center">{{ __('frontstaticword.QuestionOverview') }}</div>
+						<div class="card-text">
+							<div class="exam_question_btn_container exam-question-all-btn single-paper">
+								<div class="exam-question-all-btn-desc mb-3">
+									<div class="row">
+										<div class="col-sm-6"><button type="button" class="btn btn-question-number-block-static btn-not-answered">0</button> {{ __('frontstaticword.Not') }} {{ __('frontstaticword.Answered') }}</div>
+										<div class="col-sm-6"><button type="button" class="btn btn-question-number-block-static btn-current">0</button> {{ __('frontstaticword.Currently_at') }}</div>
+									</div>
+									<div class="row">
+										<div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-answered">0</button> {{ __('frontstaticword.Answered') }}</div>
+										<div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-not-answered">0</button> {{ __('frontstaticword.Marked') }}</div>
+									</div>
+									<div class="row">
+										<div class="col-sm-12 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-answered">0</button> {{ __('frontstaticword.MarkedAndAnswered') }}</div>
+									</div>
+								</div>
+								@if($exam_settings->question_navigation=='y')
+								<div class="row question-navigation">
+									@foreach($examination_questions as $question)
+									<div class="col-sm-2">
+										<button type="button" data-question-btn-id="{{$question->sequence_number}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$question->sequence_number}}</button>
+									</div>
+									@endforeach
+								</div>
+								@endif   
+							</div>
+						</div>
+					</div>
+					<div class="exam-question-section">
+						@foreach($examination_questions as $question)
+						<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$question->examination_configuration_details_id}}">
+							@include('front.exam_paper_question_ais', [$question])
+						</div>
+						@endforeach
+					</div>
+				</div>
+				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
+					<div class="row">
+						<div class="col-md-2 col-sm-12 text-md-left">
+							<button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="prev"><i class="fa fa-chevron-left mr-2"></i> {{ __('frontstaticword.Previous') }}</button>
+						</div>
+						<div class="col-md-5 col-sm-12 text-md-center">
+							<button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>
+							<button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button>
+						</div>
+						<div class="col-md-2 col-sm-12 text-md-right">
+							<button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="next">{{ __('frontstaticword.Next') }} <i class="fa fa-chevron-right ml-2"></i></button>
+						</div>
+						<div class="col-md-3 text-md-right">
+							<button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" id="instruction"><i class="fa fa-info-circle"></i></button>
+							@if($exam_settings->schedule_type=='pt')
+							<button type="button" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-1" id="pause_time"><i class="fa fa-pause mr-1"></i>{{ __('frontstaticword.PauseExam') }}</button>
+							@else
+								@if(Auth::user()->role=='admin')
+								<a href="{{ route('exam_setup') }}" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-1"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}</a>
+								@else
+								<a href="{{ route('myexams.show') }}" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-1"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}</a>
+								@endif
+							@endif
+							<button type="button" class="btn btn-primary btn-save-finish btn-question-action-2 mb-2" id="save_finish"><i class="fa fa-check-circle-o mr-1"></i> {{ __('frontstaticword.SubmitExam') }}</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Modal -->
+<div class="modal fade" id="MarkReviewModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title" id="exampleModalLabel">{{ __('frontstaticword.WriteYourReview') }}</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+				<div class="form-group">
+					<label for="message-text" class="col-form-label" id="review_question"></label>
+					<textarea class="form-control mt-3" id="exam_question_review" name="exam_question_review" rows="6" placeholder="Write your review"></textarea>
+				</div>
+      </div>
+      <div class="modal-footer">
+				<button type="button" class="btn btn-secondary btn-question-action btn-clear-review" data-dismiss="modal"><i class="fa fa-eraser mr-1"></i> Clear Review</button>
+        <button type="button" class="btn btn-primary btn-question-action btn-submit-review"><i class="fa fa-floppy-o mr-1"></i> {{ __('frontstaticword.SaveAndMarkReview') }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="InstructionModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title" id="exampleModalLabel">Instruction for Online Examination</h4>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<section class="exam-instruction instruction-body pb-3">
+					<div class="bg-white">
+						<div class="card">
+							<div class="card-body">
+								<h5 class="card-title">Please read the instruction carefully</h5>
+								<div class="card-text">
+									@include('front.exam_instruction_popup', compact('exam_session'))
+								</div>  
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal"><i class="fa fa-close mr-1"></i> {{ __('frontstaticword.close') }}</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="clearfix"></div>
+@include('theme.scripts')
+<script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
+<script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>

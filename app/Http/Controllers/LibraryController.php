@@ -58,12 +58,16 @@ class LibraryController extends Controller
 
 
     if ($request->ajax()) {
-  
+    try{
+
+
     $exam_templates = new LibraryModel;
     $exam_templates = $exam_templates->leftJoin('adm_tran_library_course as lcs','lcs.library_id','adm_mst_library.library_id');
-    if($request->courseId)
+    if($request->course_id)
     {
-      $exam_templates = $exam_templates->where('lcs.library_course_id',$request->courseId);
+
+      $exam_templates = $exam_templates->where('lcs.courses_id',$request->course_id)
+      ->WhereNotNull('lcs.library_course_id');
     }
     $exam_templates = $exam_templates->where('adm_mst_library.client_id',Auth::User()->client_id);
     $programs = $exam_templates->selectRaw("adm_mst_library.*")->groupBy('lcs.library_id')->get();
@@ -97,12 +101,18 @@ class LibraryController extends Controller
               })
               ->rawColumns(['action','checkbox'])
               ->make(true);
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
     }
 
     else
     {
       $this->data['course_list'] = LibraryCourseModel::getCourseList();
       //dd($this->data['course_list']);
+      $this->data['courses'] = Course::getClientCourse();
 
       $this->data['exam_config_ajax_url'] = route('library');
 
@@ -117,11 +127,11 @@ class LibraryController extends Controller
 
     $this->data['course_list'] = Course::getInfo();
 
-    //dd($request->input());
+ 
    
 
     if($request->isMethod('post')){
-   
+
       $validator = Validator::make($request->all(), [
         'name' => ['required',Rule::unique('adm_mst_library')->where('client_id',Auth::User()->client_id)],
        
@@ -149,7 +159,6 @@ class LibraryController extends Controller
           
         }
       }
-
       
       DB::beginTransaction();
       try {
@@ -164,26 +173,29 @@ class LibraryController extends Controller
         ];
         $insertId = LibraryModel::insertGetId($saveData);
 
-
         $courses_id_array = $request->input('courses_id');
+        $insertLibraryCourseSubject = false;
+
+        if(isset($courses_id_array) && !empty($courses_id_array)){
+
+        
        
+          foreach ($courses_id_array as $key => $value) {
 
-        //dd($request->input());
+            $courseSubject[]=[
+              'library_id'=>$insertId,
+              'courses_id'=>$value,
+            
+              'client_id'=>Auth::User()->client_id,
+              'created_by'=>Auth::User()->id
+            ];
+          }
 
-        foreach ($courses_id_array as $key => $value) {
+          
+          $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
 
-          $courseSubject[]=[
-            'library_id'=>$insertId,
-            'courses_id'=>$value,
-           
-            'client_id'=>Auth::User()->client_id,
-             'created_by'=>Auth::User()->id
-          ];
+        
         }
-        $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
-
-
-
 
         if($insertId || $insertLibraryCourseSubject)
         {
@@ -208,7 +220,9 @@ class LibraryController extends Controller
 
       }
       catch(\Throwable  $e){ 
-   
+
+        dd($e);
+    
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('library'));
@@ -227,24 +241,12 @@ class LibraryController extends Controller
  
   public function edit(Request $request,$library_id)
   {
-
-
-
     $this->data['per_info'] = LibraryModel::getInfo($library_id);
 
     $this->data['course_subject'] = LibraryCourseModel::getInfo($library_id);
-
-
-   
-
     $this->data['course_list'] = Course::getInfo();
 
-
-
-
     if($request->isMethod('post')) {
-
-
    
       $validator = Validator::make($request->all(), [
         'name' => ['required',Rule::unique('adm_mst_library')->ignore($library_id,'library_id')->where('client_id',Auth::User()->client_id)],
@@ -269,7 +271,6 @@ class LibraryController extends Controller
         }
       }
 
-      
       DB::beginTransaction();
       try {
 
@@ -283,19 +284,25 @@ class LibraryController extends Controller
 
 
         $courses_id_array = $request->input('courses_id');
+        $insertLibraryCourseSubject = false;
 
+        if(isset($courses_id_array) && !empty($courses_id_array)){
 
-        foreach ($courses_id_array as $key => $value) {
-          $courseSubject[]=[
-            'library_id'=>$library_id,
-            'courses_id'=>$value,
-           
-            'client_id'=>Auth::User()->client_id,
-             'created_by'=>Auth::User()->id
-          ];
+          foreach ($courses_id_array as $key => $value) {
+            $courseSubject[]=[
+              'library_id'=>$library_id,
+              'courses_id'=>$value,
+            
+              'client_id'=>Auth::User()->client_id,
+              'created_by'=>Auth::User()->id
+            ];
+          }
+          
+          $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
+
+        }else {
+          LibraryCourseModel::preRecodeDelete($library_id);
         }
-        LibraryCourseModel::preRecodeDelete($library_id);
-        $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
 
 
         if($insertId||$insertLibraryCourseSubject)
@@ -308,7 +315,7 @@ class LibraryController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>'']));
             return redirect(Route('library'));
           }
          
@@ -377,7 +384,7 @@ class LibraryController extends Controller
   public function delete(Request $request,$library_id)
   {
     
-    if($request->submit)
+    if($request->isMethod('post'))
     {
 
       DB::beginTransaction();
@@ -439,7 +446,7 @@ class LibraryController extends Controller
     $this->data['total_question'] = QuestionModel::getLibraryIntregateQuestionCount($library_id,1);
     
    
-    if($request->submit)
+    if($request->isMethod('post'))
     {
 
       $validator = Validator::make($request->all(), [
@@ -550,7 +557,7 @@ class LibraryController extends Controller
     $this->data['per_info'] = LibraryModel::find($library_id);
 
 
-    if($request->submit) {
+    if($request->isMethod('post')) {
 
       if($request->input('submit') == 'delete')
       {
@@ -727,19 +734,28 @@ class LibraryController extends Controller
           $records["customActionMessage"] = "Group action has been successfully completed. Well done!";
       }
 
+
+
       $questions = new QuestionModel;
 
 
      
       $questions =$questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id')
-        ->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id')
-        ->Join('adm_tran_library_course as lcs',function($join) use ($library_id){
-            $join->on('lcs.courses_id','tqt.courses_id')
-          
-            ->where('lcs.library_id',$library_id);
-          })
+        ->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
 
-        ->leftJoin('adm_trn_library_integrate_question as qpiq',function($join) use ($library_id){
+
+
+        if(LibraryCourseModel::where('library_id',$library_id)->count())
+        {
+    
+          $questions =$questions->Join('adm_tran_library_course as lcs',function($join) use ($library_id){
+          $join->on('lcs.courses_id','tqt.courses_id')
+          ->where('lcs.library_id',$library_id);
+          });
+        }
+       
+
+        $questions =$questions->leftJoin('adm_trn_library_integrate_question as qpiq',function($join) use ($library_id){
             $join->on('qpiq.question_id','adm_tran_question.question_id')->where('qpiq.library_id',$library_id);
           });
 
@@ -1064,7 +1080,7 @@ class LibraryController extends Controller
   public function removeIntegratedQuestion(Request $request,$library_integrate_question_id)
   {
 
-    if($request->submit)
+    if($request->isMethod('post'))
     {
       $per_info=LibraryIntegrateQuestionModel::find($library_integrate_question_id);
       DB::beginTransaction();

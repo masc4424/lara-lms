@@ -173,7 +173,9 @@ $( document ).ready(function() {
       eventTitleHtml.innerHTML = eventToUpdate.title;
       eventType.innerHTML = eventToUpdate.extendedProps.routine_type=='on' ? '<small class="badge bg-label-success">Online Class</small>' : '<small class="badge bg-label-secondary">Offline Class</small>';
       btnJoin.innerHTML = '';
-      if(eventToUpdate.extendedProps.routine_type=='on') {
+      let startDiff = moment().diff(eventToUpdate.start, 'minutes');
+      let endDiff = moment().diff(eventToUpdate.end, 'minutes');
+      if(eventToUpdate.extendedProps.routine_type=='on' && startDiff>=0 && endDiff<=0) {
         var joinLink = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
         btnJoin.innerHTML = '<a href="'+joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2">Join</a>';
       }
@@ -433,10 +435,52 @@ $( document ).ready(function() {
     function removeEvent(eventId) {
       // ? Delete existing event data to current events object and refetch it to display on calender
       // ? You can write below code to AJAX call success response
-      currentEvents = currentEvents.filter(function (event) {
-        return event.id != eventId;
+      Swal.fire({
+        title: 'Are you sure you want to remove this schedule ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No',
+        customClass: {
+          confirmButton: 'btn btn-primary me-3',
+          cancelButton: 'btn btn-label-secondary'
+        },
+        buttonsStyling: false
+      }).then(function (result) {
+        if (result.value) {
+          $.ajax({
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            url: APP_URL+'/routine/delete',
+            data: {id:eventId},
+            type: 'POST',
+            success: function(response) {
+              if(response.error) {
+                toastr.error(response.error);
+              } else {
+                calendar.refetchEvents();
+                Swal.fire({
+                  title: response.success,
+                  text:  response.success_details,
+                  icon: 'success',
+                  customClass: {
+                    confirmButton: 'btn btn-primary'
+                  },
+                  buttonsStyling: false
+                }); 
+              }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+              toastr.error("Something went wrong! Please try again");
+            }
+          });
+        }
       });
-      calendar.refetchEvents();
+      // currentEvents = currentEvents.filter(function (event) {
+      //   return event.id != eventId;
+      // });
+      // calendar.refetchEvents();
 
       // ? To delete event directly to calender (won't update currentEvents object)
       // removeEventInCalendar(eventId);

@@ -18,6 +18,7 @@ return [
     'Currency' => 'Currency',
     'Course' => 'Course',
     'Courses' => 'Courses',
+    'CourseTemplate' => 'Course Template',
     'Category' => 'Categories',
     'SubCategory' => 'Sub Categories',
     'ChildCategory' => 'Child Categories',
@@ -941,9 +942,51 @@ return [
     'ClientSecret'=>'Client Secret',
     'OnlineClass'=>'Online Class',
     'BulkAction' => 'Bulk Action',
+    
+    'ShowFilesstaff'=> 'Staff',
+    'ShowFilesteacher'=> 'Teacher',
+    'ShowFilesstudent'=> 'Student',
+
+    'BulkActionFilesUploaded' => 'Files Uploaded',
+    'BulkActionUploadedBy' => 'Files Uploaded By',
+    'BulkActionFilesUploadedOn' => 'Files Uploaded On',
+    'BulkActionDataStatus' => 'Data Status',
+
+    'BulkActionUploadeddataName'=>'Name',
+    'BulkActionUploadeddataEmail'=>'Email',
+    'BulkActionUploadeddataMobile'=>'Mobile',
+    'BulkActionUploadeddataError'=>'Error',
+
+   
+
+
+
+
+
     'data_information'=>'Step of LMS',
     'Breadcrumbs'=>'Breadcrumbs',
     'Step'=>'Step',
+
+    'YourScore' => 'Your Score',
+    'Correct' => 'Correct',
+    'In' => 'In',
+    'Attempted' => 'Attempted',
+    'Not' => 'Not',
+    'Taken' => 'Taken',
+    'ExaminationResult' => 'Examination Result',
+
+    'File' => 'File',
+    'Quiz' => 'Quiz',
+    'quiz_settings' => 'Quiz Settings',
+    'Assignment_setting' => 'Assignment Settings',
+
+    'Admission' => 'admission',
+    'Assign_student' => 'Assign Student',
+    'blukImportConfiguration' => 'Bluk Import Configuration',
+    'type' => 'Type',
+    'fild' => 'Field',
+    'decidetorecord' => 'Decide to record'
+
 
 
 

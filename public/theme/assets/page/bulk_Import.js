@@ -154,7 +154,7 @@ $(function () {
           $('.modal[data-id="commonModal"]').modal('hide');
         } else {
           //$('.modal[data-id="commonModal"] form').attr('id','stfFrm');
-          //$('.modal[data-id="commonModal"] form').attr('action',data.action);
+          $('.modal[data-id="commonModal"] form').attr('action',data.action);
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
@@ -170,7 +170,79 @@ $(function () {
   });
 
   // validation
-
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      //return true;  
+      //var data = $(form).serialize();
+      var formData = new FormData(document.getElementById("validation-form"));
+      $.ajax({
+        url: $(form).attr('action'),
+        data: formData,
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+            //loadDT(dt_ajax_table, config);
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+      role: {
+      required: true,
+      },
+      formFile: {
+      required: true,
+      //extensionempty: 'xls|xlsx'
+      },
+    },
+    messages: {
+        role: {
+        required: "Please select role",
+        },
+        formFile: {
+        required: "Please select upload .xls file",
+        //extensionempty:"Please select .xls file",
+        },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
 
 
 
