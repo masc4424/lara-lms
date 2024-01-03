@@ -7,13 +7,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Passport\Client;
 use Laravel\Passport\HasApiTokens;
 use Laravel\Passport\Token;
 use Laravel\Passport\RefreshToken;
+use App\Mail\WelcomeUser;
 use App\User;
 use App\Setting;
-use Mail;
 use Validator;
 use Hash;
 
@@ -118,6 +119,13 @@ class LoginController extends BaseController
 						$logo = $config->logo;
 						$email = $config->wel_email;
 						$company = $config->project_title;
+
+						// $mail_data = [
+						// 	'fname' => 'Avik',
+						// 	'email' => $user->email,
+						// 	'password' => '12345'
+						// ];
+						// Mail::to($user->email)->send(new WelcomeUser($mail_data));
 						Mail::send('forgotemail', ['code' => $code, 'logo' => $logo, 'company'=>$company], function($message) use ($user, $email) {
 								$message->from($email)->to($user->email)->subject('Reset Password Code');
 						});
