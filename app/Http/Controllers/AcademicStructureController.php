@@ -40,7 +40,13 @@ class AcademicStructureController extends Controller
 														</form>
                           </div>
                         </div>';
-                $btn.= '<a href="'.route('academic_structure.group.update',$row->academic_group_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                if(permissionCheck(['academic_structure_group_edit','All Permission']))
+                {
+                  $btn.= '<a href="'.route('academic_structure.group.update',$row->academic_group_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                }
+                
+
+
                 return $btn;
               })
               ->rawColumns(['action'])

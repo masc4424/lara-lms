@@ -97,6 +97,7 @@
     },
     "autoload": {
         "files": [
+            "app/Helpers.php",
             "app/Helpers/SeoHelper.php",
             "app/Helpers/Tracker.php",
             "app/Helpers/TwilioMsg.php",
