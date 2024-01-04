@@ -29,22 +29,22 @@ class RoutineModel extends Model
                             ->orWhereNull('cs.course_id');
                     })
                     ->where('cs.user_id',$user_id);
-        if($termId) 
-        {
-            $classDetails = $classDetails->where('routine_head.term_id',$termId);
-        }
-        if($programId) 
-        {
-            $classDetails = $classDetails->where('routine.program_id',$programId);
-        }
-        if($status=='completed')
-        {
-            $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
-        }
-        else
-        {
-            $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.start_time) >= Now()");
-        }
+        // if($termId) 
+        // {
+        //     $classDetails = $classDetails->where('routine_head.term_id',$termId);
+        // }
+        // if($programId) 
+        // {
+        //     $classDetails = $classDetails->where('routine.program_id',$programId);
+        // }
+        // if($status=='completed')
+        // {
+        //     $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
+        // }
+        // else
+        // {
+        //     $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.start_time) >= Now()");
+        // }
         
         return $classDetails->selectRaw("
                         CONCAT(routine.date, 'T', routine_head.start_time) as date,
