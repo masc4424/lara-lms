@@ -170,7 +170,6 @@ class HomeController extends BaseController
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
-
 		try {
 			$programId = $request->programId;
 			$termId = $request->termId;
@@ -220,16 +219,12 @@ class HomeController extends BaseController
 					]
 				]
 			];
-
 			$this->data = $data;
-
 			return $this->sendResponse($this->data,'', 'array');
-
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
 		}
-
 	}
 
 	public function getContinuedCourses(Request $request){
