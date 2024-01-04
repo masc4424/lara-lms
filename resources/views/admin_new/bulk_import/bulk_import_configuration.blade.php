@@ -71,7 +71,7 @@
 
             </td>
             <td>
-                 <select id="field_name_1" name="field_name[]" class="form-select select2 field_name"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                 <select id="field_name_{{$sl}}" name="field_name[]" class="form-select select2 field_name validate-same" data-row="{{$sl}}"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
                     <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($field_name as $key => $val)
                     <option value="{{ $key }}" {{(isset($val_select_data) && ($val_select_data->field_name==$key)) ? 'selected="selected"' : ''}}>{{ $val }}</option>
@@ -80,7 +80,7 @@
             </td>
             <td>
 
-              <select id="field_type_1" name="field_type[]" class="form-select select2  field_type"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
+              <select id="field_type_{{$sl}}" name="field_type[]" class="form-select select2 field_type validate-same" data-row="{{$sl}}"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
                     <option value="">{{ __('adminstaticword.Select') }}</option>
                     @foreach ($select_type as $type_key => $type_val)
                     <option value="{{ $type_val->rule_id }}" {{(isset($val_select_data) && ($val_select_data->rule_id==$type_val->rule_id)) ? 'selected="selected"' : ''}}>{{ $type_val->rule_name }}</option>
@@ -88,7 +88,7 @@
                   </select>
             </td>
             <td class="text-center">
-                <select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="{{ __('adminstaticword.Select') }}">
+                <select id="decidetorecord_{{$sl}}" name="decidetorecord[]" class="form-select"  data-placeholder="{{ __('adminstaticword.Select') }}">
                     <option value="n" {{(isset($val_select_data) && ($val_select_data->status=='n')) ? 'selected="selected"' : ''}}>No</option>                 
                     <option value="y" {{(isset($val_select_data) && ($val_select_data->status=='y')) ? 'selected="selected"' : ''}}>Yes</option>                    
                 </select>
@@ -105,7 +105,7 @@
           <tr>
             <td>{{$sl += 1}}.<input type="text" id="validation_id" name="validation_id[]" value="new" hidden></td>
             <td>
-                 <select id="field_name_1" name="field_name[]" class="form-select select2  field_name"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                 <select id="field_name_1" name="field_name[]" class="form-select select2 field_name validate-same"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
                     <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($field_name as $key => $val)
                     <option value="{{ $key }}">{{ $val }}</option>
@@ -113,7 +113,7 @@
                   </select>
             </td>
             <td>
-              <select id="field_type_1" name="field_type[]" class="form-select select2  field_type"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
+              <select id="field_type_1" name="field_type[]" class="form-select select2 field_type validate-same"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
                     <option value="">{{ __('adminstaticword.Select') }}</option>
                     @foreach ($select_type as $type_key => $type_val)
                     <option value="{{ $type_val->rule_id }}">{{ $type_val->rule_name }}</option>
@@ -192,7 +192,20 @@ $(document).ready(function(){
   });
 });
 
+$(document).on('change','.validate-same', function () {
+  var current = $(this),
+      row = $(this).data('row'),
+      fieldName = $("#field_name_"+row).val(),
+      fieldType = $("#field_type_"+row).val();
 
+  $(".field_name").each(function() {
+    if($(this).data('row') != row && $(this).val() == fieldName && $("#field_type_"+$(this).data('row')).val() == fieldType)
+    {
+      toastr.error("Type "+$("#field_type_"+$(this).data('row')).find(":selected").text()+" already exists in "+$(this).find(":selected").text());
+      $(current).val('');
+    }
+  })
+});
 
 
 // $(document).on('change','.field_type', function () {
