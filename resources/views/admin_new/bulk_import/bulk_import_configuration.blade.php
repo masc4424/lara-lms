@@ -71,7 +71,7 @@
 
             </td>
             <td>
-                 <select id="field_name_1" name="field_name[]" class="form-select select2 copy-same country-state-city field_name"  data-placeholder="{{ __('adminstaticword.Select') }}">
+                 <select id="field_name_1" name="field_name[]" class="form-select select2 field_name"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
                     <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($field_name as $key => $val)
                     <option value="{{ $key }}" {{(isset($val_select_data) && ($val_select_data->field_name==$key)) ? 'selected="selected"' : ''}}>{{ $val }}</option>
@@ -80,7 +80,7 @@
             </td>
             <td>
 
-              <select id="field_type_1" name="field_type[]" class="form-select select2 copy-same country-state-city"  data-placeholder="{{ __('adminstaticword.Select') }}">
+              <select id="field_type_1" name="field_type[]" class="form-select select2  field_type"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
                     <option value="">{{ __('adminstaticword.Select') }}</option>
                     @foreach ($select_type as $type_key => $type_val)
                     <option value="{{ $type_val->rule_id }}" {{(isset($val_select_data) && ($val_select_data->rule_id==$type_val->rule_id)) ? 'selected="selected"' : ''}}>{{ $type_val->rule_name }}</option>
@@ -88,13 +88,13 @@
                   </select>
             </td>
             <td class="text-center">
-                <select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="{{ __('adminstaticword.Select') }}">                  
-                    <option value="y" {{(isset($val_select_data) && ($val_select_data->status=='y')) ? 'selected="selected"' : ''}}>Yes</option>
-                    <option value="n" {{(isset($val_select_data) && ($val_select_data->status=='n')) ? 'selected="selected"' : ''}}>No</option>
+                <select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="{{ __('adminstaticword.Select') }}">
+                    <option value="n" {{(isset($val_select_data) && ($val_select_data->status=='n')) ? 'selected="selected"' : ''}}>No</option>                 
+                    <option value="y" {{(isset($val_select_data) && ($val_select_data->status=='y')) ? 'selected="selected"' : ''}}>Yes</option>                    
                 </select>
             </td>
             <td class="text-center">
-                <a type="button" name="btn_rem" href="{{ route('bulkimport.getBulkImportDeleteRow',['slug' => $slug, 'fieldvalidation_id' => $val_select_data->fieldvalidation_id]) }}" class="btn btn-error"><i class="ti ti-x ti-xs"></i></a>
+                <a type="button" name="btn_rem" href="{{ route('bulkimport.getBulkImportDeleteRow',['slug' => $slug, 'fieldvalidation_id' => $val_select_data->fieldvalidation_id]) }}" class="btn btn-error btn_rem_del"><i class="ti ti-x ti-xs"></i></a>
             </td>
           </tr>
           @endforeach
@@ -105,7 +105,7 @@
           <tr>
             <td>{{$sl += 1}}.<input type="text" id="validation_id" name="validation_id[]" value="new" hidden></td>
             <td>
-                 <select id="field_name_1" name="field_name[]" class="form-select select2 copy-same country-state-city field_name"  data-placeholder="{{ __('adminstaticword.Select') }}">
+                 <select id="field_name_1" name="field_name[]" class="form-select select2  field_name"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
                     <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($field_name as $key => $val)
                     <option value="{{ $key }}">{{ $val }}</option>
@@ -113,7 +113,7 @@
                   </select>
             </td>
             <td>
-              <select id="field_type_1" name="field_type[]" class="form-select select2 copy-same country-state-city"  data-placeholder="{{ __('adminstaticword.Select') }}">
+              <select id="field_type_1" name="field_type[]" class="form-select select2  field_type"  data-placeholder="{{ __('adminstaticword.Select') }}" required>
                     <option value="">{{ __('adminstaticword.Select') }}</option>
                     @foreach ($select_type as $type_key => $type_val)
                     <option value="{{ $type_val->rule_id }}">{{ $type_val->rule_name }}</option>
@@ -121,11 +121,12 @@
                   </select>
             </td>
             <td class="text-center">
-                <select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="{{ __('adminstaticword.Select') }}">                  
-                    <option value="y">Yes</option>
+                <select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="{{ __('adminstaticword.Select') }}">
                     <option value="n">No</option>
+                    <option value="y">Yes</option>
                 </select>
             </td>
+            <td></td>
           </tr>
         @endif
 
@@ -183,7 +184,28 @@ $(document).on('click','#rem_qua',function(){
 });
 
 
+$(document).ready(function(){
+  $(".btn_rem_del").click(function(){
+    if (!confirm("Are you sure want to delete ?")){
+      return false;
+    }
+  });
+});
 
+
+
+
+// $(document).on('change','.field_type', function () {
+//     var val = $(this).val(); // get the value of the current changed select
+//     var i = $(this).index(); // get it's index (position in the group starting from 0)
+//     $('select:not(:eq('+i+'))').each(function () { // loop through each select 
+//         if ($(this).val() === val) { // check if the value of the next select 
+//                                      // is the same as the changed one
+//             alert($(this).index()+' has the same value'); 
+//             // alert the ones with the same value 
+//        }
+//     });
+// });
 </script>
 
 @endsection
