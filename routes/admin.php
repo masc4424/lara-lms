@@ -128,6 +128,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('/change-status','UserController@change_status')->name('user.change_status');
             Route::get('assigned-program/{id}','StudentController@assignedProgram')->name('student.assigned_program');
             Route::any('assign-course/{id}','StudentController@assignCourse')->name('student.assign_course');
+            Route::any('course_details/{id}','StudentController@courseDetails')->name('student.course_details');
         });
 
 
@@ -160,6 +161,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/permissionAdd','RoleController@permissionAdd')->name('role.permissionAdd');
             Route::any('/update-permission/{id}','RoleController@permissionUpdate')->name('role.update_permission');
             Route::any('/permissionRemove','RoleController@permissionRemove')->name('role.permissionRemove');
+
+            Route::any('/updateUserLastlogin/{role_id}','RoleController@updateUserLastlogin')->name('role.updateUserLastlogin');
+
+
         });
 
 
@@ -741,6 +746,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/getBulkImportRow','BulkImportContoller@getBulkImportRow')->name('bulkimport.getBulkImportRow');
 
             Route::any('/getBulkImportSubmit','BulkImportContoller@getBulkImportSubmit')->name('bulkimport.getBulkImportSubmit');
+
+            Route::any('/getBulkImportDeleteRow/{slug}/{fieldvalidation_id}','BulkImportContoller@getBulkImportDeleteRow')->name('bulkimport.getBulkImportDeleteRow');
+
+
+            Route::any('/blukImportConfiguration_ONE/{slug?}','BulkImportContoller@blukImportConfiguration_ONE')->name('bulkimport.blukImportConfiguration_ONE');
+            Route::any('/getBulkImportSubmit_ONE','BulkImportContoller@getBulkImportSubmit_ONE')->name('bulkimport.getBulkImportSubmit_ONE');
+
 
         });
 

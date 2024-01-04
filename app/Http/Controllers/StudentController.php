@@ -289,6 +289,13 @@ class StudentController extends Controller
             if($insertId)
             {
               DB::commit();
+
+              $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+              DB::select("update users set role=".$role_id." where id=".$data->id);
+
+              DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+
+         
               Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
               Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
               return redirect()->route('student.index');
@@ -303,7 +310,7 @@ class StudentController extends Controller
     
           }
           catch(Exception $e) {
-          
+         
             DB::rollback(); 
             return back();
           }
@@ -869,6 +876,7 @@ class StudentController extends Controller
         $this->data['route_list'] = route('student.index');
         $this->data['route_delete'] = route('student.delete', $id);
         $this->data['route_security'] = route('student.security', $id);
+        $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
         return view(view_admin.'.user.profile',$this->data);
@@ -927,6 +935,7 @@ class StudentController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
         $this->data['route_profile'] = route('student.profile', $id);
+        $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         return view(view_admin.'.user.security',$this->data);
@@ -1133,4 +1142,85 @@ class StudentController extends Controller
       Session::flash('success', trans('flash.UpdatedSuccessfully'));
       return redirect()->route('student.assigned_program',$id);
     }
+
+
+    /**
+     * Course Details Page.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function courseDetails(Request $request, $id)
+    {
+      if($request->isMethod('post')) 
+      {
+        $data = [
+          'new_password' => 'required|min:8',
+          'confirm_password'=>'required_with:new_password|same:new_password|min:8',
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) { 
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $user = User::where('id', $id)->first();
+          $input = array(
+            'password' => Hash::make($request->confirm_password),
+            'updated_by' => Auth::user()->id
+          );
+          $isUpdate = $user->update($input);
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            return redirect()->route('student.security', $id);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      } else {
+
+
+
+
+        $program_courses = Course::join('adm_tran_course_student as atcs','courses.id','=','atcs.course_id')
+                         // ->Join('adm_mst_program_course','courses.id','=','adm_mst_program_course.course_id')
+                          ->Join('adm_trn_term as term','term.term_id','=','courses.term_id')
+                          ->Join('adm_mst_program as program','program.program_id','=','courses.program_id')
+                         ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.program_id','program.name as program')
+                         ->where('atcs.user_id', '=' , $id)
+                         ->where('atcs.client_id', '=' , Auth::User()->client_id)
+                         //->groupBy('courses.id')
+                         ->get()->toArray();
+                         //->toSql();
+        $this->data['data'] = $program_courses;
+
+//         echo "<pre>";
+//         print_r($program_courses);
+//         echo "</pre>";
+// dd();
+
+        $this->data['row'] = User::findorfail($id);
+        $this->data['title'] = $this->data['row']->full_name;
+        $this->data['parent_title'] = __('adminstaticword.Student');
+        $this->data['route_list'] = route('student.index');
+        $this->data['route_profile'] = route('student.profile', $id);
+        $this->data['course_details'] = route('student.course_details', $id);
+        $this->data['route_security'] = route('student.security', $id);
+        $this->data['is_student'] = true;
+        $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        return view(view_admin.'.user.course_details',$this->data);
+      }
+    }
+
 }

@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models\Api;
+
+use Illuminate\Database\Eloquent\Model;
+use DB;
+
+class RoutineModel extends Model
+{
+    public static function getClassDetails($user_id, $status='scheduled', $termId=NULL, $programId=NULL)
+    {
+        $current_datetime = date('Y-m-d H:i:s');
+        $classDetails = DB::table('adm_tran_routine as routine')
+                    ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                    ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
+                    ->leftJoin('courses','routine.course_id','courses.id')
+                    ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
+                    ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($user_id) {
+                        $join->on('sa.routine_id', '=', 'routine.routine_id')
+                            ->where('sa.student_id',$user_id);
+                    })
+                    ->join('users as u', 'u.id', 'routine_head.user_id')
+                    ->Join('adm_tran_course_student as cs', function ($join) {
+                        $join->on('cs.course_id', '=', 'routine.course_id')
+                            ->where(function ($query) {
+                                $query->on('cs.section_id', '=', 'routine.section_id')
+                                    ->orWhere('routine.section_id', '=', null);
+                            })
+                            ->orWhereNull('cs.course_id');
+                    })
+                    ->where('cs.user_id',$user_id);
+        // if($termId) 
+        // {
+        //     $classDetails = $classDetails->where('routine_head.term_id',$termId);
+        // }
+        // if($programId) 
+        // {
+        //     $classDetails = $classDetails->where('routine.program_id',$programId);
+        // }
+        // if($status=='completed')
+        // {
+        //     $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
+        // }
+        // else
+        // {
+        //     $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.start_time) >= Now()");
+        // }
+        
+        return $classDetails->selectRaw("
+                        CONCAT(routine.date, 'T', routine_head.start_time) as date,
+                        CASE WHEN routine_head.routine_type = 'on' THEN 'Online' ELSE 'Offline' END as class_mode,
+                        IF(sa.student_attendence_id,'true','false') as present,
+                        program.name as programName,
+                        courses.title as courseName,
+                        CONCAT(FLOOR((TIME_TO_SEC(routine.end_time) - TIME_TO_SEC(routine.start_time))/60),' Mins') as duration, 
+                        '' as join_link,
+                        '' as record_link,
+                        concat(u.fname,' ',u.lname) as teacher_name,
+                        user_img as teacher_image
+                    ")->groupBy('routine.routine_id')
+                    ->get();
+    }
+}

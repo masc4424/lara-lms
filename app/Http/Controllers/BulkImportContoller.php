@@ -714,8 +714,8 @@ class BulkImportContoller extends Controller
         'c1' => 'First Name',
         'c2' => 'Middle Name',
         'c3' => 'Last Name',
-        'c4' => 'Gende',
-        'c5' => 'Emai',
+        'c4' => 'Gender',
+        'c5' => 'Email',
         'c6' => 'Mobile No',
         'c7' => 'Date of Birth',
         'c9' => 'Employee Id',
@@ -741,8 +741,16 @@ class BulkImportContoller extends Controller
             ->select('ambivr.*')
             ->get();
 
+
+      $select_validation = DB::table('adm_trn_bulk_import_validation as atbiv')
+            ->Join('adm_mst_bulk_import_validation_rule as ambivr','ambivr.rule_id','=','atbiv.rule_id')
+            ->select('atbiv.*','ambivr.rule_name','ambivr.rule_id as rid')
+            ->where('atbiv.module_name', '=' , $slug)
+            ->get();
+
        $this->data['select_type'] = $select_type;
        $this->data['slug'] = $slug;
+       $this->data['select_validation'] = $select_validation;
 
         $this->data['title'] = 'Bulk Import Configuration';
         $this->data['route_list'] = route('bulkimport.index');
@@ -757,8 +765,8 @@ class BulkImportContoller extends Controller
         'c1' => 'First Name',
         'c2' => 'Middle Name',
         'c3' => 'Last Name',
-        'c4' => 'Gende',
-        'c5' => 'Emai',
+        'c4' => 'Gender',
+        'c5' => 'Email',
         'c6' => 'Mobile No',
         'c7' => 'Date of Birth',
         'c9' => 'Employee Id',
@@ -788,12 +796,12 @@ class BulkImportContoller extends Controller
         
 
         $new_qua .='<tr>';
-                $new_qua .='<td>'.$i.'</td>';
+                $new_qua .='<td>'.$i.'.<input type="text" id="validation_id" name="validation_id[]" value="new" hidden></td>';
              //   $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
              //   $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/></td>';
 
                 $new_qua .='<td>
-                                <select id="field_name_'.($i).'" name="field_name[]" class="form-select select2 copy-same country-state-city field_name"  data-placeholder="Select">
+                                <select id="field_name_'.($i).'" name="field_name[]" class="form-select select2 field_name validate-same" data-row="'.($i).'"  data-placeholder="Select" required>
                                 <option value="">Select</option>';
                 foreach($field_name as $key => $val)
                 {
@@ -802,7 +810,7 @@ class BulkImportContoller extends Controller
                 $new_qua .='</select>
                             </td>';
 
-                $new_qua .='<td><select id="field_type_'.($i).'" name="field_type[]" class="form-select select2 copy-same country-state-city"  data-placeholder="Select">';
+                $new_qua .='<td><select id="field_type_'.($i).'" name="field_type[]" class="form-select select2 field_type validate-same" data-row="'.($i).'" data-placeholder="Select" required>';
 
                 $new_qua .='<option value="">Select</option>';
                 foreach($select_type as $type_key => $type_val)
@@ -811,13 +819,12 @@ class BulkImportContoller extends Controller
                 }
                 $new_qua .='</select></td>';
 
-                $new_qua .='<td class="text-center"><label class="switch">
-                <input type="checkbox" class="switch-input" id="decidetorecord_'.($i).'" name="decidetorecord[]"  >
-                <span class="switch-toggle-slider mx-1">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-              </label></td>';
+                $new_qua .='<td class="text-center"><select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="Select">
+                  <option value="n">No</option>                  
+                  <option value="y">Yes</option>                  
+              </select></td> <td class="text-center">
+                <button type="button" name="btn_rem" id="rem_qua" class="btn btn-error waves-effect waves-light mt-2 btn_rem_del" data-repeater-create=""><i class="ti ti-x ti-xs"></i></button>
+            </td>';
 
 
                 $new_qua .='</tr>';
@@ -828,10 +835,64 @@ class BulkImportContoller extends Controller
 
     public function getBulkImportSubmit(Request $request)
     {
-      echo "<pre>";
-      print_r($request->All());
-      echo "</pre>";
-      dd();
+      if($request->isMethod('post'))
+      {      
+        $request_data = $request->All();
+        $slug = $request->slug;
+        if(isset($request_data))
+        {
+          foreach($request_data['validation_id'] as $key => $val)
+          {
+            if($val == 'new')
+            {
+              $field_name = $request_data['field_name'][$key];
+              $field_type = $request_data['field_type'][$key];
+              $decidetorecord = $request_data['decidetorecord'][$key];
+
+              $input = array(           
+                              'rule_id'      => $field_type,
+                              'module_name'  => $slug,
+                              'field_name'   => $field_name,
+                              'status'       => $decidetorecord
+                            );
+              DB::table('adm_trn_bulk_import_validation')->insert($input);
+            }
+            else
+            {
+              $field_name = $request_data['field_name'][$key];
+              $field_type = $request_data['field_type'][$key];
+              $decidetorecord = $request_data['decidetorecord'][$key];
+              $validation_id = $request_data['validation_id'][$key];
+
+              $input = array(           
+                              'rule_id'      => $field_type,
+                              'module_name'  => $slug,
+                              'field_name'   => $field_name,
+                              'status'       => $decidetorecord
+                            );
+              DB::table('adm_trn_bulk_import_validation')
+            ->where('fieldvalidation_id', $validation_id)
+            ->update($input);
+            }
+          }
+          return back()->with('success', 'Bulk Import Configuration update successfully..');
+        }
+      }
     }
+
+    public function getBulkImportDeleteRow(Request $request,$slug,$fieldvalidation_id)
+    {
+            if(empty($fieldvalidation_id))
+            {
+                return back()->with('delete','Bulk Import Configuration update successfully..');
+            }
+            else{
+                DB::table('adm_trn_bulk_import_validation')->where('fieldvalidation_id',$fieldvalidation_id)->delete();
+                return back()->with('delete',trans('flash.DeletedSuccessfully'));
+            }
+    }
+
+    
+  
 
 }

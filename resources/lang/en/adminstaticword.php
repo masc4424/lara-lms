@@ -984,7 +984,7 @@ return [
     'Assign_student' => 'Assign Student',
     'blukImportConfiguration' => 'Bluk Import Configuration',
     'type' => 'Type',
-    'fild' => 'Fild',
+    'fild' => 'Field',
     'decidetorecord' => 'Decide to record'
 
 

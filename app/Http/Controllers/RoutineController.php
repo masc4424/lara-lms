@@ -34,6 +34,8 @@ class RoutineController extends Controller
   public function index(Request $request)
   {
 
+
+
     $this->data['holidays'] = array();
     $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
     $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
@@ -322,7 +324,7 @@ class RoutineController extends Controller
         }
       }
       catch(Exception $e) {
-        dd($e);
+        //dd($e);
 
           DB::rollback(); 
           return back();
