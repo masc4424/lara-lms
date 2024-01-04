@@ -163,7 +163,7 @@ class ProgramController extends Controller
           $data->update($input);
           
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
