@@ -36,6 +36,7 @@ class CourseController extends Controller
 
   public function index(Request $request)
   {
+    
 
     //dd(Auth::User()->id);
 

@@ -45,6 +45,15 @@
           {{ __('adminstaticword.Account') }}
         </a>
       </li>
+      <li class="nav-item me-2" role="presentation">
+        <a class="nav-link" 
+          href="{{$course_details}}" 
+          aria-selected="true" 
+          tabindex="-1">
+          <i class="tf-icons ti ti-book ti-xs me-1"></i>
+          {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}
+        </a>
+      </li>
       <li class="nav-item" role="presentation">
         <a class="nav-link active" 
           href="javascript:void(0);" 

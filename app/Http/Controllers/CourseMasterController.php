@@ -283,7 +283,7 @@ class CourseMasterController extends Controller
             DB::commit();
            
 
-            return \Response::json(['status' => 'true', 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$MstCourse->title])]);
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$MstCourse->title])]);
           }
           catch(Exception $e) {
             DB::rollback(); 

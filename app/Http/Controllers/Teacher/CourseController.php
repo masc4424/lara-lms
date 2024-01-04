@@ -604,7 +604,7 @@ class CourseController extends Controller
     $this->data['structure'] = $structure;
     //dd($structure->toArray());
     if($request->type=='all') {
-      $this->data['media_types'] = MediaTypeModel::where('is_active', '=', 'y')->get();
+      $this->data['media_types'] = MediaTypeModel::where('is_active', '=', 'y')->where('special_case', '=', 'n')->get();
     } else {
       $this->data['media_types'] = MediaTypeModel::where('code', '=', $request->type)->first();
     }
