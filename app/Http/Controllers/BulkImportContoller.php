@@ -801,7 +801,7 @@ class BulkImportContoller extends Controller
              //   $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/></td>';
 
                 $new_qua .='<td>
-                                <select id="field_name_'.($i).'" name="field_name[]" class="form-select select2 copy-same country-state-city field_name"  data-placeholder="Select">
+                                <select id="field_name_'.($i).'" name="field_name[]" class="form-select select2  field_name"  data-placeholder="Select" required>
                                 <option value="">Select</option>';
                 foreach($field_name as $key => $val)
                 {
@@ -810,7 +810,7 @@ class BulkImportContoller extends Controller
                 $new_qua .='</select>
                             </td>';
 
-                $new_qua .='<td><select id="field_type_'.($i).'" name="field_type[]" class="form-select select2 copy-same country-state-city"  data-placeholder="Select">';
+                $new_qua .='<td><select id="field_type_'.($i).'" name="field_type[]" class="form-select select2 field_type"  data-placeholder="Select" required>';
 
                 $new_qua .='<option value="">Select</option>';
                 foreach($select_type as $type_key => $type_val)
@@ -819,11 +819,11 @@ class BulkImportContoller extends Controller
                 }
                 $new_qua .='</select></td>';
 
-                $new_qua .='<td class="text-center"><select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="Select">                  
-                  <option value="y">Yes</option>
-                  <option value="n">No</option>
+                $new_qua .='<td class="text-center"><select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="Select">
+                  <option value="n">No</option>                  
+                  <option value="y">Yes</option>                  
               </select></td> <td class="text-center">
-                <button type="button" name="btn_rem" id="rem_qua" class="btn btn-error waves-effect waves-light mt-2" data-repeater-create=""><i class="ti ti-x ti-xs"></i></button>
+                <button type="button" name="btn_rem" id="rem_qua" class="btn btn-error waves-effect waves-light mt-2 btn_rem_del" data-repeater-create=""><i class="ti ti-x ti-xs"></i></button>
             </td>';
 
 
@@ -892,71 +892,7 @@ class BulkImportContoller extends Controller
             }
     }
 
-    public function blukImportConfiguration_ONE(Request $request, $slug)
-  {
-
-      $field_name = array(
-        'c1' => 'First Name',
-        'c2' => 'Middle Name',
-        'c3' => 'Last Name',
-        'c4' => 'Gender',
-        'c5' => 'Email',
-        'c6' => 'Mobile No',
-        'c7' => 'Date of Birth',
-        'c9' => 'Employee Id',
-        'c24' => 'Availability',
-        'c10' => 'Role',
-        'c11' => 'Detail',
-        'c12' => 'Status',
-        'c13' => 'Verified',
-        'c14' => 'Address',
-        'c15' => 'Country Id',
-        'c16' => 'State Id',
-        'c17' => 'City Id',
-        'c18' => 'Pin Code',
-        'c19' => 'Residential Address',
-        'c20' => 'Residential Country Id',
-        'c21' => 'Residential State Id',
-        'c22' => 'Residential City Id',
-        'c23' => 'Residential Pin Code'
-      );
-      $this->data['field_name'] = $field_name;
-
-      $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
-            ->select('ambivr.*')
-            ->get();
-
-
-      $select_validation = DB::table('adm_trn_bulk_import_validation as atbiv')
-            ->Join('adm_mst_bulk_import_validation_rule as ambivr','ambivr.rule_id','=','atbiv.rule_id')
-            ->select('atbiv.*','ambivr.rule_name','ambivr.rule_key','ambivr.rule_id as rid')
-            ->where('atbiv.module_name', '=' , $slug)
-            ->get();
-
-       $this->data['select_type'] = $select_type;
-       $this->data['slug'] = $slug;
-       $this->data['select_validation'] = $select_validation;
-
-        $this->data['title'] = 'Bulk Import Configuration';
-        $this->data['route_list'] = route('bulkimport.index');
-        $this->data['is_student'] = true;
-        $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.bulk_import_configuration_ONE',$this->data);
-  }
-  public function getBulkImportSubmit_ONE(Request $request)
-    {
-      if($request->isMethod('post'))
-      {      
-        $request_data = $request->All();
-        $slug = $request->slug;
-        if(isset($request_data))
-        {
-          echo "<pre>";
-          print_r($request_data);
-          echo "</pre>";dd(); 
-          //return back()->with('success', 'Bulk Import Configuration update successfully..');
-        }
-      }
-    }
+    
+  
 
 }

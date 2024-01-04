@@ -54,7 +54,41 @@ class RoutineController extends BaseController
 					]
 				);
 			}
-			return $this->sendResponse($this->data,'', 'array');
+			$data = [
+				[
+						"class_status" => "Completed",
+						"date" => "2023-06-26T07:16:06.000000Z",
+						"class_mode" => "Online",
+						"present" => false,
+						"programName" => "Mcom(2023-2024)",
+						"courseName" => "Media & Coummunication",
+						"duration" => "60 Mins",
+						"join_link" => "yuuuuu",
+						"record_link" => null,
+						"teacherDetails" =>
+						[
+								"name" => "Teacher One",
+								"profileImage" => ""
+						]
+				],
+				[
+						"class_status" => "Completed",
+						"date" => "2023-06-26T07:16:06.000000Z",
+						"class_mode" => "Online",
+						"present" => false,
+						"programName" => "Mcom(2023-2024)",
+						"courseName" => "Media & Coummunication",
+						"duration" => "60 Mins",
+						"join_link" => "yuuuuu",
+						"record_link" => null,
+						"teacherDetails" =>
+						[
+								"name" => "Teacher Two",
+								"profileImage" => ""
+						]
+				]
+			];
+			return $this->sendResponse($data,'', 'array');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
