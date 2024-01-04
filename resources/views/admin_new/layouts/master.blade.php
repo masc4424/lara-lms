@@ -169,11 +169,16 @@ $met = App\Setting::first();
                 @if($roll)
                 <ul class="navbar-nav flex-row align-items-center roll-nav">
                    <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                     {{$roll[0]->name}}
+                     {{Auth::user()->last_login_role}}
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">                 
+                    <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
+                    @php
+                    $cou = 0;
+                    @endphp               
                         @foreach($roll as $roll_val)
-                     
+                        @php
+                        $cou++;
+                        @endphp                     
                           <li>
                             <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->id)}}">
                               <span class="align-middle">
@@ -181,6 +186,13 @@ $met = App\Setting::first();
                               </span>
                             </a>
                           </li>
+                          @if(count($roll) > 1)
+                            @if($cou < count($roll))
+                              <li>
+                                <div class="dropdown-divider"></div>
+                              </li>
+                             @endif
+                          @endif
                         @endforeach
                     </ul>
                 </ul>
