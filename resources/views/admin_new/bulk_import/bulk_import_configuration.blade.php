@@ -197,7 +197,7 @@ $(document).on('change','.validate-same', function () {
       row = $(this).data('row'),
       fieldName = $("#field_name_"+row).val(),
       fieldType = $("#field_type_"+row).val();
-
+      var div_list = document.querySelectorAll('div');
   $(".field_name").each(function() {
     if($(this).data('row') != row && $(this).val() == fieldName && $("#field_type_"+$(this).data('row')).val() == fieldType)
     {

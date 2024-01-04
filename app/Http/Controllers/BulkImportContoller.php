@@ -801,7 +801,7 @@ class BulkImportContoller extends Controller
              //   $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/></td>';
 
                 $new_qua .='<td>
-                                <select id="field_name_'.($i).'" name="field_name[]" class="form-select select2  field_name"  data-placeholder="Select" required>
+                                <select id="field_name_'.($i).'" name="field_name[]" class="form-select select2 field_name validate-same" data-row="'.($i).'"  data-placeholder="Select" required>
                                 <option value="">Select</option>';
                 foreach($field_name as $key => $val)
                 {
@@ -810,7 +810,7 @@ class BulkImportContoller extends Controller
                 $new_qua .='</select>
                             </td>';
 
-                $new_qua .='<td><select id="field_type_'.($i).'" name="field_type[]" class="form-select select2 field_type"  data-placeholder="Select" required>';
+                $new_qua .='<td><select id="field_type_'.($i).'" name="field_type[]" class="form-select select2 field_type validate-same" data-row="'.($i).'" data-placeholder="Select" required>';
 
                 $new_qua .='<option value="">Select</option>';
                 foreach($select_type as $type_key => $type_val)
