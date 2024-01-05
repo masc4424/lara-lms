@@ -29,9 +29,12 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Terms')}}</h5>
+    @if(permissionCheck(['term_create','All Permission']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('terms.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Term') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Term") }}
       </a>
+    @endif
+      
     </div>
   </div>
 </div>
