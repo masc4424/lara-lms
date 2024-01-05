@@ -160,7 +160,7 @@
 									<option value="">Select {{ __('Result') }} {{ __('Type') }}</option>
 									<option value="i" selected>{{ __('adminstaticword.Instance') }}</option>
 									<option value="ba" >{{ __('adminstaticword.By') }} {{ __('adminstaticword.Admin') }}</option>
-									<option value="pd" >{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Date') }}</option>
+									{{-- <option value="pd" >{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Date') }}</option> !--}}
 									</select>
 								</div>
 							</div>
