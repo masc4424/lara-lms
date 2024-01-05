@@ -128,12 +128,18 @@ class UserController extends Controller
         }
         $this->data['title'] = __('adminstaticword.Staff');
         $this->data['route_list'] = route('user.index');
-        $this->data['route_create'] = route('user.create');
+
+        if(permissionCheck(['user.create','All Permission'])){
+          $this->data['route_create'] = route('user.create');
+        } else {
+          $this->data['route_create'] = null;
+        }
+        
+
         $this->data['route_change_status'] = route('user.change_status');
         $this->data['is_student'] = false;
         $this->data['required_role'] = true;
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-
         
         return view(view_admin.'.user.index',$this->data);
       }
@@ -534,12 +540,14 @@ class UserController extends Controller
           return back();
         }
       } else {
+
         $this->data['cities'] = City::all();
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
         $this->data['row'] = User::findorfail($id);
-        //dd($this->data['row']->toArray());
+        $this->data['course_details']=null;
+        
         $this->data['user_roles'] = array();
         $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
         if($user_role)

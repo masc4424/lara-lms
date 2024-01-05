@@ -59,7 +59,11 @@ class ProgramController extends Controller
                               </form>
                             </div>
                           </div>';
+                if(permissionCheck(['course.program.update','All Permission'])){
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                }
+
+
                   return $btn;
               })
               ->rawColumns(['action','name'])
@@ -163,7 +167,7 @@ class ProgramController extends Controller
           $data->update($input);
           
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
