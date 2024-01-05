@@ -135,13 +135,14 @@ class HomeController extends BaseController
 		try {
 			$programId = $request->programId;
 			$termId = $request->termId;
-			$classes = RoutineModel::getClassDetails(Auth::user()->id,'scheduled',$termId,$programId);
+			$page = $request->has('page') ? $request->get('page') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 5;
+			$classes = RoutineModel::getClassDetails(Auth::user()->id,'scheduled',$termId,$programId,$page,$limit);
 			$this->data = array();
 			foreach($classes as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data[] = array(
-					"class_status" => "Scheduled",
 					"date" => $class->date,
 					"class_mode" => $class->class_mode,
 					"present" => $class->present,
