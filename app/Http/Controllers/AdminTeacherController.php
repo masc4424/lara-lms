@@ -138,7 +138,13 @@ class AdminTeacherController extends Controller
         }
         $this->data['title'] = __('adminstaticword.Teacher');
         $this->data['route_list'] = route('adminteacher.index');
-        $this->data['route_create'] = route('adminteacher.create');
+
+        if(permissionCheck(['adminteacher.create','All Permission'])){
+          $this->data['route_create'] = route('adminteacher.create');
+        } else {
+          $this->data['route_create'] = null;
+        }        
+
         $this->data['route_change_status'] = route('adminteacher.change_status');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;

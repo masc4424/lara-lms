@@ -7,7 +7,7 @@ use DB;
 
 class RoutineModel extends Model
 {
-    public static function getClassDetails($user_id, $status='scheduled', $termId=NULL, $programId=NULL)
+    public static function getClassDetails($user_id, $status='scheduled', $termId=NULL, $programId=NULL, $page = 1, $limit = 20)
     {
         $current_datetime = date('Y-m-d H:i:s');
         $classDetails = DB::table('adm_tran_routine as routine')
@@ -37,14 +37,14 @@ class RoutineModel extends Model
         // {
         //     $classDetails = $classDetails->where('routine.program_id',$programId);
         // }
-        // if($status=='completed')
-        // {
-        //     $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
-        // }
-        // else
-        // {
-        //     $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.start_time) >= Now()");
-        // }
+        if($status=='completed')
+        {
+            $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
+        }
+        else
+        {
+            $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.start_time) >= Now()");
+        }
         
         return $classDetails->selectRaw("
                         CONCAT(routine.date, 'T', routine_head.start_time) as date,
@@ -57,7 +57,10 @@ class RoutineModel extends Model
                         '' as record_link,
                         concat(u.fname,' ',u.lname) as teacher_name,
                         user_img as teacher_image
-                    ")->groupBy('routine.routine_id')
+                    ")
+                    ->groupBy('routine.routine_id')
+                    ->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC")
+                    ->limit($limit)->offset(($page - 1) * $limit)
                     ->get();
     }
 }
