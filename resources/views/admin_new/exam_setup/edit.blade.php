@@ -161,14 +161,14 @@
 									<option value="">Select {{ __('Result') }} {{ __('Type') }}</option>
 									<option value="i" {{$per_info->result_publish_type == "i" ? 'selected' : ''}}>{{ __('adminstaticword.Instance') }}</option>
 									<option value="ba" {{$per_info->result_publish_type == "ba" ? 'selected' : ''}}>{{ __('adminstaticword.By') }} {{ __('adminstaticword.Admin') }}</option>
-									<option value="pd" {{$per_info->result_publish_type == "pd" ? 'selected' : ''}}>{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Date') }}</option>
+									{{-- <option value="pd" {{$per_info->result_publish_type == "pd" ? 'selected' : ''}}>{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Date') }}</option> !--}}
 									</select>
 								</div>
 							</div>
 						</div>
 
 						<div class="col-md-12">
-							<div class="form-group mb-3 {{$per_info->result_publish_type == 'i' ? 'd-none' : ''}}" id="publish_time">
+							<div class="form-group mb-3 {{$per_info->result_publish_type == 'i' || $per_info->result_publish_type == 'ba' ? 'd-none' : ''}}" id="publish_time">
 								<label class="form-label" for="publish_time">{{__('adminstaticword.Publish')}} Date & Time <span class="text-danger">*</span></label>
 								<input type="text" name="publish_time" id="publish_time_val" class="form-control datetimepicker" placeholder="">
 							</div>
