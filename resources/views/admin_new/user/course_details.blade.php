@@ -91,137 +91,44 @@
             <div class="col-12 mb-4">
 
 
-        {{--      <table class="table">
-    <thead>
-        <tr>
-            <th class="text-truncate">Terms</th>
-            <th class="text-truncate">Programs</th>
-            <th class="text-truncate">Courses</th>
-        </tr>
-    </thead>
-    <tbody>
-        @php 
-        $prevTerm = null;
-        $prevProgram = null; 
-        @endphp
-        @foreach ($data as $row)
-            <tr>
-                @if ($row['term'] !== $prevTerm)
-                    <td class="text-truncate" rowspan="{{ count(array_filter($data, function ($item) use ($row) {
-                        return $item['term'] === $row['term'];
-                    })) }}">
-                        {{ $row['term'] }}
-                    </td>
-                @endif
-                @if ($row['program'] !== $prevProgram)
-                    <td class="text-truncate" rowspan="{{ count(array_filter($data, function ($item_pro) use ($row) {
-                        return $item_pro['program'] === $row['program'];
-                    })) }}">
-                        {{ $row['program'] }}
-                    </td>
-                @endif
-                
-                <td class="text-truncate">{{ $row['course'] }}</td>
-            </tr>
-            @php 
-            $prevTerm = $row['term'];
-            $prevProgram = $row['program'];
-            @endphp
-        @endforeach
-    </tbody>
-</table>
+                <table class="table newtab">
+                    <thead>
+                        <tr>
+                            <th class="text-truncate">Terms</th>
+                            <th class="text-truncate">Programs</th>
+                            <th class="text-truncate">Courses</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                       
+                        @foreach ($data as $key=>$row)
+
+                            @foreach($row as $key1=>$value1)
+
+                               
+
+                                @foreach($value1 as $key2=>$value2)
+                                 
 
 
-
-<table class="table">
-    <thead>
-        <tr>
-            <th class="text-truncate">Terms</th>
-            <th class="text-truncate">Programs</th>
-            <th class="text-truncate">Courses</th>
-        </tr>
-    </thead>
-    <tbody>
-        @php 
-        $prevTerm = null;
-        @endphp
-        @foreach ($data as $row)
-            <tr>
-                @if ($row['term'] !== $prevTerm)
-                    <td class="text-truncate" rowspan="{{ count(array_filter($data, function ($item) use ($row) {
-                        return $item['term'] === $row['term'];
-                    })) }}">
-                        {{ $row['term'] }}
-                    </td>
-                @endif
-                <td class="text-truncate">{{ $row['program'] }}</td>
-                <td class="text-truncate">{{ $row['course'] }}</td>
-            </tr>
-            @php 
-            $prevTerm = $row['term'];
-            @endphp
-        @endforeach
-    </tbody>
-</table>!--}}
-
-<table class="table newtab">
-    <thead>
-        <tr>
-            <th class="text-truncate">Terms</th>
-            <th class="text-truncate">Programs</th>
-            <th class="text-truncate">Courses</th>
-        </tr>
-    </thead>
-    <tbody>
-        @php 
-        $prevTerm = null;
-        @endphp
-        @foreach ($data as $row)
-            <tr class="examsem_2 prog_{{$row['term_id']}}_{{ $row['program_id'] }}">
-                @if ($row['term'] !== $prevTerm)
-                    <td class="text-truncate" rowspan="{{ count(array_filter($data, function ($item) use ($row) {
-                        return $item['term'] === $row['term'];
-                    })) }}">
-                        {{ $row['term'] }}
-                    </td>
-                @endif
-                @if ($row['term'] === $prevTerm)
-                    <td class="text-truncate prog_class"></td> <!-- Empty cell for repeated term -->
-                @else
-                <td class="text-truncate prog_class">{{ $row['program'] }}</td>
-                @endif
-                <td class="text-truncate">{{ $row['course'] }}</td>
-            </tr>
-            @php 
-            $prevTerm = $row['term'];
-            @endphp
-        @endforeach
-    </tbody>
-</table>
+                                <tr class="examsem_2">
+                                 
+                                    <td class="text-truncate" rowspan="">{{$key}}
+                                        
+                                    </td>
+                        
+                                    <td class="text-truncate prog_class">{{$key1}}</td>
+                                    
+                                    <td class="text-truncate">{{$value2}}</td>
+                                </tr>
+                                @endforeach
 
 
-             {{-- <table class="table">
-                        <thead>
-                          <tr>
-                            <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
-                            <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
-                            <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
+                           @endforeach
+                        @endforeach
+                    </tbody>
+                </table>
 
-                          @if(isset($program_courses))
-                            @foreach($program_courses as  $program_courses_val)
-                          <tr>
-                            <td class="text-truncate">{{$program_courses_val->term_name}}</td>
-                            <td class="text-truncate">{{$program_courses_val->program_name}}</td>
-                            <td class="text-truncate">{{$program_courses_val->title}}</td>
-                          </tr>
-                            @endforeach
-                          @endif
-                          
-                        </tbody>
-                      </table>!--}}
             </div>
           </div>
         </div>
@@ -238,21 +145,7 @@ var page = "{{ $title }}",
     isStudent = "{{ $is_student }}",
     requiredRole = "{{ $required_role }}";
 </script>
-<script type="text/javascript">
-  $(document).ready(function(){
-  var groups = [];
 
-  $("tr.examsem_2").each(function(){
-    var thisGroup = $(this).attr("class");
-
-    let result = thisGroup.replace("examsem_2 ", '');
-    var elements = "." + result;//alert(elements);
-    
-    $(elements + ':not(:last)').find('.prog_class').addClass('remov_buttom_line');
-  
-  });
-});
-</script>
 <script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
 
 @endsection

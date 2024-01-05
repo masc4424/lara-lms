@@ -540,12 +540,14 @@ class UserController extends Controller
           return back();
         }
       } else {
+
         $this->data['cities'] = City::all();
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
         $this->data['row'] = User::findorfail($id);
-        //dd($this->data['row']->toArray());
+        $this->data['course_details']=null;
+        
         $this->data['user_roles'] = array();
         $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
         if($user_role)

@@ -548,6 +548,7 @@ class AdminTeacherController extends Controller
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
         $this->data['row'] = User::findorfail($id);
         $this->data['user_roles'] = array();
+        $this->data['course_details']=null;
         $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
         if($user_role)
         {

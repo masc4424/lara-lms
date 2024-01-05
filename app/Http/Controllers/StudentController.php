@@ -520,6 +520,7 @@ class StudentController extends Controller
     {
       if($request->isMethod('post')) {
 
+
    
         $user = User::where('id', $id)->first();
         $data = [
@@ -625,11 +626,11 @@ class StudentController extends Controller
             ProgramStudentModel::insert($subinput);
             $activeSessionid = SessionModel::where('is_active_admission_session','y')->first()->session_id;
             //CourseStudentModel::where()->where()->delete();
-            if($request->hidden_program_id)
+           /* if($request->hidden_program_id)
             {
               CourseStudentModel::deleteStudentCourse($id,$request->hidden_program_id,$activeSessionid);
             }
-            CourseStudentModel::insertStudentCourse($id,$request->program_id,$activeSessionid);
+            CourseStudentModel::insertStudentCourse($id,$request->program_id,$activeSessionid);*/
           }
 
           else
@@ -638,29 +639,13 @@ class StudentController extends Controller
           }
 
 
-          // if($request->batch_id != $request->hidden_batch_id)
-          // {
-
-          //   BatchAllowedUsers::where('batch_id',$request->batch_id)->where('user_id',$id)->delete();
-
-          //   $subinput = array(
-          //   'batch_id'  => $request->batch_id,
-          //   'user_id'     => $id,
-          //   'client_id'   => Auth::User()->client_id,
-          //   'is_active'   => 'y',
-          //   'created_by'  => Auth::User()->id
-          //   );
-          //   BatchAllowedUsers::insert($subinput);
-          // }
-
           if($isUpdate||$employee_update)
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
             return redirect()->route('student.index');
-            // Session::flash('success', trans('flash.AddedSuccessfully'));
-            // return redirect()->route('student.assigned_program',$id);
+           
           }
           else
           {
@@ -1158,44 +1143,6 @@ class StudentController extends Controller
      */
     public function courseDetails(Request $request, $id)
     {
-      if($request->isMethod('post')) 
-      {
-        $data = [
-          'new_password' => 'required|min:8',
-          'confirm_password'=>'required_with:new_password|same:new_password|min:8',
-        ];
-        $validator = Validator::make($request->all(),$data, []);
-        if($validator->fails()) { 
-          return back()->withErrors($validator)->withInput();
-        }
-        DB::beginTransaction();
-        try {
-          $user = User::where('id', $id)->first();
-          $input = array(
-            'password' => Hash::make($request->confirm_password),
-            'updated_by' => Auth::user()->id
-          );
-          $isUpdate = $user->update($input);
-          if($isUpdate)
-          {
-            DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
-            return redirect()->route('student.security', $id);
-          }
-          else
-          {
-            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-            DB::rollback();
-            return back()->withInput();
-          }
-        }
-        catch(Exception $e) {
-          DB::rollback(); 
-          return back();
-        }
-      } else {
-
 
 
 
@@ -1207,14 +1154,24 @@ class StudentController extends Controller
                          ->where('atcs.user_id', '=' , $id)
                          ->where('atcs.client_id', '=' , Auth::User()->client_id)
                          //->groupBy('courses.id')
-                         ->get()->toArray();
+                         ->get();
                          //->toSql();
-        $this->data['data'] = $program_courses;
+        $data = $program_courses;
 
-//         echo "<pre>";
-//         print_r($program_courses);
-//         echo "</pre>";
-// dd();
+
+        $this->data['data'] = array();
+
+
+        foreach($data as $key=>$value)
+        {
+
+          $this->data['data'][$value->term][$value->program][]=$value->course;
+
+
+        }
+
+
+
 
         $this->data['row'] = User::findorfail($id);
         $this->data['title'] = $this->data['row']->full_name;
@@ -1226,7 +1183,7 @@ class StudentController extends Controller
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         return view(view_admin.'.user.course_details',$this->data);
-      }
+      
     }
 
 }
