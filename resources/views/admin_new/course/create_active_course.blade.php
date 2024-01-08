@@ -41,11 +41,11 @@
       <h5 class="card-header">{{__('adminstaticword.Term')}} : {{$term_info->term_name}}</h5>
 
 
-
+      @if(permissionCheck(['course.assign_active_course']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.assign_active_course',$term_info->term_id)}}" data-title="{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Program') }} -> {{ __('adminstaticword.Course') }}">
         <i class="ti ti-plus me-1"></i>{{__('adminstaticword.Assign')}} {{ __("adminstaticword.Program") }}
       </a>
-
+      @endif
       
       
     </div>

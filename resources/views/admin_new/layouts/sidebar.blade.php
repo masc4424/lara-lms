@@ -131,7 +131,7 @@
   @endif
 
 
-  @if(permissionCheck(['term_list','All Permission']))
+  @if(permissionCheck(['holiday.index','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('holiday') }}">
     <a href="{{route('holiday.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-stack-2"></i>

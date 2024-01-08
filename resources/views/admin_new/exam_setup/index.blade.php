@@ -85,9 +85,14 @@
 						<div class="col-md-6">
 						
 						</div>
+
+						@if(permissionCheck(['exam_setup.exam.create']))
 						<a href="{{route('exam_setup.create', 'exam')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('exam_setup.create', 'exam')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
 							<i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Examination") }}
 						</a>
+						@endif
+						
+						
 					</div>
 				</div>
 			</div>
@@ -189,9 +194,13 @@
 						<div class="col-md-6">
 						
 						</div>
+
+						@if(permissionCheck(['exam_setup.quiz.create']))
 						<a href="{{route('exam_setup.create', 'quiz')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('exam_setup.create', 'exam')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
 							<i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Quiz") }}
 						</a>
+						@endif
+
 					</div>
 				</div>
 			</div>
@@ -297,9 +306,13 @@
 						<div class="col-md-6">
 							
 						</div>
+
+						@if(permissionCheck(['exam_setup.assignment.create']))
 						<a href="{{route('exam_setup.create', 'assignment')}}" class="btn btn-primary waves-effect waves-light " data-action="{{route('exam_setup.create', 'exam')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
 							<i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Assignment") }}
 						</a>
+						@endif
+
 					</div>
 				</div>
 			</div>

@@ -234,9 +234,13 @@
       </div>
 
       <div class="col-12">
+
+        @if(permissionCheck(['route_schedule.form']))
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit" name="create_routine" value="save">
           Save
         </button>
+        @endif
+        
         <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
       </div>
     </form>

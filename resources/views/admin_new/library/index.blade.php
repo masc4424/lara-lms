@@ -26,9 +26,13 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Libraries')}} </h5>
       <div class="create-button d-none">
+
+        @if(permissionCheck(['library.create']))
         <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('library.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Library') }}">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Library") }}
         </a>
+        @endif
+        
       </div>
     </div>
   </div>
