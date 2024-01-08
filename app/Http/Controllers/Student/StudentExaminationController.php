@@ -608,7 +608,6 @@ class StudentExaminationController extends Controller
     {
 
 
-
         $chartData = array();
 
         $student_id = Auth::user()->id;
@@ -649,7 +648,7 @@ class StudentExaminationController extends Controller
                     if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
                     ec.duration,
                     sum(cd.pass_marks) as pass_marks,
-                    sum(cd.total_marks) as total_marks,
+                    
                     sum(cd.max_attempt_question) as max_attempt_question,
                     sum(cd.total_number_question) as total_number_question 
                     FROM
@@ -666,10 +665,44 @@ class StudentExaminationController extends Controller
                     c.examination_id = ".$this->data['exam_per_info']->examination_id."  group by c.examination_id having c.examination_id is not null Limit 1"
                           
                 );
+
+
+
               
                 if(count($exam_info)){
 
                   $this->data['exam_info'] = $exam_info[0];
+
+                    //dd($this->data['exam_info']);
+
+
+
+
+
+                /*Total marks*/
+                $total_marks = DB::select(
+
+                    "select t1.examination_id,sum(t1.total_marks) as total_marks from adm_tran_examination AS e
+                    join(
+                    SELECT
+                    e.examination_id
+                    ,if(ecd.max_attempt_question,ecd.max_attempt_question*ecd.question_marks,sum(eq.weightage)) as total_marks
+                    ,ecd.max_attempt_question
+                    FROM
+                    adm_tran_examination AS e
+                    JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id = ec.examination_configuration_id
+                    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
+                    JOIN adm_tran_examination_question as eq on eq.examination_configuration_details_id = ecd.examination_configuration_details_id
+                    WHERE
+                    e.examination_id = ".$this->data['exam_per_info']->examination_id." 
+                    GROUP by ecd.examination_configuration_details_id,e.examination_id) as t1 on t1.examination_id = e.examination_id 
+                    GROUP by e.examination_id"
+
+                );
+
+                $this->data['total_marks'] =$total_marks= $total_marks[0]->total_marks;
+
+
 
                  /*Rank List*/
 
@@ -692,7 +725,7 @@ class StudentExaminationController extends Controller
 
                     if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
                     sum(if(rd.answer_status='c',1,0)) as get_correct,
-                    ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
+                    sum(if(rd.answer_status in('c','p','i'),1,0)) as attempted,
                     ecd.max_attempt_question as total_question,
 
                     sum(if(rd.answer_status='i',1,0))  as get_incorrect,
@@ -723,7 +756,7 @@ class StudentExaminationController extends Controller
                 ORDER BY get_marks DESC) as t1 
 
                 ");
-               // dd($this->data['Rank_list']);
+               //dd($this->data['Rank_list']);
                 
                 if(count($this->data['Rank_list'])){
 
@@ -747,7 +780,7 @@ class StudentExaminationController extends Controller
 
                     if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
                     sum(if(rd.answer_status='c',1,0)) as get_correct,
-                    ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
+                    sum(if(rd.answer_status in('c','p','i'),1,0)) as attempted,
                     ecd.max_attempt_question as total_question,
 
                     sum(if(rd.answer_status='i',1,0))  as get_incorrect,
@@ -784,31 +817,31 @@ class StudentExaminationController extends Controller
 
                 //dd($this->data['my_rank']); 
                 /*Get persentage*/
-                $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $my_rank->total_marks * 100) : 0; 
+                $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $total_marks * 100) : 0; 
 
                 $get_persentage = round($get_persentage);
 
                 /*Get Accuracy*/
-                $get_accuracy = ($my_rank->total_question - $my_rank->not_attempted) ? ($my_rank->get_correct * 100) / ($my_rank->total_question - $my_rank->not_attempted)  : 0;
+                $get_accuracy =  $my_rank->attempted ?  $my_rank->get_correct * 100 / $my_rank->attempted : 0 ;
 
                 $get_accuracy = round($get_accuracy); 
 
                 /*Correct Persentage*/
-                $correct_persentage = round($my_rank->get_correct*100/$my_rank->total_question);
+                $correct_persentage = round($my_rank->get_correct*100/$exam_info[0]->max_attempt_question);
 
                 $correct_persentage = round($correct_persentage); 
 
 
 
                 /*In correct Persentage*/
-                $incorrect_persentage = $my_rank->get_incorrect*100/$my_rank->total_question;
+                $incorrect_persentage = $my_rank->get_incorrect*100/$exam_info[0]->max_attempt_question;
 
                 $incorrect_persentage = round($incorrect_persentage); 
 
 
                 /*Not Attemp*/
 
-                $not_atm_persentage = $my_rank->not_attempted*100/$my_rank->total_question;
+                $not_atm_persentage = ($exam_info[0]->max_attempt_question - $my_rank->attempted)*100/$exam_info[0]->max_attempt_question;
 
                 $not_atm_persentage = round($not_atm_persentage); 
 
@@ -876,7 +909,6 @@ class StudentExaminationController extends Controller
     public function view_exam_paper(Request $request,$assign_student_exam_id=null)
     {
 
-       
 
         $this->data['title'] = __('adminstaticword.View Exam Paper');
 
