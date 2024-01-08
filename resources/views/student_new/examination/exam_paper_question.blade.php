@@ -14,36 +14,51 @@
 				<div class="col-md-12">
 					<h5 class="response-text text-uppercase mt-3">Response</h5>
 
-						@switch($question->question_type_id)
+					@switch($question->question_type_id)
 					@case(1)
 						<div class="answer-block">
 							@for($i=1;$i<=$question->maxoption;$i++)
-							@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; @endphp
+							@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; @endphp
 							@if($question->$option_id)
 
 
-							{{$question->question_type_id}}
 
 
 
-							@if($question->student_give_ans_status == 'i')
-							sattajit
+						
 							<div class="form-group mb-2 ">
 								<div class="form-check answer-option-block col-sm-8">
 									<input type="radio" class="answer-option form-check-input" @if($question->$option_id==$question->ans1) checked @endif>
 									<label class="form-check-label" ><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 								</div>
-								<div class="col-sm-4 response-msg"><i class="fa fa-times-circle"></i> Your Response</div>
+
+							
+
+
+								@if($question->$is_correct == 'on' && $question->student_give_ans_status != 'c')
+
+								<div class="col-sm-4 response-msg text-success">
+									<i class="fa fa-times-circle"></i> This is Correct Answer
+								</div>
+
+								@endif
+
+								@if($question->$option_id==$question->ans1)
+								@if($question->student_give_ans_status == 'c')
+								<div class="col-sm-4 response-msg text-success"><i class="fa fa-times-circle"></i> Your Answer is Correct</div>
+								@else
+								<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> Your Answer is Incorrect</div>
+								@endif
+								@endif
+
 							</div>
-							@else
-								test 123 <br/>
-							@endif
+						
 
 
 							@endif
 							@endfor
 						</div>
-						@break
+					@break
 					@case(2)
 						<div class="answer-block">
 							@for($i=1;$i<=$question->maxoption;$i++)
@@ -58,7 +73,7 @@
 							@endif
 							@endfor
 						</div>
-						@break
+					@break
 					@case(3)
 						<div class="row">
 							<div class="col-md-6">
@@ -115,6 +130,28 @@
 								<div class="form-group mt-3">
 									<input type="text" class="answer-option form-control input-text" id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
 								</div>
+
+								@if($question->is_student_answered == 'y')
+
+									@if($question->student_give_ans_status == 'c')
+									<div class="col-sm-4 response-msg text-success"><i class="fa fa-times-circle"></i> Your Answer is Correct</div>
+									@else
+									<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> Your Answer is Incorrect</div>
+
+									<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> The correct Answer is - {{$question->option_1}} </div>
+
+
+									@endif
+
+								@else
+									
+									<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> This Answer is - {{$question->option_1}}</div>
+
+
+								@endif
+
+
+							
 							</div>
 						</div>
 						@break
@@ -194,12 +231,17 @@
 			</div>
 	</div>
 	<div class="question_review mt-2"></div>
+
+	@if($question->question_hint_txt)
 	<hr class="my-0">
-    <div class="custom-option">
-      <h5 class="question-heading text-uppercase">Hint -</h5>
-      <p>Use the concept of Simultaneous Equations.</p>
-      <h5 class="question-heading text-uppercase">SOLUTION -</h5>
-    </div>
+
+  <div class="custom-option">
+    <h5 class="question-heading text-uppercase">Hint -</h5>
+    <p>Use the concept of Simultaneous Equations.</p>
+    <h5 class="question-heading text-uppercase">SOLUTION -</h5>
+  </div>
+
+  @endif
 
 
 

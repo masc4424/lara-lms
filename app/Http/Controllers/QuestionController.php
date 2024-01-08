@@ -215,8 +215,6 @@ class QuestionController extends Controller
     public function Create(Request $request)
     {
 
-
-
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
@@ -252,7 +250,6 @@ class QuestionController extends Controller
     public function previousContain(Request $request)
     {
 
-
       $columnSort = array();
       $columnSort[0] =  [ 'targets' => 0, 'orderable'=> 0 ];
       $columnSort[1] =  [ 'targets' => 1, 'orderable'=> 1 ];
@@ -277,9 +274,74 @@ class QuestionController extends Controller
 
       return view('admin.question.previous_contain',$this->data);
 
+      //return view('admin.question.previous_contain_test',$this->data);
+
     }
 
+
     public function containAjax(Request $request)
+    {
+
+      if ($request->ajax()) {
+        try
+        {
+          $programs = ParagraphContainModel::where('client_id', '=' , Auth::User()->client_id);
+          if($request->name)
+          {
+            $programs =$programs->where('name','like','%'.$request->name.'%');
+          }
+          $programs = $programs->selectRaw("paragraph_contain_id, contain as contain_db, is_active");
+          return DataTables::of($programs)
+                ->addIndexColumn()
+
+                ->addColumn('contain', function($row){
+                  $btn = Utils::getReadModeStrOnly(strip_tags($row->contain_db)).'</div>';
+                  
+                  return $btn;
+                })
+
+                ->addColumn('view', function($row){
+                  $view = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->paragraph_contain_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  return $view;
+                })
+                ->addColumn('action', function($row){
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">
+                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->paragraph_contain_id.'" data-action="'.route('courseprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                                <div class="dropdown-divider"></div>';
+
+                                $btn.= '<a href="'.route('courseprogram.assignStudent',$row->paragraph_contain_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->paragraph_contain_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
+                                <div class="dropdown-divider"></div>';
+                                
+                                $btn.= '<form class="form-delete" id="form_delete_'.$row->paragraph_contain_id.'" data-title="Passage" action="'.route("courseprogram.delete",$row->paragraph_contain_id).'" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>
+                              </div>
+                            </div>';
+                  if(permissionCheck(['course.program.update','All Permission'])){
+                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->paragraph_contain_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+
+
+                    return $btn;
+                })
+                ->rawColumns(['action','view','contain'])
+                ->make(true);
+
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }        
+      }
+
+      
+    }
+
+
+    public function containAjaxBack(Request $request)
     {
 
       if($request->ajax()) {
