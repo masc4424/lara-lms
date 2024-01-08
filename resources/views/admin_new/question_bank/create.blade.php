@@ -238,8 +238,13 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
 
             <div class="col-12">
              
-              <div class="demo-inline-spacing"> 
-              <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit" disabled="disabled"><i class="fa fa-plus" aria-hidden="true"></i> {{ __('adminstaticword.Save') }}</button>&nbsp;
+              <div class="demo-inline-spacing">
+
+              @if(permissionCheck(['question.store']))
+              <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit" disabled="disabled"><i class="fa fa-plus" aria-hidden="true"></i> {{ __('adminstaticword.Save') }}</button>
+              @endif
+
+              &nbsp;
 
                 <a href="{{ route('question.create') }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end"><i class="fa fa-refresh" aria-hidden="true"></i> {{ __('adminstaticword.Reset') }}</a>
               </div>
