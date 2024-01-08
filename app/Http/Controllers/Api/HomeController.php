@@ -133,13 +133,14 @@ class HomeController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+			$isComplete = "no";
 			$programId = $request->programId;
 			$termId = $request->termId;
 			$page = $request->has('page') ? $request->get('page') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
-			$classes = RoutineModel::getClassDetails(Auth::user()->id,'scheduled',$termId,$programId,$page,$limit);
+			$result = RoutineModel::getClassDetails(Auth::user()->id, $isComplete, $termId, $programId, $page, $limit);
 			$this->data = array();
-			foreach($classes as $class)
+			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data[] = array(

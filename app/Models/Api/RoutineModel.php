@@ -7,10 +7,12 @@ use DB;
 
 class RoutineModel extends Model
 {
-    public static function getClassDetails($user_id, $status='scheduled', $termId=NULL, $programId=NULL, $page = 1, $limit = 20)
+    public static function getClassDetails($user_id, $isComplete, $termId=NULL, $programId=NULL, $page, $limit)
     {
+        $data['total_record'] = 0;
+        $data['classDetails'] = array();
         $current_datetime = date('Y-m-d H:i:s');
-        $classDetails = DB::table('adm_tran_routine as routine')
+        $classes = DB::table('adm_tran_routine as routine')
                     ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                     ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                     ->leftJoin('courses','routine.course_id','courses.id')
@@ -31,22 +33,22 @@ class RoutineModel extends Model
                     ->where('cs.user_id',$user_id);
         // if($termId) 
         // {
-        //     $classDetails = $classDetails->where('routine_head.term_id',$termId);
+        //     $classes = $classes->where('routine_head.term_id',$termId);
         // }
         // if($programId) 
         // {
-        //     $classDetails = $classDetails->where('routine.program_id',$programId);
+        //     $classes = $classes->where('routine.program_id',$programId);
         // }
-        if($status=='completed')
+        if($isComplete == 'yes')
         {
-            $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
+            $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
         }
         else
         {
-            $classDetails = $classDetails->whereRaw("TIMESTAMP(routine.date,routine.start_time) >= Now()");
+            $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.start_time) >= Now()");
         }
         
-        return $classDetails->selectRaw("
+        $classes = $classes->selectRaw("
                         CONCAT(routine.date, 'T', routine_head.start_time) as date,
                         CASE WHEN routine_head.routine_type = 'on' THEN 'Online' ELSE 'Offline' END as class_mode,
                         IF(sa.student_attendence_id,'true','false') as present,
@@ -59,8 +61,17 @@ class RoutineModel extends Model
                         user_img as teacher_image
                     ")
                     ->groupBy('routine.routine_id')
-                    ->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC")
-                    ->limit($limit)->offset(($page - 1) * $limit)
-                    ->get();
+                    ->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
+        
+        $total_record = $classes->get();
+        $data['total_record'] = $total_record->count();
+
+        $classes = $classes->limit($limit)->offset(($page - 1) * $limit);
+        $data['classes'] = $classes->get();
+        //dd($data);
+        return $data;
     }
+
+
+
 }
