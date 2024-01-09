@@ -34,7 +34,9 @@ class HomeController extends BaseController
 			$user_img = (!empty($user->user_img) && file_exists(AWS_PATH.'/profile_img/'.$user->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
 			$this->data = [
 				'user_id' => $user->id,
-				'full_name' => $user->full_name,
+				'fname' => $user->fname,
+				'mname' => $user->mname,
+				'lname' => $user->lname,
 				"mobile" => $user->mobile,
 				"dob" => $user->dob,
 				"email" => $user->email,

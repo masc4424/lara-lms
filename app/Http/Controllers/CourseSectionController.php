@@ -40,28 +40,26 @@ class CourseSectionController extends Controller
         DB::beginTransaction();
         try {
           $data = SectionModel::findOrFail($request->section_id);
+          $course = Course::find($id);
+          $input = array();
           if(isset($request->mode) && $request->mode=='edit')
           {
-            $course_users = CourseUser::where('client_id',Auth::user()->client_id)
-                              ->where('course_id',$id)->get(['section_id','user_id']);
-            foreach($course_users as $course_user)
+            $course_sections = CourseUser::whereClientId(Auth::user()->client_id)->whereCourseId($id)->whereSectionId($request->section_id)->get(['user_id']);
+            $availableTeachers = $course_sections->pluck('user_id')->toArray();
+            foreach($availableTeachers as $availableTeacher)
             {
-              if(!in_array($course_user->user_id, $request->teacher_id)) {
-                if(CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('user_id',$course_user->user_id)->exists())
-                {
-                  CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('user_id',$course_user->user_id)->delete();
-                }
+              if(!in_array($availableTeacher, $request->teacher_id)) {
+                CourseUser::whereClientId(Auth::user()->client_id)->whereCourseId($id)->whereSectionId($request->section_id)->whereUserId($availableTeacher)->delete();
               }
             }
-            $input = [];
             foreach($request->teacher_id as $teacher_id)
             {
-              if(!CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('user_id',$teacher_id)->exists())
+              if(!CourseUser::whereClientId(Auth::user()->client_id)->whereCourseId($id)->whereSectionId($request->section_id)->whereUserId($teacher_id)->exists())
               {
                 $input[] = array(
                   'course_id'   => $id,
                   'section_id'  => $request->section_id,
-                  'term_id'     => 1,
+                  'term_id'     => $course->term_id,
                   'user_id'     => $teacher_id,
                   'created_by'  => Auth::User()->id,
                   'client_id'   => Auth::User()->client_id
@@ -72,20 +70,23 @@ class CourseSectionController extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->name]));
           } else {
-            foreach($request->teacher_id as $teacher_id)
+            if(!CourseUser::whereClientId(Auth::user()->client_id)->whereCourseId($id)->whereSectionId($request->section_id)->exists())
             {
-              $input[] = array(
-                'course_id'   => $id,
-                'section_id'  => $request->section_id,
-                'term_id'     => 1,
-                'user_id'     => $teacher_id,
-                'created_by'  => Auth::User()->id,
-                'client_id'   => Auth::User()->client_id
-              );
+              foreach($request->teacher_id as $teacher_id)
+              {
+                $input[] = array(
+                  'course_id'   => $id,
+                  'section_id'  => $request->section_id,
+                  'term_id'     => $course->term_id,
+                  'user_id'     => $teacher_id,
+                  'created_by'  => Auth::User()->id,
+                  'client_id'   => Auth::User()->client_id
+                );
+              }
+              CourseUser::insert($input);
+              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
+              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->name]));
             }
-            CourseUser::insert($input);
-            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
-            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->name]));
           }
           DB::commit();
           return redirect()->route('course.section', $id);
