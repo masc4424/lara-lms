@@ -31,7 +31,10 @@
       <h5 class="card-header">{{__('adminstaticword.Terms')}}</h5>
 
 
-      @if(permissionCheck(['terms.create']))
+
+   
+    @if(permissionCheck(['terms.create','All Permission']))
+
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('terms.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Term') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Term") }}
       </a>

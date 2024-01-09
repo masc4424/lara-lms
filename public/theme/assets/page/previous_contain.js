@@ -11,8 +11,8 @@ $(function () {
       },
       columns: [
         {data: 'paragraph_contain_id', width: '5%'},
-        {data: 'contain', name: 'contain', width: '45%'},
-        {data: 'view', name: 'view', width: '20%'},
+        {data: 'contain', name: 'contain', width: '70%'},
+        {data: 'view', name: 'view', width: '10%'},
         //{data: 'is_active', name: 'is_active', width: '10%'},
         
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
@@ -244,50 +244,86 @@ $(function () {
 
 
 
-  $(document).on('change', '.term', function() {
-    var termId = $(this).attr('id');
-    var termValue = $(this).val();
-    if(termValue)
-    {
+     // validation
+  $.validator.setDefaults({
+
+
+    submitHandler: function(form){
+
+      for(var instanceName in CKEDITOR.instances) {
+        CKEDITOR.instances[ instanceName ].updateElement();
+      }
+
+      var data = $(form).serialize();
       $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"get",
-        url: "/course-mgt/get-courses/"+termValue,
-        dataType : "json",
-        success:function(data){ 
-          $('.course[data-ref-id="'+termId+'"]').select2({
-            data: data
-          });
+        url: $(form).attr('action'),
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+            loadDT(dt_ajax_table, config);
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
-          console.log(XMLHttpRequest);
+          toastr.error("Something went wrong! Please try again");
         }
       });
-    }
-    else
-    {
-      $('.course[data-ref-id="'+termId+'"]').empty();
-    }
-    
-  })
-
-  $.validator.setDefaults({
-    submitHandler: function () {
-      return true
     }
   });
   $('#validation-form').validate({
     rules: {
-      name: {
+      title: {
         required: true,
       },
+      course_code: {
+        required: true,
+      },
+      academic_group_id: {
+        required: true,
+      },
+      academic_struct_id: {
+        required: true,
+      },
+      course_template_header_id: {
+        required: true,
+      }
     },
     messages: {
-      name: {
-        required: "Please enter program title",
+      title: {
+        required: "Please enter a title for the course",
       },
+      course_code: {
+        required: "Please enter course code",
+      },
+      academic_group_id: {
+        required: "Select atleast one group",
+      },
+      academic_struct_id: {
+        required: "Select atleast one level",
+      },
+      course_template_header_id: {
+        required: "Choose one template",
+      }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -301,15 +337,13 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-});
 
-/*view question*/
-$(document).on('click', '.form-open_question_show', function() {
+  // Get Form
+  $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
-    ajaxFormUrl = $(this).data('action');
+        ajaxFormUrl = $(this).data('action');
 
-    $('.modal-footer').hide();
-
+   
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -333,7 +367,7 @@ $(document).on('click', '.form-open_question_show', function() {
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
-          loadDatePicker();
+          initCkeditor('passage');
         }
 
       },
@@ -344,96 +378,7 @@ $(document).on('click', '.form-open_question_show', function() {
   })
 
 
-/*get hierarch_tagging*/
-$('.hierarch_tagging').on('change',function() {
-  var hierarch_tagging = $(this);
-  var row = $(this).attr('data-row');
 
-  $('#dynamic_course_Structure_'+row).html('');
-
-  var dataSet = '';
-
-  var course_id = $(this).val();
  
-  //var urlLike = "{{route('ajax.getHierarchTagging')}}";
-  var urlLike = $(this).attr('next-url');
-
-  console.log(urlLike);
-  $.ajax({
-    headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"GET",
-    url: urlLike,
-    data: {course_id:course_id,row:row},
-    success:function(data) {
-      
-     $('#dynamic_course_Structure_'+row).append(data);
-      
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      console.log(XMLHttpRequest);
-    }
-  });
 });
 
-
-
-/*Course structure label changing*/
-$('.course_struct_opt').on('change',function() {
-  var course_struct_opt = $(this);
-  var row = $(this).attr('data-row');
-  console.log(row);
-
-  var child = $(this).attr('data-child');
-  var first_child = child;
-  var parent = $(this).attr('data-parent');
-  var course_template_id = $(this).attr('data-course_template_id');
-  var course_id = $(this).attr('data-course');
-
-  var parent_course_structure_id = $(this).val();
-
-  var child_id_val_opt = 'label_'+row+'_'+child;
-
-  var child_id_val = 'label_'+row+'_'+child;
-
-
-  /*Empty child label option*/
-
-  var fb = 0;
-  while(child != 0)
-  {
-  
-    $('#'+child_id_val).empty();
-    child = $('#'+child_id_val).attr('data-child');
-    child_id_val = 'label_'+row+'_'+child;
-    
-    /*fource brack*/
-    /*
-    fb = fb+1;
-    if(fb == 7)
-    {
-      child = 0;
-    }*/
-  }
- 
-  var urlLike = "{{route('ajax.getCourseStructChildOpt')}}";
-  $.ajax({
-    headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"GET",
-    url: urlLike,
-    data: {course_id:course_id,child:first_child,parent_course_structure_id:parent_course_structure_id},
-    success:function(data) {
-      $('#'+child_id_val_opt).append('<option value="" selected>Select a Option</option>');
-      $.each(data, function(i, v){
-          $('#'+child_id_val_opt).append('<option value="'+v.course_structure_id+'">'+v.title+'</option>');
-        });
-      
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      console.log(XMLHttpRequest);
-    }
-  });
-});
