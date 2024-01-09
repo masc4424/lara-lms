@@ -178,6 +178,15 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
 
+        /*==== Client Setting ===*///Aivie Ladge-webel 20.12.23
+        Route::prefix('client-setting')->group(function (){
+            Route::any('/','ClientSettingController@index')->name('client_setting.index');
+            Route::any('/create','ClientSettingController@create')->name('client_setting.create');
+            Route::any('/edit/{id}','ClientSettingController@update')->name('client_setting.update');
+            Route::any('/delete/{id}','ClientSettingController@delete')->name('client_setting.delete');
+            Route::post('/change-status','ClientSettingController@change_status')->name('client_setting.change_status');
+        });
+        
 
 
         /*==================  Question Bank ===================*/
