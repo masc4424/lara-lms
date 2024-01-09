@@ -432,7 +432,7 @@ $('#createquestionfrom').on('submit',function(e){
     success:function(data){
       var selectedCat = $('input[name="categories"]:checked').val();
 
-      if($.isEmptyObject(data.error)) {
+      if($.isEmptyObject(data.errors)) {
           
 
         $('#paragraph_contain_id').val(data.paragraph_contain_id);
@@ -447,7 +447,11 @@ $('#createquestionfrom').on('submit',function(e){
             confirmButton: 'btn btn-primary'
           },
           buttonsStyling: false
-        });
+        }).then(function (result) {
+          if (result.value) {
+            location.reload()
+          }
+        }); 
 
         //$('#nxt_2').click();
       }
@@ -457,12 +461,16 @@ $('#createquestionfrom').on('submit',function(e){
         //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
         Swal.fire({
           title: 'Warning',
-          html:  ajaxError(response.errors),
+          html:  ajaxError(data.errors),
           icon: 'warning',
           customClass: {
             confirmButton: 'btn btn-primary'
           },
           buttonsStyling: false
+        }).then(function (result) {
+          if (result.value) {
+           $('#submit').attr('disabled',false);
+          }
         });
       }
     },
