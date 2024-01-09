@@ -46,7 +46,6 @@ class AdminController extends Controller
    
     public function index()
     {
-        dd(123);
 
 
         //permissionCheck(['user_management']);
