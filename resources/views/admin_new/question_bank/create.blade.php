@@ -493,12 +493,16 @@ $('#createquestionfrom').on('submit',function(e){
         //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
         Swal.fire({
           title: 'Warning',
-          html:  ajaxError(response.errors),
+          html:  ajaxError(data.error),
           icon: 'warning',
           customClass: {
             confirmButton: 'btn btn-primary'
           },
           buttonsStyling: false
+        }).then(function (result) {
+          if (result.value) {
+           $('#submit').attr('disabled',false);
+          }
         });
       }
     },
