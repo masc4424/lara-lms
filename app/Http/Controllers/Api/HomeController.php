@@ -50,7 +50,8 @@ class HomeController extends BaseController
 		} 
 	}
 
-	public function getEnrolledProgramList(Request $request){
+	public function getEnrolledProgramList(Request $request)
+	{
 
 		if(!$this->validateAccessToken($this->client))
 		{
@@ -127,7 +128,8 @@ class HomeController extends BaseController
 		}
 	}
 
-	public function getScheduledClassDetails(Request $request){
+	public function getScheduledClassDetails(Request $request)
+	{
 		if(!$this->validateAccessToken($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
@@ -263,7 +265,8 @@ class HomeController extends BaseController
 		}
 	}
 
-	public function getContinuedCourses(Request $request){
+	public function getContinuedCourses(Request $request)
+	{
 		if(!$this->validateAccessToken($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
