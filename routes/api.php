@@ -22,7 +22,7 @@ Route::prefix('arivoo')->group(function (){
 	
 	Route::post('forgotPassword', 'Api\Auth\LoginController@forgotApi');
 	Route::post('validateOtp', 'Api\Auth\LoginController@verifyApi');
-	Route::post('updatePassword', 'Api\Auth\LoginController@resetApi');
+	Route::post('resetPassword', 'Api\Auth\LoginController@resetApi');
 
 	Route::group(['middleware' => ['oauth:api']], function (){
 		Route::post('logout','Api\Auth\LoginController@logoutApi');

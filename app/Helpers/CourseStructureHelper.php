@@ -11,6 +11,7 @@ class CourseStructureHelper
     {
         $route_view_content = 'course.view_content';
         if($user_type == 't') $route_view_content = 'teacher.course.view_content';
+        else if($user_type == 's') $route_view_content = 'student.course.view_content';
         try{
             $template = CourseTemplateModel::where('course_template_header_id', '=' ,$templateHeaderId)
                                         ->where('course_template_id', '=' ,$templateId)->first();

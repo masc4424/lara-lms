@@ -125,7 +125,7 @@
           <th></th>
           <th>{{ __('adminstaticword.PASSAGE') }}</th>
 
-          <th>{{ __('adminstaticword.View') }}</th>
+          <th>{{ __('adminstaticword.View') }} {{ __('adminstaticword.Update') }}</th>
           
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

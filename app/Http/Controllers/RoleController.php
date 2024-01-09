@@ -974,9 +974,6 @@ public function permissionAdd(Request $request)
     DB::beginTransaction();
     try {
 
-
-
-
       $input['permission_id'] = $request->permission_id;
       $input['role_id'] = $request->role_id;
 

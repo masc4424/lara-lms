@@ -116,13 +116,13 @@ class LoginController extends BaseController
 					} while (in_array($code, $uni_col));            
 					try{
 						$config = Setting::findOrFail(1);
-						$logo = $config->logo;
+						$logo = url('images/logo/'.$config->logo);
 						$email = $config->wel_email;
 						$company = $config->project_title;
-						// Mail::send('forgotemail', ['code' => $code, 'logo' => $logo, 'company'=>$company], function($message) use ($user, $email) {
-						// 		$message->from($email)->to($user->email)->subject('Reset Password Code');
-						// });
-						$user->code = 12345;
+						Mail::send('forgotemail', ['code' => $code, 'logo' => $logo, 'company'=>$company], function($message) use ($user, $email) {
+								$message->from($email)->to($user->email)->subject('Reset Password Code');
+						});
+						$user->code = $code;
 						$user->save();
 						return $this->sendResponse('','', 'array');
 					}
