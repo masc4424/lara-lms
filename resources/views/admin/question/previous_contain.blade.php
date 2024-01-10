@@ -1,511 +1,147 @@
-@extends("admin/layouts.master")
-@section('title','Question')
-@section("body")
+@extends(view_admin.'/layouts.master')
+@section('parent_title', __('adminstaticword.Examinations'))
+@section('parent_url', __('#'))
 
+@section('title',  __('adminstaticword.Question').' '. __('adminstaticword.Bank'))
+@section('body')
 
-@section('stylesheets')
-
-<style type="text/css">
-.more-12{
-  display: none;
-}
-
-</style>
-
-@endsection
-
-<div class="box">
-  <section class="content-header">
-    <h3 >{{ __('adminstaticword.PASSAGE') }} {{ __('adminstaticword.list') }}
-        
-    </h3>
-
-    <ol class="breadcrumb">
-      <li><i class="fa fa-home"></i><a href="{{Route('admin.index')}}"> {{ __('adminstaticword.Home') }}</a></li>
-    </ol>
-  </section>
-  <div class="box-body">
-    @if($errors->any())
-    <div class="alert alert-danger">
-      <ul>
-        @foreach($errors->all() as $error)
-        <li>{{ $error }}</li>
-        @endforeach
-      </ul>
-    </div>
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
     @endif
-  </div>    
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">{{ __('adminstaticword.PASSAGE') }} {{ __('adminstaticword.list') }}</h5>
+      
+    </div>
+  </div>
 </div>
 
+<div class="row g-2 mb-2">
+  <!-- <div class="col-md-2 mb-2">
+    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+      <i class="ti ti-eye me-1"></i>Show Report
+    </button>
+  </div> -->
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
 
-<section class="content">
-	@include('admin.message')
-  <div class="row">
-    <div class="col-xs-12">
-      <div class="box box-solid">
-        <div class="box-body">
-          <div class="sv-tab-panel">
-            <div class="form-group input-group">
-							<input class="form-control master-search" type="text" id="question_search" placeholder="Search E.g Question, Question Type, etc...">
-							<span class="input-group-btn">
-							<button type="button" class="btn btn-primary question_search_btn"><i class="fa fa-search"></i></button>
-							</span>
-						</div>
-            <div class="box box-primary collapsed-box">
-              <div class="box-header ">
-                <h3 class="box-title">{{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }} </h3>
-                <div class="box-tools pull-right">
-                  <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-chevron-down"></i></button>
-                </div>
-              </div>
-                <!-- /.box-header -->
-              <div class="box-body">
+          
 
-                <div class="row">
+            <div class="col-md-3 mb-3">
+              
 
-                 
-                </div>
-                <br>
-
-                <div id="dynamic_course_Structure_1">
-
-                </div>
+                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true" data-placeholder="Select term" style="width:100%" data-next-url="{{route('ajax.getProgramListByTerm')}}">
 
 
-                <div class="box-footer">
-                  <div class="pull-right">
-                    <button value="search" name="search" type="search" class="btn btn-primary" id="search" >Search</button>
-                  </div> 
-                </div>
-              </div>
+                <option value="">Term</option>
+
+               
+               
+              </select>
             </div>
-          </div>  
-           
-          <div class="table-responsive">
-  	        <table id="question_table" class="table table-bordered table-striped table-responsive display nowrap" width="100%">
 
-  		      	<thead>
-                <tr>
-                  <th class="text-center">#</th>
-                  <th >{{ __('adminstaticword.question') }}</th>
-                  
-                  <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-                </tr>
-  		        </thead>
 
-  		        <tbody id="tbody">
-  		      
-  		                
-  		        </tbody>
-  	        </table>
+
+            <div class="col-md-3 mb-3">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-allow-clear="true" data-placeholder="Select Programme" style="width:100%" data-next-url="{{route('ajax.program_term_course')}}">
+                <option value="">Programme</option>
+
+             
+
+               
+              </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="Course" data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}" style="width:100%">
+                <option value="">Course</option>
+
+               
+              </select>
+            </div>
+
+
+          <div id="dynamic_course_Structure_1">
+
+
           </div>
 
+           
+         
+           
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
         </div>
-      
-        <!-- /.box-body -->
       </div>
     </div>
   </div>
+</div>
+
+<div class="card">
+  <div class="card-datatable table-responsive">
+    <table class="datatables-ajax table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>{{ __('adminstaticword.PASSAGE') }}</th>
+
+          <th>{{ __('adminstaticword.View') }} {{ __('adminstaticword.Update') }}</th>
+          
+          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
 
 
-
-	<!--Model start-->
-	<div class="modal fade" id="myModalJ" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-	  <div class="modal-dialog modal-lg" role="document">
-	    <div class="modal-content">
-
-	    </div>
-	  </div>
-	</div>
-	<!--Model close --> 
-
-
-</section>
-
- 
 @endsection
 
-
-
-
 @section('scripts')
-
 <script>
-
-
-  $('#myModalJ').on('submit','#move_library',function(e){
-    e.preventDefault();
-   
-    var urlLike = "{{route('question.move','@@@')}}";
-    var question_id = $('#question_id').val();
-    urlLike = urlLike.replace('@@@',question_id);
-
-    
-
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"POST",
-      url: urlLike,
-      data: $(this).serialize(),
-      success:function(data){ 
-
-        if($.isEmptyObject(data.error)){
-            Swal.fire({title: 'Success!',text: "This Question  successfully move to Library.",icon: 'success',confirmButtonText: 'Ok'});
-          }else{
-
-            Swal.fire({title: 'Error!',text: data.error,icon: 'Error',confirmButtonText: 'Ok'});
-
-          }
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-  });
-
-
-
-  $('#search').on('click', function() { 
-   
-    oTable.one('preXhr.dt', function( e, settings, data ){
-
-     
-      data.question_difficulty_id = $('#question_difficulty_id').val();
-      data.question_type_id = $('#question_type_id').val();
-      data.course_id = $('#course_id').val();
-      data.examination_name_id = $('#examination_name_id').val();
-
-
-       /*course structure*/
-
-      if($('[data-parent="0"]').length>0)
-      {
-        var fls0 = $('[data-parent="0"]').attr('id');
-        var label0 = $('#'+fls0).val();
-
-        var label1 = '';
-        var label2 = '';
-        var label3 = '';
-        var label4 = '';
-        var label5 = '';
-        var label6 = '';
-        var label7 = '';
-
-        if($('[data-parent="0"]').attr('data-child') > 0)
-        {
-          var fls1 = 'label_1_'+$('#'+fls0).attr('data-child');
-          label1 = $('#'+fls1).val();
-
-          if($('#'+fls1).attr('data-child')>0)
-          {
-          var fls2 = 'label_1_'+$('#'+fls1).attr('data-child');
-          label2 = $('#'+fls2).val();
-
-          if($('#'+fls2).attr('data-child')>0)
-          {
-          var fls3 = 'label_1_'+$('#'+fls2).attr('data-child');
-          label3 = $('#'+fls3).val();
-
-
-          if($('#'+fls3).attr('data-child')>0)
-          {
-          var fls4 = 'label_1_'+$('#'+fls3).attr('data-child');
-          label4 = $('#'+fls4).val();
-
-
-          if($('#'+fls4).attr('data-child')>0)
-          {
-          var fls5 = 'label_1_'+$('#'+fls4).attr('data-child');
-          label5 = $('#'+fls5).val();
-
-          if($('#'+fls5).attr('data-child')>0)
-          {
-          var fls6 = 'label_1_'+$('#'+fls5).attr('data-child');
-          label6 = $('#'+fls6).val();
-
-          if($('#'+fls6).attr('data-child')>0)
-          {
-
-          var fls7 = 'label_1_'+$('#'+fls6).attr('data-child');
-          label7 = $('#'+fls7).val();
-          }
-          }
-          }
-          }
-          }
-
-          }
-
-        }
-        
-      }
-      data.label0 =label0;
-      data.label1 =label1;
-      data.label2 =label2;
-      data.label3 =label3;
-
-      data.label4 =label4;
-      data.label5 =label5;
-      data.label6 =label6;
-      data.label7 =label7;
-     
-    });
-
-    oTable.DataTable().ajax.reload(function(){ 
-      // submitButton.setAttribute('data-kt-indicator', 'off');
-      //       submitButton.disabled = false;
-    });
-  });
-
-  const oTable = $('#question_table');
-  var oTable_init = [];
-  const examTypeButton = '{!! $create_assignment_btn !!}';
-  const examTypeButton_new = '{!! $create_assignment_btn_new !!}'; 
-
-
-  setTimeout( function() {
-
-  oTable_init['question_table'] = oTable.DataTable({
-
-
-    
-    processing: true,
-    serverSide: true,
-    bFilter: false,
-    order: [[ {{ $order }}, "desc" ]],
-    ajax: '{!! $dt_ajax_url !!}',
-    language: {
-      emptyTable: "<p><i class='fa fa-list-alt fa-2x'></i></p> <p>No Question created Yet !</p><center>"+examTypeButton_new+"</center>"
-    },
-    scrollY: 600,
-    scrollX: true,
-    scrollCollapse: true,
-    paging: true,
-    columnDefs: [
-      {
-        render: function (data, type, full, meta) {
-          return "<div class='text-wrap text-center'>" + data + "</div>";
-        },
-        targets: 0, orderable: false
-      },
-      {
-        render: function (data, type, full, meta) {
-          return "<div class='text-center'>" + data + "</div>";
-        },targets: 2, orderable: false
-      },
-      
-    ],
-    columns: [
- 
-      { "width": "90%", "orderData": 1 },
-  
-    ],
-    aoColumns: [
-      { "sWidth": "10%" }, // 1st column width 
-      { "sWidth": "70%" }, // 2nd column width 
-     
-      { "sWidth": "20%" } // 3rd column width and so on 
-    ],
-
-    fnDrawCallback: function (oSettings) {
-
-     MathJax.Hub.Typeset();
-
-      if($("#question_table").find('.dataTables_empty').length==0 && $("#question_table_length").parent().next('.col-sm-6').find('.create-btn').length==0) {
-        $("#question_table_length").parent().next('.col-sm-6').html(examTypeButton);
-      }
-
-      
-    },
-
-  });
-
-  }, 1000);    
-
-  $('.question_search_btn').on('click', function() { 
-    oTable.on('preXhr.dt', function( e, settings, data ){ 
-      data.custom_search = $('#question_search').val();
-    });
-    oTable.DataTable().draw();
-  });
-
-$('#tbody').on('click','.view_qustion',function(){
-
-
-  $('.modal-content').html('');
-  var urlLike = "{{route('ajax.viewQuestion')}}";
-  var question_id = $(this).attr('model-data');
-  //console.log(question_id);
-
-  $.ajax({
-    headers: {
-    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"GET",
-    url: urlLike,
-
-
-    data: {question_id: question_id},
-    success:function(data){   
-      $('.modal-content').append(data);
-      MathJax.Hub.Typeset();
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      console.log(XMLHttpRequest);
-    }
-  });
-});
-
-$('#tbody').on('click','.move',function(){
-
-
-  $('.modal-content').html('');
-  var urlLike = "{{route('question.move','@@@')}}";
-  var question_id = $(this).attr('model-data');
-  urlLike = urlLike.replace('@@@',question_id);
-  //console.log(question_id);
-
-  $.ajax({
-    headers: {
-    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"GET",
-    url: urlLike,
-
-
-    data: {question_id: question_id},
-    success:function(data){   
-      $('.modal-content').append(data);
-      $('#example2').DataTable();
-      MathJax.Hub.Typeset();
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      console.log(XMLHttpRequest);
-    }
-  });
-});
-
-
-$('#question_table').on('click','.myBtn',function(){
-  var ths = $(this);
-  var dots = ths.closest('tr').find('.dots');
-  var moreText = ths.closest('tr').find('.more-12');
-  var dots_val = dots.css('display');
-  //console.log(dots_val); 
-  if (dots.css('display') === "inline") {
-    dots.css('display',"none");
-    ths.text("Read less");
-    moreText.css('display',"inline");
-    //moreText.style.display = "none";
-  } else {
-    //dots.css('display') = "none";
-    dots.css('display',"inline");
-    ths.text("Read more");
-    moreText.css('display',"none");
-    //moreText.style.display = "inline";
-  }
-});
-
-
-
-
-/*get hierarch_tagging*/
-$('#course_id').on('change',function() {
-  var row = 1;
-
-  $('#dynamic_course_Structure_'+row).html('');
-
-  var dataSet = '';
-
-  var course_id = $(this).val();
- 
-  var urlLike = "{{route('ajax.getHierarchTagging')}}";
-  $.ajax({
-    headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"GET",
-    url: urlLike,
-    data: {course_id:course_id,row:row},
-    success:function(data) {
-      
-     $('#dynamic_course_Structure_'+row).append(data);
-      
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      console.log(XMLHttpRequest);
-    }
-  });
-});
-
-
-
-/*Course structure label changing*/
-$('#dynamic_course_Structure_1').on('change','.course_struct_opt',function() {
-  var course_struct_opt = $(this);
-  var row = $(this).attr('data-row');
-  console.log(row);
-
-  var child = $(this).attr('data-child');
-  var first_child = child;
-  var parent = $(this).attr('data-parent');
-  var course_template_id = $(this).attr('data-course_template_id');
-  var course_id = $(this).attr('data-course');
-
-  var parent_course_structure_id = $(this).val();
-
-  var child_id_val_opt = 'label_'+row+'_'+child;
-
-  var child_id_val = 'label_'+row+'_'+child;
-
-
-  /*Empty child label option*/
-
-  var fb = 0;
-  while(child != 0)
-  {
-  
-    $('#'+child_id_val).empty();
-    child = $('#'+child_id_val).attr('data-child');
-    child_id_val = 'label_'+row+'_'+child;
-    
-    /*fource brack*/
-    /*
-    fb = fb+1;
-    if(fb == 7)
-    {
-      child = 0;
-    }*/
-  }
- 
-  var urlLike = "{{route('ajax.getCourseStructChildOpt')}}";
-  $.ajax({
-    headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"GET",
-    url: urlLike,
-    data: {course_id:course_id,child:first_child,parent_course_structure_id:parent_course_structure_id},
-    success:function(data) {
-      $('#'+child_id_val_opt).append('<option value="" selected>Select a Option</option>');
-      $.each(data, function(i, v){
-          $('#'+child_id_val_opt).append('<option value="'+v.course_structure_id+'">'+v.title+'</option>');
-        });
-      
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      console.log(XMLHttpRequest);
-    }
-  });
-});
-
+var page = "{{__('adminstaticword.PASSAGE')}}",
+    ajaxUrl = "{{route('question.containAjax')}}",
+    ajaxUpdateStatusUrl = "";
 </script>
-
-@endsection  
-
-
-
-  
-
+<script src='{{asset(theme."assets/page/previous_contain.js")}}'></script>
+@endsection

@@ -27,9 +27,12 @@
       <h5 class="card-header">{{__('adminstaticword.Program')}}</h5>
      
 
+    @if(permissionCheck(['course.program.create','All Permission']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('courseprogram.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Program") }}
       </a>
+    @endif
+
 
     </div>
   </div>

@@ -44,7 +44,7 @@ class LoginController extends BaseController
 			try {
 				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 				{
-					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','full_name','mobile','dob','email','user_img','created_at','status','email_verified_at']);
+					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
 					if(isset($authUser) && $authUser->status == 0)
 					{
 						return $this->sendError('Blocked User', 401);
@@ -112,20 +112,13 @@ class LoginController extends BaseController
 				{
 					$uni_col = array(User::pluck('code'));
 					do {
-						$code = str_random(5);
+						$code =  str_random(5);
 					} while (in_array($code, $uni_col));            
 					try{
 						$config = Setting::findOrFail(1);
-						$logo = $config->logo;
+						$logo = url('images/logo/'.$config->logo);
 						$email = $config->wel_email;
 						$company = $config->project_title;
-
-						// $mail_data = [
-						// 	'fname' => 'Avik',
-						// 	'email' => $user->email,
-						// 	'password' => '12345'
-						// ];
-						// Mail::to($user->email)->send(new WelcomeUser($mail_data));
 						Mail::send('forgotemail', ['code' => $code, 'logo' => $logo, 'company'=>$company], function($message) use ($user, $email) {
 								$message->from($email)->to($user->email)->subject('Reset Password Code');
 						});
@@ -170,9 +163,12 @@ class LoginController extends BaseController
 			}
 			else
 			{
+				$token = md5(str_random(5));
 				$user->code = null;
+				$user->token = $token;
 				$user->save();
-				return $this->sendResponse('','', 'array');
+				$this->data['token'] = $token;
+				return $this->sendResponse($this->data,'', 'array');
 			}
 		}		
 	}
@@ -183,7 +179,8 @@ class LoginController extends BaseController
 			'client_id' => 'required',
 			'client_secret' => 'required',
 			'emailId' => 'required',
-			'password' => 'required|confirmed|min:6',
+			'password' => 'required|min:6',
+			'token' => 'required'
 		]);
 		if($validator->fails()) 
 		{
@@ -191,9 +188,10 @@ class LoginController extends BaseController
 		}
 		else 
 		{
-			$user = User::whereEmail($request->emailId)->first();
+			$user = User::whereEmail($request->emailId)->whereToken($request->token)->first();
 			if($user){
 				$user->update(['password' => Hash::make($request->password)]);
+				$user->token = NULL;
 				$user->save();
 				return $this->sendResponse('','', 'array');
 			}

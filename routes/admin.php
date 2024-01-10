@@ -203,6 +203,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/containAjax','QuestionController@containAjax')->name('question.containAjax');
 
+            Route::post('/contain_change-status','QuestionController@contain_change_status')->name('question.contain_change_status');
+
+            Route::post('/contain_delete/{id}','QuestionController@contain_delete')->name('question.contain_delete');
+
+            Route::any('/contain_update/{id}','QuestionController@contain_update')->name('question.contain_update');
+             
+
 
 
             Route::any('/edit/{id}','QuestionController@edit')->name('question.edit');

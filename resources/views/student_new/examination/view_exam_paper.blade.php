@@ -125,6 +125,10 @@
                         </div>
                         @foreach($examination_question_group->examination_questions as $key => $question)
                         <div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($key==0) active  first-div @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
+
+                          @php
+                          //dd($question);
+                          @endphp
                         @include('student_new.examination.exam_paper_question', [$question])
                         </div>
                         @endforeach
@@ -149,7 +153,7 @@
             </div> !--}}
           <div class="col-md-5 col-sm-12 text-md-center">
 
-            <a target="_blank" href="{{ route('myexams.print_view_exam_paper') }}" type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1">{{ __('frontstaticword.Print') }} {{ __('frontstaticword.View') }}</a>
+            {{-- <a target="_blank" href="{{ route('myexams.print_view_exam_paper') }}" type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1">{{ __('frontstaticword.Print') }} {{ __('frontstaticword.View') }}</a> !--}}
 
 
            {{--       <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>

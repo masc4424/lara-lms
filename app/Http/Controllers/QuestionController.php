@@ -215,8 +215,6 @@ class QuestionController extends Controller
     public function Create(Request $request)
     {
 
-
-
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
@@ -252,7 +250,6 @@ class QuestionController extends Controller
     public function previousContain(Request $request)
     {
 
-
       $columnSort = array();
       $columnSort[0] =  [ 'targets' => 0, 'orderable'=> 0 ];
       $columnSort[1] =  [ 'targets' => 1, 'orderable'=> 1 ];
@@ -277,9 +274,170 @@ class QuestionController extends Controller
 
       return view('admin.question.previous_contain',$this->data);
 
+      //return view('admin.question.previous_contain_test',$this->data);
+
     }
 
+
     public function containAjax(Request $request)
+    {
+
+      if ($request->ajax()) {
+        try
+        {
+          $programs = ParagraphContainModel::where('client_id', '=' , Auth::User()->client_id);
+          if($request->name)
+          {
+            $programs =$programs->where('name','like','%'.$request->name.'%');
+          }
+          $programs = $programs->selectRaw("paragraph_contain_id, contain as contain_db, is_active");
+          return DataTables::of($programs)
+                ->addIndexColumn()
+
+                ->addColumn('contain', function($row){
+                  $btn = Utils::getReadModeStrOnly(strip_tags($row->contain_db)).'</div>';
+                  
+                  return $btn;
+                })
+
+                ->addColumn('view', function($row){
+                  $view = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('question.contain_update',$row->paragraph_contain_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.PASSAGE').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  return $view;
+                })
+                ->addColumn('action', function($row){
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">
+                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->paragraph_contain_id.'" data-action="'.route('question.contain_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                                <div class="dropdown-divider"></div>';
+
+                            
+                                
+                                $btn.= '<form class="form-delete" id="form_delete_'.$row->paragraph_contain_id.'" data-title="Passage" action="'.route("question.contain_delete",$row->paragraph_contain_id).'" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>
+                              </div>
+                            </div>';
+                  if(permissionCheck(['course.program.update','All Permission'])){
+                    $btn.= '<a href="'.route("question.create",["paragraph_contain_id"=>$row->paragraph_contain_id]).'" class="btn btn-sm btn-icon" data-action="'.route("question.create",["paragraph_contain_id"=>$row->paragraph_contain_id]).'" data-title="select Passage"><i class="text-primary ti ti-plus"></i></a>';
+                  }
+
+
+                    return $btn;
+                })
+                ->rawColumns(['action','view','contain'])
+                ->make(true);
+
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }        
+      }
+
+      
+    }
+
+    public function contain_update(Request $request, $id) {
+
+      if($request->isMethod('post')) {
+        $rule  =  array(
+          'contain' => 'required',
+        );
+        $validator = Validator::make($request->all(),$rule);
+        if($validator->fails()) {
+          return response()->json(['status'=>0, 'message'=>$validator->errors()]);
+        } else {
+          DB::beginTransaction();
+          try {
+            $data = ParagraphContainModel::where('paragraph_contain_id',$id)->first();
+
+            $input = array(
+              'contain'        => $request->contain,
+              
+              'client_id'   => Auth::User()->client_id,
+              'is_active'   => 'y',
+              'updated_by'  => Auth::User()->id
+            );
+            $data->update($input);
+
+
+            
+            DB::commit();
+         
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.PASSAGE')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>"Your Passage update successfully"])]);
+          }
+          catch(Exception $e) {
+            dd($e);
+            DB::rollback(); 
+            return back();
+          }
+        }
+      } else {
+        $this->data['title'] = __('adminstaticword.Update').' '.__('adminstaticword.Passage');
+        $this->data['row'] = ParagraphContainModel::where('client_id',Auth::user()->client_id)->where('paragraph_contain_id',$id)->first();
+        $formHtml = view(view_admin.'.question.contain_update', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('question.contain_update',$id)]);
+
+
+      }
+    }
+
+    public function contain_delete(Request $request,$paragraph_contain_id)
+    {
+      
+  
+      if($request->ajax()) {
+        DB::beginTransaction();
+        try {
+            $data = ParagraphContainModel::findOrFail($paragraph_contain_id);
+            $old_data = $data;
+            $data->delete();
+            DB::commit();
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('Passage')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>"Your selected passage delete successfully"])]);
+        }   
+        catch(Exception $e) {   
+            DB::rollback(); 
+            return back();
+        }
+      }
+
+    }
+
+    public function contain_change_status(Request $request)
+    {
+    
+      if($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required',
+        ]);
+        if($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = ParagraphContainModel::where('paragraph_contain_id', $request->id)->first();
+                $data->is_active = $request->status;
+                $data->save();
+                DB::commit();
+                $status_change = ['module'=>__('adminstaticword.Passage'),'title'=>"Your Selected Passage's status updated"];
+                return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
+      }
+    }
+
+
+
+
+
+    public function containAjaxBack(Request $request)
     {
 
       if($request->ajax()) {
@@ -379,7 +537,7 @@ class QuestionController extends Controller
       'question_type_id'=>'required',
       'question_txt'=>'required',
 
-      ]);
+      ],['question_txt.required'=>'Please Enter question']);
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -678,12 +836,16 @@ class QuestionController extends Controller
     public function updatestore(Request $request,$question_id)
     {
 
+
+
       $validator = Validator::make($request->all(), [
       'question_type_id'=>'required',
       'question_txt'=>'required',
 
       ]);
       if ($validator->fails()) {
+
+ 
         if($request->ajax())
         {
           return response()->json([
@@ -698,9 +860,13 @@ class QuestionController extends Controller
           ->withInput();
         }
       }
+
         // echo '<pre>';
         // print_r($request->input());
         // echo '</pre>';
+
+
+
       DB::beginTransaction();
       try {
 
@@ -708,13 +874,13 @@ class QuestionController extends Controller
 
          $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
 
-
-        //dd($request->input());
         /* check contain allready exit */
-        if($question_type_id == 4)
+        if($request->categories == 'gq')
         {
+
           $question_header = QuestionModel::getInfo($question_id);
-          $ParagraphContainModel_obj = ParagraphContainModel::where('contain',$request->input('paragraph_txt'));
+        
+          $ParagraphContainModel_obj = ParagraphContainModel::where('paragraph_contain_id',$question_header->paragraph_contain_id);
           if($ParagraphContainModel_obj->count() >0)
           {
             $paragraph_contain_id = $ParagraphContainModel_obj->first()->paragraph_contain_id;
@@ -744,6 +910,10 @@ class QuestionController extends Controller
           'updated_by'=>Auth::User()->id,
           'paragraph_contain_id' => ($question_type_id == 4) ? $paragraph_contain_id : NULL
         ];
+
+
+     
+
 
         $isUpdate = QuestionModel::where('question_id',$question_id)->update($saveData);
 
@@ -948,7 +1118,7 @@ class QuestionController extends Controller
         return true;
       }
       catch(\Throwable  $e){ 
-
+       
         DB::rollback(); 
         return back();
       }
