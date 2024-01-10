@@ -32,14 +32,17 @@
       <h5 class="card-header">{{__('adminstaticword.Course')}}</h5>
       <div class="float-end">
 
-      <a href="javascript:void(0);" class="btn btn-outline-primary waves-effect form-open" data-action="#" data-title="{{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Course') }}">
+    {{--  <a href="javascript:void(0);" class="btn btn-outline-primary waves-effect form-open" data-action="#" data-title="{{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Course') }}">
         <i class="ti ti-upload me-1"></i>{{ __("adminstaticword.Bulk") }} {{ __("adminstaticword.Upload") }} {{ __("adminstaticword.Course") }}
-      </a>
+      </a>  !--}}
 
-
+      @if(permissionCheck(['course-mst.create']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course-mst.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Course') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Course") }}
       </a>
+      @endif
+
+
       </div>
     </div>
   </div>

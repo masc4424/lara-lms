@@ -34,7 +34,6 @@ $(document).on('click', '.form-section', function() {
 
 $(document).on('click', '.item-edit', function() {
   var row = $(this).data('row');
-  $('#section_id'+row).prop('disabled',false);
   $('#teacher_id'+row).prop('disabled',false);
   $('#action'+row).removeClass('d-none');
 })

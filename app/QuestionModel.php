@@ -34,7 +34,8 @@ class QuestionModel extends Model
 		}	
 		else{
 			$result =$sqlobj->orderBy('qtm.question_id','DESC')->get();
-		}		
+		}
+		
 		
 		return $result;			
 	} 

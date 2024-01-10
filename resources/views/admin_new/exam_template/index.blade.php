@@ -28,10 +28,12 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.ExamTemplate')}} </h5>
 
+      @if(permissionCheck(['create.exam_template']))
       <a href="{{route('exam_template.create')}}" class="btn btn-primary waves-effect waves-light">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Template") }}
       </a>
-      
+      @endif
+
     </div>
   </div>
 </div>
