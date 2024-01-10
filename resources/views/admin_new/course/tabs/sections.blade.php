@@ -31,12 +31,13 @@
         <form id="validation-form-{{$row_key}}" class="g-1" method="post">  
         {{ csrf_field() }}
         <input type="hidden" name="mode" value="edit">
+        <input type="hidden" name="section_id" value="{{$course_user->section_id}}">
         <div class="row">
           <div class="col mb-3">
             <div class="form-group">
               <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }}<span class="text-danger">*</span></label>
               <div class="form-group">
-                <select id="section_id{{$row_key}}" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a section" disabled>
+                <select id="section_id{{$row_key}}" class="form-select select2" data-allow-clear="true" data-placeholder="Select a section" disabled>
                   <option value="">Select a section</option>
                   @foreach($sections as $section)
                   <option value="{{$section->section_id}}" {{($section->section_id==$course_user->section_id) ? 'selected="selected"' : ''}}>{{$section->name}}</option>

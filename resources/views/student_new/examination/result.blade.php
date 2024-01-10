@@ -31,7 +31,7 @@
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="me-4">
-                    <h5 class="mb-0"> My Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
+                    <h5 class="mb-0"> My Result <span class="badge {{$exam_info->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$exam_info->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
                   </div>
                   <div class="me-4">
 
@@ -40,15 +40,15 @@
                   </div>
                   <div class="me-4">
 
-                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$total_marks}}</sub></span> </h5>
                   </div>
                   <div>
                     
-                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$total_marks}}</sub></span> </h5>
                   </div>
                 </div>
 
-                {{-- 
+              
                 <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                 <i class="ti ti-download me-1"></i>Download Report
                 </a> 
@@ -56,7 +56,7 @@
                 <a href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open">
                   View Exam Paper
                 </a>
-                !--}}
+                
               </div>
             </div>
           </div>
@@ -74,12 +74,12 @@
               </thead>
               <tbody>
                 <tr>
-                  <td class="py-3">{{$my_rank->pass_marks}}</td>
+                  <td class="py-3">{{$exam_info->pass_marks}}</td>
 
-                  <td class="py-3">{{ $my_rank->total_question -  $my_rank->not_attempted}}<sub>/{{$my_rank->total_question}}</sub></td>
-                  <td class="py-3">{{$my_rank->get_correct}}<sub>/{{$my_rank->total_question}}</sub></td>
-                  <td class="py-3">{{$my_rank->get_incorrect}}<sub>/{{$my_rank->total_question}}</sub></td>
-                  <td class="py-3">{{$my_rank->not_attempted}}<sub>/{{$my_rank->total_question}}</sub></td>
+                  <td class="py-3">{{ $my_rank->attempted}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
+                  <td class="py-3">{{$my_rank->get_correct}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
+                  <td class="py-3">{{$my_rank->get_incorrect}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
+                  <td class="py-3">{{$exam_info->max_attempt_question - $my_rank->attempted}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
 
                   {{-- <td class="py-3">5 min<sub>/{{$exam_info->duration}} min</sub></td> !--}}
                 </tr>

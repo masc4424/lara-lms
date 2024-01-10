@@ -93,7 +93,11 @@
     <div class="col app-calendar-sidebar" id="app-calendar-sidebar">
       <div class="border-bottom p-4 my-sm-0 mb-3">
         <div class="d-grid">
+
+          @if(permissionCheck(['routine.create']))
           <a class="btn btn-primary btn-toggle-sidebar" href="{{route('routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
+          @endif
+          
           <!-- <button class="btn btn-primary btn-toggle-sidebar" data-bs-toggle="offcanvas" data-bs-target="#addEventSidebar" aria-controls="addEventSidebar">
             <i class="ti ti-plus me-1"></i>
             <span class="align-middle">{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Routine') }}</span>

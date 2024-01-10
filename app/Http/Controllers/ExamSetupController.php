@@ -550,6 +550,8 @@ class ExamSetupController extends Controller
   public function template(Request $request)
   {
 
+
+
     $select_template = $request->select_template;
 
     $this->data['examination_name_id'] = $request->examination_name_id;
@@ -865,7 +867,7 @@ class ExamSetupController extends Controller
   	$this->data['exam_info'] = NULL;
      /* Edit info */
 
-
+    
   	if(!empty($request->examination_configuration_id))
   	{
   		$examination_configuration_id = $request->examination_configuration_id;
@@ -2172,7 +2174,6 @@ class ExamSetupController extends Controller
   public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
 
-
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -2254,6 +2255,12 @@ class ExamSetupController extends Controller
 				  $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
 				}
 
+				if($request->input('examination_name_id'))
+				{
+
+				  $questions = $questions->where('tqt.examination_name_id',$request->input('examination_name_id'));
+				}
+				
 
 
 				if($request->input('question_type_id'))
@@ -2600,6 +2607,10 @@ class ExamSetupController extends Controller
     $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
     $this->data['course_list'] = Course::getInfo();
     $this->data['library_list']=LibraryModel::getSelectOption();
+
+    $this->data['examinations_list'] = ExaminationNameModel::getClientExaminationNameActive();
+
+    //dd($this->data['examinations_list']);
 
 
 

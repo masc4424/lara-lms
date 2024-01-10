@@ -102,6 +102,11 @@ class MasterSetupController extends Controller
 					);
           $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
           $model_name = $master_setup->model_name;
+
+          // if($model_name == 'QuestionTypeModel')
+          // {
+
+          // }
 					$data = app("App\\".$model_name)::create($input);
 					$data->save();
 					DB::commit();

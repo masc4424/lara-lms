@@ -178,6 +178,18 @@
 
 
                                   <div class="col-md-3 question">
+                                    <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Examination Name" style="width:100%">
+                                      <option value="">Examination Name</option>
+
+                                      @foreach($examinations_list as $key=>$value)
+                                      <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
+                                      @endforeach
+                                    
+                                    </select>
+                                  </div>
+
+
+                                  <div class="col-md-3 question">
                                     <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
                                       <option value="">Course</option>
 
@@ -206,7 +218,10 @@
                                     
                                     </select>
                                   </div>
+                                </div>
+                                <br>
 
+                                <div class="row">
 
                                   <div class="col-md-3 question">
                                     

@@ -23,22 +23,26 @@ class RoutineController extends BaseController
 		$this->client = Client::find(2);
 	}
 
-	public function getCompletedClassDetails(Request $request)
+	public function getClassDetails(Request $request)
 	{
 		if(!$this->validateAccessToken($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+			$isComplete = $request->isComplete;
 			$programId = $request->programId;
 			$termId = $request->termId;
-			$classes = RoutineModel::getClassDetails(Auth::user()->id,'completed',$termId,$programId);
+			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 20;
+			$result = RoutineModel::getClassDetails(Auth::user()->id, $isComplete, $termId, $programId, $page, $limit);
 			$this->data = array();
-			foreach($classes as $class)
+			$this->data['numberOfPages'] =  ceil($result['total_record']/$limit);
+			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
-				$this->data[] = array(
-					"class_status" => "Completed",
+				$this->data['classList'][] = array(
+					//"class_status" => "Completed",
 					"date" => $class->date,
 					"class_mode" => $class->class_mode,
 					"present" => $class->present,
@@ -54,41 +58,41 @@ class RoutineController extends BaseController
 					]
 				);
 			}
-			$data = [
-				[
-						"class_status" => "Completed",
-						"date" => "2023-06-26T07:16:06.000000Z",
-						"class_mode" => "Online",
-						"present" => false,
-						"programName" => "Mcom(2023-2024)",
-						"courseName" => "Media & Coummunication",
-						"duration" => "60 Mins",
-						"join_link" => "yuuuuu",
-						"record_link" => null,
-						"teacherDetails" =>
-						[
-								"name" => "Teacher One",
-								"profileImage" => ""
-						]
-				],
-				[
-						"class_status" => "Completed",
-						"date" => "2023-06-26T07:16:06.000000Z",
-						"class_mode" => "Online",
-						"present" => false,
-						"programName" => "Mcom(2023-2024)",
-						"courseName" => "Media & Coummunication",
-						"duration" => "60 Mins",
-						"join_link" => "yuuuuu",
-						"record_link" => null,
-						"teacherDetails" =>
-						[
-								"name" => "Teacher Two",
-								"profileImage" => ""
-						]
-				]
-			];
-			return $this->sendResponse($data,'', 'array');
+			// $data = [
+			// 	[
+			// 			"class_status" => "Completed",
+			// 			"date" => "2023-06-26T07:16:06.000000Z",
+			// 			"class_mode" => "Online",
+			// 			"present" => false,
+			// 			"programName" => "Mcom(2023-2024)",
+			// 			"courseName" => "Media & Coummunication",
+			// 			"duration" => "60 Mins",
+			// 			"join_link" => "yuuuuu",
+			// 			"record_link" => null,
+			// 			"teacherDetails" =>
+			// 			[
+			// 					"name" => "Teacher One",
+			// 					"profileImage" => ""
+			// 			]
+			// 	],
+			// 	[
+			// 			"class_status" => "Completed",
+			// 			"date" => "2023-06-26T07:16:06.000000Z",
+			// 			"class_mode" => "Online",
+			// 			"present" => false,
+			// 			"programName" => "Mcom(2023-2024)",
+			// 			"courseName" => "Media & Coummunication",
+			// 			"duration" => "60 Mins",
+			// 			"join_link" => "yuuuuu",
+			// 			"record_link" => null,
+			// 			"teacherDetails" =>
+			// 			[
+			// 					"name" => "Teacher Two",
+			// 					"profileImage" => ""
+			// 			]
+			// 	]
+			// ];
+			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);

@@ -34,7 +34,9 @@ class HomeController extends BaseController
 			$user_img = (!empty($user->user_img) && file_exists(AWS_PATH.'/profile_img/'.$user->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
 			$this->data = [
 				'user_id' => $user->id,
-				'full_name' => $user->full_name,
+				'fname' => $user->fname,
+				'mname' => $user->mname,
+				'lname' => $user->lname,
 				"mobile" => $user->mobile,
 				"dob" => $user->dob,
 				"email" => $user->email,
@@ -50,7 +52,8 @@ class HomeController extends BaseController
 		} 
 	}
 
-	public function getEnrolledProgramList(Request $request){
+	public function getEnrolledProgramList(Request $request)
+	{
 
 		if(!$this->validateAccessToken($this->client))
 		{
@@ -127,21 +130,24 @@ class HomeController extends BaseController
 		}
 	}
 
-	public function getScheduledClassDetails(Request $request){
+	public function getScheduledClassDetails(Request $request)
+	{
 		if(!$this->validateAccessToken($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+			$isComplete = "no";
 			$programId = $request->programId;
 			$termId = $request->termId;
-			$classes = RoutineModel::getClassDetails(Auth::user()->id,'scheduled',$termId,$programId);
+			$page = $request->has('page') ? $request->get('page') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 5;
+			$result = RoutineModel::getClassDetails(Auth::user()->id, $isComplete, $termId, $programId, $page, $limit);
 			$this->data = array();
-			foreach($classes as $class)
+			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data[] = array(
-					"class_status" => "Scheduled",
 					"date" => $class->date,
 					"class_mode" => $class->class_mode,
 					"present" => $class->present,
@@ -157,41 +163,41 @@ class HomeController extends BaseController
 					]
 				);
 			}
-			$data = [
-				[
-						"class_status" => "Scheduled",
-						"date" => "2023-06-26T07:16:06.000000Z",
-						"class_mode" => "Online",
-						"present" => false,
-						"programName" => "Mcom(2023-2024)",
-						"courseName" => "Media & Coummunication",
-						"duration" => "60 Mins",
-						"join_link" => "yuuuuu",
-						"record_link" => null,
-						"teacherDetails" =>
-						[
-								"name" => "Teacher One",
-								"profileImage" => ""
-						]
-				],
-				[
-						"class_status" => "Scheduled",
-						"date" => "2023-06-26T07:16:06.000000Z",
-						"class_mode" => "Online",
-						"present" => false,
-						"programName" => "Mcom(2023-2024)",
-						"courseName" => "Media & Coummunication",
-						"duration" => "60 Mins",
-						"join_link" => "yuuuuu",
-						"record_link" => null,
-						"teacherDetails" =>
-						[
-								"name" => "Teacher Two",
-								"profileImage" => ""
-						]
-				]
-			];
-			return $this->sendResponse($data,'', 'array');
+			// $data = [
+			// 	[
+			// 			"class_status" => "Scheduled",
+			// 			"date" => "2023-06-26T07:16:06.000000Z",
+			// 			"class_mode" => "Online",
+			// 			"present" => false,
+			// 			"programName" => "Mcom(2023-2024)",
+			// 			"courseName" => "Media & Coummunication",
+			// 			"duration" => "60 Mins",
+			// 			"join_link" => "yuuuuu",
+			// 			"record_link" => null,
+			// 			"teacherDetails" =>
+			// 			[
+			// 					"name" => "Teacher One",
+			// 					"profileImage" => ""
+			// 			]
+			// 	],
+			// 	[
+			// 			"class_status" => "Scheduled",
+			// 			"date" => "2023-06-26T07:16:06.000000Z",
+			// 			"class_mode" => "Online",
+			// 			"present" => false,
+			// 			"programName" => "Mcom(2023-2024)",
+			// 			"courseName" => "Media & Coummunication",
+			// 			"duration" => "60 Mins",
+			// 			"join_link" => "yuuuuu",
+			// 			"record_link" => null,
+			// 			"teacherDetails" =>
+			// 			[
+			// 					"name" => "Teacher Two",
+			// 					"profileImage" => ""
+			// 			]
+			// 	]
+			// ];
+			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
@@ -261,7 +267,8 @@ class HomeController extends BaseController
 		}
 	}
 
-	public function getContinuedCourses(Request $request){
+	public function getContinuedCourses(Request $request)
+	{
 		if(!$this->validateAccessToken($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);

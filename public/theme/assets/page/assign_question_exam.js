@@ -111,6 +111,7 @@ $(function () {
       question_type_id : $('#question_type_id').val(),
       marks : $('#marks').val(),
       library_id : $('#library_id').val(),
+      examination_name_id : $('#examination_name_id').val(),
     
       datatable:true
     };
