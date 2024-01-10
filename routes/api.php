@@ -36,7 +36,7 @@ Route::prefix('arivoo')->group(function (){
 
 		Route::get('getClassDetails','Api\RoutineController@getClassDetails');
 		Route::get('getPendingTasks','Api\HomeController@getPendingTasks');
-		Route::get('getContinuedCourses','Api\HomeController@getContinuedCourses');
+		Route::get('courseList','Api\HomeController@courseList');
 	});
 
 });
