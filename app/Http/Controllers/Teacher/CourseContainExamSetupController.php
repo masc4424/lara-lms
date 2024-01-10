@@ -60,7 +60,6 @@ class CourseContainExamSetupController extends Controller
 
 	public function index(Request $request)
 	{
-
     if ($request->ajax()) {
 
 
@@ -360,7 +359,7 @@ class CourseContainExamSetupController extends Controller
         }
       }
       DB::beginTransaction();
-      //try {
+      try {
 
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
@@ -491,13 +490,13 @@ class CourseContainExamSetupController extends Controller
           Session::flash('error',trans('flash.AddErorr'));
           return redirect(Route('teacher.course_contain_exam_setup'));
         }
-      // }
-      // catch(\Throwable  $e){ 
+      }
+      catch(\Throwable  $e){ 
 
-      //   DB::rollback(); 
-      //   Session::flash('error',trans('flash.AddErorr'));
-      //   return redirect(Route('teacher.course_contain_exam_setup'));
-      // }
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('teacher.course_contain_exam_setup'));
+      }
     }
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
@@ -909,20 +908,20 @@ class CourseContainExamSetupController extends Controller
           else
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$request->input('cid'),$request->input('lid')]));
+            return redirect(Route('teacher.course_contain_exam_setup.assignQuestionSelection',[$examination_id,$request->input('cid'),$request->input('lid')]));
           }
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup'));
+          return redirect(Route('teacher.course_contain_exam_setup'));
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup'));
+        return redirect(Route('teacher.course_contain_exam_setup'));
       }
     }
 
@@ -1152,20 +1151,20 @@ class CourseContainExamSetupController extends Controller
           else
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$request->input('cid'),$request->input('lid')]));
+            return redirect(Route('teacher.course_contain_exam_setup.assignQuestionSelection',[$examination_id,$request->input('cid'),$request->input('lid')]));
           }
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup'));
+          return redirect(Route('teacher.course_contain_exam_setup'));
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup'));
+        return redirect(Route('teacher.course_contain_exam_setup'));
       }
     }
   }
@@ -1191,13 +1190,13 @@ class CourseContainExamSetupController extends Controller
           else
           {
             Session::flash('success',trans('flash.DeletedSuccessfully'));
-            return redirect(Route('course_contain_exam_setup'));
+            return redirect(Route('teacher.course_contain_exam_setup'));
           }
         }
         else
         {
           Session::flash('error',trans('flash.DeletedError'));
-          return redirect(Route('course_contain_exam_setup'));
+          return redirect(Route('teacher.course_contain_exam_setup'));
         }  
 
       }
@@ -1210,7 +1209,7 @@ class CourseContainExamSetupController extends Controller
     else
     {
       Session::flash('error',trans('flash.DeletedError'));
-      return redirect(Route('course_contain_exam_setup'));
+      return redirect(Route('teacher.course_contain_exam_setup'));
     }
   }
 
@@ -1535,14 +1534,14 @@ class CourseContainExamSetupController extends Controller
           {
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Assigned').' '.__('adminstaticword.Assigned')]));
           Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['per_info']->name]));
-          return redirect(Route('course_contain_exam_setup'));
+          return redirect(Route('teacher.course_contain_exam_setup'));
           }
         }
      
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup.assignStudentExam',$examination_id));
+          return redirect(Route('teacher.course_contain_exam_setup.assignStudentExam',$examination_id));
         }
 
       }
@@ -1551,7 +1550,7 @@ class CourseContainExamSetupController extends Controller
         DB::rollback(); 
 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup.assignStudentExam',$examination_id));
+        return redirect(Route('teacher.course_contain_exam_setup.assignStudentExam',$examination_id));
       }
     }
 
@@ -1563,8 +1562,8 @@ class CourseContainExamSetupController extends Controller
 
 
    
-    $this->data['dt_ajax_url'] = route('course_contain_exam_setup.getSssignStudentExamAjax',$examination_id);
-    $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.newSssignStudentExamAjax',$examination_id);
+    $this->data['dt_ajax_url'] = route('teacher.course_contain_exam_setup.getSssignStudentExamAjax',$examination_id);
+    $this->data['dt_ajax_url_new'] = route('teacher.course_contain_exam_setup.newSssignStudentExamAjax',$examination_id);
    
     return view(view_teacher.'.course_quiz.assign_student_exam',$this->data);
   }
@@ -1823,14 +1822,14 @@ class CourseContainExamSetupController extends Controller
           else
           {
           Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('course_contain_exam_setup',$examination_id));
+          return redirect(Route('teacher.course_contain_exam_setup',$examination_id));
           }
         }
      
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup.assignTeacherExam',$examination_id));
+          return redirect(Route('teacher.course_contain_exam_setup.assignTeacherExam',$examination_id));
         }
 
       }
@@ -1838,12 +1837,12 @@ class CourseContainExamSetupController extends Controller
         DB::rollback(); 
 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup.assignTeacherExam',$examination_id));
+        return redirect(Route('teacher.course_contain_exam_setup.assignTeacherExam',$examination_id));
       }
     }
 
-    $this->data['dt_ajax_url'] = route('course_contain_exam_setup.getSssignTeacherExamAjax',$examination_id);
-    $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.newSssignTeacherExamAjax',$examination_id);
+    $this->data['dt_ajax_url'] = route('teacher.course_contain_exam_setup.getSssignTeacherExamAjax',$examination_id);
+    $this->data['dt_ajax_url_new'] = route('teacher.course_contain_exam_setup.newSssignTeacherExamAjax',$examination_id);
     //$this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
    
 
@@ -1863,7 +1862,7 @@ class CourseContainExamSetupController extends Controller
         DB::commit();
 
         Session::flash('success',trans('flash.DeletedSuccessfully'));
-        return redirect(Route('course_contain_exam_setup.assignTeacherExam',$per_info->examination_id));
+        return redirect(Route('teacher.course_contain_exam_setup.assignTeacherExam',$per_info->examination_id));
 
       }
 
@@ -1873,7 +1872,7 @@ class CourseContainExamSetupController extends Controller
       DB::rollback();
       
       Session::flash('delete',trans('flash.DeletedError'));
-      return redirect(Route('course_contain_exam_setup.assignTeacherExam',$per_info->examination_id));
+      return redirect(Route('teacher.course_contain_exam_setup.assignTeacherExam',$per_info->examination_id));
     }  
   }
 
@@ -2450,21 +2449,21 @@ class CourseContainExamSetupController extends Controller
           else
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('course_contain_exam_setup'));
+            return redirect(Route('teacher.course_contain_exam_setup'));
           }
          
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup'));
+          return redirect(Route('teacher.course_contain_exam_setup'));
         }
 
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup'));
+        return redirect(Route('teacher.course_contain_exam_setup'));
       }
 
     }
@@ -2515,10 +2514,10 @@ class CourseContainExamSetupController extends Controller
     $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
 
 
-    $this->data['dt_ajax_url'] = route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'assing']);
+    $this->data['dt_ajax_url'] = route('teacher.course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'assing']);
 
 
-    $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
+    $this->data['dt_ajax_url_new'] = route('teacher.course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
 
 
     return view(view_teacher.'.course_quiz.question_selection',$this->data);
