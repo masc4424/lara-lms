@@ -985,7 +985,8 @@ return [
     'blukImportConfiguration' => 'Bluk Import Configuration',
     'type' => 'Type',
     'fild' => 'Field',
-    'decidetorecord' => 'Decide to record'
+    'decidetorecord' => 'Decide to record',
+    'hint' => 'Hint',
 
 
 
