@@ -114,7 +114,7 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
     $courses = $courses->groupBy('course_students.course_student_id')
     ->get();
     
-
+    //dd($courses);
 
 
       return DataTables::of($courses)
