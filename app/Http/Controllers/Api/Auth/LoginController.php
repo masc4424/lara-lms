@@ -44,7 +44,7 @@ class LoginController extends BaseController
 			try {
 				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 				{
-					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','full_name','mobile','dob','email','user_img','created_at','status','email_verified_at']);
+					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
 					if(isset($authUser) && $authUser->status == 0)
 					{
 						return $this->sendError('Blocked User', 401);

@@ -26,6 +26,9 @@ Route::prefix('arivoo')->group(function (){
 
 	Route::group(['middleware' => ['oauth:api']], function (){
 		Route::post('logout','Api\Auth\LoginController@logoutApi');
+
+		Route::post('updateProfileDetails','Api\UserController@updateProfileDetails');
+		Route::post('changePassword','Api\UserController@changePassword');
 		
 		Route::get('getProfileDetails','Api\HomeController@getProfileDetails');
 		Route::get('getEnrolledProgramList','Api\HomeController@getEnrolledProgramList');
