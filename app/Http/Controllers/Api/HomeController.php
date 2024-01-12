@@ -23,9 +23,37 @@ class HomeController extends BaseController
 		$this->client = Client::find(2);
 	}
 
+	public function validateAuthToken(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$this->data['appVertionDetails'] = [
+				'android' => [
+					'versionName' => $this->client->android_version_name,
+					'versionCode' => $this->client->android_version_code,
+					'isForceUpdate' => $this->client->android_force_update,
+					'isForceLogout' => $this->client->android_force_logout,
+				],
+				'ios' => [
+					'versionName' => $this->client->ios_version_name,
+					'versionCode' => $this->client->ios_version_code,
+					'isForceUpdate' => $this->client->ios_force_update,
+					'isForceLogout' => $this->client->ios_force_logout,
+				]
+			];
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
 	public function getProfileDetails(Request $request)
 	{
-		if(!$this->validateAccessToken($this->client))
+		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
@@ -55,7 +83,7 @@ class HomeController extends BaseController
 	public function getEnrolledProgramList(Request $request)
 	{
 
-		if(!$this->validateAccessToken($this->client))
+		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
@@ -132,7 +160,7 @@ class HomeController extends BaseController
 
 	public function getScheduledClassDetails(Request $request)
 	{
-		if(!$this->validateAccessToken($this->client))
+		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
@@ -206,7 +234,7 @@ class HomeController extends BaseController
 
 	public function getPendingTasks(Request $request)
 	{
-		if(!$this->validateAccessToken($this->client))
+		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
@@ -269,7 +297,7 @@ class HomeController extends BaseController
 
 
 	public function courseList(Request $request){
-		if(!$this->validateAccessToken($this->client))
+		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
