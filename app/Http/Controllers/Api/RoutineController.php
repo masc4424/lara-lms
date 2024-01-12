@@ -25,7 +25,7 @@ class RoutineController extends BaseController
 
 	public function getClassDetails(Request $request)
 	{
-		if(!$this->validateAccessToken($this->client))
+		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}

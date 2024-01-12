@@ -987,7 +987,7 @@ return [
     'fild' => 'Field',
     'decidetorecord' => 'Decide to record',
     'hint' => 'Hint',
-
+    'Quiz_configuration' => 'Quiz Configuration',
 
 
 
