@@ -10,6 +10,9 @@ $(function () {
 	// validation
   $.validator.setDefaults({
     submitHandler: function(form){
+			for(var instanceName in CKEDITOR.instances) {
+				CKEDITOR.instances[ instanceName ].updateElement();
+			}
       var data = $(form).serialize();
       $.ajax({
         url: $(form).attr('action'),
@@ -130,7 +133,10 @@ function initConfigurationJS()
 	{
 		/*Select2 JS*/
 		loadSelect2();
-
+		$(".text-editor").each(function() {
+			var editorID = $(this).attr('id');
+			initCkeditor(editorID);
+		})
 		/*Grace Time*/
 		$('input[name="have_grace_time"]').on('change', function(e) {
 			var have_grace_time = $("input[name='have_grace_time']:checked").val();

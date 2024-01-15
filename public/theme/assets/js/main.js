@@ -419,11 +419,6 @@ if (document.getElementById('layout-menu')) {
     initCkeditor('detail');
   }
 
-  $(document).on("click", ".text-editor", function() {
-    var editorID = $(this).attr('id');
-    initCkeditor(editorID);
-  });
-
   $('form').submit(function () {
     if ($(this).valid()) {
       $(':submit').attr('disabled', 'disabled');
