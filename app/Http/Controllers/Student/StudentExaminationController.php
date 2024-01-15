@@ -673,7 +673,7 @@ class StudentExaminationController extends Controller
 
                   $this->data['exam_info'] = $exam_info[0];
 
-                    //dd($this->data['exam_info']);
+             
 
 
 
@@ -699,6 +699,8 @@ class StudentExaminationController extends Controller
                     GROUP by e.examination_id"
 
                 );
+
+                //dd($total_marks);
 
                 $this->data['total_marks'] =$total_marks= $total_marks[0]->total_marks;
 
@@ -756,8 +758,8 @@ class StudentExaminationController extends Controller
                 ORDER BY get_marks DESC) as t1 
 
                 ");
-               //dd($this->data['Rank_list']);
-                
+        
+             
                 if(count($this->data['Rank_list'])){
 
                   $my_rank_sql = DB::Select("
@@ -812,6 +814,9 @@ class StudentExaminationController extends Controller
                         );
 
                  $this->data['my_rank'] = $my_rank = $my_rank_sql[0];
+
+
+
 
 
 
