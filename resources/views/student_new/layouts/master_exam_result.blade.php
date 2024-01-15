@@ -184,6 +184,8 @@ $met = App\Setting::first();
 
       <!-- Drag Target Area To SlideIn Menu On Small Screens -->
       <div class="drag-target"></div>
+
+      <div id="hidden-print-div"></div>
     </div>
     <!-- / Layout wrapper -->
 
