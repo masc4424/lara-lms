@@ -685,8 +685,14 @@ class StudentExaminationController extends Controller
             }
         }
         */
-
-        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
+        if($type == 'off')
+        {
+            return view('front.question_paper_template.offline_paper',compact('exam_session','examination_question_groups','examination_info','type'));
+        }
+        else
+        {
+            return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
+        }        
     }
 
 
