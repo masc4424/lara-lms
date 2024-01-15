@@ -688,6 +688,7 @@ class StudentExaminationController extends Controller
         if($type == 'off')
         {
             return view('front.question_paper_template.offline_paper',compact('exam_session','examination_question_groups','examination_info','type'));
+            
         }
         else
         {
