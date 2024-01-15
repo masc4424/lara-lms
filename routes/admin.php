@@ -287,7 +287,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             
             Route::get('/exam-configuration','ExamSetupController@examConfiguationAjax')->name('exam_setup.examConfiguationAjax');
 
-            Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','ExamSetupController@assignQuestionSelection')->name('exam_setup.assignQuestionSelection');
+            Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','ExamSetupController@assignQuestionSelection_will_merge_amit')->name('exam_setup.assignQuestionSelection');
 
             Route::any('/add-questionSelection/{id}','ExamSetupController@addQuestionSelection')->name('exam_setup.addQuestionSelection');
 
