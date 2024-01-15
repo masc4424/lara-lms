@@ -60,6 +60,7 @@ hr.top-divider {
 .text-info {
     color: #171818 !important;
     text-transform: uppercase;
+    margin-top: 17px;
 }
 </style>
 
@@ -128,7 +129,7 @@ hr.top-divider {
 
 								
 				@endphp
-				<h5 class="question-number text-center text-info">{{$examination_question_groups_val->group_name}}</h5><hr>
+				<h5 class="question-number text-center text-info">{{$examination_question_groups_val->group_name}}</h5>
 					@foreach($question_new as $question_new_val)
 						@php
 							$question = $question_new_val;
