@@ -819,7 +819,7 @@ return [
     'Completed'=>'Completed',
     'Alloted'=>'Alloted',
     'Pending'=>'Pending',
-    'MaxAttemptQuestion'=>'Min Attempt Question',
+    'MaxAttemptQuestion'=>'Max Attempt Question',
     'By'=>'By',
     'PublishTime'=>'Publish Time',
     'TermType' => 'Term Type',
