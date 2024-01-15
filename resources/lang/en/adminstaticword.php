@@ -988,6 +988,7 @@ return [
     'decidetorecord' => 'Decide to record',
     'hint' => 'Hint',
     'Quiz_configuration' => 'Quiz Configuration',
+    'Offline' => 'Offline'
 
 
 

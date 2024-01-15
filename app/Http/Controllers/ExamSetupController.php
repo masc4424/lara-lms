@@ -438,6 +438,7 @@ class ExamSetupController extends Controller
           'examination_name_id'=>$request->input('examination_name_id'),
           'publish_time'=>$request->input('publish_time') ? $request->input('publish_time') : null,
     			'exam_configuration_id'=>$examConfigurationId,
+          'exam_method'=>$request->input('exam_method'),
     			'exam_type'=>$request->input('exam_type'),
     			'name'=>$request->input('name'),
     			'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -667,6 +668,7 @@ class ExamSetupController extends Controller
         $examData = [
           'examination_name_id'=>$request->input('examination_name_id'),
           'exam_configuration_id'=>$this->data['per_info']->examination_configuration_id,
+          'exam_method'=>$request->input('exam_method'),
           //'exam_type'=>$request->input('exam_type'),
           'name'=>$request->input('name'),
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
