@@ -957,12 +957,6 @@ return [
     'BulkActionUploadeddataMobile'=>'Mobile',
     'BulkActionUploadeddataError'=>'Error',
 
-   
-
-
-
-
-
     'data_information'=>'Step of LMS',
     'Breadcrumbs'=>'Breadcrumbs',
     'Step'=>'Step',
@@ -988,9 +982,14 @@ return [
     'decidetorecord' => 'Decide to record',
     'hint' => 'Hint',
     'Quiz_configuration' => 'Quiz Configuration',
-    'Offline' => 'Offline'
-
-
+    'Offline' => 'Offline',
+    'offline_question_paper' => 'Offline Question Paper',
+    'serial_no' => "Serial No",
+    'serial_title' => "Serial Title",
+    'marks_division' => "Marks Division",
+    'total_marks' => "Total Marks",
+    'Label_order' => "Label order",
+    'Label_name' => "Label Name",
 
     
 
