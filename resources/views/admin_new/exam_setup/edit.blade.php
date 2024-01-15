@@ -103,6 +103,19 @@
 							</div>
 						</div>
 
+						<div class="col-md-12">
+							<div class="form-group mb-3">
+								<div class="form-check form-check-inline">
+									<input class="form-check-input" type="radio" name="exam_method" id="online_exam" value="on" {{$per_info->exam_method == 'on' ? 'checked' : ''}}>
+									<label class="form-check-label" for="online_exam">{{ __('adminstaticword.Online') }} {{ __('adminstaticword.Exam') }}</label>
+								</div>
+								<div class="form-check form-check-inline">
+									<input class="form-check-input" type="radio" name="exam_method" id="offline_exam" value="off" {{$per_info->exam_method == 'off' ? 'checked' : ''}}>
+									<label class="form-check-label" for="offline_exam">{{ __('adminstaticword.Offline') }} {{ __('adminstaticword.Exam') }}</label>
+								</div>
+							</div>
+						</div>
+
 
 						<div class="col-md-12">
 							<div class="form-group mb-2">
