@@ -43,27 +43,33 @@ class MasterSetupController extends Controller
         $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
         $model_name = $master_setup->model_name;
         $primary_key = app("App\\".$model_name)->getKeyName();
-        $examinations = app("App\\".$model_name)::where('client_id',Auth::user()->client_id);
+        if($header_code=='omp'){
+          $examinations = app("App\\".$model_name)::get();
+        }else{
+          $examinations = app("App\\".$model_name)::where('client_id',Auth::user()->client_id);
+        }
           return DataTables::of($examinations)
-                ->addIndexColumn()
-                ->addColumn('action', function($row) use($primary_key, $master_setup){
-                  $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                      <div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
-                      '.csrf_field().'
-                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>
-                  </div>';
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
-                  return $btn;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
+          ->addIndexColumn()
+          ->addColumn('action', function($row) use($primary_key, $master_setup,$header_code){
+            $btn = '<div class="d-inline-block">
+              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+              <div class="dropdown-menu dropdown-menu-end m-0">
+                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                if($header_code!='omp'){
+                  $btn .='<div class="dropdown-divider"></div>
+                <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                '.csrf_field().'
+                <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                </form>
+              </div>';
+                }
+              $btn .='</div>';
+            $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+            return $btn;
+          })
+          ->rawColumns(['action'])
+          ->make(true);
       } else {
       
         $this->data['headers'] = DB::table('master_setup_header')->where('is_active','y')->get();

@@ -991,6 +991,12 @@ return [
     'Label_order' => "Label order",
     'Label_name' => "Label Name",
 
+
+
+    //Aivie Ladge-webel
+    'logo'=>'Logo',
+    'prop_key'=>'Settings',
+    'prop_val'=>'Value'
     
 
 ];
