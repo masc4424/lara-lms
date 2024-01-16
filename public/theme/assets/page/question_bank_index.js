@@ -132,6 +132,7 @@ $(function () {
       term_id: $('#term_id').val(),
       program_id: $('#program_id').val(),
       course_id: $('#course_id').val(),
+      examination_name_id: $('#examination_name_id').val(),
 
 
       label0 : label0,

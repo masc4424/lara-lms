@@ -24,10 +24,10 @@
 <div class="nav-align-left mb-4">
   <ul class="nav nav-pills me-4" role="tablist" style="width:20%">
     @foreach($headers as $key => $header)
-    <li class="nav-item" role="presentation">
+    <li class="nav-item" role="presentation">     
       <button type="button" class="nav-link text-wrap @if($key==0) active @endif" role="tab" data-bs-toggle="tab" data-header="{{$header->code}}" data-bs-target="#{{$header->code}}" aria-controls="{{$header->code}}" aria-selected="{{($key==0)?'true':'false'}}" @if($key>0) tabindex="-1" @endif>
       {{$header->name}}
-      </button>
+      </button>   
     </li>
     @endforeach
 
@@ -39,24 +39,45 @@
         <div class="col-12">
           <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
             <h5 class="card-header">{{$header->name}}</h5>
-            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-              <i class="ti ti-plus me-1"></i>{{$header->name}}
-            </a>
+            @if($header->code == 'client_setting' || $header->code =='omp')
+              {{--<a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open-setting" data-action="{{route('client_setting.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                <i class="ti ti-plus me-1"></i>{{$header->name}}
+              </a>--}}
+            @else
+              <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                <i class="ti ti-plus me-1"></i>{{$header->name}}
+              </a>
+            @endif
           </div>
         </div>
       </div>
       <div class="card">
-        <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
-          <table class="datatables-{{$header->code}} table">
-            <thead>
-              <tr>
-                <th>{{ __('adminstaticword.Name') }}</th>
-                <th>{{ __('adminstaticword.Status') }}</th>
-                <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-              </tr>
-            </thead>
-          </table>
-        </div>
+        @if($header->code == 'client_setting')
+          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('client_setting.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
+            <table class="datatables-{{$header->code}} table">
+              <thead>
+                <tr>
+                  <th>{{ __('adminstaticword.prop_key') }}</th>
+                  <th>{{ __('adminstaticword.prop_val') }}</th>
+                  <th>{{ __('adminstaticword.Status') }}</th>
+                  <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
+        @else
+          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
+            <table class="datatables-{{$header->code}} table">
+              <thead>
+                <tr>
+                  <th>{{ __('adminstaticword.Name') }}</th>
+                  <th>{{ __('adminstaticword.Status') }}</th>
+                  <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
+        @endif
       </div>
     </div>
     @endforeach
