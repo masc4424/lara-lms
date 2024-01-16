@@ -443,7 +443,8 @@ $(document).on('click', '.question_id_cls', function(e){
   sl_no = $('#sl_no').val(),
   question_id = $(this).val(),
   _token = $("input[name=_token]").val(),
-  offline_question_assign_url = $('#offline_question_assign').val();
+  offline_question_assign_url = $('#offline_question_assign').val(),
+  weitage = $('.weitage_'+question_id).val();
 
   if(sl_no == ''){
     Swal.fire({
@@ -460,11 +461,12 @@ $(document).on('click', '.question_id_cls', function(e){
   $.ajax({
       url: offline_question_assign_url,
       data: {
-        exam_id:exam_id,exam_conf_details_id:exam_conf_details_id,lable_id:lable_id,sl_no:sl_no,question_id:question_id,_token: _token,
+        exam_id:exam_id,exam_conf_details_id:exam_conf_details_id,lable_id:lable_id,sl_no:sl_no,question_id:question_id,weitage:weitage,_token: _token,
       },
       type: 'POST',
       success: function(response) 
       {
+        console.log(response);
         if(response.errors) 
         {
           Swal.fire({
@@ -489,8 +491,9 @@ $(document).on('click', '.question_id_cls', function(e){
             buttonsStyling: false
           }).then(function (result) {
             if (result.value) {
+              console.log(1111);
              // window.location.href=response.next_url;
-             loadDT(dt_ajax_table2, config2);
+             loadDT(dt_ajax_table1, config2);
             }
           });
         }

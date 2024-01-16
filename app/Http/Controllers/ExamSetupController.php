@@ -3634,7 +3634,7 @@ class ExamSetupController extends Controller
           return DataTables::of($programs)
             
                     ->addColumn('marks', function($row){
-                        $btn = '<input type="text" class="form-control" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
+                        $btn = '<input type="text" class="form-control weitage_'.$row->question_id.'" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
                         return $btn;
                     })
                   ->addColumn('question', function($row){
@@ -3808,8 +3808,8 @@ class ExamSetupController extends Controller
 
       //dd( count($this->data['group_question'][$this->data['examination_configuration_details_id']]));
       $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
-      $this->data['dt_ajax_url'] = route('exam_setup.assignQuestionSelectionOffline',[$examination_id,$examination_configuration_details_id,'assing']);
-      $this->data['dt_ajax_url_new'] = route('exam_setup.assignQuestionSelectionOffline',[$examination_id,$examination_configuration_details_id,'new']);
+      $this->data['dt_ajax_url'] = route('exam_setup.assignQuestionSelectionOffline',[$examination_id,$examination_configuration_details_id,$sl_id,$lable_id, 'assing']);
+      $this->data['dt_ajax_url_new'] = route('exam_setup.assignQuestionSelectionOffline',[$examination_id,$examination_configuration_details_id,$sl_id,$lable_id,'new']);
 
       // For Offline Exam Paper Create //
       $this->data['examination_id'] = $examination_id;
@@ -3871,7 +3871,7 @@ class ExamSetupController extends Controller
 	}
 
   public function assignOfflineQuestion(Request $request){
-
+      //dd($request->all());
       $rule  =  array(
 				'sl_no' => 'required',
 			);
@@ -3882,24 +3882,21 @@ class ExamSetupController extends Controller
 				DB::beginTransaction();
 				try {
 					$input = array(
-						'examination_id'        		    => $request->exam_id,
-						'off_line_question_lebel_id' 	=> $request->sl_id,
-						'off_line_question_sl' 	          => $request->lebel_order_no,
-						'question_id'			            => $request->lebel_txt,
-						'marks_division' 					  => $request->marks_division,
-						'total_marks' 						  => $request->total_marks,
-						'created_by'					      => Auth::User()->id	
+						'examination_configuration_details_id'  => $request->exam_conf_details_id,
+						'examination_id' 	                      => $request->exam_id,
+						'off_line_question_lebel_id'            => $request->lable_id,
+						'off_line_question_sl'			            => $request->sl_no,
+						'question_id' 					                => $request->question_id,
+						'weightage' 						                => $request->weitage,
+						'created_by'					                  => Auth::User()->id	
 					);
           
           $examination_id = $request->exam_id;
           $sl_id = $request->sl_id;
           $examination_configuration_details_id = $request->exam_detail_id;
-
-					$leble = OfflineQuestionLebel::insertGetId($input);
-
-          $url = route('exam_setup.assignQuestionSelectionOffline', [$examination_id,$examination_configuration_details_id,$sl_id,$leble]);
+					$ExaminationQuestionId = ExaminationQuestionModel::insert($input);
 					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Offline Question Paper"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Paper"]), 'next_url' => $url]);
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Assign Offline Question"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Assigned Successfully"])]);
 				}
 				catch(Exception $e) {
 					DB::rollback(); 
