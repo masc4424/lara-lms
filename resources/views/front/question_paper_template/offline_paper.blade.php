@@ -123,13 +123,10 @@ hr.top-divider {
 		<div class="col-md-12">
 			<div class="question-wrapper">
 				@foreach($examination_question_groups as $examination_question_groups_val)
-				@php
-					$question_new = $examination_question_groups_val->examination_questions;
-
-
-								
-				@endphp
-				<h5 class="question-number text-center text-info">{{$examination_question_groups_val->group_name}}</h5>
+					@php
+						$question_new = $examination_question_groups_val->examination_questions;								
+					@endphp
+					<h5 class="question-number text-center text-info">{!! $examination_question_groups_val->group_name !!}</h5>
 					@foreach($question_new as $question_new_val)
 						@php
 							$question = $question_new_val;
@@ -139,17 +136,8 @@ hr.top-divider {
 						@endphp						
 						<div class="question-container">
 
-							@if($type == 'woa')
-										
-								@include('front.question_paper_template.questions_without_ans', [$question])
-
-							@else
-
-
-								@include('front.question_paper_template.questions', [$question])	
-
-							@endif
-							{{--<hr/>!--}}
+							@include('front.question_paper_template.questions_off_line', [$question]) 	
+					
 						</div>
 					@endforeach
 				@endforeach
@@ -162,29 +150,7 @@ hr.top-divider {
 </div>
     <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
 <script type="text/javascript">
-	// window.onload = addPageNumbers;
-	// function addPageNumbers() {
-	// 	var totalPages = Math.ceil(document.body.scrollHeight / 1123);  //842px A4 pageheight for 72dpi, 1123px A4 pageheight for 96dpi, 
-	// 	for (var i = 1; i <= totalPages; i++) {
-	// 		var pageNumberDiv = document.createElement("div.container");
-	// 		var pageNumber = document.createTextNode("Page " + i + " of " + totalPages);
-	// 		pageNumberDiv.style.position = "absolute";
-	// 		pageNumberDiv.style.top = "calc((" + i + " * (297mm - 0.5px)) - 40px)"; //297mm A4 pageheight; 0,5px unknown needed necessary correction value; additional wanted 40px margin from bottom(own element height included)
-	// 		pageNumberDiv.style.height = "16px";
-	// 		pageNumberDiv.appendChild(pageNumber);
-	// 		document.body.insertBefore(pageNumberDiv, document.getElementById("content"));
-	// 		pageNumberDiv.style.left = "calc(100% - (" + pageNumberDiv.offsetWidth + "px + 20px))";
-	// 	}
-	// }
-// 	(function () {
-//   window.print();
-// })();
-// 	$("#print_page").click(function(){
-//   alert("The paragraph was clicked.");
-// });
-// function print() {alert("");
-// 		window.print();
-// }
+
 $("#print_button").click(function(){
 	$("#print_button").hide();
   window.print();
