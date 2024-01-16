@@ -1,4 +1,4 @@
-@extends('admin.layouts.master')
+@extends(view_admin.'/layouts.master')
 @section('body')
 @section('title', __('adminstaticword.Edit').' '.__('adminstaticword.Client'))
 
@@ -251,168 +251,161 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
 
 @endphp
 
-<section class="content-header">
-  <h1>
-    {{ __('adminstaticword.Edit') }} {{ __('adminstaticword.Client') }}
-  </h1>
-  <ol class="breadcrumb">
-    <li><a href="{{Route('admin.index')}}"><i class="fa fa-home"></i>{{ __('adminstaticword.Home') }}</a></li>
-    <li><a href="{{Route('client.index')}}">{{ __('adminstaticword.Clients') }}</a></li>
-    <li class="active">{{ __('adminstaticword.edit') }}</li>
-  </ol>
-</section>
- 
-<section class="content">
-  <div class="row">
-    <div class="col-md-12">
-      @if ($errors->any())
-      <div class="alert alert-danger">
-        <ul>
-          @foreach ($errors->all() as $error)
-          <li>{{ $error }}</li>
-          @endforeach
-        </ul>
-      </div>
-      @endif
-      <div class="box box-primary">
-        <div class="box-header with-border">
-          <h3 class="box-title">Access Credentials</h3>
+
+<div class="card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-12">
+        @if ($errors->any())
+        <div class="alert alert-danger">
+          <ul>
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+          </ul>
         </div>
-        <div class="panel-body">
-          <form id="msform" action="{{ route('client.user',$client_per_info->client_id) }}" method="POST" enctype="multipart/form-data">
-            {{ csrf_field() }}
+        @endif
+        <div class="box box-primary">
+          <div class="box-header with-border">
+            <h3 class="box-title">Access Credentials</h3>
+          </div>
+          <div class="panel-body">
+            <form id="msform" action="{{ route('client.user',$client_per_info->client_id) }}" method="POST" enctype="multipart/form-data">
+              {{ csrf_field() }}
 
-            @include('admin.client.common_top_bar')
-            <fieldset>
+              @include('admin.client.common_top_bar')
+              <fieldset>
+                <div class="row">
+                <div class="col-md-6 col-6">
+                  <label for="fname">
+                  {{ __('adminstaticword.FirstName') }}:<sup class="redstar">*</sup>
+                  </label>
+                  <input value="{{$fname}}" autofocus required name="fname" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.FirstName') }}"/>
+                </div>
+                <div class="col-md-6 col-6">
+                  <label for="lname">
+                    {{ __('adminstaticword.LastName') }}:<sup class="redstar">*</sup>
+                  </label>
+                  <input value="{{$lname}}" required name="lname" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}"/>
+                </div>
+              </div>
+              <br>
+
               <div class="row">
-              <div class="col-md-6 col-6">
-                 <label for="fname">
-                {{ __('adminstaticword.FirstName') }}:<sup class="redstar">*</sup>
-                </label>
-                <input value="{{$fname}}" autofocus required name="fname" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.FirstName') }}"/>
+                <div class="col-md-6">
+                  <label for="mobile">{{ __('adminstaticword.Email') }}: <sup class="redstar">*</sup></label>
+                    <input value="{{$email}}" required type="email" name="email" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label for="mobile">{{ __('adminstaticword.Mobile') }}: <sup class="redstar">*</sup></label>
+                  <input value="{{$mobile}}" required type="text" name="mobile" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" class="form-control">
+                </div>
               </div>
-              <div class="col-md-6 col-6">
-                <label for="lname">
-                  {{ __('adminstaticword.LastName') }}:<sup class="redstar">*</sup>
-                </label>
-                <input value="{{$lname}}" required name="lname" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}"/>
-              </div>
-            </div>
-            <br>
+              <br>
 
-            <div class="row">
-              <div class="col-md-6">
-                 <label for="mobile">{{ __('adminstaticword.Email') }}: <sup class="redstar">*</sup></label>
-                  <input value="{{$email}}" required type="email" name="email" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" class="form-control">
-              </div>
-              <div class="col-md-6">
-                <label for="mobile">{{ __('adminstaticword.Mobile') }}: <sup class="redstar">*</sup></label>
-                <input value="{{$mobile}}" required type="text" name="mobile" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" class="form-control">
-              </div>
-            </div>
-            <br>
-
-            
-
-            <div class="row">
-              @if(!$user_info)
-              <div class="col-md-6">
-                <label for="mobile">{{ __('adminstaticword.Password') }}: <sup class="redstar">*</sup> </label>
-                <input required type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control">
-              </div> 
-              @endif
-            </div>
-            <br>
-
-            <div class="row">
-              <div class="col-md-12">
-                <label for="exampleInputDetails">{{ __('adminstaticword.Address') }}:</label>
-                <textarea name="address" rows="2"  class="form-control" >{{$address}}</textarea>
-              </div>
               
-            </div>
-            <br>
 
-
-
-            <div class="row">
-              <div class="col-md-3">
-                <label for="city_id">{{ __('adminstaticword.Country') }}: </label>
-                <select id="country_id" class="form-control js-example-basic-single" name="country_id">
-                  <option value=""  disabled hidden> 
-                    {{ __('adminstaticword.SelectanOption') }} 
-                  </option>
-                  @foreach ($countries as $coun)
-                    <option value="{{ $coun->id }}" {{$country_id == $coun->id ? 'selected' : '' }}>{{ $coun->nicename }}</option>
-                  @endforeach
-                </select>
+              <div class="row">
+                @if(!$user_info)
+                <div class="col-md-6">
+                  <label for="mobile">{{ __('adminstaticword.Password') }}: <sup class="redstar">*</sup> </label>
+                  <input required type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control">
+                </div> 
+                @endif
               </div>
+              <br>
+
+              <div class="row">
+                <div class="col-md-12">
+                  <label for="exampleInputDetails">{{ __('adminstaticword.Address') }}:</label>
+                  <textarea name="address" rows="2"  class="form-control" >{{$address}}</textarea>
+                </div>
+                
+              </div>
+              <br>
 
 
 
-              <div class="col-md-3">
-                <label for="state_id">{{ __('adminstaticword.State') }}: </label>
-                <select id="upload_id" class="form-control js-example-basic-single" name="state_id">
-
-                  <option value=""  disabled hidden> 
-                    {{ __('adminstaticword.SelectanOption') }} 
-                  </option>
-                  @foreach ($states as $coun)
-                    <option value="{{ $coun->id }}" {{$state_id == $coun->id ? 'selected' : '' }}>{{ $coun->name }}</option>
-                  @endforeach
-
-                 
-                </select>
-               </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <label for="city_id">{{ __('adminstaticword.Country') }}: </label>
+                  <select id="country_id" class="form-control js-example-basic-single" name="country_id">
+                    <option value=""  disabled hidden> 
+                      {{ __('adminstaticword.SelectanOption') }} 
+                    </option>
+                    @foreach ($countries as $coun)
+                      <option value="{{ $coun->id }}" {{$country_id == $coun->id ? 'selected' : '' }}>{{ $coun->nicename }}</option>
+                    @endforeach
+                  </select>
+                </div>
 
 
-              <div class="col-md-3">
-                <label for="city_id">{{ __('adminstaticword.City') }}: </label>
-                <select id="grand" class="form-control js-example-basic-single" name="city_id">
 
-                  <option value=""  disabled hidden> 
-                    {{ __('adminstaticword.SelectanOption') }} 
-                  </option>
-                  @foreach ($cities as $coun)
-                    <option value="{{ $coun->id }}" {{$city_id == $coun->id ? 'selected' : '' }}>{{ $coun->name }}</option>
-                  @endforeach
+                <div class="col-md-3">
+                  <label for="state_id">{{ __('adminstaticword.State') }}: </label>
+                  <select id="upload_id" class="form-control js-example-basic-single" name="state_id">
+
+                    <option value=""  disabled hidden> 
+                      {{ __('adminstaticword.SelectanOption') }} 
+                    </option>
+                    @foreach ($states as $coun)
+                      <option value="{{ $coun->id }}" {{$state_id == $coun->id ? 'selected' : '' }}>{{ $coun->name }}</option>
+                    @endforeach
 
                   
-                </select>
-              </div>
-              <div class="col-md-3"> 
-                <label for="pin_code">{{ __('adminstaticword.Pincode') }}:</sup></label>
-                <input value="{{$pin_code}}" placeholder="{{ __('adminstaticword.Enter') }} pincode" type="text" name="pin_code" class="form-control">
-              </div>
-            </div>
-            <br>
+                  </select>
+                </div>
 
-             
+
+                <div class="col-md-3">
+                  <label for="city_id">{{ __('adminstaticword.City') }}: </label>
+                  <select id="grand" class="form-control js-example-basic-single" name="city_id">
+
+                    <option value=""  disabled hidden> 
+                      {{ __('adminstaticword.SelectanOption') }} 
+                    </option>
+                    @foreach ($cities as $coun)
+                      <option value="{{ $coun->id }}" {{$city_id == $coun->id ? 'selected' : '' }}>{{ $coun->name }}</option>
+                    @endforeach
+
+                    
+                  </select>
+                </div>
+                <div class="col-md-3"> 
+                  <label for="pin_code">{{ __('adminstaticword.Pincode') }}:</sup></label>
+                  <input value="{{$pin_code}}" placeholder="{{ __('adminstaticword.Enter') }} pincode" type="text" name="pin_code" class="form-control">
+                </div>
+              </div>
+              <br>
+
               
-
-              <div class="box-footer">
                 
-           
-               
-                <button type="submit" class="btn btn-md btn-primary" name="submit" value="submit">
-                {{ __('adminstaticword.Save') }} & {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
-                </button>
 
-              </div>
-            </fieldset>
+                <div class="box-footer">
+                  
+            
+                
+                  <button type="submit" class="btn btn-md btn-primary" name="submit" value="submit">
+                  {{ __('adminstaticword.Save') }} & {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+                  </button>
 
-          </form>
+                </div>
+              </fieldset>
 
-          <br>
+            </form>
+
+            <br>
+          </div>
+          <!-- /.panel body -->
         </div>
-        <!-- /.panel body -->
+        <!-- /.box -->
       </div>
-      <!-- /.box -->
+      <!-- /.col -->
     </div>
-    <!-- /.col -->
+  <!-- /.row -->
   </div>
   <!-- /.row -->
-</section>
+</div>
 
 @endsection
 

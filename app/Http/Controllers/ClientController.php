@@ -28,7 +28,7 @@ use App\PermissionsModel;
 use App\ModuleModel;
 use Carbon\Carbon;
 use App\RoleModel;
-
+use DataTables;
 
 
 
@@ -54,28 +54,81 @@ class ClientController extends Controller
     //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
       
     // }
+    if ($request->ajax()) {
+      try
+      {
+        $clients = ClientModel::where('parent_client_id',Auth::User()->client_id);
+        if($request->name)
+        {
+          $clients =$clients->where('name','like','%'.$request->name.'%');
+        }
+        //$clients = $clients->selectRaw("client_id, name,code,active_from,active_to, is_active");
+        return DataTables::of($clients)
+              ->addIndexColumn()
+              // ->addColumn('name', function($row){
+              //   $name = '<a href="'.route('courseprogram.assign_course_list',$row->program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
+              //   return $name;
+              // })
+              ->addColumn('action', function($row){
+                  $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->client_id.'" data-action="" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                              <div class="dropdown-divider"></div>';
+
+                              // $btn.= '<a href="'.route('client.assignStudent',$row->client_id).'" class="dropdown-item change-status"  data-action="'.route('client.assignStudent',$row->client_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
+                              // <div class="dropdown-divider"></div>';
+                              
+                              $btn.= '<form class="form-delete" id="form_delete_'.$row->client_id.'" data-title="'.$row->name.'" action="'.route("client.delete",$row->client_id).'" method="post">
+                              '.csrf_field().'
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>
+                            </div>
+                          </div>';
+                //if(permissionCheck(['course.program.update','All Permission'])){
+                  $btn.= '<a href="'.route('client.edit',$row->client_id).'" class="btn btn-sm btn-icon item-edit form-open" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                //}
+
+
+                  return $btn;
+              })
+              ->rawColumns(['action'])
+              ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+
+      // if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
+      // {
+      //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      // }
+      return view('admin.client.index');
+    }
+
+    // $columnSort = array();
+    // $columnSort[0] =  [ 'targets' => 0, 'orderable'=> 0 ];
+    // $columnSort[1] =  [ 'targets' => 1, 'orderable'=> 1 ];
+    // $columnSort[2] =  [ 'targets' => 2, 'orderable'=> 2 ];
+    // $columnSort[3] =  [ 'targets' => 3, 'orderable'=> 3 ];
+    // $columnSort[4] =  [ 'targets' => 4, 'orderable'=> 4 ];
+    // $columnSort[5] =  [ 'targets' => 5, 'orderable'=> 5 ];
     
 
-    $columnSort = array();
-    $columnSort[0] =  [ 'targets' => 0, 'orderable'=> 0 ];
-    $columnSort[1] =  [ 'targets' => 1, 'orderable'=> 1 ];
-    $columnSort[2] =  [ 'targets' => 2, 'orderable'=> 2 ];
-    $columnSort[3] =  [ 'targets' => 3, 'orderable'=> 3 ];
-    $columnSort[4] =  [ 'targets' => 4, 'orderable'=> 4 ];
-    $columnSort[5] =  [ 'targets' => 5, 'orderable'=> 5 ];
-    
+    // $this->data['datatable_listing'] = 1;
+    // $this->data['dt_ordering'] = 1;
+    // $this->data['order'] =  1;
+    // $this->data['order_type'] = 'asc';
+    // $this->data['dt_fixed_columns'] = 1;
+    // $this->data['dt_ajax_url'] = route('client.getAjax');
+    // $this->data['columnSort'] =  $columnSort;
 
-    $this->data['datatable_listing'] = 1;
-    $this->data['dt_ordering'] = 1;
-    $this->data['order'] =  1;
-    $this->data['order_type'] = 'asc';
-    $this->data['dt_fixed_columns'] = 1;
-    $this->data['dt_ajax_url'] = route('client.getAjax');
-    $this->data['columnSort'] =  $columnSort;
-
-    $clientCount = ClientModel::where('parent_client_id',Auth::User()->client_id)->count();
-    $this->data['create_btn'] = $clientCount ? '<div class="create-btn pull-right"><a href="'.route('client.create').'" class="btn btn-primary"><i class="fa fa-user-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Client').'</a></div>' : '';
-    return view('admin.client.index',$this->data);      
+    // $clientCount = ClientModel::where('parent_client_id',Auth::User()->client_id)->count();
+    // $this->data['create_btn'] = $clientCount ? '<div class="create-btn pull-right"><a href="'.route('client.create').'" class="btn btn-primary"><i class="fa fa-user-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Client').'</a></div>' : '';
+    // return view('admin.client.index',$this->data);      
   }
 
 
