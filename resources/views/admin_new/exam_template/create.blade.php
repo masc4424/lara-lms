@@ -60,7 +60,7 @@
 								
 											<label for="defaultFormControlInput" class="form-label">{{ __('adminstaticword.schedule_type') }}</label>
 											<select class="form-control js-example-basic-single form-select select2" name="schedule_type" id="schedule_type" style="width: 100%;" required>
-												<option value="npt"}>{{ __('adminstaticword.timer_doesnot_pause') }}</option>
+												<option value="npt">{{ __('adminstaticword.timer_doesnot_pause') }}</option>
 												<option value="pt">{{ __('adminstaticword.timer_pauses') }}</option>
 												<option value="nt">{{ __('adminstaticword.no_timer') }}</option>
 											</select>

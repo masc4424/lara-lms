@@ -1341,7 +1341,7 @@ class QuestionController extends Controller
 
             if($request->ajax())
             {
-              return true;
+              return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Question')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.Question').' ID '.$question_id])]);
             }
             else
             {
