@@ -18,7 +18,7 @@ $(function () {
         data: data,
         type: 'POST',
         success: function(response) {
-          console.log(response);
+          console.log(response.next_url);
           if(response.errors) {
             Swal.fire({
               title: 'Warning',
@@ -39,9 +39,9 @@ $(function () {
               },
               buttonsStyling: false
             }).then(function (result) {
-              console.log(result);
+              console.log(response.next_url);
       				if (result.value) {
-      					//window.location.href=response.redirect_url;
+      					window.location.href=response.next_url;
       				}
       			});
           }

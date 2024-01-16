@@ -287,11 +287,14 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             
             Route::get('/exam-configuration','ExamSetupController@examConfiguationAjax')->name('exam_setup.examConfiguationAjax');
 
-            Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','ExamSetupController@assignQuestionSelection_will_merge_amit')->name('exam_setup.assignQuestionSelection');
+            Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','ExamSetupController@assignQuestionSelection')->name('exam_setup.assignQuestionSelection');
+
+            Route::any('/QuestionLebelCreate','ExamSetupController@QuestionLebelCreate')->name('exam_setup.QuestionLebelCreate');
+            Route::any('/assignOfflineQuestion','ExamSetupController@assignOfflineQuestion')->name('exam_setup.assignOfflineQuestion');
 
             Route::any('/create_offline_questionPaper','ExamSetupController@create_offline_questionPaper')->name('exam_setup.create_offline_questionPaper');
 
-            Route::any('/assign-questionSelection-offline/{id}/{cofig_dtail_id?}{leble_id?}/{type?}','ExamSetupController@assignQuestionSelectionOffline')->name('exam_setup.assignQuestionSelectionOffline');
+            Route::any('/assign-questionSelection-offline/{id}/{cofig_dtail_id?}/{sl_id?}/{leble_id?}/{type?}','ExamSetupController@assignQuestionSelectionOffline')->name('exam_setup.assignQuestionSelectionOffline');
 
             Route::any('/add-questionSelection/{id}','ExamSetupController@addQuestionSelection')->name('exam_setup.addQuestionSelection');
 

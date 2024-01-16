@@ -68,166 +68,186 @@
         </a>
       </li>
       @endforeach
-    </ul>
+    </ul>    
     </div>
     <div class="row">
+
+      <ul class="nav nav-pills flex-column flex-md-row mb-4">
+
+        @if(isset($question_lebel) && $question_lebel != '')
+        <li class="nav-item">
+          <a class="nav-link" href="javascript:"><i class="ti-xs ti ti-file-description me-1"></i><?=$question_lebel?></a>
+        </li>
+        @endif
+
+        <li class="nav-item">
+          <a class="nav-link active form-open" href="javascript:void(0);" data-sl="{{$sl_id}}" data-examid="{{$examination_id}}" data-exam_detail_id="{{$examination_configuration_details_id}}"  data-action="{{route('exam_setup.QuestionLebelCreate')}}" data-title="{{ __('adminstaticword.New') }} Lable"><i class="ti-xs ti ti-link me-1"></i> Addon Question</a>
+        </li>
+        &nbsp;
+        <li class="nav-item">
+
+          <form id="exam_configuration_form" method="post" action="{{ $offline_question_url }}">
+            {{csrf_field()}}
+            <input class="form form-control" type="text" id="sl_no" placeholder="Enter Sl.No">
+
+            <input class="form form-control" id="sl_examination_id" type="hidden" value="{{$examination_id}}">
+            <input id="exam_conf_details_id" type="hidden" value="{{$examination_configuration_details_id}}">
+            <input id="lable_id" type="hidden" value="{{$lable_id}}">
+            <input id="offline_question_assign" type="hidden" value="{{$offline_question_url}}">
+
+            <button type="submit" name="submit" class="btn btn-success d-none"></button>
+          </form>
+        </li>
+      </ul>
+
+
       <div class="col-xl-12">
         <div class="nav-align-top  mb-4">
         
         <div class="tab-content px-0">
          
           <div class="tab-pane fade show active" id="navs-justified-profile" role="tabpanel">
-            
-            
-
             <!-- ====================== -->
-
               <div class="row g-2 mb-2">
                 <div class="accordion mt-2" id="accordionExample">
-                <div class="card accordion-item">
-                  <h2 class="accordion-header" id="headingTwo">
-                    <button
-                      type="button"
-                      class="accordion-button collapsed"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#accordionTwo"
-                      aria-expanded="true"
-                      aria-controls="accordionTwo">
-                      Advance Search
-                    </button>
-                  </h2>
-                  <div
-                    id="accordionTwo"
-                    class="accordion-collapse collapse"
-                    aria-labelledby="headingTwo"
-                    data-bs-parent="#accordionExample">
-                    <div class="accordion-body">
-                      <div class="justify-content-center1">
+                    <div class="card accordion-item">
+                      <h2 class="accordion-header" id="headingTwo">
+                        <button
+                          type="button"
+                          class="accordion-button collapsed"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#accordionTwo"
+                          aria-expanded="true"
+                          aria-controls="accordionTwo">
+                          Advance Search
+                        </button>
+                      </h2>
+                      <div
+                        id="accordionTwo"
+                        class="accordion-collapse collapse"
+                        aria-labelledby="headingTwo"
+                        data-bs-parent="#accordionExample">
+                        <div class="accordion-body">
+                          <div class="justify-content-center1">
 
-                      
+                          
 
-                        <!-- ============================== -->
+                            <!-- ============================== -->
 
-                        <div class="form-check form-check-inline mt-3 mb-3">
-                          <input
-                            class="form-check-input"
-                            type="radio"
-                            name="inlineRadioOptions"
-                            id="inlineRadio1"
-                            value="option1" checked/>
-                          <label class="form-check-label" for="inlineRadio1">From Question Bank</label>
-                        </div>
-                        <div class="form-check form-check-inline">
-                          <input
-                            class="form-check-input"
-                            type="radio"
-                            name="inlineRadioOptions"
-                            id="inlineRadio2"
-                            value="option2" />
-                          <label class="form-check-label" for="inlineRadio2">From Library</label>
-                        </div>
+                            <div class="form-check form-check-inline mt-3 mb-3">
+                              <input
+                                class="form-check-input"
+                                type="radio"
+                                name="inlineRadioOptions"
+                                id="inlineRadio1"
+                                value="option1" checked/>
+                              <label class="form-check-label" for="inlineRadio1">From Question Bank</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                              <input
+                                class="form-check-input"
+                                type="radio"
+                                name="inlineRadioOptions"
+                                id="inlineRadio2"
+                                value="option2" />
+                              <label class="form-check-label" for="inlineRadio2">From Library</label>
+                            </div>
 
-                        <div class="row">
-                          <div class="col-12">
-                            <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-                              <div class="col-md-12">
-                                <div class="row">
-
-
-                                  <div class="col-md-3 question">
-                                    <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Examination Name" style="width:100%">
-                                      <option value="">Examination Name</option>
-
-                                      @foreach($examinations_list as $key=>$value)
-                                      <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
-                                      @endforeach
-                                    
-                                    </select>
-                                  </div>
+                            <div class="row">
+                              <div class="col-12">
+                                <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+                                  <div class="col-md-12">
+                                    <div class="row">
 
 
-                                  <div class="col-md-3 question">
-                                    <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-                                      <option value="">Course</option>
+                                      <div class="col-md-3 question">
+                                        <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Examination Name" style="width:100%">
+                                          <option value="">Examination Name</option>
 
-                                      @foreach($course_list as $key=>$value)
-                                      <option value="{{$value->id}}">{{$value->title}}</option>
-                                      @endforeach
-                                    
-                                    </select>
-                                  </div>
-                                  <div class="col-md-3 question">
-                                    <select id="question_difficulty_id" name="question_difficulty_id" class="form-select select2" data-allow-clear="true" data-placeholder="Difficulty" style="width:100%">
-                                      <option value="">Difficulty</option>
-                                      @foreach($question_difficulty_option as $key=>$value)
-                                      <option value="{{$value->id}}">{{$value->name}}</option>
-                                      @endforeach
-                                    </select>
-                                  </div>
+                                          @foreach($examinations_list as $key=>$value)
+                                          <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
+                                          @endforeach
+                                        
+                                        </select>
+                                      </div>
 
-                                  <div class="col-md-3 question">
-                                    <select id="question_type_id" name="question_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Question Type" style="width:100%">
-                                      <option value="">Question Type</option>
 
-                                      @foreach($question_type_option as $key=>$value)
-                                      <option value="{{$value->id}}">{{$value->name}}</option>
-                                      @endforeach
-                                    
-                                    </select>
-                                  </div>
-                                </div>
-                                <br>
+                                      <div class="col-md-3 question">
+                                        <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
+                                          <option value="">Course</option>
 
-                                <div class="row">
+                                          @foreach($course_list as $key=>$value)
+                                          <option value="{{$value->id}}">{{$value->title}}</option>
+                                          @endforeach
+                                        
+                                        </select>
+                                      </div>
+                                      <div class="col-md-3 question">
+                                        <select id="question_difficulty_id" name="question_difficulty_id" class="form-select select2" data-allow-clear="true" data-placeholder="Difficulty" style="width:100%">
+                                          <option value="">Difficulty</option>
+                                          @foreach($question_difficulty_option as $key=>$value)
+                                          <option value="{{$value->id}}">{{$value->name}}</option>
+                                          @endforeach
+                                        </select>
+                                      </div>
 
-                                  <div class="col-md-3 question">
-                                    
-                                    <input type="text" name="marks" id="marks" value="" placeholder="marks" class="form-control" maxlength="30">
-                                  </div>
-                                  
+                                      <div class="col-md-3 question">
+                                        <select id="question_type_id" name="question_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Question Type" style="width:100%">
+                                          <option value="">Question Type</option>
 
-                                  <div class="col-md-3 library d-none">
-                                    <select id="library_id" name="library_id" class="form-select select2" data-allow-clear="true" data-placeholder="Library" style="width:100%">
-                                      <option value="">Library</option>
-                                      @foreach($library_list as $key=>$value)
+                                          @foreach($question_type_option as $key=>$value)
+                                          <option value="{{$value->id}}">{{$value->name}}</option>
+                                          @endforeach
+                                        
+                                        </select>
+                                      </div>
+                                    </div>
+                                    <br>
 
-                                      <option value="{{$value->id}}">{{$value->name}}</option>
+                                    <div class="row">
+
+                                      <div class="col-md-3 question">
+                                        
+                                        <input type="text" name="marks" id="marks" value="" placeholder="marks" class="form-control" maxlength="30">
+                                      </div>
                                       
-                                      @endforeach
-                                    </select>
-                                  </div>
 
+                                      <div class="col-md-3 library d-none">
+                                        <select id="library_id" name="library_id" class="form-select select2" data-allow-clear="true" data-placeholder="Library" style="width:100%">
+                                          <option value="">Library</option>
+                                          @foreach($library_list as $key=>$value)
+
+                                          <option value="{{$value->id}}">{{$value->name}}</option>
+                                          
+                                          @endforeach
+                                        </select>
+                                      </div>
+
+                                    </div>
+                                  </div>
+                                
                                 </div>
                               </div>
-                            
                             </div>
+
+
+
+                          
+                          <!-- ================================== -->
+                          
+                          </div>
+                          <div class="justify-content-center mt-3 text-center">
+                            <a href="" class="btn btn-label-primary waves-effect">
+                              Reset
+                            </a>
+                            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
                           </div>
                         </div>
-
-
-
-                      
-                      <!-- ================================== -->
-                      
-                      </div>
-                      <div class="justify-content-center mt-3 text-center">
-                        <a href="" class="btn btn-label-primary waves-effect">
-                          Reset
-                        </a>
-                        <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
                       </div>
                     </div>
-                  </div>
                 </div>
               </div>
-            </div>
-
-
-
             <!-- ====================== -->
-            
-        
-
 
           <form action="{{route('exam_setup.addQuestionSelection',$examination_configuration_details_id)}}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
             {{ csrf_field() }}
