@@ -122,25 +122,32 @@ hr.top-divider {
 	<div class="row mt-3">
 		<div class="col-md-12">
 			<div class="question-wrapper">
-				@foreach($examination_question_groups as $examination_question_groups_val)
-					@php
-						$question_new = $examination_question_groups_val->examination_questions;								
-					@endphp
+				 
+				@foreach($section_details as $key=>$examination_question_groups_val)
+				
 					<h5 class="question-number text-center text-info">{!! $examination_question_groups_val->group_name !!}</h5>
-					@foreach($question_new as $question_new_val)
-						@php
-							$question = $question_new_val;
-
-
-							//dd($examination_question_groups);
-						@endphp						
-						<div class="question-container">
-
-							@include('front.question_paper_template.questions_off_line', [$question]) 	
 					
-						</div>
+					@foreach($sl_no[$key] as $key1=>$question_new_val)
+
+						{{$question_new_val['question_sl_txt']}}   {{$question_new_val['marks_division']}}
+
+						@foreach($off_line_question_lebel_id[$key][$key1] as $key2=>$off_line_question_lebel_id_val)
+
+							{{$off_line_question_lebel_id_val['lebel_txt']}}   {{$off_line_question_lebel_id_val['lql_marks_division']}}
+
+							@foreach($question_details[$key][$key1][$key2] as $key3=>$question)
+											
+							<div class="question-container">
+
+								@include('front.question_paper_template.questions_off_line', [$question]) 	
+						
+							</div>
+							@endforeach
+						@endforeach
 					@endforeach
+				
 				@endforeach
+				
 			</div>
 		</div>
 	</div>
