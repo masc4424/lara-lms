@@ -4,7 +4,7 @@ name: Push-to-EC2
 on:
   push:
     branches:
-       preprod-new
+      preprod-new
 
 
 jobs:
@@ -23,3 +23,4 @@ jobs:
           REMOTE_HOST: ${{ secrets.EC2_HOST }}
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_PP }}
+
