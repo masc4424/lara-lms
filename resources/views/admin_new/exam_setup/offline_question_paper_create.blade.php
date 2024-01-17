@@ -63,7 +63,7 @@
       @foreach($examination_configuration_details_get as $key_psd=>$value_psd)
       <li class="nav-item" role="presentation">
         <a href="{{route('exam_setup.assignQuestionSelection',[$per_info->examination_id,$value_psd->examination_configuration_details_id])}}" class="nav-link @if($value_psd->examination_configuration_details_id==$examination_configuration_details_id) active @endif" role="tab">
-          {{$value_psd->group_name ? $value_psd->group_name : $per_info->name}} ( <small><b> {{count($group_question[$value_psd->examination_configuration_details_id])}} / {{ $value_psd->total_number_question }}</b></small> )
+          {!! $value_psd->group_name ? $value_psd->group_name : $per_info->name !!} ( <small><b> {{count($group_question[$value_psd->examination_configuration_details_id])}} / {{ $value_psd->total_number_question }}</b></small> )
           <!-- <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger ms-1">12</span> -->
         </a>
       </li>
