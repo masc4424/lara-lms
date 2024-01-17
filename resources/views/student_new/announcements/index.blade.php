@@ -39,7 +39,7 @@
 
 <!-- ========================= -->
 
-
+{{--
 <div class="row g-2 mb-2">
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
@@ -83,7 +83,7 @@
     </div>
   </div>
 </div>
-
+!--}}
 <!-- ====================== -->
 
 <div class="card">
@@ -93,8 +93,11 @@
         <tr>
           <th>{{ __('adminstaticword.Announcement') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.CreatedBy') }}</th>
+          <th>{{ __('adminstaticword.Courses') }}</th>
           <th>Sections Involved</th>
-          <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.ON') }}</th>
+          <th>{{ __('adminstaticword.ExpiresOn') }}</th>
+      {{--    <th>{{ __('adminstaticword.Status') }}</th> !--}}
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
