@@ -62,6 +62,15 @@ hr.top-divider {
     text-transform: uppercase;
     margin-top: 17px;
 }
+
+.question-container .question .num{
+	display: inline-block; vertical-align: middle; margin-right: 8px;
+}
+
+.question-container .question .num + p{
+	display: inline-block; vertical-align: middle; margin: 0 !important;
+}
+
 </style>
 
 
@@ -129,11 +138,26 @@ hr.top-divider {
 					
 					@foreach($sl_no[$key] as $key1=>$question_new_val)
 
-						{{$question_new_val['question_sl_txt']}}   {{$question_new_val['marks_division']}}
+						{{-- {{$question_new_val['question_sl_txt']}}   {{$question_new_val['marks_division']}} !--}}
+						<div class="d-flex align-items-center justify-content-between">
+
+							<strong>Question 1.</strong>
+
+							 <span>8X10=80</span>
+
+
+						</div>
 
 						@foreach($off_line_question_lebel_id[$key][$key1] as $key2=>$off_line_question_lebel_id_val)
 
-							{{$off_line_question_lebel_id_val['lebel_txt']}}   {{$off_line_question_lebel_id_val['lql_marks_division']}}
+						   <div class="d-flex align-items-center justify-content-between">
+
+							<strong>{{$off_line_question_lebel_id_val['lebel_txt']}}</strong>
+
+							 <span>{{$off_line_question_lebel_id_val['lql_marks_division']}}</span>
+
+
+						   </div>
 
 							@foreach($question_details[$key][$key1][$key2] as $key3=>$question)
 											
