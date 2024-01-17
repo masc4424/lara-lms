@@ -46,6 +46,8 @@ use App\LibraryModel;
 use App\ExaminationNameModel;
 use Carbon\Carbon;
 use App\SectionModel;
+use App\OfflineQuestionLebel;
+use App\OfflineQuestionSerial;
 
 
 
@@ -438,6 +440,7 @@ class ExamSetupController extends Controller
           'examination_name_id'=>$request->input('examination_name_id'),
           'publish_time'=>$request->input('publish_time') ? $request->input('publish_time') : null,
     			'exam_configuration_id'=>$examConfigurationId,
+          'exam_method'=>$request->input('exam_method'),
     			'exam_type'=>$request->input('exam_type'),
     			'name'=>$request->input('name'),
     			'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -667,6 +670,7 @@ class ExamSetupController extends Controller
         $examData = [
           'examination_name_id'=>$request->input('examination_name_id'),
           'exam_configuration_id'=>$this->data['per_info']->examination_configuration_id,
+          'exam_method'=>$request->input('exam_method'),
           //'exam_type'=>$request->input('exam_type'),
           'name'=>$request->input('name'),
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -2173,7 +2177,6 @@ class ExamSetupController extends Controller
    /*End teacher Assign*/
   public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
-
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -2653,20 +2656,20 @@ class ExamSetupController extends Controller
 
 
     $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
-
-
     $this->data['dt_ajax_url'] = route('exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'assing']);
-
-
     $this->data['dt_ajax_url_new'] = route('exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
 
-
-    return view(view_admin.'.exam_setup.question_selection',$this->data);
+    // For Offline Exam Paper Create //
+    if($this->data['per_info']->exam_method == "off"){
+      $this->data['examination_id'] = $examination_id;
+      return view(view_admin.'.exam_setup.offline_question_paper_create',$this->data);
+    } else {
+      // For Onlinr Exam Paper Create //
+      return view(view_admin.'.exam_setup.question_selection',$this->data);
+    }  
+    
+    
   }
-
-
-
-
 
   public function addQuestionSelection(Request $request,$examination_configuration_details_id)
   {
@@ -3458,6 +3461,455 @@ class ExamSetupController extends Controller
   {
     echo 'Question Paper';
   }
+
+
+  public function create_offline_questionPaper(Request $request){
+    if($request->isMethod('post')) {
+
+      $validator = Validator::make($request->all(), [
+        'sl_no' => 'required',
+      ]);
+      
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json([
+            'error' => $validator->errors()->all()
+          ]);
+        }
+        else
+        {          
+          return redirect()
+          ->back()
+          ->withErrors($validator)
+          ->withInput();
+          
+        }
+      }
+            
+      DB::beginTransaction();
+      try {
+          $examination_id = $request->examination_id;
+          $examination_configuration_details_id = $request->examination_configuration_details_id;
+          $inputData=[
+            'sl_no'=> $request->sl_no,
+            'question_sl_txt'=> $request->question_sl_txt,
+            'marks_division'=> $request->marks_division,
+            'total_marks'=> $request->total_marks,
+            'examination_id'=> $request->examination_id,
+            'examination_configuration_details_id'=> $request->examination_configuration_details_id,
+            'created_by'=>Auth::User()->id
+          ];
+          $questionSl = OfflineQuestionSerial::insertGetId($inputData);
+
+        if($questionSl)
+        {
+          $inputLableData = [
+            'off_line_question_sl_id' => $questionSl,
+            'lebel_order_no' => $request->lebel_order_no,
+            'lebel_txt' => $request->lebel_txt,
+            'marks_division' =>$request->lable_marks_division,
+           'total_marks' => $request->lable_total_marks,
+            'created_by' => Auth::User()->id
+          ];
+          $questionLable = OfflineQuestionLebel::insertGetId($inputLableData);
+          if($questionLable){
+            DB::commit();
+            $url = route('exam_setup.assignQuestionSelectionOffline', [$examination_id,$examination_configuration_details_id,$questionSl,$questionLable]);
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Offline Question Paper"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Paper"]), 'next_url' => $url]);
+          } else {
+            return response()->json(['errors' => "Some error occurred. Please try again!"]);
+          }
+        }
+        else
+        {
+          return response()->json(['errors' => "Some error occurred. Please try again!"]);
+        }
+
+      }
+      catch(\Throwable  $e){ 
+        //dd($e);
+        DB::rollback(); 
+        return response()->json(['errors' => "Some error occurred. Please try again!"]);
+      }
+
+    }
+  }
+
+  public function assignQuestionSelectionOffline(Request $request,$examination_id,$examination_configuration_details_id=null,$sl_id,$lable_id=null,$type=null){
+      $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
+      $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
+
+      if($request->ajax()) 
+      {
+        
+        if($type == 'new')
+        {
+          $examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
+
+          $marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
+          $questions = new QuestionModel;
+          if($request->input('library_id'))
+          {
+            $library_id = $request->input('library_id');
+            $questions = $questions->join('adm_trn_library_integrate_question as liq',function($join) use ($library_id){
+              $join->on('liq.question_id','adm_tran_question.question_id')->where('liq.library_id',$library_id);
+
+            });
+          }
+          $questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+          $examination_configuration_id = $examination_configuration_details->examination_configuration_id;
+          /*$questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
+            $join->on('ec.examination_name_id','tqt.examination_name_id')
+            ->where('ec.examination_configuration_id',$examination_configuration_id);
+          });*/
+
+          if($examination_configuration_details->course_id)
+          {
+
+            $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
+              $join->on('ecd.course_id','tqt.courses_id')
+              ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
+            });
+          }
+
+          $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+
+          $questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
+          $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
+          });
+          $questions = $questions->whereNull('eq.question_id');
+          $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+          if($request->input('marks'))
+          {
+            $questions = $questions->where('tqt.marks',$request->input('marks'));
+          }
+          if($request->input('question_difficulty_id'))
+          {
+            $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
+          }
+          if($request->input('course_id'))
+          {
+            $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+          }
+          if($request->input('examination_name_id'))
+          {
+            $questions = $questions->where('tqt.examination_name_id',$request->input('examination_name_id'));
+          }
+          if($request->input('question_type_id'))
+          {
+            $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
+          }
+          /*question label checking*/
+          if($request->input('label0'))
+          {
+            $questions =$questions->where('tqt.label-0',$request->input('label0'));
+          }
+          if($request->input('label1'))
+          {
+            $questions =$questions->where('tqt.label-1',$request->input('label1'));
+          }
+          if($request->input('label2'))
+          {
+            $questions =$questions->where('tqt.label-2',$request->input('label2'));
+          }
+          if($request->input('label3'))
+          {
+            $questions =$questions->where('tqt.label-3',$request->input('label3'));
+          }
+          if($request->input('label4'))
+          {
+            $questions =$questions->where('tqt.label-4',$request->input('label4'));
+          }
+          if($request->input('label5'))
+          {
+            $questions =$questions->where('tqt.label-5',$request->input('label5'));
+          }
+          if($request->input('label6'))
+          {
+            $questions =$questions->where('tqt.label-6',$request->input('label6'));
+          }
+          if($request->input('label7'))
+          {
+            $questions =$questions->where('tqt.label-7',$request->input('label7'));
+          }
+          $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get();         
+
+          return DataTables::of($programs)
+            
+                    ->addColumn('marks', function($row){
+                        $btn = '<input type="text" class="form-control weitage_'.$row->question_id.'" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
+                        return $btn;
+                    })
+                  ->addColumn('question', function($row){
+                        $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';                        
+                        return $btn;
+                    })
+                  ->addColumn('action', function($row){
+                      $btn = '<div class="d-inline-block">
+                                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                                <div class="dropdown-menu dropdown-menu-end m-0">
+                                  <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
+                                  <div class="dropdown-divider"></div>
+
+                                  <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view Question</a>
+
+                                
+                                </div>
+                              </div>';
+                      
+                      return $btn;
+                  })
+                  ->rawColumns(['action','question','marks'])
+                  ->make(true);
+        }
+        else
+        {
+          $examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
+          $questions = new QuestionModel;
+          if($request->input('library_id'))
+          {
+            $library_id = $request->input('library_id');
+            $questions = $questions->join('adm_trn_library_integrate_question as liq',function($join) use ($library_id){
+              $join->on('liq.question_id','adm_tran_question.question_id')->where('liq.library_id',$library_id);
+
+            });
+          }
+          $questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+          $examination_configuration_id = $examination_configuration_details->examination_configuration_id;
+          /*
+          $questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
+            $join->on('ec.examination_name_id','tqt.examination_name_id')
+            ->where('ec.examination_configuration_id',$examination_configuration_id);
+          });
+          */
+          $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+            $questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
+            $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
+          });
+          $questions = $questions->whereNotNull('eq.question_id');
+          $questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
+          if($request->input('question_difficulty_id'))
+          {
+            $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
+          }
+
+          if($request->input('course_id'))
+          {
+            $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+          }
+          if($request->input('question_type_id'))
+          {
+            $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
+          }
+          /*question label checking*/
+          if($request->input('label0'))
+          {
+            $questions =$questions->where('tqt.label-0',$request->input('label0'));
+          }
+          if($request->input('label1'))
+          {
+            $questions =$questions->where('tqt.label-1',$request->input('label1'));
+          }
+          if($request->input('label2'))
+          {
+            $questions =$questions->where('tqt.label-2',$request->input('label2'));
+          }
+          if($request->input('label3'))
+          {
+            $questions =$questions->where('tqt.label-3',$request->input('label3'));
+          }
+          if($request->input('label4'))
+          {
+            $questions =$questions->where('tqt.label-4',$request->input('label4'));
+          }
+          if($request->input('label5'))
+          {
+            $questions =$questions->where('tqt.label-5',$request->input('label5'));
+          }
+          if($request->input('label6'))
+          {
+            $questions =$questions->where('tqt.label-6',$request->input('label6'));
+          }
+          if($request->input('label7'))
+          {
+            $questions =$questions->where('tqt.label-7',$request->input('label7'));
+          }
+
+
+          $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id')->get();       
+
+          return DataTables::of($programs)
+                    ->addIndexColumn()
+                    ->addColumn('checkbox', function($row){
+                          $btn = '<input type="checkbox" class="form-check-input all_select" name="question_id['.$row->question_id.']" value="'.$row->question_id.'">';                        
+                          return $btn;
+                      })
+                    
+                    ->addColumn('question', function($row){
+                          $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';                        
+                          return $btn;
+                      })
+                    ->addColumn('action', function($row){
+                        $btn = '<div class="d-inline-block">
+                                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                                  <div class="dropdown-menu dropdown-menu-end m-0">
+                                    <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
+                                    <div class="dropdown-divider"></div>
+
+
+                                    <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view Question</a>
+
+                                    
+                                    <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
+                                    '.csrf_field().'
+                                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                    </form>
+                                  </div>
+                                </div>';
+
+                        
+                        return $btn;
+                    })
+                    ->rawColumns(['action','checkbox','question'])
+                    ->make(true);
+
+        } 
+        return response()->json($records);
+      }      
+    
+      $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
+      $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
+      $this->data['course_list'] = Course::getInfo();
+      $this->data['library_list']=LibraryModel::getSelectOption();
+
+      $this->data['examinations_list'] = ExaminationNameModel::getClientExaminationNameActive();
+
+      $this->data['title']="Create new question paper";
+      
+      $this->data['exam_type'] = $this->data['per_info']->exam_type;
+      $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
+
+      $this->data['exam_type_text'] = __('adminstaticword.Exam');
+
+      if($this->data['per_info']->exam_type == 'q') {
+        $this->data['exam_type_text'] = __('adminstaticword.Quiz');
+      } else if($this->data['per_info']->exam_type == 'a') {
+        $this->data['exam_type_text'] = __('adminstaticword.Assignment');
+      }
+
+      $this->data['examination_configuration_details'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->first();
+
+      $this->data['examination_configuration_details_get'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->get();
+
+      if($examination_configuration_details_id == null)
+      {
+        $examination_configuration_details_id=$this->data['examination_configuration_details']->examination_configuration_details_id;
+      }
+
+      $this->data['examination_configuration_details_id']=$examination_configuration_details_id;
+      $this->data['group_question'] = ExaminationConfigurationDetailsModel::getGroupQuestion($this->data['per_info']->exam_configuration_id,$examination_id);
+
+      //dd( count($this->data['group_question'][$this->data['examination_configuration_details_id']]));
+      $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
+      $this->data['dt_ajax_url'] = route('exam_setup.assignQuestionSelectionOffline',[$examination_id,$examination_configuration_details_id,$sl_id,$lable_id, 'assing']);
+      $this->data['dt_ajax_url_new'] = route('exam_setup.assignQuestionSelectionOffline',[$examination_id,$examination_configuration_details_id,$sl_id,$lable_id,'new']);
+
+      // For Offline Exam Paper Create //
+      $this->data['examination_id'] = $examination_id;
+      $this->data['sl_id'] = $sl_id;
+      $this->data['lable_id'] = $lable_id;
+      $question_level = OfflineQuestionLebel::where('off_line_question_lebel_id', $lable_id)->select('lebel_txt')->first();
+      $this->data['question_lebel'] = strip_tags($question_level->lebel_txt);
+
+      $this->data['offline_question_url'] = route('exam_setup.assignOfflineQuestion');
+      
+      return view(view_admin.'.exam_setup.question_selection_offline', $this->data);
+    }
+
+
+  public function QuestionLebelCreate(Request $request)
+	{
+		
+		if($request->isMethod('post')) { 
+			
+			$rule  =  array(
+				'add_on_opt' => 'required',
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+					$input = array(
+						'add_on_opt'        		    => $request->add_on_opt,
+						'off_line_question_sl_id' 	=> $request->sl_id,
+						'lebel_order_no' 	          => $request->lebel_order_no,
+						'lebel_txt'			            => $request->lebel_txt,
+						'marks_division' 					  => $request->marks_division,
+						'total_marks' 						  => $request->total_marks,
+						'created_by'					      => Auth::User()->id	
+					);
+          
+          $examination_id = $request->exam_id;
+          $sl_id = $request->sl_id;
+          $examination_configuration_details_id = $request->exam_detail_id;
+
+					$leble = OfflineQuestionLebel::insertGetId($input);
+
+          $url = route('exam_setup.assignQuestionSelectionOffline', [$examination_id,$examination_configuration_details_id,$sl_id,$leble]);
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Offline Question Paper"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Paper"]), 'next_url' => $url]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+		} else {
+      $this->data[] = '';
+			$formHtml = view(view_admin.'.exam_setup.offline_exam_lable_form', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.QuestionLebelCreate')]);
+		}
+	}
+
+  public function assignOfflineQuestion(Request $request){
+      //dd($request->all());
+      $rule  =  array(
+				'sl_no' => 'required',
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+					$input = array(
+						'examination_configuration_details_id'  => $request->exam_conf_details_id,
+						'examination_id' 	                      => $request->exam_id,
+						'off_line_question_lebel_id'            => $request->lable_id,
+						'off_line_question_sl'			            => $request->sl_no,
+						'question_id' 					                => $request->question_id,
+						'weightage' 						                => $request->weitage,
+						'created_by'					                  => Auth::User()->id	
+					);
+          
+          $examination_id = $request->exam_id;
+          $sl_id = $request->sl_id;
+          $examination_configuration_details_id = $request->exam_detail_id;
+					$ExaminationQuestionId = ExaminationQuestionModel::insert($input);
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Assign Offline Question"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Assigned Successfully"])]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+    
+  }
+
 
 }
 

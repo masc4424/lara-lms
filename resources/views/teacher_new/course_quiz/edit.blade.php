@@ -1,5 +1,5 @@
-@extends(view_admin.'/layouts.master')
-@section('parent_url', route('course_contain_exam_setup'))
+@extends(view_teacher.'/layouts.master')
+@section('parent_url', route('teacher.course_contain_exam_setup'))
 @section('parent_title', __('adminstaticword.Quiz').' '. __('adminstaticword.Center'))
 @section('title', __('adminstaticword.Edit').' '. __('adminstaticword.Quiz'))
 @section('stylesheets')
@@ -32,7 +32,7 @@
   </div>
 </div>
 
-<form id="exam_configuration_form" method="post" action="{{ route('course_contain_exam_setup.edit',$per_info->examination_id) }}">
+<form id="exam_configuration_form" method="post" action="{{ route('teacher.course_contain_exam_setup.edit',$per_info->examination_id) }}">
 	{{csrf_field()}}
 	<input type="hidden" id="examination_configuration_id" name="examination_configuration_id" value="{{$per_info->examination_configuration_id}}"> 
 	<input type="hidden" name="exam_type" value="{{$exam_type_arr[$exam_type]}}">
@@ -53,7 +53,7 @@
 				<i class="ti ti-chevron-right"></i>
 			</div>
 			<div class="step" data-target="#personal-info-validation">
-				<a href="{{route('course_contain_exam_setup.assignQuestionSelection',[$per_info->examination_id, $cid, $lid])}}" class="step-trigger" aria-selected="false">
+				<a href="{{route('teacher.course_contain_exam_setup.assignQuestionSelection',[$per_info->examination_id, $cid, $lid])}}" class="step-trigger" aria-selected="false">
 					<span class="bs-stepper-circle">2</span>
 					<span class="bs-stepper-label">
 						<span class="bs-stepper-title">{{ __('adminstaticword.add_questions') }}</span>
@@ -175,7 +175,7 @@
 								</div>
 							</div>
 
-							<div class="col-md col-xs-12">
+							<div class="col-md col-xs-12 d-none">
 								<div class="form-group mb-2">
 									<label class="form-label" for="result_publish_type">{{ __('Result') }} {{ __('Type') }} <span class="text-danger">*</span></label>
 									<select id="result_publish_type" name="result_publish_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('Result') }} {{ __('Type') }}">
@@ -213,8 +213,8 @@
 @endsection
 @section('scripts')
 <script type="text/javascript">
-var route_template = "{{route('course_contain_exam_setup.template')}}?";
+var route_template = "{{route('teacher.course_contain_exam_setup.template')}}?";
 var route_exam_config = '{!! $exam_config_ajax_url !!}';
 </script>
-<script src='{{asset(theme."assets/page/course_contain_exam_configuration.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/course_contain_exam_configuration.js?v=".time())}}'></script>
 @endsection  

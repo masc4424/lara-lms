@@ -235,124 +235,117 @@ select.list-dt:focus {
 
 </style>
 
-<section class="content-header">
-  <h1>
-    {{ __('adminstaticword.Edit') }} {{ __('adminstaticword.Client') }}
-  </h1>
-  <ol class="breadcrumb">
-    <li><a href="{{Route('admin.index')}}"><i class="fa fa-home"></i>{{ __('adminstaticword.Home') }}</a></li>
-    <li><a href="{{Route('client.index')}}">{{ __('adminstaticword.Clients') }}</a></li>
-    <li class="active">{{ __('adminstaticword.edit') }}</li>
-  </ol>
-</section>
 
-<section class="content">
-  <div class="row">
-    <div class="col-md-12">
-      @if ($errors->any())
-      <div class="alert alert-danger">
-        <ul>
-          @foreach ($errors->all() as $error)
-          <li>{{ $error }}</li>
-          @endforeach
-        </ul>
-      </div>
-      @endif
-      <div class="box box-primary">
-        <div class="box-header with-border">
-          <h3 class="box-title">Access Permission</h3>
+<div class="card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-12">
+        @if ($errors->any())
+        <div class="alert alert-danger">
+          <ul>
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+          </ul>
         </div>
-        <div class="panel-body">
-          <form id="msform" action="{{Route('client.package',$client_per_info->client_id)}}" method="POST" enctype="multipart/form-data">
-            <input type="hidden" name="role_id" id="role_id" value="{{$getUperInfo->role}}">
-            @include('admin.client.common_top_bar')
-            <fieldset>
-              <div class="row">
-                <div class="col-md-12"> 
-                  <div class="tab-content">
-                    <div class="tab-pane active" id="exam_configuration_tab" role="tabpanel">
-                      <div class="sv-tab-panel">
-                        <div class="row">
-                          <div class="col-sm-12">
-                            <!-- over view group wise question -->
-                            @foreach($package_model as $key=>$value)
-                            <div class="box box-custom">
-                              <div class="box-header with-border">
-                                <h3 class="box-title">{{$value->name}}</h3>
-                                <div class="box-tools pull-right">
-                                  <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-chevron-up"></i>
-                                  </button>
+        @endif
+        <div class="box box-primary">
+          <div class="box-header with-border">
+            <h3 class="box-title">Access Permission</h3>
+          </div>
+          <div class="panel-body">
+            <form id="msform" action="{{Route('client.package',$client_per_info->client_id)}}" method="POST" enctype="multipart/form-data">
+              <input type="hidden" name="role_id" id="role_id" value="{{$getUperInfo->role}}">
+              @include('admin.client.common_top_bar')
+              <fieldset>
+                <div class="row">
+                  <div class="col-md-12"> 
+                    <div class="tab-content">
+                      <div class="tab-pane active" id="exam_configuration_tab" role="tabpanel">
+                        <div class="sv-tab-panel">
+                          <div class="row">
+                            <div class="col-sm-12">
+                              <!-- over view group wise question -->
+                              @foreach($package_model as $key=>$value)
+                              <div class="box box-custom">
+                                <div class="box-header with-border">
+                                  <h3 class="box-title">{{$value->name}}</h3>
+                                  <div class="box-tools pull-right">
+                                    <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-chevron-up"></i>
+                                    </button>
+                                  </div>
                                 </div>
-                              </div>
-                              <!-- /.box-header -->
-                              <div class="box-body">
-                                @php
-                                if(Auth::user()->client_id ==1)
-                                {
-                                  $parent_label = GetPermissionLabeHelperl::paprentLabel($value->module_id,$client_per_info->client_id);
-                                }
-                                else
-                                {
-                                  $parent_label = GetPermissionLabeHelperl::paprentLabelRole($value->module_id,Auth::user()->role,$getUperInfo->role);
-                                }
-                                @endphp
-                                @foreach($parent_label as $parent_label_key=>$parent_label_value)
-                                @php
-                                if(Auth::user()->client_id ==1)
-                                {
-                                $permission_info = GetPermissionLabeHelperl::childLable($parent_label_value->id,$client_per_info->client_id);
-                                }
-                                else
-                                {
-                                  $permission_info = GetPermissionLabeHelperl::childLableRole($parent_label_value->id,Auth::user()->role,$getUperInfo->role);
-                                }
-                                @endphp
-                                <div class="box box-custom mb-10">
-                                  <div class="box-body">
-                                    <div class="row">
-                                      <div class="col-sm-12">
-                                        <!-- radio -->
-                                        <div class="form-group">
-                                          <label class="text-uppercase" for="exampleInputDetails">
-                                            {{$parent_label_value->label_name}}
-                                          </label>
-                                        </div>
-                                        @foreach($permission_info as $permission_info_key=>$permission_info_value)
-                                        <label class="sub-label permission-box" style="display: inline-block;">
+                                <!-- /.box-header -->
+                                <div class="box-body">
+                                  @php
+                                  if(Auth::user()->client_id ==1)
+                                  {
+                                    $parent_label = GetPermissionLabeHelperl::paprentLabel($value->module_id,$client_per_info->client_id);
+                                  }
+                                  else
+                                  {
+                                    $parent_label = GetPermissionLabeHelperl::paprentLabelRole($value->module_id,Auth::user()->role,$getUperInfo->role);
+                                  }
+                                  @endphp
+                                  @foreach($parent_label as $parent_label_key=>$parent_label_value)
+                                  @php
+                                  if(Auth::user()->client_id ==1)
+                                  {
+                                  $permission_info = GetPermissionLabeHelperl::childLable($parent_label_value->id,$client_per_info->client_id);
+                                  }
+                                  else
+                                  {
+                                    $permission_info = GetPermissionLabeHelperl::childLableRole($parent_label_value->id,Auth::user()->role,$getUperInfo->role);
+                                  }
+                                  @endphp
+                                  <div class="box box-custom mb-10">
+                                    <div class="box-body">
+                                      <div class="row">
+                                        <div class="col-sm-12">
+                                          <!-- radio -->
                                           <div class="form-group">
-                                            <input type="checkbox" name="permission[{{$permission_info_value->id}}]" class="minimal permission" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked' : ''}}> <span class="ml-5">{{$permission_info_value->label_name}}</span>
+                                            <label class="text-uppercase" for="exampleInputDetails">
+                                              {{$parent_label_value->label_name}}
+                                            </label>
                                           </div>
-                                        </label>
-                                        @endforeach
+                                          @foreach($permission_info as $permission_info_key=>$permission_info_value)
+                                          <label class="sub-label permission-box" style="display: inline-block;">
+                                            <div class="form-group">
+                                              <input type="checkbox" name="permission[{{$permission_info_value->id}}]" class="minimal permission" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked' : ''}}> <span class="ml-5">{{$permission_info_value->label_name}}</span>
+                                            </div>
+                                          </label>
+                                          @endforeach
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
+                                  @endforeach
                                 </div>
-                                @endforeach
                               </div>
+                              @endforeach
+                              <!-- end over view !-->
                             </div>
-                            @endforeach
-                            <!-- end over view !-->
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <br>
-            </fieldset>
-          </form>
-          <br>
+                <br>
+              </fieldset>
+            </form>
+            <br>
+          </div>
+          <!-- /.panel body -->
         </div>
-        <!-- /.panel body -->
+        <!-- /.box -->
       </div>
-      <!-- /.box -->
+      <!-- /.col -->
     </div>
-    <!-- /.col -->
-  </div>
+    <!-- /.row -->
+    </div>
   <!-- /.row -->
-</section>
+</div>
 
 @endsection
 

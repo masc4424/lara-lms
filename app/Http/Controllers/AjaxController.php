@@ -354,7 +354,7 @@ class AjaxController extends Controller
             case(5):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -362,7 +362,7 @@ class AjaxController extends Controller
             case(9):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -370,7 +370,7 @@ class AjaxController extends Controller
             case(10):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -378,7 +378,7 @@ class AjaxController extends Controller
 
             $new_qua .='<tr>';
             $new_qua .='<td>'.$i.'</td>';
-            $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+            $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
             $new_qua .='</tr>';
                 
 
