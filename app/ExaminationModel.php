@@ -162,6 +162,8 @@ class ExaminationModel extends Model
 		GROUP BY rd.examination_configuration_details_id,rd.assign_exam_student_id;
 		");
 
+
+
 		$result = array();
 		foreach($details_result as $key=>$value)
 		{
@@ -219,7 +221,7 @@ class ExaminationModel extends Model
 		JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
 		JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
 		WHERE
-		rd.examination_id = 1
+		rd.examination_id = $examination_id
 		-- rd.`assign_exam_student_id` = 26
 
 		GROUP BY rd.examination_configuration_details_id,rd.assign_exam_student_id) as t1 on t1.assign_exam_student_id = t2.assign_exam_student_id
@@ -227,15 +229,18 @@ class ExaminationModel extends Model
 
 		$final_result = array();
 
-
 		foreach($result_samary as $key=>$value)
 		{
-			$final_result[]=[
+			if(isset($result[$value->assign_exam_student_id]))
+			{
+				$final_result[]=[
 
 				'result_samary'=>$value,
 				'result_details'=>$result[$value->assign_exam_student_id]
 
-			];
+				];
+			}
+			
 		}
 
 		return($final_result);

@@ -238,13 +238,9 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 	<div class="card mt-3">
 		<div class="card-body">
 			<div class="col-12">
-				<div class="col-md-6 col-xs-12 m-1">
 					<label class="form-label" for="total_number_question">Section Name<span class="text-danger">*</span></label>
-					<input required="" name="group_name[{{$i}}]" type="text" Value="{{ $group_name !='' ? $group_name  : 'Section 0'.($i+1)}}" data-index="1" class="form-control" placeholder="">
-				</div>
-
-
-				<hr class="mt-0" />
+					<textarea id="group_name_{{$i}}" class="form-control text-editor" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" name="group_name[{{$i}}]" required="">{{ $group_name !='' ? $group_name  : 'Section 0'.($i+1)}}</textarea>
+				<hr class="mt-3" />
 			</div>
 			<div class="row px-1">
 				<div class="{{($exam_template_type != 'snt') ? 'col-md-4' : 'col-md-3'}} col-xs-12">

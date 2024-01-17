@@ -141,37 +141,9 @@
 </section>
 @endsection
 @section('scripts')
-
-<script src="{{ url('admin/ckeditor/ckeditor.js')}}"></script>
-<script src="{{ url('admin/js/jquery.datetimepicker.full.js') }}"></script>
 <script type="text/javascript">
-
-	var is_istruction = '{{$per_info->description}}';
-
-	if(is_istruction){
-		initCkeditor(editor20);
-	}
-
-
-
-
-
-
-	/* Convert to Ckeditor on clicking text area input  */
-	$(document).on("click", ".editor", function() {
-	  var editorID = $(this).attr('id');
-	  initCkeditor(editorID);
-	  //CKEDITOR.instances[editorID].destroy();
-	});
-
-
-	/*It will be changes*/
-
+	initCkeditor('editor20');
 	getConfigurationData();
-	
-
-
-
 	var exam_configuration_container = $("#exam_configuration");
 
 	$(".nav-tabs a[data-toggle=tab]").on("click", function(e) {
@@ -215,12 +187,6 @@
 
 	$('select[name="number_of_section"]').on('change', function(e) {
 		getConfigurationData();
-	});
-
-	$(".datetimepicker").datetimepicker({
-		//orientation: "left",
-		//autoclose: true,
-		format: 'd-m-Y H:i',
 	});
 
 	function getConfigurationData(examination_id=null) {

@@ -189,3 +189,6 @@ input::-ms-reveal, input::-ms-clear {
 {
   min-height: 400px;
 }
+li.section-group p {
+  margin-bottom: 0px;
+}
