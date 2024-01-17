@@ -4,7 +4,7 @@ name: Push-to-EC2
 on:
   push:
     branches:
-      preprod-new
+      demo-pp-1
 
 
 jobs:
