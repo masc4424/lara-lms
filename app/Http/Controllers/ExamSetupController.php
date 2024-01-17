@@ -2660,11 +2660,15 @@ class ExamSetupController extends Controller
     $this->data['dt_ajax_url_new'] = route('exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
 
     // For Offline Exam Paper Create //
-    //$this->data['examination_id'] = $examination_id;
-    //return view(view_admin.'.exam_setup.offline_question_paper_create',$this->data);
+    if($this->data['per_info']->exam_method == "off"){
+      $this->data['examination_id'] = $examination_id;
+      return view(view_admin.'.exam_setup.offline_question_paper_create',$this->data);
+    } else {
+      // For Onlinr Exam Paper Create //
+      return view(view_admin.'.exam_setup.question_selection',$this->data);
+    }  
     
-    // For Onlinr Exam Paper Create //
-    return view(view_admin.'.exam_setup.question_selection',$this->data);
+    
   }
 
   public function addQuestionSelection(Request $request,$examination_configuration_details_id)

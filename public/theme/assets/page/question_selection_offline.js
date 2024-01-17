@@ -84,10 +84,12 @@ $(function () {
 
     if(tab_name == 'new')
     {
+      console.log('new');
       loadDT(dt_ajax_table2, config2);
     }
     else
     {
+      console.log("eeeee");
       loadDT(dt_ajax_table2, config2);
     }    
   }
@@ -230,7 +232,7 @@ $(function () {
   });
 
 
-});
+//});
 
 
 // get courses by term
@@ -493,7 +495,8 @@ $(document).on('click', '.question_id_cls', function(e){
             if (result.value) {
               console.log(1111);
              // window.location.href=response.next_url;
-             loadDT(dt_ajax_table1, config2);
+             //loadDT(dt_ajax_table1, config2);
+             loadDT(dt_ajax_table2, config2);
             }
           });
         }
@@ -505,6 +508,8 @@ $(document).on('click', '.question_id_cls', function(e){
       }
     });
 
+
+});
 
 });
 
