@@ -4,8 +4,12 @@ name: Push-to-EC2
 on:
   push:
     branches:
+<<<<<<< HEAD
        preprod-new
        
+=======
+       - demo-pp-1
+>>>>>>> demo-pp-1
 
 
 jobs:
@@ -23,4 +27,8 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           REMOTE_HOST: ${{ secrets.EC2_HOST }}
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
+<<<<<<< HEAD
           TARGET: ${{ secrets.TARGET_DIR_DEV }}
+=======
+          TARGET: ${{ secrets.TARGET_DIR }}
+>>>>>>> demo-pp-1
