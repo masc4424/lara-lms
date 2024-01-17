@@ -405,7 +405,7 @@ class ExamSetupController extends Controller
     			'exam_template_type'=>$request->input('exam_template_type'),
     			'configuration_name'=>$request->input('name'),
     			'schedule_type'=>$request->input('schedule_type'),
-    			'description'=>$request->input('description'),
+    			'description'=>$request->input('instruction'),
     			'question_navigation'=>$request->input('question_navigation'),
     			'shuffle_question'=>$request->input('shuffle_question'),
     			'exam_review_by_student'=>$request->input('exam_review_by_student'),
@@ -447,7 +447,7 @@ class ExamSetupController extends Controller
     			'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
     			'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
     			'duration'=>$sum_of_duration,
-    			'instruction'=>$request->input('description'),
+    			'instruction'=>$request->input('instruction'),
           'result_publish_type'=>$request->input('result_publish_type'),
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
@@ -640,7 +640,7 @@ class ExamSetupController extends Controller
           //'exam_template_type'=>$request->input('exam_template_type'),
           'configuration_name'=>$request->input('name'),
           //'schedule_type'=>$request->input('schedule_type'),
-          'description'=>$request->input('description'),
+          'description'=>$request->input('instruction'),
           'question_navigation'=>$request->input('question_navigation'),
           'shuffle_question'=>$request->input('shuffle_question'),
           'exam_review_by_student'=>$request->input('exam_review_by_student'),
@@ -684,7 +684,7 @@ class ExamSetupController extends Controller
 
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
-          'instruction'=>$request->input('description'),
+          'instruction'=>$request->input('instruction'),
           'result_publish_type'=>$request->input('result_publish_type'),
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
@@ -757,11 +757,11 @@ class ExamSetupController extends Controller
           DB::commit();
          	if($request->ajax())
           {
-          	return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examination_id), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
+          	return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examination_id), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.UpdatedSuccessfully'));
             return redirect(Route('exam_setup.assignQuestionSelection',$examination_id));
           }
         }
