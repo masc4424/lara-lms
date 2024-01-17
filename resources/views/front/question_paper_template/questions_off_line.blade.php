@@ -13,9 +13,9 @@
 !--}}
 
 
-<div class="row">
-	<div class="col-md-10">
-			<div class="question">{{$question->off_line_question_sl}} {!! $question->question_txt !!}</div>
+<div class="row align-items-center">
+	<div class="col-md-10" style="padding-left: 38px;">
+			<div class="question"> <span class="num">{{$question->off_line_question_sl}}</span> {!! $question->question_txt !!}</div>
 	</div>
 	<div class="col-md-2">
 		<div class="question-marks float-right">[{{(int)$question->weightage}}]</div>
@@ -25,7 +25,7 @@
 
 @switch($question->question_type_id)
 	@case(1)
-		<div class="row">
+		<div class="row mx-3">
 			@for($i=1;$i<=$question->maxoption;$i++)
 				@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; @endphp
 				@if($question->$option_id)
