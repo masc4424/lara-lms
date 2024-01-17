@@ -49,6 +49,7 @@ class RoutineController extends BaseController
 					"programName" => $class->programName,
 					"courseName" => $class->courseName,
 					"duration" => $class->duration,
+					"location" => $class->location,
 					"join_link" => $class->join_link,
 					"record_link" => $class->record_link,
 					"teacherDetails" => 
