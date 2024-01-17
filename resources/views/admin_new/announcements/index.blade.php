@@ -124,7 +124,7 @@
       <thead>
         <tr>
           <th></th>
-          <th>{{ __('adminstaticword.Announcement') }} {{ __('adminstaticword.Title') }}</th>
+          <th>{{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.CreatedBy') }}</th>
           <th>Program</th>
           <th>Course</th>

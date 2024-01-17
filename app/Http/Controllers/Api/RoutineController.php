@@ -25,7 +25,7 @@ class RoutineController extends BaseController
 
 	public function getClassDetails(Request $request)
 	{
-		if(!$this->validateAccessToken($this->client))
+		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
@@ -49,6 +49,7 @@ class RoutineController extends BaseController
 					"programName" => $class->programName,
 					"courseName" => $class->courseName,
 					"duration" => $class->duration,
+					"location" => $class->location,
 					"join_link" => $class->join_link,
 					"record_link" => $class->record_link,
 					"teacherDetails" => 

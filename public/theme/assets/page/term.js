@@ -1,7 +1,4 @@
 'use strict';
-
-
-
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax',
@@ -16,10 +13,10 @@ $(function () {
       },
       columns: [
         {data: 'term_id', name: 'term_id', width: '5%'},
-        {data: 'term_serial_id', name: 'term_serial_id', width: '10%'},
-        {data: 'term_name', name: 'term_name', width: '25%'},
-        {data: 'expires_on', name: 'expires_on', width: '20%'},
-        {data: 'is_admission', name: 'is_admission', width: '10%'},
+        {data: 'term_serial_id', name: 'term_serial_id', width: '13%'},
+        {data: 'term_name', name: 'term_name', width: '20%'},
+        {data: 'expires_on', name: 'expires_on', width: '15%'},
+        {data: 'is_admission', name: 'is_admission', width: '25%'},
         {data: 'is_active', name: 'is_active', width: '10%'},
 
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}

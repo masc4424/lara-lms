@@ -522,7 +522,7 @@ $(document).ready(function() {
   $(".overview-toggle-btn").on('click',function() {
     if($(this).parent().hasClass('open')) {
       $(this).parent().removeClass("open")
-      $(this).parent().animate({"right":"-350px"})
+      $(this).parent().animate({"right":"-361px"})
       $(this).parent().parent().find(".exam-question-section").animate({"width":"99%"})
       $(this).find(".fa").removeClass("fa-chevron-right").addClass("fa-chevron-left")
     } else {

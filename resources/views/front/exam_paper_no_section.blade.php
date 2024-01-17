@@ -51,7 +51,7 @@
 				</div>
 			</div>
 			<div class="card-body exam-card-body">
-				<div class="row">
+				<div class="row mb-lg-5">
 					<div class="col-md-12">
 						<div class="vertical-tabs paper-group mb-60">
 							<ul class="nav nav-tabs mx-auto" role="tablist">

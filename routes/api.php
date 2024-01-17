@@ -27,6 +27,8 @@ Route::prefix('arivoo')->group(function (){
 	Route::group(['middleware' => ['oauth:api']], function (){
 		Route::post('logout','Api\Auth\LoginController@logoutApi');
 
+		Route::get('validateAuthToken','Api\HomeController@validateAuthToken');
+
 		Route::post('updateProfileDetails','Api\UserController@updateProfileDetails');
 		Route::post('changePassword','Api\UserController@changePassword');
 		
@@ -36,7 +38,7 @@ Route::prefix('arivoo')->group(function (){
 
 		Route::get('getClassDetails','Api\RoutineController@getClassDetails');
 		Route::get('getPendingTasks','Api\HomeController@getPendingTasks');
-		Route::get('getContinuedCourses','Api\HomeController@getContinuedCourses');
+		Route::get('courseList','Api\HomeController@courseList');
 	});
 
 });

@@ -173,7 +173,7 @@
 								</div>
 							</div>
 
-							<div class="col-md col-xs-12">
+							<div class="col-md col-xs-12 d-none">
 								<div class="form-group mb-2">
 									<label class="form-label" for="result_publish_type">{{ __('Result') }} {{ __('Type') }} <span class="text-danger">*</span></label>
 									<select id="result_publish_type" name="result_publish_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('Result') }} {{ __('Type') }}">
@@ -197,7 +197,7 @@
 				</div>
 			</div>
 			<div class="col-md-6 col-xs-12">
-				<h6>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Instruction') }}</h6>
+				<h6>{{ __('adminstaticword.Quiz') }} {{ __('adminstaticword.Instruction') }}</h6>
 				<div class="form-group mb-3">
 					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction"></textarea>
 				</div>

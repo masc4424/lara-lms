@@ -92,6 +92,7 @@ body {
 	<div class="row mt-3">
 		<div class="col-md-12">
 			<div class="question-wrapper">
+				
 				@foreach($examination_question_groups as $examination_question_groups_val)
 				@php
 					$question_new = $examination_question_groups_val->examination_questions;
@@ -99,7 +100,7 @@ body {
 
 								
 				@endphp
-				<h5 class="question-number text-center text-info">{{$examination_question_groups_val->group_name}}</h5><hr>
+				<h5 class="question-number text-center text-info">{!! $examination_question_groups_val->group_name !!}</h5><hr>
 					@foreach($question_new as $question_new_val)
 						@php
 							$question = $question_new_val;
@@ -108,6 +109,7 @@ body {
 							//dd($examination_question_groups);
 						@endphp						
 						<div class="question-container">
+
 
 							@if($type == 'woa')
 										
@@ -123,6 +125,7 @@ body {
 						</div>
 					@endforeach
 				@endforeach
+				
 			</div>
 		</div>
 	</div>

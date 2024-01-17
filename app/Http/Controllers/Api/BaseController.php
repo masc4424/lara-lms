@@ -51,7 +51,7 @@ class BaseController extends Controller
      *
      * 
      */
-    protected function validateAccessToken($client)
+    protected function validateClient($client)
     {
         if(empty(Auth::user()->id) && $client->id != Auth::user()->token()->client->id && $client->secret != Auth::user()->token()->client->secret)
         {

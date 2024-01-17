@@ -554,86 +554,119 @@ class StudentExaminationController extends Controller
 
     public function questionPaperTemplate(Request $request,$examination_id,$type)
     {
+        if($type == 'off')
+        {
+
+            $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
 
 
+
+            $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+
+           
+            $section_details = array();
+            $sl_no=array();
+            $off_line_question_lebel_id=array();
+            $question_details = array();
+            // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+            {
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
+                {
+                    
+                    $section_details[$key]= $examination_question_groups_val;
+
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+                     
+                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+
+                        //dd($ecd_question);
+                        foreach($ecd_question as $key1=>$row_val)
+                        {
+
+                            
+                            $sl_no[$key][$row_val->sl_no] = [
+                                    'sl_no'=>$row_val->sl_no,
+                                    'question_sl_txt'=>$row_val->question_sl_txt,
+                                    'marks_division'=>$row_val->marks_division,
+                                    'total_marks'=>$row_val->total_marks
+                                ];
+
+
+
+                            $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no] = [
+
+                                'lebel_order_no'=>$row_val->lebel_order_no,
+                                'lebel_txt'=>$row_val->lebel_txt,
+                                'lql_marks_division'=>$row_val->lql_marks_division,
+                                'lql_total_marks'=>$row_val->lql_total_marks,
+                                'add_on_opt'=>$row_val->add_on_opt
+
+
+
+                            ];
+
+                            $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
+
+
+                        }
+
+
+
+
+                    }
+                    else
+                    {
+                    $examination_question_groups[$key]->examination_questions = '';
+                    }              
+                }
+            }
+            else
+            {
+            $examination_question_groups[$key]->examination_questions = '';
+            }
+
+            
+            $this->data['section_details']=$section_details;
+            $this->data['sl_no']=$sl_no;
+            $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
+            $this->data['question_details'] = $question_details;
+
+            return view('front.question_paper_template.offline_paper',$this->data);
+            
+        }
+        else
+        {
         $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
         ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
         ->where('examination_id',$examination_id)
         ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
 
+     
 
-
-
- 
-        $student_id = Auth::user()->id;
-        if(AssignExamStudentModel::where('student_id',$student_id)->exists()) {
-        AssignExamStudentModel::where('student_id',$student_id)->delete();
-        }
-        if(StudentExaminationModel::where('student_id',$student_id)->exists()) {
-            StudentExaminationModel::where('student_id',$student_id)->delete();
-        }
-
-        if(StudentExaminationOptionModel::where('student_id',$student_id)->exists()) {
-            StudentExaminationOptionModel::where('student_id',$student_id)->delete();
-        }
-
-        if(StudentExaminationMatchingOptionModel::where('student_id',$student_id)->exists()) {
-            StudentExaminationMatchingOptionModel::where('student_id',$student_id)->delete();
-        }
-
-        if(ExaminationResultDetailsModel::where('student_id',$student_id)->exists()) {
-            ExaminationResultDetailsModel::where('student_id',$student_id)->delete();
-        }
-        $assign_exam_data[]=[
-        'examination_id'=>$examination_id,
-        'student_id'=>$student_id,
-        'client_id'=>1,
-        'created_by'=>$student_id
-        ];
-        AssignExamStudentModel::insert($assign_exam_data);
-        $current_exam = StudentExaminationModel::get_student_examination($student_id, $examination_id)->first();
-        //dd($current_exam->toArray());
-        $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
-        $duration_hours = floor((int)$current_exam->duration_pending / 60);
-        $duration_minutes = ((int)$current_exam->duration_pending % 60);
-        $format = '';
-        $duration = '';
-        if($duration_hours > 0 || $duration_minutes > 0)
-        {
-            if($duration_minutes > 0) 
-            {
-                if($duration_hours > 0) {
-                    $format .= ($duration_hours>1) ? '%d Hrs ' : '%d Hr ';
-                    $format .= ($duration_minutes>1) ? '%d Mins' : '%d Min';
-                    $duration = sprintf($format, $duration_hours, $duration_minutes);
-                } else {
-                    $format .= ($duration_minutes>1) ? '%d Mins' : '%d Min';
-                    $duration = sprintf($format, $duration_minutes);
-                }
-            } else {
-                $format .= ($duration_hours>1) ? '%d Hrs' : '%d Hr';
-                $duration = sprintf($format, $duration_hours);
-            }
-        }
-
+        $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
+     
 
         $exam_session = [
-        'assign_exam_student_id' => $current_exam->assign_exam_student_id,
-        'examination_id' => $current_exam->examination_id, 
-        'exam_name' => $current_exam->name,
-        'exam_instruction' => $current_exam->instruction,
-        'exam_date' => date('d-m-Y',strtotime($current_exam->start_time)),
-        'exam_meridiem' => (date('H',strtotime($current_exam->start_time))>12) ? 'Second Half' : 'First Half',
+        
+        'examination_id' => $examination_info->examination_id, 
+        'exam_name' => $examination_info->name,
+        'exam_instruction' => $examination_info->instruction,
+        'exam_date' => date('d-m-Y',strtotime($examination_info->start_time)),
+        'exam_meridiem' => (date('H',strtotime($examination_info->start_time))>12) ? 'Second Half' : 'First Half',
         'total_questions' => $total_questions, 
-        'duration' => $duration,
-        'full_marks' => $current_exam->total_marks
+        'duration' => $examination_info->duration,
+        'full_marks' => $examination_info->total_marks
         ];
 
-        StudentExaminationModel::init_student_exam($student_id,$exam_session['examination_id']);
-        $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
-        ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
-        $examination_question_groups = StudentExaminationModel::get_examination_question_group($exam_session['assign_exam_student_id']);
-
+        $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 
 
        // $examination_questions = array();
@@ -645,53 +678,34 @@ class StudentExaminationController extends Controller
                 if(isset($examination_question_groups_val->examination_configuration_details_id))
                 {
                     $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
-                    $examination_question_groups[$key]->examination_questions = StudentExaminationModel::prepare_examination_questions_paper($student_id,$exam_session['assign_exam_student_id'],$examination_configuration_details_id);
-
-                    // echo '<pre>'; 
-
-                    // print_r($examination_question_groups[$key]->examination_questions);
+                    $examination_question_groups[$key]->examination_questions = StudentExaminationModel::prepare_examination_questions_paper_admin($examination_info->examination_id,$examination_configuration_details_id);
                 }
                 else
                 {
                     $examination_question_groups[$key]->examination_questions = '';
                 }              
             }
-
-            
-         //  $examination_questions = StudentExaminationModel::prepare_examination_questions($student_id,$exam_session['assign_exam_student_id']); 
         }
         else
         {
             $examination_question_groups[$key]->examination_questions = '';
         }
-       // echo "<pre>";print_r($examination_question_groups);dd();
 
         if(empty($examination_question_groups)) {
             return redirect()->route('admin.exam_setup');
         }
-        
-        /*
-        if(empty($examination_questions)) {
-            return redirect()->route('admin.exam_setup');
-        }
-        $exam_session['total_marks'] = 0;
-        foreach($examination_question_groups as $group_key => $examination_question_group) {
-            foreach($examination_questions as $examination_question) {
-                if($examination_question_group->examination_configuration_details_id == $examination_question->examination_configuration_details_id)
-                {
-                    $exam_session['total_marks'] = $exam_session['total_marks'] + (int)$examination_question->weightage;
-                    $examination_question_groups[$group_key]->examination_questions[] = $examination_question;
-                }
-            }
-        }
-        */
 
-        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
+
+    
+    
+            return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
+        }        
     }
 
 
     public function adminResult(Request $request,$examination_id,$type=null)
     {
+
 
 
         $this->data['examination_info'] = $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
@@ -701,7 +715,6 @@ class StudentExaminationController extends Controller
 
         $this->data['result_details'] = ExaminationModel::getAdminResult($examination_id);
 
-        // dd($this->data['result_details']);
 
 
 
