@@ -20,12 +20,12 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
+<div id="navs-top-home">
 
       @if(($exam_per_info->result_publish_type == 'ba' && $exam_per_info->result_process_status == 'c') || ($exam_per_info->result_publish_type != 'ba' && strtotime(date('Y-m-d H:m:s')) > strtotime($exam_per_info->end_at)))
 
       <div class="tab-content px-0">
-        <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
+        <div class="tab-pane fade show active"  role="tabpanel">
           <div class="row">
             <div class="col-12">
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -49,11 +49,11 @@
                 </div>
 
               
-                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <a href="javascript:void(0);" id="exam_result_show" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                 <i class="ti ti-download me-1"></i>Download Report
                 </a> 
 
-                <a href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open">
+                <a id="view-exam-paper" href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open">
                   View Exam Paper
                 </a>
                 
@@ -236,7 +236,7 @@
   @endif
 </div>
 
-
+</div>
 @endsection
 
 @section('scripts')
@@ -244,6 +244,30 @@
   var chartData = JSON.parse('{!!$chartData!!}');
   var columns = [0,1];
 </script>
+<script type="text/javascript">
+  $('#exam_result_show').on('click', function () {
+  var pdf_header_title = 'Examination Result';
+  var pdf_header_title_wrapper = '<div class="text-center pdf-header"><h4 class="card-title mb-0">'+ pdf_header_title +'</h4><hr /></div>';
+
+  var old_html = $("#navs-top-home").html();
+  var new_html = pdf_header_title_wrapper + old_html;
+
+
+  // Add custom CSS for the PDF page
+  var custom_css = '<style>';
+  custom_css += '#hidden-print-div #exam_result_show {display: none !important;}'; // Add your custom styles here
+  custom_css += '#hidden-print-div #view-exam-paper {display: none !important;}'; // Add your custom styles here
+  custom_css += '</style>';
+
+  // Include the custom CSS in the new HTML content
+  new_html = custom_css + new_html;
+
+
+  $("#hidden-print-div").html(new_html);
+  $("#hidden-print-div").print();
+});
+</script>
 <script src='{{asset(theme."assets/page/student/exam_result.js?v=".time())}}'></script>
+<script type="text/JavaScript" src="https://cdnjs.cloudflare.com/ajax/libs/jQuery.print/1.6.0/jQuery.print.js"></script>
 @endsection
 

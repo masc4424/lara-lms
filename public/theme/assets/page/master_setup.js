@@ -3,9 +3,10 @@ var header_code = $('.card-datatable.active').data('header'),
     page = $('.card-datatable.active').data('page'),
     ajaxUrl = $('.card-datatable.active').data('ajax-url'),
     dt_ajax_table = '.datatables-'+header_code;
+
 //Datatable
 $(function () {
-  if (dt_ajax_table.length>0) {
+  if (dt_ajax_table.length>0) {    
     var config = {
       url: ajaxUrl,
       language: {
@@ -46,7 +47,6 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   }
-  
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     header_code = $(e.target).data("header");
@@ -55,12 +55,77 @@ $(function () {
     config.url = $('.card-datatable[data-header="'+header_code+'"]').data('ajax-url')
     config.language = {
       searchPlaceholder: "Search "+page.toLowerCase()+" here",
-    };
+    };    
+
     config.data = {
       datatable:true,
       header_code:header_code,
     };
-    loadDT(dt_ajax_table, config);
+
+    //Aivie Ladge-webel 26.12.23
+    if(header_code=='client_setting'){
+      config.columns = [
+        {data: 'prop_label', name: 'prop_label'},
+        {data: 'prop_value', name: 'prop_value'},
+        {data: 'is_active', name: 'is_active'},
+        {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
+      ];
+
+      config.columnDefs= [
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    }
+    else{
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'is_active', name: 'is_active', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+
+      config.columnDefs= [
+        {
+          targets: 1,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    }
+    
+    loadDT(dt_ajax_table, config);      
   });
 
   // Get Form
@@ -146,11 +211,15 @@ $(function () {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
-      var data = $(form).serialize();
+      //var data = $(form).serialize();
+      var data = new FormData($(form)[0]);//Aivie Ladge-webel 28.12.23
       $.ajax({
         url: $(form).attr('action'),
         data: data,
         type: 'POST',
+        cache: false,//Aivie Ladge-webel 28.12.23
+        contentType: false,//Aivie Ladge-webel 28.12.23
+        processData: false,//Aivie Ladge-webel 28.12.23
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
           if(response.errors) {
@@ -251,4 +320,71 @@ $(function () {
       }
     });    
   });
+
+  // Get Form /Aivie Ladge-webel 20.12.23
+  $(document).on('click', '.form-open-setting', function() {
+    var id = $(this).data('id'),
+        title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action'),
+        propkey = $(this).data('propkey');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      data:{header_code:header_code,propkey:propkey,id:id},
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadDateTimePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
+  $('#settings-form').validate({
+    rules: {
+      logo: {
+        required: true,
+        extension: "jpg|jpeg|png"
+      },
+    },
+    messages: {
+      logo: {
+        required: "Please choose logo",
+        extension: "Please upload file in these format only (jpg, jpeg, png)."
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
 });
+

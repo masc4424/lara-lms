@@ -1,4 +1,4 @@
-@extends('admin.layouts.master')
+@extends(view_admin.'/layouts.master')
 @section('body')
 @section('title', __('adminstaticword.Edit').' '.__('adminstaticword.Client'))
 
@@ -251,111 +251,102 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
 
 
 @endphp
-
-
-<section class="content-header">
-  <h1>
-    {{ __('adminstaticword.Edit') }} {{ __('adminstaticword.Client') }}
-  </h1>
-  <ol class="breadcrumb">
-    <li><a href="{{Route('admin.index')}}"><i class="fa fa-home"></i>{{ __('adminstaticword.Home') }}</a></li>
-    <li><a href="{{Route('client.index')}}">{{ __('adminstaticword.Clients') }}</a></li>
-    <li class="active">{{ __('adminstaticword.edit') }}</li>
-  </ol>
-</section>
  
-<section class="content">
-  <div class="row">
-    <div class="col-md-12">
-      @if ($errors->any())
-      <div class="alert alert-danger">
-        <ul>
-          @foreach ($errors->all() as $error)
-          <li>{{ $error }}</li>
-          @endforeach
-        </ul>
-      </div>
-      @endif
-      <div class="box box-primary">
-        <div class="box-header with-border">
-          <h3 class="box-title"> {{ __('adminstaticword.client_information') }}</h3>
+<div class="card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-12">
+        @if ($errors->any())
+        <div class="alert alert-danger">
+          <ul>
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+          </ul>
         </div>
-        <div class="panel-body">
-          <form id="msform" action="{{ route('client.edit',$client_per_info->client_id) }}" method="POST" enctype="multipart/form-data">
-            {{ csrf_field() }}
+        @endif
+        <div class="box box-primary">
+          <div class="box-header with-border">
+            <h3 class="box-title"> {{ __('adminstaticword.client_information') }}</h3>
+          </div>
+          <div class="panel-body">
+            <form id="msform" action="{{ route('client.edit',$client_per_info->client_id) }}" method="POST" enctype="multipart/form-data">
+              {{ csrf_field() }}
 
-            @include('admin.client.common_top_bar')
+              @include('admin.client.common_top_bar')
 
-            <fieldset>
-              <div class="row">
-                <div class="col-md-6 col-6">
-                   <label for="name">
-                  {{ __('adminstaticword.Name') }}:<sup class="redstar">*</sup>
-                  </label>
-                  <input  autofocus required name="name" type="text" class="form-control" value="{{$name}}"/>
-                </div>
-                <div class="col-md-6 col-6">
-                  <label for="code">
-                    {{ __('adminstaticword.Code') }}:<sup class="redstar">*</sup>
-                  </label>
-                  <input   name="code" type="text" class="form-control" placeholder="" value="{{$code}}" disabled />
-                </div>
-              </div>
-              <br>
-
-              <div class="row">
-                <div class="col-md-6">
-                   <label for="active_from">{{ __('adminstaticword.ActiveFrom') }}: <sup class="redstar">*</sup></label>
-                    <input  required type="active_from" name="active_from" value="{{$active_from}}" class="form-control datetimepicker">
-                </div>
-                <div class="col-md-6">
-                  <label for="active_to">{{ __('adminstaticword.ActiveTo') }}: <sup class="redstar">*</sup></label>
-                  <input   type="text" name="active_to" value="{{$active_to}}" class="form-control datetimepicker">
-                </div>
-              </div>
-              <br>
-
-              <div class="row">
-                <div class="col-md-12">
-                  <label for="exampleInputDetails">{{ __('adminstaticword.ShortDetail') }}:</label>
-                  <textarea id="detail" name="detail" rows="3"  class="form-control" value="{{$details}}"></textarea>
-                </div>
-              </div>
-              <br>
-              
-              <div class="row">
-                <div class="col-md-3">
-                  <div class="checkbox-wrapper-34 active-inactive d-inline-flex">
-                    <label class="mr-5">{{ __('adminstaticword.Status') }}</label>
-                    <input class="tgl tgl-ios" id="status" type="checkbox" name="status" value="1" @if($is_active == 'y') checked @endif>
-                    <label class="tgl-btn" for="status"></label>
+              <fieldset>
+                <div class="row">
+                  <div class="col-md-6 col-6">
+                    <label for="name">
+                    {{ __('adminstaticword.Name') }}:<sup class="redstar">*</sup>
+                    </label>
+                    <input  autofocus required name="name" type="text" class="form-control" value="{{$name}}"/>
+                  </div>
+                  <div class="col-md-6 col-6">
+                    <label for="code">
+                      {{ __('adminstaticword.Code') }}:<sup class="redstar">*</sup>
+                    </label>
+                    <input   name="code" type="text" class="form-control" placeholder="" value="{{$code}}" disabled />
                   </div>
                 </div>
-              </div>
-              <br>
-              <br>
-              
+                <br>
 
-              <div class="box-footer pl-0 text-center">
-                <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
-                  {{ __('adminstaticword.Save') }} & {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
-                </button>
+                <div class="row">
+                  <div class="col-md-6">
+                    <label for="active_from">{{ __('adminstaticword.ActiveFrom') }}: <sup class="redstar">*</sup></label>
+                      <input  required type="active_from" name="active_from" value="{{$active_from}}" class="form-control datetimepicker">
+                  </div>
+                  <div class="col-md-6">
+                    <label for="active_to">{{ __('adminstaticword.ActiveTo') }}: <sup class="redstar">*</sup></label>
+                    <input   type="text" name="active_to" value="{{$active_to}}" class="form-control datetimepicker">
+                  </div>
+                </div>
+                <br>
 
-              </div>
-            </fieldset>
+                <div class="row">
+                  <div class="col-md-12">
+                    <label for="exampleInputDetails">{{ __('adminstaticword.ShortDetail') }}:</label>
+                    <textarea id="detail" name="detail" rows="3"  class="form-control" value="{{$details}}"></textarea>
+                  </div>
+                </div>
+                <br>
+                
+                <div class="row">
+                  <div class="col-md-3">
+                    <div class="checkbox-wrapper-34 active-inactive d-inline-flex">
+                      <label class="mr-5">{{ __('adminstaticword.Status') }}</label>
+                      <input class="tgl tgl-ios" id="status" type="checkbox" name="status" value="1" @if($is_active == 'y') checked @endif>
+                      <label class="tgl-btn" for="status"></label>
+                    </div>
+                  </div>
+                </div>
+                <br>
+                <br>
+                
 
-          </form>
+                <div class="box-footer pl-0 text-center">
+                  <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
+                    {{ __('adminstaticword.Save') }} & {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+                  </button>
 
-          <br>
+                </div>
+              </fieldset>
+
+            </form>
+
+            <br>
+          </div>
+          <!-- /.panel body -->
         </div>
-        <!-- /.panel body -->
+        <!-- /.box -->
       </div>
-      <!-- /.box -->
+      <!-- /.col -->
     </div>
-    <!-- /.col -->
+  <!-- /.row -->
   </div>
   <!-- /.row -->
-</section>
+</div>
 
 @endsection
 

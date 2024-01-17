@@ -89,6 +89,11 @@ class QuestionController extends Controller
           $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
           from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
 
+          if($request->examination_name_id)
+          {
+            $questions =$questions->where('tqt.examination_name_id',$request->examination_name_id);
+          }
+
 
           if($request->term_id)
           {
@@ -201,6 +206,8 @@ class QuestionController extends Controller
         $this->data['term_list'] = Terms::getClientTerms();
 
         $this->data['courses'] = Course::getClientCourse();
+
+        $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
 
 
         $this->data['courses'] = Course::all();
@@ -1341,7 +1348,7 @@ class QuestionController extends Controller
 
             if($request->ajax())
             {
-              return true;
+              return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Question')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.Question').' ID '.$question_id])]);
             }
             else
             {
