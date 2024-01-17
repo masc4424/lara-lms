@@ -120,6 +120,9 @@ class StudentExaminationController extends Controller
                     else if($row->exam_scheduled_status == 'expired'){
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-4 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light">Expired</button></div></form>';
                     }
+                    else if($row->exam_scheduled_status == 'upcoming'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-4 "><button type="button" name="processed_examination" class="btn btn-info waves-effect waves-light">Upcoming</button></div></form>';
+                    }
                     else if($row->exam_scheduled_status == 'completed'){
                         if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
                             $action = '<div class="text-right mt-4 ">
@@ -673,7 +676,7 @@ class StudentExaminationController extends Controller
 
                   $this->data['exam_info'] = $exam_info[0];
 
-                    //dd($this->data['exam_info']);
+             
 
 
 
@@ -699,6 +702,8 @@ class StudentExaminationController extends Controller
                     GROUP by e.examination_id"
 
                 );
+
+                //dd($total_marks);
 
                 $this->data['total_marks'] =$total_marks= $total_marks[0]->total_marks;
 
@@ -756,8 +761,8 @@ class StudentExaminationController extends Controller
                 ORDER BY get_marks DESC) as t1 
 
                 ");
-               //dd($this->data['Rank_list']);
-                
+        
+             
                 if(count($this->data['Rank_list'])){
 
                   $my_rank_sql = DB::Select("
@@ -812,6 +817,9 @@ class StudentExaminationController extends Controller
                         );
 
                  $this->data['my_rank'] = $my_rank = $my_rank_sql[0];
+
+
+
 
 
 

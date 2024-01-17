@@ -419,11 +419,6 @@ if (document.getElementById('layout-menu')) {
     initCkeditor('detail');
   }
 
-  $('.modal-body').on('change','#start_date',function(){
-    $('#end_date').val('');
-    loadDatePickerEnd();
-  });
-
   $('form').submit(function () {
     if ($(this).valid()) {
       $(':submit').attr('disabled', 'disabled');
@@ -1000,12 +995,22 @@ function loadDatePicker()
   var datePicker = $('.datepicker')
   var datePickerDisableFuture = $('.datepicker-disable-future');
   var datePickerDisablePast = $('.datepicker-disable-past');
+
   if(datePicker.length>0)
   {
     datePicker.each(function() {
+      var datePickerObj = $(this);
       $(this).flatpickr({
         monthSelectorType: 'static',
         dateFormat: 'd-m-Y',
+        wrap: true,
+        onChange: function(selectedDates, dateStr, instance){
+          if(datePickerObj.hasClass('has-end-datepicker'))
+          {
+            loadDatePickerEnd(dateStr,datePickerObj.data('enddatepicker'));
+          }
+          if (dateStr) instance.close();
+        }
       });
     })
   }
@@ -1017,6 +1022,7 @@ function loadDatePicker()
         monthSelectorType: 'static',
         dateFormat: 'd-m-Y',
         maxDate: new Date(),
+        wrap: true,
         enable: [
           {
             from: "01-01-1980",
@@ -1035,6 +1041,7 @@ function loadDatePicker()
         dateFormat: 'd-m-Y',
         //maxDate: new Date(),
         minDate: new Date(),
+        wrap: true
       });
     })
   }
@@ -1059,15 +1066,13 @@ function customRange(input) {
   return {minDate: dateMin, maxDate: dateMax};     
 }
 
-function loadDatePickerEnd()
+function loadDatePickerEnd(startDate,enddatepicker)
 {
-  var datePicker = $('#end_date')
-  var startDate = $('#start_date').val();
-  console.log(startDate);
-  
-  datePicker.flatpickr({
+  $(enddatepicker).find('input[type="text"]').val('');
+  $(enddatepicker).flatpickr({
     monthSelectorType: 'static',
     dateFormat: 'd-m-Y',
+    wrap: true,
     enable: [
       {
         //from: startDate,
@@ -1075,7 +1080,6 @@ function loadDatePickerEnd()
         to: "01-01-2070" // 7 days from now
       }
     ]
-
   });
 }
 

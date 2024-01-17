@@ -336,7 +336,7 @@ class CourseContainExamSetupController extends Controller
         'course_id' => 'required',
         'exam_template_type' => 'required',
         'name' => 'required',
-        'schedule_type' => 'required',
+        //'schedule_type' => 'required',
         'question_navigation' => 'required',
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
@@ -763,7 +763,7 @@ class CourseContainExamSetupController extends Controller
         'examination_name_id' => 'required',
         'exam_template_type' => 'required',
         'name' => 'required',
-        'schedule_type' => 'required',
+        //'schedule_type' => 'required',
         'question_navigation' => 'required',
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
@@ -795,7 +795,7 @@ class CourseContainExamSetupController extends Controller
           'examination_name_id'=>$request->input('examination_name_id'),
           //'exam_template_type'=>$request->input('exam_template_type'),
           'configuration_name'=>$request->input('name'),
-          //'schedule_type'=>$request->input('schedule_type'),
+          'schedule_type'=>$request->input('schedule_type'),
           'description'=>$request->input('description'),
           'question_navigation'=>$request->input('question_navigation'),
           'shuffle_question'=>$request->input('shuffle_question'),
@@ -2553,6 +2553,8 @@ class CourseContainExamSetupController extends Controller
 
 				$examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
 
+        $marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
+
 				$questions = new QuestionModel;
 				if($request->input('library_id'))
 				{
@@ -2594,7 +2596,6 @@ class CourseContainExamSetupController extends Controller
 
 				if($request->input('marks'))
 				{
-
 				  $questions = $questions->where('tqt.marks',$request->input('marks'));
 				}
 
@@ -2605,10 +2606,9 @@ class CourseContainExamSetupController extends Controller
 				  $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
 				}
 
-				if($request->input('course_id'))
+				if($cid)
 				{
-
-				  $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+				  $questions = $questions->where('tqt.courses_id',$cid);
 				}
 
 
@@ -2616,7 +2616,9 @@ class CourseContainExamSetupController extends Controller
 				if($request->input('question_type_id'))
 				{
 				  $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
-				}
+				} 
+
+        $questions = $questions->where('adm_tran_question.question_type_id','!=', 6);
 
 
 				/*question label checking*/
@@ -2654,11 +2656,9 @@ class CourseContainExamSetupController extends Controller
 				}
 
 
-				$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks')->get();
+				//$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks')->get();	
 
-
-
-	      
+        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get();      
 
 	      return DataTables::of($programs)
 	        
@@ -2940,7 +2940,7 @@ class CourseContainExamSetupController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',"You have successfuly added a quiz");
             return redirect(Route('course.content',$cid));
           }
          

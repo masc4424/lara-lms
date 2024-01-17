@@ -174,7 +174,7 @@ class QuestionModel extends Model
 		else
 		{
 			
-			if($question_type_label_id == 6)
+			if($question_type_id == 6)
 			{
 				$details_sql = "select * from adm_tran_question as atq ".$condition." order by atq.question_id desc ";
 				$final_result = array();

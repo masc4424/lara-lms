@@ -193,13 +193,19 @@
             <div class="col-md-6 mb-2">
               <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
               <div class="form-group">
-                <input type="text" id="start_date" name="start_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="">
+                <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+                  <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
+                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                </div>
               </div>
             </div>
             <div class="col-md-6 mb-2 repetition-fields">
               <label for="end_date" class="form-label">End Date</label>
               <div class="form-group">
-                <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="">
+                <div class="input-group datepicker end-datepicker" id="datepickerEnd">
+                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
+                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                </div>
               </div>
             </div>
           </div>

@@ -450,7 +450,8 @@ label.modal-title {
 }
 
 .exam-instruction .logo .img-fluid {
-    width:150px;
+    width:95px;
+    height:58px;
 }
 
 .exam-instruction .student-information p {
@@ -585,7 +586,7 @@ table .instruction-heading {
 }
 
 .exam-question-all-btn-desc {
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .question-navigation {
@@ -674,13 +675,13 @@ table .instruction-heading {
     position: fixed;
     top: 20%;
     right: 0;
-    width: 350px;
+    width: 361px;
     background: #ffffff;
 }
 
 .exam-card-body .exam-question-overview-section .overview-toggle-btn {
     position: absolute;
-    right: 350px;
+    right: 361px;
     /* top: 50%; */
     background: #000000;
     color: #ffffff;

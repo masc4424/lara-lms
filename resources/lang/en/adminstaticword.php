@@ -819,7 +819,7 @@ return [
     'Completed'=>'Completed',
     'Alloted'=>'Alloted',
     'Pending'=>'Pending',
-    'MaxAttemptQuestion'=>'Min Attempt Question',
+    'MaxAttemptQuestion'=>'Max Attempt Question',
     'By'=>'By',
     'PublishTime'=>'Publish Time',
     'TermType' => 'Term Type',
@@ -957,12 +957,6 @@ return [
     'BulkActionUploadeddataMobile'=>'Mobile',
     'BulkActionUploadeddataError'=>'Error',
 
-   
-
-
-
-
-
     'data_information'=>'Step of LMS',
     'Breadcrumbs'=>'Breadcrumbs',
     'Step'=>'Step',
@@ -985,11 +979,24 @@ return [
     'blukImportConfiguration' => 'Bluk Import Configuration',
     'type' => 'Type',
     'fild' => 'Field',
-    'decidetorecord' => 'Decide to record'
+    'decidetorecord' => 'Decide to record',
+    'hint' => 'Hint',
+    'Quiz_configuration' => 'Quiz Configuration',
+    'Offline' => 'Offline',
+    'offline_question_paper' => 'Offline Question Paper',
+    'serial_no' => "Serial No",
+    'serial_title' => "Serial Title",
+    'marks_division' => "Marks Division",
+    'total_marks' => "Total Marks",
+    'Label_order' => "Label order",
+    'Label_name' => "Label Name",
 
 
 
-
+    //Aivie Ladge-webel
+    'logo'=>'Logo',
+    'prop_key'=>'Settings',
+    'prop_val'=>'Value'
     
 
 ];
