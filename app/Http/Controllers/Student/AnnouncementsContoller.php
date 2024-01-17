@@ -29,12 +29,18 @@ class AnnouncementsContoller extends Controller
   {
 
     if ($request->ajax()) {
+
+    /*$today = date('Y-m-d');
     $pages = DB::table('adm_tran_announcements as ca')
                     ->leftJoin('users as u','u.id','ca.created_by')
                     ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
                     ->where('ca.client_id', Auth::User()->client_id)
                     //->where('ca.course_id', $id)
-                    ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
+                    ->where('ca.is_active', 'y')
+                    ->whereDate('ca.publish_on','<=', $today)
+                    ->whereDate('ca.expires_on','>=', $today)
+
+                    ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name','ca.publish_on','ca.expires_on'])
                     ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
 
     if(isset($request->announcement_name) && !empty($request->announcement_name)) {
@@ -50,25 +56,87 @@ class AnnouncementsContoller extends Controller
         $pages = $pages->orderBy('cp.publish_on', 'desc');
       }
     }
-    $pages = $pages->get();
+    $pages = $pages->get();*/
 
-    //dd($pages);
+
+    $userId = Auth::User()->id;
+    $currentDate = now();
+
+    $pages = AnnouncementModel::leftJoin('adm_mst_section as s','s.section_id','adm_tran_announcements.section_id')
+    ->leftJoin('users as u','u.id','adm_tran_announcements.created_by')
+    ->leftJoin(DB::raw('(SELECT cs.course_id, c.term_id, c.program_id, cs.section_id
+                FROM adm_tran_course_student AS cs
+                JOIN courses AS c ON cs.course_id = c.id
+                WHERE cs.user_id = '.$userId.' AND cs.is_active = "y") AS t1'), 'adm_tran_announcements.term_id', '=', 't1.term_id')
+    ->leftJoin(DB::raw('(SELECT cs.course_id, c.term_id, c.program_id, cs.section_id
+                FROM adm_tran_course_student AS cs
+                JOIN courses AS c ON cs.course_id = c.id
+                WHERE cs.user_id = '.$userId.' AND cs.is_active = "y") AS t2'), function ($join) {
+    $join->on('adm_tran_announcements.term_id', '=', 't2.term_id')
+       ->on('adm_tran_announcements.program_id', '=', 't2.program_id');
+    })
+    ->leftJoin(DB::raw('(SELECT cs.course_id, c.term_id, c.program_id, cs.section_id
+                FROM adm_tran_course_student AS cs
+                JOIN courses AS c ON cs.course_id = c.id
+                WHERE cs.user_id = '.$userId.' AND cs.is_active = "y") AS t3'), function ($join) {
+    $join->on('adm_tran_announcements.term_id', '=', 't3.term_id')
+       ->on('adm_tran_announcements.program_id', '=', 't3.program_id')
+       ->on('adm_tran_announcements.course_id', '=', 't3.course_id');
+    })
+    ->leftJoin(DB::raw('(SELECT cs.course_id, c.term_id, c.program_id, cs.section_id
+                FROM adm_tran_course_student AS cs
+                JOIN courses AS c ON cs.course_id = c.id
+                WHERE cs.user_id = '.$userId.' AND cs.is_active = "y") AS t4'), function ($join) {
+    $join->on('adm_tran_announcements.term_id', '=', 't4.term_id')
+       ->on('adm_tran_announcements.program_id', '=', 't4.program_id')
+       ->on('adm_tran_announcements.course_id', '=', 't4.course_id')
+       ->on('adm_tran_announcements.section_id', '=', 't4.section_id');
+    })
+
+    ->leftJoin('courses as cour','cour.id','adm_tran_announcements.course_id')
+
+    ->where('adm_tran_announcements.is_active', '=', 'y')
+   ->where(DB::raw('CURDATE() BETWEEN adm_tran_announcements.publish_on and adm_tran_announcements.expires_on or adm_tran_announcements.expires_on is null'))
+   
+    ->whereNotNull('t1.term_id')
+    ->where(function ($query) {
+    $query->whereNull('adm_tran_announcements.program_id')
+        ->orWhereNotNull('t2.program_id');
+    })
+    ->where(function ($query) {
+    $query->whereNull('adm_tran_announcements.course_id')
+        ->orWhereNotNull('t3.course_id');
+    })
+    ->where(function ($query) {
+    $query->whereNull('adm_tran_announcements.section_id')
+        ->orWhereNotNull('t4.section_id');
+    })
+
+    ->select(['adm_tran_announcements.announcements_id', 'adm_tran_announcements.course_id', 'adm_tran_announcements.name as title', 'adm_tran_announcements.description', 'adm_tran_announcements.is_active', 's.name as section_name','adm_tran_announcements.publish_on','adm_tran_announcements.expires_on','cour.title as course_title'])
+    ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
+
+    ->get();
+
+   // ->toSql();
+
+
+   // dd($pages);
     return DataTables::of($pages)
           ->addIndexColumn()
+          ->addColumn('publish_on', function($row){
+              return date('d-M-Y',strtotime($row->publish_on));
+            })
+          ->addColumn('expires_on', function($row){
+              return date('d-M-Y',strtotime($row->expires_on));
+            })
           ->addColumn('action', function($row){
-              $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                      <a href="'.route('student.announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
-                      <div class="dropdown-divider"></div>
-                      
-                      </div>
+              $btn = '<a href="'.route('student.announcement.view', $row->announcements_id).'" class="btn btn-primary me-2 mb-3">'.__('adminstaticword.View').'</a>
                     </div>';
                    
               
               return $btn;
           })
-          ->rawColumns(['action'])
+          ->rawColumns(['publish_on','expires_on','action'])
           ->make(true);
     } 
     else {
@@ -94,10 +162,15 @@ class AnnouncementsContoller extends Controller
 
   public function download_file(Request $request, $id)
   {
-    $this->data['row'] = AnnouncementModel::findOrFail($id);
+    $row = AnnouncementModel::findOrFail($id);
+    $this->data['row'] = $row;
+
     if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
-      $filepath = AWS_PATH_SHOW.'/announcements/'.$row->announcement_file;
-      return \Response::download($filepath);
+      $filepath = '/announcements/'.$row->announcement_file;
+      $headers = [
+        'Content-Type' => 'image/jpeg',
+    ];
+      return \Response::download($filepath,$row->announcement_file,$headers);
     }
   }
 
