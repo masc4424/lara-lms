@@ -591,18 +591,9 @@ class ExamSetupController extends Controller
  
   public function edit(Request $request,$examination_id)
   {
-
-
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks')->find($examination_id);
-
-     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
-
-
-
+    $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
     if($request->ajax()) {
-
-
-  
       $validator = Validator::make($request->all(), [
         'examination_name_id' => 'required',
         'exam_template_type' => 'required',
