@@ -405,7 +405,7 @@ class ExamSetupController extends Controller
     			'exam_template_type'=>$request->input('exam_template_type'),
     			'configuration_name'=>$request->input('name'),
     			'schedule_type'=>$request->input('schedule_type'),
-    			'description'=>$request->input('description'),
+    			'description'=>$request->input('instruction'),
     			'question_navigation'=>$request->input('question_navigation'),
     			'shuffle_question'=>$request->input('shuffle_question'),
     			'exam_review_by_student'=>$request->input('exam_review_by_student'),
@@ -447,7 +447,7 @@ class ExamSetupController extends Controller
     			'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
     			'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
     			'duration'=>$sum_of_duration,
-    			'instruction'=>$request->input('description'),
+    			'instruction'=>$request->input('instruction'),
           'result_publish_type'=>$request->input('result_publish_type'),
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
@@ -591,18 +591,9 @@ class ExamSetupController extends Controller
  
   public function edit(Request $request,$examination_id)
   {
-
-
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks')->find($examination_id);
-
-     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
-
-
-
+    $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
     if($request->ajax()) {
-
-
-  
       $validator = Validator::make($request->all(), [
         'examination_name_id' => 'required',
         'exam_template_type' => 'required',
@@ -640,7 +631,7 @@ class ExamSetupController extends Controller
           //'exam_template_type'=>$request->input('exam_template_type'),
           'configuration_name'=>$request->input('name'),
           //'schedule_type'=>$request->input('schedule_type'),
-          'description'=>$request->input('description'),
+          'description'=>$request->input('instruction'),
           'question_navigation'=>$request->input('question_navigation'),
           'shuffle_question'=>$request->input('shuffle_question'),
           'exam_review_by_student'=>$request->input('exam_review_by_student'),
@@ -684,7 +675,7 @@ class ExamSetupController extends Controller
 
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
-          'instruction'=>$request->input('description'),
+          'instruction'=>$request->input('instruction'),
           'result_publish_type'=>$request->input('result_publish_type'),
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
@@ -757,11 +748,11 @@ class ExamSetupController extends Controller
           DB::commit();
          	if($request->ajax())
           {
-          	return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examination_id), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
+          	return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examination_id), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.UpdatedSuccessfully'));
             return redirect(Route('exam_setup.assignQuestionSelection',$examination_id));
           }
         }

@@ -81,12 +81,16 @@ class CourseController extends Controller
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
                     ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
                     ->join('users as u','cu.user_id','u.id')
-                    ->where('cu.user_id',Auth::User()->id)
-
-                    ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                    ->where('cu.user_id',Auth::User()->id);
+                    if($request->is_elective_course)
+                    {
+                      $courses =$courses->where('courses.is_elective_course',$request->is_elective_course);
+                    }
+        $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
                     ->selectRaw("'' as instructors")
                     ->groupBy('courses.id')
                     ->get();
+        
         return DataTables::of($courses)
               ->addIndexColumn()
               ->addColumn('action', function($row){
@@ -420,7 +424,7 @@ class CourseController extends Controller
           $html .= '<div class="card accordion-item border">
                         <h2 class="accordion-header d-flex align-items-center">
                           <i class="ti ti-grip-vertical ti-sm ms-3"></i>
-                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" target="_blank">
+                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'">
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
                           </a>';
