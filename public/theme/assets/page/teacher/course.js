@@ -85,6 +85,8 @@ $(function () {
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
 
+  loadSelect2();
+
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
@@ -252,6 +254,14 @@ $(function () {
         });
       }
     });    
+  });
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      is_elective_course: $('#is_elective_course').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
   });
 
 });
