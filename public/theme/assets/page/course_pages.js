@@ -13,12 +13,13 @@ $(function () {
       columns: [
         {data: 'title', name: 'title', width: '40%'},
         {data: 'created_by', name: 'created_by', width: '20%'},
+        {data: 'publish_on', name: 'publish_on', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
-          targets: 2,
+          targets: 3,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -34,7 +35,7 @@ $(function () {
           }
         },
         { 
-          targets: 3, 
+          targets: 4, 
           orderable:  false
         }
       ],
