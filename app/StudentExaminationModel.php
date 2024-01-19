@@ -550,7 +550,7 @@ class StudentExaminationModel extends Model
 
 		$examination_questions = DB::select($details_sql);
 
-		//dd($details_sql);
+		//dd($examination_questions);
 
 		return $examination_questions;
 	}
@@ -608,6 +608,8 @@ class StudentExaminationModel extends Model
 		,length(ateq.off_line_question_sl) AS legth_off_line_question_sl
 		,ateq.question_id
 		,ateq.weightage
+		,pc.paragraph_contain_id
+		,pc.contain
 		,mst.description AS question_type_desc,
 		ateq.examination_configuration_details_id,'.$get_max_option.' as maxoption, '.$get_max_matching.' as maxmatching ';
 
@@ -650,7 +652,7 @@ class StudentExaminationModel extends Model
 		ON
 		pc.paragraph_contain_id = atq.paragraph_contain_id
 
-		WHERE e.examination_id = 5 and ecd.examination_configuration_details_id = 108
+		WHERE e.examination_id = $examination_id and ecd.examination_configuration_details_id = $examination_configuration_details_id
 		GROUP BY
 		ateq.question_id
 		ORDER BY
@@ -664,8 +666,6 @@ class StudentExaminationModel extends Model
 
 
 		$examination_questions = DB::select($details_sql);
-
-		//dd($details_sql);
 
 		return $examination_questions;
 	}
