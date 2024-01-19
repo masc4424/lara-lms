@@ -28,6 +28,8 @@ Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
 Route::any('/question-paper/{id}/{type}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
 
+Route::any('/export_doex','StudentExaminationController@export_doex')->name('myexams.export_doex');
+
 Route::any('/admin-result/{examination_id}/{type?}','StudentExaminationController@adminResult')->name('myexams.adminResult');
 
 Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(function () {
