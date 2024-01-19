@@ -654,6 +654,103 @@ class StudentExaminationController extends Controller
             return view('front.question_paper_template.offline_paper',$this->data);
             
         }
+        else if($type == 'doc')
+        {
+
+
+            $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+
+
+
+
+
+
+            $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+
+           
+            $section_details = array();
+            $sl_no=array();
+            $off_line_question_lebel_id=array();
+            $question_details = array();
+            // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+            {
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
+                {
+                    
+                    $section_details[$key]= $examination_question_groups_val;
+
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+                     
+                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+
+                        //dd($ecd_question);
+                        foreach($ecd_question as $key1=>$row_val)
+                        {
+
+                            
+                            $sl_no[$key][$row_val->sl_no] = [
+                                    'sl_no'=>$row_val->sl_no,
+                                    'question_sl_txt'=>$row_val->question_sl_txt,
+                                    'marks_division'=>$row_val->marks_division,
+                                    'total_marks'=>$row_val->total_marks
+                                ];
+
+
+
+                            $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no] = [
+
+                                'lebel_order_no'=>$row_val->lebel_order_no,
+                                'lebel_txt'=>$row_val->lebel_txt,
+                                'lql_marks_division'=>$row_val->lql_marks_division,
+                                'lql_total_marks'=>$row_val->lql_total_marks,
+                                'add_on_opt'=>$row_val->add_on_opt,
+
+
+
+
+                            ];
+
+                            if($row_val->paragraph_contain_id){
+
+                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = $row_val->contain;
+
+                            }
+                            else
+                            {
+                                 $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
+                            }
+
+                            $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
+
+
+                        }
+
+
+
+
+                    }
+                               
+                }
+            }
+            
+
+            
+            $this->data['section_details']=$section_details;
+            $this->data['sl_no']=$sl_no;
+            $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
+            $this->data['question_details'] = $question_details;
+
+            return view('front.question_paper_template.offline_paper_word',$this->data);
+            
+        }
         else
         {
         $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
