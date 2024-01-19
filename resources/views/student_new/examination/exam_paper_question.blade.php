@@ -37,14 +37,14 @@
 									@if($question->$is_correct == 'on' && $question->student_give_ans_status != 'c')
 
 									<div class="col-sm-4 response-msg text-success">
-										<i class="fa fa-times-circle"></i> This is Correct Answer
+										<i class="fa fa-check-circle"></i> This is Correct Answer
 									</div>
 
 									@endif
 
 									@if($question->$option_id==$question->ans1)
 									@if($question->student_give_ans_status == 'c')
-									<div class="col-sm-4 response-msg text-success"><i class="fa fa-times-circle"></i> Your Answer is Correct</div>
+									<div class="col-sm-4 response-msg text-success"><i class="fa fa-check-circle"></i> Your Answer is Correct</div>
 									@else
 									<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> Your Answer is Incorrect</div>
 									@endif
@@ -85,14 +85,14 @@
 									@if($question->$is_correct == 'on' && $question->student_give_ans_status != 'c')
 									
 									<div class="col-sm-4 response-msg text-success">
-										<i class="fa fa-times-circle"></i> This is Correct Answer
+										<i class="fa fa-check-circle"></i> This is Correct Answer
 									</div>
 
 									@endif
 
 									{{--
 									@if($question->student_give_ans_status == 'c')
-									<div class="col-sm-4 response-msg text-success"><i class="fa fa-times-circle"></i> Your Answer is Correct</div>
+									<div class="col-sm-4 response-msg text-success"><i class="fa fa-check-circle"></i> Your Answer is Correct</div>
 									@else
 									<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> Your Answer is Incorrect</div>
 									@endif
@@ -158,14 +158,14 @@
 											@if($question->$is_correct == 'on' && $question->student_give_ans_status != 'c')
 
 											<div class="col-sm-4 response-msg text-success">
-												<i class="fa fa-times-circle"></i> This is Correct Answer
+												<i class="fa fa-check-circle"></i> This is Correct Answer
 											</div>
 
 											@endif
 
 											@if($question->$option_id==$question->ans1)
 											@if($question->student_give_ans_status == 'c')
-											<div class="col-sm-4 response-msg text-success"><i class="fa fa-times-circle"></i> Your Answer is Correct</div>
+											<div class="col-sm-4 response-msg text-success"><i class="fa fa-check-circle"></i> Your Answer is Correct</div>
 											@else
 											<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> Your Answer is Incorrect</div>
 											@endif
@@ -194,7 +194,7 @@
 									@if($question->is_student_answered == 'y')
 
 										@if($question->student_give_ans_status == 'c')
-										<div class="col-sm-4 response-msg text-success"><i class="fa fa-times-circle"></i> Your Answer is Correct</div>
+										<div class="col-sm-4 response-msg text-success"><i class="fa fa-check-circle"></i> Your Answer is Correct</div>
 										@else
 										<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> Your Answer is Incorrect</div>
 
@@ -238,7 +238,7 @@
 											</div>
 											@if($question->is_student_answered == 'y') 
 											 	@if($question->ans1 == 'True') 
-											 		<div class="col-sm-4 response-msg text-success"><i class="fa fa-times-circle"></i> Your Answer is Correct</div>
+											 		<div class="col-sm-4 response-msg text-success"><i class="fa fa-check-circle"></i> Your Answer is Correct</div>
 											 	@endif
 											@endif
 										</div>
