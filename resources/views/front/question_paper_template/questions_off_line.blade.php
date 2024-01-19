@@ -14,8 +14,8 @@
 
 
 <div class="row align-items-center">
-	<div class="col-md-10" style="padding-left: 38px;">
-			<div class="question"> <span class="num">{{$question->off_line_question_sl}}</span> {!! $question->question_txt !!}</div>
+	<div class="col-md-10">
+			<div class="question d-flex"> <span class="num"><b>{{$question->off_line_question_sl}}</b></span> <div class="inline-text">{!! $question->question_txt !!}</div></div>
 	</div>
 	<div class="col-md-2">
 		<div class="question-marks float-right">[{{(int)$question->weightage}}]</div>
@@ -25,7 +25,7 @@
 
 @switch($question->question_type_id)
 	@case(1)
-		<div class="row mx-3">
+		<div class="row mx-5">
 			@for($i=1;$i<=$question->maxoption;$i++)
 				@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; @endphp
 				@if($question->$option_id)
@@ -94,13 +94,16 @@
 		</div>
 		@break
 	@case(5)
-		<div class="row">
-			<div class="col-md-8">
-				<div class="form-group mt-3">
-					<input type="text" class="answer-option form-control input-text" id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->ans1}}" placeholder="" autocomplete="off">
-				</div>
-			</div>
+		<div class="row mx-5 d-block">
+			@for($i=1;$i<=$question->maxoption;$i++)
+				@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; @endphp
+				@if($question->$option_id)
+				{!! $question->$option_value !!}
+				@endif
+			@endfor
 		</div>
+
+
 		@break
 	@case(7)
 		<div class="row">
@@ -108,14 +111,14 @@
 				<div class="answer-block row">
 					<div class="form-group col-md-3">
 						<div class="form-check answer-option-block">
-							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}1" name="answer_option[{{$question->sequence_number}}]" value="True" @if($question->ans1 == 'True') checked @endif>
-							<label class="form-check-label" for="answer_option{{$question->sequence_number}}1"> <span class="answer"><p>True</p></span></label>
+							<input type="radio" class="answer-option form-check-input">
+							<label class="form-check-label" > <span class="answer"><p>True</p></span></label>
 						</div>
 					</div>
 					<div class="form-group col-md-4 float-right">
 						<div class="form-check answer-option-block">
-							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}2" name="answer_option[{{$question->sequence_number}}]" value="False" @if($question->ans1 == 'False') checked @endif>
-							<label class="form-check-label" for="answer_option{{$question->sequence_number}}2"> <span class="answer"><p>False</p></span></label>
+							<input type="radio" class="answer-option form-check-input">
+							<label class="form-check-label"> <span class="answer"><p>False</p></span></label>
 						</div>
 					</div>
 				</div>

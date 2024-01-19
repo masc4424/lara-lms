@@ -27,6 +27,9 @@ use App\ExaminationQuestionModel;
 Use App\StudentExaminationOptionModel;
 Use App\StudentExaminationMatchingOptionModel;
 
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\IOFactory;
+
 class StudentExaminationController extends Controller
 {
     /**
@@ -557,10 +560,14 @@ class StudentExaminationController extends Controller
         if($type == 'off')
         {
 
+
             $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
             ->where('examination_id',$examination_id)
             ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+
+
+
 
 
 
@@ -607,11 +614,22 @@ class StudentExaminationController extends Controller
                                 'lebel_txt'=>$row_val->lebel_txt,
                                 'lql_marks_division'=>$row_val->lql_marks_division,
                                 'lql_total_marks'=>$row_val->lql_total_marks,
-                                'add_on_opt'=>$row_val->add_on_opt
+                                'add_on_opt'=>$row_val->add_on_opt,
+
 
 
 
                             ];
+
+                            if($row_val->paragraph_contain_id){
+
+                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = $row_val->contain;
+
+                            }
+                            else
+                            {
+                                 $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
+                            }
 
                             $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
 
@@ -622,16 +640,10 @@ class StudentExaminationController extends Controller
 
 
                     }
-                    else
-                    {
-                    $examination_question_groups[$key]->examination_questions = '';
-                    }              
+                               
                 }
             }
-            else
-            {
-            $examination_question_groups[$key]->examination_questions = '';
-            }
+            
 
             
             $this->data['section_details']=$section_details;
@@ -701,6 +713,92 @@ class StudentExaminationController extends Controller
             return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
         }        
     }
+
+
+    public function export_doex(Request $request)
+    {
+
+
+        $phpWord = new PhpWord();
+
+        // Create a new section
+        $section = $phpWord->addSection();
+
+        // Your HTML content from Laravel Blade view
+        $htmlContent = '<b>Hello</b>, this is content from your Laravel Blade view.';
+
+        // Convert HTML entities to characters
+        $decodedHtml = html_entity_decode($htmlContent);
+
+        // Add the decoded HTML content to the section
+        $section->addText($decodedHtml);
+
+        // Save the document
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save(storage_path('document.docx'));
+
+        //header('Content-Type: application/octet-stream');
+
+        //return response()->download(storage_path('document.docx'));
+    
+
+
+
+
+
+            /* $phpWord = new PhpWord();
+
+        // Create a new section
+        $section = $phpWord->addSection();
+
+        // Add content to the section
+
+       $content =  view('front.question_paper_template.offline_paper_export')->render();
+       //return $content;
+
+
+        //$section->addHtml($content);
+
+        $section->addText('<b>Hello<b>, this is content from your Laravel Blade view.');
+
+        // Save the document
+        $filename = 'exported_document.docx';
+        $phpWord->save(storage_path($filename));
+
+        // Return a response or redirect as needed
+
+         ob_end_clean();
+        ob_start();
+        return response()->download(storage_path($filename))->deleteFileAfterSend(true);*/
+    
+
+
+
+       /* $phpWord = new PhpWord();
+
+        // Create a new section
+        $section = $phpWord->addSection();
+
+        // Render the Blade view content
+        $content = view('front.question_paper_template.offline_paper_export')->render();
+
+        // Add content to the section
+        $section->addText($content);
+
+        // Save the document
+        $filename = 'exported_document.docx';
+        $phpWord->save(storage_path($filename));
+        ob_end_clean();
+        ob_start();
+        return response()->download(storage_path($filename), 'exported_document.docx', [
+    'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+])->deleteFileAfterSend(true);
+*/
+    
+
+    }
+
+
 
 
     public function adminResult(Request $request,$examination_id,$type=null)

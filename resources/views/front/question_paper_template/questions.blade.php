@@ -33,7 +33,7 @@
 	@case(2)
 		<div class="row">
 			@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; @endphp
 			@if($question->$option_id)
 
 				<div class="col-md-6">
@@ -104,18 +104,21 @@
 		</div>
 		@break
 	@case(7)
+
+
+				
 		<div class="row">
 			<div class="col-md-4">
 				<div class="answer-block row">
 					<div class="form-group col-md-3">
 						<div class="form-check answer-option-block">
-							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}1" name="answer_option[{{$question->sequence_number}}]" value="True" @if($question->ans1 == 'True') checked @endif>
+							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}1" name="answer_option[{{$question->sequence_number}}]" value="True" @if($question->option_1 == 'True') checked @endif>
 							<label class="form-check-label" for="answer_option{{$question->sequence_number}}1"> <span class="answer"><p>True</p></span></label>
 						</div>
 					</div>
 					<div class="form-group col-md-4 float-right">
 						<div class="form-check answer-option-block">
-							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}2" name="answer_option[{{$question->sequence_number}}]" value="False" @if($question->ans1 == 'False') checked @endif>
+							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}2" name="answer_option[{{$question->sequence_number}}]" value="False" @if($question->option_1 == 'False') checked @endif>
 							<label class="form-check-label" for="answer_option{{$question->sequence_number}}2"> <span class="answer"><p>False</p></span></label>
 						</div>
 					</div>
