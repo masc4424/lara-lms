@@ -201,7 +201,7 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
           $html .= '<div class="card accordion-item border">
                         <h2 class="accordion-header d-flex align-items-center">
                           <i class="ti ti-grip-vertical ti-sm ms-3"></i>
-                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" target="_blank">
+                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'">
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
                           </a>';

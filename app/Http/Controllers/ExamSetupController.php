@@ -121,10 +121,10 @@ class ExamSetupController extends Controller
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
-        //dd($examinations);
+        //dd($examinations->toArray());
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -166,6 +166,11 @@ class ExamSetupController extends Controller
                               '.csrf_field().'
                               <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
                             </form>';
+
+                if($row->assigned_start_time && $row->assigned_end_time==NULL)
+                {
+                  $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
+                }
 
 
                 	$btn .=   '<div class="dropdown-divider"></div>
@@ -630,7 +635,7 @@ class ExamSetupController extends Controller
           'examination_name_id'=>$request->input('examination_name_id'),
           //'exam_template_type'=>$request->input('exam_template_type'),
           'configuration_name'=>$request->input('name'),
-          //'schedule_type'=>$request->input('schedule_type'),
+          'schedule_type'=>$request->input('schedule_type'),
           'description'=>$request->input('instruction'),
           'question_navigation'=>$request->input('question_navigation'),
           'shuffle_question'=>$request->input('shuffle_question'),
