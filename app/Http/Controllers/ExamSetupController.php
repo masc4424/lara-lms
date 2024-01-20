@@ -115,16 +115,11 @@ class ExamSetupController extends Controller
 																      }
 
 
-
-
-                                    
-
-
                                       $examinations = $examinations->select('adm_tran_examination.*')
                                       ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
-        //dd($examinations->toArray());
+     
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -172,14 +167,30 @@ class ExamSetupController extends Controller
                   $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
                 }
 
+                if($row->exam_method == 'on')
+                {
 
-                	$btn .=   '<div class="dropdown-divider"></div>
+                  $btn .=   '<div class="dropdown-divider"></div>
                             <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
 
                   $btn .=   '<div class="dropdown-divider"></div>
                             <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
 
+                }
+                else
+                {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
 
+                    $btn .=   '<div class="dropdown-divider"></div>
+                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';  
+                }
+
+                	
+
+                                     
+
+ 
                   $btn .=   '<div class="dropdown-divider"></div>
                             <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
                 
