@@ -10111,7 +10111,6 @@ hr.top-divider {
 	<button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
 		Print Question
 	</button>
-	<button onclick="downloadAsWord('exportContent')">Download as Word</button>
 </div>
     <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
 <script type="text/javascript">
