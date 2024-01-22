@@ -191,11 +191,12 @@ class StudentExaminationModel extends Model
 			SELECT
 			v.assign_exam_student_id,
 			v.student_id,
-			IF(
+			/*IF(
 			    @st = v.question_id,
 			    @sl := @sl +1,
 			    @sl := 1
-			) AS sequence_number,
+			) AS sequence_number,*/
+			v.rnd as sequence_number,
 			v.question_id,
 			v.question_option_id,
 			1 AS created_by,
@@ -207,7 +208,8 @@ class StudentExaminationModel extends Model
 				    se.assign_exam_student_id,
 				    se.student_id,
 				    qp.question_option_id,
-				    FLOOR(15 + RAND() *(100 -15)) AS rnd
+				    -- FLOOR(15 + RAND() *(100 -15)) AS rnd
+				    qp.option_sequence as rnd
 				FROM
 				    adm_tran_question_option AS qp
 				JOIN adm_tran_student_examination AS se
@@ -233,12 +235,13 @@ class StudentExaminationModel extends Model
 			aes.examination_id = $examination_id 
 			AND aes.student_id = $student_id
 
-			ORDER BY
-			se.question_id,
+			-- ORDER BY
+			-- se.question_id,
+		
 			/*case when ec.shuffle_question_option = 'y' then 
 					rnd else qp.question_option_id end ASC*/
 					
-					 qp.question_option_id  ASC
+					 -- qp.question_option_id  ASC
 
 					) AS v
 			LEFT JOIN adm_tran_student_examination_option AS seo
@@ -246,7 +249,7 @@ class StudentExaminationModel extends Model
 			    seo.assign_exam_student_id = v.assign_exam_student_id AND seo.student_id = v.student_id AND seo.question_id = v.question_id AND seo.question_option_id = v.question_option_id
 			WHERE
 			    seo.assign_exam_student_id IS NULL
-		) AS r");
+		) AS r ORDER BY r.question_option_id");
 
 
 		/*Rander Matching option*/
@@ -550,7 +553,7 @@ class StudentExaminationModel extends Model
 
 		$examination_questions = DB::select($details_sql);
 
-		//dd($details_sql);
+		//dd($examination_questions);
 
 		return $examination_questions;
 	}
@@ -580,7 +583,8 @@ class StudentExaminationModel extends Model
 
 
 		$sub_sql = 'SELECT
-		e.examination_name_id
+		e.examination_id
+		,e.examination_name_id
 		,ecd.examination_configuration_details_id
 		,ecd.group_name
 		,lqs.off_line_question_sl_id
@@ -608,6 +612,8 @@ class StudentExaminationModel extends Model
 		,length(ateq.off_line_question_sl) AS legth_off_line_question_sl
 		,ateq.question_id
 		,ateq.weightage
+		,pc.paragraph_contain_id
+		,pc.contain
 		,mst.description AS question_type_desc,
 		ateq.examination_configuration_details_id,'.$get_max_option.' as maxoption, '.$get_max_matching.' as maxmatching ';
 
@@ -650,7 +656,7 @@ class StudentExaminationModel extends Model
 		ON
 		pc.paragraph_contain_id = atq.paragraph_contain_id
 
-		WHERE e.examination_id = 5 and ecd.examination_configuration_details_id = 108
+		WHERE e.examination_id = $examination_id and ecd.examination_configuration_details_id = $examination_configuration_details_id
 		GROUP BY
 		ateq.question_id
 		ORDER BY
@@ -664,8 +670,6 @@ class StudentExaminationModel extends Model
 
 
 		$examination_questions = DB::select($details_sql);
-
-		//dd($details_sql);
 
 		return $examination_questions;
 	}

@@ -27,6 +27,9 @@ use App\ExaminationQuestionModel;
 Use App\StudentExaminationOptionModel;
 Use App\StudentExaminationMatchingOptionModel;
 
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\IOFactory;
+
 class StudentExaminationController extends Controller
 {
     /**
@@ -557,10 +560,14 @@ class StudentExaminationController extends Controller
         if($type == 'off')
         {
 
+
             $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
             ->where('examination_id',$examination_id)
             ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+
+
+
 
 
 
@@ -607,11 +614,22 @@ class StudentExaminationController extends Controller
                                 'lebel_txt'=>$row_val->lebel_txt,
                                 'lql_marks_division'=>$row_val->lql_marks_division,
                                 'lql_total_marks'=>$row_val->lql_total_marks,
-                                'add_on_opt'=>$row_val->add_on_opt
+                                'add_on_opt'=>$row_val->add_on_opt,
+
 
 
 
                             ];
+
+                            if($row_val->paragraph_contain_id){
+
+                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = $row_val->contain;
+
+                            }
+                            else
+                            {
+                                 $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
+                            }
 
                             $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
 
@@ -622,16 +640,10 @@ class StudentExaminationController extends Controller
 
 
                     }
-                    else
-                    {
-                    $examination_question_groups[$key]->examination_questions = '';
-                    }              
+                               
                 }
             }
-            else
-            {
-            $examination_question_groups[$key]->examination_questions = '';
-            }
+            
 
             
             $this->data['section_details']=$section_details;
@@ -642,65 +654,349 @@ class StudentExaminationController extends Controller
             return view('front.question_paper_template.offline_paper',$this->data);
             
         }
-        else
-        {
-        $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
-        ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
-        ->where('examination_id',$examination_id)
-        ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
-
-     
-
-        $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
-     
-
-        $exam_session = [
-        
-        'examination_id' => $examination_info->examination_id, 
-        'exam_name' => $examination_info->name,
-        'exam_instruction' => $examination_info->instruction,
-        'exam_date' => date('d-m-Y',strtotime($examination_info->start_time)),
-        'exam_meridiem' => (date('H',strtotime($examination_info->start_time))>12) ? 'Second Half' : 'First Half',
-        'total_questions' => $total_questions, 
-        'duration' => $examination_info->duration,
-        'full_marks' => $examination_info->total_marks
-        ];
-
-        $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
-
-
-       // $examination_questions = array();
-        if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+        else if($type == 'doc')
         {
 
-            foreach($examination_question_groups as $key => $examination_question_groups_val)
+
+            $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+
+
+
+
+
+
+            $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+
+           
+            $section_details = array();
+            $sl_no=array();
+            $off_line_question_lebel_id=array();
+            $question_details = array();
+            // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
             {
-                if(isset($examination_question_groups_val->examination_configuration_details_id))
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
                 {
-                    $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
-                    $examination_question_groups[$key]->examination_questions = StudentExaminationModel::prepare_examination_questions_paper_admin($examination_info->examination_id,$examination_configuration_details_id);
+                    
+                    $section_details[$key]= $examination_question_groups_val;
+
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+                     
+                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+
+                        //dd($ecd_question);
+                        foreach($ecd_question as $key1=>$row_val)
+                        {
+
+                            
+                            $sl_no[$key][$row_val->sl_no] = [
+                                    'sl_no'=>$row_val->sl_no,
+                                    'question_sl_txt'=>$row_val->question_sl_txt,
+                                    'marks_division'=>$row_val->marks_division,
+                                    'total_marks'=>$row_val->total_marks
+                                ];
+
+
+
+                            $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no] = [
+
+                                'lebel_order_no'=>$row_val->lebel_order_no,
+                                'lebel_txt'=>$row_val->lebel_txt,
+                                'lql_marks_division'=>$row_val->lql_marks_division,
+                                'lql_total_marks'=>$row_val->lql_total_marks,
+                                'add_on_opt'=>$row_val->add_on_opt,
+
+
+
+
+                            ];
+
+                            if($row_val->paragraph_contain_id){
+
+                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = $row_val->contain;
+
+                            }
+                            else
+                            {
+                                 $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
+                            }
+
+                            $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
+
+
+                        }
+
+
+
+
+                    }
+                               
                 }
-                else
-                {
-                    $examination_question_groups[$key]->examination_questions = '';
-                }              
             }
+            
+
+            
+            $this->data['section_details']=$section_details;
+            $this->data['sl_no']=$sl_no;
+            $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
+            $this->data['question_details'] = $question_details;
+
+            return view('front.question_paper_template.offline_paper_word',$this->data);
+            
         }
+
+        else if($type == 'preview')
+        {
+
+
+            $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+
+
+
+
+
+
+            $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+
+           
+            $section_details = array();
+            $sl_no=array();
+            $off_line_question_lebel_id=array();
+            $question_details = array();
+            // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+            {
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
+                {
+                    
+                    $section_details[$key]= $examination_question_groups_val;
+
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+                     
+                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+
+                        //dd($ecd_question);
+                        foreach($ecd_question as $key1=>$row_val)
+                        {
+
+
+                            //dd($row_val);
+                            
+                            $sl_no[$key][$row_val->sl_no] = [
+                            'sl_no'=>$row_val->sl_no,
+                            'question_sl_txt'=>$row_val->question_sl_txt,
+                            'marks_division'=>$row_val->marks_division,
+                            'total_marks'=>$row_val->total_marks,
+
+                            'off_line_question_sl_id' => $row_val->off_line_question_sl_id   
+                            ];
+
+
+
+                            $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no] = [
+
+                                'lebel_order_no'=>$row_val->lebel_order_no,
+                                'lebel_txt'=>$row_val->lebel_txt,
+                                'lql_marks_division'=>$row_val->lql_marks_division,
+                                'lql_total_marks'=>$row_val->lql_total_marks,
+                                'add_on_opt'=>$row_val->add_on_opt,
+                                'off_line_question_lebel_id'=>$row_val->off_line_question_lebel_id
+
+                            ];
+
+                            if($row_val->paragraph_contain_id){
+
+                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = $row_val->contain;
+
+                            }
+                            else
+                            {
+                                 $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
+                            }
+
+                            $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
+
+
+                        }
+
+
+
+
+                    }
+                               
+                }
+            }
+            
+
+            
+            $this->data['section_details']=$section_details;
+            $this->data['sl_no']=$sl_no;
+            $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
+            $this->data['question_details'] = $question_details;
+
+            return view('front.question_paper_template.offline_paper_pre_view',$this->data);
+            
+        }
+
         else
         {
-            $examination_question_groups[$key]->examination_questions = '';
-        }
+            $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
 
-        if(empty($examination_question_groups)) {
-            return redirect()->route('admin.exam_setup');
-        }
+         
+
+            $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
+         
+
+            $exam_session = [
+            
+            'examination_id' => $examination_info->examination_id, 
+            'exam_name' => $examination_info->name,
+            'exam_instruction' => $examination_info->instruction,
+            'exam_date' => date('d-m-Y',strtotime($examination_info->start_time)),
+            'exam_meridiem' => (date('H',strtotime($examination_info->start_time))>12) ? 'Second Half' : 'First Half',
+            'total_questions' => $total_questions, 
+            'duration' => $examination_info->duration,
+            'full_marks' => $examination_info->total_marks
+            ];
+
+            $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 
 
-    
-    
+           // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+            {
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
+                {
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+                        $examination_question_groups[$key]->examination_questions = StudentExaminationModel::prepare_examination_questions_paper_admin($examination_info->examination_id,$examination_configuration_details_id);
+                    }
+                    else
+                    {
+                        $examination_question_groups[$key]->examination_questions = '';
+                    }              
+                }
+            }
+            else
+            {
+                $examination_question_groups[$key]->examination_questions = '';
+            }
+
+            if(empty($examination_question_groups)) {
+                return redirect()->route('admin.exam_setup');
+            }
+
+
+        
+        
             return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
         }        
     }
+
+
+    public function export_doex(Request $request)
+    {
+
+
+        $phpWord = new PhpWord();
+
+        // Create a new section
+        $section = $phpWord->addSection();
+
+        // Your HTML content from Laravel Blade view
+        $htmlContent = '<b>Hello</b>, this is content from your Laravel Blade view.';
+
+        // Convert HTML entities to characters
+        $decodedHtml = html_entity_decode($htmlContent);
+
+        // Add the decoded HTML content to the section
+        $section->addText($decodedHtml);
+
+        // Save the document
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save(storage_path('document.docx'));
+
+        //header('Content-Type: application/octet-stream');
+
+        //return response()->download(storage_path('document.docx'));
+    
+
+
+
+
+
+            /* $phpWord = new PhpWord();
+
+        // Create a new section
+        $section = $phpWord->addSection();
+
+        // Add content to the section
+
+       $content =  view('front.question_paper_template.offline_paper_export')->render();
+       //return $content;
+
+
+        //$section->addHtml($content);
+
+        $section->addText('<b>Hello<b>, this is content from your Laravel Blade view.');
+
+        // Save the document
+        $filename = 'exported_document.docx';
+        $phpWord->save(storage_path($filename));
+
+        // Return a response or redirect as needed
+
+         ob_end_clean();
+        ob_start();
+        return response()->download(storage_path($filename))->deleteFileAfterSend(true);*/
+    
+
+
+
+       /* $phpWord = new PhpWord();
+
+        // Create a new section
+        $section = $phpWord->addSection();
+
+        // Render the Blade view content
+        $content = view('front.question_paper_template.offline_paper_export')->render();
+
+        // Add content to the section
+        $section->addText($content);
+
+        // Save the document
+        $filename = 'exported_document.docx';
+        $phpWord->save(storage_path($filename));
+        ob_end_clean();
+        ob_start();
+        return response()->download(storage_path($filename), 'exported_document.docx', [
+    'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+])->deleteFileAfterSend(true);
+*/
+    
+
+    }
+
+
 
 
     public function adminResult(Request $request,$examination_id,$type=null)
