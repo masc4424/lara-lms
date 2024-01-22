@@ -1235,14 +1235,6 @@ class ExamSetupController extends Controller
   }
 
 
-
-
-
-
-
-
-
-
   public function getSssignStudentExamAjax(Request $request,$examination_id)
   {
     if($request->ajax()) {

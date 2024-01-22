@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
 
-
-
-
-
 <style>
 
 
@@ -10028,8 +10024,7 @@ hr.top-divider {
 
 </head>
 <body>
-
-
+	
 
 <div class="container">
 	<div id="exportContent">
@@ -10064,6 +10059,8 @@ hr.top-divider {
 						
 
 						@foreach($off_line_question_lebel_id[$key][$key1] as $key2=>$off_line_question_lebel_id_val)
+
+
 
 							@if($off_line_question_lebel_id_val['contain']) <div class="d-flex parent"> @endif
 

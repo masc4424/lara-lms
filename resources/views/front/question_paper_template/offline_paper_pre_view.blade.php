@@ -142,7 +142,12 @@ hr.top-divider {
 						@foreach($off_line_question_lebel_id[$key][$key1] as $key2=>$off_line_question_lebel_id_val)
 
 
+							@if($off_line_question_lebel_id_val['add_on_opt'])
 
+
+							<b><center><p>{{$off_line_question_lebel_id_val['add_on_opt']}}</p></center></b>
+							@endif
+						
 							@if($off_line_question_lebel_id_val['contain']) <div class="d-flex parent"> @endif
 
 							@if($off_line_question_lebel_id_val['lebel_txt'])
