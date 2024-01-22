@@ -616,9 +616,6 @@ class StudentExaminationController extends Controller
                                 'lql_total_marks'=>$row_val->lql_total_marks,
                                 'add_on_opt'=>$row_val->add_on_opt,
 
-
-
-
                             ];
 
                             if($row_val->paragraph_contain_id){
@@ -628,7 +625,7 @@ class StudentExaminationController extends Controller
                             }
                             else
                             {
-                                 $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
+                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
                             }
 
                             $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
