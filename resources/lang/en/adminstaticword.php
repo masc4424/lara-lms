@@ -996,7 +996,14 @@ return [
     //Aivie Ladge-webel
     'logo'=>'Logo',
     'prop_key'=>'Settings',
-    'prop_val'=>'Value'
+    'prop_val'=>'Value',
+    'primary_color'=>'Primary Color (EG-#000000)',
+    'secondary_color'=>'Secondary Color (EG-#000000)',
+    'logo1'=>'Logo 1 (Platform)',
+    'logo2'=>'Logo 2 (Emails & Notification)',
+    'username'=>'Username',
+    'Access_Credentials'=>'Access Credentials',
+    'client_package'=>'Client Package'
     
 
 ];

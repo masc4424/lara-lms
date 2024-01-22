@@ -68,6 +68,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/package/{id}','ClientController@package')->name('client.package');
             Route::any('/user/{id}','ClientController@user')->name('client.user');
             Route::any('/access_permission/{id}','ClientController@accessPermission')->name('client.accessPermission');
+            Route::any('/delete/{id}','ClientController@delete')->name('client.delete');
+            Route::post('/change-status','ClientController@change_status')->name('client.change_status');
+            Route::get('/view/{id}','ClientController@view')->name('client.view');
         });
 
         /*Client*/
