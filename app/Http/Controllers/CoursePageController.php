@@ -39,7 +39,7 @@ class CoursePageController extends Controller
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
-                      ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active'])
+                      ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active','publish_on'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
       if($request->sortby){
         if($request->sortby == 'id_desc') {
@@ -53,6 +53,9 @@ class CoursePageController extends Controller
       $pages = $pages->get();
       return DataTables::of($pages)
             ->addIndexColumn()
+            ->addColumn('publish_on', function($row){
+              return date('d-M-Y',strtotime($row->publish_on));
+            })
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -68,7 +71,7 @@ class CoursePageController extends Controller
                 $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
                 return $btn;
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['publish_on','action'])
             ->make(true);
     } else {
       $this->data['row'] = Course::find($id);
