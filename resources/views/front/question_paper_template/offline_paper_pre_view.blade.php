@@ -1,19 +1,34 @@
+@php
+$language = Session::get('changed_language'); //or 'english' //set the system language
+$rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
+$met = App\Setting::first();
+@endphp
+
 <!DOCTYPE html>
 <head>
 <meta name="csrf-token" content="{{csrf_token()}}">
-<title>@yield('title') | {{ $project_title ?? '' }}</title>
+<title>Question Paper Preview | {{ $project_title ?? '' }}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
-<link href="{{ url('css/bootstrap.min.css') }}" rel="stylesheet" type="text/css"/> <!-- bootstrap css -->
-<link href="https://fonts.googleapis.com/css?family=Great+Vibes|Poppins:300,400,500,700" rel="stylesheet"> <!--  google fonts -->
-<link href="https://fonts.googleapis.com/css?family=Muli&display=swap:400,500,600,700" rel="stylesheet"><!-- google fonts -->
-<link href="{{ url('css/question-paper.css') }}" rel="stylesheet" type="text/css"/> <!-- bootstrap css -->
-<link rel="stylesheet" href="{{ url('vendor/fontawesome/css/all.css') }}" />
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&ampdisplay=swap" rel="stylesheet" />
 
+<!-- Icons -->
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/fontawesome.css")}}' />
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/tabler-icons.css")}}' />
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/flag-icons.css")}}' />
 
+<!-- Core CSS -->
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/core.css")}}' />
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/theme-default.css")}}' />
 
+<!-- Page CSS -->
+<link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
 
-
+<!-- Helpers -->
+<script src='{{asset(theme."assets/vendor/js/helpers.js")}}'></script>
 <style>
 
 
@@ -127,7 +142,7 @@ hr.top-divider {
 
 							 <span>{!! $question_new_val['marks_division'] !!}
 
-								<a href="" class="btn "><i class="fa fa-pen" aria-hidden="true"></i></a>
+								<a href="javascript:void(0);" class="btn form-open" data-id="3"><i class="fa fa-pen" aria-hidden="true"></i></a>
 
 								<a href="{{ route('exam_setup.removeExamQuestionSl',$question_new_val['off_line_question_sl_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
 
@@ -156,7 +171,7 @@ hr.top-divider {
 								 <span>
 								 	{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}
 
-									<a href="" class="btn "><i class="fa fa-pen" aria-hidden="true"></i></a>
+									 <a href="javascript:void(0);" class="btn form-open" data-id="3"><i class="fa fa-pen" aria-hidden="true"></i></a>
 
 									<a href="{{ route('exam_setup.removeExamQuestionLebel',$off_line_question_lebel_id_val['off_line_question_lebel_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
 
@@ -204,12 +219,50 @@ hr.top-divider {
 
 		<a href="{{route('exam_setup.assignQuestionSelection',$examination_info->examination_id)}}" class="float-end text-danger"><i class="fa fa-link"></i> Add Other Group/New Label of Question </a>
 	</div>
-
-
-
 </div>
-    <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
+
+<div class="modal fade" id="backDropModal" data-id="commonModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+	<div class="modal-dialog modal-lg">
+		<form class="modal-content" id="validation-form" method="post" action="" enctype="multipart/form-data">
+			{{ csrf_field() }}
+			<div class="modal-header justify-content-center">
+				<h5 class="modal-title text-center" id="backDropModalTitle">New Chapter</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body">
+				<div class="row">
+					<div class="col mb-3">
+						<div class="form-group">
+							<label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+							<input type="text" id="title" name="title" class="form-control" placeholder="Enter the title" value="">
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer justify-content-center">
+				<button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
+				<button type="button" class="btn btn-label-secondary waves-effect" data-bs-dismiss="modal">
+					{{ __('adminstaticword.cancel') }}
+				</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<script src='{{asset(theme."assets/vendor/libs/jquery/jquery.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/popper/popper.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/js/bootstrap.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/node-waves/node-waves.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/hammer/hammer.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/i18n/i18n.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/js/menu.js")}}'></script>
 <script type="text/javascript">
+
+$(document).on('click', '.form-open', function() {
+	$('.modal[data-id="commonModal"]').modal('show');   
+  })
 
 $("#print_button").click(function(){
 	$("#print_button").hide();
