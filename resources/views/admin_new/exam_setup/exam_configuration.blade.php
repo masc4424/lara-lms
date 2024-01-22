@@ -133,7 +133,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 		<div class="card-body">
 			<div class="row px-1">
 				<div class="col-md-3 col-xs-12">
-					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} <span class="text-danger">*</span></label>
+					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} {{--<span class="text-danger">*</span>!--}}</label>
 					<select id="course_id_0" name="course_id[0]" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
 						<option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
 						@foreach($client_course as $course)
@@ -244,7 +244,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 			</div>
 			<div class="row px-1">
 				<div class="{{($exam_template_type != 'snt') ? 'col-md-4' : 'col-md-3'}} col-xs-12">
-					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} <span class="text-danger">*</span></label>
+					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} {{--<span class="text-danger">*</span>!--}}</label>
 					<select id="course_id_{{$i}}" name="course_id[{{$i}}]" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}">
 						<option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
 						@foreach($client_course as $course)
