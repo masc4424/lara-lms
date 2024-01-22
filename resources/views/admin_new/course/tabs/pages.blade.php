@@ -23,6 +23,7 @@
         <tr>
           <th>{{ __('adminstaticword.PageTitle') }}</th>
           <th>{{ __('adminstaticword.CreatedBy') }}</th>
+          <th>{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.ON') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

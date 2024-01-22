@@ -28,6 +28,10 @@ Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
 Route::any('/question-paper/{id}/{type}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
 
+
+
+Route::any('/export_doex','StudentExaminationController@export_doex')->name('myexams.export_doex');
+
 Route::any('/admin-result/{examination_id}/{type?}','StudentExaminationController@adminResult')->name('myexams.adminResult');
 
 Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(function () {
@@ -221,11 +225,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
 
-            Route::any('/edit/{id}','QuestionController@edit')->name('question.edit');
+            Route::any('/edit/{id}/{sourse_from_id?}','QuestionController@edit')->name('question.edit');
 
             Route::any('/move/{id}','QuestionController@move')->name('question.move');
 
-            Route::any('/updatestore/{id}','QuestionController@updatestore')->name('question.updatestore');
+            Route::any('/updatestore/{id}/{sourse_from_id?}','QuestionController@updatestore')->name('question.updatestore');
 
 
 
@@ -311,6 +315,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::get('/getAjaxQuestion/{id}','ExamSetupController@getAjaxQuestion')->name('exam_setup.getAjaxQuestion');
 
             Route::any('/remove_exam_question/{id}','ExamSetupController@removeExamQuestion')->name('exam_setup.removeExamQuestion');
+
+            
+
+            Route::any('/remove_exam_question_lebel/{id}','ExamSetupController@removeExamQuestionLebel')->name('exam_setup.removeExamQuestionLebel');
+
+            Route::any('/remove_exam_question_sl/{id}','ExamSetupController@removeExamQuestionSl')->name('exam_setup.removeExamQuestionSl');
 
             
            

@@ -54,7 +54,7 @@ class RoutineModel extends Model
                         IF(sa.student_attendence_id,'true','false') as present,
                         program.name as programName,
                         courses.title as courseName,
-                        CONCAT(FLOOR((TIME_TO_SEC(routine.end_time) - TIME_TO_SEC(routine.start_time))/60),' Mins') as duration,
+                        FLOOR((TIME_TO_SEC(routine.end_time) - TIME_TO_SEC(routine.start_time))/60) as duration,
                         routine.location, 
                         '' as join_link,
                         '' as record_link,

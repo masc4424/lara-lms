@@ -51,7 +51,7 @@
 				<i class="ti ti-chevron-right"></i>
 			</div>
 			<div class="step" data-target="#personal-info-validation">
-				<a href="{{route('exam_setup.assignQuestionSelection',$per_info->examination_id)}}" class="step-trigger" aria-selected="false">
+				<a href="{{route('myexams.questionPaperTemplate',[$per_info->examination_id,'preview'])}}" class="step-trigger" aria-selected="false">
 					<span class="bs-stepper-circle">2</span>
 					<span class="bs-stepper-label">
 						<span class="bs-stepper-title">{{ __('adminstaticword.add_questions') }}</span>
@@ -193,7 +193,7 @@
 			<div class="col-md-6 col-xs-12">
 				<h6>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Instruction') }}</h6>
 				<div class="form-group mb-3">
-					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction"></textarea>
+					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{{$per_info->instruction}}</textarea>
 				</div>
 			</div>
 			</div>

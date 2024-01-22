@@ -749,12 +749,14 @@ class QuestionController extends Controller
       }  
     }
 
-    public function edit(Request $request,$question_id)
+    public function edit(Request $request,$question_id,$sourse_from_id=null)
     {
 
 
 
       $this->data['question_header'] = QuestionModel::getInfo($question_id);
+
+      $this->data['sourse_from_id'] = $sourse_from_id;
 
       //dd($this->data['question_header']);
 
@@ -840,7 +842,7 @@ class QuestionController extends Controller
       return view(view_admin.'.question_bank.edit',$this->data);
     }
 
-    public function updatestore(Request $request,$question_id)
+    public function updatestore(Request $request,$question_id,$sourse_from_id=null)
     {
 
 
@@ -882,30 +884,30 @@ class QuestionController extends Controller
          $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
 
         /* check contain allready exit */
+        $paragraph_contain_id = null;
+
         if($request->categories == 'gq')
         {
 
           $question_header = QuestionModel::getInfo($question_id);
         
           $ParagraphContainModel_obj = ParagraphContainModel::where('paragraph_contain_id',$question_header->paragraph_contain_id);
-          if($ParagraphContainModel_obj->count() >0)
-          {
-            $paragraph_contain_id = $ParagraphContainModel_obj->first()->paragraph_contain_id;
+      
+
+
+          /*Insert paragraph data*/
+          $paragraphData = [
+            'contain'=>$request->input('passage'),
+            'created_by'=>Auth::User()->id
+          ];
+
+          if($question_header->paragraph_contain_id) {
+            $paragraph_contain_id = ParagraphContainModel::where('paragraph_contain_id',$question_header->paragraph_contain_id)->update($paragraphData);
+            $paragraph_contain_id = $question_header->paragraph_contain_id;
+          } else {
+            $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
           }
-          else
-          {
-            /*Insert paragraph data*/
-            $paragraphData = [
-              'contain'=>$request->input('paragraph_txt'),
-              'created_by'=>Auth::User()->id
-            ];
-            if($question_header->paragraph_contain_id) {
-              $paragraph_contain_id = ParagraphContainModel::where('paragraph_contain_id',$question_header->paragraph_contain_id)->update($paragraphData);
-              $paragraph_contain_id = $question_header->paragraph_contain_id;
-            } else {
-              $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
-            }
-          }
+         
         }
 
         /* Update Data in adm_tran_question*/
@@ -915,7 +917,7 @@ class QuestionController extends Controller
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
           'updated_by'=>Auth::User()->id,
-          'paragraph_contain_id' => ($question_type_id == 4) ? $paragraph_contain_id : NULL
+          'paragraph_contain_id' => $paragraph_contain_id
         ];
 
 
@@ -1122,7 +1124,21 @@ class QuestionController extends Controller
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
         }
         DB::commit();
-        return true;
+        
+        if($sourse_from_id)
+        {
+          return response()->json([
+          'success' => true,'sourse_from_url'=>route("myexams.questionPaperTemplate",[$sourse_from_id,"preview"])
+          ]);
+        }
+        else
+        {
+           return response()->json([
+          'success' => true,'sourse_from_url'=>false
+          ]);
+        }
+       
+
       }
       catch(\Throwable  $e){ 
        
