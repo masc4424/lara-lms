@@ -905,6 +905,7 @@ function initCkeditor(editor,height)
     ],
     removeButtons: 'Source',
     removeDialogTabs: 'image:Link;image:advanced',
+    allowedContent:true,
     image_previewText:CKEDITOR.tools.repeat(' ',1),
     on :
     {

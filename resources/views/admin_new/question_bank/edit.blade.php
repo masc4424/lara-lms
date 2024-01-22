@@ -28,7 +28,7 @@ $contain= isset($contain_info) ? $contain_info->contain : null;
 
 $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_id : null;
 ?>
-  <form action="{{ route('question.updatestore',$question_header->question_id) }}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
+  <form action="{{ route('question.updatestore',[$question_header->question_id,$sourse_from_id]) }}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
     {{ csrf_field() }}
     <input type="hidden" name="question_type_id" id="question_type_id" value="{{$question_header->question_type_id}}">
     <input type="hidden" name="question_type_label_id" id="question_type_label_id" value="{{$question_header->question_type_label_id}}">
@@ -412,7 +412,9 @@ $('#question_body').on('click','#match_rem_qua',function(){
 /* Form Submit */
 $('#createquestionfrom').on('submit',function(e){
   e.preventDefault();
-  var urlLike = "{{ route('question.updatestore',$question_header->question_id) }}";
+  var urlLike = "{{ route('question.updatestore',[$question_header->question_id,$sourse_from_id]) }}";
+  var off_line_question_reload = "{{ $sourse_from_id }}";
+
 
   //console.log(urlLike);
   var question_type_id = $('#question_type_id').val();
@@ -449,7 +451,17 @@ $('#createquestionfrom').on('submit',function(e){
           buttonsStyling: false
         }).then(function (result) {
           if (result.value) {
-            location.reload()
+
+
+            if(data.sourse_from_url)
+            {
+              window.location.href = data.sourse_from_url;
+            }
+            else
+            {
+              location.reload();
+            }
+            
           }
         }); 
 
