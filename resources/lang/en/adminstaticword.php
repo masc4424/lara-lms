@@ -990,13 +990,14 @@ return [
     'total_marks' => "Total Marks",
     'Label_order' => "Label order",
     'Label_name' => "Label Name",
+    'view_full_page' => 'View Full Page',
 
 
 
     //Aivie Ladge-webel
     'logo'=>'Logo',
     'prop_key'=>'Settings',
-    'prop_val'=>'Value'
+    'prop_val'=>'Value',
     
 
 ];

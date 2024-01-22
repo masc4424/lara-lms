@@ -1,3 +1,8 @@
+@php
+
+use App\common\Utils;
+@endphp
+
 @extends(view_admin.'/layouts.master')
 @section('parent_url', route('exam_setup'))
 @section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
@@ -20,11 +25,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
       <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('Question')}}</h5>
       <div class="float-end">
-        <form id="exam_configuration_form" method="post" action="{{ route('exam_setup.assignQuestionSelection',$per_info->examination_id) }}">
-          {{csrf_field()}}
-          <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
-          <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate Exam</button>
-        </form>
+         <a href="{{ route('myexams.questionPaperTemplate',[$per_info->examination_id,'preview']) }}"><button  class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Question Pre View </button></a>
       </div>
     </div>
   </div>
@@ -61,15 +62,25 @@
       $ch = 1;
       @endphp
       @foreach($examination_configuration_details_get as $key_psd=>$value_psd)
-      <li class="nav-item" role="presentation">
-        <a href="{{route('exam_setup.assignQuestionSelection',[$per_info->examination_id,$value_psd->examination_configuration_details_id])}}" class="nav-link d-flex @if($value_psd->examination_configuration_details_id==$examination_configuration_details_id) active @endif" role="tab">
-          {!!$value_psd->group_name ? $value_psd->group_name : $per_info->name!!} <p class="ms-1">( <small><b> {{count($group_question[$value_psd->examination_configuration_details_id])}} / {{ $value_psd->total_number_question }}</b></small> )</p>
-          <!-- <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger ms-1">12</span> -->
-        </a>
-      </li>
+        @if($value_psd->examination_configuration_details_id==$examination_configuration_details_id)  
+        <li class="nav-item" role="presentation">
+          <a href="{{route('exam_setup.assignQuestionSelection',[$per_info->examination_id,$value_psd->examination_configuration_details_id])}}" class="nav-link @if($value_psd->examination_configuration_details_id==$examination_configuration_details_id) active @endif" role="tab" title="{!! strip_tags($value_psd->group_name ? $value_psd->group_name : $per_info->name) !!}">
+
+            {!! Utils::getSmallReadModeStrOnly(strip_tags($value_psd->group_name)) !!}
+            
+          </a>
+        </li>
+        @endif
       @endforeach
-    </ul>    
-    </div>
+
+
+ 
+    </ul>
+  <div class="col-md-12">
+           <a href="{{route('exam_setup.assignQuestionSelection',$per_info->examination_id)}}" class="float-end text-danger"><i class="ti-xs ti ti-link me-1"></i> Add Other Group/New Label of Question </a>
+     
+</div>
+   
     <div class="row">
 
       <ul class="nav nav-pills flex-column flex-md-row mb-4">
@@ -98,10 +109,13 @@
             <button type="submit" name="submit" class="btn btn-success d-none"></button>
           </form>
         </li>
+
       </ul>
 
+    
 
       <div class="col-xl-12">
+       
         <div class="nav-align-top  mb-4">
         
         <div class="tab-content px-0">

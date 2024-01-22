@@ -45,7 +45,7 @@ class CourseAnnouncementController extends Controller
                       ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
                       ->where('ca.client_id', Auth::User()->client_id)
                       ->where('ca.course_id', $id)
-                      ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
+                      ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name','ca.publish_on as publish_date'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
       if($request->sortby){
         if($request->sortby == 'date_asc') {
@@ -77,6 +77,9 @@ class CourseAnnouncementController extends Controller
       $pages = $pages->get();
       return DataTables::of($pages)
             ->addIndexColumn()
+            ->addColumn('publish_date', function($row){
+              return date('d-M-Y',strtotime($row->publish_date));
+            })
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -92,7 +95,7 @@ class CourseAnnouncementController extends Controller
                 $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_announcement', [$row->course_id,$row->announcements_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Announcement').'"><i class="text-primary ti ti-pencil"></i></a>';
                 return $btn;
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['publish_date','action'])
             ->make(true);
     } else {
       $this->data['row'] = Course::find($id);
@@ -116,12 +119,15 @@ class CourseAnnouncementController extends Controller
 
   public function create(Request $request, $id)
   {
+    $coursr_info = Course::find($id);
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
         //'section_id' => 'required',
         'publish_on' => 'required',
+        'expires_on' => 'required',
       );
+
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
         return \Response::json(['errors'=>$validator->errors()]);
@@ -133,8 +139,10 @@ class CourseAnnouncementController extends Controller
                             ->where('term_type','a')->first();
           $input = $request->all();
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
+          $input['expires_on'] = Carbon::createFromFormat('d-m-Y',$request->expires_on)->format('Y-m-d');
           $input['client_id'] = Auth::User()->client_id;
-          $input['term_id'] = !empty($active_term) ? $active_term->term_id : NULL;
+          $input['term_id'] = $coursr_info->term_id;
+          $input['program_id'] = $coursr_info->program_id;
           $input['created_by'] = Auth::User()->id;
           $input['course_id'] = $id;
           $data = AnnouncementModel::create($input);
@@ -191,8 +199,9 @@ class CourseAnnouncementController extends Controller
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
-        'section_id' => 'required',
+       // 'section_id' => 'required',
         'publish_on' => 'required',
+        'expires_on' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -204,6 +213,7 @@ class CourseAnnouncementController extends Controller
           $announcement_file = $data->announcement_file;
           $input = $request->all();
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
+          $input['expires_on'] = Carbon::createFromFormat('d-m-Y',$request->expires_on)->format('Y-m-d');
           $input['client_id'] = Auth::User()->client_id;
           $input['updated_by'] = Auth::User()->id;
           $input['course_id'] = $id;

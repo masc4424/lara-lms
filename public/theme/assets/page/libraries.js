@@ -118,7 +118,8 @@ $(function () {
         data = $(this).serialize(),
         action = $(this).attr('action');
     Swal.fire({
-      title: 'Are you sure you want to delete '+termText+' ?',
+     // title: 'Are you sure you want to delete '+termText+' ?',
+      title: 'Are you sure? All the questions added in this library('+termText+') will be lost!',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes',

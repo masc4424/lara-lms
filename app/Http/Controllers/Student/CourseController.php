@@ -201,7 +201,7 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
           $html .= '<div class="card accordion-item border">
                         <h2 class="accordion-header d-flex align-items-center">
                           <i class="ti ti-grip-vertical ti-sm ms-3"></i>
-                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" target="_blank">
+                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'">
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
                           </a>';
@@ -475,7 +475,7 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
                       ->where('cp.is_active', 'y')
-                      ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active'])
+                      ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active','publish_on'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
       if(isset($request->sortby) && $request->sortby) {
         if($request->sortby == 'id_desc') {
@@ -489,6 +489,9 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
       $pages = $pages->get();
       return DataTables::of($pages)
             ->addIndexColumn()
+            ->addColumn('publish_on', function($row){
+              return date('d-M-Y',strtotime($row->publish_on));
+            })
             ->addColumn('action', function($row){
               //  $btn = '<div class="d-inline-block"><a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a><div class="dropdown-menu dropdown-menu-end m-0">';
 
@@ -499,12 +502,12 @@ $courses = DB::table('adm_tran_course_student as course_students')->select(
                        //     $btn .= '<form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->course_page_id).'" method="post">'.csrf_field().'<button type="submit" class="dropdown-item text-danger">Delete</button></form>';
                // $btn .= '</div></div>';
 
-                $btn = '<a href="'.route('student.pages.viewpage', ['id' => $row->course_page_id, 'course_id' => $row->course_id]).'" class="btn btn-label-primary">'.__('adminstaticword.View').' '.__('adminstaticword.Pages').'</a>';
+                $btn = '<a href="'.route('student.pages.viewpage', ['id' => $row->course_page_id, 'course_id' => $row->course_id]).'" class="btn btn-label-primary">'.__('adminstaticword.view_full_page').' </a>';
 
               //  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
                 return $btn;
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['publish_on','action'])
             ->make(true);
     } else {
       $this->data['row'] = Course::find($id);

@@ -77,17 +77,7 @@ body {
 		</div>
 	</div>
 
-	<div class="row mt-3">
-		<div class="col-md-12">
-			<div class="card">
-				<div class="card-body">
-					<div class="exam-instruction text-center">
-						{!! $exam_session['exam_instruction'] !!}
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
+
 
 	<div class="row mt-3">
 		<div class="col-md-12">
