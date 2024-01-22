@@ -73,7 +73,7 @@ class ClientController extends Controller
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->client_id.'" data-action="" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->client_id.'" data-action="'.route('client.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                               <div class="dropdown-divider"></div>';
 
                               // $btn.= '<a href="'.route('client.assignStudent',$row->client_id).'" class="dropdown-item change-status"  data-action="'.route('client.assignStudent',$row->client_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
@@ -86,7 +86,8 @@ class ClientController extends Controller
                             </div>
                           </div>';
                 //if(permissionCheck(['course.program.update','All Permission'])){
-                  $btn.= '<a href="'.route('client.edit',$row->client_id).'" class="btn btn-sm btn-icon item-edit form-open" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="'.route('client.edit',$row->client_id).'" class="btn btn-sm btn-icon item-edit form-open" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Client').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="'.route('client.view',$row->client_id).'" class="btn btn-sm btn-icon item-edit form-open" data-title="'. __("adminstaticword.view") .' '. __('adminstaticword.Client').'"><i class="text-primary ti ti-eye"></i></a>';
                 //}
 
 
@@ -106,7 +107,7 @@ class ClientController extends Controller
       // {
       //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
       // }
-      return view('admin.client.index');
+      return view('admin_new.client.index');
     }
 
     // $columnSort = array();
@@ -322,7 +323,8 @@ class ClientController extends Controller
             Session::flash('success',trans('flash.AddedSuccessfully'));
             if(Auth::User()->client_id ==1)
             {
-              return redirect(Route('client.package',$insertId));
+              //return redirect(Route('client.package',$insertId));
+              return redirect(Route('client.user',$insertId));
             }
             else
             {
@@ -347,7 +349,7 @@ class ClientController extends Controller
 
    
 
-    return view('admin.client.add')->with($this->data);
+    return view('admin_new.client.add')->with($this->data);
   }
 
   public function edit(Request $request,$client_id)
@@ -445,99 +447,7 @@ class ClientController extends Controller
       }
     }
     
-    return view('admin.client.edit',$this->data);
-
-  }
-
-  public function package(Request $request,$client_id)
-  {
-
-    $this->data['PackageList'] = PackageModel::clientList($client_id);
-
-    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
-
-    $this->data['active_tab'] = 2;
-
-    if($request->isMethod('post')) {
-
-      $validator = Validator::make($request->all(), [
-        'package_option' => 'required',
-        
-      ]);
-
-      if ($validator->fails()) {
-        if($request->ajax())
-        {
-          return response()->json([
-            'error' => $validator->errors()->all()
-          ]);
-        }
-        else
-        {
-          return redirect()->back()->withErrors($validator)->withInput();
-        }
-      }
-
-      DB::beginTransaction();
-      try {
-
-        /*delete All client data package*/
-        $isDelete =ClientPackageModel::where('client_id',$client_id)->delete();
-
-
-        $package_option_array =$request->package_option;
-
-        foreach ($package_option_array as $key => $value) {
-          
-       
-          $saveData[] = [
-           
-            'client_id'=>$client_id,
-
-            'package_id'=>$value,
-
-            'created_by'=>Auth::User()->id
-          ];
-
-        }
-        //Insert exam configuration data and return insert id
-        $insertId = ClientPackageModel::insert($saveData);
-
-        ClientModel::where('client_id',$client_id)->update(['completed_step'=>2]);
-
-
-
-       
-       
-        if($insertId)
-        {
-          DB::commit();
-          if($request->ajax())
-          {
-            return true;
-          }
-          else
-          {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('client.user',$client_id));
-          }
-        }
-        else
-        {
-          Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('client.package',$client_id));
-        }
-      }
-      catch(\Throwable  $e){ 
-
-        DB::rollback(); 
-        Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('client.index'));
-      }
-    }
-
-
-    return view('admin.client.package')->with($this->data);
+    return view('admin_new.client.edit',$this->data);
 
   }
 
@@ -556,7 +466,7 @@ class ClientController extends Controller
 
 
     
-    $this->data['active_tab'] = 3;
+    $this->data['active_tab'] = 2;
 
 
 
@@ -679,7 +589,7 @@ class ClientController extends Controller
             else
             {
               Session::flash('success',trans('flash.AddedSuccessfully'));
-              return redirect(Route('client.accessPermission',$client_id));
+              return redirect(Route('client.package',$client_id));
             }
           }
           else
@@ -704,8 +614,100 @@ class ClientController extends Controller
 
 
 
-    return view('admin.client.user')->with($this->data);
+    return view('admin_new.client.user')->with($this->data);
      
+  }
+
+  public function package(Request $request,$client_id)
+  {
+
+    $this->data['PackageList'] = PackageModel::clientList($client_id);
+
+    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+
+    $this->data['active_tab'] = 3;
+
+    if($request->isMethod('post')) {
+
+      $validator = Validator::make($request->all(), [
+        'package_option' => 'required',
+        
+      ]);
+
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json([
+            'error' => $validator->errors()->all()
+          ]);
+        }
+        else
+        {
+          return redirect()->back()->withErrors($validator)->withInput();
+        }
+      }
+
+      DB::beginTransaction();
+      try {
+
+        /*delete All client data package*/
+        $isDelete =ClientPackageModel::where('client_id',$client_id)->delete();
+
+
+        $package_option_array =$request->package_option;
+
+        foreach ($package_option_array as $key => $value) {
+          
+       
+          $saveData[] = [
+           
+            'client_id'=>$client_id,
+
+            'package_id'=>$value,
+
+            'created_by'=>Auth::User()->id
+          ];
+
+        }
+        //Insert exam configuration data and return insert id
+        $insertId = ClientPackageModel::insert($saveData);
+
+        ClientModel::where('client_id',$client_id)->update(['completed_step'=>2]);
+
+
+
+       
+       
+        if($insertId)
+        {
+          DB::commit();
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.AddedSuccessfully'));
+            return redirect(Route('client.accessPermission',$client_id));
+          }
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('client.package',$client_id));
+        }
+      }
+      catch(\Throwable  $e){ 
+
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('client.index'));
+      }
+    }
+
+
+    return view('admin_new.client.package')->with($this->data);
+
   }
 
   public function getCode($client_id)
@@ -819,8 +821,88 @@ class ClientController extends Controller
     }
 
 
-    return view('admin.client.permission')->with($this->data);
+    //return view('admin_new.client.permission')->with($this->data);
+
+    return view('admin_new.client.details')->with($this->data);
     
+  }
+
+  public function change_status(Request $request)
+  {
+		// if(!(Gate::check('All Permission') || Gate::check('term.update')))
+		// {
+		// 	return response()->json(['error' => trans('flash.NoPermission')]);
+		// }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          //'id' => 'required',
+          'status' => 'required',
+          'client_id' => 'required'
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $client_id = $request->client_id;
+              // $master_setup = DB::table('adm_mst_client')->where('client_id',$client_id)->first();
+              // $model_name = $master_setup->model_name;
+              $data = ClientModel::findOrFail($request->client_id);
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+							$status_change = ['module'=>'Client Setting','title'=>$data->name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+  /**
+   * Delete
+   * @param Request
+   * @return JSON [success]
+   */
+  public function delete(Request $request, $id)
+  {
+		// if(!(Gate::check('All Permission') || Gate::check('term.delete')))
+		// {
+		// 	return response()->json(['error' => trans('flash.NoPermission')]);
+		// }
+    if($request->ajax()) {
+      DB::beginTransaction();
+			try {
+        // $header_code = $request->header_code;
+        // $master_setup = DB::table('adm_mst_client')->where('code',$header_code)->first();
+        //$model_name = $master_setup->model_name;
+        $data = ClientModel::findOrFail($request->id);
+        $old_data = $data;
+
+        
+
+        $data->delete();
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>$data->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
+    }
+  }     
+
+  public function view($id){
+    $this->data['cities'] = Allcity::all();
+    $this->data['states'] = Allstate::all();
+    $this->data['countries'] = Allcountry::all();
+
+    $this->data['client_per_info'] = ClientModel::getPerInfo($id);
+
+    return view('admin_new.client.details',$this->data);
   }
     
 }
