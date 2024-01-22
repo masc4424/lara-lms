@@ -528,7 +528,15 @@ class ExamSetupController extends Controller
           DB::commit();
           if($request->ajax())
           {
-          	return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examId), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
+            if($request->input('exam_method') == 'off')
+            {
+              return \Response::json(['redirect_url' => Route('myexams.questionPaperTemplate',[$examId,'preview']), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
+            }
+            else
+            {
+              return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examId), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
+            }
+       
           }
           else
           {
@@ -764,7 +772,17 @@ class ExamSetupController extends Controller
           DB::commit();
          	if($request->ajax())
           {
-          	return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examination_id), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
+
+            if($request->input('exam_method') == 'off')
+            {
+              return \Response::json(['redirect_url' => Route('myexams.questionPaperTemplate',[$examination_id,'preview']), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
+            }
+            else
+            {
+              return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examination_id), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
+            }
+
+          	
           }
           else
           {
@@ -2184,6 +2202,7 @@ class ExamSetupController extends Controller
    /*End teacher Assign*/
   public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
+
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -3057,11 +3076,114 @@ class ExamSetupController extends Controller
         return back();
       }
     }
+    else if($examination_question_id)
+    {
+
+
+      $per_info=ExaminationQuestionModel::find($examination_question_id);
+      DB::beginTransaction();
+      try {
+        $is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
+
+        if(ExaminationQuestionModel::where('off_line_question_lebel_id',$per_info->off_line_question_lebel_id)->count()== 0)
+        {
+
+          $per_info_label=OfflineQuestionLebel::find($per_info->off_line_question_lebel_id);
+
+          OfflineQuestionLebel::where('off_line_question_lebel_id',$per_info->off_line_question_lebel_id)->delete();
+
+          if(OfflineQuestionLebel::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->count() == 0)
+          {
+           OfflineQuestionSerial::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->delete();
+          }
+
+        }
+
+        if($is_delete)
+        {
+          DB::commit();
+
+            Session::flash('success',trans('flash.DeletedSuccessfully'));
+            return back();
+        }
+        else
+        {
+         
+          Session::flash('error',trans('flash.DeletedError'));
+          return back();
+        }  
+
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
+        return back();
+      }
+    }
     else
     {
       Session::flash('error',trans('flash.DeletedError'));
       return redirect(Route('exam_setup'));
     };
+  }
+
+  public function removeExamQuestionLebel(Request $request,$off_line_question_lebel_id)
+  {
+
+    
+
+
+      $per_info=OfflineQuestionLebel::find($off_line_question_lebel_id);
+      DB::beginTransaction();
+      try {
+
+            DB::statement("DELETE t1.*,t2.* FROM `adm_off_line_question_lebel` as t1
+            JOIN adm_tran_examination_question as t2 on t1.off_line_question_lebel_id = t2.off_line_question_lebel_id
+            where t1.off_line_question_lebel_id =$off_line_question_lebel_id");
+
+            if(OfflineQuestionLebel::where('off_line_question_sl_id',$per_info->off_line_question_sl_id)->count() == 0)
+            {
+             OfflineQuestionSerial::where('off_line_question_sl_id',$per_info->off_line_question_sl_id)->delete();
+            }
+
+        
+          DB::commit();
+
+            Session::flash('success',trans('flash.DeletedSuccessfully'));
+            return back();
+       
+
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
+        return back();
+      }
+
+  }
+
+  public function removeExamQuestionSl(Request $request,$off_line_question_sl_id)
+  {
+    
+
+      $per_info=OfflineQuestionSerial::find($off_line_question_sl_id);
+      DB::beginTransaction();
+      try {
+
+            DB::statement("DELETE t1.*,t2.*,t3.* FROM adm_off_line_question_sl as t1 join `adm_off_line_question_lebel` as t2 on t1.off_line_question_sl_id = t2.off_line_question_sl_id
+            JOIN adm_tran_examination_question as t3 on t2.off_line_question_lebel_id = t2.off_line_question_lebel_id
+            where t1.off_line_question_sl_id =$off_line_question_sl_id");
+
+        
+          DB::commit();
+
+            Session::flash('success',trans('flash.DeletedSuccessfully'));
+            return back();
+       
+
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
+        return back();
+      }
   }
 
   public function assignExamTeacherStudent(Request $request,$examination_id)
