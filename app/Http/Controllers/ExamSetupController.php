@@ -2680,6 +2680,7 @@ class ExamSetupController extends Controller
     // For Offline Exam Paper Create //
     if($this->data['per_info']->exam_method == "off"){
       $this->data['examination_id'] = $examination_id;
+     
       return view(view_admin.'.exam_setup.offline_question_paper_create',$this->data);
     } else {
       // For Onlinr Exam Paper Create //

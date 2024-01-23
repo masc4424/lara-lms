@@ -28,6 +28,9 @@ Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
 Route::any('/question-paper/{id}/{type}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
 
+Route::any('/question-paper_sl/{off_line_question_sl_id}','StudentExaminationController@questionPaperTemplateSlEdit')->name('myexams.questionPaperTemplateSlEdit');
+Route::any('/question-paper_label/{off_line_question_lebel_id}','StudentExaminationController@questionPaperTemplateLabelEdit')->name('myexams.questionPaperTemplateLabelEdit');
+
 
 
 Route::any('/export_doex','StudentExaminationController@export_doex')->name('myexams.export_doex');
