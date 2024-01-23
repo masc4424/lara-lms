@@ -27,6 +27,9 @@ use App\ExaminationQuestionModel;
 Use App\StudentExaminationOptionModel;
 Use App\StudentExaminationMatchingOptionModel;
 
+Use App\OfflineQuestionLebel;
+Use App\OfflineQuestionSerial;
+
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
 
@@ -616,9 +619,6 @@ class StudentExaminationController extends Controller
                                 'lql_total_marks'=>$row_val->lql_total_marks,
                                 'add_on_opt'=>$row_val->add_on_opt,
 
-
-
-
                             ];
 
                             if($row_val->paragraph_contain_id){
@@ -628,7 +628,7 @@ class StudentExaminationController extends Controller
                             }
                             else
                             {
-                                 $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
+                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
                             }
 
                             $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
@@ -1028,6 +1028,111 @@ class StudentExaminationController extends Controller
 
         
        
+    }
+
+
+    public function questionPaperTemplateSlEdit(Request $request,$off_line_question_sl_id = null)
+    {
+
+        if($request->isMethod('post')) {
+
+          $rule  =  array(
+            
+          );
+          $validator = Validator::make($request->all(),$rule);
+          if($validator->fails()) {
+            return response()->json(['status'=>0, 'message'=>$validator->errors()]);
+          } else {
+            DB::beginTransaction();
+            try {
+              $data = OfflineQuestionSerial::where('off_line_question_sl_id',$off_line_question_sl_id)->first();
+
+               $inputLableData = [
+         
+           'sl_no'=> $request->sl_no,
+            'question_sl_txt'=> $request->question_sl_txt,
+            'marks_division'=> $request->marks_division,
+            'total_marks'=> $request->total_marks,
+           
+            'updated_by' => Auth::User()->id
+          ];
+
+          //dd($inputLableData);
+              
+              OfflineQuestionSerial::where('off_line_question_sl_id',$off_line_question_sl_id)->update($inputLableData);
+              
+              DB::commit();
+
+
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+            }
+            catch(Exception $e) {
+                dd($e);
+              DB::rollback(); 
+              return back();
+            }
+          }
+        } else {
+          $this->data['title'] = __('adminstaticword.Update').' lebel of question';
+          $this->data['row'] = OfflineQuestionSerial::where('off_line_question_sl_id',$off_line_question_sl_id)->first();
+          $formHtml = view('front.question_paper_template.lebele_of_sl_edit', $this->data)->render();
+          return \Response::json(['html'=>$formHtml, 'action'=>route('myexams.questionPaperTemplateSlEdit',$off_line_question_sl_id)]);
+
+
+        }
+    }
+
+    public function questionPaperTemplateLabelEdit(Request $request,$off_line_question_lebel_id=null)
+    {
+
+
+        if($request->isMethod('post')) {
+
+          $rule  =  array(
+            
+          );
+          $validator = Validator::make($request->all(),$rule);
+          if($validator->fails()) {
+            return response()->json(['status'=>0, 'message'=>$validator->errors()]);
+          } else {
+            DB::beginTransaction();
+            try {
+              $data = OfflineQuestionLebel::where('off_line_question_lebel_id',$off_line_question_lebel_id)->first();
+
+               $inputLableData = [
+         
+           'lebel_order_no' => $request->lebel_order_no,
+            'lebel_txt' => $request->lebel_txt,
+            'marks_division' =>$request->lable_marks_division,
+           'total_marks' => $request->lable_total_marks,
+            'updated_by' => Auth::User()->id
+          ];
+
+          //dd($inputLableData);
+              
+              OfflineQuestionLebel::where('off_line_question_lebel_id',$off_line_question_lebel_id)->update($inputLableData);
+              
+              DB::commit();
+
+
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+            }
+            catch(Exception $e) {
+                dd($e);
+              DB::rollback(); 
+              return back();
+            }
+          }
+        } else {
+          $this->data['title'] = __('adminstaticword.Update').' lebel of question';
+          $this->data['row'] = OfflineQuestionLebel::where('off_line_question_sl_id',$off_line_question_lebel_id)->first();
+          $formHtml = view('front.question_paper_template.lebele_of_question_edit', $this->data)->render();
+          return \Response::json(['html'=>$formHtml, 'action'=>route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id)]);
+
+
+        }
+
+    
     }
 
 }

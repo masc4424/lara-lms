@@ -28,6 +28,9 @@ Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
 Route::any('/question-paper/{id}/{type}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
 
+Route::any('/question-paper_sl/{off_line_question_sl_id}','StudentExaminationController@questionPaperTemplateSlEdit')->name('myexams.questionPaperTemplateSlEdit');
+Route::any('/question-paper_label/{off_line_question_lebel_id}','StudentExaminationController@questionPaperTemplateLabelEdit')->name('myexams.questionPaperTemplateLabelEdit');
+
 
 
 Route::any('/export_doex','StudentExaminationController@export_doex')->name('myexams.export_doex');
@@ -72,6 +75,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/package/{id}','ClientController@package')->name('client.package');
             Route::any('/user/{id}','ClientController@user')->name('client.user');
             Route::any('/access_permission/{id}','ClientController@accessPermission')->name('client.accessPermission');
+            Route::any('/delete/{id}','ClientController@delete')->name('client.delete');
+            Route::post('/change-status','ClientController@change_status')->name('client.change_status');
+            Route::get('/view/{id}','ClientController@view')->name('client.view');
         });
 
         /*Client*/
