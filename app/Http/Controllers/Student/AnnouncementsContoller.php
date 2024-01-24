@@ -152,6 +152,7 @@ class AnnouncementsContoller extends Controller
 
   public function view(Request $request, $id)
   {
+
     $this->data['id'] = $id;
     $this->data['row'] = AnnouncementModel::findOrFail($id);
     $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Announcements');
@@ -164,13 +165,13 @@ class AnnouncementsContoller extends Controller
   {
     $row = AnnouncementModel::findOrFail($id);
     $this->data['row'] = $row;
-
+  
     if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
-      $filepath = '/announcements/'.$row->announcement_file;
-      $headers = [
-        'Content-Type' => 'image/jpeg',
-    ];
-      return \Response::download($filepath,$row->announcement_file,$headers);
+      $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
+
+    
+      //return \Response::download($filepath,$row->announcement_file,$headers);
+      return \Response::download($filepath,$row->announcement_file);
     }
   }
 
