@@ -88,7 +88,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::prefix('announcement')->group(function (){
 				Route::any('/{id}','CourseAnnouncementController@index')->name('teacher.course.announcement')->where('id', '[0-9]+');
-				Route::any('/create/{id}','CourseAnnouncementController@create_page')->name('teacher.course.create_page1');
+				Route::any('/create/{id}','CourseAnnouncementController@create')->name('teacher.course.create_page1');
 				Route::any('/update/{id}/{pid}','CourseAnnouncementController@update_page')->name('teacher.course.update_page2');
 				Route::any('/delete/{id}/{pid}','CourseAnnouncementController@delete_page')->name('teacher.course.delete_page3');
 				Route::post('/change-status','CourseAnnouncementController@page_change_status')->name('teacher.course.page_change_status4');
