@@ -9,7 +9,7 @@
           <option value="date_desc">Date (Recent to Old)</option>
         </select> -->
       </div>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.course.create_page', $row->id)}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Announcement') }}">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.course.create_page1', $row->id)}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Announcement') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Announcement") }}
       </a>
     </div>

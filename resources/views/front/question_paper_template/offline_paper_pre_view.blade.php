@@ -142,7 +142,14 @@ hr.top-divider {
 
 							 <span>{!! $question_new_val['marks_division'] !!}
 
-								<a href="javascript:void(0);" class="btn form-open" data-id="3"><i class="fa fa-pen" aria-hidden="true"></i></a>
+							 	
+
+								
+
+
+								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+									 	<i class="fa fa-pen" aria-hidden="true" ></i>
+									 </a>
 
 								<a href="{{ route('exam_setup.removeExamQuestionSl',$question_new_val['off_line_question_sl_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
 
@@ -157,7 +164,12 @@ hr.top-divider {
 						@foreach($off_line_question_lebel_id[$key][$key1] as $key2=>$off_line_question_lebel_id_val)
 
 
+							@if($off_line_question_lebel_id_val['add_on_opt'])
 
+
+							<b><center><p>{{$off_line_question_lebel_id_val['add_on_opt']}}</p></center></b>
+							@endif
+						
 							@if($off_line_question_lebel_id_val['contain']) <div class="d-flex parent"> @endif
 
 							@if($off_line_question_lebel_id_val['lebel_txt'])
@@ -169,9 +181,22 @@ hr.top-divider {
 								<strong>{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</strong>
 
 								 <span>
+
 								 	{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}
 
-									 <a href="javascript:void(0);" class="btn form-open" data-id="3"><i class="fa fa-pen" aria-hidden="true"></i></a>
+									 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+									 	<i class="fa fa-pen" aria-hidden="true" ></i>
+									 </a>
+
+
+
+
+
+
+
+
+
+
 
 									<a href="{{ route('exam_setup.removeExamQuestionLebel',$off_line_question_lebel_id_val['off_line_question_lebel_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
 
@@ -250,46 +275,173 @@ hr.top-divider {
 </div>
 
 <script src='{{asset(theme."assets/vendor/libs/jquery/jquery.js")}}'></script>
-<script src='{{asset(theme."assets/vendor/libs/popper/popper.js")}}'></script>
+
 <script src='{{asset(theme."assets/vendor/js/bootstrap.js")}}'></script>
-<script src='{{asset(theme."assets/vendor/libs/node-waves/node-waves.js")}}'></script>
-<script src='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js")}}'></script>
-<script src='{{asset(theme."assets/vendor/libs/hammer/hammer.js")}}'></script>
-<script src='{{asset(theme."assets/vendor/libs/i18n/i18n.js")}}'></script>
-<script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.js")}}'></script>
-<script src='{{asset(theme."assets/vendor/js/menu.js")}}'></script>
+
+
+
+
+    <!-- Vendors JS -->
+
+	<script src='{{asset(theme."assets/vendor/libs/select2/select2.js")}}'></script>
+
+	<script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.js")}}'></script>
+	<script src='{{asset(theme."assets/vendor/libs/jquery-validation/jquery.validate.min.js")}}'></script>
+	<script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
+	<script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
+
+	<script src='{{asset(theme."assets/js/main.js")}}'></script>
+   
+
 <script type="text/javascript">
 
-$(document).on('click', '.form-open', function() {
-	$('.modal[data-id="commonModal"]').modal('show');   
-  })
+  // validation
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      $.ajax({
+        url: $(form).attr('action'),
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
 
-$("#print_button").click(function(){
-	$("#print_button").hide();
-  window.print();
-  window.location.reload(true);
+          	location.reload();
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+      title: {
+        required: true,
+      }
+     
+    },
+    messages: {
+      title: {
+        required: "Please enter a title for the course",
+      },
+      course_code: {
+        required: "Please enter course code",
+      },
+      academic_group_id: {
+        required: "Select atleast one group",
+      },
+      academic_struct_id: {
+        required: "Select atleast one level",
+      },
+      course_template_header_id: {
+        required: "Choose one template",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
+  // Get Form
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
+  // validation
+$(function () {
+  $.validator.setDefaults({
+    submitHandler: function () {
+      return true
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+      name: {
+        required: true,
+      },
+    },
+    messages: {
+      name: {
+        required: "Please enter program title",
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
 });
 
-function downloadAsWord(element)
-{
-  var customCss = '<style></style>';
-    var preHtml = "<!DOCTYPE html><html><head><meta http-equiv='Content-type' content='text/html;charset=UTF-8'><title>Export HTML To Doc</title><link href=\"https://qb.adamas.co.in/css/bootstrap.min.css\" rel=\"stylesheet\" type=\"text/css\"/>" + customCss + "</head><body>";
-    var postHtml = "</body></html>";
-    const htmlContent = preHtml+document.getElementById(element).innerHTML+postHtml;
-    // Create a Blob containing the HTML content
-    const blob = new Blob([htmlContent], { type: 'application/msword' });
-    // Create a link element
-    const link = document.createElement('a')
-    // Set the download attribute and create an object URL for the Blob
-    link.download = 'document6.doc';
-    link.href = URL.createObjectURL(blob);
-    // Append the link to the body
-    document.body.appendChild(link);
-    // Programmatically click the link to trigger the download
-    link.click();
-    // Remove the link from the document
-    document.body.removeChild(link);
-}
+
+
 
 </script>
 </body>
