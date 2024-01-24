@@ -21,6 +21,7 @@ $(document).on('click', '.form-section', function() {
       if(response.error) {
         toastr.error(response.error);
       } else {
+        $('.nosec-avail').hide();
         $("#section-container").append(response.html)
         loadSelect2();
         validateForm(sectionRow)
