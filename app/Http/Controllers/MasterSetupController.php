@@ -99,6 +99,8 @@ class MasterSetupController extends Controller
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
+
+       
 				DB::beginTransaction();
 				try {
 					$input = array(
@@ -106,6 +108,13 @@ class MasterSetupController extends Controller
 						'client_id'						=> Auth::User()->client_id,
 						'created_by'					=> Auth::User()->id	
 					);
+
+          if($request->header_code == 'question_type')
+          {
+            $input['question_type_id']=5;
+            $input['menual_order']=11;
+
+          }
           $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
           $model_name = $master_setup->model_name;
 

@@ -68,7 +68,7 @@
     </div>
     @endforeach
   @else
-  <div class="mt-3 text-center">
+  <div class="mt-3 text-center nosec-avail">
     No sections available
   </div>
   @endif
