@@ -3651,6 +3651,8 @@ class ExamSetupController extends Controller
       }
       catch(\Throwable  $e){ 
         dd($e);
+
+        
         DB::rollback(); 
         return response()->json(['errors' => "Some error occurred. Please try again!"]);
       }
