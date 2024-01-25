@@ -95,7 +95,7 @@ use App\common\Utils;
                     <div class="col-md-3">
                       <div class="form-group mb-3">
                         <label class="form-label" for="formValidationName">Question {{ __('adminstaticword.serial_no') }}  <span class="text-danger">*</span></label>
-                        <input type="text" id="sl_no" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} Question {{ __('adminstaticword.serial_no') }}" name="sl_no"  required/>
+                        <input type="text" id="sl_no" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} Question {{ __('adminstaticword.serial_no') }}" name="sl_no"  />
                       </div>
                     </div>
                     <div class="col-md-3">

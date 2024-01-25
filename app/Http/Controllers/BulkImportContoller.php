@@ -27,6 +27,7 @@ use App\CourseStudentModel;
 
 use App\Imports\Bulkimport;
 use App\Bulkimportdetail;
+use App\Exports\UserExport;
 use Maatwebsite\Excel\Facades\Excel;
  
 class BulkImportContoller extends Controller
@@ -252,11 +253,11 @@ class BulkImportContoller extends Controller
 
     if($slug == 'staff')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data'])]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
     elseif($slug == 'teacher')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Teacher Data'])]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Teacher Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
 
         
@@ -895,4 +896,28 @@ class BulkImportContoller extends Controller
     
   
 
+  public function getexporturl()
+  {
+    $role=$_REQUEST['role'];
+    $slug=$_REQUEST['slug'];
+    $blukexport=route('blukexport.export',[$slug,$role]);
+    echo $blukexport;
+    die;
+  }
+
+  public function export($slug,$role)
+  {
+   
+      ob_end_clean(); 
+      ob_start();
+  
+      $role=array($role);
+      if($slug=='staff')
+      {
+        $file_name="staff.xlsx";
+        return Excel::download(new UserExport($role), $file_name);
+      }
+  }
+
 }
+

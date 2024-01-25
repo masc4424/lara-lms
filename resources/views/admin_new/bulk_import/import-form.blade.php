@@ -8,10 +8,10 @@
           <div class="col-md-12 mb-2">
              <label class="form-label" for="formValidationName">{{ __('adminstaticword.SelectRole') }} @if($required_role) <span class="text-danger">*</span> @endif</label>
             <div class="form-group">
-              <select id="role" name="role[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" multiple required>
+              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" required>
                 <option value="">{{ __('adminstaticword.SelectRole') }}</option>
                 @foreach($roles as $role)
-                <option value="{{$role->id}}" >{{$role->name}}</option>
+                  <option value="{{$role->id}}" >{{$role->name}}</option>
                 @endforeach
               </select>
             </div>
@@ -19,8 +19,8 @@
 
           <div class="col-md-6 mb-2">             
              <div class="mb-3">
-                 <label for="formFile" class="form-label">Download Template</label>
-                <a class="form-control btn btn-outline-success waves-effect"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+                <label for="formFile" class="form-label">Download Template</label>
+                <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
             </div>
           </div>
           <div class="col-md-6 mb-2">
