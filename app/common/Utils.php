@@ -142,6 +142,62 @@ class Utils
 
 	}
 
+	public static function lastRemovePTag($string)
+	{
+		$inputString = $string;
+
+		// Find the position of the last </p>
+		$firstPos = strpos($inputString, '<p>');
+	
+
+
+		if ($firstPos !== false) {
+
+			$inputString = substr_replace($inputString, '', $firstPos, strlen('<p>'));
+
+			$lastPosition = strrpos($inputString, '</p>');
+
+
+			if ($lastPosition !== false) {
+			
+				$outputString = substr_replace($inputString, '', $lastPosition, strlen('</p>'));
+
+				return($outputString);
+
+			} else {
+			
+				return ($inputString);
+			}
+		}
+
+		 else {
+		// No </p> found in the string
+		return ($inputString);
+		}
+	}
+
+
+	public static function replaceFirstAndLast($string) {
+	    $firstPos = strpos($string, '<p>');
+	   $lastPosition = strrpos($string, '</p>');
+
+
+	    if ($firstPos !== false && $lastPosition !== false) {
+	        // Replace the first occurrence
+	        //$string = substr_replace($string, '', $firstPos, strlen('<p>'));
+
+
+	        // Replace the last occurrence
+	       // $string = substr_replace($string, '',3, strlen('</p>'));
+	        //dd($string);
+	        //$string = substr_replace($inputString, '', $lastPosition, strlen('</p>'));
+
+	          $outputString = substr_replace($string, '', $lastPosition, strlen('</p>'));
+	    }
+
+	    return $outputString;
+	}
+
 	
 
 }
