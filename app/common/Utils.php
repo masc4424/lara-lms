@@ -198,6 +198,64 @@ class Utils
 	    return $outputString;
 	}
 
+
+	public static function base64_decode_image($data=null,$image_name=null)
+	{
+
+
+		if($data)
+		{
+
+			// dd($data);
+			// $data ="";
+			// Step 1: Retrieve CKEditor content from the form
+			$ckeditorContent = $data;
+
+			// Step 2: Parse the content to extract base64-encoded images
+			preg_match_all('/<img[^>]+src="data:image\/([^";]+);base64,([^"]+)"/', $ckeditorContent, $matches, PREG_SET_ORDER);
+
+			foreach ($matches as $match) {
+			// Extract the image format and base64 data
+			$imageFormat = $match[1];
+			$base64Data = $match[2];
+
+			$image_name = $image_name;
+			$output_file=public_path()."/ckeditor/con-".$image_name.'.'.$imageFormat;
+			$ifp = fopen( $output_file, "wb" );
+			$data = base64_decode($base64Data);
+			fwrite( $ifp, $data);
+			fclose( $ifp );
+
+			$url = asset('ckeditor/con-'.$image_name.'.'.$imageFormat);
+
+			$ckeditorContent = str_replace($match[0], '<img src="' . $url . '"', $ckeditorContent);
+
+			return($ckeditorContent);
+			
+			}
+
+
+
+
+
+			/*
+			$student_photo=base64_decode($data);
+			$image_name = 1;
+			$output_file=public_path()."/ckeditor/".$image_name."-tmp.png";
+			$ifp = fopen( $output_file, "wb" );
+			$data = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '',$data));
+			fwrite( $ifp, $data);
+			fclose( $ifp );
+
+			dd('ok');*/
+		}
+		else
+		{
+			return true;
+		}
+	
+	}
+
 	
 
 }
