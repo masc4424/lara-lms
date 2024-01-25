@@ -32,6 +32,9 @@ Route::any('/question-paper_sl/{off_line_question_sl_id}','StudentExaminationCon
 Route::any('/question-paper_label/{off_line_question_lebel_id}','StudentExaminationController@questionPaperTemplateLabelEdit')->name('myexams.questionPaperTemplateLabelEdit');
 
 
+Route::any('/question-paper_number/{examination_question_id}','StudentExaminationController@questionPaperTemplateNumberEdit')->name('myexams.questionPaperTemplateNumberEdit');
+
+
 
 Route::any('/export_doex','StudentExaminationController@export_doex')->name('myexams.export_doex');
 
