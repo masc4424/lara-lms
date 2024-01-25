@@ -175,6 +175,13 @@ input::-ms-reveal, input::-ms-clear {
 {
   display: none;
 }
+
+.disablehref {
+  pointer-events: none;
+  border:1px solid #cccc;
+}
+
+
 @media print {
   #hidden-print-div 
   {

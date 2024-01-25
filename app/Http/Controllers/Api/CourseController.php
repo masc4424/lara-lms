@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 
 use DB;
-use App\Models\Api\RoutineModel;
+use App\Models\Api\CourseModel;
+use App\Helpers\CourseStructureHelper;
 
 class CourseController extends BaseController
 {
@@ -30,6 +31,21 @@ class CourseController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+			$courseId = $request->courseId;
+			$templates = CourseModel::getCourseTemplates($courseId);
+			$structures = CourseModel::getCourseStructures($courseId);
+			foreach($structures as $key => $structure)
+			{
+				$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
+				$completion_percentage = 0;
+				if(!empty($per_formance) && $per_formance[0]->total_red_performance_percentage)
+				{
+					$completion_percentage = $per_formance[0]->total_red_performance_percentage;
+				}
+				$structures[$key]->completion_percentage = $completion_percentage;
+			}
+			$contents = CourseModel::getCourseContents($courseId);
+			$this->data['labels'] = CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents);
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   

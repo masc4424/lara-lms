@@ -65,6 +65,8 @@ hr.top-divider {
 </head>
 <body>
 
+	
+
 
 
 <div class="container">
@@ -84,43 +86,68 @@ hr.top-divider {
 
 						
 						@if($question_new_val['question_sl_txt'])
-						<div class="d-flex align-items-center justify-content-between">
+					
 
-							<strong>{!! $question_new_val['question_sl_txt'] !!}</strong>
-
-							 <span>{!! $question_new_val['marks_division'] !!}</span>
-
-
-						</div>
+						<table width="100%">
+							<tr>
+								
+								<td width="80%" style="vertical-align:top; text-align:left">
+									<strong>{!! $question_new_val['question_sl_txt'] !!}</strong>
+								</td>
+								<td width="20%" style="vertical-align:top; text-align:right">
+									<span>{!! $question_new_val['marks_division'] !!}</span>
+									
+								</td>
+							</tr>
+						</table>
 
 						@endif
 						
 
 						@foreach($off_line_question_lebel_id[$key][$key1] as $key2=>$off_line_question_lebel_id_val)
 
-							@if($off_line_question_lebel_id_val['contain']) <div class="d-flex parent"> @endif
+							
 
 							@if($off_line_question_lebel_id_val['lebel_txt'])
 
 
 
-							   <div class="d-flex align-items-center justify-content-between">
 
-								 <span class="num"><strong>{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</strong></span>
+								<table width="100%">
+									<tr>
+										
+										<td width="80%" style="vertical-align:top; text-align:left">
+											<strong>{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</strong></span>
+										</td>
+										<td width="20%" style="vertical-align:top; text-align:right">
+											<span>{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}</span>
+											
+										</td>
+									</tr>
+								</table>
 
-								 <span>{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}</span>
 
-
-							   </div>
 						   @endif
 
 							@if($off_line_question_lebel_id_val['contain'])
-							<div class="question-passage">
-								{!! $off_line_question_lebel_id_val['contain'] !!}
-							</div>
+						
+
+							<table width="100%">
+								<tr>
+									
+									<td width="10%" style="vertical-align:top; text-align:left">
+										
+									</td>
+									<td width="80%" style="vertical-align:top; text-align:left">
+										<span>{!! $off_line_question_lebel_id_val['contain'] !!}</span>
+										
+									</td>
+								</tr>
+							</table>
+
+
 							@endif
 
-						@if($off_line_question_lebel_id_val['contain']) </div> @endif
 
 
 

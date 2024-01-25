@@ -448,7 +448,7 @@ $(document).on('click', '.question_id_cls', function(e){
   offline_question_assign_url = $('#offline_question_assign').val(),
   weitage = $('.weitage_'+question_id).val();
 
-  if(sl_no == ''){
+  /*if(sl_no == ''){
     Swal.fire({
       title: 'Warning',
       html:  "Please enter serial no.",
@@ -459,7 +459,7 @@ $(document).on('click', '.question_id_cls', function(e){
       buttonsStyling: false
     });
     return false;
-  }
+  }*/
   $.ajax({
       url: offline_question_assign_url,
       data: {
