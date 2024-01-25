@@ -7,6 +7,7 @@ use App\CourseTemplateModel;
 class CourseStructureHelper
 {
     static $html = '';
+    static $array = [];
     public static function get_structure_tree($templateHeaderId, array $structures, array $branch, array $contents, $structure_hierarchy, $cid, $user_type, $parentId=0, $templateId=0) 
     {
         $route_view_content = 'course.view_content';
@@ -155,6 +156,50 @@ class CourseStructureHelper
             }
         }
         return CourseStructureHelper::$html;
+    }
+
+    public static function get_structure_tree_api($templates, $structures, $contents, $structureId=0, $templateId=0) 
+    {
+        try{
+            $data = array();
+            foreach($templates as $template)
+            {
+                if($template->parent_course_template_id == $templateId)
+                {
+                    $data['labelName'] = $template->name;
+                    $data['labelhasContent'] = $template->is_leaf_node;
+                }
+            }
+            foreach($structures as $key => $structure)
+            {
+                if($structure->parent_course_structure_id == $structureId)
+                {
+                    $courseContent = array();
+                    if($structure->is_leaf_node=='y')
+                    {
+                        foreach($contents as $content) {
+                            if($content->course_structure_id == $structure->course_structure_id)
+                            {
+                                $courseContent[] = array(
+                                    'contentId' => $content->course_structure_content_session_id,
+                                    'contentName' => $content->media_title,
+									"contentType" => $content->code
+                                );
+                            }
+                        }
+                    }
+                    $data['labelList'][] = array(
+                        'title' => $structure->title,
+                        'Completion_percentage' => '87',
+                        'contents' => $courseContent,
+                        'labels' => CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents, $structure->course_structure_id, $structure->course_template_id)
+                    ); 
+                }
+            }
+            return $data;
+        }catch(\Exception $e){
+
+        }
     }
 
     public static function getYoutubeEmbedUrl($url)

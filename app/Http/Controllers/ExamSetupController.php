@@ -2195,6 +2195,7 @@ class ExamSetupController extends Controller
   public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
 
+
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -2526,7 +2527,7 @@ class ExamSetupController extends Controller
 
 
       $validator = Validator::make($request->all(), [
-        'examination_id' => 'required',
+        //'examination_id' => 'required',
       ]);
 
 
@@ -3589,7 +3590,7 @@ class ExamSetupController extends Controller
     if($request->isMethod('post')) {
 
       $validator = Validator::make($request->all(), [
-        'sl_no' => 'required',
+        //'sl_no' => 'required',
       ]);
       
       if ($validator->fails()) {
@@ -3650,7 +3651,9 @@ class ExamSetupController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        //dd($e);
+        dd($e);
+
+        
         DB::rollback(); 
         return response()->json(['errors' => "Some error occurred. Please try again!"]);
       }
@@ -3755,7 +3758,7 @@ class ExamSetupController extends Controller
           {
             $questions =$questions->where('tqt.label-7',$request->input('label7'));
           }
-          $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get();         
+          $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks');         
 
           return DataTables::of($programs)
             
@@ -3999,7 +4002,7 @@ class ExamSetupController extends Controller
   public function assignOfflineQuestion(Request $request){
       //dd($request->all());
       $rule  =  array(
-				'sl_no' => 'required',
+				//'sl_no' => 'required',
 			);
 			$validator = Validator::make($request->all(),$rule);
 			if($validator->fails()) {
