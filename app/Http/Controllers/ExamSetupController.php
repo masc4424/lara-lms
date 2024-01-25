@@ -1198,9 +1198,24 @@ class ExamSetupController extends Controller
           }
           else
           {
-          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Assigned').' '.__('adminstaticword.Assigned')]));
-          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['per_info']->name]));
-          return redirect(Route('exam_setup'));
+            if($is_delete==1)
+            {
+              //dd('deleted');
+              //Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Assigned')]));
+             // Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['per_info']->name]));
+              Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent') .' from '. __('adminstaticword.Assign_student')]));
+              return redirect(Route('exam_setup'));
+              //return redirect(Route('exam_setup.assignQuestionSelection',$per_info->examination_id));
+            }
+            else
+            {
+              //dd('not deleted');
+              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.ShowFilesstudent')]));
+              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent').' in '.$this->data['per_info']->name]));
+              //return redirect(Route('exam_setup.assignStudentExam',$examination_id));
+              return redirect(Route('exam_setup'));
+            }
+            
           }
         }
      

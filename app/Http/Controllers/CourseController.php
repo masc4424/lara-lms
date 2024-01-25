@@ -800,7 +800,8 @@ class CourseController extends Controller
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Settings')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title]));
-            return redirect()->route('course.edit', $id);
+            //return redirect()->route('course.index', $id);
+            return redirect()->route('course.index');
           }
           catch(Exception $e) {
             DB::rollback(); 
