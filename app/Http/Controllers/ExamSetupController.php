@@ -126,7 +126,7 @@ class ExamSetupController extends Controller
               ->addColumn('assign_student', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" target="_blank" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
                 }
                 return $btn;
               })
@@ -145,7 +145,7 @@ class ExamSetupController extends Controller
 
 									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
 									if($row->total_student && $row->start_time && $row->end_at) {
-									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" target="_blank" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
 									}
 
 
@@ -2780,7 +2780,8 @@ class ExamSetupController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            //Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',"You have successfuly added question.");
             return redirect(Route('exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
           }
          
@@ -3036,14 +3037,13 @@ class ExamSetupController extends Controller
       DB::beginTransaction();
       try {
         $is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
-
         if($is_delete)
         {
           DB::commit();
 
           if($request->ajax())
           {
-            return true;
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.question')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.assign') .' '. __('adminstaticword.question')])]);
           }
           else
           {
