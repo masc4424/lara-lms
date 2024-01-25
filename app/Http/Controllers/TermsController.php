@@ -13,6 +13,9 @@ use DataTables;
 use DB;
 use Auth;
 use Validator;
+use App\common\Utils;
+
+use App\QuestionModel;
 
 class TermsController extends Controller
 {
@@ -299,44 +302,61 @@ class TermsController extends Controller
   }
 
 
-    public function show()
-    {
-    	$items = Terms::first();
-			return view('admin.terms.terms',compact('items'));
-    }
+  public function show()
+  {
+  	$items = Terms::first();
+		return view('admin.terms.terms',compact('items'));
+  }
 
-    public function showpolicy()
-    {
-        $items = Terms::first();
-        return view('admin.terms.policy',compact('items'));
-    }
+  public function showpolicy()
+  {
+      $items = Terms::first();
+      return view('admin.terms.policy',compact('items'));
+  }
 
-    public function updatepolicy(Request $request)
-    {
-        $data = Terms::first();
-        $input = $request->all();
+  public function updatepolicy(Request $request)
+  {
+      $data = Terms::first();
+      $input = $request->all();
 
-        if(isset($data))
-        {
-            $data->update($input);
-        }
-        else
-        {
-            $data = Terms::create($input);
-          
-            $data->save();
-        }
+      if(isset($data))
+      {
+          $data->update($input);
+      }
+      else
+      {
+          $data = Terms::create($input);
+        
+          $data->save();
+      }
 
-        return back()->with('success',trans('flash.UpdatedSuccessfully'));
-    }
+      return back()->with('success',trans('flash.UpdatedSuccessfully'));
+  }
 
 
     public function test()
     {
 
-    	$this->data['titale'] = '';
 
-    	return view(view_admin.'.terms.test', $this->data);
+    $question_text = DB::select("SELECT * FROM `adm_tran_question` WHERE `question_txt` LIKE '%base64%'");
+
+
+    foreach($question_text as $key=>$value)
+    {
+    	$question_txt = Utils::base64_decode_image($value->question_txt,$value->question_id);
+
+
+
+    	QuestionModel::where('question_id',$value->question_id)->update(['question_txt'=>$question_txt]);
+
+
+    }
+    
+    dd("All is done");
+
+		$this->data['titale'] = '';
+
+		return view(view_admin.'.terms.test', $this->data);
 
     }
 }
