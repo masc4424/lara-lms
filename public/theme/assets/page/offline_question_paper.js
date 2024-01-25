@@ -58,14 +58,14 @@ $(function () {
   });
   $('#validation-form').validate({
     rules: {
-      sl_no: {
-        required: true,
-      },
+      // sl_no: {
+      //   required: true,
+      // },
     },
     messages: {
-      sl_no: {
-        required: "Please enter Question Serial No.",
-      },
+      // sl_no: {
+      //   required: "Please enter Question Serial No.",
+      // },
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
