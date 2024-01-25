@@ -128,6 +128,10 @@ $(function () {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 300);
+
+
+  
+
 });
 
 
@@ -170,10 +174,10 @@ $(function () {
   });
 
   // validation
-  $.validator.setDefaults({
+  $.validator.setDefaults({ 
     submitHandler: function(form){
       //return true;  
-      //var data = $(form).serialize();
+      //var data = $(form).serialize();alert(data);
       var formData = new FormData(document.getElementById("validation-form"));
       $.ajax({
         url: $(form).attr('action'),
@@ -181,7 +185,7 @@ $(function () {
         processData: false,
         contentType: false,
         type: 'POST',
-        success: function(response) {
+        success: function(response) {//alert(response);
           $('.modal[data-id="commonModal"]').modal('hide');
           if(response.errors) {
             Swal.fire({
@@ -203,6 +207,8 @@ $(function () {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
+            }).then(function() {
+              window.location = response.redirect;
             });
           }
         },
@@ -219,7 +225,7 @@ $(function () {
       },
       formFile: {
       required: true,
-      //extensionempty: 'xls|xlsx'
+      extension: 'xlsx'
       },
     },
     messages: {
@@ -227,8 +233,8 @@ $(function () {
         required: "Please select role",
         },
         formFile: {
-        required: "Please select upload .xls file",
-        //extensionempty:"Please select .xls file",
+          required: "Please upload file",
+          extension:"Please select .xlsx file",
         },
     },
     errorElement: 'span',
@@ -244,5 +250,46 @@ $(function () {
     }
   });
 
+
+
+  /*$(document).on('change', '#role', function() {
+    var role=$(this).val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    $.ajax({
+      url: ajaxurl,
+      data: {
+        role: role
+      },
+      type: 'get',
+      success: function(response) {
+       //alert(response)
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  });*/
+
+  $(document).on('change', '#role', function() {
+    //var role=$(this).val();
+    var role=$(this).find(":selected").text();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    
+    $.ajax({
+      url: ajaxurl,
+      data: {
+        role: role,
+        slug:'staff'
+      },
+      type: 'get',
+      success: function(response) {
+        $("#exporttemplate").removeClass('disablehref');
+        $("#exporttemplate").attr('href', response);
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  });
 
 

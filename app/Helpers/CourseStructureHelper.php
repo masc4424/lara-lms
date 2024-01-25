@@ -190,7 +190,7 @@ class CourseStructureHelper
                     }
                     $data['labelList'][] = array(
                         'title' => $structure->title,
-                        'Completion_percentage' => '87',
+                        'completion_percentage' => $structure->completion_percentage,
                         'contents' => $courseContent,
                         'labels' => CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents, $structure->course_structure_id, $structure->course_template_id)
                     ); 

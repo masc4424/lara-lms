@@ -1,10 +1,11 @@
+<!DOCTYPE html>
 @php
 $language = Session::get('changed_language'); //or 'english' //set the system language
 $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
 $met = App\Setting::first();
 @endphp
 
-<!DOCTYPE html>
+<html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
 <head>
 <meta name="csrf-token" content="{{csrf_token()}}">
 <title>Question Paper Preview | {{ $project_title ?? '' }}</title>
@@ -24,7 +25,12 @@ $met = App\Setting::first();
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/core.css")}}' />
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/theme-default.css")}}' />
 
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/animate-css/animate.css")}}' />
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.css")}}' />
+
 <!-- Page CSS -->
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' /> 	
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.css")}}' />
 <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
 
 <!-- Helpers -->
@@ -190,7 +196,7 @@ hr.top-divider {
 							<b><center><p>{{$off_line_question_lebel_id_val['add_on_opt']}}</p></center></b>
 							@endif
 						
-							@if($off_line_question_lebel_id_val['contain']) <div class="d-flex parent"> @endif
+							
 
 							@if($off_line_question_lebel_id_val['lebel_txt'])
 
@@ -258,7 +264,7 @@ hr.top-divider {
 										<td width="10%" style="vertical-align:top; text-align:left">
 											
 										</td>
-										<td width="80%" style="vertical-align:top; text-align:right">
+										<td width="80%" style="vertical-align:top; text-align:left">
 											<span>{!! $off_line_question_lebel_id_val['contain'] !!}</span>
 											
 										</td>
@@ -348,7 +354,9 @@ hr.top-divider {
 	<script src='{{asset(theme."assets/vendor/libs/jquery-validation/jquery.validate.min.js")}}'></script>
 	<script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
 	<script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
-
+	<script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
+	<script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
 	<script src='{{asset(theme."assets/js/main.js")}}'></script>
    
 
@@ -458,6 +466,7 @@ hr.top-divider {
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
+          initCkeditor('editor1');
         }
 
       },

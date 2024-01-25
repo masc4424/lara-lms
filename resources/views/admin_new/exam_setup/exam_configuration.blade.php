@@ -134,7 +134,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 			<div class="row px-1">
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} {{--<span class="text-danger">*</span>!--}}</label>
-					<select id="course_id_0" name="course_id[0]" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
+					<select id="course_id_0" name="course_id[0]" class="form-select select2" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Course') }}">
 						<option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
 						@foreach($client_course as $course)
 						<option value="{{$course->id}}" {{$course_id == $course->id ? 'selected' : ''}}>{{$course->title}}</option>

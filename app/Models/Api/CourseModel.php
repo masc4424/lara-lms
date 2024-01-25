@@ -19,6 +19,9 @@ class CourseModel extends Model
 
     public static function getCourseStructures($courseId)
     {
+        //$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
+
+
         return DB::table('adm_tran_course_structure as cs')
                 ->join('adm_tran_course_template as ct', 'cs.course_template_id', '=', 'ct.course_template_id')
                 ->where('course_id', '=' ,$courseId)

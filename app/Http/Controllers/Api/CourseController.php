@@ -34,58 +34,18 @@ class CourseController extends BaseController
 			$courseId = $request->courseId;
 			$templates = CourseModel::getCourseTemplates($courseId);
 			$structures = CourseModel::getCourseStructures($courseId);
+			foreach($structures as $key => $structure)
+			{
+				$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
+				$completion_percentage = 0;
+				if(!empty($per_formance) && $per_formance[0]->total_red_performance_percentage)
+				{
+					$completion_percentage = $per_formance[0]->total_red_performance_percentage;
+				}
+				$structures[$key]->completion_percentage = $completion_percentage;
+			}
 			$contents = CourseModel::getCourseContents($courseId);
 			$this->data['labels'] = CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents);
-			// $this->data = [
-			// 	"labels" => [
-			// 		"labelName" => "Module",
-			// 		"labelhasContent" => false,
-			// 		"labelList" => [ 
-			// 			[
-			// 				"title" => "Module 1",
-			// 				"Completion_percentage" => "87",
-			// 				"labels" => [
-			// 					"labelName" => "Chapter",
-			// 					"labelhasContent" => true,
-			// 					"labelList" => [ 
-			// 						[
-			// 							"title" => "Chapter 1",
-			// 							"Completion_percentage" => "87",
-			// 							"contents" => [
-			// 								[
-			// 									"contentId" => "1",
-			// 									"contentName" => "Introduction of Basic Math",
-			// 									"contentType" => "url",
-			// 								],
-			// 								[
-			// 									"contentId" => "2",
-			// 									"contentName" => "Complex Numbers",
-			// 									"contentType" => "video",
-			// 								]
-			// 							]
-			// 						],
-			// 						[
-			// 							"title" => "Chapter 2",
-			// 							"Completion_percentage" => "87",
-			// 							"contents" => [
-			// 								[
-			// 									"contentId" => "3",
-			// 									"contentName" => "Introduction of Basic Math",
-			// 									"contentType" => "url",
-			// 								],
-			// 								[
-			// 									"contentId" => "4",
-			// 									"contentName" => "Complex Numbers",
-			// 									"contentType" => "video",
-			// 								]
-			// 							]
-			// 						],
-			// 					]
-			// 				]
-			// 			],
-			// 		]
-			// 	]
-			// ];
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
