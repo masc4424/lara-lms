@@ -830,11 +830,7 @@ class StudentExaminationController extends Controller
 
                             $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
 
-
                         }
-
-
-
 
                     }
                                
