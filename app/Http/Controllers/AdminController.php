@@ -306,6 +306,12 @@ class AdminController extends Controller
             $this->data['active_courses'] = count(Course::getClientCourse());
             $this->data['active_terms'] = Terms::getClientTermsCount();
 
+            $this->data['new_active_terms'] = Terms::where('is_admission','y')->first();
+
+            // echo "<pre>";
+            // print_r($this->data['new_active_terms']);
+            // echo "</pre>";dd();
+
             $this->data['announcement_list'] = DB::table('adm_tran_announcements as ca')
                       ->join('users as u','u.id','ca.created_by')
                       ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
