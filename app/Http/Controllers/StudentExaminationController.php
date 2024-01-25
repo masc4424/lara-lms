@@ -1131,4 +1131,53 @@ class StudentExaminationController extends Controller
     
     }
 
+    public function questionPaperTemplateNumberEdit(Request $request,$examination_question_id=null)
+    {
+
+
+        if($request->isMethod('post')) {
+
+          $rule  =  array(
+            
+          );
+          $validator = Validator::make($request->all(),$rule);
+          if($validator->fails()) {
+            return response()->json(['status'=>0, 'message'=>$validator->errors()]);
+          } else {
+            DB::beginTransaction();
+            try {
+              $data = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->first();
+
+               $inputLableData = [
+         
+           'off_line_question_sl' => $request->off_line_question_sl
+          ];
+
+          //dd($inputLableData);
+              
+              ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->update($inputLableData);
+              
+              DB::commit();
+
+
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+            }
+            catch(Exception $e) {
+                dd($e);
+              DB::rollback(); 
+              return back();
+            }
+          }
+        } else {
+          $this->data['title'] = __('adminstaticword.Update').' number of question';
+          $this->data['row'] = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->first();//dd($this->data['row']);
+          $formHtml = view('front.question_paper_template.number_of_question_edit', $this->data)->render();
+          return \Response::json(['html'=>$formHtml, 'action'=>route('myexams.questionPaperTemplateNumberEdit',$examination_question_id)]);
+
+
+        }
+
+    
+    }
+
 }

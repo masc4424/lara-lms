@@ -10,6 +10,13 @@ use App\common\Utils;
 	<tr>
 		<td width="5%" style="vertical-align:top; text-align:left">
 			<b>{{$question->off_line_question_sl}}</b>
+
+
+			<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateNumberEdit',$question->examination_question_id)}}" style="color:#229cce;" data-title="{{ __('adminstaticword.question') }} {{ __('adminstaticword.number') }}">
+												<i class="fa fa-pen" aria-hidden="true" ></i>
+												</a>
+
+
 		</td>
 		<td width="75%" style="vertical-align:top; text-align:left">
 			{!! $question->question_txt !!}
