@@ -736,6 +736,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('bulkimport.blukImporTeacher');
 
+            Route::any('/blukexport/exporturl','BulkImportContoller@getexporturl')->name('blukexport.getexporturl');
+            Route::any('/blukexport/{slug}/{role}','BulkImportContoller@export')->name('blukexport.export');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
