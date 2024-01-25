@@ -106,7 +106,7 @@ hr.top-divider {
 
 						@foreach($off_line_question_lebel_id[$key][$key1] as $key2=>$off_line_question_lebel_id_val)
 
-							@if($off_line_question_lebel_id_val['contain']) <div class="d-flex parent"> @endif
+							
 
 							@if($off_line_question_lebel_id_val['lebel_txt'])
 
@@ -138,7 +138,7 @@ hr.top-divider {
 									<td width="10%" style="vertical-align:top; text-align:left">
 										
 									</td>
-									<td width="80%" style="vertical-align:top; text-align:right">
+									<td width="80%" style="vertical-align:top; text-align:left">
 										<span>{!! $off_line_question_lebel_id_val['contain'] !!}</span>
 										
 									</td>
