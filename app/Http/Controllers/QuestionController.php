@@ -721,6 +721,8 @@ class QuestionController extends Controller
         }
         DB::commit();
 
+        Utils::question_base64_imageconvert($insertId);
+
 
         
         if($request->categories == 'gq')
@@ -1123,7 +1125,14 @@ class QuestionController extends Controller
           ];
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
         }
+
+
         DB::commit();
+        //dd($question_id);
+
+        Utils::question_base64_imageconvert($question_id);
+
+
         
         if($sourse_from_id)
         {
@@ -1141,7 +1150,7 @@ class QuestionController extends Controller
 
       }
       catch(\Throwable  $e){ 
-       
+        dd($e);
         DB::rollback(); 
         return back();
       }

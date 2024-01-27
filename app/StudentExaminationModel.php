@@ -605,6 +605,7 @@ class StudentExaminationModel extends Model
 		,atq.question_hint_txt
 		,atq.paragraph_contain_id
 		,atq.question_type_id
+		,atq.question_type_label_id
 		,1 as sequence_number
 
 		,ateq.examination_question_id
