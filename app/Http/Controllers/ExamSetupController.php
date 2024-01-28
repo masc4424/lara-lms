@@ -49,6 +49,8 @@ use App\SectionModel;
 use App\OfflineQuestionLebel;
 use App\OfflineQuestionSerial;
 
+use App\Terms;
+use App\ProgramModel;
 
 
 class ExamSetupController extends Controller
@@ -615,6 +617,8 @@ class ExamSetupController extends Controller
  
   public function edit(Request $request,$examination_id)
   {
+
+
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks')->find($examination_id);
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
     if($request->ajax()) {
@@ -884,7 +888,7 @@ class ExamSetupController extends Controller
 
   public function examConfiguationAjax(Request $request)
   {
-
+   
     $this->data = array(
       'examination_name' => $request->examination_name,
       'exam_config_type' => $request->exam_config_type,
@@ -3677,6 +3681,9 @@ class ExamSetupController extends Controller
   }
 
   public function assignQuestionSelectionOffline(Request $request,$examination_id,$examination_configuration_details_id=null,$sl_id,$lable_id=null,$type=null){
+
+     
+
       $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
       $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -3685,6 +3692,7 @@ class ExamSetupController extends Controller
         
         if($type == 'new')
         {
+
           $examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
 
           $marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
@@ -3713,7 +3721,7 @@ class ExamSetupController extends Controller
             });
           }
 
-          $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+          $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
 
           $questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
           $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
@@ -3738,7 +3746,7 @@ class ExamSetupController extends Controller
           }
           if($request->input('question_type_id'))
           {
-            $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
+            $questions = $questions->where('adm_tran_question.question_type_label_id',$request->input('question_type_id'));
           }
           /*question label checking*/
           if($request->input('label0'))
@@ -3924,6 +3932,16 @@ class ExamSetupController extends Controller
       $this->data['library_list']=LibraryModel::getSelectOption();
 
       $this->data['examinations_list'] = ExaminationNameModel::getClientExaminationNameActive();
+
+
+
+
+
+
+
+
+      $this->data['term_list'] = Terms::getClientTerms();
+      $this->data['programs'] = ProgramModel::getClientProgram();
 
       $this->data['title']="Create new question paper";
       
