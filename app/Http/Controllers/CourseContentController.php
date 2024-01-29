@@ -229,11 +229,19 @@ class CourseContentController extends Controller
           try {
               $data = CourseStructureModel::findOrFail($request->id);
               $data->is_active = $request->status;
-              $data->save();
+              $return_saved = $data->save();
               $template = CourseTemplateModel::where('course_template_id', '=' ,$data->course_template_id)->first();
               DB::commit();
               $status_change = ['module'=> $template->name,'title'=>$data->title];
-              return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              //return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              if($data->is_active == 'y')
+              {
+                return response()->json(['success' => trans('flash.StatusActive', $status_change)]);
+              }
+              else
+              {
+                return response()->json(['success' => trans('flash.StatusInactive', $status_change)]);
+              }
           }   
           catch(Exception $e) {   
               DB::rollback(); 
