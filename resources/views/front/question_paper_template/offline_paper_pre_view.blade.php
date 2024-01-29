@@ -196,7 +196,7 @@ hr.top-divider {
 							<b><center><p>{{$off_line_question_lebel_id_val['add_on_opt']}}</p></center></b>
 							@endif
 						
-							@if($off_line_question_lebel_id_val['contain']) <div class="d-flex parent"> @endif
+							
 
 							@if($off_line_question_lebel_id_val['lebel_txt'])
 
@@ -264,7 +264,7 @@ hr.top-divider {
 										<td width="10%" style="vertical-align:top; text-align:left">
 											
 										</td>
-										<td width="80%" style="vertical-align:top; text-align:right">
+										<td width="80%" style="vertical-align:top; text-align:left">
 											<span>{!! $off_line_question_lebel_id_val['contain'] !!}</span>
 											
 										</td>
@@ -365,6 +365,9 @@ hr.top-divider {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
+			for(var instanceName in CKEDITOR.instances) {
+			CKEDITOR.instances[ instanceName ].updateElement();
+			}
       var data = $(form).serialize();
       $.ajax({
         url: $(form).attr('action'),

@@ -174,38 +174,89 @@ use App\common\Utils;
                                     <div class="row">
 
 
-                                      <div class="col-md-3 question">
-                                        <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Examination Name" style="width:100%">
-                                          <option value="">Examination Name</option>
-
-                                          @foreach($examinations_list as $key=>$value)
-                                          <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
-                                          @endforeach
-                                        
-                                        </select>
-                                      </div>
+                                    
 
 
-                                      <div class="col-md-3 question">
-                                        <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-                                          <option value="">Course</option>
+                                        <div class="col-md-3 mb-3">
+                                          
 
-                                          @foreach($course_list as $key=>$value)
-                                          <option value="{{$value->id}}">{{$value->title}}</option>
-                                          @endforeach
-                                        
-                                        </select>
-                                      </div>
-                                      <div class="col-md-3 question">
-                                        <select id="question_difficulty_id" name="question_difficulty_id" class="form-select select2" data-allow-clear="true" data-placeholder="Difficulty" style="width:100%">
-                                          <option value="">Difficulty</option>
-                                          @foreach($question_difficulty_option as $key=>$value)
-                                          <option value="{{$value->id}}">{{$value->name}}</option>
-                                          @endforeach
-                                        </select>
-                                      </div>
+                                          <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-next-id="examination_name_id" data-allow-clear="true" data-placeholder="Select Examinations" style="width:100%">
 
-                                      <div class="col-md-3 question">
+
+                                            <option value="">Select Examination Name</option>
+
+                                            @foreach($examinations_list as $value)
+                                              <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
+                                            @endforeach
+
+                                           
+                                          </select>
+                                        </div>
+
+                                      
+
+                                        <div class="col-md-3 mb-3">
+                                          
+
+                                          <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true" data-placeholder="Select term" style="width:100%" data-next-url="{{route('ajax.getProgramListByTerm')}}">
+
+
+                                            <option value="">Term</option>
+
+                                            @foreach($term_list as $value)
+                                              <option value="{{$value->term_id}}">{{$value->term_name}}</option>
+                                            @endforeach
+
+                                           
+                                          </select>
+                                        </div>
+
+
+
+                                        <div class="col-md-3 mb-3">
+                                          <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-allow-clear="true" data-placeholder="Select Programme" style="width:100%" data-next-url="{{route('ajax.program_term_course')}}">
+                                            <option value="">Programme</option>
+
+                                            @foreach($programs as $value)
+                                              <option value="{{$value->program_id}}">{{$value->name}}</option>
+                                            @endforeach
+
+
+                                           
+                                          </select>
+                                        </div>
+
+
+                                        <div class="col-md-3 mb-3">
+                                          <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="Course" data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}" question-type-url="{{route('ajax.getCourseQuestionType')}}" style="width:100%">
+                                            <option value="">Course</option>
+
+                                            @foreach($course_list as $value)
+                                              <option value="{{$value->id}}">{{$value->title}}</option>
+                                            @endforeach
+                                          </select>
+                                        </div>
+
+
+                                        <div id="dynamic_course_Structure_1">
+
+
+                                        </div>
+
+
+
+                                       
+
+
+                                      
+                                    </div>
+                                    <br>
+
+                                    <div class="row">
+
+                                
+
+                                     <div class="col-md-3 question">
                                         <select id="question_type_id" name="question_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Question Type" style="width:100%">
                                           <option value="">Question Type</option>
 
@@ -215,15 +266,7 @@ use App\common\Utils;
                                         
                                         </select>
                                       </div>
-                                    </div>
-                                    <br>
-
-                                    <div class="row">
-
-                                      <div class="col-md-3 question">
-                                        
-                                        <input type="text" name="marks" id="marks" value="" placeholder="marks" class="form-control" maxlength="30">
-                                      </div>
+                                     
                                       
 
                                       <div class="col-md-3 library d-none">
