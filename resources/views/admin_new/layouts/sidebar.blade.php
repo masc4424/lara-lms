@@ -29,7 +29,7 @@
   @endif
 
 
-  @if(permissionCheck(['client.index','All Permission']))
+  @if(permissionCheck(['client.index']))
 
   <li class="menu-item {{ Nav::hasSegment('client-index') }}">
     <a href="{{route('client.index')}}" class="menu-link">

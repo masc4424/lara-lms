@@ -75,10 +75,7 @@ class ProgramController extends Controller
         return null;
       }        
     } else {
-      if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+     
       return view(view_admin.'.course_program.index');
     }
   }
@@ -92,10 +89,7 @@ class ProgramController extends Controller
 
   public function create(Request $request)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.program.create')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
+  
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
@@ -142,10 +136,7 @@ class ProgramController extends Controller
   */
 
   public function update(Request $request, $id) {
-    if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
+ 
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
@@ -596,10 +587,7 @@ class ProgramController extends Controller
    */
   public function change_status(Request $request)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
-		{
-			return response()->json(['error' => trans('flash.NoPermission')]);
-		}
+   
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',
@@ -632,10 +620,7 @@ class ProgramController extends Controller
    */
   public function delete(Request $request, $id)
   {
-		// if(!(Gate::check('All Permission') || Gate::check('course.program.delete')))
-		// {
-		// 	return response()->json(['error' => trans('flash.NoPermission')]);
-		// }
+	
     if($request->ajax()) {
       DB::beginTransaction();
 			try {
@@ -714,10 +699,7 @@ class ProgramController extends Controller
         return null;
       }        
     } else {
-      if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+   
       $this->data['active_term'] = Terms::getClientTerms(Auth::User()->client_id);
       $this->data['program_term'] = Terms::getProgramTerms($id);
       $this->data['programs'] = ProgramModel::getClientProgram();

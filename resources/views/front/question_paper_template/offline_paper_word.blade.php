@@ -1,3 +1,9 @@
+@php
+
+use App\common\Utils;
+
+@endphp
+
 <!DOCTYPE html>
 <head>
 <meta name="csrf-token" content="{{csrf_token()}}">
@@ -72,7 +78,13 @@ hr.top-divider {
 <div class="container">
 	<div id="exportContent">
 
-	{!! $examination_info->instruction !!}
+
+	{!!   preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $examination_info->instruction)  !!}
+
+
+                      
 
 	<div class="row mt-3">
 		<div class="col-md-12">

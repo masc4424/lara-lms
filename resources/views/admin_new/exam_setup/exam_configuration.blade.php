@@ -9,7 +9,7 @@ $grace_time = $have_grace_time == 'off' ? 'off' : ($exam_info ? $exam_info->grac
 $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 @endphp
 
-<div class="card mt-3 py-2 px-2">
+<div class="card mt-3 py-2 px-2 online_off_line">
 	<div class="row g-1">
 		<div class="col-md-4 col-xs-12">
 			<div class="card m-1">
@@ -68,7 +68,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 	}
 	@endphp
 	@if($schedule_type != 'nt')
-	<div class="card mt-3 py-2 px-3">
+	<div class="card mt-3 py-2 px-3 online_off_line">
 		<div class="row">
 			<div class="col-md-6 col-xs-12">
 				<div class="card m-1">
@@ -252,26 +252,28 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 						@endforeach
 					</select>
 				</div>
-				<div class="{{$class}} col-xs-12">
+				
+				<div class="{{$class}} col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
 					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder=""/>
 				</div>
-				<div class="{{$class}} col-xs-12">
+				<div class="{{$class}} col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
 					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="text" class="form-control" placeholder="" required />
 				</div>
-				<div class="{{$class}} col-xs-12">
+				<div class="{{$class}} col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
 					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" required />
 				</div>
 				@if($exam_template_type != 'snt')
-				<div class="col-md-2 col-xs-12">
+				<div class="col-md-2 col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Duration')}} {{__('adminstaticword.InMinutes')}} <span class="text-danger">*</span></label>
 					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[{{$i}}]" id="duration" class="form-control" placeholder="" required>
 				</div>
 				@endif
+				
 			</div>
-			<div class="row mt-4">
+			<div class="row mt-4 online_off_line">
 				<div class="col-md-6 col-xs-12 negative-marks-container">
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
@@ -309,7 +311,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 					</div>
 				</div>
 			</div>
-			<div class="row mt-4">
+			<div class="row mt-4 online_off_line">
 				<div class="col-md-6 col-xs-12 same-marks-container">
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
