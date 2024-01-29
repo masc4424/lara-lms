@@ -161,7 +161,7 @@ class CourseStructureHelper
     public static function get_structure_tree_api($templates, $structures, $contents, $structureId=0, $templateId=0) 
     {
         try{
-            $data = array();
+            $data = NULL;
             foreach($templates as $template)
             {
                 if($template->parent_course_template_id == $templateId)
@@ -174,7 +174,7 @@ class CourseStructureHelper
             {
                 if($structure->parent_course_structure_id == $structureId)
                 {
-                    $courseContent = array();
+                    $courseContent = NULL;
                     if($structure->is_leaf_node=='y')
                     {
                         foreach($contents as $content) {
