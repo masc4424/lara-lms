@@ -196,10 +196,7 @@ class QuestionController extends Controller
         }        
       } 
       else {
-        if(!(Gate::check('All Permission') || Gate::check('question.index')))
-        {
-          return redirect()->back()->withErrors(trans('flash.NoPermission'));
-        }
+    
 
 
         $this->data['programs'] = ProgramModel::getClientProgram();
@@ -721,6 +718,8 @@ class QuestionController extends Controller
         }
         DB::commit();
 
+        Utils::question_base64_imageconvert($insertId);
+
 
         
         if($request->categories == 'gq')
@@ -1123,7 +1122,14 @@ class QuestionController extends Controller
           ];
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
         }
+
+
         DB::commit();
+        //dd($question_id);
+
+        Utils::question_base64_imageconvert($question_id);
+
+
         
         if($sourse_from_id)
         {
@@ -1141,7 +1147,7 @@ class QuestionController extends Controller
 
       }
       catch(\Throwable  $e){ 
-       
+        dd($e);
         DB::rollback(); 
         return back();
       }

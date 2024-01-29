@@ -51,7 +51,15 @@
 				<i class="ti ti-chevron-right"></i>
 			</div>
 			<div class="step" data-target="#personal-info-validation">
+
+				@if($per_info->exam_method == 'off')
+
 				<a href="{{route('myexams.questionPaperTemplate',[$per_info->examination_id,'preview'])}}" class="step-trigger" aria-selected="false">
+				@else
+
+				<a href="{{route('exam_setup.assignQuestionSelection',[$per_info->examination_id])}}" class="step-trigger" aria-selected="false">
+				@endif	
+					
 					<span class="bs-stepper-circle">2</span>
 					<span class="bs-stepper-label">
 						<span class="bs-stepper-title">{{ __('adminstaticword.add_questions') }}</span>
@@ -106,11 +114,11 @@
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="exam_method" id="online_exam" value="on" {{$per_info->exam_method == 'on' ? 'checked' : ''}}>
+									<input class="form-check-input online_off_line_exam" type="radio" name="exam_method" id="online_exam" value="on" {{$per_info->exam_method == 'on' ? 'checked' : ''}}>
 									<label class="form-check-label" for="online_exam">{{ __('adminstaticword.Online') }} {{ __('adminstaticword.Exam') }}</label>
 								</div>
 								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="exam_method" id="offline_exam" value="off" {{$per_info->exam_method == 'off' ? 'checked' : ''}}>
+									<input class="form-check-input online_off_line_exam" type="radio" name="exam_method" id="offline_exam" value="off" {{$per_info->exam_method == 'off' ? 'checked' : ''}}>
 									<label class="form-check-label" for="offline_exam">{{ __('adminstaticword.Offline') }} {{ __('adminstaticword.Exam') }}</label>
 								</div>
 							</div>
@@ -199,7 +207,9 @@
 			</div>
 		</div>
 	</div>
-	<div id="exam_configuration"></div>
+	<div id="exam_configuration">
+		
+	</div>
 </form>
 
 @endsection
@@ -207,6 +217,46 @@
 <script type="text/javascript">
 var route_template = "{{route('exam_setup.template')}}?";
 var route_exam_config = '{!! $exam_config_ajax_url !!}';
+
+
+$('.online_off_line_exam').on('change',function(){
+
+	var online_off_line_exam = $(this).val();
+
+	console.log(online_off_line_exam);
+
+	if(online_off_line_exam == 'off')
+	{
+		$('.online_off_line').hide();
+	}
+	else
+	{
+		$('.online_off_line').show();
+	}
+	
+});
+
+
+function offlinehideShow()
+{
+
+	var online_off_line_exam = $('input[name="exam_method"]:checked').val();
+
+	console.log(123);
+
+
+	if(online_off_line_exam == 'off')
+	{
+		$('.online_off_line').hide();
+	}
+	else
+	{
+		$('.online_off_line').show();
+	}
+
+}
+
+
 </script>
 <script src='{{asset(theme."assets/page/exam_configuration.js?v=".time())}}'></script>
 @endsection  

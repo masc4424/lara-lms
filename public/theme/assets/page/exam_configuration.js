@@ -116,6 +116,7 @@ function getConfigurationData() {
 			{
 				exam_configuration_container.html(result.html);
 				initConfigurationJS();
+				offlinehideShow();
 			}
 			else
 			{

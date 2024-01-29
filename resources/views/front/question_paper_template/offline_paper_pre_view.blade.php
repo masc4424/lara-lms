@@ -365,6 +365,9 @@ hr.top-divider {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
+			for(var instanceName in CKEDITOR.instances) {
+			CKEDITOR.instances[ instanceName ].updateElement();
+			}
       var data = $(form).serialize();
       $.ajax({
         url: $(form).attr('action'),
