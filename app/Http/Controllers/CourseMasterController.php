@@ -157,11 +157,7 @@ class CourseMasterController extends Controller
 
 
       } else {
-          if(!(Gate::check('All Permission') || Gate::check('course.index')))
-          {
-              return redirect()->back()->withErrors(trans('flash.NoPermission'));
-          }
-     
+          
           return view(view_admin.'.course_master.index');
       }
     }
@@ -404,10 +400,7 @@ class CourseMasterController extends Controller
    */
   public function change_status(Request $request)
   {
-		// if(!(Gate::check('All Permission') || Gate::check('course.edit')))
-		// {
-		// 	return response()->json(['error' => trans('flash.NoPermission')]);
-		// }
+	
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',
@@ -706,11 +699,7 @@ class CourseMasterController extends Controller
 
   public function view_content(Request $request, $id, $cid)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.structure')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
-
+   
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                           ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                           ->where('course_structure_content_session_id', '=' ,$cid)

@@ -64,7 +64,7 @@ class UserController extends Controller
         try {
           sleep(1);
           $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                        ->join('adm_trn_employee_details as ed','ed.user_id','users.id')
+                        //->join('adm_trn_employee_details as ed','ed.user_id','users.id')
                         ->join('roles as r','r.id','mhr.role_id')
                         ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                         ->where('users.is_deleted','n')
@@ -89,8 +89,8 @@ class UserController extends Controller
           }          
           $users =$users->orderBy('users.fname');
           $users =$users->groupBy('users.id')
-          ->select('users.*','ed.employee_id')
-          ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name");
+          ->select('users.*')
+          ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name,1 as employee_id");
           return DataTables::of($users)
             ->addIndexColumn()
             ->addColumn('full_name', function($row){

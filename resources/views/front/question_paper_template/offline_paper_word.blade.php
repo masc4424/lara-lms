@@ -79,9 +79,12 @@ hr.top-divider {
 	<div id="exportContent">
 
 
-	{!!   Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+	{!!   preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
                       '<img$1height="$3" width="$5"$6>',
-                      $examination_info->instruction)  ))!!}
+                      $examination_info->instruction)  !!}
+
+
+                      
 
 	<div class="row mt-3">
 		<div class="col-md-12">

@@ -346,17 +346,21 @@ class TermsController extends Controller
 	    }
 	    else
 	    {
-	    	$question_text = DB::select("SELECT * FROM `adm_tran_question` WHERE `question_txt` LIKE '%base64%'");
+	    	$question_text_limit = DB::select("SELECT question_id FROM `adm_tran_question` WHERE `question_txt` LIKE '%base64%'");
 	    }
 		
 	    
 
 
-	    foreach($question_text as $key=>$value)
+	    foreach($question_text_limit as $key=>$value)
 	    {
 
 	    	/*question table base64 imge update*/
-	    	$question_txt = Utils::base64_decode_image($value->question_txt,$value->question_id);
+
+	    	$question_text = DB::select("SELECT * FROM `adm_tran_question` WHERE question_id = ".$value->question_id." and `question_txt` LIKE '%base64%'");
+
+
+	    	$question_txt = Utils::base64_decode_image($question_text[0]->question_txt,$value->question_id);
 
 
 

@@ -88,7 +88,7 @@
             <div class="col-md-3 mb-3">
               
 
-                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true" data-placeholder="Select term" style="width:100%" data-next-url="{{route('ajax.getProgramListByTerm')}}">
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true" data-placeholder="Select term" style="width:100%" data-next-url="{{route('ajax.getProgramListByTerm')}}">
 
 
                 <option value="">Term</option>
@@ -127,10 +127,10 @@
             </div>
 
 
-          <div id="dynamic_course_Structure_1">
+            <div id="dynamic_course_Structure_1">
 
 
-          </div>
+            </div>
 
            
          
