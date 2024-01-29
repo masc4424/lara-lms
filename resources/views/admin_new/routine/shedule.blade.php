@@ -120,7 +120,7 @@
 
 
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('routine.route_schedule')}}" data-page="{{__('adminstaticword.Term')}}">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('routine.route_schedule')}}" data-page="{{__('adminstaticword.Routine')}} {{__('adminstaticword.Schedule')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>

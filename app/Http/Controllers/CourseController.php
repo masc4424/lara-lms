@@ -185,10 +185,7 @@ class CourseController extends Controller
         return null;
       }        
       } else {
-          if(!(Gate::check('All Permission') || Gate::check('course.index')))
-          {
-              return redirect()->back()->withErrors(trans('flash.NoPermission'));
-          }
+        
        
           $this->data['programs'] = ProgramModel::getClientProgram();
           $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);  
@@ -205,10 +202,7 @@ class CourseController extends Controller
 
     public function create(Request $request)
     {
-      // if(!(Gate::check('All Permission') || Gate::check('course.create')))
-      // {
-      //   return response()->json(['error' => trans('flash.NoPermission')]);
-      // }
+     
       if($request->isMethod('post')) {
         $rule  =  array(
           'title' => 'required',
@@ -800,7 +794,8 @@ class CourseController extends Controller
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Settings')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title]));
-            return redirect()->route('course.edit', $id);
+            //return redirect()->route('course.index', $id);
+            return redirect()->route('course.index');
           }
           catch(Exception $e) {
             DB::rollback(); 
@@ -872,10 +867,7 @@ class CourseController extends Controller
    */
   public function change_status(Request $request)
   {
-		// if(!(Gate::check('All Permission') || Gate::check('course.edit')))
-		// {
-		// 	return response()->json(['error' => trans('flash.NoPermission')]);
-		// }
+	
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',

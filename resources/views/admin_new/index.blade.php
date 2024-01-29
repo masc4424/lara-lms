@@ -127,17 +127,22 @@ use Carbon\Carbon;
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
+            <a href="{{route('course.create_active_course',$new_active_terms->term_id)}}">
             <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$active_terms}}</h4>
-                <p class="mb-0 fw-medium">Active Terms</p>
+                <p class="mb-0 fw-medium text-body">Active Terms</p>
               </div>
+
+              
+
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
-                  <a href="{{route('terms.index')}}"><i class="ti-md ti ti-calendar-plus text-body"></i></a>
+                  <a href="{{route('course.create_active_course',$new_active_terms->term_id)}}"><i class="ti-md ti ti-calendar-plus text-body"></i></a>
                 </span>
               </span>
             </div>
+            </a>
           </div>
         </div>
       </div>  
