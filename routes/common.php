@@ -427,6 +427,8 @@ Route::any('/getDefaultQuestionPaperFormate', 'AjaxController@getDefaultQuestion
 
 Route::any('/getHierarchTagging', 'AjaxController@getHierarchTagging')->name('ajax.getHierarchTagging');
 
+Route::any('/getCourseQuestionType', 'AjaxController@getCourseQuestionType')->name('ajax.getCourseQuestionType');
+
 Route::any('/getCourseStructChildOpt', 'AjaxController@getCourseStructChildOpt')->name('ajax.getCourseStructChildOpt');
 
 Route::any('/getGroupStructure', 'AjaxController@getGroupStructure')->name('ajax.getGroupStructure');

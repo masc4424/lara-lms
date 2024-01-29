@@ -10,6 +10,11 @@ use Session;
 use Carbon\Carbon;
 
 
+use App\QuestionModel;
+use App\QuestionOptionModel;
+use App\ParagraphContainModel;
+
+
 
 class Utils
 {
@@ -141,6 +146,197 @@ class Utils
 		
 
 	}
+
+	public static function lastRemovePTag($string)
+	{
+		$inputString = $string;
+
+		// Find the position of the last </p>
+		$firstPos = strpos($inputString, '<p>');
+	
+
+
+		if ($firstPos !== false) {
+
+			$inputString = substr_replace($inputString, '', $firstPos, strlen('<p>'));
+
+			$lastPosition = strrpos($inputString, '</p>');
+
+
+			if ($lastPosition !== false) {
+			
+				$outputString = substr_replace($inputString, '', $lastPosition, strlen('</p>'));
+
+				return($outputString);
+
+			} else {
+			
+				return ($inputString);
+			}
+		}
+
+		 else {
+		// No </p> found in the string
+		return ($inputString);
+		}
+	}
+
+
+	public static function replaceFirstAndLast($string) {
+	    $firstPos = strpos($string, '<p>');
+	   $lastPosition = strrpos($string, '</p>');
+
+
+	    if ($firstPos !== false && $lastPosition !== false) {
+	        // Replace the first occurrence
+	        //$string = substr_replace($string, '', $firstPos, strlen('<p>'));
+
+
+	        // Replace the last occurrence
+	       // $string = substr_replace($string, '',3, strlen('</p>'));
+	        //dd($string);
+	        //$string = substr_replace($inputString, '', $lastPosition, strlen('</p>'));
+
+	          $outputString = substr_replace($string, '', $lastPosition, strlen('</p>'));
+	    }
+
+	    return $outputString;
+	}
+
+
+	public static function base64_decode_image($data=null,$image_name=null)
+	{
+
+
+		if($data)
+		{
+
+			// dd($data);
+			// $data ="";
+			// Step 1: Retrieve CKEditor content from the form
+			$ckeditorContent = $data;
+
+			// Step 2: Parse the content to extract base64-encoded images
+			preg_match_all('/<img[^>]+src="data:image\/([^";]+);base64,([^"]+)"/', $ckeditorContent, $matches, PREG_SET_ORDER);
+
+			foreach ($matches as $match) {
+			// Extract the image format and base64 data
+			$imageFormat = $match[1];
+			$base64Data = $match[2];
+
+			$image_name = $image_name.'_'.rand(4,999999);
+			$output_file=public_path()."/ckeditor/con-".$image_name.'.'.$imageFormat;
+			$ifp = fopen( $output_file, "wb" );
+			$data = base64_decode($base64Data);
+			fwrite( $ifp, $data);
+			fclose( $ifp );
+
+			$url = asset('ckeditor/con-'.$image_name.'.'.$imageFormat);
+
+			$ckeditorContent = str_replace($match[0], '<img src="' . $url . '"', $ckeditorContent);
+
+			return($ckeditorContent);
+			
+			}
+
+
+
+
+
+			/*
+			$student_photo=base64_decode($data);
+			$image_name = 1;
+			$output_file=public_path()."/ckeditor/".$image_name."-tmp.png";
+			$ifp = fopen( $output_file, "wb" );
+			$data = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '',$data));
+			fwrite( $ifp, $data);
+			fclose( $ifp );
+
+			dd('ok');*/
+		}
+		else
+		{
+			return true;
+		}
+	
+	}
+
+
+	public static function question_base64_imageconvert($question_id = null)
+	{
+
+
+	    if($question_id){
+
+	    	$question_text = DB::select("SELECT * FROM `adm_tran_question` WHERE question_id = ".$question_id." and `question_txt` LIKE '%base64%'");
+
+
+
+			foreach($question_text as $key=>$value)
+			{
+
+			/*question table base64 imge update*/
+			$question_txt = Utils::base64_decode_image($value->question_txt,$value->question_id);
+
+
+
+			QuestionModel::where('question_id',$value->question_id)->update(['question_txt'=>$question_txt]);
+
+			}	
+
+	    }
+	  
+
+	  
+
+    	/*option table base64 imge update*/
+
+	    if($question_id){
+
+	    	$question_option_value = DB::select("SELECT * FROM `adm_tran_question_option` WHERE question_id = ".$question_id." and  `option_value` LIKE '%base64%'");
+
+	    		foreach($question_option_value as $key1=>$value1)
+    		{
+
+				$question__option_txt = Utils::base64_decode_image($value1->option_value,$question_id.'_'.$value1->question_option_id);
+
+				QuestionOptionModel::where('question_option_id',$value1->question_option_id)->update(['option_value'=>$question__option_txt]);
+    		}
+
+	    }
+	   
+
+
+    
+
+    	/*contain table base64 imge update*/
+
+    	$contain_value = array(); 
+
+    	if($question_id){
+
+    		$question_text = DB::select("SELECT * FROM `adm_tran_question` WHERE question_id = ".$question_id." and paragraph_contain_id is not null and `question_txt` LIKE '%base64%'");
+
+    		foreach($question_text as $kk=>$question_text_val)
+    		{
+    			$contain_value =  DB::select("SELECT * FROM `adm_tran_paragraph_contain` WHERE paragraph_contain_id = ".$question_text_val->paragraph_contain_id." and `contain` LIKE '%base64%'");
+    		}
+
+    		foreach($contain_value as $key2=>$value2)
+    		{
+
+				$contain_txt = Utils::base64_decode_image($value2->contain,$value->question_id.'_'.$value2->paragraph_contain_id);
+
+				ParagraphContainModel::where('paragraph_contain_id',$value2->paragraph_contain_id)->update(['contain'=>$contain_txt]);
+    		}	
+
+	    }
+	  
+    
+	  	return true;
+
+    
+	} 
 
 	
 

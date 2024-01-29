@@ -96,14 +96,87 @@ $(function () {
 
 
   $(document).on('click', '#search', function() {
+
+    if($('[data-parent="0"]').length>0)
+    {
+      var fls0 = $('[data-parent="0"]').attr('id');
+      var label0 = $('#'+fls0).val();
+
+      var label1 = '';
+      var label2 = '';
+      var label3 = '';
+      var label4 = '';
+      var label5 = '';
+      var label6 = '';
+      var label7 = '';
+
+      if($('[data-parent="0"]').attr('data-child') > 0)
+      {
+        var fls1 = 'label_1_'+$('#'+fls0).attr('data-child');
+        label1 = $('#'+fls1).val();
+
+        if($('#'+fls1).attr('data-child')>0)
+        {
+        var fls2 = 'label_1_'+$('#'+fls1).attr('data-child');
+        label2 = $('#'+fls2).val();
+
+        if($('#'+fls2).attr('data-child')>0)
+        {
+        var fls3 = 'label_1_'+$('#'+fls2).attr('data-child');
+        label3 = $('#'+fls3).val();
+
+
+        if($('#'+fls3).attr('data-child')>0)
+        {
+        var fls4 = 'label_1_'+$('#'+fls3).attr('data-child');
+        label4 = $('#'+fls4).val();
+
+
+        if($('#'+fls4).attr('data-child')>0)
+        {
+        var fls5 = 'label_1_'+$('#'+fls4).attr('data-child');
+        label5 = $('#'+fls5).val();
+
+        if($('#'+fls5).attr('data-child')>0)
+        {
+        var fls6 = 'label_1_'+$('#'+fls5).attr('data-child');
+        label6 = $('#'+fls6).val();
+
+        if($('#'+fls6).attr('data-child')>0)
+        {
+
+        var fls7 = 'label_1_'+$('#'+fls6).attr('data-child');
+        label7 = $('#'+fls7).val();
+        }
+        }
+        }
+        }
+        }
+
+        }
+
+      }
+    }
+
     config2.data = {
  
       course_id : $('#course_id').val(),
       question_difficulty_id : $('#question_difficulty_id').val(),
       question_type_id : $('#question_type_id').val(),
-      marks : $('#marks').val(),
+     
       library_id : $('#library_id').val(),
       examination_name_id : $('#examination_name_id').val(),
+
+      label0 : label0,
+      label1 : label1,
+      label2 : label2,
+      label3 : label3,
+
+      label4 : label4,
+      label5 : label5,
+      label6 : label6,
+      label7 : label7,
+      
     
       datatable:true
     };
@@ -448,7 +521,7 @@ $(document).on('click', '.question_id_cls', function(e){
   offline_question_assign_url = $('#offline_question_assign').val(),
   weitage = $('.weitage_'+question_id).val();
 
-  if(sl_no == ''){
+  /*if(sl_no == ''){
     Swal.fire({
       title: 'Warning',
       html:  "Please enter serial no.",
@@ -459,7 +532,7 @@ $(document).on('click', '.question_id_cls', function(e){
       buttonsStyling: false
     });
     return false;
-  }
+  }*/
   $.ajax({
       url: offline_question_assign_url,
       data: {
@@ -509,6 +582,133 @@ $(document).on('click', '.question_id_cls', function(e){
     });
 
 
+});
+
+
+
+/*get hierarch_tagging*/
+$('.hierarch_tagging').on('change',function() {
+  var hierarch_tagging = $(this);
+  var row = $(this).attr('data-row');
+
+  $('#dynamic_course_Structure_'+row).html('');
+
+  var dataSet = '';
+
+  var course_id = $(this).val();
+ 
+  //var urlLike = "{{route('ajax.getHierarchTagging')}}";
+  var urlLike = $(this).attr('next-url');
+  var url = $(this).attr('question-type-url');
+  console.log(url);
+
+  if(course_id)
+  {
+
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"GET",
+      url: urlLike,
+      data: {course_id:course_id,row:row},
+      success:function(data) {
+        
+       $('#dynamic_course_Structure_'+row).append(data);
+        
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        console.log(XMLHttpRequest);
+      }
+    });
+
+    $('#question_type_id').empty();
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"GET",
+      url: url,
+      data: {course_id:course_id,row:row},
+      success:function(data) {
+        
+
+      $('#question_type_id').append('<option value="" selected>Select a Option</option>');
+      $.each(data, function(i, v){
+      $('#question_type_id').append('<option value="'+v.question_type_label_id+'">'+v.name+'</option>');
+      });
+       //$('#dynamic_course_Structure_'+row).append(data);
+        
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        console.log(XMLHttpRequest);
+      }
+    });
+
+
+  }
+
+});
+
+
+
+/*Course structure label changing*/
+$('.dynamic_course_Structure_1').on('change','.course_struct_opt',function() {
+  var course_struct_opt = $(this);
+  var row = $(this).attr('data-row');
+  console.log(row);
+
+  var child = $(this).attr('data-child');
+  var first_child = child;
+  var parent = $(this).attr('data-parent');
+  var course_template_id = $(this).attr('data-course_template_id');
+  var course_id = $(this).attr('data-course');
+
+  var parent_course_structure_id = $(this).val();
+
+  var child_id_val_opt = 'label_'+row+'_'+child;
+
+  var child_id_val = 'label_'+row+'_'+child;
+
+
+  /*Empty child label option*/
+
+  var fb = 0;
+  while(child != 0)
+  {
+  
+    $('#'+child_id_val).empty();
+    child = $('#'+child_id_val).attr('data-child');
+    child_id_val = 'label_'+row+'_'+child;
+    
+    /*fource brack*/
+    /*
+    fb = fb+1;
+    if(fb == 7)
+    {
+      child = 0;
+    }*/
+  }
+ 
+  var urlLike = "{{route('ajax.getCourseStructChildOpt')}}";
+  $.ajax({
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"GET",
+    url: urlLike,
+    data: {course_id:course_id,child:first_child,parent_course_structure_id:parent_course_structure_id},
+    success:function(data) {
+      $('#'+child_id_val_opt).append('<option value="" selected>Select a Option</option>');
+      $.each(data, function(i, v){
+          $('#'+child_id_val_opt).append('<option value="'+v.course_structure_id+'">'+v.title+'</option>');
+        });
+      
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      console.log(XMLHttpRequest);
+    }
+  });
 });
 
 });

@@ -6,6 +6,9 @@ use App\Bulkimportdetail;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
+
 class Bulkimport implements ToModel,WithHeadingRow
 {
     public function model(array $row)
@@ -19,7 +22,7 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c3' => $row['last_name'],
             'c4' => $row['gender'],
             'c5' => $row['email'],
-            'c6' => $row['mobile_no'],
+            'c6' => $row['mobile'],
             'c7' => $row['date_of_birth'],
             'c8' => $row['role'],
             'c9' => $row['employee_id'],

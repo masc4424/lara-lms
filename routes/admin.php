@@ -11,7 +11,7 @@ use App\Course;
 
 
 
-Route::any('/test','TermsController@test')->name('terms.test');
+Route::any('/test/{question_id?}','TermsController@test')->name('terms.test');
 
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
@@ -30,6 +30,9 @@ Route::any('/question-paper/{id}/{type}','StudentExaminationController@questionP
 
 Route::any('/question-paper_sl/{off_line_question_sl_id}','StudentExaminationController@questionPaperTemplateSlEdit')->name('myexams.questionPaperTemplateSlEdit');
 Route::any('/question-paper_label/{off_line_question_lebel_id}','StudentExaminationController@questionPaperTemplateLabelEdit')->name('myexams.questionPaperTemplateLabelEdit');
+
+
+Route::any('/question-paper_number/{examination_question_id}','StudentExaminationController@questionPaperTemplateNumberEdit')->name('myexams.questionPaperTemplateNumberEdit');
 
 
 
@@ -792,6 +795,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/blukImportConfiguration_ONE/{slug?}','BulkImportContoller@blukImportConfiguration_ONE')->name('bulkimport.blukImportConfiguration_ONE');
             Route::any('/getBulkImportSubmit_ONE','BulkImportContoller@getBulkImportSubmit_ONE')->name('bulkimport.getBulkImportSubmit_ONE');
 
+            Route::any('/blukexport/exporturl','BulkImportContoller@getexporturl')->name('blukexport.getexporturl');
+            Route::any('/blukexport/{slug}/{role}','BulkImportContoller@export')->name('blukexport.export');
 
         });
 

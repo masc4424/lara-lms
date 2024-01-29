@@ -1,10 +1,11 @@
+<!DOCTYPE html>
 @php
 $language = Session::get('changed_language'); //or 'english' //set the system language
 $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
 $met = App\Setting::first();
 @endphp
 
-<!DOCTYPE html>
+<html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
 <head>
 <meta name="csrf-token" content="{{csrf_token()}}">
 <title>Question Paper Preview | {{ $project_title ?? '' }}</title>
@@ -24,7 +25,12 @@ $met = App\Setting::first();
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/core.css")}}' />
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/theme-default.css")}}' />
 
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/animate-css/animate.css")}}' />
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.css")}}' />
+
 <!-- Page CSS -->
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' /> 	
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.css")}}' />
 <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
 
 <!-- Helpers -->
@@ -136,27 +142,47 @@ hr.top-divider {
 
 						
 						@if($question_new_val['question_sl_txt'])
-						<div class="d-flex align-items-center justify-content-between">
+						
 
-							<strong>{!! $question_new_val['question_sl_txt'] !!}</strong>
-
-							 <span>{!! $question_new_val['marks_division'] !!}
-
-							 	
-
+						<table width="100%">
+							<tr>
 								
-
+								<td width="80%" style="vertical-align:top; text-align:left">
+									<strong>{!! $question_new_val['question_sl_txt'] !!}</strong>
+								</td>
+								<td width="20%" style="vertical-align:top; text-align:right">
+								 <span>{!! $question_new_val['marks_division'] !!}</span>
 
 								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
-									 	<i class="fa fa-pen" aria-hidden="true" ></i>
-									 </a>
+								 	<i class="fa fa-pen" aria-hidden="true" ></i>
+								 </a>
 
-								<a href="{{ route('exam_setup.removeExamQuestionSl',$question_new_val['off_line_question_sl_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+									<a href="{{ route('exam_setup.removeExamQuestionSl',$question_new_val['off_line_question_sl_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+									
+								</td>
+							</tr>
+						</table>
 
-							 </span>
+						@else
 
+						<table width="100%">
+							<tr>
+								
+								<td width="80%" style="vertical-align:top; text-align:left">
+									<strong>.........</strong>
+								</td>
+								<td width="20%" style="vertical-align:top; text-align:right">
+								 <span></span>
 
-						</div>
+								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+								 	<i class="fa fa-pen" aria-hidden="true" ></i>
+								 </a>
+
+									<a href="{{ route('exam_setup.removeExamQuestionSl',$question_new_val['off_line_question_sl_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+									
+								</td>
+							</tr>
+						</table>
 
 						@endif
 						
@@ -170,47 +196,82 @@ hr.top-divider {
 							<b><center><p>{{$off_line_question_lebel_id_val['add_on_opt']}}</p></center></b>
 							@endif
 						
-							@if($off_line_question_lebel_id_val['contain']) <div class="d-flex parent"> @endif
+							
 
 							@if($off_line_question_lebel_id_val['lebel_txt'])
 
 
 
-							   <div class="d-flex align-items-center justify-content-between">
+							  <table width="100%">
+									<tr>
+										
+										<td width="80%" style="vertical-align:top; text-align:left">
+											<strong>{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</strong>
+										</td>
+										<td width="20%" style="vertical-align:top; text-align:right">
+											<span>
+												{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}
 
-								<strong>{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</strong>
-
-								 <span>
-
-								 	{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}
-
-									 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
-									 	<i class="fa fa-pen" aria-hidden="true" ></i>
-									 </a>
-
-
-
-
+												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+												<i class="fa fa-pen" aria-hidden="true" ></i>
+												</a>
 
 
+												<a href="{{ route('exam_setup.removeExamQuestionLebel',$off_line_question_lebel_id_val['off_line_question_lebel_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+
+											</span>
+											
+										</td>
+									</tr>
+								</table>
+
+								@else
+
+								<table width="100%">
+									<tr>
+										
+										<td width="80%" style="vertical-align:top; text-align:left">
+											<strong>-------</strong>
+										</td>
+										<td width="20%" style="vertical-align:top; text-align:right">
+											<span>
+											
+
+												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+												<i class="fa fa-pen" aria-hidden="true" ></i>
+												</a>
+
+
+												<a href="{{ route('exam_setup.removeExamQuestionLebel',$off_line_question_lebel_id_val['off_line_question_lebel_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+
+											</span>
+											
+										</td>
+									</tr>
+								</table>
 
 
 
 
-
-									<a href="{{ route('exam_setup.removeExamQuestionLebel',$off_line_question_lebel_id_val['off_line_question_lebel_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
-
-
-								 </span>
-
-
-							   </div>
 						   @endif
 
 							@if($off_line_question_lebel_id_val['contain'])
-							<div class="question-passage">
-								{!! $off_line_question_lebel_id_val['contain'] !!}
-							</div>
+						
+
+								<table width="100%">
+									<tr>
+										
+										<td width="10%" style="vertical-align:top; text-align:left">
+											
+										</td>
+										<td width="80%" style="vertical-align:top; text-align:left">
+											<span>{!! $off_line_question_lebel_id_val['contain'] !!}</span>
+											
+										</td>
+									</tr>
+								</table>
+
+
 							@endif
 
 						
@@ -225,9 +286,13 @@ hr.top-divider {
 						
 							</div>
 							@endforeach
+							<label>
 
 							<a href="{{route('exam_setup.assignQuestionSelectionOffline',[$examination_info->examination_id,$examination_question_groups_val->examination_configuration_details_id,$question_new_val['off_line_question_sl_id'],$off_line_question_lebel_id_val['off_line_question_lebel_id']])}}" class="float-end text-danger m-5"><i class="fa fa-link"></i> Add  New Question In This Position  </a>
+
+							</label>
 						@endforeach
+
 					@endforeach
 				
 				@endforeach
@@ -289,7 +354,9 @@ hr.top-divider {
 	<script src='{{asset(theme."assets/vendor/libs/jquery-validation/jquery.validate.min.js")}}'></script>
 	<script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
 	<script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
-
+	<script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
+	<script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
 	<script src='{{asset(theme."assets/js/main.js")}}'></script>
    
 
@@ -298,6 +365,9 @@ hr.top-divider {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
+			for(var instanceName in CKEDITOR.instances) {
+			CKEDITOR.instances[ instanceName ].updateElement();
+			}
       var data = $(form).serialize();
       $.ajax({
         url: $(form).attr('action'),
@@ -399,6 +469,7 @@ hr.top-divider {
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
+          initCkeditor('editor1');
         }
 
       },
