@@ -196,10 +196,7 @@ class QuestionController extends Controller
         }        
       } 
       else {
-        if(!(Gate::check('All Permission') || Gate::check('question.index')))
-        {
-          return redirect()->back()->withErrors(trans('flash.NoPermission'));
-        }
+    
 
 
         $this->data['programs'] = ProgramModel::getClientProgram();

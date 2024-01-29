@@ -89,6 +89,11 @@ class ExamSetupController extends Controller
                                       ->where('adm_tran_examination.exam_type',$examType)
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
+                                      if(Auth::User()->user_type != 'c')
+                                      {
+                                        $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
+                                      }
+
                                       if($request->exam_name)
                                       {
                                       	$examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
@@ -888,7 +893,7 @@ class ExamSetupController extends Controller
 
   public function examConfiguationAjax(Request $request)
   {
-   
+
     $this->data = array(
       'examination_name' => $request->examination_name,
       'exam_config_type' => $request->exam_config_type,

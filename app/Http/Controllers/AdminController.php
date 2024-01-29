@@ -53,7 +53,10 @@ class AdminController extends Controller
         $user = Auth::user();
 
 
-
+        if(Auth::user()->forcefully_logout == 'y')
+        {
+            return redirect()->route('logout');
+        }
 
 
         if( Auth::User()->user_type == 't')
