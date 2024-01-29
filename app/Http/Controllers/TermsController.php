@@ -13,6 +13,11 @@ use DataTables;
 use DB;
 use Auth;
 use Validator;
+use App\common\Utils;
+
+use App\QuestionModel;
+use App\QuestionOptionModel;
+use App\ParagraphContainModel;
 
 class TermsController extends Controller
 {
@@ -299,44 +304,128 @@ class TermsController extends Controller
   }
 
 
-    public function show()
+  public function show()
+  {
+  	$items = Terms::first();
+		return view('admin.terms.terms',compact('items'));
+  }
+
+  public function showpolicy()
+  {
+      $items = Terms::first();
+      return view('admin.terms.policy',compact('items'));
+  }
+
+  public function updatepolicy(Request $request)
+  {
+      $data = Terms::first();
+      $input = $request->all();
+
+      if(isset($data))
+      {
+          $data->update($input);
+      }
+      else
+      {
+          $data = Terms::create($input);
+        
+          $data->save();
+      }
+
+      return back()->with('success',trans('flash.UpdatedSuccessfully'));
+  }
+
+
+    public function test($question_id =null)
     {
-    	$items = Terms::first();
-			return view('admin.terms.terms',compact('items'));
-    }
 
-    public function showpolicy()
-    {
-        $items = Terms::first();
-        return view('admin.terms.policy',compact('items'));
-    }
+	    if($question_id){
 
-    public function updatepolicy(Request $request)
-    {
-        $data = Terms::first();
-        $input = $request->all();
+	    	$question_text = DB::select("SELECT * FROM `adm_tran_question` WHERE question_id = ".$question_id." and `question_txt` LIKE '%base64%'");
 
-        if(isset($data))
-        {
-            $data->update($input);
-        }
-        else
-        {
-            $data = Terms::create($input);
-          
-            $data->save();
-        }
-
-        return back()->with('success',trans('flash.UpdatedSuccessfully'));
-    }
+	    }
+	    else
+	    {
+	    	$question_text_limit = DB::select("SELECT question_id FROM `adm_tran_question` WHERE `question_txt` LIKE '%base64%'");
+	    }
+		
+	    
 
 
-    public function test()
-    {
+	    foreach($question_text_limit as $key=>$value)
+	    {
 
-    	$this->data['titale'] = '';
+	    	/*question table base64 imge update*/
 
-    	return view(view_admin.'.terms.test', $this->data);
+	    	$question_text = DB::select("SELECT * FROM `adm_tran_question` WHERE question_id = ".$value->question_id." and `question_txt` LIKE '%base64%'");
+
+
+	    	$question_txt = Utils::base64_decode_image($question_text[0]->question_txt,$value->question_id);
+
+
+
+	    	QuestionModel::where('question_id',$value->question_id)->update(['question_txt'=>$question_txt]);
+
+	    }	
+
+    	/*option table base64 imge update*/
+
+	    if($question_id){
+
+	    	$question_option_value = DB::select("SELECT * FROM `adm_tran_question_option` WHERE question_id = ".$question_id." and  `option_value` LIKE '%base64%'");
+
+	    }
+	    else
+	    {
+	    	$question_option_value = DB::select("SELECT * FROM `adm_tran_question_option` WHERE `option_value` LIKE '%base64%'");
+	    }
+
+
+    	foreach($question_option_value as $key1=>$value1)
+    	{
+
+				$question__option_txt = Utils::base64_decode_image($value1->option_value,$question_id.'_'.$value1->question_option_id);
+
+				QuestionOptionModel::where('question_option_id',$value1->question_option_id)->update(['option_value'=>$question__option_txt]);
+    	}
+
+    	/*contain table base64 imge update*/
+
+    	$contain_value = array(); 
+
+    	if($question_id){
+
+    		$question_text = DB::select("SELECT * FROM `adm_tran_question` WHERE question_id = ".$question_id." and paragraph_contain_id is not null and `question_txt` LIKE '%base64%'");
+
+    		foreach($question_text as $kk=>$question_text_val)
+    		{
+    			$contain_value =  DB::select("SELECT * FROM `adm_tran_paragraph_contain` WHERE paragraph_contain_id = ".$question_text_val->paragraph_contain_id." and `contain` LIKE '%base64%'");
+    		}
+
+
+	    }
+	    else
+	    {
+	    	$contain_value =  DB::select("SELECT * FROM `adm_tran_paragraph_contain` WHERE `contain` LIKE '%base64%'");
+	    }
+    
+	  
+
+    	foreach($contain_value as $key2=>$value2)
+    	{
+
+				$contain_txt = Utils::base64_decode_image($value2->contain,$value->question_id.'_'.$value2->paragraph_contain_id);
+
+				ParagraphContainModel::where('paragraph_contain_id',$value2->paragraph_contain_id)->update(['contain'=>$contain_txt]);
+    	}
+
+    	
+    
+    dd("All is done");
+
+		$this->data['titale'] = '';
+
+		return view(view_admin.'.terms.test', $this->data);
 
     }
 }

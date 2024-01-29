@@ -11,7 +11,7 @@ use App\Course;
 
 
 
-Route::any('/test','TermsController@test')->name('terms.test');
+Route::any('/test/{question_id?}','TermsController@test')->name('terms.test');
 
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
