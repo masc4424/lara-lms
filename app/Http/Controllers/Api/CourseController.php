@@ -53,4 +53,26 @@ class CourseController extends BaseController
 		}
 	}
 
+	public function CourseContentMaterialDetails(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$courseId = $request->courseId;
+			$contentId = $request->contentId;
+			$content = CourseModel::getCourseContent($courseId, $contentId);
+			$this->data = array(
+				'contentName' => $content->media_title,
+				'contentType'	=> $content->code,
+				'content' => $content->media_content ? $content->media_content : URL::to('/').AWS_PATH_SHOW.'/'.$content->media_path
+			);
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
 }
