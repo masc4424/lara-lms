@@ -170,6 +170,7 @@ class CourseStructureHelper
                     $data['labelhasContent'] = $template->is_leaf_node;
                 }
             }
+            $loopStart = 0;
             foreach($structures as $key => $structure)
             {
                 if($structure->parent_course_structure_id == $structureId)
@@ -194,8 +195,12 @@ class CourseStructureHelper
                         'completion_percentage' => $structure->completion_percentage,
                         'contents' => $courseContent,
                         'labels' => CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents, $structure->course_structure_id, $structure->course_template_id)
-                    ); 
+                    );
+                    $loopStart++; 
                 }
+            }
+            if($loopStart == 0 && $data) {
+                $data['labelList'] = array();
             }
             return $data;
         }catch(\Exception $e){
