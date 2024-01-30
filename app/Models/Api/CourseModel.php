@@ -120,4 +120,23 @@ class CourseModel extends Model
             }
         }
     }
+
+    public static function getCoursePages($user_id, $courseId, $page, $limit)
+    {
+        $data = DB::table('adm_trn_course_page as cp')
+                    ->join('courses as c', function($join)
+                        {
+                            $join->on('c.id', 'cp.course_id');
+                            //$join->on('c.term_id', 'cp.term_id');
+                        })
+                    ->join('users as u','u.id','cp.created_by')
+                    ->where('cp.course_id', $courseId)
+                    ->where('cp.is_active', 'y')
+                    ->select(['cp.course_page_id', 'cp.title', 'cp.content', 'cp.publish_on'])
+                    ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
+        $result['total_record'] = $data->count();
+        $data = $data->limit($limit)->offset(($page - 1) * $limit);
+        $result['pages'] = $data->get();
+        return $result;
+    }
 }
