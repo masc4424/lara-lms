@@ -71,31 +71,25 @@ use Carbon\Carbon;
                 <table class="table">
                   <thead>
                     <tr>
-                      <th>TITLE</th>
-                      <th>STATUS</th>
-                      <th>TIME</th>
-                      <th>SECTION</th>
-                      <th>Location</th>
-                      <th>ACTION</th>
-                      
+                      <th>Title</th>
+                      <th>Status</th>
+                      <th>Time</th>
+                      <th>Section</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
                   <tbody class="table-border-bottom-0">
                     @if(isset($today_class) && count($today_class) > 0)
                     @foreach($today_class as $key=>$value)
-
                     <tr>
                       <td>
-                      <div>{{$value->title}}</div>
+                        <div>{{$value->title}}</div>
                         <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
                       </td>
-
                       @php
                       $current_time = str_replace(':','',date("H:i:s"));
                       $start_time = str_replace(':','',$value->start_time);
                       $end_time = str_replace(':','',$value->end_time);
-
-
                       @endphp
                       @if(($current_time > $start_time)&&($current_time < $end_time))
 
@@ -114,21 +108,22 @@ use Carbon\Carbon;
 
 
                       @endif
-                      <td>{{$value->start_time}} </td>
-
-                      <td>{{$value->se_name}}</td>
+                      <td>{{date("H:i A", strtotime($value->start_time))}} </td>
                       
-                      <td>{{$value->location}}</td>
+                      <td>
+                        <div>{{$value->se_name}}</div>
+                        <small class="text-muted">{{$value->location}}</small>
+                      </td>
                    
 
                       @if(($current_time > $start_time)&&($current_time < $end_time))
 
                       <td>
                         @if($value->routine_type == 'off')
-                         <a class="btn btn-primary waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                         <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
                         @else
 
-                         <a class="btn btn-warning waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join</a>
+                         <a class="btn btn-warning btn-sm waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join</a>
 
                         @endif
                       </td>
@@ -137,10 +132,10 @@ use Carbon\Carbon;
 
                       <td>
                         @if($value->routine_type == 'off')
-                         <a class="btn btn-secondary waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                         <a class="btn btn-secondary btn-sm waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
                         @else
 
-                         <a class="btn btn-info waves-effect waves-light " href="javascript::void(0)" style="float: right">View Recording</a>
+                         <a class="btn btn-info btn-sm waves-effect waves-light " href="javascript::void(0)" style="float: right">View Recording</a>
 
                          @endif
                       </td>

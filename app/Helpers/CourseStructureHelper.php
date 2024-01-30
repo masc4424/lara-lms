@@ -183,7 +183,8 @@ class CourseStructureHelper
                                 $courseContent[] = array(
                                     'contentId' => $content->course_structure_content_session_id,
                                     'contentName' => $content->media_title,
-									"contentType" => $content->code
+									"contentType" => $content->code,
+                                    'contentVisibilityStatus' => ($content->course_student_performance_id) ? true : false
                                 );
                             }
                         }
