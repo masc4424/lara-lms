@@ -992,6 +992,7 @@ return [
     'Label_name' => "Label Name",
     'view_full_page' => 'View Full Page',
     'number'=>'Number',
+    'Acadamic' => 'Acadamic',
 
 
 

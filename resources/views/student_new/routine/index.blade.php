@@ -36,6 +36,29 @@
 </div>
 @endif
 
+<div class="row g-2">
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course">
+        <option value="">Course</option>
+        @foreach($courses as $key=>$value)
+        <option value="{{$value->id}}">{{$value->title}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Teacher">
+        <option value="">Teacher</option>
+        @foreach($teachers as $teacher)
+        <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+</div>
+
 <div class="card app-calendar-wrapper">
   <div class="row g-0">
     <!-- Calendar Sidebar -->
