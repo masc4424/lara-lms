@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 
 use DB;
+use Validator;
 use App\Models\Api\CourseModel;
 use App\Helpers\CourseStructureHelper;
 
@@ -62,7 +63,7 @@ class CourseController extends BaseController
 		try {
 			$courseId = $request->courseId;
 			$contentId = $request->contentId;
-			$content = CourseModel::getCourseContent($courseId, $contentId);
+			$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
 			if(!empty($content))
 			{
 				if($content->media_path) {
@@ -86,6 +87,40 @@ class CourseController extends BaseController
 			} else {
 				return $this->sendError('Content not found', 401); 
 			}
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function markCourseMaterialStatus(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'courseId' => 'required',
+				'contentId' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$courseId = $request->courseId;
+				$contentId = $request->contentId;
+				$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
+				if(!empty($content))
+				{
+					$this->data = CourseModel::markCourseMaterialStatus($courseId, $contentId, Auth::User()->id);
+					return $this->sendResponse($this->data,'', 'object');
+				} else {
+					return $this->sendError('Content not found', 401); 
+				}
+			}	
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
