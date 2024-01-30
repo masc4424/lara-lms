@@ -44,7 +44,7 @@ class CourseController extends BaseController
 				}
 				$structures[$key]->completion_percentage = $completion_percentage;
 			}
-			$contents = CourseModel::getCourseContents($courseId);
+			$contents = CourseModel::getCourseContents($courseId, Auth::User()->id);
 			$this->data['labels'] = CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents);
 			return $this->sendResponse($this->data,'', 'array');
 		}

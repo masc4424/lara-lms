@@ -257,6 +257,8 @@ $( document ).ready(function() {
     // * This will be called by fullCalendar to fetch events. Also this can be used to refetch events.
     // --------------------------------------------------------------------------------------------------
     function fetchEvents(info, successCallback) {
+      var teacher = $('#teacher').val();
+      var course = $('#course').val();
       // Fetch Events from API endpoint reference
       $.ajax({
         headers: {
@@ -264,6 +266,7 @@ $( document ).ready(function() {
         },
         url: APP_URL+'/student/routine/fetch-events',
         type:"get",
+        data:{teacher:teacher,course:course},
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -592,7 +595,7 @@ $( document ).ready(function() {
       appOverlay.classList.remove('show');
     });
 
-    $('#program').on('change', function() {
+    $('.filter_data').on('change', function() {
       calendar.refetchEvents();
     })
 
