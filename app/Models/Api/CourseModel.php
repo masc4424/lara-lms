@@ -62,4 +62,25 @@ class CourseModel extends Model
                     'csp.course_student_performance_id'
                 ]);
     }
+
+    public static function getCourseContent($courseId, $contentId)
+    {
+        return DB::table('adm_tran_course_structure_content_session as cscs')
+                ->join('adm_tran_course_structure as cs', 'cscs.course_structure_id', '=', 'cs.course_structure_id')
+                ->join('courses as c', function($join)
+                    {
+                        $join->on('c.id', '=', 'cs.course_id');
+                        $join->on('c.term_id', '=', 'cscs.term_id');
+                    })
+                ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
+                ->join('adm_mst_media_type as mt', 'cc.media_type_id', '=', 'mt.media_type_id')
+                ->where('cs.course_id', '=' ,$courseId)
+                ->where('cscs.course_structure_content_session_id', '=' ,$contentId)
+                ->first([
+                    'cc.media_title',
+                    'cc.media_content',
+                    'cc.media_path',
+                    'mt.code',
+                ]);
+    }
 }
