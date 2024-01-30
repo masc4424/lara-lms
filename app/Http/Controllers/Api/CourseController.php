@@ -63,12 +63,29 @@ class CourseController extends BaseController
 			$courseId = $request->courseId;
 			$contentId = $request->contentId;
 			$content = CourseModel::getCourseContent($courseId, $contentId);
-			$this->data = array(
-				'contentName' => $content->media_title,
-				'contentType'	=> $content->code,
-				'content' => $content->media_content ? $content->media_content : URL::to('/').AWS_PATH_SHOW.'/'.$content->media_path
-			);
-			return $this->sendResponse($this->data,'', 'array');
+			if(!empty($content))
+			{
+				if($content->media_path) {
+					$mimeType = pathinfo(basename($content->media_path), PATHINFO_EXTENSION); // To get extension
+				} else {
+					if($content->code == 'video') {
+						$mimeType = 'youtube';
+					} elseif($content->code == 'page') {
+						$mimeType = 'html';
+					} else {
+						$mimeType = $content->code;
+					}
+				}
+				$this->data = array(
+					'contentName' => $content->media_title,
+					'contentType'	=> $content->code,
+					'mimeType' => $mimeType,
+					'content' => $content->media_content ? $content->media_content : URL::to('/').AWS_PATH_SHOW.'/'.$content->media_path
+				);
+				return $this->sendResponse($this->data,'', 'array');
+			} else {
+				return $this->sendError('Content not found', 401); 
+			}
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
