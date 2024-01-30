@@ -8,6 +8,7 @@ use App\Allcity;
 use App\Allcountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Spatie\Permission\Models\Role;
 use Hash;
 use Session;
 use Image;
@@ -258,18 +259,30 @@ class ClientController extends Controller
   public function create(Request $request)
   {
 
-    $this->data['cities'] = Allcity::all();
-    $this->data['states'] = Allstate::all();
-    $this->data['countries'] = Allcountry::all();
+    // $this->data['cities'] = Allcity::all();
+    // $this->data['states'] = Allstate::all();
+    // $this->data['countries'] = Allcountry::all();
 
     if($request->isMethod('post')) {
 
-      $validator = Validator::make($request->all(), [
+      $rules = [
         'name' => 'required',
-        'active_from' => 'required',
+        'active_from' => 'required',       
+      ];
 
-        
-      ]);
+      if($request->file('logo_1')){
+        $rules = [
+          'logo_1' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
+        ];
+      }
+
+      if($request->file('logo_2')){
+        $rules = [
+          'logo_2' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
+        ];
+      }
+
+      $validator = Validator::make($request->all(), $rules);
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -291,6 +304,31 @@ class ClientController extends Controller
 
         $getCode = $this->getCode(Auth::User()->client_id);
 
+        $filename1 = $filename2 = '';
+        if($request->file('logo_1')){
+            $file = $request->file('logo_1');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename1 = time().'l1'.rand(1,99).'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/client_logo/';
+            // Upload file
+            $file->move($location,$filename1);
+        }
+
+        if($request->file('logo_2')){
+          $file = $request->file('logo_2');
+          // File extension
+          $extension = $file->getClientOriginalExtension();
+          // File Name
+          $filename2 = time().'l2'.rand(1,99).'.'.$extension;
+          // File upload location
+          $location = AWS_PATH.'/client_logo/';
+          // Upload file
+          $file->move($location,$filename2);
+        }
+
         $saveData = [
           'parent_client_id'=>Auth::User()->client_id,
           'code'=>$getCode,
@@ -303,14 +341,19 @@ class ClientController extends Controller
           'active_to'=>$request->active_to ? Carbon::createFromFormat('d-m-Y H:i',$request->active_to)->format('Y-m-d H:i:0') : null,
 
           'details'=>$request->input('detail'),
+
+          'primary_color'=>$request->input('primary_color'),
+          'secondary_color'=>$request->input('secondary_color'),
+          'logo_1'=>$filename1,
+          'logo_2'=>$filename2,
+
           'completed_step' =>1,
           'created_by'=>Auth::User()->id
         ];
         //Insert exam configuration data and return insert id
         $insertId = ClientModel::insertGetId($saveData);
 
-       
-       
+             
         if($insertId)
         {
           DB::commit();
@@ -320,7 +363,7 @@ class ClientController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.AddedSuccessfully',['title'=>$request->input('name')]));
             if(Auth::User()->client_id ==1)
             {
               //return redirect(Route('client.package',$insertId));
@@ -340,7 +383,7 @@ class ClientController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-  
+        //dd($e->getMessage());
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('client.index'));
@@ -349,7 +392,7 @@ class ClientController extends Controller
 
    
 
-    return view('admin_new.client.add')->with($this->data);
+    return view('admin_new.client.add');//->with($this->data);
   }
 
   public function edit(Request $request,$client_id)
@@ -370,6 +413,20 @@ class ClientController extends Controller
         'active_from' => 'required',
         
       ]);
+
+      if($request->file('logo_1')){
+        $rules = [
+          'logo_1' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
+        ];
+      }
+
+      if($request->file('logo_2')){
+        $rules = [
+          'logo_2' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
+        ];
+      }
+
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -389,6 +446,31 @@ class ClientController extends Controller
 
         $getCode = $this->getCode(Auth::User()->client_id);
 
+        $filename1 = $filename2 = '';
+        if($request->file('logo_1')){
+            $file = $request->file('logo_1');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename1 = time().'l1'.$client_id.'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/client_logo/';
+            // Upload file
+            $file->move($location,$filename1);
+        }
+
+        if($request->file('logo_2')){
+          $file = $request->file('logo_2');
+          // File extension
+          $extension = $file->getClientOriginalExtension();
+          // File Name
+          $filename2 = time().'l2'.$client_id.'.'.$extension;
+          // File upload location
+          $location = AWS_PATH.'/client_logo/';
+          // Upload file
+          $file->move($location,$filename2);
+        }
+
         $saveData = [
           'parent_client_id'=>Auth::User()->client_id,
           //'code'=>$getCode,
@@ -402,7 +484,11 @@ class ClientController extends Controller
 
           'details'=>$request->input('detail'),
           'completed_step' =>1,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'primary_color'=>$request->input('primary_color'),
+          'secondary_color'=>$request->input('secondary_color'),
+          'logo_1'=>$filename1,
+          'logo_2'=>$filename2,
         ];
 
 
@@ -422,7 +508,7 @@ class ClientController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')]));
             if(Auth::User()->role ==1)
             {
               return redirect(Route('client.package',$client_id));
@@ -457,12 +543,23 @@ class ClientController extends Controller
 
 
 
-    $this->data['cities'] = Allcity::all();
-    $this->data['states'] = Allstate::all();
+    // $this->data['cities'] = Allcity::all();
+    // $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
     $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
 
     $this->data['user_info'] = User::getClientUser($client_id);
+ 
+    if($this->data['user_info']){
+      $country_id = $this->data['user_info']->country_id;
+      $this->data['states'] = Allstate::where('country_id',$country_id)->get();
+
+      $state_id = $this->data['user_info']->state_id;
+      $this->data['cities'] = Allcity::where('state_id',$state_id)->get();
+    }else{
+      $this->data['states'] =[];
+      $this->data['cities'] = [];
+    }
 
 
     
@@ -473,16 +570,28 @@ class ClientController extends Controller
 
     if($request->isMethod('post')) {
 
-
-
-      $validator = Validator::make($request->all(), [
+      $rules = [
         'fname' => 'required',
-        'lname' => 'required',
-        'mobile' => 'required|regex:/[0-9]{9}/',
-        // 'email' => 'required|unique:users,email',
-        // 'password' => 'required|min:6|max:20'
+        'lname' => 'required',        
+        'mobile' => 'required|regex:/[0-9]{9}/',        
+        'password' => 'required|min:6|max:20'
         
-      ]);
+      ];
+
+      if($this->data['user_info']){
+        $rules = [
+          'username' => 'required|min:3|unique:users,username,'.$this->data['user_info']->id,
+          'email' => 'required|unique:users,email,'.$this->data['user_info']->id,
+        ];
+
+      }else{
+        $rules = [
+          'username' => 'required|min:3|unique:users,username',
+          'email' => 'required|unique:users,email'
+        ];
+      }
+
+      $validator = Validator::make($request->all(), $rules);
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -507,8 +616,10 @@ class ClientController extends Controller
 
           $input['fname']=$request->input('fname');
           $input['lname']=$request->input('lname');
+          $input['full_name']=$input['fname'].' '.$request->input('lname');
           $input['email']=$request->input('email');
           $input['mobile']=$request->input('mobile');
+          $input['username']=$request->input('username');
           $input['address']=$request->input('address');
           $input['country_id']=$request->input('country_id');
           $input['state_id']=$request->input('state_id');
@@ -533,8 +644,8 @@ class ClientController extends Controller
             }
             else
             {
-              Session::flash('success',trans('flash.AddedSuccessfully'));
-              return redirect(Route('client.accessPermission',$client_id));
+              Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>$this->data['client_per_info']->name]));
+              return redirect(Route('client.package',$client_id));
             }
           }
           else
@@ -552,8 +663,19 @@ class ClientController extends Controller
 
           $input = $request->all();
 
+          $input['fname']=$request->input('fname');
+          $input['lname']=$request->input('lname');
+          $input['full_name']=$input['fname'].' '.$request->input('lname');
+          $input['email']=$request->input('email');
+          $input['mobile']=$request->input('mobile');
+          $input['username']=$request->input('username');
+          $input['address']=$request->input('address');
+          $input['country_id']=$request->input('country_id');
+          $input['state_id']=$request->input('state_id');
+          $input['city_id']=$request->input('city_id');
+          $input['pin_code']=$request->input('pin_code');
+          $input['detail']=$request->input('detail');
           $input['password'] = Hash::make($request->password);
-          $input['detail'] = $request->detail;
 
           $input['client_id'] = $client_id;
           $input['user_type'] = 'c';
@@ -588,7 +710,7 @@ class ClientController extends Controller
             }
             else
             {
-              Session::flash('success',trans('flash.AddedSuccessfully'));
+              Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>$this->data['client_per_info']->name]));
               return redirect(Route('client.package',$client_id));
             }
           }
@@ -603,7 +725,7 @@ class ClientController extends Controller
         }
         
       }
-      catch(\Throwable  $e){ 
+      catch(\Throwable  $e){ dd($e->getMessage());
        
         DB::rollback();
      
@@ -632,6 +754,8 @@ class ClientController extends Controller
       $validator = Validator::make($request->all(), [
         'package_option' => 'required',
         
+      ],[
+        'package_option.required'=>'Please select any pricing plan'
       ]);
 
       if ($validator->fails()) {
@@ -654,21 +778,21 @@ class ClientController extends Controller
         $isDelete =ClientPackageModel::where('client_id',$client_id)->delete();
 
 
-        $package_option_array =$request->package_option;
+        //$package_option_array =$request->package_option;
 
-        foreach ($package_option_array as $key => $value) {
+        //foreach ($package_option_array as $key => $value) {
           
        
           $saveData[] = [
            
             'client_id'=>$client_id,
 
-            'package_id'=>$value,
+            'package_id'=>$request->package_option,
 
             'created_by'=>Auth::User()->id
           ];
 
-        }
+        //}
         //Insert exam configuration data and return insert id
         $insertId = ClientPackageModel::insert($saveData);
 
@@ -687,8 +811,14 @@ class ClientController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('client.accessPermission',$client_id));
+            if($request->package_option ==3){
+              Session::flash('success',trans('flash.AddedSuccessfully'));
+              return redirect(Route('client.accessPermission',$client_id));
+            }else{
+              Session::flash('success',trans('flash.AddedSuccessfully'));
+              return redirect(Route('client.view',$client_id));
+            }
+            
           }
         }
         else
@@ -719,7 +849,7 @@ class ClientController extends Controller
 
   public function accessPermission(Request $request,$client_id)
   {
-
+      //dd($request->all(),$client_id);
 
     $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
 
@@ -736,33 +866,34 @@ class ClientController extends Controller
 
     
 
-    $this->data['active_tab'] = 4;
+    $this->data['active_tab'] = 3;
     
 
     if($request->isMethod('post')) {
 
 
 
-      $validator = Validator::make($request->all(), [
-        'fname' => 'required',
-        'lname' => 'required',
-        'mobile' => 'required|regex:/[0-9]{9}/',
-        'email' => 'required|unique:users,email',
-        'password' => 'required|min:6|max:20'
+      // $validator = Validator::make($request->all(), [
+      //   'fname' => 'required',
+      //   'lname' => 'required',
+      //   'mobile' => 'required|regex:/[0-9]{9}/',
+      //   'email' => 'required|unique:users,email',
+      //   'password' => 'required|min:6|max:20'
         
-      ]);
-      if ($validator->fails()) {
-        if($request->ajax())
-        {
-          return response()->json([
-            'error' => $validator->errors()->all()
-          ]);
-        }
-        else
-        {
-          return redirect()->back()->withErrors($validator)->withInput();
-        }
-      }
+      // ]);
+      // if ($validator->fails()) {
+      //   if($request->ajax())
+      //   {
+      //     return response()->json([
+      //       'error' => $validator->errors()->all()
+      //     ]);
+      //   }
+      //   else
+      //   {
+      //     return redirect()->back()->withErrors($validator)->withInput();
+      //   }
+      // }
+
       DB::beginTransaction();
       try {
 
@@ -779,18 +910,21 @@ class ClientController extends Controller
         $input['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
 
 
-        $data = User::create($input);
-        $insertId = $data->save();
+        // $data = User::create($input);
+        // $insertId = $data->save();
 
-
-
-
-        if($insertId)
+        $getUser = User::where('client_id',$client_id)->first();       
+        if($getUser)
         {
 
-          $role = Role::create(['name' => $client_id,'guard_name'=>'web','system_create'=>'y']);
-
-          $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$insertId);
+          $getRole = Role::where('name',$client_id)->first();
+          if($getRole){
+            $role = $getRole;
+          }else{
+            $role = Role::create(['name' => $client_id,'guard_name'=>'web','system_create'=>'y']);
+          }
+          
+          $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$getUser->id,$request->permission);
 
           DB::commit();
 
@@ -801,8 +935,8 @@ class ClientController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('client.accessPermission',$client_id));
+            Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>$this->data['client_per_info']->name]));
+            return redirect(Route('client.view',$client_id));
           }
         }
         else
@@ -813,7 +947,7 @@ class ClientController extends Controller
 
 
       }
-      catch(\Throwable  $e){ 
+      catch(\Throwable  $e){dd($e->getmessage());
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('client.index'));
@@ -821,9 +955,9 @@ class ClientController extends Controller
     }
 
 
-    //return view('admin_new.client.permission')->with($this->data);
+    return view('admin_new.client.permission')->with($this->data);
 
-    return view('admin_new.client.details')->with($this->data);
+    //return view('admin_new.client.details')->with($this->data);
     
   }
 
@@ -899,8 +1033,18 @@ class ClientController extends Controller
     $this->data['cities'] = Allcity::all();
     $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
+    $this->data['active_tab'] = 4;
 
     $this->data['client_per_info'] = ClientModel::getPerInfo($id);
+    $this->data['user_info'] = \App\User::Where('client_id',$this->data['client_per_info']->client_id)->first();//dd($this->data['user_info']);
+
+    $this->data['country']  = \App\Allcountry::where('id',$this->data['user_info']->country_id)->first();
+    $this->data['state']   = \App\Allstate::where('id',$this->data['user_info']->state_id)->first();
+    $this->data['city']   = \App\Allcity::where('id',$this->data['user_info']->city_id)->first();
+    $this->data['package'] = ClientPackageModel::leftJoin('adm_mst_package','adm_mst_package.package_id','=','adm_trn_client_package.package_id')
+                                                ->where('adm_trn_client_package.client_id',$this->data['client_per_info']->client_id)
+                                                ->first();
+
 
     return view('admin_new.client.details',$this->data);
   }

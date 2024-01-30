@@ -998,13 +998,14 @@ return [
     'logo'=>'Logo',
     'prop_key'=>'Settings',
     'prop_val'=>'Value',
-    'primary_color'=>'Primary Color (EG-#000000)',
-    'secondary_color'=>'Secondary Color (EG-#000000)',
+    'primary_color'=>'Primary Color ',
+    'secondary_color'=>'Secondary Color ',
     'logo1'=>'Logo 1 (Platform)',
     'logo2'=>'Logo 2 (Emails & Notification)',
     'username'=>'Username',
     'Access_Credentials'=>'Access Credentials',
-    'client_package'=>'Client Package'
+    'client_package'=>'Client Package',
+    'Client_details'=>'Client Details'
     
 
 ];
