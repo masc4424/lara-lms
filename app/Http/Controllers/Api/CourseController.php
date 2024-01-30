@@ -127,4 +127,27 @@ class CourseController extends BaseController
 		}
 	}
 
+	public function getCoursePages(Request $request)
+	{
+		try {
+			$courseId = $request->courseId;
+			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 1;
+			$results = CourseModel::getCoursePages(Auth::user()->id, $courseId, $page, $limit);
+			$this->data = array();
+			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
+			foreach($results['pages'] as $result)
+			{
+				$this->data['pages'][] = array(
+					"pageTitle" => $result->title,
+					"content"		=> $result->content
+				);
+			}
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
 }
