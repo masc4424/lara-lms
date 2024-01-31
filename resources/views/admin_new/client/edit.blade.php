@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.client_package'))
+@section('title', __('adminstaticword.Edit').' '.__('adminstaticword.Client'))
 @section('body')
 
 @if(Session::has('success'))
@@ -35,7 +35,8 @@ $active_to = old('active_to') ? old('active_to') : ($client_per_info ? Carbon::c
 $is_active = old('is_active') ? old('is_active') : ($client_per_info ? $client_per_info->is_active : null);
 
 $details = old('details') ? old('details') : ($client_per_info ? $client_per_info->details : null);
-
+$primary_color = old('primary_color') ? old('primary_color') : ($client_per_info ? $client_per_info->primary_color : null);
+$secondary_color = old('secondary_color') ? old('secondary_color') : ($client_per_info ? $client_per_info->secondary_color : null);
 
 
 @endphp
@@ -99,23 +100,23 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="primary_color">{{ __('adminstaticword.primary_color') }}:</label>
-                  <input value="{{ old('primary_color')}}"  name="primary_color" type="text" class="form-control" placeholder="" />
+                  <label class="form-label mb-0" for="primary_color">{{ __('adminstaticword.primary_color') }} (EG-#000000):</label>
+                  <input value="{{ $primary_color }}"  name="primary_color" type="text" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="secondary_color">{{ __('adminstaticword.secondary_color') }}:</label>
-                  <input value="{{ old('secondary_color')}}"  name="secondary_color" type="text" class="form-control" placeholder="" />
+                  <label class="form-label mb-0" for="secondary_color">{{ __('adminstaticword.secondary_color') }} (EG-#000000):</label>
+                  <input value="{{ $secondary_color}}"  name="secondary_color" type="text" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="logo1">{{ __('adminstaticword.logo1') }}:</label>
-                  <input value="{{ old('logo1')}}"  name="logo1" type="file" class="form-control" placeholder="" />
+                  <label class="form-label mb-0" for="logo_1">{{ __('adminstaticword.logo1') }}:</label>
+                  <input value="{{ old('logo_1')}}"  name="logo_1" type="file" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
-                    <label class="form-label mb-0" for="logo2">{{ __('adminstaticword.logo2') }}:</label>
-                    <input value="{{ old('logo2')}}"  name="logo2" type="file" class="form-control" placeholder="" />
+                    <label class="form-label mb-0" for="logo_2">{{ __('adminstaticword.logo2') }}:</label>
+                    <input value="{{ old('logo_2')}}"  name="logo_2" type="file" class="form-control" placeholder="" />
                     </div>
                 </div>  
                 
