@@ -2,7 +2,7 @@
 
 
 var dt_ajax_table = '.datatables-ajax',
-page = $('.card-datatable').data('page'),
+//page = $('.card-datatable').data('page'),
 ajaxUrl = $('.card-datatable').data('ajax-url');
 
     $(function () {
@@ -10,7 +10,7 @@ ajaxUrl = $('.card-datatable').data('ajax-url');
             var config = {
                 url: ajaxUrl,
                 language: {
-                    searchPlaceholder: "Search "+page.toLowerCase()+" here",
+                    //searchPlaceholder: "Search "+page.toLowerCase()+" here",
                 },
                 columns: [
                     {data: 'client_id', width: '5%'},
@@ -139,6 +139,9 @@ ajaxUrl = $('.card-datatable').data('ajax-url');
               }
             });    
           });
+
+
+      
 
     }   
 

@@ -1121,7 +1121,7 @@ class StudentExaminationController extends Controller
           }
         } else {
           $this->data['title'] = __('adminstaticword.Update').' lebel of question';
-          $this->data['row'] = OfflineQuestionLebel::where('off_line_question_sl_id',$off_line_question_lebel_id)->first();
+          $this->data['row'] = OfflineQuestionLebel::where('off_line_question_lebel_id',$off_line_question_lebel_id)->first();
           $formHtml = view('front.question_paper_template.lebele_of_question_edit', $this->data)->render();
           return \Response::json(['html'=>$formHtml, 'action'=>route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id)]);
 
@@ -1150,7 +1150,8 @@ class StudentExaminationController extends Controller
 
                $inputLableData = [
          
-           'off_line_question_sl' => $request->off_line_question_sl
+           'off_line_question_sl' => $request->off_line_question_sl,
+           'position_order' => $request->position_order
           ];
 
           //dd($inputLableData);

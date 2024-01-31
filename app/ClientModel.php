@@ -14,7 +14,7 @@ class ClientModel extends Model
     protected $primaryKey = 'client_id';
 
     protected $fillable = [
-        'name'
+        'name','primary_color','secondary_color'
     ]; 
 
     public static function getPerInfo($client_id)

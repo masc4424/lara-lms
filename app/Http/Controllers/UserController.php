@@ -611,6 +611,7 @@ class UserController extends Controller
           return back();
         }
       } else {
+        $this->data['course_details']=null;
         $this->data['row'] = User::findorfail($id);
         $this->data['title'] = $this->data['row']->full_name;
         $this->data['parent_title'] = __('adminstaticword.Staff');
