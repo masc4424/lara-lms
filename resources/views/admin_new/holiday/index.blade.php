@@ -46,11 +46,11 @@
       <div class="create-button">
 
 
-          @if(permissionCheck(['holiday.create']))
+       {{--   @if(permissionCheck(['holiday.create']))  !--}}
           <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('holiday.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Holiday') }}">
             <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Holiday") }}
           </a>
-          @endif
+          {{--  @endif  !--}}
 
 
       </div>

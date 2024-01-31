@@ -32,14 +32,15 @@ class RoutineContoller extends Controller
 
     public function index()
     {
-
-
-
-      $this->data['holidays'] = array();
-      $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
-      $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-
+      $this->data['courses'] = DB::table('adm_tran_course_student as course_students')
+                        ->join('courses', 'course_students.course_id', '=', 'courses.id')
+                        ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
+                        ->where('courses.is_active', '=', 'y')
+                        ->where('course_students.user_id', '=', Auth::User()->id)
+                        ->where('courses.client_id', '=' , Auth::User()->client_id)
+                        ->groupBy('course_students.course_student_id')
+                        ->get(['courses.id', 'courses.course_code', 'courses.title']);
       return view(view_student.'.routine.index',$this->data);
     }
 
@@ -51,6 +52,19 @@ class RoutineContoller extends Controller
                             ->leftJoin('courses','routine.course_id','courses.id')
                             ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
                             ->join('users as u', 'u.id', 'routine_head.user_id');
+
+                            if($request->teacher)
+                            {
+  
+                              $calendar_events =  $calendar_events->where('routine.user_id',$request->teacher);
+  
+                            }
+                            if($request->course)
+                            {
+  
+                              $calendar_events =  $calendar_events->where('routine.course_id',$request->course);
+  
+                            }
 
       $calendar_events =  $calendar_events->Join('adm_tran_course_student as cs', function ($join) {
         $join->on('cs.course_id', '=', 'routine.course_id')

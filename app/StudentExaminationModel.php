@@ -605,6 +605,7 @@ class StudentExaminationModel extends Model
 		,atq.question_hint_txt
 		,atq.paragraph_contain_id
 		,atq.question_type_id
+		,atq.question_type_label_id
 		,1 as sequence_number
 
 		,ateq.examination_question_id
@@ -659,13 +660,21 @@ class StudentExaminationModel extends Model
 		WHERE e.examination_id = $examination_id and ecd.examination_configuration_details_id = $examination_configuration_details_id
 		GROUP BY
 		ateq.question_id
+		/*
 		ORDER BY
 		legth_sl_no
 		,sl_no
 		,legth_lebel_order_no
 		,lebel_order_no
 		,legth_off_line_question_sl
-		,off_line_question_sl ASC";
+		,off_line_question_sl ASC
+		*/
+		ORDER BY
+		sl_no,
+		lebel_order_no,
+		CASE WHEN ateq.position_order is null then ateq.examination_question_id else ateq.position_order END ASC;
+
+		";
 
 
 

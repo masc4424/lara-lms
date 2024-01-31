@@ -10,7 +10,7 @@
     
         $role = Role::findByName(Auth::User()->last_login_role);
 
-
+        //dd(Auth::User()->last_login_role);
 
         if($role->hasAnyPermission($array_value))
         {

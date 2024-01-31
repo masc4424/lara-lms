@@ -806,6 +806,21 @@ class AjaxController extends Controller
     }
 
 
+    public function getCourseQuestionType(Request $request)
+    {
+
+        $course_id = $request->input('course_id');
+        $lavel_option = QuestionTaggingModel::join('adm_tran_question as q','q.question_id','adm_tran_question_tagging.question_id')
+        ->join('adm_mst_question_type_label as qtl','qtl.question_type_label_id','q.question_type_label_id')
+        ->where('adm_tran_question_tagging.courses_id',$course_id)
+        ->groupBy('q.question_type_label_id')
+        ->select('qtl.question_type_label_id','qtl.name')
+        ->get();
+
+        return response()->json($lavel_option);
+
+    }
+
     public function getCourseStructChildOpt(Request $request)
     {
         $course_id = $request->input('course_id');

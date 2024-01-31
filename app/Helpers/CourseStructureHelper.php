@@ -161,7 +161,7 @@ class CourseStructureHelper
     public static function get_structure_tree_api($templates, $structures, $contents, $structureId=0, $templateId=0) 
     {
         try{
-            $data = array();
+            $data = NULL;
             foreach($templates as $template)
             {
                 if($template->parent_course_template_id == $templateId)
@@ -170,11 +170,12 @@ class CourseStructureHelper
                     $data['labelhasContent'] = $template->is_leaf_node;
                 }
             }
+            $loopStart = 0;
             foreach($structures as $key => $structure)
             {
                 if($structure->parent_course_structure_id == $structureId)
                 {
-                    $courseContent = array();
+                    $courseContent = NULL;
                     if($structure->is_leaf_node=='y')
                     {
                         foreach($contents as $content) {
@@ -183,18 +184,23 @@ class CourseStructureHelper
                                 $courseContent[] = array(
                                     'contentId' => $content->course_structure_content_session_id,
                                     'contentName' => $content->media_title,
-									"contentType" => $content->code
+									"contentType" => $content->code,
+                                    'contentVisibilityStatus' => ($content->course_student_performance_id) ? true : false
                                 );
                             }
                         }
                     }
                     $data['labelList'][] = array(
                         'title' => $structure->title,
-                        'Completion_percentage' => '87',
+                        'completion_percentage' => $structure->completion_percentage,
                         'contents' => $courseContent,
                         'labels' => CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents, $structure->course_structure_id, $structure->course_template_id)
-                    ); 
+                    );
+                    $loopStart++; 
                 }
+            }
+            if($loopStart == 0 && $data) {
+                $data['labelList'] = array();
             }
             return $data;
         }catch(\Exception $e){

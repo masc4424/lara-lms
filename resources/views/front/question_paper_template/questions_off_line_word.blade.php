@@ -10,7 +10,9 @@ use App\common\Utils;
 			<b>{{$question->off_line_question_sl}}</b>
 		</td>
 		<td width="75%" style="vertical-align:top; text-align:left">
-			{!! $question->question_txt !!}
+			{!!   Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->question_txt)  ))!!}
 		</td>
 		<td width="20%" style="vertical-align:top; text-align:right">
 			
@@ -23,6 +25,9 @@ use App\common\Utils;
 		<td width="5%" style="vertical-align:top; text-align:left">
 		</td>
 		<td width="95%" style="vertical-align:top; text-align:left">
+
+
+
 			
 		
 @switch($question->question_type_id)
@@ -31,7 +36,9 @@ use App\common\Utils;
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
 				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+				<span class="answer ml-2">{{NUMTOALPHACAP[$i]}})  {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
 				
@@ -49,7 +56,9 @@ use App\common\Utils;
 				
 				
 
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+				<span class="answer ml-2">{{NUMTOALPHACAP[$i]}})  {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!} </span>
 				&nbsp;&nbsp;&nbsp;
 				
 				
@@ -92,7 +101,9 @@ use App\common\Utils;
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
 				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
 				
@@ -106,7 +117,9 @@ use App\common\Utils;
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
 				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
 				
@@ -116,17 +129,25 @@ use App\common\Utils;
 	@break
 		
 	@case(5)
+		@if($question->question_type_label_id != 124)
 		@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
+			
+				@if($question->question_type_label_id != 217)
+				{{NUMTOALPHACAP[$i]}})
+				@endif
 				
-				{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!}
+				{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!}
 
 				&nbsp;&nbsp;&nbsp;
 				
 				
 			@endif
 		@endfor
+		@endif
 	@break
 
 	@case(6)
@@ -134,7 +155,9 @@ use App\common\Utils;
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
 				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
 				
@@ -148,7 +171,9 @@ use App\common\Utils;
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
 				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
 				
@@ -162,7 +187,9 @@ use App\common\Utils;
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
 				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
 				
@@ -176,7 +203,9 @@ use App\common\Utils;
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
 				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
 				
@@ -190,7 +219,9 @@ use App\common\Utils;
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
 				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
 				

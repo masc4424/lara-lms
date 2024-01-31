@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.create').' '.__('adminstaticword.Client'))
+@section('title', __('adminstaticword.Client_details'))
 
 @section('body')
 
@@ -45,133 +45,148 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
   <div class="nav-align-left mb-4">
     
     {{--@include('admin_new.client.sidebar')--}}
-    
-    <div class="bg-transparent shadow-none py-0 col-md-12">   
+    @include('admin_new.client.sidebar')
+    <div class="bg-transparent shadow-none py-0 col-md-9">   
       <div class="card mb-4"> 
-      @if ($errors->any())
-      <div class="alert alert-danger">
-        <ul>
-          @foreach ($errors->all() as $error)
-          <li>{{ $error }}</li>
-          @endforeach
-        </ul>
-      </div>
-      @endif               
+        @if ($errors->any())
+        <div class="alert alert-danger">
+          <ul>
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+          </ul>
+        </div>
+        @endif               
         <div class="card-body">  
-          <div class="row g-4">
                     
-            <!-- Store Details Tab -->
+          <!-- Store Details Tab -->
 
-                <div class="row mb-3 g-3">
-                  <div class="col-md-4 col-12">
-                    <label class="form-label mb-0" for="name">
-                    {{ __('adminstaticword.Name') }}</sup>
-                    </label>
-                    <p class="text-dark">{{$name}}</p>
-                  </div>
-                  {{--<div class="col-md-4 col-12">
-                    <label class="form-label mb-0" for="code">
-                      {{ __('adminstaticword.Code') }}</sup>
-                    </label>
-                    <p class="text-dark">{{$code}}</p>
-                  </div>--}}
-                
-                  <div class="col-md-4 col-12">
-                    <label class="form-label mb-0" for="active_from">{{ __('adminstaticword.ActiveFrom') }}</label>
-                    <p class="text-dark">{{$active_from}}</p>
-                  </div>
-                  <div class="col-md-4 col-12">
-                    <label class="form-label mb-0" for="active_to">{{ __('adminstaticword.ActiveTo') }}</label>
-                    <p class="text-dark">{{$active_to}}</p>
-                  </div>
-                
-                  <hr>
-
-                  <div class="col-md-4 col-12">
-                    <label class="form-label mb-0" for="name">
-                    {{ __('adminstaticword.Name') }}</sup>
-                    </label>
-                    <p class="text-dark">{{$name}}</p>
-                  </div>
-                  
-                  <div class="col-md-4 col-12">
-                    <label class="form-label mb-0" for="active_from">{{ __('adminstaticword.ActiveFrom') }}</label>
-                    <p class="text-dark">{{$active_from}}</p>
-                  </div>
-                  <div class="col-md-4 col-12">
-                    <label class="form-label mb-0" for="active_to">{{ __('adminstaticword.ActiveTo') }}</label>
-                    <p class="text-dark">{{$active_to}}</p>
-                  </div>
-                  
-                  <hr>
-                {{--<div >
-                  <h5 class="card-title m-0">Branding Information</h5>
-                </div>
-
-                <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="primary_color">{{ __('adminstaticword.primary_color') }}:</label>
-                  <input value="{{ old('primary_color')}}"  name="primary_color" type="text" class="form-control" placeholder="" />
-                </div>
-
-                <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="secondary_color">{{ __('adminstaticword.secondary_color') }}:</label>
-                  <input value="{{ old('secondary_color')}}"  name="secondary_color" type="text" class="form-control" placeholder="" />
-                </div>
-
-                <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="logo1">{{ __('adminstaticword.logo1') }}:</label>
-                  <input value="{{ old('logo1')}}"  name="logo1" type="file" class="form-control" placeholder="" />
-                </div>
-
-                <div class="col-12 col-md-6">
-                    <label class="form-label mb-0" for="logo2">{{ __('adminstaticword.logo2') }}:</label>
-                    <input value="{{ old('logo2')}}"  name="logo2" type="file" class="form-control" placeholder="" />
-                    </div>
-                </div>  
-                
-               
-                <div class="col-md-3 col-12">
-                    <div class="checkbox-wrapper-34 active-inactive d-inline-flex">
-                        
-                        <label class="switch switch-primary mb-0">
-                            <span class="switch-label">{{ __('adminstaticword.Status') }}</span>
-                            <input class="switch-input" id="status" type="checkbox" name="status" value="1" @if($is_active == 'y') checked @endif>
-                            
-                            <span class="switch-toggle-slider">
-                                <span class="switch-on">
-                                <i class="ti ti-check"></i>
-                                </span>
-                                <span class="switch-off">
-                                <i class="ti ti-x"></i>
-                                </span>
-                            </span>
-                        
-                        </label>
-                    </div>
-                </div>
-                --}}
-                <br>
-                <br>
-                
-
-                <div class="d-flex justify-content-end gap-3">
-                  <button type="reset" class="btn btn-label-secondary"><a href="{{route('client.index')}}">Back</a></button>
-                  <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
-                    {{ __('adminstaticword.Save') }} & {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
-                  </button>
-
-                </div>
-               
+          <div class="row mb-3 g-3">
+            <h4>{{ __('adminstaticword.client_information')}}</h4>
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="name">
+              {{ __('adminstaticword.Name') }}</sup>
+              </label>
+              <p class="text-dark">{{$name}}</p>
+            </div>
+            {{--<div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="code">
+                {{ __('adminstaticword.Code') }}</sup>
+              </label>
+              <p class="text-dark">{{$code}}</p>
+            </div>--}}
+          
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="active_from">{{ __('adminstaticword.ActiveFrom') }}</label>
+              <p class="text-dark">{{$active_from}}</p>
+            </div>
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="active_to">{{ __('adminstaticword.ActiveTo') }}</label>
+              <p class="text-dark">{{$active_to}}</p>
+            </div>
+          
+            <hr>
           </div>
-        </div>                 
-      </div>        
+
+          <div class="row ">
+            <h4>{{ __('adminstaticword.Access_Credentials')}}</h4>
+
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="fname">{{ __('adminstaticword.FirstName') }}</sup></label>
+              <p class="text-dark">{{$user_info->fname}}</p>
+            </div>
+            
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="lname">{{ __('adminstaticword.LastName') }}</label>
+              <p class="text-dark">{{$user_info->lname}}</p>
+            </div>
+
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="email">{{ __('adminstaticword.Email') }}</label>
+              <p class="text-dark">{{$user_info->email}}</p>
+            </div>
+
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="mobile">{{ __('adminstaticword.Mobile') }}</label>
+              <p class="text-dark">{{$user_info->mobile}}</p>
+            </div>
+
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="username">{{ __('adminstaticword.username') }}</label>
+              <p class="text-dark">{{$user_info->username}}</p>
+            </div>
+
+            {{--<div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="password">{{ __('adminstaticword.Password') }}</label>
+              <p class="text-dark">{{$user_info->password}}</p>
+            </div>--}}
+
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="country">{{ __('adminstaticword.Country') }}</label>
+              <p class="text-dark">{{$country->name}}</p>
+            </div>
+
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="state">{{ __('adminstaticword.State') }}</label>
+              <p class="text-dark">{{$state->name}}</p>
+            </div>
+
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="city">{{ __('adminstaticword.City') }}</label>
+              <p class="text-dark">{{$city->name}}</p>
+            </div>
+
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="pin_code">{{ __('adminstaticword.Pincode') }}</label>
+              <p class="text-dark">{{$user_info->pin_code}}</p>
+            </div>                                    
+            <hr>
+          </div>
+
+          <div class="row ">
+            <h4>{{ __('adminstaticword.client_package')}}</h4>
+            <div class="col-md-4 col-12">
+              <label class="form-label mb-0" for="pin_code">{{ __('adminstaticword.Name') }}</label>
+              <p class="text-dark">{{$package->name}}</p>
+            </div>  
+
+            <hr>
+          </div>
+
+          <div  class="row ">
+            <h4>Branding Information</h4>
+          
+            <div class="col-12 col-md-6">
+              <label class="form-label mb-0" for="primary_color">{{ __('adminstaticword.primary_color') }}</label>
+              <p class="text-dark">{{$client_per_info->primary_color}}</p>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label mb-0" for="secondary_color">{{ __('adminstaticword.secondary_color') }}</label>
+              <p class="text-dark">{{$client_per_info->secondary_color}}</p>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label mb-0" for="logo1">{{ __('adminstaticword.logo1') }}:</label><br>
+              <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_1}}" style="max-height:100px;" alt="logo">
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label mb-0" for="logo2">{{ __('adminstaticword.logo2') }}:</label><br>
+              <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_2}}" style="max-height:100px;" alt="logo">
+            </div>
+          </div>  
+                                            
+        </div>                                             
+      </div>                 
+    </div>        
       
       
-    </div>
+  </div>
 
    
-  </div>
 </div>
+
 
 @endsection
 

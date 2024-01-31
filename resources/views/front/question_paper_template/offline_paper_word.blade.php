@@ -1,3 +1,9 @@
+@php
+
+use App\common\Utils;
+
+@endphp
+
 <!DOCTYPE html>
 <head>
 <meta name="csrf-token" content="{{csrf_token()}}">
@@ -72,7 +78,13 @@ hr.top-divider {
 <div class="container">
 	<div id="exportContent">
 
-	{!! $examination_info->instruction !!}
+
+	{!!   preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $examination_info->instruction)  !!}
+
+
+                      
 
 	<div class="row mt-3">
 		<div class="col-md-12">
@@ -106,7 +118,7 @@ hr.top-divider {
 
 						@foreach($off_line_question_lebel_id[$key][$key1] as $key2=>$off_line_question_lebel_id_val)
 
-							@if($off_line_question_lebel_id_val['contain']) <div class="d-flex parent"> @endif
+							
 
 							@if($off_line_question_lebel_id_val['lebel_txt'])
 
@@ -138,7 +150,7 @@ hr.top-divider {
 									<td width="10%" style="vertical-align:top; text-align:left">
 										
 									</td>
-									<td width="80%" style="vertical-align:top; text-align:right">
+									<td width="80%" style="vertical-align:top; text-align:left">
 										<span>{!! $off_line_question_lebel_id_val['contain'] !!}</span>
 										
 									</td>
