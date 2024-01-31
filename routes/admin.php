@@ -870,8 +870,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('refundorder', 'RefundController@index')->name('refundorder.index');
 
 
-
-
+        /*//////////////////// Poll //////////////////////*/
+        Route::prefix('poll')->group(function (){
+            Route::any('/addpoll', 'PollController@addpoll')->name('poll.addpoll');
+            Route::any('/getPollDynamicQuestion','PollController@polldynamicquestion')->name('poll.getPollDynamicQuestion');
+            Route::any('/getPollDynamicOptions','PollController@polldynamicoptions')->name('poll.getPollDynamicOptions');
+        });
+        /*//////////////////// Poll //////////////////////*/
         
 
         require_once('admin_main.php');
