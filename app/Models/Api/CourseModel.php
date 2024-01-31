@@ -127,7 +127,7 @@ class CourseModel extends Model
                     ->join('courses as c', function($join)
                         {
                             $join->on('c.id', 'cp.course_id');
-                            //$join->on('c.term_id', 'cp.term_id');
+                            $join->on('c.term_id', 'cp.term_id');
                         })
                     ->join('users as u','u.id','cp.created_by')
                     ->where('cp.course_id', $courseId)

@@ -94,10 +94,11 @@ class CoursePageController extends Controller
         return \Response::json(['errors'=>$validator->errors()]);
       } else {
         DB::beginTransaction();
+        $course = Course::findOrFail($id);
         try {
           $input = $request->all();
           $input['client_id'] = Auth::User()->client_id;
-          $input['term_id'] = 1;
+          $input['term_id'] = $course->term_id;
           $input['created_by'] = Auth::User()->id;
           $input['course_id'] = $id;
           $input['is_active'] = 'y';
@@ -132,11 +133,12 @@ class CoursePageController extends Controller
         return \Response::json(['errors'=>$validator->errors()]);
       } else {
         DB::beginTransaction();
+        $course = Course::findOrFail($id);
         try {
           $data = CoursePageModel::findOrFail($pid);
           $input = $request->all();
           $input['client_id'] = Auth::User()->client_id;
-          $input['term_id'] = 1;
+          $input['term_id'] = $course->term_id;
           $input['updated_by'] = Auth::User()->id;
           $input['course_id'] = $id;
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
