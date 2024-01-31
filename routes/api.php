@@ -16,31 +16,36 @@ use Illuminate\Http\Request;
 */
 
 Route::prefix('arivoo')->group(function (){
-
+	/* Authendication */
 	Route::post('login', 'Api\Auth\LoginController@login');
 	Route::post('refresh', 'Api\Auth\LoginController@refresh');
-	
 	Route::post('forgotPassword', 'Api\Auth\LoginController@forgotApi');
 	Route::post('validateOtp', 'Api\Auth\LoginController@verifyApi');
 	Route::post('resetPassword', 'Api\Auth\LoginController@resetApi');
 
 	Route::group(['middleware' => ['oauth:api']], function (){
-		Route::post('logout','Api\Auth\LoginController@logoutApi');
-
+		/* Spash Screen */
 		Route::get('validateAuthToken','Api\HomeController@validateAuthToken');
 
+		/* Profile */
 		Route::post('updateProfileDetails','Api\UserController@updateProfileDetails');
 		Route::post('changePassword','Api\UserController@changePassword');
 		
+		/* Home */
 		Route::get('getProfileDetails','Api\HomeController@getProfileDetails');
 		Route::get('getEnrolledProgramList','Api\HomeController@getEnrolledProgramList');
 		Route::get('getScheduledClassDetails','Api\HomeController@getScheduledClassDetails');
-
-		Route::get('getClassDetails','Api\RoutineController@getClassDetails');
 		Route::get('getPendingTasks','Api\HomeController@getPendingTasks');
 		Route::get('courseList','Api\HomeController@courseList');
 
+		/* My Class */
+		Route::get('getClassDetails','Api\RoutineController@getClassDetails');
+
+		/* My Course Details */
 		Route::get('getCourseContentDetails','Api\CourseController@getCourseContentDetails');
+		Route::get('CourseContentMaterialDetails','Api\CourseController@CourseContentMaterialDetails');
+		Route::post('markCourseMaterialStatus','Api\CourseController@markCourseMaterialStatus');
+		Route::get('getCoursePages','Api\CourseController@getCoursePages');
 	});
 
 });

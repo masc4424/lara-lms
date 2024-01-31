@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 
 use DB;
+use Validator;
 use App\Models\Api\CourseModel;
 use App\Helpers\CourseStructureHelper;
 
@@ -44,8 +45,104 @@ class CourseController extends BaseController
 				}
 				$structures[$key]->completion_percentage = $completion_percentage;
 			}
-			$contents = CourseModel::getCourseContents($courseId);
+			$contents = CourseModel::getCourseContents($courseId, Auth::User()->id);
 			$this->data['labels'] = CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents);
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function CourseContentMaterialDetails(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$courseId = $request->courseId;
+			$contentId = $request->contentId;
+			$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
+			if(!empty($content))
+			{
+				if($content->media_path) {
+					$mimeType = pathinfo(basename($content->media_path), PATHINFO_EXTENSION); // To get extension
+				} else {
+					if($content->code == 'video') {
+						$mimeType = 'youtube';
+					} elseif($content->code == 'page') {
+						$mimeType = 'html';
+					} else {
+						$mimeType = $content->code;
+					}
+				}
+				$this->data = array(
+					'contentName' => $content->media_title,
+					'contentType'	=> $content->code,
+					'mimeType' => $mimeType,
+					'content' => $content->media_content ? $content->media_content : URL::to('/').AWS_PATH_SHOW.'/'.$content->media_path
+				);
+				return $this->sendResponse($this->data,'', 'array');
+			} else {
+				return $this->sendError('No Content found', 204); 
+			}
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function markCourseMaterialStatus(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'courseId' => 'required',
+				'contentId' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$courseId = $request->courseId;
+				$contentId = $request->contentId;
+				$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
+				if(!empty($content))
+				{
+					$this->data = CourseModel::markCourseMaterialStatus($courseId, $contentId, Auth::User()->id);
+					return $this->sendResponse($this->data,'', 'object');
+				} else {
+					return $this->sendError('No Content found', 204); 
+				}
+			}	
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function getCoursePages(Request $request)
+	{
+		try {
+			$courseId = $request->courseId;
+			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 20;
+			$results = CourseModel::getCoursePages(Auth::user()->id, $courseId, $page, $limit);
+			$this->data = array();
+			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
+			foreach($results['pages'] as $result)
+			{
+				$this->data['pages'][] = array(
+					"pageTitle" => $result->title,
+					"content"		=> $result->content
+				);
+			}
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   

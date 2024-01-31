@@ -61,7 +61,7 @@
 
 
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('omp.index')}}" data-page="{{__('adminstaticword.Announcement')}}">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('omp.index')}}" data-page="{{__('adminstaticword.O.M.P')}} {{__('adminstaticword.details')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>

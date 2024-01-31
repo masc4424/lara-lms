@@ -36,6 +36,8 @@ use App\common\Utils;
 		<td width="5%" style="vertical-align:top; text-align:left">
 		</td>
 		<td width="95%" style="vertical-align:top; text-align:left">
+
+
 			
 		
 @switch($question->question_type_id)
@@ -133,6 +135,10 @@ use App\common\Utils;
 		@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
+
+				@if($question->question_type_label_id != 217)
+				{{NUMTOALPHACAP[$i]}})
+				@endif
 				
 				{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!}
 

@@ -566,7 +566,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/{id}','CoursePageController@index')->name('course.page')->where('id', '[0-9]+');
                 Route::any('/create/{id}','CoursePageController@create')->name('course.create_page');
                 Route::any('/update/{id}/{pid}','CoursePageController@update')->name('course.update_page');
-                Route::any('/delete/{id}/{pid}','CoursePageController@delete')->name('course.delete_page');
+                Route::any('/delete/{pid}','CoursePageController@delete')->name('course.delete_page');
                 Route::post('/change-status','CoursePageController@change_status')->name('course.page_change_status');
             });
 
@@ -870,8 +870,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('refundorder', 'RefundController@index')->name('refundorder.index');
 
 
-
-
+        /*//////////////////// Poll //////////////////////*/
+        Route::prefix('poll')->group(function (){
+            Route::any('/addpoll', 'PollController@addpoll')->name('poll.addpoll');
+            Route::any('/getPollDynamicQuestion','PollController@polldynamicquestion')->name('poll.getPollDynamicQuestion');
+            Route::any('/getPollDynamicOptions','PollController@polldynamicoptions')->name('poll.getPollDynamicOptions');
+        });
+        /*//////////////////// Poll //////////////////////*/
         
 
         require_once('admin_main.php');
