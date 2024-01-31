@@ -28,6 +28,7 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
             'c8' => trim($row['role']),
             'c9' => trim($row['employee_id']),
+            'rand_upload_lock'=> rand()
             // Add more columns as needed
         ]);
     }
