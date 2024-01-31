@@ -40,10 +40,10 @@
       @endif               
         <div class="card-body">  
           <div class="row g-4">
-            <form id="msform" action="{{Route('client.package',$client_per_info->client_id)}}" method="POST" enctype="multipart/form-data">
+            <form id="msform" action="{{Route('client.accessPermission',$client_per_info->client_id)}}" method="POST" enctype="multipart/form-data">
+              {{ csrf_field() }}
               <input type="hidden" name="role_id" id="role_id" value="{{$getUperInfo->role}}">
               
-
               <div id="accordionPayment" class="accordion">
                 @foreach($package_model as $key=>$value)
                   <div class="card accordion-item">
@@ -85,11 +85,22 @@
                                   </label>
                                 </div>
                               </div>
+
+                              <div class="col-sm-4 mb-3">
+                                <label class="sub-label permission-box" style="display: inline-block;">
+                                  <div class="form-group">
+                                    <input type="checkbox" name="permission[{{$parent_label_value->id}}]" class="minimal permission checkAll" value="{{$parent_label_value->id}}" {{$parent_label_value->permission_id ? 'checked' : ''}}> <span class="ml-5">Administrator Access</span>
+                                  </div>
+                                </label>
+                              </div>
+
+                              <hr>
+
                               @foreach($permission_info as $permission_info_key=>$permission_info_value)
                               <div class="col-sm-4 mb-3">
                                 <label class="sub-label permission-box" style="display: inline-block;">
                                   <div class="form-group">
-                                    <input type="checkbox" name="permission[{{$permission_info_value->id}}]" class="minimal permission" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked' : ''}}> <span class="ml-5">{{$permission_info_value->label_name}}</span>
+                                    <input type="checkbox" name="permission[{{$permission_info_value->id}}]" class="minimal permission checkPem_{{$parent_label_value->id}}" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked' : ''}}> <span class="ml-5">{{$permission_info_value->label_name}}</span>
                                   </div>
                                 </label>
                               </div>
@@ -105,6 +116,12 @@
                 </div>
 
                
+              </div>
+              <div class="d-flex justify-content-end gap-3">
+              <button type="reset" class="btn btn-label-secondary text-left reset" data-url="{{ route('client.package',$client_per_info->client_id) }}">Back</button>
+                <button type="submit" class="btn btn-primary btn-question-action" name="submit" value="submit">
+                  {{ __('adminstaticword.Save') }} & {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+                </button>
               </div>
 
             </form>
@@ -183,7 +200,17 @@ $('.permission').on('ifChanged',function(){
     }
     });
   }
-})
+});
+
+$('.reset').click(function(e){
+  var url = $(this).data('url');
+  window.location.href = url;
+});
+
+$(".checkAll").click(function(){
+    var pemVal = $(this).val();
+    $('input:checkbox.checkPem_'+pemVal).prop('checked', this.checked);
+});
 
 </script>
 

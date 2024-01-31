@@ -461,7 +461,7 @@
   </li>
   @endif
 
-@if(permissionCheck(['bulkimport']))
+{{--@if(permissionCheck(['bulkimport'])) --}}
   <!-- Program -->
   <li class="menu-item {{ Nav::hasSegment('bulk-import') }}">
     <a href="{{route('bulkimport.index')}}" class="menu-link">
@@ -470,7 +470,7 @@
     </a>
   </li>
 
-@endif
+{{-- @endif --}}
 
 
 

@@ -30,7 +30,7 @@
       </a>   
     </li>
     <li class="nav-item mb-1" role="presentation">     
-      <a class="py-1 d-flex align-items-cente" href="{{Route('client.accessPermission',$client_per_info->client_id)}}" {{-- role="tab" data-bs-toggle="tab" data-header="View_Summary" data-bs-target="#View_Summary" aria-controls="View_Summary" tabindex="-1" --}}>
+      <a class="py-1 d-flex align-items-cente" href="{{Route('client.view',$client_per_info->client_id)}}" {{-- role="tab" data-bs-toggle="tab" data-header="View_Summary" data-bs-target="#View_Summary" aria-controls="View_Summary" tabindex="-1" --}}>
         <div class="avatar menu-item-client nav-link {{$active_tab == 4 ? 'active' : ''}} " ><i class="ti ti-list-details me-3 "></i> </div>
         <div class="ms-2"><span class="align-middle text-dark">View Summary<br><small class="text-muted">Final Step</small></span></div>
       </a>   
