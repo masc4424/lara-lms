@@ -100,254 +100,27 @@
 						
 
 
-            {{--<div class="col-md-4">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.SelectRole') }} @if($required_role) <span class="text-danger">*</span> @endif</label>
-                <select id="c8" name="c8[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" multiple>
-                  <option value="">{{ __('adminstaticword.SelectRole') }}</option>
-
-                  @php $selected_role = isset($user_roles) ? $user_roles : old('c8'); @endphp
-
-                  @foreach($role as $key=>$value)
-                  <option value="{{$value->id}}" {{ (!empty($selected_role) && in_array($value->id, $selected_role))  ? 'selected' : ''}}>{{$value->c8}}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div>!--}}
-
-            @if($is_student)
-            @if(!empty($program_students->program_id))
-            <input type="hidden" name="hidden_program_id" value="{{$program_students->program_id}}">
-            @endif
-            <div class="col-md-4">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.rollNo') }}  <span class="text-danger">*</span></label>
-                <input required type="text" id="c8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="roll_no" maxlength="16" @if(!empty($program_students->c8)) value="{{$program_students->c8}}" @else value="{{old('c8')}}" @endif />
-              </div>
-            </div>
-            @if(empty($program_students->program_id))
-
-            <div class="col-md-4">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Programs') }} <span class="text-danger">*</span></label>
-                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @foreach ($programs as $program)
-                  <option value="{{ $program->program_id }}" {{ (!empty($program_students->program_id) && $program->program_id==$program_students->program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
-
-            @else
-            @if($term_id == $program_students->term_id)
-            <div class="col-md-4">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Programs') }} <span class="text-danger">*</span></label>
-                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @foreach ($programs as $program)
-                  <option value="{{ $program->program_id }}" {{ (!empty($program_students->program_id) && $program->program_id==$program_students->program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
-            @else
-            <input type="hidden" name="program_id" id="program_id" value="{{!empty($program_students->program_id) ? $program_students->program_id : ''}}">
-
-            @endif
-            @endif
-            @else
+           
+           
+            
+           
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }}  <span class="text-danger">*</span></label>
                 <input type="text" id="c9" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="c9" maxlength="16" @if(!empty($row->c9)) value="{{$row->c9}}" @else value="{{old('c9')}}" @endif />
               </div>
             </div>
-            <div class="col-md-4">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Availability') }} </label>
-                <select id="c24" name="c24" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-
-                  @php $selected_availability = isset($row->c24) ? $row->c24 : old('c24'); @endphp
-
-                  @foreach(AVAILABILITY as $key=>$value)
-                  <option value="{{$key}}" {{ (!empty($selected_availability) && $selected_availability == $key) ? 'selected' : '' }}>{{$value}}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
-            @endif
+           
           </div>
 
-          <div class="col-md-12">
-            <div class="form-group mb-3">
-              <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
-              <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="c11" maxlength="150">@if(!empty($row->c11)) {{$row->c11}} @endif</textarea>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-2">
-              <label class="switch">
-                <input type="checkbox" class="switch-input" name="c12" value="1"  {{ !empty($row->c12) && $row->c12 == '1' ? 'checked' : ''}}>
-                <span class="switch-label px-0">{{ __('adminstaticword.Status') }}</span>
-                <span class="switch-toggle-slider mx-1">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-              </label>
-            </div>
-            
-            <div class="col-md-2">
-              <label class="switch">
-                <input type="checkbox" class="switch-input" name="c13" value="1" {{ !empty($row->c13) && $row->c13 == '1' ? 'checked' : ''}}>
-                <span class="switch-label px-0">{{ __('adminstaticword.Verified') }}</span>
-                <span class="switch-toggle-slider mx-1">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-              </label>
-            </div>
-          </div>
-
-        </div>
-      </div>
-      <div class="card mt-2">
-        <div class="card-body">
-          <div class="col-12">
-            <h6 class="mt-2 mb-4">Local Address</h6>
-            <hr class="mt-2" />
-          </div>
           
-          <div class="col-md-12">
-            <div class="form-group mb-3">
-              <label class="form-label" for="Address">{{ __('adminstaticword.Address') }}</label>
-              <textarea rows="3" class="form-control copy-same" data-copy-id="#raddress" placeholder="Please provide a address" id="c14" name="c14" maxlength="255">@if(!empty($row->c14)) {{$row->c14}} @endif</textarea>
-            </div>
-          </div>
-         
-          <div class="row">
-            <div class="col-md-3">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }} </label>
-                <select id="c15" name="c15" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="state_id" data-copy-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @foreach ($countries as $coun)
-                  <option value="{{ $coun->country_id }}" {{(isset($row) && ($row->c15==$coun->country_id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
-                  @endforeach
-                </select>
-              </div>  
-            </div>
-             
-            <div class="col-md-3">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }} </label>
-                <select id="c16" name="c16" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="city_id" data-copy-id="#rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @if(isset($row))
-                  @foreach ($states as $s)
-                  <option value="{{ $s->state_id}}" {{(isset($row) && ($row->c16==$s->state_id)) ? 'selected="selected"' : ''}}>{{ $s->name}}</option>
-                  @endforeach
-                  @endif
-                </select>
-              </div>  
-            </div>
-            
-            <div class="col-md-3">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.City') }} </label>
-                <select id="c17" name="c17" class="form-select select2 copy-same" data-copy-id="#rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @if(isset($row))
-                  @foreach ($cities as $c)
-                    <option value="{{ $c->id }}" {{(isset($row) && ($row->c17==$c->id)) ? 'selected="selected"' : ''}}>{{ $c->name }}</option>
-                  @endforeach
-                  @endif
-                </select>
-              </div>  
-            </div>
 
-            <div class="col-md-3">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pincode') }} </label>
-                <input type="text" id="c18" class="form-control only-number copy-same" data-copy-id="#rpin_code" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Pincode') }}" name="c18" maxlength="6" @if(!empty($row->c18)) value="{{$row->c18}}" @endif />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="card mt-2">
-        <!-- <h5 class="card-header">FormValidation</h5> -->
-        <div class="card-body">
-          <div class="col-12">
-            <h6 class="mt-2 mb-4">
-              Residential Address
-              <div class="form-check form-check-inline mb-3 float-end">
-                <input class="form-check-input selectModule" type="checkbox" id="copy_element" value="1">
-                <label class="form-check-label" for="copy_element">Same As Local Address</label>
-              </div>
-            </h6>
-            <hr class="mt-2" />
-          </div>
           
-          <div class="col-md-12">
-            <div class="form-group mb-3">
-              <label class="form-label" for="Address">{{ __('adminstaticword.Address') }}</label>
-              <textarea rows="3" class="form-control" placeholder="Please provide a address" id="c19" name="c19" maxlength="255">@if(!empty($row->c19)) {{$row->c19}} @endif</textarea>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-3">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }} </label>
-                <select id="c20" name="c20" class="form-select select2 country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @foreach ($countries as $coun)
-                  <option value="{{ $coun->country_id }}" {{(isset($row) && ($row->c20==$coun->country_id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
-                  @endforeach
-                </select>
-              </div>  
-            </div>
-            <div class="col-md-3">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }} </label>
-                <select id="c21" name="c21" class="form-select select2 country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @if(isset($row))
-                  @foreach ($states as $s)
-                  <option value="{{ $s->state_id}}" {{(isset($row) && ($row->c21==$s->state_id)) ? 'selected="selected"' : ''}}>{{ $s->name}}</option>
-                  @endforeach
-                  @endif
-                </select>
-              </div>  
-            </div>
-
-            <div class="col-md-3">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.City') }} </label>
-                <select id="c22" name="c22" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @if(isset($row))
-                  @foreach ($cities as $c)
-                    <option value="{{ $c->id }}" {{(isset($row) && ($row->c22==$c->id)) ? 'selected="selected"' : ''}}>{{ $c->name }}</option>
-                  @endforeach
-                  @endif
-                </select>
-              </div>  
-            </div>
-            <div class="col-md-3">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pincode') }} </label>
-                <input type="text" id="c23" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Pincode') }}" name="c23" maxlength="6" @if(!empty($row->c23)) value="{{$row->c23}}" @endif />
-              </div>
-            </div>
-          </div>
-
+            
+            
         </div>
       </div>
+   
 
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">

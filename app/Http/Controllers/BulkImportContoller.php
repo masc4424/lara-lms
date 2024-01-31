@@ -36,7 +36,8 @@ class BulkImportContoller extends Controller
     return view(view_admin.'.bulk_import.index');
   }
 
-  public function blukImportForm(Request $request, $slug) {
+  public function blukImportForm(Request $request, $slug) 
+  {
     if($slug == 'staff') {
       $this->data['required_role'] = true;
       $this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
@@ -90,6 +91,7 @@ class BulkImportContoller extends Controller
 
          
           $staff_results=$this->get_showfiles_record($slug);
+          $showdataURL=route('bulkimport.showimportdata',$slug);
           //dd($staff_results);
           return DataTables::of($staff_results)
                   ->addIndexColumn()
@@ -98,12 +100,12 @@ class BulkImportContoller extends Controller
                     return date('d-M-Y',strtotime($row->created_at));
                   })
 
-                  ->addColumn('action', function($row){
+                  ->addColumn('action', function($row) use ($showdataURL) {
 
                       $btn = '<div class="d-inline-block">
                                 <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                                 <div class="dropdown-menu dropdown-menu-end m-0">
-                                  <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>
+                                  <a href="'.$showdataURL.'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>
                                   <div class="dropdown-divider"></div>
                                   <form class="form-delete" id="form_delete_'.$row->bulk_import_header_id.'" data-title="aa" action="#" method="post">
                                   '.csrf_field().'
@@ -166,17 +168,20 @@ class BulkImportContoller extends Controller
           //sleep(1);
           
           $rs = DB::table('adm_tran_bulk_import_details as t1')
-          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
-          ->join("adm_trn_bulk_import_validation_ind_status as t3","t3.bulk_import_details_id","=","t1.bulk_import_details_id")
-          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(t1.c1,' ',t1.c2,' ',t1.c3) as userName"),'t1.c5','t1.c6')
-          ->selectRaw('t2.module_name as slug')
-          
+          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')      
+          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName"),'t1.c5','t1.c6','t2.module_name as slug')
           ->where('t2.module_name',$slug)
           ->get();
 
-          
+          //    ->selectRaw('t2.module_name as slug')          
+          //    ->join("adm_trn_bulk_import_validation_ind_status as t3","t3.bulk_import_details_id","=","t1.bulk_import_details_id")
           return DataTables::of($rs)
-                  ->addIndexColumn()
+                 
+                  
+                  ->addColumn('errors', function($row){
+                    return '<a href="#">5</a>';
+                  })
+
                   ->addColumn('action', function($row){
 
                       $btn = '<div class="d-inline-block">
@@ -204,7 +209,7 @@ class BulkImportContoller extends Controller
                     
                       return $btn;
                   })
-                  ->rawColumns(['action','created_at'])
+                  ->rawColumns(['errors','action'])
                   ->make(true);          
         }
         catch(Exception $e)
@@ -222,6 +227,7 @@ class BulkImportContoller extends Controller
         $this->data['title'] = "Staff";
         $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]); 
         return view(view_admin.'.bulk_import.showuploadedData',$this->data);
+        
       }
 
 
@@ -238,19 +244,21 @@ class BulkImportContoller extends Controller
     $status=3; //it will decide from sp;
     $created_by=Auth::User()->id;
     $updated_by=Auth::User()->id;
-
+    $client_id=Auth::User()->client_id;
+    
     $header_data=array("module_name"=>$module_name,
     "file_name"=>$uploaded_file_name,
     "status"=>$status,
     "created_by"=>$created_by,
-    "updated_by"=>$updated_by);
+    "updated_by"=>$updated_by,
+    'client_id'=>$client_id);
 
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);    
-
+    
 
     Excel::import(new Bulkimport, request()->file('formFile'));
-
-
+    $validation_exicution = DB::select('call bulkUploadFromValidation(0,'.$header_id.')');
+    
     if($slug == 'staff')
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
@@ -268,10 +276,7 @@ class BulkImportContoller extends Controller
     if($request->isMethod('post')) {
         //dd($request->all());
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
-     // $user = DB::table('adm_tran_bulk_import_details as atbid')
-     // ->select('*')
-     // ->where('atbid.bulk_import_details_id',$id)
-    //  ->first();
+     
         $data = [
           'c1' => 'required',
           'c3' => 'required',
@@ -289,15 +294,14 @@ class BulkImportContoller extends Controller
           $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
           $insertData['c3'] = $request->c3;
-
-         // $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
-
+          $insertData['c4'] = $request->c4;
           $insertData['c5'] = $request->c5;
           $insertData['c6'] = $request->c6;
           $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d');
-          $insertData['c4'] = $request->c4;
+          //$insertData['c8'] = $request->c9;
           $insertData['c9'] = $request->c9;
-          $insertData['c11'] = $request->c11;
+
+          /*$insertData['c11'] = $request->c11;
           $insertData['c12'] = $request->c12;
           $insertData['c13'] = $request->c13;
           $insertData['c14'] = $request->c14;
@@ -310,15 +314,17 @@ class BulkImportContoller extends Controller
           $insertData['c21'] = $request->c21;
           $insertData['c22'] = $request->c22;
           $insertData['c23'] = $request->c23;
-          $insertData['c24'] = $request->c24;
+          $insertData['c24'] = $request->c24;*/
+
         //  $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
        //   $insertData['client_id'] = Auth::user()->client_id;
         //  $insertData['role']=null;
        //   $insertData['status'] = isset($request->status) ? 1 : 0;
        //   $insertData['verified'] = isset($request->verified) ? 1 : 0;
        //   $insertData['detail'] = $request->detail;
-          $insertData['updated_at'] = date('Y-m-d H:i:s');
 
+       
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
         //  $isUpdate = DB::table('adm_tran_bulk_import_details')->where('bulk_import_details_id',$id)->update($insertData);
@@ -346,30 +352,19 @@ class BulkImportContoller extends Controller
           DB::rollback(); 
           return back();
         }
-      } else {
-        $this->data['cities'] = City::all();
+      } 
+      else 
+      {
+       
+        /*$this->data['cities'] = City::all();
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
-       // $this->data['row'] = User::findorfail($id);
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);*/
 
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-      ->select('*')
-      ->where('atbid.bulk_import_details_id',$id)
-      ->first();
-      // echo "<pre>";
-      // print_r($this->data['row']->c1);
-      // dd();
-
-       // dd($this->data['row']->toArray());
-        $this->data['user_roles'] = array();
-        $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
-        if($user_role)
-        {
-          $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
-        }        
-        //$this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
-
+        ->select('*')
+        ->where('atbid.bulk_import_details_id',$id)
+        ->first();
         // dd($this->data['employeeDetails']);
 
         $this->data['title'] = $this->data['row']->c1;
@@ -711,6 +706,8 @@ class BulkImportContoller extends Controller
   public function blukImportConfiguration(Request $request, $slug)
   {
 
+      /*Start Filed defifination for users also create field name*/
+
       $field_name = array(
         'c1' => 'First Name',
         'c2' => 'Middle Name',
@@ -719,9 +716,12 @@ class BulkImportContoller extends Controller
         'c5' => 'Email',
         'c6' => 'Mobile No',
         'c7' => 'Date of Birth',
-        'c9' => 'Employee Id',
-        'c24' => 'Availability',
-        'c10' => 'Role',
+        'c8' => 'Role',
+        'c9' => 'Employee id',        
+      );
+
+     /*
+     'c10' => 'Availability',
         'c11' => 'Detail',
         'c12' => 'Status',
         'c13' => 'Verified',
@@ -734,20 +734,28 @@ class BulkImportContoller extends Controller
         'c20' => 'Residential Country Id',
         'c21' => 'Residential State Id',
         'c22' => 'Residential City Id',
-        'c23' => 'Residential Pin Code'
-      );
-      $this->data['field_name'] = $field_name;
+        'c23' => 'Residential Pin Code'*/
 
+      $this->data['field_name'] = $field_name;
+      /*End Filed defifination for users*/
+
+
+     
+      /*Start Fetch validation rule */
       $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
             ->select('ambivr.*')
             ->get();
+      /*End Fetch validation rule */
 
-
+      /*Start Fetch validation rule selected for particular field */
       $select_validation = DB::table('adm_trn_bulk_import_validation as atbiv')
             ->Join('adm_mst_bulk_import_validation_rule as ambivr','ambivr.rule_id','=','atbiv.rule_id')
             ->select('atbiv.*','ambivr.rule_name','ambivr.rule_id as rid')
             ->where('atbiv.module_name', '=' , $slug)
             ->get();
+
+      /*End Fetch validation rule selected for particular field */
+
 
        $this->data['select_type'] = $select_type;
        $this->data['slug'] = $slug;
@@ -761,7 +769,7 @@ class BulkImportContoller extends Controller
   }
 
   public function getBulkImportRow(Request $request)
-    {
+  {
       $field_name = array(
         'c1' => 'First Name',
         'c2' => 'Middle Name',
@@ -832,66 +840,66 @@ class BulkImportContoller extends Controller
 
         echo $new_qua;
 
-    }
+  }
 
-    public function getBulkImportSubmit(Request $request)
-    {
-      if($request->isMethod('post'))
-      {      
-        $request_data = $request->All();
-        $slug = $request->slug;
-        if(isset($request_data))
+  public function getBulkImportSubmit(Request $request)
+  {
+    if($request->isMethod('post'))
+    {      
+      $request_data = $request->All();
+      $slug = $request->slug;
+      if(isset($request_data))
+      {
+        foreach($request_data['validation_id'] as $key => $val)
         {
-          foreach($request_data['validation_id'] as $key => $val)
+          if($val == 'new')
           {
-            if($val == 'new')
-            {
-              $field_name = $request_data['field_name'][$key];
-              $field_type = $request_data['field_type'][$key];
-              $decidetorecord = $request_data['decidetorecord'][$key];
+            $field_name = $request_data['field_name'][$key];
+            $field_type = $request_data['field_type'][$key];
+            $decidetorecord = $request_data['decidetorecord'][$key];
 
-              $input = array(           
-                              'rule_id'      => $field_type,
-                              'module_name'  => $slug,
-                              'field_name'   => $field_name,
-                              'status'       => $decidetorecord
-                            );
-              DB::table('adm_trn_bulk_import_validation')->insert($input);
-            }
-            else
-            {
-              $field_name = $request_data['field_name'][$key];
-              $field_type = $request_data['field_type'][$key];
-              $decidetorecord = $request_data['decidetorecord'][$key];
-              $validation_id = $request_data['validation_id'][$key];
-
-              $input = array(           
-                              'rule_id'      => $field_type,
-                              'module_name'  => $slug,
-                              'field_name'   => $field_name,
-                              'status'       => $decidetorecord
-                            );
-              DB::table('adm_trn_bulk_import_validation')
-            ->where('fieldvalidation_id', $validation_id)
-            ->update($input);
-            }
+            $input = array(           
+                            'rule_id'      => $field_type,
+                            'module_name'  => $slug,
+                            'field_name'   => $field_name,
+                            'status'       => $decidetorecord
+                          );
+            DB::table('adm_trn_bulk_import_validation')->insert($input);
           }
-          return back()->with('success', 'Bulk Import Configuration update successfully..');
+          else
+          {
+            $field_name = $request_data['field_name'][$key];
+            $field_type = $request_data['field_type'][$key];
+            $decidetorecord = $request_data['decidetorecord'][$key];
+            $validation_id = $request_data['validation_id'][$key];
+
+            $input = array(           
+                            'rule_id'      => $field_type,
+                            'module_name'  => $slug,
+                            'field_name'   => $field_name,
+                            'status'       => $decidetorecord
+                          );
+            DB::table('adm_trn_bulk_import_validation')
+          ->where('fieldvalidation_id', $validation_id)
+          ->update($input);
+          }
         }
+        return back()->with('success', 'Bulk Import Configuration update successfully..');
       }
     }
+  }
 
-    public function getBulkImportDeleteRow(Request $request,$slug,$fieldvalidation_id)
-    {
-            if(empty($fieldvalidation_id))
-            {
-                return back()->with('delete','Bulk Import Configuration update successfully..');
-            }
-            else{
-                DB::table('adm_trn_bulk_import_validation')->where('fieldvalidation_id',$fieldvalidation_id)->delete();
-                return back()->with('delete',trans('flash.DeletedSuccessfully'));
-            }
-    }
+  public function getBulkImportDeleteRow(Request $request,$slug,$fieldvalidation_id)
+  {
+          if(empty($fieldvalidation_id))
+          {
+              return back()->with('delete','Bulk Import Configuration update successfully..');
+          }
+          else{
+              DB::table('adm_trn_bulk_import_validation')->where('fieldvalidation_id',$fieldvalidation_id)->delete();
+              return back()->with('delete',trans('flash.DeletedSuccessfully'));
+          }
+  }
 
     
   
