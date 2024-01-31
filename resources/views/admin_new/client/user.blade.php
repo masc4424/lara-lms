@@ -87,12 +87,12 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                   <div class="col-12 col-md-6">
                     <label  class="form-label mb-0" for="username">{{ __('adminstaticword.username') }}:<sup class="redstar">*</sup>
                     </label>
-                    <input value="{{$username}}" required name="username" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.username') }}" readonly/>
+                    <input value="{{$username}}" required name="username" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.username') }}"/>
                   </div>
 
                   <div class="col-12 col-md-6">
-                    <label  class="form-label mb-0" for="password">{{ __('adminstaticword.Password') }}: <sup class="redstar">*</sup> </label>
-                    <input required type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control">
+                    <label  class="form-label mb-0" for="password">{{ __('adminstaticword.Password') }}:  </label>
+                    <input type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control">
                   </div> 
 
                   <div class="col-12 col-md-6">

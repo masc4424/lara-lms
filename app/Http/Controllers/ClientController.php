@@ -9,10 +9,12 @@ use App\Allcountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Spatie\Permission\Models\Role;
+use Illuminate\Support\Str;
 use Hash;
 use Session;
 use Image;
 use Auth;
+
 
 use Cookie;
 use Validator;
@@ -574,7 +576,7 @@ class ClientController extends Controller
         'fname' => 'required',
         'lname' => 'required',        
         'mobile' => 'required|regex:/[0-9]{9}/',        
-        'password' => 'required|min:6|max:20'
+        
         
       ];
 
@@ -587,7 +589,8 @@ class ClientController extends Controller
       }else{
         $rules = [
           'username' => 'required|min:3|unique:users,username',
-          'email' => 'required|unique:users,email'
+          'email' => 'required|unique:users,email',
+          'password' => 'required|min:8|max:20'
         ];
       }
 
@@ -619,13 +622,17 @@ class ClientController extends Controller
           $input['full_name']=$input['fname'].' '.$request->input('lname');
           $input['email']=$request->input('email');
           $input['mobile']=$request->input('mobile');
-          $input['username']=$request->input('username');
+          //$input['username']=$request->input('username');
           $input['address']=$request->input('address');
           $input['country_id']=$request->input('country_id');
           $input['state_id']=$request->input('state_id');
           $input['city_id']=$request->input('city_id');
           $input['pin_code']=$request->input('pin_code');
           $input['detail']=$request->input('detail');
+
+          if(Str::length($request->password) >=8){
+            $input['password'] = Hash::make($request->password);
+          }
 
           $data = User::where('id',$this->data['user_info']->id)->update($input);
 
