@@ -85,7 +85,7 @@ class CourseController extends BaseController
 				);
 				return $this->sendResponse($this->data,'', 'array');
 			} else {
-				return $this->sendError('Content not found', 401); 
+				return $this->sendError('No Content found', 204); 
 			}
 		}
 		catch(Exception $e) {   
@@ -118,7 +118,7 @@ class CourseController extends BaseController
 					$this->data = CourseModel::markCourseMaterialStatus($courseId, $contentId, Auth::User()->id);
 					return $this->sendResponse($this->data,'', 'object');
 				} else {
-					return $this->sendError('Content not found', 401); 
+					return $this->sendError('No Content found', 204); 
 				}
 			}	
 		}
