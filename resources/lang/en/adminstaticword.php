@@ -955,7 +955,7 @@ return [
     'BulkActionUploadeddataName'=>'Name',
     'BulkActionUploadeddataEmail'=>'Email',
     'BulkActionUploadeddataMobile'=>'Mobile',
-    'BulkActionUploadeddataError'=>'Error',
+    'BulkActionUploadeddataError'=>'Errors',
 
     'data_information'=>'Step of LMS',
     'Breadcrumbs'=>'Breadcrumbs',

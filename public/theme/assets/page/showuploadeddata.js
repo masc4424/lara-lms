@@ -10,6 +10,7 @@ $(function () {
           {data: 'userName', name: 'userName', width: '20%'},
           {data: 'c5',  name: 'c5', width: '20%'},
           {data: 'c6', name: 'c6', width: '20%'},
+          {data: 'errors', name:'errors' , width: '20%', orderable: false, searchable: false, className: "text-center"},
           {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
         ],
         columnDefs: [
