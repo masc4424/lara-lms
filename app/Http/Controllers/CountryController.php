@@ -10,6 +10,7 @@ use App\Country;
 use DB;
 use App\State;
 use App\City;
+use App\Allcity;
 
 class CountryController extends Controller
 {
@@ -155,7 +156,7 @@ class CountryController extends Controller
         $id = $request['catId'];
         
         $country = Allcountry::findOrFail($id);
-        $upload = State::where('country_id',$country->id)->pluck('name','state_id')->all();
+        $upload = Allstate::where('country_id',$country->id)->pluck('name','id')->all();
 
         return response()->json($upload);
     }
@@ -167,7 +168,7 @@ class CountryController extends Controller
         $id = $request['catId'];
 
         $state = Allstate::findOrFail($id);
-        return $upload = City::where('state_id',$state->id)->pluck('name','id')->all();
+        return $upload = Allcity::where('state_id',$state->id)->pluck('name','id')->all();
 
         return response()->json($upload);
 

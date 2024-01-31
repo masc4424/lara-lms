@@ -116,9 +116,14 @@ use App\common\Utils;
 	@break
 		
 	@case(5)
+		@if($question->question_type_label_id != 124)
 		@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
+
+				@if($question->question_type_label_id != 217)
+				{{NUMTOALPHACAP[$i]}})
+				@endif
 				
 				{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!}
 
@@ -127,6 +132,7 @@ use App\common\Utils;
 				
 			@endif
 		@endfor
+		@endif
 	@break
 
 	@case(6)

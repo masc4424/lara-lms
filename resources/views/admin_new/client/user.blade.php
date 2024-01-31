@@ -26,11 +26,15 @@ $fname = old('fname') ? old('fname') : ($user_info ? $user_info->fname : null);
 $lname = old('lname') ? old('lname') : ($user_info ? $user_info->lname : null);
 $email = old('email') ? old('email') : ($user_info ? $user_info->email : null);
 $mobile = old('mobile') ? old('mobile') : ($user_info ? $user_info->mobile : null);
+$username = old('username') ? old('username') : ($user_info ? $user_info->username : null);
 $address = old('address') ? old('address') : ($user_info ? $user_info->address : null);
 $country_id = old('country_id') ? old('country_id') : ($user_info ? $user_info->country_id : null);
 $pin_code = old('pin_code') ? old('pin_code') : ($user_info ? $user_info->pin_code : null);
 
+$states = \App\Allstate::where('country_id',$country_id)->get();
 $state_id = old('state_id') ? old('state_id') : ($user_info ? $user_info->state_id : null);
+
+$cities = \App\Allcity::where('state_id',$state_id)->get();
 $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id : null);
 
 
@@ -71,7 +75,7 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                   </div>
 
                   <div class="col-md-6">
-                    <label  class="form-label mb-0" for="mobile">{{ __('adminstaticword.Email') }}: <sup class="redstar">*</sup></label>
+                    <label  class="form-label mb-0" for="email">{{ __('adminstaticword.Email') }}: <sup class="redstar">*</sup></label>
                       <input value="{{$email}}" required type="email" name="email" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" class="form-control">
                   </div>
 
@@ -83,12 +87,12 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                   <div class="col-12 col-md-6">
                     <label  class="form-label mb-0" for="username">{{ __('adminstaticword.username') }}:<sup class="redstar">*</sup>
                     </label>
-                    <input value="{{--$username--}}" required name="username" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}"/>
+                    <input value="{{$username}}" required name="username" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.username') }}"/>
                   </div>
 
                   <div class="col-12 col-md-6">
-                    <label  class="form-label mb-0" for="password">{{ __('adminstaticword.Password') }}: <sup class="redstar">*</sup> </label>
-                    <input required type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control">
+                    <label  class="form-label mb-0" for="password">{{ __('adminstaticword.Password') }}:  </label>
+                    <input type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control">
                   </div> 
 
                   <div class="col-12 col-md-6">
@@ -146,7 +150,7 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                 </div>
                                 
                 <div class="d-flex justify-content-end gap-3">
-                  <button type="reset" class="btn btn-label-secondary text-left">Discard</button>
+                  <button type="reset" class="btn btn-label-secondary text-left reset" data-url="{{ route('client.edit',$client_per_info->client_id) }}">Back</button>
                   <button type="submit" class="btn btn-primary btn-question-action" name="submit" value="submit">
                     {{ __('adminstaticword.Save') }} & {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
                   </button>
@@ -166,4 +170,79 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/client.js?v=".time())}}'></script>
+
+<script>
+
+// $(".datetimepicker").datetimepicker({
+//   //orientation: "left",
+//   //autoclose: true,
+//   format: 'd-m-Y H:i',
+// });
+
+
+
+  $(function() {
+    var urlLike = '{{ url('country/dropdown') }}';
+    $('#country_id').change(function() {
+
+      var up = $('#upload_id').empty();
+      var cat_id = $('#country_id').val(); 
+     
+      if(cat_id){
+        $.ajax({
+          headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          type:"GET",
+          url: urlLike,
+          data: {catId: cat_id},
+          success:function(data){   
+            console.log(data);
+            up.append('<option value="0">Please Choose</option>');
+            $.each(data, function(id, title) {
+              up.append($('<option>', {value:id, text:title}));
+            });
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            console.log(XMLHttpRequest);
+          }
+        });
+      }
+    });
+
+    $('.reset').click(function(e){
+      var url = $(this).data('url');
+      window.location.href = url;
+    });
+  });
+
+  $(function() {
+    var urlLike = '{{ url('country/gcity') }}';
+    $('#upload_id').change(function() {
+      var up = $('#grand').empty();
+      var cat_id = $(this).val();    
+      if(cat_id){
+        $.ajax({
+          headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          type:"GET",
+          url: urlLike,
+          data: {catId: cat_id},
+          success:function(data){   
+            console.log(data);
+            up.append('<option value="0">Please Choose</option>');
+            $.each(data, function(id, title) {
+              up.append($('<option>', {value:id, text:title}));
+            });
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            console.log(XMLHttpRequest);
+          }
+        });
+      }
+    });
+  });
+
+</script>
 @endsection

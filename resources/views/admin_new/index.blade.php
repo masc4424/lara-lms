@@ -341,6 +341,7 @@ use Carbon\Carbon;
     // --------------------------------------------------------------------
     if (dt_multilingual_table.length) {
       var table_language = dt_multilingual_table.DataTable({
+        order: [[ 0, 'desc' ]],
         columnDefs: [
           {
             // Actions

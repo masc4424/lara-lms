@@ -43,6 +43,7 @@
           <th>{{ __('adminstaticword.BulkActionUploadeddataName') }}</th>
           <th>{{ __('adminstaticword.BulkActionUploadeddataEmail') }}</th>
           <th>{{ __('adminstaticword.BulkActionUploadeddataMobile') }}</th>
+          <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

@@ -323,6 +323,7 @@ class AdminController extends Controller
                      
                       ->select('ca.*','s.name as section_name','c.title as c_title')
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
+                      ->orderBy('ca.announcements_id', 'desc')
                     ->get();
 
            // dd($this->data['announcement_list']);        

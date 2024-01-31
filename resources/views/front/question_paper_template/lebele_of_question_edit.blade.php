@@ -4,7 +4,7 @@
 <div class="col-md-12">
   <div class="form-group mb-3">
     <label class="form-label" for="formValidationName">{{ __('adminstaticword.Label_order') }}  </label>
-    <input type="text" id="lebel_order_no" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Label_order') }}" name="lebel_order_no"  value="{{$row->lebel_order_no}}" />
+    <input type="number" id="lebel_order_no" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Label_order') }}" name="lebel_order_no"  value="{{$row->lebel_order_no}}" />
   </div>
 </div>                    
 <div class="row">
