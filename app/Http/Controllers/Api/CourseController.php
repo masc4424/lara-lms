@@ -181,4 +181,40 @@ class CourseController extends BaseController
 		}
 	}
 
+	public function getCourseExams(Request $request)
+	{
+		try {
+			$courseId = $request->courseId;
+			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 20;
+			$results = CourseModel::getCourseExams(Auth::user()->id, $courseId, $page, $limit);
+			$this->data = array();
+			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
+			foreach($results['examLists'] as $result)
+			{
+				$examType = 'exam';
+				if($result->exam_type == 'q')
+				{
+					$examType = 'quiz';
+				}
+				else if($result->exam_type == 'a')
+				{
+					$examType = 'assignment';
+				}
+				$this->data['examLists'][] = array(
+					"examName" => $result->exam_name,
+					"examType" => $examType,
+					"examStart"		=> $result->start_time,
+					"examEnd"		=> $result->end_at,
+					'examDuration' => $result->duration,
+					'examFullMarks' => $result->total_marks,
+				);
+			}
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
 }
