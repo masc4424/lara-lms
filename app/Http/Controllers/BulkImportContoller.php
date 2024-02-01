@@ -168,32 +168,57 @@ class BulkImportContoller extends Controller
           //sleep(1);
           
           $rs = DB::table('adm_tran_bulk_import_details as t1')
-          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')      
-          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName"),'t1.c5','t1.c6','t2.module_name as slug')
+          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
+          ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
+            $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
+            ->where('t3.status','y');
+          }) 
+
+          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t2.module_name as slug')       
           ->where('t2.module_name',$slug)
+          
+          ->groupBy('t1.bulk_import_details_id')
           ->get();
 
-          //    ->selectRaw('t2.module_name as slug')          
-          //    ->join("adm_trn_bulk_import_validation_ind_status as t3","t3.bulk_import_details_id","=","t1.bulk_import_details_id")
-          return DataTables::of($rs)
-                 
+
+                  return DataTables::of($rs)
                   
                   ->addColumn('errors', function($row){
-                    return '<a href="#">5</a>';
+                    
+                    /*
+                  $error_count=DB::table('adm_trn_bulk_import_validation_ind_status as t1')
+                  ->select(DB::raw("COUNT(t1.status) as cntstatus"))
+                  ->where('t1.status','y')
+                  ->where('t1.bulk_import_details_id',$row->bulk_import_details_id)
+                  ->groupBy('t1.bulk_import_details_id')->first();
+                  */
+                  if($row->cntstatus < 1)
+                  {
+                    return '<span class="badge bg-success rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+                    line-height: 18px;">'.$row->cntstatus.'</span>';
+                  }
+                  else
+                  {
+                    return '<span class="badge bg-danger rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+                    line-height: 18px;">'.$row->cntstatus.'</span>';
+                  }
+                 
+
+                    
                   })
 
                   ->addColumn('action', function($row){
 
-                      $btn = '<div class="d-inline-block">
-                                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                                <div class="dropdown-menu dropdown-menu-end m-0">
-                                  <form class="form-delete" id="form_delete_'.$row->bulk_import_details_id.'" data-title="aa" action="#" method="post">
-                                  '.csrf_field().'
-                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                  </form>
-                                </div>
-                              </div>';
-                           //   $btn.= '<a href="#" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">
+                                <form class="form-delete" id="form_delete_'.$row->bulk_import_details_id.'" data-title="aa" action="#" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>
+                              </div>
+                            </div>';
+                          
                     if($row->slug == 'staff')
                     {
                       $btn.= '<a href="'.route('bulkimport.bulkedit_staff', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
@@ -337,6 +362,7 @@ class BulkImportContoller extends Controller
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
+            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
             return redirect()->route('bulkimport.showimportdata', 'staff');
           }
           else
