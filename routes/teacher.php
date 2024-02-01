@@ -264,7 +264,16 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 
 
-
+		/*//////////////////// Poll //////////////////////*/
+        Route::prefix('poll')->group(function (){
+            Route::any('/addpoll', 'PollTeacherController@addpoll')->name('poll.addpoll');
+            Route::any('/getPollDynamicQuestion','PollTeacherController@polldynamicquestion')->name('poll.getPollDynamicQuestion');
+            Route::any('/getPollDynamicOptions','PollTeacherController@polldynamicoptions')->name('poll.getPollDynamicOptions');
+            Route::any('/pollsettings', 'PollTeacherController@pollsettings')->name('poll.pollsettings');
+            Route::any('/pollquestion', 'PollTeacherController@pollquestion')->name('poll.pollquestion');
+            Route::any('/pollquestiondetails', 'PollTeacherController@pollquestionDetails')->name('poll.pollquestiondetails');
+        });
+        /*//////////////////// Poll //////////////////////*/
 
 
 
@@ -277,6 +286,10 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
     Route::any('teacher/assessment/add_feedback/{assign_exam_teacher_student_id}/{id}','TeacherController@addFeedback')->name('teacher.add_feedback');
     Route::any('teacher/assessment-store/{id}','TeacherController@assessmentStore')->name('teacher.assessment-store');
     Route::get('teacher/reports-analytics', 'TeacherController@reports_analytics')->name('teacher.reportsandanalytics');
+
+
+
+
 
 
 
