@@ -38,7 +38,7 @@ class CourseController extends BaseController
 			foreach($structures as $key => $structure)
 			{
 				$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
-				$completion_percentage = 0;
+				$completion_percentage = "0.0";
 				if(!empty($per_formance) && $per_formance[0]->total_red_performance_percentage)
 				{
 					$completion_percentage = $per_formance[0]->total_red_performance_percentage;
