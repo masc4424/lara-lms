@@ -271,6 +271,8 @@ class RoleController extends Controller
  
   public function edit(Request $request,$role_id)
   {
+
+   
     $this->data['getPerInfo'] = ClientRoleModel::getPerInfo($role_id);
     if($request->isMethod('post')){
       $validator = Validator::make($request->all(), [
