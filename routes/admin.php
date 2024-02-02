@@ -875,6 +875,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/addpoll', 'PollController@addpoll')->name('poll.addpoll');
             Route::any('/getPollDynamicQuestion','PollController@polldynamicquestion')->name('poll.getPollDynamicQuestion');
             Route::any('/getPollDynamicOptions','PollController@polldynamicoptions')->name('poll.getPollDynamicOptions');
+            Route::any('/pollsettings', 'PollController@pollsettings')->name('poll.pollsettings');
+            Route::any('/pollquestion', 'PollController@pollquestion')->name('poll.pollquestion');
+            Route::any('/pollquestiondetails', 'PollController@pollquestionDetails')->name('poll.pollquestiondetails');
         });
         /*//////////////////// Poll //////////////////////*/
         

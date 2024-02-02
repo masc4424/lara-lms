@@ -89,4 +89,28 @@ class PollController extends Controller
         echo $new_qua;
 
     }
+
+    public function pollsettings()
+    {
+        $this->data['title'] = 'Poll Settings';
+       // $this->data['custom_js'] = 'course_settings.js';
+       // $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
+        return view(view_admin.'.poll.pollsettings', $this->data);
+    }
+
+    public function pollquestion()
+    {
+        $this->data['title'] = 'Poll Question';
+       // $this->data['custom_js'] = 'course_settings.js';
+       // $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
+        return view(view_admin.'.poll.pollquestion', $this->data);
+    }
+
+    public function pollquestionDetails()
+    {
+        $this->data['title'] = 'Poll Question';
+       // $this->data['custom_js'] = 'course_settings.js';
+       // $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
+        return view(view_admin.'.poll.pollquestiondetails', $this->data);
+    }
 }

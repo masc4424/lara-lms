@@ -24,13 +24,16 @@
 @endif
 
 <div class="row">
-  <div class="col-11">
+  <div class="col-10 pr-3">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">Add a Poll</h5>
     </div>
   </div>
-  <div class="col-1">
-    
+  <div class="col-2">
+    <a class="btn btn-outline-primary badge bg-label-primary float-end" href="#">
+                        <i class="ti ti-sunglasses me-1"></i>
+                        Preview
+                      </a>
   </div>
 </div>
 
@@ -39,12 +42,12 @@
     <div class="card-header pt-1">
       <ul class="nav nav-tabs card-header-tabs" role="tablist">
         <li class="nav-item" role="presentation">          
-          <a href="{{route('course.content','1')}}" class="nav-link active" role="tab">
+          <a href="javascript:void(0)" class="nav-link active" role="tab">
           Create
           </a>
         </li>
         <li class="nav-item" role="presentation">
-          <a href="{{route('course.content','1')}}" class="nav-link" role="tab">
+          <a href="{{route('poll.pollsettings')}}" class="nav-link" role="tab">
           Settings
           </a>
         </li>
@@ -220,6 +223,9 @@ $(document).on('click','.btn_remove_option',function(){
   if(lastValue > 1)
   {
     $(this).closest('div.dynamic_question_wrapper').find('#' + jioval).fadeOut('slow',function(){
+      var return_jo = lastValue - 1;
+      var final_jo = dataArray[0] + '-' + return_jo;
+      $(this).closest('div.dynamic_question_wrapper').find('.jo').val(final_jo);
       $(this).remove();
     });
   }

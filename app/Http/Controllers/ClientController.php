@@ -856,6 +856,8 @@ class ClientController extends Controller
 
   public function accessPermission(Request $request,$client_id)
   {
+
+
       //dd($request->all(),$client_id);
 
     $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
@@ -920,7 +922,8 @@ class ClientController extends Controller
         // $data = User::create($input);
         // $insertId = $data->save();
 
-        $getUser = User::where('client_id',$client_id)->first();       
+        $getUser = User::where('client_id',$client_id)->first(); 
+
         if($getUser)
         {
 
@@ -934,6 +937,14 @@ class ClientController extends Controller
           $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$getUser->id,$request->permission);
 
           DB::commit();
+
+
+          /*Set default client value*/
+        
+
+          $per_formance = DB::select('call sp_DefaultDataSetClient('.$getUser->client_id.')');
+
+
 
 
           if($request->ajax())
