@@ -46,8 +46,8 @@ class RoleController extends Controller
     if ($request->ajax()) {
       $programs = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
                           ->where(function($join) use($client_id){
-                            $join->where('roles.client_id', '=' , Auth::User()->client_id)
-                            ->orWhere('roles.system_create','y'); 
+                            $join->where('roles.client_id', '=' , Auth::User()->client_id);
+                            
                           })
                           ->where('roles.name','!=',$client_id)
                           ->select('roles.id','roles.is_active','roles.system_create')
@@ -314,6 +314,8 @@ class RoleController extends Controller
     $this->data['client_role'] = $UserRole = Auth::User()->role;
     $this->data['package_model'] = ModuleModel::getModel($UserRole);
     //dd($this->data['package_model']);
+
+ 
     return view(view_admin.'.role.form', $this->data);
     //return view('admin.role.edit',$this->data);
   }
