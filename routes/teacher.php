@@ -267,7 +267,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		/*//////////////////// Poll //////////////////////*/
         Route::prefix('teacherpoll')->group(function (){
             Route::any('/addpoll', 'PollTeacherController@addpoll')->name('teacherpoll.addpoll');
-            Route::any('/getPollDynamicQuestion','PollTeacherController@polldynamicquestion')->name('poll.getPollDynamicQuestion');
+            Route::any('/getPollDynamicQuestion','PollTeacherController@polldynamicquestion')->name('teacherpoll.getPollDynamicQuestion');
             Route::any('/getPollDynamicOptions','PollTeacherController@polldynamicoptions')->name('teacherpoll.getPollDynamicOptions');
             Route::any('/pollsettings', 'PollTeacherController@pollsettings')->name('teacherpoll.pollsettings');
             Route::any('/pollquestion', 'PollTeacherController@pollquestion')->name('teacherpoll.pollquestion');

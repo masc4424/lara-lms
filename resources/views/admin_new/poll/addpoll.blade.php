@@ -87,7 +87,7 @@
                   <div class="card-header align-items-center px-0">
                     <h5 class="card-action-title mb-0">Options</h5>
 
-                    <input type="text" class="jo" id="jo" name="jo" value="1-1" hidden>
+                    <input type="text" class="jo" id="jo" name="jo" value="1-2" hidden>
 
                     <div class="card-action-element">
                       <button class="btn btn-outline-success badge bg-label-success btn_add_option" type="button" name="btn_add_option" id="btn_add_option">
@@ -98,13 +98,20 @@
                     </div>
                   </div>
                   <div id="dynamic_options" class="dynamic_options">
-                    <div class="dynamic_options_wrapper" id="1-1">
-                      
-                      <div class="form-group">
-                        <label class="form-label" for="name">Options <span class="text-danger">*</span></label>
+                    <div class="dynamic_options_wrapper" id="optionwrap-1-1">                      
+                      <div class="form-group mt-2">
+                        <label class="form-label" for="name">Options <span class="option-sl">1</span> <span class="text-danger">*</span></label>
                         <input type="text" name="options[]" value="" class="form-control" placeholder="Enter Options" required>
                       </div>
                     </div>
+
+                    <div class="dynamic_options_wrapper" id="optionwrap-1-2">                      
+                      <div class="form-group mt-2">
+                        <label class="form-label" for="name">Options <span class="option-sl">2</span> <span class="text-danger">*</span></label>
+                        <input type="text" name="options[]" value="" class="form-control" placeholder="Enter Options" required>
+                      </div>
+                    </div>
+
                   </div>
               </div>
               <div class="mb-0 mt-4">
@@ -170,7 +177,7 @@ $(document).on('click','.btn_add_option',function(){
   var joval = $(this).closest('div.dynamic_question_wrapper').find('.jo').val();
   var dataArray = joval.split('-');
   var lastValue = dataArray[dataArray.length - 1];
-  //alert(lastValue);
+  //alert(par_question_id);
   var jo = parseInt(lastValue) + 1;
   var jo_new = par_question_id + '-' + jo;
 
@@ -185,6 +192,10 @@ $(document).on('click','.btn_add_option',function(){
 
   $(this).closest('div.dynamic_question_wrapper').find('.jo').val(jo_new);
 
+  var option_sl_val = $('div.dynamic_question_wrapper#' + par_question_id + ' .dynamic_options_wrapper:last').find('.option-sl').text();
+
+  //alert(option_sl_val)
+
   var urlLike = "{{route('poll.getPollDynamicOptions')}}";
   $.ajax({
     headers: {
@@ -193,9 +204,10 @@ $(document).on('click','.btn_add_option',function(){
     type:"GET",
     async: false,
     url: urlLike,
-    data: {jo:jo_new,ot:option_text},
+    data: {jo:jo_new,ot:option_text,option_sl_val:option_sl_val},
     success:function(data){
       current_btn.closest('div.dynamic_question_wrapper').find('div.dynamic_options').append(data);
+      //updateOptionNumbers(par_question_id);
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       console.log(XMLHttpRequest);
@@ -255,8 +267,24 @@ $(document).on('click','.btn-options',function(){
   var crclass = '#optionwrap-' + lastValue;
   $(crclass).fadeOut('slow',function(){ 
     $(crclass).remove();
+    updateOptionNumbers(lastValue);
   });
 });
+
+function updateOptionNumbers(id) {
+  setTimeout(function(){
+    var option_id = id.split('-');
+    var firstElement = option_id[0];
+
+    //alert(firstElement);
+    var dynamic_question_wrapper_id = 'div.dynamic_question_wrapper#' + firstElement + ' .dynamic_options_wrapper ';
+  //alert(dynamic_question_wrapper_id);
+    $(dynamic_question_wrapper_id ).each(function (index) {
+                  var optionNumber = index + 1;
+                  $(this).find('.option-sl').text(optionNumber);
+              });
+  },1000);
+}
 </script>
 
 @endsection

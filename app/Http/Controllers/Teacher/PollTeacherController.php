@@ -50,7 +50,7 @@ class PollTeacherController extends Controller
 
                 <div class="card-header align-items-center px-0">
                   <h5 class="card-action-title mb-0">Options</h5>
-                  <input type="text" class="jo" id="jo" name="jo" value="'.$iq.'-1" hidden>
+                  <input type="text" class="jo" id="jo" name="jo" value="'.$iq.'-2" hidden>
                   <div class="card-action-element">
                     <button class="btn btn-outline-success badge bg-label-success mt-0 btn_add_option" type="button" name="btn_add_option" id="btn_add_option">
                       <i class="ti ti-plus me-1"></i>
@@ -60,9 +60,15 @@ class PollTeacherController extends Controller
         $new_qua .='</div>
                 </div>
                 <div id="dynamic_options" class="dynamic_options">
-                    <div class="dynamic_options_wrapper" id="'.$iq.'-1">                      
+                    <div class="dynamic_options_wrapper" id="optionwrap-'.$iq.'-1">                      
                       <div class="form-group mt-2">
-                        <label class="form-label" for="name">Options <span class="text-danger">*</span></label>
+                        <label class="form-label" for="name">Options <span class="option-sl">1</span> <span class="text-danger">*</span></label>
+                            <input type="text" name="options[]" value="" class="form-control" placeholder="Enter Options" required>                        
+                      </div>
+                    </div>
+                    <div class="dynamic_options_wrapper" id="optionwrap-'.$iq.'-2">                      
+                      <div class="form-group mt-2">
+                        <label class="form-label" for="name">Options <span class="option-sl">2</span> <span class="text-danger">*</span></label>
                             <input type="text" name="options[]" value="" class="form-control" placeholder="Enter Options" required>                        
                       </div>
                     </div>
@@ -93,12 +99,14 @@ class PollTeacherController extends Controller
         $jo = $request->input('jo');
         $new_qua = '';
         $ot = $request->input('ot');
+        $option_sl_val = $request->input('option_sl_val');
+        $option_sl_val_new = $option_sl_val + 1;
         
 
         $new_qua .='<div class="dynamic_options_wrapper" id="optionwrap-'.$jo.'">';
         //$new_qua .='<input type="text" class="jo" name="jo">';
         $new_qua .='<div class="form-group mb-3 mt-2 row">
-                        <label class="form-label" for="name">Options <span class="text-danger">*</span></label>
+                        <label class="form-label" for="name">Options <span class="option-sl">'.$option_sl_val_new.'</span> <span class="text-danger">*</span></label>
                         <div class="col-sm-11 col-md-11">
                             <input type="text" name="options[]" value="" class="form-control" placeholder="Enter Options" required>
                         </div>
