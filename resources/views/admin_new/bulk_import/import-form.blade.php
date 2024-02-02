@@ -11,7 +11,7 @@
               <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" required>
                 <option value="">{{ __('adminstaticword.SelectRole') }}</option>
                 @foreach($roles as $role)
-                  <option value="{{$role->id}}" >{{$role->name}}</option>
+                  <option value="{{$role->id}}" >{{$role->role_name}}</option>
                 @endforeach
               </select>
             </div>

@@ -40,7 +40,25 @@ class BulkImportContoller extends Controller
   {
     if($slug == 'staff') {
       $this->data['required_role'] = true;
-      $this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
+
+      /*ROLE DROP DOWN*/
+      $client_id = Auth::User()->client_id;      
+      $roles = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
+      ->where(function($join) use($client_id){
+      $join->where('roles.client_id', '=' , Auth::User()->client_id)
+      ->orWhere('roles.system_create','y'); 
+      })
+      ->where('roles.name','!=',$client_id)
+      ->select('roles.id','roles.is_active','roles.system_create')
+      ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
+      ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
+      ->get();      
+      /*End Role DROPDOWN*/
+
+      //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
+      
+      $this->data['roles'] = $roles;
+
 			$formHtml = view(view_admin.'.bulk_import.import-form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff')]);
     }
