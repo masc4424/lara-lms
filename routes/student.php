@@ -100,9 +100,9 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
 
     /*//////////////////// Poll //////////////////////*/
-        Route::prefix('poll')->group(function (){
-            Route::any('/showpoll1', 'PollController@showpoll_1')->name('poll.showpoll1');
-            Route::any('/showpoll2', 'PollController@showpoll_2')->name('poll.showpoll2');
+        Route::prefix('studentpoll')->group(function (){
+            Route::any('/showpoll1', 'PollController@showpoll_1')->name('studentpoll.showpoll1');
+            Route::any('/showpoll2', 'PollController@showpoll_2')->name('studentpoll.showpoll2');
 
         });
     /*//////////////////// Poll //////////////////////*/
