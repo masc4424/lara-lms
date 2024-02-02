@@ -51,7 +51,7 @@ class RoleModel extends Model
 		{
 			$result = $result->selectRaw('"null" as role_id')->select('roles.*');
 		}
-		$result = $result->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name");
+		$result = $result->selectRaw("cr.role_name as name");
 
 		if($student_spacific=='y')
 		{
@@ -65,8 +65,8 @@ class RoleModel extends Model
 
 		$result = $result->where(function ($query) use ($client_id) {
 		$query->where(function ($subQuery) use ($client_id) {
-		$subQuery->where('roles.client_id', $client_id)
-		->orWhere('id',1);
+		$subQuery->where('roles.client_id', $client_id);
+		
 		})->orWhere(function ($subQuery) use ($client_id) {
 		$subQuery->where('roles.system_create', 'n')
 		->where('roles.client_id', $client_id);
@@ -74,6 +74,7 @@ class RoleModel extends Model
 		})
 		->where('roles.is_hidden', 'n')
 		->where('roles.is_active', 'y')
+		->where('roles.name','!=',$client_id)
 		->get();
 
 		return $result;

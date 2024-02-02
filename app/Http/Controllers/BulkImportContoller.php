@@ -174,10 +174,7 @@ class BulkImportContoller extends Controller
 
   public function showimportdata(Request $request,$slug)
   {
-    if(!(Gate::check('All Permission') || Gate::check('user.index')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
+  
     if($request->ajax()) 
     {
         
