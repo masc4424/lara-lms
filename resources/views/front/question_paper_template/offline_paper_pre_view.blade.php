@@ -129,7 +129,7 @@ hr.top-divider {
 				@foreach($section_details as $key=>$examination_question_groups_val)
 
 				@php
-				//dd($examination_question_groups_val->examination_configuration_details_id);
+				//dd($sl_no);
 				@endphp
 				
 					<h5 class="question-number text-center text-info">{!! $examination_question_groups_val->group_name !!}</h5>
