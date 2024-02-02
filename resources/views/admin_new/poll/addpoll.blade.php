@@ -38,6 +38,9 @@
 </div>
 
 <div class="col-md-12">
+
+<form id="validation-form" class="row g-1" method="post">
+  {{ csrf_field() }}
   <div class="card mb-3">
     <div class="card-header pt-1">
       <ul class="nav nav-tabs card-header-tabs" role="tablist">
@@ -58,11 +61,11 @@
       <div class="card-header align-items-center px-0 py-1">
         <h5 class="card-action-title mb-0">Question</h5>
         <div class="card-action-element">
-          <button class="btn btn-primary pb-lg-2 pt-lg-2" type="button" data-bs-toggle="modal" name="btn_add" id="add_qua">
+          <button class="btn btn-primary pb-lg-2 pt-lg-2 mt-2 mb-2" type="button" data-bs-toggle="modal" name="btn_add" id="add_qua">
             <i class="ti ti-plus"></i>
             Add Question
           </button>
-          <button type="button" name="btn_rem" id="rem_qua" class="btn btn-outline-danger badge bg-label-danger  mt-2 pb-lg-2 pt-lg-2" data-repeater-create=""><i class="ti ti-x ti-xs"></i>Remove Question</button>
+        {{--  <button type="button" name="btn_rem" id="rem_qua" class="btn btn-outline-danger badge bg-label-danger  mt-2 pb-lg-2 pt-lg-2" data-repeater-create=""><i class="ti ti-x ti-xs"></i>Remove Question</button> !--}}
         </div>
       </div>
 
@@ -77,7 +80,7 @@
                 
                 <div class="form-group mb-3">
                   <label class="form-label" for="name">Question <span class="text-danger">*</span></label>
-                  <input type="text" name="question[]" value="" class="form-control" placeholder="Enter Question">
+                  <input type="text" name="question[]" value="" class="form-control" placeholder="Enter Question" required>
                 </div>
 
                   
@@ -87,26 +90,26 @@
                     <input type="text" class="jo" id="jo" name="jo" value="1-1" hidden>
 
                     <div class="card-action-element">
-                      <button class="btn btn-outline-success badge bg-label-success mt-3 btn_add_option" type="button" name="btn_add_option" id="btn_add_option">
+                      <button class="btn btn-outline-success badge bg-label-success btn_add_option" type="button" name="btn_add_option" id="btn_add_option">
                         <i class="ti ti-plus me-1"></i>
                         Add Options
                       </button>
-                      <button type="button" name="btn_remove_option" id="btn_remove_option" class="btn btn-outline-danger badge bg-label-danger mt-3 btn_remove_option"><i class="ti ti-x ti-xs"></i>Remove Options</button>
+                  {{--    <button type="button" name="btn_remove_option" id="btn_remove_option" class="btn btn-outline-danger badge bg-label-danger mt-3 btn_remove_option"><i class="ti ti-x ti-xs"></i>Remove Options</button> !--}}
                     </div>
                   </div>
                   <div id="dynamic_options" class="dynamic_options">
                     <div class="dynamic_options_wrapper" id="1-1">
                       
-                      <div class="form-group mb-3">
-                        <label class="form-label" for="name">Options 1 <span class="text-danger">*</span></label>
-                        <input type="text" name="options[]" value="" class="form-control" placeholder="Enter Options">
+                      <div class="form-group">
+                        <label class="form-label" for="name">Options <span class="text-danger">*</span></label>
+                        <input type="text" name="options[]" value="" class="form-control" placeholder="Enter Options" required>
                       </div>
                     </div>
                   </div>
               </div>
-              <div class="mb-0">
+              <div class="mb-0 mt-4">
                 <label class="switch switch-primary">
-                  <input type="checkbox" class="switch-input" name="allow_multiple_answers[]" required="">
+                  <input type="checkbox" class="switch-input" name="allow_multiple_answers[]">
                   <span class="switch-toggle-slider">
                     <span class="switch-on"></span>
                     <span class="switch-off"></span>
@@ -128,6 +131,8 @@
       </button>
       <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
     </div>
+</form>
+
 </div>
 
 
@@ -222,13 +227,35 @@ $(document).on('click','.btn_remove_option',function(){
   var lastValue = dataArray[dataArray.length - 1];
   if(lastValue > 1)
   {
-    $(this).closest('div.dynamic_question_wrapper').find('#' + jioval).fadeOut('slow',function(){
+
+    $(this).closest('div.dynamic_question_wrapper').find('#' + jioval).fadeOut('slow',function(){      
       var return_jo = lastValue - 1;
       var final_jo = dataArray[0] + '-' + return_jo;
       $(this).closest('div.dynamic_question_wrapper').find('.jo').val(final_jo);
       $(this).remove();
     });
   }
+});
+
+$(document).on('click','.btn-question',function(){
+  var currentid = $(this).closest('div.dynamic_question_wrapper').attr('id');
+ // alert(currentid);
+  var crclass = 'div.dynamic_question_wrapper' + '#' + currentid;
+  $(crclass).fadeOut('slow',function(){ 
+    $(crclass).remove();
+  });
+});
+
+$(document).on('click','.btn-options',function(){
+  var current_button_id = $(this).attr('id');
+  //alert(current_button_id);
+  var dataArray = current_button_id.split('optionsbutton-');
+  var lastValue = dataArray[dataArray.length - 1];
+  //alert(lastValue);
+  var crclass = '#optionwrap-' + lastValue;
+  $(crclass).fadeOut('slow',function(){ 
+    $(crclass).remove();
+  });
 });
 </script>
 
