@@ -755,33 +755,70 @@ class BulkImportContoller extends Controller
 
       /*Start Filed defifination for users also create field name*/
 
-      $field_name = array(
-        'c1' => 'First Name',
-        'c2' => 'Middle Name',
-        'c3' => 'Last Name',
-        'c4' => 'Gender',
-        'c5' => 'Email',
-        'c6' => 'Mobile No',
-        'c7' => 'Date of Birth',
-        'c8' => 'Role',
-        'c9' => 'Employee id',        
-      );
+      if(($slug == 'staff') || ($slug == 'teacher') || ($slug == 'student'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Role',
+            'c9' => 'Employee id'     
+          );
+          /*
+           'c10' => 'Availability',
+              'c11' => 'Detail',
+              'c12' => 'Status',
+              'c13' => 'Verified',
+              'c14' => 'Address',
+              'c15' => 'Country Id',
+              'c16' => 'State Id',
+              'c17' => 'City Id',
+              'c18' => 'Pin Code',
+              'c19' => 'Residential Address',
+              'c20' => 'Residential Country Id',
+              'c21' => 'Residential State Id',
+              'c22' => 'Residential City Id',
+              'c23' => 'Residential Pin Code'*/
+      }
+      elseif($slug == 'program')
+      {
+          $field_name = array(
+            'c1' => 'Program Name',
+            'c2' => 'Program Description'                
+          );
+      }
+      elseif($slug == 'active_course')
+      {
+          $field_name = array(
+            'c1' => 'Terms',
+            'c2' => 'Course Title',
+            'c3' => 'Course Code',
+            'c4' => 'Account Acadamic Structure',
+            'c5' => 'Account Acadamic Structure Level',
+            'c6' => 'Template',
+            'c7' => 'Course Description'
+          );
+      }
+      elseif($slug == 'course_master')
+      {
+          $field_name = array(
+            'c1' => 'Course Title',
+            'c2' => 'Course Code',
+            'c3' => 'Account Acadamic Structure',
+            'c4' => 'Account Acadamic Structure Level',
+            'c5' => 'Template',
+            'c6' => 'Course Description'
+          );
+      }
+      
 
-     /*
-     'c10' => 'Availability',
-        'c11' => 'Detail',
-        'c12' => 'Status',
-        'c13' => 'Verified',
-        'c14' => 'Address',
-        'c15' => 'Country Id',
-        'c16' => 'State Id',
-        'c17' => 'City Id',
-        'c18' => 'Pin Code',
-        'c19' => 'Residential Address',
-        'c20' => 'Residential Country Id',
-        'c21' => 'Residential State Id',
-        'c22' => 'Residential City Id',
-        'c23' => 'Residential Pin Code'*/
+      
+
+     
 
       $this->data['field_name'] = $field_name;
       /*End Filed defifination for users*/
@@ -817,31 +854,68 @@ class BulkImportContoller extends Controller
 
   public function getBulkImportRow(Request $request)
   {
-      $field_name = array(
-        'c1' => 'First Name',
-        'c2' => 'Middle Name',
-        'c3' => 'Last Name',
-        'c4' => 'Gender',
-        'c5' => 'Email',
-        'c6' => 'Mobile No',
-        'c7' => 'Date of Birth',
-        'c9' => 'Employee Id',
-        'c24' => 'Availability',
-        'c10' => 'Role',
-        'c11' => 'Detail',
-        'c12' => 'Status',
-        'c13' => 'Verified',
-        'c14' => 'Address',
-        'c15' => 'Country Id',
-        'c16' => 'State Id',
-        'c17' => 'City Id',
-        'c18' => 'Pin Code',
-        'c19' => 'Residential Address',
-        'c20' => 'Residential Country Id',
-        'c21' => 'Residential State Id',
-        'c22' => 'Residential City Id',
-        'c23' => 'Residential Pin Code'
-      );
+    $slug = $request->input('slug');
+      if(($slug == 'staff') || ($slug == 'teacher') || ($slug == 'student'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c9' => 'Employee Id'
+          );
+          /*
+           'c10' => 'Availability',
+              'c11' => 'Detail',
+              'c12' => 'Status',
+              'c13' => 'Verified',
+              'c14' => 'Address',
+              'c15' => 'Country Id',
+              'c16' => 'State Id',
+              'c17' => 'City Id',
+              'c18' => 'Pin Code',
+              'c19' => 'Residential Address',
+              'c20' => 'Residential Country Id',
+              'c21' => 'Residential State Id',
+              'c22' => 'Residential City Id',
+              'c23' => 'Residential Pin Code'*/
+      }
+      elseif($slug == 'program')
+      {
+          $field_name = array(
+            'c1' => 'Program Name',
+            'c2' => 'Program Description'                
+          );
+      }
+      elseif($slug == 'active_course')
+      {
+          $field_name = array(
+            'c1' => 'Terms',
+            'c2' => 'Course Title',
+            'c3' => 'Course Code',
+            'c4' => 'Account Acadamic Structure',
+            'c5' => 'Account Acadamic Structure Level',
+            'c6' => 'Template',
+            'c7' => 'Course Description'
+          );
+      }
+      elseif($slug == 'course_master')
+      {
+          $field_name = array(
+            'c1' => 'Course Title',
+            'c2' => 'Course Code',
+            'c3' => 'Account Acadamic Structure',
+            'c4' => 'Account Acadamic Structure Level',
+            'c5' => 'Template',
+            'c6' => 'Course Description'
+          );
+      }
+      
+
+      
 
       $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
             ->select('ambivr.*')
