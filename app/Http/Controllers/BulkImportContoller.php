@@ -814,6 +814,28 @@ class BulkImportContoller extends Controller
             'c6' => 'Course Description'
           );
       }
+      elseif($slug == 'question')
+      {
+          $field_name = array(
+            'c1' => 'Question Type',
+            'c2' => 'Question',
+            'c3' => 'Option one',
+            'c4' => 'Option two',
+            'c5' => 'Option three',
+            'c6' => 'Option four',
+            'c7' => 'Course',
+            'c8' => 'Marks'
+          );
+      }
+      elseif($slug == 'holiday')
+      {
+          $field_name = array(
+            'c1' => 'Holiday Title',
+            'c2' => 'Holiday Type',
+            'c3' => 'Starts Date',
+            'c4' => 'End Date'
+          );
+      }
       
 
       
@@ -911,6 +933,28 @@ class BulkImportContoller extends Controller
             'c4' => 'Account Acadamic Structure Level',
             'c5' => 'Template',
             'c6' => 'Course Description'
+          );
+      }
+      elseif($slug == 'question')
+      {
+          $field_name = array(
+            'c1' => 'Question Type',
+            'c2' => 'Question',
+            'c3' => 'Option one',
+            'c4' => 'Option two',
+            'c5' => 'Option three',
+            'c6' => 'Option four',
+            'c7' => 'Course',
+            'c8' => 'Marks',
+          );
+      }
+      elseif($slug == 'holiday')
+      {
+          $field_name = array(
+            'c1' => 'Holiday Title',
+            'c2' => 'Holiday Type',
+            'c3' => 'Starts Date',
+            'c4' => 'End Date'
           );
       }
       

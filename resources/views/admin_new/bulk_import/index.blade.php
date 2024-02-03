@@ -121,6 +121,7 @@
           <td class="text-center">
             <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             <button type="button" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</button>
+            <a href="{{route('bulkimport.blukImportConfiguration','question')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
           </td>
           <td><b>Examination</b></td>
         </tr>
@@ -129,6 +130,7 @@
           <td class="text-center">
             <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             <button type="button" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</button>
+            <a href="{{route('bulkimport.blukImportConfiguration','holiday')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
           </td>
           <td><b>Routine</b></td>
         </tr>
