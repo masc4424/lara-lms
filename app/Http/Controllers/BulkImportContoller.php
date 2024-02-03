@@ -28,7 +28,11 @@ use App\CourseStudentModel;
 use App\Imports\Bulkimport;
 use App\Bulkimportdetail;
 use App\Exports\UserExport;
+use App\Exports\TeacherExport;
+use App\Exports\StudentExport;
 use Maatwebsite\Excel\Facades\Excel;
+
+use App\BulkImportDetailsModel;
  
 class BulkImportContoller extends Controller
 {
@@ -40,17 +44,18 @@ class BulkImportContoller extends Controller
   {
     if($slug == 'staff') {
       $this->data['required_role'] = true;
+      $this->data['slug'] = 'staff';
 
       /*ROLE DROP DOWN*/
       $client_id = Auth::User()->client_id;      
       $roles = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
       ->where(function($join) use($client_id){
-      $join->where('roles.client_id', '=' , Auth::User()->client_id)
-      ->orWhere('roles.system_create','y'); 
+      $join->where('roles.client_id', '=' , Auth::User()->client_id);
+      
       })
       ->where('roles.name','!=',$client_id)
       ->select('roles.id','roles.is_active','roles.system_create')
-      ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
+      ->selectRaw("cr.role_name as role_name")
       ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
       ->get();      
       /*End Role DROPDOWN*/
@@ -64,8 +69,10 @@ class BulkImportContoller extends Controller
     }
     elseif($slug == 'teacher')
     {
-      $this->data['required_role'] = true;
-      $this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
+      $client_id = Auth::User()->client_id; 
+      $this->data['required_role'] = false;
+      //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
+      $this->data['slug'] = 'teacher';
       $formHtml = view(view_admin.'.bulk_import.import-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','teacher')]);
     }
@@ -73,10 +80,7 @@ class BulkImportContoller extends Controller
     {
       $this->data['required_role'] = true;
       //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
-      $this->data['programs'] = ProgramModel::join('courses','courses.program_id','adm_mst_program.program_id')
-        ->Join('adm_trn_term as t','courses.term_id','t.term_id')
-        ->where('t.is_admission','y')
-        ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id)
+      $this->data['programs'] = ProgramModel::where('adm_mst_program.client_id', '=' , Auth::User()->client_id)
         ->where('adm_mst_program.is_active','y')
         ->select('adm_mst_program.*')
         ->groupBy('adm_mst_program.program_id')
@@ -191,6 +195,7 @@ class BulkImportContoller extends Controller
 
           ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t2.module_name as slug')       
           ->where('t2.module_name',$slug)
+          ->where('t1.is_active','y')
           
           ->groupBy('t1.bulk_import_details_id')
           ->get();
@@ -226,12 +231,7 @@ class BulkImportContoller extends Controller
 
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                              <div class="dropdown-menu dropdown-menu-end m-0">
-                                <form class="form-delete" id="form_delete_'.$row->bulk_import_details_id.'" data-title="aa" action="#" method="post">
-                                '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>
-                              </div>
+                           
                             </div>';
                           
                     if($row->slug == 'staff')
@@ -240,7 +240,7 @@ class BulkImportContoller extends Controller
                     }
                     elseif($row->slug == 'teacher')
                     {
-                      $btn.= '<a href="#" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                      $btn.= '<a href="'.route('bulkimport.bulkedit_teacher', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
                     elseif($row->slug == 'student')
                     {
@@ -259,10 +259,7 @@ class BulkImportContoller extends Controller
       }
       else
       { 
-        if(!(Gate::check('All Permission') || Gate::check('user.index')))
-        {
-          return redirect()->back()->withErrors(trans('flash.NoPermission'));
-        }
+        
 
         $this->data['title'] = "Staff";
         $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]); 
@@ -273,6 +270,55 @@ class BulkImportContoller extends Controller
 
     // Receive header ID //
     
+  }
+
+  public function blukImportIndividualData(Request $request)
+  {
+
+    if($request->post()) 
+    {
+      DB::beginTransaction();
+      try {
+        $rand_number = rand();
+        $is_update = 0;
+        foreach($request->input('bulk_import_details_id') as $key=>$value)
+        {
+
+          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$value)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
+            if($update_id)
+            {
+              $is_update = 1;
+            }
+            
+        }
+        if($is_update)
+        {
+          DB::commit();
+
+          $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
+
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully'));
+         
+          return back();
+
+        }
+        else
+        {
+          return back();
+        }
+        
+      }
+      catch(Exception $e) {
+        dd($e);
+        
+        DB::rollback(); 
+        return back();
+      }
+    }
+
+
+
   }
 
  
@@ -296,7 +342,7 @@ class BulkImportContoller extends Controller
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);    
     
 
-    Excel::import(new Bulkimport, request()->file('formFile'));
+    Excel::import(new Bulkimport, request()->file('formFile'),$header_id);
     $validation_exicution = DB::select('call bulkUploadFromValidation(0,'.$header_id.')');
     
     if($slug == 'staff')
@@ -420,133 +466,93 @@ class BulkImportContoller extends Controller
   }
   public function bulkEdit_teacher(Request $request ,$id )
   {
+
+
+
     if($request->isMethod('post')) {
-        $user = User::where('id', $id)->first();
-        $data = [
-          'fname' => 'required',
-          'lname' => 'required',
-          'employee_id'=> [ 
-            'required',
-            Rule::unique('adm_trn_employee_details')->ignore($id, 'user_id')
-          ],
-          'email'=>'required',
-          'mobile' => 'required|regex:/[0-9]{9}/',
-          'dob'=>'required'
-        ];
-        $validator = Validator::make($request->all(),$data, []);
-        if($validator->fails()) {
-          return back()->withErrors($validator)->withInput();
-        }
-        DB::beginTransaction();
-        try {
-          $input = $request->all();
-          $insertData['fname'] = $request->fname;
-          $insertData['mname'] = $request->mname;
-          $insertData['lname'] = $request->lname;
-
-          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
-
-
-          $insertData['email'] = $request->email;
-          $insertData['mobile'] = $request->mobile;
-          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-          $insertData['gender_id'] = $request->gender;
-          $insertData['address'] = $request->address;
-          $insertData['country_id'] = $request->country_id;
-          $insertData['state_id'] = $request->state_id;
-          $insertData['city_id'] = $request->city_id;
-          $insertData['pin_code'] = $request->pin_code;
-          $insertData['raddress'] = $request->raddress;
-          $insertData['rcountry_id'] = $request->rcountry_id;
-          $insertData['rstate_id'] = $request->rstate_id;
-          $insertData['rcity_id'] = $request->rcity_id;
-          $insertData['rpin_code'] = $request->rpin_code;
-          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
-          $insertData['client_id'] = Auth::user()->client_id;
-          $insertData['status'] = isset($request->status) ? 1 : 0;
-          $insertData['verified'] = isset($request->verified) ? 1 : 0;
-          $insertData['detail'] = $request->detail;
-          $isUpdate = $user->where('id',$id)->update($insertData);
-          $insertId = $id;
-
-          /* Employee Details */
-          $employeeData['employee_id']=$request->employee_id;
-          $employeeData['availability']=$request->availability;
-          $employeeData['updated_by']= Auth::user()->id;
-          $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
-          ModelHasRolesModel::where('model_id',$insertId)->where('role_id','!=',$user->role)->delete();
-          $role_array = $request->input('role');
-          if($request->input('role'))
-          {
-            foreach ($role_array as $key => $value) {
-              /*Assign role*/
-              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-            }
-          }
-          if($request->file('user_img')) {
-            $file = $request->file('user_img');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/profile_img/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($user->user_img)){
-              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-              }
-            }
-            //Update DB Data
-            $update_data = array(
-              'user_img' => $filename,
-              'updated_by' => Auth::user()->id
-            );
-            //Update Query
-            $user->where('id',$id)->update($update_data);
-          }
-          if($isUpdate||$employee_update)
-          {
-            DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
-            return redirect()->route('bulkimport.index');
-          }
-          else
-          {
-            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-            DB::rollback();
-            return back()->withInput();
-          }
-
-        }
-        catch(Exception $e) {
-        
-          DB::rollback(); 
-          return back();
-        }
-      } else {
-        $this->data['cities'] = City::all();
-        $this->data['states'] = State::all();
-        $this->data['countries'] = Country::all();
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
-        $this->data['row'] = User::findorfail($id);
-        $this->data['user_roles'] = array();
-        $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
-        if($user_role)
-        {
-          $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
-        }        
-        $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
-        $this->data['title'] =$this->data['row']->full_name;
-        $this->data['parent_title'] = __('adminstaticword.Teacher');
-        $this->data['route_list'] = route('bulkimport.index');
-        $this->data['is_student'] = false;
-        $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.form_teacher',$this->data);
+      //dd($request->all());
+      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+   
+      $data = [
+        'c1' => 'required',
+        'c3' => 'required',
+        'c5'=>'required',
+        'c6' => 'required|regex:/[0-9]{9}/',          
+        'c7'=>'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
       }
+      DB::beginTransaction();
+      try {
+        $input = $request->all();
+        $insertData['c1'] = $request->c1;
+        $insertData['c2'] = $request->c2;
+        $insertData['c3'] = $request->c3;
+        $insertData['c4'] = $request->c4;
+        $insertData['c5'] = $request->c5;
+        $insertData['c6'] = $request->c6;
+        $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d');
+        //$insertData['c8'] = $request->c9;
+        $insertData['c9'] = $request->c9;
+
+      
+     
+        $insertData['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+    
+
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
+          $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+          return redirect()->route('bulkimport.showimportdata', 'teacher');
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+     
+      /*$this->data['cities'] = City::all();
+      $this->data['states'] = State::all();
+      $this->data['countries'] = Country::all();
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);*/
+
+      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+      ->select('*')
+      ->where('atbid.bulk_import_details_id',$id)
+      ->first();
+      // dd($this->data['employeeDetails']);
+
+      $this->data['title'] = $this->data['row']->c1;
+      $this->data['parent_title'] = __('adminstaticword.Staff');
+      $this->data['route_list'] = route('bulkimport.index');
+      $this->data['is_student'] = false;
+      //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      $this->data['required_role'] = false;
+      return view(view_admin.'.bulk_import.form_teacher',$this->data);
+      //return view('admin.user.edit',$this->data);
+    }
+
+
+
   }
   public function bulkEdit_student(Request $request ,$id )
   {
@@ -947,9 +953,23 @@ class BulkImportContoller extends Controller
 
   public function getexporturl()
   {
-    $role=$_REQUEST['role'];
+
+    
     $slug=$_REQUEST['slug'];
-    $blukexport=route('blukexport.export',[$slug,$role]);
+
+    if($slug == 'staff')
+    {
+      $role=$_REQUEST['role'];
+      $blukexport=route('blukexport.export',[$slug,$role]);
+    }
+    else if($slug== 'student')
+    {
+      $program_id=$_REQUEST['program_id'];
+      $blukexport=route('blukexport.export',[$slug,$program_id]);
+
+    }
+
+    
     echo $blukexport;
     die;
   }
@@ -960,11 +980,23 @@ class BulkImportContoller extends Controller
       ob_end_clean(); 
       ob_start();
   
-      $role=array($role);
+      
       if($slug=='staff')
       {
+        $role=array($role);
         $file_name="staff.xlsx";
         return Excel::download(new UserExport($role), $file_name);
+      }
+      else if($slug=='teacher')
+      {
+        $file_name="teacher.xlsx";
+        return Excel::download(new TeacherExport(), $file_name);
+      }
+      else if($slug=='student')
+      {
+        $file_name="student_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new StudentExport($role), $file_name);
       }
   }
 
