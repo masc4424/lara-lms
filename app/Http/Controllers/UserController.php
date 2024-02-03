@@ -56,10 +56,7 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('user.index')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+    
       if ($request->ajax()) {
         try {
           sleep(1);
@@ -160,7 +157,7 @@ class UserController extends Controller
           'fname' => 'required',
           'lname' => 'required',
           'gender' => 'required',
-          'employee_id'=>'required|unique:adm_trn_employee_details',
+          //'employee_id'=>'required|unique:adm_trn_employee_details',
           'email'=>'required|email|unique:users',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'role'=>'required',
@@ -217,11 +214,13 @@ class UserController extends Controller
           ];
 
           /* Employee Details */
+          /*
           $employeeData['employee_id']=$request->employee_id;
           $employeeData['availability']=$request->availability;
           $employeeData['user_id']=$insertId;
           $employeeData['created_by']= Auth::user()->id;
           $employee_insert = EmployeeDetailsModel::insertGetId($employeeData);
+          */
           if($request->input('role'))
           {
             foreach ($role_array as $key => $value) {
@@ -268,6 +267,7 @@ class UserController extends Controller
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
 
+
         //dd($this->data['role']);
         $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Staff');
         $this->data['parent_title'] = __('adminstaticword.Staff');
@@ -293,10 +293,10 @@ class UserController extends Controller
         $data = [
           'fname' => 'required',
           'lname' => 'required',
-          'employee_id'=> [ 
-            'required',
-            Rule::unique('adm_trn_employee_details')->ignore($id, 'user_id')
-          ],
+          // 'employee_id'=> [ 
+          //   'required',
+          //   Rule::unique('adm_trn_employee_details')->ignore($id, 'user_id')
+          // ],
           'email'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'role'=> ($user->user_type == 'op') ? 'required' : '',
@@ -345,18 +345,24 @@ class UserController extends Controller
           $insertId = $id;
 
           /* Employee Details */
-          $employeeData['employee_id']=$request->employee_id;
-          $employeeData['availability']=$request->availability;
-          $employeeData['updated_by']= Auth::user()->id;
-          $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
-          ModelHasRolesModel::where('model_id',$id)->where('role_id','!=',$user->role)->delete();
+          // $employeeData['employee_id']=$request->employee_id;
+          // $employeeData['availability']=$request->availability;
+          // $employeeData['updated_by']= Auth::user()->id;
+          // $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
+
+          ModelHasRolesModel::where('model_id',$id)->delete();
           $role_array = $request->input('role');
+
+      
           if($request->input('role'))
           {
+
+
             foreach ($role_array as $key => $value) {
               /*Assign role*/
               ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
             }
+
           }
           if($request->file('user_img')) {
             $file = $request->file('user_img');
@@ -382,7 +388,7 @@ class UserController extends Controller
             //Update Query
             $user->where('id',$id)->update($update_data);
           }
-          if($isUpdate||$employee_update)
+          if($isUpdate)
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
@@ -407,10 +413,16 @@ class UserController extends Controller
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
+
+
+        //dd($this->data['role']);
+
+
         $this->data['row'] = User::findorfail($id);
         //dd($this->data['row']->toArray());
         $this->data['user_roles'] = array();
         $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
+
         if($user_role)
         {
           $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
@@ -496,7 +508,7 @@ class UserController extends Controller
           $employeeData['employee_id']=$request->employee_id;
           $employeeData['availability']=$request->availability;
           $employeeData['updated_by']= Auth::user()->id;
-          $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
+         // $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
           if($request->file('user_img')) {
             $file = $request->file('user_img');
             // File extension
@@ -521,7 +533,7 @@ class UserController extends Controller
             //Update Query
             $user->where('id',$id)->update($update_data);
           }
-          if($isUpdate||$employee_update)
+          if($isUpdate)
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Profile')]));

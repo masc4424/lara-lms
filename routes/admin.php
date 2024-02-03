@@ -774,6 +774,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/blukImportShowimportfiles/{type?}','BulkImportContoller@showimportfiles')->name('bulkimport.showimportfiles');
             Route::any('/blukImportShowimportdata/{type?}','BulkImportContoller@showimportdata')->name('bulkimport.showimportdata');
 
+            Route::any('/blukImportIndividualData','BulkImportContoller@blukImportIndividualData')->name('bulkimport.blukImportIndividualData');
+
             //Route::any('/bulkimport', ['BulkImportContoller@bulkimport'])->name('bulkimport.import');
 
 
