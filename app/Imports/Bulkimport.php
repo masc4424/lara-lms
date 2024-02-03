@@ -58,6 +58,28 @@ class Bulkimport implements ToModel,WithHeadingRow
 
         }
 
+        else if($per_info->module_name == 'student')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['first_name']),
+            'c2' => trim($row['middle_name']),
+            'c3' => trim($row['last_name']),
+            'c4' => trim($row['gender']),
+            'c5' => trim($row['email']),
+            'c6' => trim($row['mobile']),
+            'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
+            
+            'c8' => trim($row['program']),
+            'c9' => trim($row['admission_term']),
+            //'rand_upload_lock'=> rand()
+            // Add more columns as needed
+            ]);
+
+
+        }
+
         
 
         
