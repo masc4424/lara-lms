@@ -353,6 +353,10 @@ class BulkImportContoller extends Controller
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Teacher Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
+    elseif($slug == 'student')
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
 
         
   }
