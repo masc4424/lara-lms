@@ -766,7 +766,7 @@ class BulkImportContoller extends Controller
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
             'c8' => 'Role',
-            'c9' => 'Employee id'     
+            'c9' => 'Employee id'
           );
           /*
            'c10' => 'Availability',
@@ -887,7 +887,8 @@ class BulkImportContoller extends Controller
             'c5' => 'Email',
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
-            'c9' => 'Employee Id'
+            'c8' => 'Role',
+            'c9' => 'Employee id'
           );
           /*
            'c10' => 'Availability',
