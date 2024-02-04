@@ -25,6 +25,9 @@ use App\Terms;
 use App\SessionModel;
 use App\CourseStudentModel;
 
+use App\AcademicGroupModel;
+use App\CourseTemplateHeaderModel;
+
 use App\Imports\Bulkimport;
 use App\Bulkimportdetail;
 use App\Exports\UserExport;
@@ -914,10 +917,11 @@ class BulkImportContoller extends Controller
             'c1' => 'Terms',
             'c2' => 'Course Title',
             'c3' => 'Course Code',
-            'c4' => 'Account Acadamic Structure',
-            'c5' => 'Account Acadamic Structure Level',
-            'c6' => 'Template',
-            'c7' => 'Course Description'
+            'c4' => 'Course Credits',
+            'c5' => 'Account Acadamic Structure',
+            'c6' => 'Account Acadamic Structure Level',
+            'c7' => 'Template',
+            'c8' => 'Course Description'
           );
       }
       elseif($slug == 'course_master')
@@ -925,10 +929,11 @@ class BulkImportContoller extends Controller
           $field_name = array(
             'c1' => 'Course Title',
             'c2' => 'Course Code',
-            'c3' => 'Account Acadamic Structure',
-            'c4' => 'Account Acadamic Structure Level',
-            'c5' => 'Template',
-            'c6' => 'Course Description'
+            'c3' => 'Course Credits',
+            'c4' => 'Account Acadamic Structure',
+            'c5' => 'Account Acadamic Structure Level',
+            'c6' => 'Template',
+            'c7' => 'Course Description'
           );
       }
       elseif($slug == 'question')
@@ -1036,10 +1041,11 @@ class BulkImportContoller extends Controller
             'c1' => 'Terms',
             'c2' => 'Course Title',
             'c3' => 'Course Code',
-            'c4' => 'Account Acadamic Structure',
-            'c5' => 'Account Acadamic Structure Level',
-            'c6' => 'Template',
-            'c7' => 'Course Description'
+            'c4' => 'Course Credits',
+            'c5' => 'Account Acadamic Structure',
+            'c6' => 'Account Acadamic Structure Level',
+            'c7' => 'Template',
+            'c8' => 'Course Description'
           );
       }
       elseif($slug == 'course_master')
@@ -1047,10 +1053,11 @@ class BulkImportContoller extends Controller
           $field_name = array(
             'c1' => 'Course Title',
             'c2' => 'Course Code',
-            'c3' => 'Account Acadamic Structure',
-            'c4' => 'Account Acadamic Structure Level',
-            'c5' => 'Template',
-            'c6' => 'Course Description'
+            'c3' => 'Course Credits',
+            'c4' => 'Account Acadamic Structure',
+            'c5' => 'Account Acadamic Structure Level',
+            'c6' => 'Template',
+            'c7' => 'Course Description'
           );
       }
       elseif($slug == 'question')
@@ -1307,6 +1314,131 @@ class BulkImportContoller extends Controller
         $this->data['required_role'] = false;
         return view(view_admin.'.bulk_import.form_program',$this->data);
       }
+  }
+
+  public function bulkEdit_course_master(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+     
+        $data = [
+          'c1' => 'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          $insertData['c1'] = $request->c1;
+          $insertData['c2'] = $request->c2;
+          $insertData['c3'] = $request->c3;
+          $insertData['c4'] = $request->c4;
+          $insertData['c5'] = $request->c5;
+          $insertData['c6'] = $request->c6;
+          $insertData['c7'] = $request->c7;
+
+       
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course') . ' ' . __('adminstaticword.Master')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+            return redirect()->route('bulkimport.showimportdata', 'course_master');
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } 
+      else 
+      {
+       
+        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+        ->select('*')
+        ->where('atbid.bulk_import_details_id',$id)
+        ->first();
+        // dd($this->data['employeeDetails']);
+
+       // $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+        /*Acadamic Structure*/
+
+        $academic_structure_group = DB::table('adm_tran_academic_group as t1')
+        ->select('t1.name','t1.academic_group_id')
+        ->where('t1.client_id',Auth::User()->client_id)
+       
+        ->where('t1.is_active','y')
+        ->get();
+
+        $this->data['academic_structure_group'] = $academic_structure_group;
+
+
+        //$this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
+        /*Template*/
+
+        $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+        ->select('t1.name')
+        ->where('t1.client_id',Auth::User()->client_id)
+        ->where('t1.is_active','y')
+        ->get();
+
+        /*Level*/
+
+        $academic_structure_g = DB::table('adm_tran_academic_group as t1')
+        ->select('t1.name','t1.academic_group_id')
+        ->where('t1.client_id',Auth::User()->client_id)
+        ->where('t1.name',$this->data['row']->c4)
+        ->where('t1.is_active','y')
+        ->first();
+
+     
+
+        $academic_structure = DB::table('adm_tran_academic_struct as t1')
+        ->select('t1.name')
+        ->where('t1.client_id',Auth::User()->client_id)
+        ->where('t1.academic_group_id',$academic_structure_g->academic_group_id)
+        ->where('t1.is_active','y')
+        ->get();
+
+
+
+        $this->data['academic_structure'] = $academic_structure;
+
+        $this->data['title'] = $this->data['row']->c1;
+        $this->data['parent_title'] = __('adminstaticword.Program');
+        $this->data['route_list'] = route('bulkimport.index');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = false;
+        return view(view_admin.'.bulk_import.form_course_master',$this->data);
+      }
+  }
+
+  public function bulk_level_list(Request $request ,$id)
+  {
+    $academic_structure = DB::table('adm_tran_academic_struct as t1')
+        ->select('t1.name')
+        ->where('t1.client_id',Auth::User()->client_id)
+        ->where('t1.academic_group_id',$id)
+        ->where('t1.is_active','y')
+        ->get();
+
+    return $academic_structure;
   }
 
 }
