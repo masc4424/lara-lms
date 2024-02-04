@@ -40,10 +40,10 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
 
         /*Acadamic Structure*/
 
-        $academic_struct = DB::table('adm_tran_academic_struct as t1')
+        $academic_struct = DB::table('adm_tran_academic_group as t1')
         ->select('t1.name')
         ->where('t1.client_id',$client_id)
-        ->where('t1.parent_academic_struct_id',0)
+       
         ->where('t1.is_active','y')
         ->get();
              
@@ -61,7 +61,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         $academic_label = DB::table('adm_tran_academic_struct as t1')
         ->select('t1.name')
         ->where('t1.client_id',$client_id)
-        ->where('t1.parent_academic_struct_id','!=',0)
+        
         ->where('t1.is_active','y')
         ->get();
              
@@ -98,7 +98,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         $selects=[  //selects should have column_name and options
             ['columns_name'=>'D','options'=>$academic_struct_arr],
             ['columns_name'=>'E','options'=>$academic_label_arr],
-            ['columns_name'=>'F','options'=>$course_template_rs]
+            ['columns_name'=>'F','options'=>$course_template_arr]
           
         ];
 

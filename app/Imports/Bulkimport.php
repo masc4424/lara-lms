@@ -95,6 +95,25 @@ class Bulkimport implements ToModel,WithHeadingRow
 
         }
 
+        else if($per_info->module_name == 'course_master')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['course_title']),
+            'c2' => trim($row['course_code']),
+            'c3' => trim($row['course_credits']),
+            'c4' => trim($row['acadamic_structure']),
+            'c5' => trim($row['level']),
+            'c6' => trim($row['template']),
+            
+            //'rand_upload_lock'=> rand()
+            // Add more columns as needed
+            ]);
+
+
+        }
+
         
 
         
