@@ -782,6 +782,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/bulkedit_staff/{id}', 'BulkImportContoller@bulkEdit_staff')->name('bulkimport.bulkedit_staff');
             Route::any('/bulkedit_teacher/{id}', 'BulkImportContoller@bulkEdit_teacher')->name('bulkimport.bulkedit_teacher');
             Route::any('/bulkedit_student/{id}', 'BulkImportContoller@bulkEdit_student')->name('bulkimport.bulkedit_student');
+            Route::any('/bulkEdit_program/{id}', 'BulkImportContoller@bulkEdit_program')->name('bulkimport.bulkEdit_program');
 
             Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('bulkimport.blukImporTeacher');
 

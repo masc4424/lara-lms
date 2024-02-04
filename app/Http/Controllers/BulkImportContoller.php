@@ -30,6 +30,9 @@ use App\Bulkimportdetail;
 use App\Exports\UserExport;
 use App\Exports\TeacherExport;
 use App\Exports\StudentExport;
+use App\Exports\ProgramExport;
+use App\Exports\courseMasterExport;
+
 use Maatwebsite\Excel\Facades\Excel;
 
 use App\BulkImportDetailsModel;
@@ -89,6 +92,37 @@ class BulkImportContoller extends Controller
       $formHtml = view(view_admin.'.bulk_import.import-form-student', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student')]);
     }
+
+    elseif($slug == 'program')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'program';
+      $formHtml = view(view_admin.'.bulk_import.import-program', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','program')]);
+    }
+
+    elseif($slug == 'course_master')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'course_master';
+
+      $formHtml = view(view_admin.'.bulk_import.import-course_master', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_master')]);
+    }
+
+
+
+    elseif($slug == 'active_course')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'active_course';
+
+      $formHtml = view(view_admin.'.bulk_import.import-active_course', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','active_course')]);
+    }
   }
 
   public function showimportfiles(Request $request, $slug)
@@ -102,63 +136,62 @@ class BulkImportContoller extends Controller
     {*/
       
       
-      $title=__('adminstaticword.ShowFiles'.$slug);
+    $title=__('adminstaticword.ShowFiles'.$slug);
 
-      if($request->ajax()) 
+    if($request->ajax()) 
+    {
+      //dd(11);
+      try 
       {
-        //dd(11);
-        try 
-        {
-          sleep(1);
+        sleep(1);
 
-         
-          $staff_results=$this->get_showfiles_record($slug);
-          $showdataURL=route('bulkimport.showimportdata',$slug);
-          //dd($staff_results);
-          return DataTables::of($staff_results)
-                  ->addIndexColumn()
+       
+        $staff_results=$this->get_showfiles_record($slug);
+        $showdataURL=route('bulkimport.showimportdata',$slug);
+        //dd($staff_results);
+        return DataTables::of($staff_results)
+                ->addIndexColumn()
 
-                  ->addColumn('created_at', function($row){
-                    return date('d-M-Y',strtotime($row->created_at));
-                  })
+                ->addColumn('created_at', function($row){
+                  return date('d-M-Y',strtotime($row->created_at));
+                })
 
-                  ->addColumn('action', function($row) use ($showdataURL) {
+                ->addColumn('action', function($row) use ($showdataURL) {
 
-                      $btn = '<div class="d-inline-block">
-                                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                                <div class="dropdown-menu dropdown-menu-end m-0">
-                                  <a href="'.$showdataURL.'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>
-                                  <div class="dropdown-divider"></div>
-                                  <form class="form-delete" id="form_delete_'.$row->bulk_import_header_id.'" data-title="aa" action="#" method="post">
-                                  '.csrf_field().'
-                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                  </form>
-                                </div>
-                              </div>';
-                              
-                      return $btn;
-                  })
-                  ->rawColumns(['action','created_at'])
-                  ->make(true);          
-        }
-        catch(Exception $e)
-        {
-          return null;
-        }   
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">
+                                <a href="'.$showdataURL.'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>
+                                <div class="dropdown-divider"></div>
+                                <form class="form-delete" id="form_delete_'.$row->bulk_import_header_id.'" data-title="aa" action="#" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>
+                              </div>
+                            </div>';
+                            
+                    return $btn;
+                })
+                ->rawColumns(['action','created_at'])
+                ->make(true);          
       }
-      else
-      { 
-        if(!(Gate::check('All Permission') || Gate::check('user.index')))
-        {
-          return redirect()->back()->withErrors(trans('flash.NoPermission'));
-        }
-
-        $this->data['title'] = $title;
-        $this->data['route_list'] = route('bulkimport.showimportfiles',[$slug]);
-       // dd($this->data);
-        return view(view_admin.'.bulk_import.showFiles',$this->data);
+      catch(Exception $e)
+      {
+        return null;
+      }   
+    }
+    else
+    { 
+      if(!(Gate::check('All Permission') || Gate::check('user.index')))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-   // }
+
+      $this->data['title'] = $title;
+      $this->data['route_list'] = route('bulkimport.showimportfiles',[$slug]);
+      return view(view_admin.'.bulk_import.showFiles',$this->data);
+    }
+  
   }
 
   public function get_showfiles_record($module_name)
@@ -182,93 +215,92 @@ class BulkImportContoller extends Controller
     if($request->ajax()) 
     {
         
-        try 
-        {
-          //sleep(1);
-          
-          $rs = DB::table('adm_tran_bulk_import_details as t1')
-          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
-          ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
-            $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
-            ->where('t3.status','y');
-          }) 
+      try 
+      {
+    
+        
+        $rs = DB::table('adm_tran_bulk_import_details as t1')
+        ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
+        ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
+          $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
+          ->where('t3.status','y');
+        }) 
 
-          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t2.module_name as slug')       
-          ->where('t2.module_name',$slug)
-          ->where('t1.is_active','y')
-          
-          ->groupBy('t1.bulk_import_details_id')
-          ->get();
+        ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t2.module_name as slug')       
+        ->where('t2.module_name',$slug)
+        ->where('t1.is_active','y')
+        
+        ->groupBy('t1.bulk_import_details_id')
+        ->get();
 
 
-                  return DataTables::of($rs)
-                  
-                  ->addColumn('errors', function($row){
-                    
-                    /*
-                  $error_count=DB::table('adm_trn_bulk_import_validation_ind_status as t1')
-                  ->select(DB::raw("COUNT(t1.status) as cntstatus"))
-                  ->where('t1.status','y')
-                  ->where('t1.bulk_import_details_id',$row->bulk_import_details_id)
-                  ->groupBy('t1.bulk_import_details_id')->first();
-                  */
-                  if($row->cntstatus < 1)
-                  {
-                    return '<span class="badge bg-success rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
-                    line-height: 18px;">'.$row->cntstatus.'</span>';
-                  }
-                  else
-                  {
-                    return '<span class="badge bg-danger rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
-                    line-height: 18px;">'.$row->cntstatus.'</span>';
-                  }
+        return DataTables::of($rs)
+        
+        ->addColumn('errors', function($row){
+       
+          if($row->cntstatus < 1)
+          {
+            return '<span class="badge bg-success rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+            line-height: 18px;">'.$row->cntstatus.'</span>';
+          }
+          else
+          {
+            return '<span class="badge bg-danger rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+            line-height: 18px;">'.$row->cntstatus.'</span>';
+          }
+       
+        })
+
+        ->addColumn('action', function($row){
+
+          $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                  
-
-                    
-                  })
-
-                  ->addColumn('action', function($row){
-
-                    $btn = '<div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                           
-                            </div>';
-                          
-                    if($row->slug == 'staff')
-                    {
-                      $btn.= '<a href="'.route('bulkimport.bulkedit_staff', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                    }
-                    elseif($row->slug == 'teacher')
-                    {
-                      $btn.= '<a href="'.route('bulkimport.bulkedit_teacher', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                    }
-                    elseif($row->slug == 'student')
-                    {
-                      $btn.= '<a href="#" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                    }
-                    
-                      return $btn;
-                  })
-                  ->rawColumns(['errors','action'])
-                  ->make(true);          
-        }
-        catch(Exception $e)
-        {
-          return null;
-        }   
+                  </div>';
+                
+          if($row->slug == 'staff')
+          {
+            $btn.= '<a href="'.route('bulkimport.bulkedit_staff', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+          }
+          elseif($row->slug == 'teacher')
+          {
+            $btn.= '<a href="'.route('bulkimport.bulkedit_teacher', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+          }
+          elseif($row->slug == 'student')
+          {
+            $btn.= '<a href="'.route('bulkimport.bulkEdit_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+          }
+          elseif($row->slug == 'program')
+          {
+            $btn.= '<a href="'.route('bulkimport.bulkEdit_program', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+          }
+          
+            return $btn;
+        })
+        ->rawColumns(['errors','action'])
+        ->make(true);          
       }
+      catch(Exception $e)
+      {
+        return null;
+      }   
+    }
+    else
+    {
+
+      
+      $this->data['title'] = "Staff";
+      $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]); 
+      if($slug=='program')
+      {
+        return view(view_admin.'.bulk_import.showuploadedData_program',$this->data);
+      } 
       else
-      { 
-        
-
-        $this->data['title'] = "Staff";
-        $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]); 
+      {
         return view(view_admin.'.bulk_import.showuploadedData',$this->data);
-        
-      }
-
-
-    // Receive header ID //
+      } 
+      
+    }
     
   }
 
@@ -354,6 +386,11 @@ class BulkImportContoller extends Controller
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Teacher Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
     elseif($slug == 'student')
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+
+    elseif($slug == 'program')
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
@@ -754,6 +791,7 @@ class BulkImportContoller extends Controller
         //return view('admin.student.edit',$this->data);
       }
   }
+
   public function blukImportConfiguration(Request $request, $slug)
   {
 
@@ -1071,9 +1109,6 @@ class BulkImportContoller extends Controller
           }
   }
 
-    
-  
-
   public function getexporturl()
   {
 
@@ -1120,6 +1155,20 @@ class BulkImportContoller extends Controller
         $file_name="student_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new StudentExport($role), $file_name);
+      }
+
+      else if($slug=='program')
+      {
+        $file_name="program_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new ProgramExport($role), $file_name);
+      }
+
+      else if($slug=='course_master')
+      {
+        $file_name="course_master_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new courseMasterExport($role), $file_name);
       }
   }
 

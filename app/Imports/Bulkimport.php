@@ -80,6 +80,21 @@ class Bulkimport implements ToModel,WithHeadingRow
 
         }
 
+        else if($per_info->module_name == 'program')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['program_name']),
+            'c2' => trim($row['description']),
+            
+            //'rand_upload_lock'=> rand()
+            // Add more columns as needed
+            ]);
+
+
+        }
+
         
 
         
