@@ -1505,7 +1505,7 @@ class BulkImportContoller extends Controller
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
         ->where('atbid.bulk_import_details_id',$id)
-        ->first();
+        ->first();//dd($this->data['row']);
         // dd($this->data['employeeDetails']);
 
         $this->data['title'] = $this->data['row']->c1;
@@ -1513,6 +1513,7 @@ class BulkImportContoller extends Controller
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
+        $this->data['question_type_option'] = \App\QuestionTypeModel::getSelectOption();
         return view(view_admin.'.bulk_import.form_question',$this->data);
       }
   }
