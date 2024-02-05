@@ -114,6 +114,155 @@ class Bulkimport implements ToModel,WithHeadingRow
 
         }
 
+        else if($per_info->module_name == 'active_course')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['term']),
+            'c2' => trim($row['program']),
+            'c3' => trim($row['course_name']),
+            
+            ]);
+
+        }
+
+        else if($per_info->module_name == 'holiday')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['title']),
+            'c2' => trim($row['holiday_type']),
+            'c3' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['starts_on']),'Y-m-d'),
+            'c4' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['ends_on']),'Y-m-d'),
+            'c5' => trim($row['term_id']),
+            'c6' => trim($row['is_multiple_days']),
+            
+            ]);
+
+        }
+
+        else if($per_info->module_name == 'question')
+        {
+
+            $per_info=DB::table('adm_tran_bulk_question_tagging')->where('bulk_import_header_id',$per_info->bulk_import_header_id)->first();
+
+
+            if($per_info->question_type_id == 1)
+            {
+
+                return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+                'c2' => trim($row['option_1']),
+                'c3' => trim($row['option_2']),
+                'c4' => trim($row['option_3']),
+                'c5' => trim($row['option_4']),
+
+                'c6' => trim($row['answer']),
+
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+            else if($per_info->question_type_id == 2)
+            {
+
+                return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+                'c2' => trim($row['option_1']),
+                'c3' => trim($row['option_2']),
+                'c4' => trim($row['option_3']),
+                'c5' => trim($row['option_4']),
+
+                'c6' => trim($row['answer_1']),
+                'c7' => trim($row['answer_2']),
+                'c8' => trim($row['answer_3']),
+                'c9' => trim($row['answer_4']),
+
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+           
+            else if($per_info->question_type_id == 5)
+            {
+
+                return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+                'c2' => trim($row['answer_1']),
+                'c3' => trim($row['answer_2']),
+                'c4' => trim($row['answer_3']),
+                'c5' => trim($row['answer_4']),
+
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+            else if($per_info->question_type_id == 6)
+            {
+
+                return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+            else if($per_info->question_type_id == 7)
+            {
+
+                return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+              
+
+                'c2' => trim($row['answer']),
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+            else 
+            {
+
+               return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+                'c2' => trim($row['answer_1']),
+                'c3' => trim($row['answer_2']),
+                'c4' => trim($row['answer_3']),
+                'c5' => trim($row['answer_4']),
+
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+
+
+
+        }
+
         
 
         
