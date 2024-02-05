@@ -72,7 +72,7 @@
                   <option value="">Select</option>
                   @php $selected_gender = isset($row->c4) ? $row->c4 : old('gender'); @endphp
                   @foreach(GenderHelper::get() as  $gender)
-                  <option value="{{$gender->gender_id}}" {{($selected_gender==$gender->gender_id) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
+                  <option value="{{$gender->name}}" {{($selected_gender==$gender->name) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
                   @endforeach
                 </select>
               </div>

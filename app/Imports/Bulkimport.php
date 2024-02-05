@@ -14,10 +14,33 @@ class Bulkimport implements ToModel,WithHeadingRow
 {
     public function model(array $row)
     { 
-        $bulk_import_header_id=DB::table('adm_tran_bulk_import_header')->max('bulk_import_header_id');
-        $bulk_import_header_id=$bulk_import_header_id;
-        
-        return new Bulkimportdetail([
+        $per_info=DB::table('adm_tran_bulk_import_header')->orderBy('bulk_import_header_id','DESC')->first();
+        $bulk_import_header_id=$per_info->bulk_import_header_id;
+
+
+        if($per_info->module_name == 'staff')
+        {
+
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['first_name']),
+                'c2' => trim($row['middle_name']),
+                'c3' => trim($row['last_name']),
+                'c4' => trim($row['gender']),
+                'c5' => trim($row['email']),
+                'c6' => trim($row['mobile']),
+                'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
+                'c8' => trim($row['role']),
+                'c9' => trim($row['employee_id']),
+                //'rand_upload_lock'=> rand()
+                // Add more columns as needed
+            ]);
+
+        }
+        else if($per_info->module_name == 'teacher')
+        {
+
+            return new Bulkimportdetail([
             'bulk_import_header_id'=>$bulk_import_header_id,
             'c1' => trim($row['first_name']),
             'c2' => trim($row['middle_name']),
@@ -26,11 +49,224 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c5' => trim($row['email']),
             'c6' => trim($row['mobile']),
             'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
-            'c8' => trim($row['role']),
+            
             'c9' => trim($row['employee_id']),
-            'rand_upload_lock'=> rand()
+            //'rand_upload_lock'=> rand()
             // Add more columns as needed
-        ]);
+            ]);
+
+
+        }
+
+        else if($per_info->module_name == 'student')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['first_name']),
+            'c2' => trim($row['middle_name']),
+            'c3' => trim($row['last_name']),
+            'c4' => trim($row['gender']),
+            'c5' => trim($row['email']),
+            'c6' => trim($row['mobile']),
+            'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
+            
+            'c8' => trim($row['program']),
+            'c9' => trim($row['admission_term']),
+            //'rand_upload_lock'=> rand()
+            // Add more columns as needed
+            ]);
+
+
+        }
+
+        else if($per_info->module_name == 'program')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['program_name']),
+            'c2' => trim($row['description']),
+            
+            //'rand_upload_lock'=> rand()
+            // Add more columns as needed
+            ]);
+
+
+        }
+
+        else if($per_info->module_name == 'course_master')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['course_title']),
+            'c2' => trim($row['course_code']),
+            'c3' => trim($row['course_credits']),
+            'c4' => trim($row['acadamic_structure']),
+            'c5' => trim($row['level']),
+            'c6' => trim($row['template']),
+            
+            //'rand_upload_lock'=> rand()
+            // Add more columns as needed
+            ]);
+
+
+        }
+
+        else if($per_info->module_name == 'active_course')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['term']),
+            'c2' => trim($row['program']),
+            'c3' => trim($row['course_name']),
+            
+            ]);
+
+        }
+
+        else if($per_info->module_name == 'holiday')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['title']),
+            'c2' => trim($row['holiday_type']),
+            'c3' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['starts_on']),'Y-m-d'),
+            'c4' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['ends_on']),'Y-m-d'),
+            'c5' => trim($row['term_id']),
+            'c6' => trim($row['is_multiple_days']),
+            
+            ]);
+
+        }
+
+        else if($per_info->module_name == 'question')
+        {
+
+            $per_info=DB::table('adm_tran_bulk_question_tagging')->where('bulk_import_header_id',$per_info->bulk_import_header_id)->first();
+
+
+            if($per_info->question_type_id == 1)
+            {
+
+                return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+                'c2' => trim($row['option_1']),
+                'c3' => trim($row['option_2']),
+                'c4' => trim($row['option_3']),
+                'c5' => trim($row['option_4']),
+
+                'c6' => trim($row['answer']),
+
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+            else if($per_info->question_type_id == 2)
+            {
+
+                return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+                'c2' => trim($row['option_1']),
+                'c3' => trim($row['option_2']),
+                'c4' => trim($row['option_3']),
+                'c5' => trim($row['option_4']),
+
+                'c6' => trim($row['answer_1']),
+                'c7' => trim($row['answer_2']),
+                'c8' => trim($row['answer_3']),
+                'c9' => trim($row['answer_4']),
+
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+           
+            else if($per_info->question_type_id == 5)
+            {
+
+                return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+                'c2' => trim($row['answer_1']),
+                'c3' => trim($row['answer_2']),
+                'c4' => trim($row['answer_3']),
+                'c5' => trim($row['answer_4']),
+
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+            else if($per_info->question_type_id == 6)
+            {
+
+                return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+            else if($per_info->question_type_id == 7)
+            {
+
+                return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+              
+
+                'c2' => trim($row['answer']),
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+            else 
+            {
+
+               return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question']),
+
+                'c2' => trim($row['answer_1']),
+                'c3' => trim($row['answer_2']),
+                'c4' => trim($row['answer_3']),
+                'c5' => trim($row['answer_4']),
+
+                'c10' => trim($row['question_type']),
+
+
+                ]);
+
+            }
+
+
+
+        }
+
+        
+
+        
+        
     }
 
 

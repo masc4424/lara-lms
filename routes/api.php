@@ -46,8 +46,10 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('CourseContentMaterialDetails','Api\CourseController@CourseContentMaterialDetails');
 		Route::post('markCourseMaterialStatus','Api\CourseController@markCourseMaterialStatus');
 		Route::get('getCoursePages','Api\CourseController@getCoursePages');
-		Route::get('getCourseAnnouncements','Api\CourseController@getCourseAnnouncements');
 		Route::get('getCourseExams','Api\CourseController@getCourseExams');
+
+		/* My Announcement */
+		Route::get('getAnnouncements','Api\AnnouncementController@getAnnouncements');
 	});
 
 });
