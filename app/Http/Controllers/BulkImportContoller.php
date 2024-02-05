@@ -229,6 +229,7 @@ class BulkImportContoller extends Controller
 
       $this->data['title'] = $title;
       $this->data['route_list'] = route('bulkimport.showimportfiles',[$slug]);
+      $this->data['bulk_action_url'] = route('bulkimport.index');
       return view(view_admin.'.bulk_import.showFiles',$this->data);
     }
   
@@ -319,6 +320,10 @@ class BulkImportContoller extends Controller
             else if($row->slug == 'question')
             {
               $btn.= '<a href="'.route('bulkimport.bulkEdit_question', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            else if($row->slug == 'holiday')
+            {
+              $btn.= '<a href="'.route('bulkimport.bulkEdit_holiday', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else
             {
@@ -414,7 +419,8 @@ class BulkImportContoller extends Controller
 
       
       $this->data['title'] = "Staff";
-      $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]); 
+      $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]);
+      $this->data['bulk_action_url'] = route('bulkimport.index');
       if($slug=='program')
       {
         return view(view_admin.'.bulk_import.showuploadedData_program',$this->data);
@@ -1787,6 +1793,84 @@ class BulkImportContoller extends Controller
         ->get();
 
     return $academic_structure;
+  }
+
+  public function bulkEdit_holiday(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+     
+        $data = [
+          'c1' => 'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          $insertData['c1'] = $request->c1;
+          $insertData['c2'] = $request->c2;
+          $insertData['c3'] = $request->c3;
+          $insertData['c4'] = $request->c4;
+          $insertData['c5'] = $request->c5;
+          $insertData['c6'] = $request->c6;
+         /* $insertData['c7'] = $request->c7;
+          $insertData['c8'] = $request->c8;*/
+
+       
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Holiday')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+            return redirect()->route('bulkimport.showimportdata', 'holiday');
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } 
+      else 
+      {
+        $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
+       
+        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+        ->select('*')
+        ->where('atbid.bulk_import_details_id',$id)
+        ->first();
+       
+
+         $holy_day_type = DB::table('adm_mst_holy_day_type as t1')
+        ->select('t1.name')
+        ->where('t1.client_id',Auth::User()->client_id)
+        ->where('t1.is_active','y')
+        ->get();
+
+        $this->data['holy_day_type'] = $holy_day_type;
+
+
+        $this->data['title'] = $this->data['row']->c1;
+        $this->data['parent_title'] = __('adminstaticword.Holiday');
+        $this->data['route_list'] = route('bulkimport.index');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = false;
+        return view(view_admin.'.bulk_import.form_holiday',$this->data);
+      }
   }
 
 }

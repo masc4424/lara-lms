@@ -1010,6 +1010,10 @@ return [
     'client_package'=>'Client Package',
     'Client_details'=>'Client Details',
     'BulkActionDesc'=>'Description',
+    'ShowFilesholiday'=>'Show Files Holiday',
+    'IsMultipleDays'=>'Is Multiple Days',
+    'ShowFilesactive_course'=>'Show Files Active Course',
+    'ShowFilescourse_master'=>'Show Files Course Master'
     
 
 ];
