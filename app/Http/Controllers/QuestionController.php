@@ -226,6 +226,7 @@ class QuestionController extends Controller
        
 
       $this->data['course_list'] = Course::getInfo();
+  
 
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 

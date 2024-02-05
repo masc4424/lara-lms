@@ -35,10 +35,21 @@ use App\Exports\TeacherExport;
 use App\Exports\StudentExport;
 use App\Exports\ProgramExport;
 use App\Exports\courseMasterExport;
+use App\Exports\activeCourseExport;
+
+use App\Exports\HolidayExport;
+use App\Exports\QuestionyExport;
 
 use Maatwebsite\Excel\Facades\Excel;
 
 use App\BulkImportDetailsModel;
+
+use App\QuestionDifficultyModel;
+use App\ExaminationNameModel;
+use App\QuestionCategoriesModel;
+use App\QuestionTypeModel;
+use App\Course;
+
  
 class BulkImportContoller extends Controller
 {
@@ -125,6 +136,35 @@ class BulkImportContoller extends Controller
 
       $formHtml = view(view_admin.'.bulk_import.import-active_course', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','active_course')]);
+    }
+
+    elseif($slug == 'holiday')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'holiday';
+
+      $formHtml = view(view_admin.'.bulk_import.import-holiday', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','holiday')]);
+    }
+    elseif($slug == 'question')
+    {
+      $client_id = Auth::User()->client_id; 
+
+      $this->data['question_difficulty_option'] = QuestionDifficultyModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
+      $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+      $this->data['question_type_option'] = DB::table('adm_mst_question_type')->where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->get();
+
+      $this->data['course_list'] = Course::getInfo();
+      //dd($this->data['course_list']);
+      $this->data['program_list'] = ProgramModel::getClientProgram();
+
+      
+      $this->data['slug'] = 'question';
+
+      $formHtml = view(view_admin.'.bulk_import.import-question', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question')]);
     }
   }
 
@@ -219,9 +259,9 @@ class BulkImportContoller extends Controller
       {
       
 
-        if($slug== 'course_master')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question')
         {
-
+          
           $rs = DB::table('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
           ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
@@ -229,7 +269,7 @@ class BulkImportContoller extends Controller
             ->where('t3.status','y');
           }) 
 
-          ->select('t1.bulk_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6',DB::raw("count(t3.bulk_import_details_id) as cntstatus"),'t2.module_name as slug')       
+          ->select('t1.bulk_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c10',DB::raw("count(t3.bulk_import_details_id) as cntstatus"),'t2.module_name as slug')       
           ->where('t2.module_name',$slug)
           ->where('t1.is_active','y')
           
@@ -271,6 +311,15 @@ class BulkImportContoller extends Controller
             {
               $btn.= '<a href="'.route('bulkimport.bulkEdit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
+
+            else if($row->slug == 'active_course')
+            {
+              $btn.= '<a href="'.route('bulkimport.bulkEdit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            else
+            {
+              $btn.= '<a href="'.route('bulkimport.bulkEdit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
             
               return $btn;
           })
@@ -279,6 +328,7 @@ class BulkImportContoller extends Controller
 
 
         }
+
         else
         {
 
@@ -368,6 +418,18 @@ class BulkImportContoller extends Controller
       else if($slug== 'course_master')
       {
         return view(view_admin.'.bulk_import.showuploadedData_course_master',$this->data);
+      }
+      else if($slug== 'active_course')
+      {
+        return view(view_admin.'.bulk_import.showuploadedData_active_course',$this->data);
+      } 
+      else if($slug== 'holiday')
+      {
+        return view(view_admin.'.bulk_import.showuploadedData_holiday',$this->data);
+      } 
+      else if($slug== 'question')
+      {
+        return view(view_admin.'.bulk_import.showuploadedData_question',$this->data);
       } 
       else
       {
@@ -445,10 +507,40 @@ class BulkImportContoller extends Controller
     "updated_by"=>$updated_by,
     'client_id'=>$client_id);
 
-    $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);    
+
+
+
+    $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
+
+    if($slug == 'question')
+    {
+      $label_array = isset($request->input('label')[1]) ? $request->input('label')[1] : [];
+      $bqt=[
+        'bulk_import_header_id'=>$header_id,
+        'question_type_id'=>$request->question_type_id,
+        'examination_name_id'=>$request->examination_name_id,
+
+        'label-0'=>isset($label_array[0]) ? $label_array[0] :null,
+        'label-1'=>isset($label_array[1]) ? $label_array[1] :null,
+        'label-2'=>isset($label_array[2]) ? $label_array[2] :null,
+        'label-3'=>isset($label_array[3]) ? $label_array[3] :null,
+        'label-4'=>isset($label_array[4]) ? $label_array[4] :null,
+        'label-5'=>isset($label_array[5]) ? $label_array[5] :null,
+        
+        'question_categories_id'=>$request->question_categories_id,
+        'question_difficulty_id'=>$request->question_difficulty_id,
+        'courses_id'=>$request->course_id,
+        'created_by'=>Auth::User()->id,
+
+      ];
+
+      $bqt_id=DB::table('adm_tran_bulk_question_tagging')->insertGetId($bqt);
+   
+
+    }    
     
 
-    Excel::import(new Bulkimport, request()->file('formFile'),$header_id);
+    Excel::import(new Bulkimport, request()->file('formFile'));
     $validation_exicution = DB::select('call bulkUploadFromValidation(0,'.$header_id.')');
     
     if($slug == 'staff')
@@ -473,6 +565,19 @@ class BulkImportContoller extends Controller
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
 
+    elseif($slug == 'active_course' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+
+    elseif($slug == 'holiday' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Holiday']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+    elseif($slug == 'question' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
         
   }
 
@@ -583,6 +688,8 @@ class BulkImportContoller extends Controller
         //return view('admin.user.edit',$this->data);
       }
   }
+
+
   public function bulkEdit_teacher(Request $request ,$id )
   {
 
@@ -673,6 +780,8 @@ class BulkImportContoller extends Controller
 
 
   }
+
+
   public function bulkEdit_student(Request $request ,$id )
   {
     if($request->isMethod('post')) {
@@ -1208,6 +1317,12 @@ class BulkImportContoller extends Controller
       $blukexport=route('blukexport.export',[$slug,$program_id]);
 
     }
+    else if($slug== 'question')
+    {
+      $question_type_id=$_REQUEST['question_type_id'];
+      $blukexport=route('blukexport.export',[$slug,$question_type_id]);
+
+    }
 
     
     echo $blukexport;
@@ -1251,6 +1366,25 @@ class BulkImportContoller extends Controller
         $file_name="course_master_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new courseMasterExport($role), $file_name);
+      }
+
+      else if($slug=='active_course')
+      {
+        $file_name="active_course_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new activeCourseExport($role), $file_name);
+      }
+      else if($slug=='holiday')
+      {
+        $file_name="active_holiday_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new HolidayExport($role), $file_name);
+      }
+      else if($slug=='question')
+      {
+        $file_name="question_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new QuestionyExport($role), $file_name);
       }
   }
 

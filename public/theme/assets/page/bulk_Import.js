@@ -270,6 +270,39 @@ $(function () {
     });
   });*/
 
+
+  $(document).on('change', '#question_type_id', function() {
+    //var role=$(this).val();
+    $("#exporttemplate").addClass('disablehref');
+   
+    var question_type_id=$(this).find(":selected").val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    if(question_type_id)
+    {
+
+
+    
+      $.ajax({
+        url: ajaxurl,
+        data: {
+          question_type_id : question_type_id,
+         
+          slug:'question'
+        },
+        type: 'get',
+        success: function(response) {
+          $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").attr('href', response);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+
+
+  });
+
   $(document).on('change', '#role', function() {
     //var role=$(this).val();
     var role=$(this).find(":selected").text();
@@ -314,6 +347,101 @@ $(function () {
       }
     });
 
+  });
+
+
+  /*get hierarch_tagging*/
+  $('.modal-body').on('change','.hierarch_tagging',function() {
+    var hierarch_tagging = $(this);
+    var row = $(this).attr('data-row');
+
+    $('#dynamic_course_Structure_'+row).html('');
+
+    var dataSet = '';
+
+    var course_id = $(this).val();
+   
+    //var urlLike = "{{route('ajax.getHierarchTagging')}}";
+    var urlLike = $(this).attr('next-url');
+
+    console.log(urlLike);
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"GET",
+      url: urlLike,
+      data: {course_id:course_id,row:row},
+      success:function(data) {
+        
+       $('#dynamic_course_Structure_'+row).append(data);
+        
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        console.log(XMLHttpRequest);
+      }
+    });
+  });
+
+
+
+  /*Course structure label changing*/
+  $('.modal-body').on('change','.course_struct_opt',function() {
+    var course_struct_opt = $(this);
+    var row = $(this).attr('data-row');
+    console.log(row);
+
+    var child = $(this).attr('data-child');
+    var first_child = child;
+    var parent = $(this).attr('data-parent');
+    var course_template_id = $(this).attr('data-course_template_id');
+    var course_id = $(this).attr('data-course');
+
+    var parent_course_structure_id = $(this).val();
+
+    var child_id_val_opt = 'label_'+row+'_'+child;
+
+    var child_id_val = 'label_'+row+'_'+child;
+
+
+    /*Empty child label option*/
+
+    var fb = 0;
+    while(child != 0)
+    {
+    
+      $('#'+child_id_val).empty();
+      child = $('#'+child_id_val).attr('data-child');
+      child_id_val = 'label_'+row+'_'+child;
+      
+      /*fource brack*/
+      /*
+      fb = fb+1;
+      if(fb == 7)
+      {
+        child = 0;
+      }*/
+    }
+   
+    var urlLike = "{{route('ajax.getCourseStructChildOpt')}}";
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"GET",
+      url: urlLike,
+      data: {course_id:course_id,child:first_child,parent_course_structure_id:parent_course_structure_id},
+      success:function(data) {
+        $('#'+child_id_val_opt).append('<option value="" selected>Select a Option</option>');
+        $.each(data, function(i, v){
+            $('#'+child_id_val_opt).append('<option value="'+v.course_structure_id+'">'+v.title+'</option>');
+          });
+        
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        console.log(XMLHttpRequest);
+      }
+    });
   });
 
 
