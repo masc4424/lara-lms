@@ -1010,6 +1010,7 @@ return [
     'client_package'=>'Client Package',
     'Client_details'=>'Client Details',
     'BulkActionDesc'=>'Description',
+    'Entity' => 'Entity',
     
 
 ];
