@@ -138,40 +138,9 @@ class CourseController extends BaseController
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['pages'] as $result)
 			{
-				$this->data['pages'][] = array(
-					"pageTitle" => $result->title,
+				$this->data['lists'][] = array(
+					"title" => $result->title,
 					"content"		=> $result->content
-				);
-			}
-			return $this->sendResponse($this->data,'', 'array');
-		}
-		catch(Exception $e) {   
-			return $this->sendError('Forbidden', 403);
-		}
-	}
-
-	public function getCourseAnnouncements(Request $request)
-	{
-		try {
-			$courseId = $request->courseId;
-			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
-			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$results = CourseModel::getCourseAnnouncements(Auth::user()->id, $courseId, $page, $limit);
-			$this->data = array();
-			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
-			foreach($results['announcements'] as $result)
-			{
-				$attachment = '';
-				$attachmentType = '';
-				if($result->announcement_file) {
-					$attachment = URL::to('/').AWS_PATH_SHOW.'/announcements/'.$result->announcement_file;
-					$attachmentType = pathinfo(basename($result->announcement_file), PATHINFO_EXTENSION);
-				}
-				$this->data['announcements'][] = array(
-					"announcementTitle" => $result->name,
-					"content"		=> $result->description,
-					'attachment' => $attachment,
-					'attachmentType' => $attachmentType
 				);
 			}
 			return $this->sendResponse($this->data,'', 'array');

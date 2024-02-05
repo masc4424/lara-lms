@@ -21,7 +21,7 @@
           <div class="col-md-6 mb-2">             
              <div class="mb-3">
                  <label for="formFile" class="form-label">Download Template</label>
-                <a class="form-control btn btn-outline-success waves-effect"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+                <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
             </div>
           </div>
           <div class="col-md-6 mb-2">

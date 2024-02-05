@@ -152,6 +152,7 @@
 <script type="text/javascript">
 $(document).on('click','#add_qua',function(){
   var i = parseInt($('#i').val()) + 1;
+  var slug = $('#slug').val();
   $('#i').val(i);
   $("#rem_qua").prop("disabled",false);
   var urlLike = "{{route('bulkimport.getBulkImportRow')}}";
@@ -161,7 +162,7 @@ $(document).on('click','#add_qua',function(){
     },
     type:"GET",
     url: urlLike,
-    data: {i:i},
+    data: {i:i,slug:slug},
     success:function(data){   
       $('#dynamic_table tbody').append(data);
     },

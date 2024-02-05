@@ -946,6 +946,7 @@ return [
     'ShowFilesstaff'=> 'Staff',
     'ShowFilesteacher'=> 'Teacher',
     'ShowFilesstudent'=> 'Student',
+    'ShowFilesprogram'=> 'Program',
 
     'BulkActionFilesUploaded' => 'Files Uploaded',
     'BulkActionUploadedBy' => 'Files Uploaded By',
@@ -1007,7 +1008,8 @@ return [
     'username'=>'Username',
     'Access_Credentials'=>'Access Credentials',
     'client_package'=>'Client Package',
-    'Client_details'=>'Client Details'
+    'Client_details'=>'Client Details',
+    'BulkActionDesc'=>'Description',
     
 
 ];

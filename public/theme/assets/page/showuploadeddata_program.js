@@ -1,0 +1,48 @@
+'use strict';
+$(function () {
+    var dt_ajax_table = '.datatables-ajax';
+  
+    if (dt_ajax_table.length>0) {
+      var config = {
+        url: ajaxUrl,
+        columns: [  
+          {data: 'bulk_import_details_id', width: '5%'},        
+          {data: 'userName', name: 'userName', width: '20%'},
+          {data: 'c5',  name: 'c5', width: '55%'},
+          {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        ],
+        columnDefs: [
+          {
+            targets: 0,
+            searchable: false,
+            orderable: false,
+            render: function (data, type, full, meta) {
+              if(full.cntstatus == 0)
+              {
+                return '<input type="checkbox" class="dt-checkboxes form-check-input" name="bulk_import_details_id[]" value="'+full.bulk_import_details_id+'">';
+            
+
+              }
+              else
+              {
+                return '';
+              }
+              },
+            checkboxes: {
+              selectRow: true,
+              selectAllRender: '<input type="checkbox" class="form-check-input">'
+            },
+            
+
+          }
+        ],
+        order: [],
+        select: {
+          style: 'multi'
+        },
+        "searching": false
+      };
+      loadDT(dt_ajax_table, config);
+      //$.fn.dataTable.ext.errMode = 'throw';
+    }
+});

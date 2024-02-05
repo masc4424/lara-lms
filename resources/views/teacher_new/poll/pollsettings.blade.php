@@ -38,11 +38,14 @@
 </div>
 
 <div class="col-md-12">
+
+<form id="validation-form" class="row g-1" method="post">
+  {{ csrf_field() }}
   <div class="card mb-3">
     <div class="card-header pt-1">
       <ul class="nav nav-tabs card-header-tabs" role="tablist">
         <li class="nav-item" role="presentation">          
-          <a href="{{route('poll.addpoll')}}" class="nav-link" role="tab">
+          <a href="{{route('teacherpoll.addpoll')}}" class="nav-link" role="tab">
           Create
           </a>
         </li>
@@ -66,14 +69,14 @@
         <div class="col-sm-6">
           <label class="form-label" for="email">Poll Expiry Date & Time</label>
             <div class="input-group datepicker end-datepicker" id="datepickerEnd">
-              <input type="text" id="expires_on" name="expires_on" class="form-control flatpickr-input active" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input="" required="" readonly="readonly">
+              <input type="text" id="expires_on" name="expires_on" class="form-control flatpickr-input active" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input="" readonly="readonly">
               {{-- <span class="input-group-text cursor-pointer" data-toggle=""><i class="ti ti-calendar ti-sm"></i></span> !--}}
             </div>
         </div>
         
         <div class="mb-0">
           <label class="switch switch-success">
-            <input type="checkbox" class="switch-input" name="allow_multiple_answers[]" required="">
+            <input type="checkbox" class="switch-input" name="allow_multiple_answers[]">
             <span class="switch-toggle-slider">
               <span class="switch-on"></span>
               <span class="switch-off"></span>
@@ -91,6 +94,8 @@
       </button>
       <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
     </div>
+</form>
+
 </div>
 
 

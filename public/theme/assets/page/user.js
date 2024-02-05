@@ -185,9 +185,9 @@ $(function () {
       program_id: {
         required: (isStudent) ? true : false,
       },
-      employee_id: {
-        required: (!isStudent) ? true : false,
-      },
+      // employee_id: {
+      //   required: (!isStudent) ? true : false,
+      // },
       pin_code: {
         number: true
       },
@@ -227,9 +227,9 @@ $(function () {
       program_id: {
         required: "Please select a program",
       },
-      employee_id: {
-        required: "Please enter an employee id",
-      },
+      // employee_id: {
+      //   required: "Please enter an employee id",
+      // },
       pin_code: {
         number: "Pincode should allow only number"
       },

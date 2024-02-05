@@ -19,8 +19,17 @@ $(function () {
             searchable: false,
             orderable: false,
             render: function (data, type, full, meta) {
-              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="bulk_import_details_id[]" value="'+full.id+'">';
-            },
+              if(full.cntstatus == 0)
+              {
+                return '<input type="checkbox" class="dt-checkboxes form-check-input" name="bulk_import_details_id[]" value="'+full.bulk_import_details_id+'">';
+            
+
+              }
+              else
+              {
+                return '';
+              }
+              },
             checkboxes: {
               selectRow: true,
               selectAllRender: '<input type="checkbox" class="form-check-input">'

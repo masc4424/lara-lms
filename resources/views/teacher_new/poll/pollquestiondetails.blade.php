@@ -12,6 +12,10 @@
   .progress {
     --bs-progress-height: 0.25rem;
   }
+  .logistics-fleet-sidebar-body {
+    height: calc(100vh - 15.5rem);
+    overflow-y: scroll;
+}
 </style>
 
 <div class="line">
@@ -72,8 +76,8 @@
                 </a>
 
                 <div id="accordionIcon-1" class="accordion-collapse collapse show" data-bs-parent="#accordionIcon" style="">
-                  <div class="accordion-body custom-option pl-0 pr-0">
-                    <div class="card-body pt-0 pb-0">
+                  <div class="card-body accordion-body custom-option pl-0 pr-0" id="app-logistics-fleet-sidebar">
+                    <div class="card-body logistics-fleet-sidebar-body pt-0 pb-0">
                       <table class="list-unstyled chat-contact-list mb-0 w-100">
                         <body>
                           <tr>
@@ -97,6 +101,97 @@
                                 </div>
                                 <div class="chat-contact-info flex-grow-1 ms-2">
                                   <h6 class="chat-contact-name text-truncate m-0">Krystal Norton</h6>
+                                  <p class="chat-contact-status text-muted text-truncate mb-0">Yesterday, 1:08 PM</p>
+                                </div>
+                              </a>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <a class="d-flex align-items-center pb-2 pt-1">
+                                <div class="flex-shrink-0 avatar ">
+                                  <img src="http://127.0.0.1:8000/lms_media/profile_img/1706076301.jpeg" alt="Avatar" class="rounded-circle">
+                                </div>
+                                <div class="chat-contact-info flex-grow-1 ms-2">
+                                  <h6 class="chat-contact-name text-truncate m-0">Bessie Cooper</h6>
+                                  <p class="chat-contact-status text-muted text-truncate mb-0">Yesterday, 1:08 PM</p>
+                                </div>
+                              </a>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <a class="d-flex align-items-center pb-2 pt-1">
+                                <div class="flex-shrink-0 avatar ">
+                                  <img src="http://127.0.0.1:8000/lms_media/profile_img/1706076301.jpeg" alt="Avatar" class="rounded-circle">
+                                </div>
+                                <div class="chat-contact-info flex-grow-1 ms-2">
+                                  <h6 class="chat-contact-name text-truncate m-0">Bessie Cooper</h6>
+                                  <p class="chat-contact-status text-muted text-truncate mb-0">Yesterday, 1:08 PM</p>
+                                </div>
+                              </a>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <a class="d-flex align-items-center pb-2 pt-1">
+                                <div class="flex-shrink-0 avatar ">
+                                  <img src="http://127.0.0.1:8000/lms_media/profile_img/1706076301.jpeg" alt="Avatar" class="rounded-circle">
+                                </div>
+                                <div class="chat-contact-info flex-grow-1 ms-2">
+                                  <h6 class="chat-contact-name text-truncate m-0">Bessie Cooper</h6>
+                                  <p class="chat-contact-status text-muted text-truncate mb-0">Yesterday, 1:08 PM</p>
+                                </div>
+                              </a>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <a class="d-flex align-items-center pb-2 pt-1">
+                                <div class="flex-shrink-0 avatar ">
+                                  <img src="http://127.0.0.1:8000/lms_media/profile_img/1706076301.jpeg" alt="Avatar" class="rounded-circle">
+                                </div>
+                                <div class="chat-contact-info flex-grow-1 ms-2">
+                                  <h6 class="chat-contact-name text-truncate m-0">Bessie Cooper</h6>
+                                  <p class="chat-contact-status text-muted text-truncate mb-0">Yesterday, 1:08 PM</p>
+                                </div>
+                              </a>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <a class="d-flex align-items-center pb-2 pt-1">
+                                <div class="flex-shrink-0 avatar ">
+                                  <img src="http://127.0.0.1:8000/lms_media/profile_img/1706076301.jpeg" alt="Avatar" class="rounded-circle">
+                                </div>
+                                <div class="chat-contact-info flex-grow-1 ms-2">
+                                  <h6 class="chat-contact-name text-truncate m-0">Bessie Cooper</h6>
+                                  <p class="chat-contact-status text-muted text-truncate mb-0">Yesterday, 1:08 PM</p>
+                                </div>
+                              </a>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <a class="d-flex align-items-center pb-2 pt-1">
+                                <div class="flex-shrink-0 avatar ">
+                                  <img src="http://127.0.0.1:8000/lms_media/profile_img/1706076301.jpeg" alt="Avatar" class="rounded-circle">
+                                </div>
+                                <div class="chat-contact-info flex-grow-1 ms-2">
+                                  <h6 class="chat-contact-name text-truncate m-0">Bessie Cooper</h6>
+                                  <p class="chat-contact-status text-muted text-truncate mb-0">Yesterday, 1:08 PM</p>
+                                </div>
+                              </a>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <a class="d-flex align-items-center pb-2 pt-1">
+                                <div class="flex-shrink-0 avatar ">
+                                  <img src="http://127.0.0.1:8000/lms_media/profile_img/1706076301.jpeg" alt="Avatar" class="rounded-circle">
+                                </div>
+                                <div class="chat-contact-info flex-grow-1 ms-2">
+                                  <h6 class="chat-contact-name text-truncate m-0">Bessie Cooper</h6>
                                   <p class="chat-contact-status text-muted text-truncate mb-0">Yesterday, 1:08 PM</p>
                                 </div>
                               </a>
@@ -331,5 +426,5 @@
 <script>
 
 </script>
-
+<script src='{{asset(theme."assets/vendor/js/app-logistics-fleet.js")}}'></script>
 @endsection

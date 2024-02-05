@@ -38,6 +38,9 @@
 </div>
 
 <div class="col-md-12">
+
+<form id="validation-form" class="row g-1" method="post">
+  {{ csrf_field() }}
   <div class="card mb-3">
     <div class="card-header pt-1">
       <ul class="nav nav-tabs card-header-tabs" role="tablist">
@@ -91,6 +94,8 @@
       </button>
       <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
     </div>
+</form>
+
 </div>
 
 
