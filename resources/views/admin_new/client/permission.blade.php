@@ -89,7 +89,7 @@
                               <div class="col-sm-4 mb-3">
                                 <label class="sub-label permission-box" style="display: inline-block;">
                                   <div class="form-group">
-                                    <input type="checkbox" name="permission[{{$parent_label_value->id}}]" class="minimal permission checkAll" value="{{$parent_label_value->id}}" {{$parent_label_value->permission_id ? 'checked' : ''}}> <span class="ml-5">Administrator Access</span>
+                                    <input type="checkbox" name="permission[{{$parent_label_value->id}}]" class="minimal permission form-check-input checkAll" value="{{$parent_label_value->id}}" {{$parent_label_value->permission_id ? 'checked' : ''}}> <span class="ml-5">Administrator Access</span>
                                   </div>
                                 </label>
                               </div>
@@ -100,7 +100,7 @@
                               <div class="col-sm-4 mb-3">
                                 <label class="sub-label permission-box" style="display: inline-block;">
                                   <div class="form-group">
-                                    <input type="checkbox" name="permission[{{$permission_info_value->id}}]" class="minimal permission checkPem_{{$parent_label_value->id}}" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked' : ''}}> <span class="ml-5">{{$permission_info_value->label_name}}</span>
+                                    <input type="checkbox" name="permission[{{$permission_info_value->id}}]" class="minimal permission form-check-input checkPem_{{$parent_label_value->id}}" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked' : ''}}> <span class="ml-5">{{$permission_info_value->label_name}}</span>
                                   </div>
                                 </label>
                               </div>

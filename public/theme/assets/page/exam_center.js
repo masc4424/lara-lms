@@ -19,10 +19,10 @@ $(function () {
         {data: 'name', name: 'name', width: '15%'},
         {data: 'duration', name: 'duration', width: '10%'},
         {data: 'assign_student', name: 'assign_student', width: '15%'},
-        {data: 'schedule_exam', name: 'schedule_exam', width: '25%'},
+        {data: 'schedule_exam', name: 'schedule_exam', width: '18%'},
         {data: 'assign_teacher', name: 'assign_teacher', width: '15%'},
-        {data: 'examination_step_complete', name: 'examination_step_complete', width: '15%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},
+        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
 
@@ -46,7 +46,7 @@ $(function () {
               return '- -';
             }
             return (
-              parseInt($data)+ ' Minutes'
+              parseInt($data)+ ' Mins'
             );
           }
         },

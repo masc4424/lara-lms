@@ -1,6 +1,6 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_url', 'javascript:void(0);')
-@section('parent_title', 'User')
+@section('parent_title', 'Users')
 @section('title', $title)
 @section('body')
 

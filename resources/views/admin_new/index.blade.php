@@ -172,8 +172,7 @@ use Carbon\Carbon;
         </div>
       </div>
     </div>
-
-    <div class="card">
+    <div class="card mb-2">
       <div class="card-datatable table-responsive">
 
         {{-- 
@@ -230,7 +229,7 @@ use Carbon\Carbon;
         <table class="datatables-ajax table">
           <thead>
             <tr>
-              <th>{{ __('adminstaticword.Announcement') }} {{ __('adminstaticword.Title') }}</th>
+              <th>{{ __('adminstaticword.Title') }}</th>
               <th>{{ __('adminstaticword.CreatedBy') }}</th>
               <th>Program</th>
               <th>Course</th>
