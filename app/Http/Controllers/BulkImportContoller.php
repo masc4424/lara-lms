@@ -289,7 +289,7 @@ class BulkImportContoller extends Controller
             }
             else
             {
-              return '<span class="badge bg-danger rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+              return '<span class="badge bg-danger rounded-pill badge-notifications" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" data-bs-original-title="ERRORS '.$row->cntstatus.'" style="display: inline-block;width: 20px;height: 20px;
               line-height: 18px;">'.$row->cntstatus.'</span>';
             }
          
@@ -368,7 +368,7 @@ class BulkImportContoller extends Controller
             }
             else
             {
-              return '<span class="badge bg-danger rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+              return '<span class="badge bg-danger rounded-pill badge-notifications"  data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" data-bs-original-title="ERRORS '.$row->cntstatus.'" style="display: inline-block;width: 20px;height: 20px;
               line-height: 18px;">'.$row->cntstatus.'</span>';
             }
          
@@ -1034,13 +1034,16 @@ class BulkImportContoller extends Controller
       {
           $field_name = array(
             'c1' => 'Terms',
-            'c2' => 'Course Title',
+          /*  'c2' => 'Course Title',
             'c3' => 'Course Code',
             'c4' => 'Course Credits',
             'c5' => 'Account Acadamic Structure',
             'c6' => 'Account Acadamic Structure Level',
             'c7' => 'Template',
-            'c8' => 'Course Description'
+            'c8' => 'Course Description'*/
+            
+            'c2' => 'Program',
+            'c3' => 'Course Name'
           );
       }
       elseif($slug == 'course_master')
@@ -1156,15 +1159,18 @@ class BulkImportContoller extends Controller
       }
       elseif($slug == 'active_course')
       {
-          $field_name = array(
+           $field_name = array(
             'c1' => 'Terms',
-            'c2' => 'Course Title',
+          /*  'c2' => 'Course Title',
             'c3' => 'Course Code',
             'c4' => 'Course Credits',
             'c5' => 'Account Acadamic Structure',
             'c6' => 'Account Acadamic Structure Level',
             'c7' => 'Template',
-            'c8' => 'Course Description'
+            'c8' => 'Course Description'*/
+            
+            'c2' => 'Program',
+            'c3' => 'Course Name'
           );
       }
       elseif($slug == 'course_master')
@@ -1404,7 +1410,7 @@ class BulkImportContoller extends Controller
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-          'c1' => 'required'
+         // 'c1' => 'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
@@ -1477,7 +1483,14 @@ class BulkImportContoller extends Controller
         try {
           $input = $request->all();
           $insertData['c1'] = $request->c1;
-          $insertData['c2'] = $request->c2;
+          $insertData['c2'] = $request->option[0];
+          $insertData['c3'] = $request->option[1];
+          $insertData['c4'] = $request->option[2];
+          $insertData['c5'] = $request->option[3];
+          $insertData['c6'] = $request->is_correct[0];
+          $insertData['c7'] = $request->is_correct[1];
+          $insertData['c8'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
+          $insertData['c9'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -1486,10 +1499,10 @@ class BulkImportContoller extends Controller
           if($isUpdate)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Program')]));
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Question')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('bulkimport.showimportdata', 'program');
+            return redirect()->route('bulkimport.showimportdata','question');
           }
           else
           {
@@ -1531,7 +1544,7 @@ class BulkImportContoller extends Controller
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-          'c1' => 'required'
+         // 'c1' => 'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
@@ -1644,7 +1657,7 @@ class BulkImportContoller extends Controller
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-          'c1' => 'required'
+         // 'c1' => 'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
@@ -1801,7 +1814,7 @@ class BulkImportContoller extends Controller
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-          'c1' => 'required'
+         // 'c1' => 'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {

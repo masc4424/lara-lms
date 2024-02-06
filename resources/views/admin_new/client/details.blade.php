@@ -62,7 +62,10 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
           <!-- Store Details Tab -->
 
           <div class="row mb-3 g-3">
-            <h4>{{ __('adminstaticword.client_information')}}</h4>
+            <div class="d-flex justify-content-between align-items-start">
+              <h4>{{ __('adminstaticword.client_information')}}</h4>
+              <a href="{{Route('client.edit',$client_per_info->client_id)}}" class="text-right"><i class="fa-solid fa-pencil"></i></a>
+            </div>
             <div class="col-md-4 col-12">
               <label class="form-label mb-0" for="name">
               {{ __('adminstaticword.Name') }}</sup>
@@ -89,7 +92,10 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
           </div>
 
           <div class="row ">
-            <h4>{{ __('adminstaticword.Access_Credentials')}}</h4>
+            <div class="d-flex justify-content-between align-items-start">
+              <h4>{{ __('adminstaticword.Access_Credentials')}}</h4>
+              <a href="{{Route('client.user',$client_per_info->client_id)}}" class="text-right"><i class="fa-solid fa-pencil"></i></a>
+            </div>
 
             <div class="col-md-4 col-12">
               <label class="form-label mb-0" for="fname">{{ __('adminstaticword.FirstName') }}</sup></label>
@@ -144,7 +150,11 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
           </div>
 
           <div class="row ">
-            <h4>{{ __('adminstaticword.client_package')}}</h4>
+            <div class="d-flex justify-content-between align-items-start">
+              <h4>{{ __('adminstaticword.client_package')}}</h4>
+              <a href="{{Route('client.package',$client_per_info->client_id)}}" class="text-right"><i class="fa-solid fa-pencil"></i></a>
+            </div>
+
             <div class="col-md-4 col-12">
               <label class="form-label mb-0" for="pin_code">{{ __('adminstaticword.Name') }}</label>
               <p class="text-dark">{{$package->name}}</p>
@@ -154,7 +164,10 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
           </div>
 
           <div  class="row ">
-            <h4>Branding Information</h4>
+            <div class="d-flex justify-content-between align-items-start">
+              <h4>Branding Information</h4>
+              <a href="{{Route('client.edit',$client_per_info->client_id)}}" class="text-right"><i class="fa-solid fa-pencil"></i></a>
+            </div>
           
             <div class="col-12 col-md-6">
               <label class="form-label mb-0" for="primary_color">{{ __('adminstaticword.primary_color') }}</label>
@@ -168,12 +181,16 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
 
             <div class="col-12 col-md-6">
               <label class="form-label mb-0" for="logo1">{{ __('adminstaticword.logo1') }}:</label><br>
-              <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_1}}" style="max-height:100px;" alt="logo">
+              @if($client_per_info->logo_1!='')
+                <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_1}}" style="max-height:100px;" alt="logo">
+              @endif
             </div>
 
             <div class="col-12 col-md-6">
               <label class="form-label mb-0" for="logo2">{{ __('adminstaticword.logo2') }}:</label><br>
-              <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_2}}" style="max-height:100px;" alt="logo">
+              @if($client_per_info->logo_2!='')
+                <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_2}}" style="max-height:100px;" alt="logo">
+              @endif
             </div>
           </div>  
                                             
