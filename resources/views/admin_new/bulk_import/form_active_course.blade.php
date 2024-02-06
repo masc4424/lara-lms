@@ -49,7 +49,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
 
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} </label>
 
                 <select id="c1" name="c1" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" >
                   <option value="">Select a Term</option>
@@ -65,7 +65,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
 
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
 
                 <select id="c2" name="c2" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" >
                   <option value="">Select a Program</option>
@@ -79,7 +79,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
 
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }} </label>
 
                 <select id="c3" name="c3" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" >
                   <option value="">Select a Course Name</option>
