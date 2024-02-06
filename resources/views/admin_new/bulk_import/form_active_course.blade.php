@@ -51,7 +51,7 @@
 
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
 
-                <select id="c1" name="c1" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" required>
+                <select id="c1" name="c1" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" >
                   <option value="">Select a Term</option>
                   @foreach($term_list as $value)
                   <option value="{{$value->term_name}}" {{(isset($row) && ($value->term_name==$row->c1)) ? 'selected="selected"' : ''}}>{{$value->term_name}}</option>
@@ -67,7 +67,7 @@
 
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
 
-                <select id="c2" name="c2" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" required>
+                <select id="c2" name="c2" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" >
                   <option value="">Select a Program</option>
                   @foreach($program_name as $pvalue)
                   <option value="{{$pvalue->name}}" {{(isset($row) && ($pvalue->name==$row->c2)) ? 'selected="selected"' : ''}}>{{$pvalue->name}}</option>
@@ -81,7 +81,7 @@
 
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
 
-                <select id="c3" name="c3" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" required>
+                <select id="c3" name="c3" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" >
                   <option value="">Select a Course Name</option>
                   @foreach($course_code as $cvalue)
                   <option value="{{$cvalue->course_code}}" {{(isset($row) && ($cvalue->course_code==$row->c3)) ? 'selected="selected"' : ''}}>{{$cvalue->course_code}}</option>
