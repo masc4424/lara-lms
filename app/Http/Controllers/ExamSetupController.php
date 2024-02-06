@@ -89,7 +89,7 @@ class ExamSetupController extends Controller
                                       ->where('adm_tran_examination.exam_type',$examType)
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
-                                      if(Auth::User()->user_type != 'c')
+                                      if(Auth::User()->user_type != 'c' && Auth::User()->role != 75)
                                       {
                                         $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
                                       }

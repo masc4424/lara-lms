@@ -458,7 +458,10 @@ class BulkImportContoller extends Controller
       DB::beginTransaction();
       try {
         $rand_number = rand();
-        $is_update = 0;
+        if(empty($request->input('bulk_import_details_id')))
+        {
+          return back();
+        }
         foreach($request->input('bulk_import_details_id') as $key=>$value)
         {
 
@@ -504,6 +507,19 @@ class BulkImportContoller extends Controller
   public function blukImporStaff(Request $request,$slug) 
   {
     $uploaded_file_name=$request->file('formFile')->getClientOriginalName();
+
+    $collection = Excel::toCollection([], $request->file('formFile'))->first();
+    dd($collection[1]);
+
+    if(areAllNull($collection[1]))
+    {
+      return back();
+    }
+    else
+    {
+      dd(123);
+    }
+
     $module_name=$slug;
     $status=3; //it will decide from sp;
     $created_by=Auth::User()->id;
@@ -518,7 +534,8 @@ class BulkImportContoller extends Controller
     'client_id'=>$client_id);
 
 
-
+    
+   
 
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
 
