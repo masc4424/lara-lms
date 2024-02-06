@@ -185,8 +185,9 @@ hr.top-divider {
 		</div>
 	</div>
 	</div>
-	
+	@if(permissionCheck(['Under Development']))
 	<button onclick="downloadAsWord('exportContent')">Download as Word</button>
+	@endif
 </div>
     <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
 <script type="text/javascript">
