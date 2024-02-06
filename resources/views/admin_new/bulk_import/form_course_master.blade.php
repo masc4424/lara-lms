@@ -48,20 +48,20 @@
           <div class="row">
             <div class="col-md-12">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-                <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Course') }}" name="c1" required maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif />
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} </label>
+                <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Course') }}" name="c1"  maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif />
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }} <span class="text-danger">*</span></label>
-                <input type="text" id="c2" required class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}" name="c2" maxlength="32" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif />
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }} </label>
+                <input type="text" id="c2"  class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}" name="c2" maxlength="32" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif />
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Credits') }} <span class="text-danger">*</span></label>
-                <input type="text" id="c3" required class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Credits') }}" name="c3" maxlength="32" @if(!empty($row->c3)) value="{{$row->c3}}" @else value="{{old('c3')}}" @endif />
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Credits') }} </label>
+                <input type="text" id="c3"  class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Credits') }}" name="c3" maxlength="32" @if(!empty($row->c3)) value="{{$row->c3}}" @else value="{{old('c3')}}" @endif />
               </div>
             </div>
 
@@ -72,9 +72,9 @@
                   <li class="list-group-item d-flex justify-content-between flex-column">
                     <div class="row">
                       <div class="col-md-6 mb-2">
-                        <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}<span class="text-danger">*</span></label>
+                        <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}</label>
                         <div class="form-group">
-                          <select id="academic_group_id_new" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}" required>
+                          <select id="academic_group_id_new" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}" >
                             <option value="">Select a {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }} </option>
                             @foreach($academic_structure_group as $group)
                             <option value="{{$group->name}}" academic_g_id="{{$group->academic_group_id}}" {{(isset($row) && ($group->name==$row->c4)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
@@ -83,9 +83,9 @@
                         </div>
                       </div>
                       <div class="col-md-6 mb-2">
-                        <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
+                        <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} </label>
                         <div class="form-group">
-                          <select id="academic_struct_id_new" name="c5" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level" required>
+                          <select id="academic_struct_id_new" name="c5" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level" >
                             <option value="">Select a level</option>
                                 @foreach($academic_structure as $struct)
                                   <option value="{{$struct->name}}" {{($row->c5 == $struct->name) ? 'selected="selected"' : ''}}>{{$struct->name}}</option>
@@ -101,9 +101,9 @@
 
             <div class="col-md-12">
               <div class="form-group mb-3">
-                <label for="emailBackdrop" class="form-label">Template <span class="text-danger">*</span></label>
+                <label for="emailBackdrop" class="form-label">Template </label>
                 <div class="form-group mb-2">
-                  <select id="c6" name="c6" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" required>
+                  <select id="c6" name="c6" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" >
                     <option value="">Select a template</option>
                     @foreach($templates as $template)
                     <option value="{{$template->name}}" {{(isset($row) && ($template->name==$row->c6)) ? 'selected="selected"' : ''}}>{{$template->name}}</option>

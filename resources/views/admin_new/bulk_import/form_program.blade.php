@@ -48,7 +48,7 @@
           <div class="row">
             <div class="col-md-12">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Name') }} </label>
                 <input type="text" id="c1" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Name') }}" name="c1" maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif />
               </div>
             </div>

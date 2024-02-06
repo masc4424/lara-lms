@@ -601,38 +601,42 @@ class StudentExaminationController extends Controller
                         foreach($ecd_question as $key1=>$row_val)
                         {
 
+
+                            //dd($row_val);
                             
-                            $sl_no[$key][$row_val->sl_no] = [
-                                    'sl_no'=>$row_val->sl_no,
-                                    'question_sl_txt'=>$row_val->question_sl_txt,
-                                    'marks_division'=>$row_val->marks_division,
-                                    'total_marks'=>$row_val->total_marks
-                                ];
+                            $sl_no[$key][$row_val->off_line_question_sl_id] = [
+                            'sl_no'=>$row_val->sl_no,
+                            'question_sl_txt'=>$row_val->question_sl_txt,
+                            'marks_division'=>$row_val->marks_division,
+                            'total_marks'=>$row_val->total_marks,
+
+                            'off_line_question_sl_id' => $row_val->off_line_question_sl_id   
+                            ];
 
 
 
-                            $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no] = [
+                            $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id] = [
 
                                 'lebel_order_no'=>$row_val->lebel_order_no,
                                 'lebel_txt'=>$row_val->lebel_txt,
                                 'lql_marks_division'=>$row_val->lql_marks_division,
                                 'lql_total_marks'=>$row_val->lql_total_marks,
                                 'add_on_opt'=>$row_val->add_on_opt,
+                                'off_line_question_lebel_id'=>$row_val->off_line_question_lebel_id
 
                             ];
 
                             if($row_val->paragraph_contain_id){
 
-                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = $row_val->contain;
+                                $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = $row_val->contain;
 
                             }
                             else
                             {
-                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
+                                 $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = null;
                             }
 
-                            $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
-
+                            $question_details[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id][] = $row_val;
 
                         }
 
@@ -695,41 +699,42 @@ class StudentExaminationController extends Controller
                         foreach($ecd_question as $key1=>$row_val)
                         {
 
+
+                            //dd($row_val);
                             
-                            $sl_no[$key][$row_val->sl_no] = [
-                                    'sl_no'=>$row_val->sl_no,
-                                    'question_sl_txt'=>$row_val->question_sl_txt,
-                                    'marks_division'=>$row_val->marks_division,
-                                    'total_marks'=>$row_val->total_marks
-                                ];
+                            $sl_no[$key][$row_val->off_line_question_sl_id] = [
+                            'sl_no'=>$row_val->sl_no,
+                            'question_sl_txt'=>$row_val->question_sl_txt,
+                            'marks_division'=>$row_val->marks_division,
+                            'total_marks'=>$row_val->total_marks,
+
+                            'off_line_question_sl_id' => $row_val->off_line_question_sl_id   
+                            ];
 
 
 
-                            $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no] = [
+                            $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id] = [
 
                                 'lebel_order_no'=>$row_val->lebel_order_no,
                                 'lebel_txt'=>$row_val->lebel_txt,
                                 'lql_marks_division'=>$row_val->lql_marks_division,
                                 'lql_total_marks'=>$row_val->lql_total_marks,
                                 'add_on_opt'=>$row_val->add_on_opt,
-
-
-
+                                'off_line_question_lebel_id'=>$row_val->off_line_question_lebel_id
 
                             ];
 
                             if($row_val->paragraph_contain_id){
 
-                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = $row_val->contain;
+                                $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = $row_val->contain;
 
                             }
                             else
                             {
-                                 $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
+                                 $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = null;
                             }
 
-                            $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
-
+                            $question_details[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id][] = $row_val;
 
                         }
 
@@ -798,7 +803,7 @@ class StudentExaminationController extends Controller
 
                             //dd($row_val);
                             
-                            $sl_no[$key][$row_val->sl_no] = [
+                            $sl_no[$key][$row_val->off_line_question_sl_id] = [
                             'sl_no'=>$row_val->sl_no,
                             'question_sl_txt'=>$row_val->question_sl_txt,
                             'marks_division'=>$row_val->marks_division,
@@ -809,7 +814,7 @@ class StudentExaminationController extends Controller
 
 
 
-                            $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no] = [
+                            $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id] = [
 
                                 'lebel_order_no'=>$row_val->lebel_order_no,
                                 'lebel_txt'=>$row_val->lebel_txt,
@@ -822,15 +827,15 @@ class StudentExaminationController extends Controller
 
                             if($row_val->paragraph_contain_id){
 
-                                $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = $row_val->contain;
+                                $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = $row_val->contain;
 
                             }
                             else
                             {
-                                 $off_line_question_lebel_id[$key][$row_val->sl_no][$row_val->lebel_order_no]['contain'] = null;
+                                 $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = null;
                             }
 
-                            $question_details[$key][$row_val->sl_no][$row_val->lebel_order_no][] = $row_val;
+                            $question_details[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id][] = $row_val;
 
                         }
 
@@ -840,7 +845,6 @@ class StudentExaminationController extends Controller
             }
             
 
-            
             $this->data['section_details']=$section_details;
             $this->data['sl_no']=$sl_no;
             $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;

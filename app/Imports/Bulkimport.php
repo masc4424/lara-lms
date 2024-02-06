@@ -3,6 +3,7 @@ namespace App\Imports;
 
 use DB;
 use App\Bulkimportdetail;
+use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
@@ -48,8 +49,7 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c4' => trim($row['gender']),
             'c5' => trim($row['email']),
             'c6' => trim($row['mobile']),
-            'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
-            
+            'c7' =>  date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
             'c9' => trim($row['employee_id']),
             //'rand_upload_lock'=> rand()
             // Add more columns as needed

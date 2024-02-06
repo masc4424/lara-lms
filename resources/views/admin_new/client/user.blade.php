@@ -91,13 +91,13 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                   </div>
 
                   <div class="col-12 col-md-6">
-                    <label  class="form-label mb-0" for="password">{{ __('adminstaticword.Password') }}:  </label>
-                    <input type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control">
+                    <label  class="form-label mb-0" for="password">{{ __('adminstaticword.Password') }}: @if(is_null($user_info)) <sup class="redstar">*</sup> @endif </label>
+                    <input type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control" @if(is_null($user_info)) required @endif>
                   </div> 
 
                   <div class="col-12 col-md-6">
-                    <label  class="form-label mb-0" for="country_id">{{ __('adminstaticword.Country') }}: </label>
-                    <select id="country_id" class="form-control js-example-basic-single" name="country_id">
+                    <label  class="form-label mb-0" for="country_id">{{ __('adminstaticword.Country') }}:<sup class="redstar">*</sup> </label>
+                    <select id="country_id" class="form-control js-example-basic-single" name="country_id" required>
                       <option value=""  disabled hidden> 
                         {{ __('adminstaticword.SelectanOption') }} 
                       </option>
@@ -108,8 +108,8 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                   </div>
 
                   <div class="col-12 col-md-6">
-                    <label  class="form-label mb-0" for="state_id">{{ __('adminstaticword.State') }}: </label>
-                    <select id="upload_id" class="form-control js-example-basic-single" name="state_id">
+                    <label  class="form-label mb-0" for="state_id">{{ __('adminstaticword.State') }}:<sup class="redstar">*</sup> </label>
+                    <select id="upload_id" class="form-control js-example-basic-single" name="state_id" required>
 
                       <option value=""  disabled hidden> 
                         {{ __('adminstaticword.SelectanOption') }} 
@@ -123,8 +123,8 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                   </div>
 
                   <div class="col-12 col-md-6">
-                    <label  class="form-label mb-0" for="city_id">{{ __('adminstaticword.City') }}: </label>
-                    <select id="grand" class="form-control js-example-basic-single" name="city_id">
+                    <label  class="form-label mb-0" for="city_id">{{ __('adminstaticword.City') }}:<sup class="redstar">*</sup> </label>
+                    <select id="grand" class="form-control js-example-basic-single" name="city_id" required>
 
                       <option value=""  disabled hidden> 
                         {{ __('adminstaticword.SelectanOption') }} 
