@@ -289,7 +289,7 @@ class BulkImportContoller extends Controller
             }
             else
             {
-              return '<span class="badge bg-danger rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+              return '<span class="badge bg-danger rounded-pill badge-notifications" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" data-bs-original-title="ERRORS '.$row->cntstatus.'" style="display: inline-block;width: 20px;height: 20px;
               line-height: 18px;">'.$row->cntstatus.'</span>';
             }
          
@@ -368,7 +368,7 @@ class BulkImportContoller extends Controller
             }
             else
             {
-              return '<span class="badge bg-danger rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+              return '<span class="badge bg-danger rounded-pill badge-notifications"  data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" data-bs-original-title="ERRORS '.$row->cntstatus.'" style="display: inline-block;width: 20px;height: 20px;
               line-height: 18px;">'.$row->cntstatus.'</span>';
             }
          
@@ -1034,13 +1034,16 @@ class BulkImportContoller extends Controller
       {
           $field_name = array(
             'c1' => 'Terms',
-            'c2' => 'Course Title',
+          /*  'c2' => 'Course Title',
             'c3' => 'Course Code',
             'c4' => 'Course Credits',
             'c5' => 'Account Acadamic Structure',
             'c6' => 'Account Acadamic Structure Level',
             'c7' => 'Template',
-            'c8' => 'Course Description'
+            'c8' => 'Course Description'*/
+            
+            'c2' => 'Program',
+            'c3' => 'Course Name'
           );
       }
       elseif($slug == 'course_master')
@@ -1156,15 +1159,18 @@ class BulkImportContoller extends Controller
       }
       elseif($slug == 'active_course')
       {
-          $field_name = array(
+           $field_name = array(
             'c1' => 'Terms',
-            'c2' => 'Course Title',
+          /*  'c2' => 'Course Title',
             'c3' => 'Course Code',
             'c4' => 'Course Credits',
             'c5' => 'Account Acadamic Structure',
             'c6' => 'Account Acadamic Structure Level',
             'c7' => 'Template',
-            'c8' => 'Course Description'
+            'c8' => 'Course Description'*/
+            
+            'c2' => 'Program',
+            'c3' => 'Course Name'
           );
       }
       elseif($slug == 'course_master')
