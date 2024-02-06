@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', $bulk_action_url)
+{{--@section('parent_url', $bulk_action_url)--}}
 @section('parent_title', 'Bulk Action')
 @section('title',$title)
 @section('body')
