@@ -903,7 +903,7 @@ function initCkeditor(editor,height)
       { name: 'tools' },
       { name: 'others' },
     ],
-    //removeButtons: 'Source',
+    removeButtons: 'Source',
     removeDialogTabs: 'image:Link;image:advanced',
     allowedContent:true,
     image_previewText:CKEDITOR.tools.repeat(' ',1),
