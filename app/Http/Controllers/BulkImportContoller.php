@@ -591,17 +591,6 @@ class BulkImportContoller extends Controller
         //dd($request->all());
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
-        $data = [
-          'c1' => 'required',
-          'c3' => 'required',
-          'c5'=>'required',
-          'c6' => 'required|regex:/[0-9]{9}/',          
-          'c7'=>'required'
-        ];
-        $validator = Validator::make($request->all(),$data, []);
-        if($validator->fails()) {
-          return back()->withErrors($validator)->withInput();
-        }
         DB::beginTransaction();
         try {
           $input = $request->all();
@@ -760,10 +749,6 @@ class BulkImportContoller extends Controller
     else 
     {
      
-      /*$this->data['cities'] = City::all();
-      $this->data['states'] = State::all();
-      $this->data['countries'] = Country::all();
-      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);*/
 
       $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
       ->select('*')
@@ -780,207 +765,80 @@ class BulkImportContoller extends Controller
       return view(view_admin.'.bulk_import.form_teacher',$this->data);
       //return view('admin.user.edit',$this->data);
     }
-
-
-
   }
 
 
   public function bulkEdit_student(Request $request ,$id )
   {
+
+
+
+
     if($request->isMethod('post')) {
-
+      //dd($request->all());
+      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
    
-        $user = User::where('id', $id)->first();
-        $data = [
-          'fname' => 'required',
-          'lname' => 'required',
-          'email'=>'required',
-          'roll_no'=> [ 
-            'required',
-            Rule::unique('adm_tran_program_student')->ignore($id, 'user_id')
-          ],
-          'program_id'=>'required',
-          'mobile' => 'required|regex:/[0-9]{9}/',
-          'dob'=>'required'
-        ];
-        $validator = Validator::make($request->all(),$data, []);
 
-        if($validator->fails()) {
-          return back()->withErrors($validator)->withInput();
-        }
-        DB::beginTransaction();
-        try {
-          $input = $request->all();
-          $insertData['fname'] = $request->fname;
-          $insertData['mname'] = $request->mname;
-          $insertData['lname'] = $request->lname;
+      DB::beginTransaction();
+      try {
+        $input = $request->all();
+        $insertData['c1'] = $request->c1;
+        $insertData['c2'] = $request->c2;
+        $insertData['c3'] = $request->c3;
+        $insertData['c4'] = $request->c4;
+        $insertData['c5'] = $request->c5;
+        $insertData['c6'] = $request->c6;
+      
 
-          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+      
+     
+        $insertData['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
-          $insertData['email'] = $request->email;
-          $insertData['mobile'] = $request->mobile;
-          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-          $insertData['gender_id'] = $request->gender;
-
-          $insertData['address'] = $request->address;
-          $insertData['country_id'] = $request->country_id;
-          $insertData['state_id'] = $request->state_id;
-          $insertData['city_id'] = $request->city_id;
-          $insertData['pin_code'] = $request->pin_code;
-          
-          $insertData['raddress'] = $request->raddress;
-          $insertData['rcountry_id'] = $request->rcountry_id;
-          $insertData['rstate_id'] = $request->rstate_id;
-          $insertData['rcity_id'] = $request->rcity_id;
-          $insertData['rpin_code'] = $request->rpin_code;
-          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
-          $insertData['client_id'] = Auth::user()->client_id;
-          $insertData['status'] = isset($request->status) ? 1 : 0;
-          $insertData['verified'] = isset($request->verified) ? 1 : 0;
-          $insertData['detail'] = $request->detail;
-          $isUpdate = $user->where('id',$id)->update($insertData);
-          $insertId = $id;
-          $role_array = $request->input('role');
-          ModelHasRolesModel::where('model_id',$insertId)->where('role_id','!=',$user->role)->delete();
-          if($request->input('role'))
-          {
-            foreach ($role_array as $key => $value) {
-              /*Assign role*/
-              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-            }
-          }
-
-          if($request->file('user_img')) {
-            $file = $request->file('user_img');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/profile_img/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($user->user_img)){
-              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-              }
-            }
-            //Update DB Data
-            $update_data = array(
-              'user_img' => $filename,
-              'updated_by' => Auth::user()->id
-            );
-            //Update Query
-            $user->where('id',$id)->update($update_data);
-          }
-
-          $term_id = Terms::where('is_admission','y')->where('client_id',Auth::User()->client_id)
-              ->first()->term_id;
-
-          $program_students = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->get();
-          if($request->program_id != $request->hidden_program_id)
-          {
-            ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->delete();
-            $subinput = array(
-            'program_id'  => $request->program_id,
-            'term_id'=>  $term_id,
-            'user_id'     => $id,
-            'roll_no'=> $request->roll_no,
-            'client_id'   => Auth::User()->client_id,
-            'is_active'   => 'y',
-            'created_by'  => Auth::User()->id
-            );
-            ProgramStudentModel::insert($subinput);
-            $activeSessionid = SessionModel::where('is_active_admission_session','y')->first()->session_id;
-            //CourseStudentModel::where()->where()->delete();
-            if($request->hidden_program_id)
-            {
-              CourseStudentModel::deleteStudentCourse($id,$request->hidden_program_id,$activeSessionid);
-            }
-            CourseStudentModel::insertStudentCourse($id,$request->program_id,$activeSessionid);
-          }
-
-          else
-          {
-            ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->update(['roll_no'=>$request->roll_no]);
-          }
+    
 
 
-          // if($request->batch_id != $request->hidden_batch_id)
-          // {
-
-          //   BatchAllowedUsers::where('batch_id',$request->batch_id)->where('user_id',$id)->delete();
-
-          //   $subinput = array(
-          //   'batch_id'  => $request->batch_id,
-          //   'user_id'     => $id,
-          //   'client_id'   => Auth::User()->client_id,
-          //   'is_active'   => 'y',
-          //   'created_by'  => Auth::User()->id
-          //   );
-          //   BatchAllowedUsers::insert($subinput);
-          // }
-
-          if($isUpdate||$employee_update)
-          {
-            DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
-            return redirect()->route('bulkimport.index');
-            // Session::flash('success', trans('flash.AddedSuccessfully'));
-            // return redirect()->route('student.assigned_program',$id);
-          }
-          else
-          {
-            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-            DB::rollback();
-            return back()->withInput();
-          }
-
-        }
-        catch(Exception $e) {
-        
-          DB::rollback(); 
-          return back();
-        }
-      } else {
-        $this->data['cities'] = City::all();
-        $this->data['states'] = State::all();
-        $this->data['countries'] = Country::all();
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
-        $this->data['programs'] = ProgramModel::join('courses','courses.program_id','adm_mst_program.program_id')
-          ->Join('adm_trn_term as t','courses.term_id','t.term_id')
-          ->where('t.is_admission','y')
-          ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id)
-          ->where('adm_mst_program.is_active','y')
-          ->select('adm_mst_program.*')
-          ->groupBy('adm_mst_program.program_id')
-          ->orderBy("adm_mst_program.name")
-          ->get();
-        $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
-
-
-
-
-        $this->data['term_id'] = Terms::where('is_admission','y')->where('client_id',Auth::User()->client_id)
-        ->first()->term_id;
-        $this->data['row'] = $this->data['user'] = User::findorfail($id);
-        $this->data['user_roles'] = array();
-        $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
-        if($user_role)
+        if($isUpdate)
         {
-          $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
-        }        
-        $this->data['title'] = $this->data['row']->full_name;
-        $this->data['parent_title'] = __('adminstaticword.Student');
-        $this->data['route_list'] = route('bulkimport.index');
-        $this->data['is_student'] = true;
-        $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.form_student',$this->data);
-        //return view('admin.student.edit',$this->data);
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
+          $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+          return redirect()->route('bulkimport.showimportdata', 'student');
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
       }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+     
+
+      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+      ->select('*')
+      ->where('atbid.bulk_import_details_id',$id)
+      ->first();
+      // dd($this->data['employeeDetails']);
+
+      $this->data['title'] = $this->data['row']->c1;
+      $this->data['parent_title'] = __('adminstaticword.Staff');
+      $this->data['route_list'] = route('bulkimport.index');
+      $this->data['is_student'] = false;
+      //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      $this->data['required_role'] = false;
+      return view(view_admin.'.bulk_import.form_student',$this->data);
+      //return view('admin.user.edit',$this->data);
+    }
   }
 
   public function blukImportConfiguration(Request $request, $slug)
