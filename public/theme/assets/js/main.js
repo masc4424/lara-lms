@@ -993,7 +993,7 @@ function loadDT(table_id, config)
 
 function loadDatePicker()
 {
-  var datePicker = $('.datepicker')
+  var datePicker = $('.datepicker');
   var datePickerDisableFuture = $('.datepicker-disable-future');
   var datePickerDisablePast = $('.datepicker-disable-past');
 
@@ -1096,23 +1096,102 @@ function loadDatePickerEnd(startDate,enddatepicker)
         from: startDate,
         to: "01-01-2070" // 7 days from now
       }
-    ]
+    ],
+    onChange: function(selectedDates, dateStr, instance){
+      if (dateStr) instance.close();
+    }
   });
 }
 
 function loadDateTimePicker()
 {
-  var dateTimePicker = $('.datetimepicker')
+  var dateTimePicker = $('.datetimepicker');
+  var dateTimePickerDisableFuture = $('.datetimepicker-disable-future');
+  var dateTimePickerDisablePast = $('.datetimepicker-disable-past');
+
   if(dateTimePicker.length>0)
   {
+    var dateTimePickerObj = $(this);
     dateTimePicker.each(function() {
       $(this).flatpickr({
         monthSelectorType: 'static',
         enableTime: true,
-        dateFormat: 'Y-m-d H:i'
+        dateFormat: 'd-m-Y H:i',
+        wrap: true,
+        onChange: function(selectedDates, dateStr, instance){
+          if(dateTimePickerObj.hasClass('has-end-datetimepicker'))
+          {
+            loadDateTimePickerEnd(dateStr,dateTimePickerObj.data('enddatetimepicker'));
+          }
+        }
       });
     })
   }
+
+  if(dateTimePickerDisableFuture.length>0)
+  {
+    dateTimePickerDisableFuture.each(function() {
+      var dateTimePickerObj = $(this);
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        enableTime: true,
+        dateFormat: 'd-m-Y H:i',
+        maxDate: new Date(),
+        wrap: true,
+        enable: [
+          {
+            from: "01-01-1980",
+            to: "today" // 7 days from now
+          }
+        ],
+        onChange: function(selectedDates, dateStr, instance){
+          if(dateTimePickerObj.hasClass('has-end-datetimepicker'))
+          {
+            loadDateTimePickerEnd(dateStr,dateTimePickerObj.data('enddatetimepicker'));
+          }
+        }
+      });
+    })
+  }
+
+  if(dateTimePickerDisablePast.length>0)
+  {
+    dateTimePickerDisablePast.each(function() {
+      var dateTimePickerObj = $(this);
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        enableTime: true,
+        dateFormat: 'd-m-Y H:i',
+        //maxDate: new Date(),
+        minDate: new Date(),
+        wrap: true,
+        onChange: function(selectedDates, dateStr, instance){
+          if(dateTimePickerObj.hasClass('has-end-datetimepicker'))
+          {
+            loadDateTimePickerEnd(dateStr,dateTimePickerObj.data('enddatetimepicker'));
+          }
+        }
+      });
+    })
+  }
+}
+
+function loadDateTimePickerEnd(startDateTime,enddatetimepicker)
+{
+  $(enddatetimepicker).find('input[type="text"]').val('');
+  $(enddatetimepicker).flatpickr({
+    monthSelectorType: 'static',
+    enableTime: true,
+    dateFormat: 'd-m-Y H:i',
+    wrap: true,
+    enable: [
+      {
+        //from: startDate,
+        from: "07-02-2024 14:00",
+        to: "01-01-2070 11:59" // 7 days from now
+      }
+    ],
+  });
 }
 
 function loadDateTimePickerDisablePreviousDay()

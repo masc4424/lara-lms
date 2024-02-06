@@ -960,20 +960,22 @@ class ExamSetupController extends Controller
     if($request->post()) {
       $validator = Validator::make($request->all(), [
         'start_time' => 'required',
-        'end_at' => 'required',
+        'end_at' => 'required|after:start_time',
+      ],
+      [
+        'end_at.after'=> 'End time should be greater than Start time', // custom message
       ]);
       if ($validator->fails()) {
         return \Response::json(['errors'=>$validator->errors()]);
       }
       DB::beginTransaction();
       try {
+        dd(1);
     		//Update Schedule Data
         $data = ExaminationModel::findOrFail($request->examination_id);
         $data->start_time = date('Y-m-d H:i:s', strtotime($request->start_time));
         $data->end_at = date('Y-m-d H:i:s', strtotime($request->end_at));
         $data->save();
-        
-
 				$examinations = ExaminationModel::leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
 				->leftJoin('adm_tran_question as q',function($join){
 				$join->on('q.question_id','eq.question_id')
