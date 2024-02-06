@@ -193,7 +193,7 @@ class BulkImportContoller extends Controller
                 ->addIndexColumn()
 
                 ->addColumn('created_at', function($row){
-                  return date('d-M-Y H:m:s',strtotime($row->created_at));
+                  return date('d-M-Y',strtotime($row->created_at));
                 })
 
                 ->addColumn('action', function($row) use ($showdataURL) {
@@ -229,7 +229,6 @@ class BulkImportContoller extends Controller
 
       $this->data['title'] = $title;
       $this->data['route_list'] = route('bulkimport.showimportfiles',[$slug]);
-      $this->data['bulk_action_url'] = route('bulkimport.index');
       return view(view_admin.'.bulk_import.showFiles',$this->data);
     }
   
@@ -315,15 +314,11 @@ class BulkImportContoller extends Controller
 
             else if($row->slug == 'active_course')
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_active_course', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('bulkimport.bulkEdit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'question')
             {
               $btn.= '<a href="'.route('bulkimport.bulkEdit_question', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            else if($row->slug == 'holiday')
-            {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_holiday', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else
             {
@@ -418,9 +413,8 @@ class BulkImportContoller extends Controller
     {
 
       
-      $this->data['title'] = $slug;
-      $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]);
-      $this->data['bulk_action_url'] = route('bulkimport.index');
+      $this->data['title'] = "Staff";
+      $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]); 
       if($slug=='program')
       {
         return view(view_admin.'.bulk_import.showuploadedData_program',$this->data);
@@ -1477,7 +1471,14 @@ class BulkImportContoller extends Controller
         try {
           $input = $request->all();
           $insertData['c1'] = $request->c1;
-          $insertData['c2'] = $request->c2;
+          $insertData['c2'] = $request->option[0];
+          $insertData['c3'] = $request->option[1];
+          $insertData['c4'] = $request->option[2];
+          $insertData['c5'] = $request->option[3];
+          $insertData['c6'] = $request->is_correct[0];
+          $insertData['c7'] = $request->is_correct[1];
+          $insertData['c8'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
+          $insertData['c9'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -1489,7 +1490,7 @@ class BulkImportContoller extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Program')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('bulkimport.showimportdata', 'program');
+            return redirect()->route('bulkimport.showimportdata','question');
           }
           else
           {
@@ -1656,11 +1657,11 @@ class BulkImportContoller extends Controller
           $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
           $insertData['c3'] = $request->c3;
-        /*  $insertData['c4'] = $request->c4;
+          $insertData['c4'] = $request->c4;
           $insertData['c5'] = $request->c5;
           $insertData['c6'] = $request->c6;
           $insertData['c7'] = $request->c7;
-          $insertData['c8'] = $request->c8;*/
+          $insertData['c8'] = $request->c8;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -1701,7 +1702,7 @@ class BulkImportContoller extends Controller
        // $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
         /*Acadamic Structure*/
-/*
+
         $academic_structure_group = DB::table('adm_tran_academic_group as t1')
         ->select('t1.name','t1.academic_group_id')
         ->where('t1.client_id',Auth::User()->client_id)
@@ -1709,22 +1710,22 @@ class BulkImportContoller extends Controller
         ->where('t1.is_active','y')
         ->get();
 
-        $this->data['academic_structure_group'] = $academic_structure_group; */
+        $this->data['academic_structure_group'] = $academic_structure_group;
 
 
         //$this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
 
         /*Template*/
 
-    /*    $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+        $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
-        ->get();*/
+        ->get();
 
         /*Level*/
 
-    /*    $academic_structure_g = DB::table('adm_tran_academic_group as t1')
+        $academic_structure_g = DB::table('adm_tran_academic_group as t1')
         ->select('t1.name','t1.academic_group_id')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.name',$this->data['row']->c5)
@@ -1743,36 +1744,6 @@ class BulkImportContoller extends Controller
 
 
         $this->data['academic_structure'] = $academic_structure;
-
-        */
-
-         $course_code = DB::table('adm_mst_courses as t1')
-        ->select('t1.course_code')
-        ->where('t1.client_id',Auth::User()->client_id)
-        ->where('t1.is_active','y')
-        ->get();
-
-        $this->data['course_code'] = $course_code;
-
-        $term_name = DB::table('adm_trn_term as t1')
-        ->select('t1.term_name')
-        ->where('t1.client_id',Auth::User()->client_id)
-       
-        ->where('t1.is_active','y')
-        ->get();
-
-        $this->data['term_name'] = $term_name;
-
-
-        $program_name = DB::table('adm_mst_program as t1')
-        ->select('t1.name')
-        ->where('t1.client_id',Auth::User()->client_id)
-        
-        ->where('t1.is_active','y')
-        ->get();
-
-        $this->data['program_name'] = $program_name;
-
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Active') . ' ' . __('adminstaticword.Course');
