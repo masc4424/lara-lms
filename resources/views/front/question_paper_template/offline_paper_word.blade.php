@@ -213,6 +213,31 @@ function downloadAsWord(element)
     document.body.removeChild(link);
 }
 
+
+
+$(document).ready(function() {
+  // Find all img elements and update the attributes
+  $('img').each(function() {
+    var $img = $(this);
+    var style = $img.attr('style');
+    
+    if (style) {
+      // Extract width and height from the style attribute
+      var matches = style.match(/width\s*:\s*(\d+)\s*px\s*;\s*height\s*:\s*(\d+)\s*px\s*;?/);
+
+      if (matches && matches.length === 3) {
+        // Remove the style attribute
+        $img.removeAttr('style');
+        // Set width and height as separate attributes
+    
+        $img.attr('width', matches[1] );
+        $img.attr('height', matches[2] );
+      }
+    }
+  });
+});
+
+
 </script>
 </body>
 </html>

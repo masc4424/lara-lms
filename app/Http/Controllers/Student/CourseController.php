@@ -158,6 +158,9 @@ class CourseController extends Controller
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
                       ->where('cp.is_active', 'y')
+
+                      ->where('cp.publish_on', '<=', now())
+
                       ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active','publish_on'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
       if(isset($request->sortby) && $request->sortby) {

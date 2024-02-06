@@ -1,0 +1,109 @@
+@extends(view_admin.'/layouts.master')
+@section('title', $title)
+@section('parent_url', route('course.index'))
+@section('parent_title', __('adminstaticword.Course'))
+@section('body')
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+
+<div class="row">
+  <div class="col-10 pr-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">Add a Poll</h5>
+    </div>
+  </div>
+  <div class="col-2">
+    <a class="btn btn-outline-primary badge bg-label-primary float-end" href="#">
+                        <i class="ti ti-sunglasses me-1"></i>
+                        Preview
+                      </a>
+  </div>
+</div>
+
+<div class="col-md-12">
+
+<form id="validation-form" class="row g-1" method="post">
+  {{ csrf_field() }}
+  <div class="card mb-3">
+    <div class="card-header pt-1">
+      <ul class="nav nav-tabs card-header-tabs" role="tablist">
+        <li class="nav-item" role="presentation">          
+          <a href="{{route('poll.addpoll')}}" class="nav-link" role="tab">
+          Create
+          </a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a href="javascript:void(0)" class="nav-link active" role="tab">
+          Settings
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body card-action">
+
+      <div class="row g-3 mt-2">
+        <div class="col-sm-6 ">
+          <label class="form-label" for="username">Poll Publish Date & Time</label>
+            <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+              <input type="text" id="publish_on" name="publish_on" class="form-control flatpickr-input" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input="" readonly="readonly">
+             {{-- <span class="input-group-text cursor-pointer" data-toggle=""><i class="ti ti-calendar ti-sm"></i></span> !--}}
+            </div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="email">Poll Expiry Date & Time</label>
+            <div class="input-group datepicker end-datepicker" id="datepickerEnd">
+              <input type="text" id="expires_on" name="expires_on" class="form-control flatpickr-input active" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input="" required="" readonly="readonly">
+              {{-- <span class="input-group-text cursor-pointer" data-toggle=""><i class="ti ti-calendar ti-sm"></i></span> !--}}
+            </div>
+        </div>
+        
+        <div class="mb-0">
+          <label class="switch switch-success">
+            <input type="checkbox" class="switch-input" name="allow_multiple_answers[]" required="">
+            <span class="switch-toggle-slider">
+              <span class="switch-on"></span>
+              <span class="switch-off"></span>
+            </span>
+            <span class="switch-label">Show peer response</span>
+          </label>
+        </div>                            
+      </div>
+      
+    </div>
+  </div>
+  <div class="col-12">
+      <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+        Save
+      </button>
+      <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+    </div>
+</form>
+
+</div>
+
+
+@endsection
+
+@section('scripts')
+<script>
+loadDatePicker();
+</script>
+
+@endsection

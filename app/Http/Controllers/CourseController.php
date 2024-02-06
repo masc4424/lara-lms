@@ -343,8 +343,15 @@ class CourseController extends Controller
 
 
         $this->data['term_info'] = Terms::where('client_id',Auth::User()->client_id)->find($term_id);
-        //dd($this->data['term_info']);
-        return view(view_admin.'.course.create_active_course',$this->data);
+        if($this->data['term_info']) 
+        {
+          return view(view_admin.'.course.create_active_course',$this->data);
+        }
+        else
+        {
+          return back()->withErrors(['No active term found.']);
+        }
+        
 
       }
 

@@ -22,6 +22,7 @@ class ProgramModel extends Model
                 ->where('c.is_active','y')
                 ->where('t.is_active','y')
                 ->where('adm_mst_program.is_active','y')
+                ->where('c.id',Auth::User()->client_id)
                 ->select('adm_mst_program.program_id','adm_mst_program.name','t.term_name as  t_name','t.term_id')
 
                 ->groupBy('adm_mst_program.program_id')->groupby('t.term_id')->orderBy('adm_mst_program.name')->get();

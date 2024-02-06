@@ -774,12 +774,21 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/blukImportShowimportfiles/{type?}','BulkImportContoller@showimportfiles')->name('bulkimport.showimportfiles');
             Route::any('/blukImportShowimportdata/{type?}','BulkImportContoller@showimportdata')->name('bulkimport.showimportdata');
 
+            Route::any('/blukImportIndividualData','BulkImportContoller@blukImportIndividualData')->name('bulkimport.blukImportIndividualData');
+
             //Route::any('/bulkimport', ['BulkImportContoller@bulkimport'])->name('bulkimport.import');
 
 
             Route::any('/bulkedit_staff/{id}', 'BulkImportContoller@bulkEdit_staff')->name('bulkimport.bulkedit_staff');
             Route::any('/bulkedit_teacher/{id}', 'BulkImportContoller@bulkEdit_teacher')->name('bulkimport.bulkedit_teacher');
             Route::any('/bulkedit_student/{id}', 'BulkImportContoller@bulkEdit_student')->name('bulkimport.bulkedit_student');
+            Route::any('/bulkEdit_program/{id}', 'BulkImportContoller@bulkEdit_program')->name('bulkimport.bulkEdit_program');
+
+            Route::any('/bulkEdit_question/{id}', 'BulkImportContoller@bulkEdit_question')->name('bulkimport.bulkEdit_question');
+
+            Route::any('/bulkEdit_course_master/{id}', 'BulkImportContoller@bulkEdit_course_master')->name('bulkimport.bulkEdit_course_master');
+
+            Route::any('/bulkEdit_active_course/{id}', 'BulkImportContoller@bulkEdit_active_course')->name('bulkimport.bulkEdit_active_course');
 
             Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('bulkimport.blukImporTeacher');
 
@@ -797,6 +806,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/blukexport/exporturl','BulkImportContoller@getexporturl')->name('blukexport.getexporturl');
             Route::any('/blukexport/{slug}/{role}','BulkImportContoller@export')->name('blukexport.export');
+
+            Route::any('/bulk_academic_structure/level/{id}','BulkImportContoller@bulk_level_list')->name('bulk_academic_structure.level.index')->where('id', '[0-9]+');
+
+            Route::any('/bulkEdit_holiday/{id}', 'BulkImportContoller@bulkEdit_holiday')->name('bulkimport.bulkEdit_holiday');
 
         });
 
@@ -875,6 +888,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/addpoll', 'PollController@addpoll')->name('poll.addpoll');
             Route::any('/getPollDynamicQuestion','PollController@polldynamicquestion')->name('poll.getPollDynamicQuestion');
             Route::any('/getPollDynamicOptions','PollController@polldynamicoptions')->name('poll.getPollDynamicOptions');
+            Route::any('/pollsettings', 'PollController@pollsettings')->name('poll.pollsettings');
+            Route::any('/pollquestion', 'PollController@pollquestion')->name('poll.pollquestion');
+            Route::any('/pollquestiondetails', 'PollController@pollquestionDetails')->name('poll.pollquestiondetails');
         });
         /*//////////////////// Poll //////////////////////*/
         

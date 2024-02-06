@@ -786,6 +786,8 @@ class StudentExaminationController extends Controller
                     if(isset($examination_question_groups_val->examination_configuration_details_id))
                     {
                         $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+
+                        //dd($examination_info->examination_id,$examination_configuration_details_id);
                      
                         $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
 

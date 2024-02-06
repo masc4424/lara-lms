@@ -124,7 +124,7 @@
                   @php $selected_role = isset($user_roles) ? $user_roles : old('role'); @endphp
 
                   @foreach($role as $key=>$value)
-                  <option value="{{$value->id}}" {{ (!empty($selected_role) && in_array($value->id, $selected_role))  ? 'selected' : ''}}>{{$value->role_name}}</option>
+                  <option value="{{$value->id}}" {{ (!empty($selected_role) && in_array($value->id, $selected_role))  ? 'selected' : ''}}>{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -175,7 +175,7 @@
             @else
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }}  <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }} </label>
                 <input type="text" id="employee_id" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="employee_id" maxlength="16" @if(!empty($employeeDetails->employee_id)) value="{{$employeeDetails->employee_id}}" @else value="{{old('employee_id')}}" @endif />
               </div>
             </div>

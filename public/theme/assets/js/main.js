@@ -903,7 +903,7 @@ function initCkeditor(editor,height)
       { name: 'tools' },
       { name: 'others' },
     ],
-    //removeButtons: 'Source',
+    removeButtons: 'Source',
     removeDialogTabs: 'image:Link;image:advanced',
     allowedContent:true,
     image_previewText:CKEDITOR.tools.repeat(' ',1),
@@ -975,7 +975,7 @@ function loadDT(table_id, config)
       
     },
     fnDrawCallback: function (settings) {
-      $('.dataTables_filter input').attr('maxlength', 15);
+      // $('.dataTables_filter input').attr('maxlength', 15);
       if($(table_id).find('.dataTables_empty').length==0) {
         $(".create-button").removeClass('d-none')
       } else {
@@ -1019,6 +1019,7 @@ function loadDatePicker()
   if(datePickerDisableFuture.length>0)
   {
     datePickerDisableFuture.each(function() {
+      var datePickerObj = $(this);
       $(this).flatpickr({
         monthSelectorType: 'static',
         dateFormat: 'd-m-Y',
@@ -1029,7 +1030,14 @@ function loadDatePicker()
             from: "01-01-1980",
             to: "today" // 7 days from now
           }
-        ]
+        ],
+        onChange: function(selectedDates, dateStr, instance){
+          if(datePickerObj.hasClass('has-end-datepicker'))
+          {
+            loadDatePickerEnd(dateStr,datePickerObj.data('enddatepicker'));
+          }
+          if (dateStr) instance.close();
+        }
       });
     })
   }
@@ -1037,12 +1045,20 @@ function loadDatePicker()
   if(datePickerDisablePast.length>0)
   {
     datePickerDisablePast.each(function() {
+      var datePickerObj = $(this);
       $(this).flatpickr({
         monthSelectorType: 'static',
         dateFormat: 'd-m-Y',
         //maxDate: new Date(),
         minDate: new Date(),
-        wrap: true
+        wrap: true,
+        onChange: function(selectedDates, dateStr, instance){
+          if(datePickerObj.hasClass('has-end-datepicker'))
+          {
+            loadDatePickerEnd(dateStr,datePickerObj.data('enddatepicker'));
+          }
+          if (dateStr) instance.close();
+        }
       });
     })
   }
@@ -1161,7 +1177,7 @@ function loadSelect2()
       $(this).data('placeholder');
     }
   }).on('select2:open', function() {
-    $('.select2-search__field').attr('maxlength', 30);
+    //$('.select2-search__field').attr('maxlength', 30);
   });
 }
 

@@ -38,7 +38,7 @@ class CourseController extends BaseController
 			foreach($structures as $key => $structure)
 			{
 				$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
-				$completion_percentage = 0;
+				$completion_percentage = "0.0";
 				if(!empty($per_formance) && $per_formance[0]->total_red_performance_percentage)
 				{
 					$completion_percentage = $per_formance[0]->total_red_performance_percentage;
@@ -138,9 +138,45 @@ class CourseController extends BaseController
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['pages'] as $result)
 			{
-				$this->data['pages'][] = array(
-					"pageTitle" => $result->title,
+				$this->data['lists'][] = array(
+					"title" => $result->title,
 					"content"		=> $result->content
+				);
+			}
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function getCourseExams(Request $request)
+	{
+		try {
+			$courseId = $request->courseId;
+			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 20;
+			$results = CourseModel::getCourseExams(Auth::user()->id, $courseId, $page, $limit);
+			$this->data = array();
+			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
+			foreach($results['examLists'] as $result)
+			{
+				$examType = 'exam';
+				if($result->exam_type == 'q')
+				{
+					$examType = 'quiz';
+				}
+				else if($result->exam_type == 'a')
+				{
+					$examType = 'assignment';
+				}
+				$this->data['examLists'][] = array(
+					"examName" => $result->exam_name,
+					"examType" => $examType,
+					"examStart"		=> $result->start_time,
+					"examEnd"		=> $result->end_at,
+					'examDuration' => $result->duration,
+					'examFullMarks' => $result->total_marks,
 				);
 			}
 			return $this->sendResponse($this->data,'', 'array');
