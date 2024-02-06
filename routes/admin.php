@@ -809,6 +809,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/bulk_academic_structure/level/{id}','BulkImportContoller@bulk_level_list')->name('bulk_academic_structure.level.index')->where('id', '[0-9]+');
 
+            Route::any('/bulkEdit_holiday/{id}', 'BulkImportContoller@bulkEdit_holiday')->name('bulkimport.bulkEdit_holiday');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
