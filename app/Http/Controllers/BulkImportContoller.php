@@ -193,7 +193,7 @@ class BulkImportContoller extends Controller
                 ->addIndexColumn()
 
                 ->addColumn('created_at', function($row){
-                  return date('d-M-Y',strtotime($row->created_at));
+                  return date('d-M-Y H:m:s',strtotime($row->created_at));
                 })
 
                 ->addColumn('action', function($row) use ($showdataURL) {
@@ -418,7 +418,7 @@ class BulkImportContoller extends Controller
     {
 
       
-      $this->data['title'] = "Staff";
+      $this->data['title'] = $slug;
       $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]);
       $this->data['bulk_action_url'] = route('bulkimport.index');
       if($slug=='program')
