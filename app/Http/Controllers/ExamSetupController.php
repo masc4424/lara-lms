@@ -89,7 +89,7 @@ class ExamSetupController extends Controller
                                       ->where('adm_tran_examination.exam_type',$examType)
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
-                                      if(Auth::User()->user_type != 'c')
+                                      if(Auth::User()->user_type != 'c' && Auth::User()->role != 75)
                                       {
                                         $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
                                       }
@@ -204,7 +204,7 @@ class ExamSetupController extends Controller
 
 
                          
-                if($row->total_student_give_exam == 0)
+                if(5 == 6)
                 {
                   $btn .=   '<div class="dropdown-divider"></div>
                               <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
@@ -3135,7 +3135,7 @@ class ExamSetupController extends Controller
   {
 
     
-
+      
 
       $per_info=OfflineQuestionLebel::find($off_line_question_lebel_id);
       DB::beginTransaction();
@@ -3145,16 +3145,13 @@ class ExamSetupController extends Controller
             JOIN adm_tran_examination_question as t2 on t1.off_line_question_lebel_id = t2.off_line_question_lebel_id
             where t1.off_line_question_lebel_id =$off_line_question_lebel_id");
 
-            if(OfflineQuestionLebel::where('off_line_question_sl_id',$per_info->off_line_question_sl_id)->count() == 0)
-            {
-             OfflineQuestionSerial::where('off_line_question_sl_id',$per_info->off_line_question_sl_id)->delete();
-            }
+            
 
         
           DB::commit();
 
-            Session::flash('success',trans('flash.DeletedSuccessfully'));
-            return back();
+          Session::flash('success',trans('flash.DeletedSuccessfully'));
+          return back();
        
 
       }
@@ -3162,19 +3159,19 @@ class ExamSetupController extends Controller
         DB::rollback(); 
         return back();
       }
+      
 
   }
 
   public function removeExamQuestionSl(Request $request,$off_line_question_sl_id)
   {
-    
-
+      
       $per_info=OfflineQuestionSerial::find($off_line_question_sl_id);
       DB::beginTransaction();
       try {
 
             DB::statement("DELETE t1.*,t2.*,t3.* FROM adm_off_line_question_sl as t1 join `adm_off_line_question_lebel` as t2 on t1.off_line_question_sl_id = t2.off_line_question_sl_id
-            JOIN adm_tran_examination_question as t3 on t2.off_line_question_lebel_id = t2.off_line_question_lebel_id
+            JOIN adm_tran_examination_question as t3 on t2.off_line_question_lebel_id = t3.off_line_question_lebel_id
             where t1.off_line_question_sl_id =$off_line_question_sl_id");
 
         
@@ -3189,6 +3186,11 @@ class ExamSetupController extends Controller
         DB::rollback(); 
         return back();
       }
+      
+
+      
+      
+
   }
 
   public function assignExamTeacherStudent(Request $request,$examination_id)
