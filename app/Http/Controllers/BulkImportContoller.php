@@ -186,33 +186,72 @@ class BulkImportContoller extends Controller
         sleep(1);
 
        
-        $staff_results=$this->get_showfiles_record($slug);
-        $showdataURL=route('bulkimport.showimportdata',$slug);
+        //$staff_results=$this->get_showfiles_record($slug);
         //dd($staff_results);
+
+        $staff_results = DB::table('adm_tran_bulk_import_header as t1')
+        ->join('users as t2','t1.created_by','=','t2.id')
+
+        ->join('adm_tran_bulk_import_details as bid','bid.bulk_import_header_id','t1.bulk_import_header_id')
+        ->select('t1.bulk_import_header_id','t1.file_name','t2.full_name as created_by','t1.created_at','t1.status')
+        ->selectRaw("count(bid.bulk_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='n' and bid.record_status='y'),1,0)) as total_upload")
+        ->where('t1.module_name',$slug)
+        ->groupBy('t1.bulk_import_header_id')
+        ->get();
+
         return DataTables::of($staff_results)
                 ->addIndexColumn()
+
+                ->addColumn('total_counter', function($row){
+
+                  $btn_counter = '<span>'.$row->total_recode.'</span>';
+                  $btn_counter .= '/<span>'.$row->total_error.'</span>';
+                  $btn_counter .= '/<span>'.$row->total_upload.'</span>';
+                  return $btn_counter;
+
+                })
+
+                ->addColumn('status', function($row){
+                  $btn_record_counter = 0;
+                  if(($row->total_recode > 0) && ($row->total_upload > 0) && ($row->total_upload == $row->total_recode))
+                  {
+                    $btn_record_counter = 3; // Uploaded
+                  }
+                  elseif(($row->total_recode > 0) && ($row->total_upload == 0))
+                  {
+                    $btn_record_counter = 1; // Pending
+                  }
+                  elseif(($row->total_recode > 0) && ($row->total_upload > 0) && ($row->total_error > 0) && ($row->total_recode > $row->total_upload))
+                  {
+                    $btn_record_counter = 2; // Partially
+                  }
+
+                  
+                  return $btn_record_counter;
+
+                })
 
                 ->addColumn('created_at', function($row){
                   return date('d-M-Y H:m:s',strtotime($row->created_at));
                 })
 
-                ->addColumn('action', function($row) use ($showdataURL) {
+                ->addColumn('action', function($row) use ($slug) {
 
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                               <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="'.$showdataURL.'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>
+                                <a href="'.route('bulkimport.showimportdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>
                                 <div class="dropdown-divider"></div>
                                 <form class="form-delete" id="form_delete_'.$row->bulk_import_header_id.'" data-title="aa" action="#" method="post">
                                 '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                <button type="submit" class="dropdown-item text-danger">Delete File</button>
                                 </form>
                               </div>
                             </div>';
                             
                     return $btn;
                 })
-                ->rawColumns(['action','created_at'])
+                ->rawColumns(['status','total_counter','action','created_at'])
                 ->make(true);          
       }
       catch(Exception $e)
@@ -250,7 +289,7 @@ class BulkImportContoller extends Controller
      return $rs;
   }
 
-  public function showimportdata(Request $request,$slug)
+  public function showimportdata(Request $request,$slug, $id)
   {
   
     if($request->ajax()) 
@@ -260,9 +299,8 @@ class BulkImportContoller extends Controller
       {
       
 
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program')
         {
-          
           $rs = DB::table('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
           ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
@@ -272,11 +310,11 @@ class BulkImportContoller extends Controller
 
           ->select('t1.bulk_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c10',DB::raw("count(t3.bulk_import_details_id) as cntstatus"),'t2.module_name as slug')       
           ->where('t2.module_name',$slug)
+          ->where('t1.bulk_import_header_id',$id)
           ->where('t1.is_active','y')
           
           ->groupBy('t1.bulk_import_details_id')
           ->get();
-
 
           return DataTables::of($rs)
           
@@ -403,7 +441,7 @@ class BulkImportContoller extends Controller
           ->rawColumns(['errors','action'])
           ->make(true); 
 
-          }
+        }
           
           
 
@@ -419,7 +457,7 @@ class BulkImportContoller extends Controller
 
       
       $this->data['title'] = $slug;
-      $this->data['route_list'] = route('bulkimport.showimportdata',[$slug]);
+      $this->data['route_list'] = route('bulkimport.showimportdata',[$slug,$id]);
       $this->data['bulk_action_url'] = route('bulkimport.index');
       if($slug=='program')
       {
@@ -658,7 +696,7 @@ class BulkImportContoller extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('bulkimport.showimportdata', 'staff');
+            return redirect()->route('bulkimport.showimportdata', ['staff', $user->bulk_import_header_id]);
           }
           else
           {
@@ -747,7 +785,7 @@ class BulkImportContoller extends Controller
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
           $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-          return redirect()->route('bulkimport.showimportdata', 'teacher');
+          return redirect()->route('bulkimport.showimportdata', ['teacher', $user->bulk_import_header_id]);
         }
         else
         {
@@ -1432,7 +1470,7 @@ class BulkImportContoller extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Program')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('bulkimport.showimportdata', 'program');
+            return redirect()->route('bulkimport.showimportdata', ['program', $user->bulk_import_header_id]);
           }
           else
           {
@@ -1473,7 +1511,7 @@ class BulkImportContoller extends Controller
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-          'c1' => 'required'
+         // 'c1' => 'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
@@ -1502,7 +1540,7 @@ class BulkImportContoller extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Question')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('bulkimport.showimportdata','question');
+            return redirect()->route('bulkimport.showimportdata',['question', $user->bulk_import_header_id]);
           }
           else
           {
@@ -1571,7 +1609,7 @@ class BulkImportContoller extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course') . ' ' . __('adminstaticword.Master')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('bulkimport.showimportdata', 'course_master');
+            return redirect()->route('bulkimport.showimportdata', ['course_master', $user->bulk_import_header_id]);
           }
           else
           {
@@ -1685,7 +1723,7 @@ class BulkImportContoller extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Active') . ' ' . __('adminstaticword.Course')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('bulkimport.showimportdata', 'active_course');
+            return redirect()->route('bulkimport.showimportdata', ['active_course', $user->bulk_import_header_id]);
           }
           else
           {
@@ -1842,7 +1880,7 @@ class BulkImportContoller extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Holiday')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('bulkimport.showimportdata', 'holiday');
+            return redirect()->route('bulkimport.showimportdata', ['holiday', $user->bulk_import_header_id]);
           }
           else
           {
