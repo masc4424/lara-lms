@@ -970,7 +970,6 @@ class ExamSetupController extends Controller
       }
       DB::beginTransaction();
       try {
-        dd(1);
     		//Update Schedule Data
         $data = ExaminationModel::findOrFail($request->examination_id);
         $data->start_time = date('Y-m-d H:i:s', strtotime($request->start_time));
@@ -983,28 +982,14 @@ class ExamSetupController extends Controller
 				})
 				->where('adm_tran_examination.examination_id',$request->examination_id)
 				->groupBy('adm_tran_examination.examination_id');
-
-
 				$examinations = $examinations->selectRaw('sum(if(q.question_type_id=6,1,0)) as des_question');
-                                      
-
 				$examinations = $examinations->first();
-
 				if($examinations->des_question == 0)
 				{
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
 				}
-
-
-
-
 				DB::commit();
-
-
-
-      
-         return redirect()
-          ->back(); 
+        return redirect()->back();
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 

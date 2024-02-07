@@ -81,7 +81,9 @@ class CourseController extends BaseController
 					'contentName' => $content->media_title,
 					'contentType'	=> $content->code,
 					'mimeType' => $mimeType,
-					'content' => $content->media_content ? $content->media_content : URL::to('/').AWS_PATH_SHOW.'/'.$content->media_path
+					'content' => ($content->media_content ? $content->media_content : URL::to('/').AWS_PATH_SHOW.'/'.$content->media_path),
+					'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
+					'contentRemaining' => $content->remaining_time
 				);
 				return $this->sendResponse($this->data,'', 'array');
 			} else {
@@ -115,7 +117,43 @@ class CourseController extends BaseController
 				$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
 				if(!empty($content))
 				{
-					$this->data = CourseModel::markCourseMaterialStatus($courseId, $contentId, Auth::User()->id);
+					$this->data = CourseModel::markCourseMaterialStatus(Auth::User()->id, $courseId, $contentId);
+					return $this->sendResponse($this->data,'', 'object');
+				} else {
+					return $this->sendError('No Content found', 204); 
+				}
+			}	
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function updateCourseMaterialProgress(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'courseId' => 'required',
+				'contentId' => 'required',
+				'remainingTime' => 'required'
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$courseId = $request->courseId;
+				$contentId = $request->contentId;
+				$remainingTime = $request->remainingTime;
+				$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
+				if(!empty($content))
+				{
+					$this->data = CourseModel::markCourseMaterialStatus(Auth::User()->id, $courseId, $contentId, $remainingTime);
 					return $this->sendResponse($this->data,'', 'object');
 				} else {
 					return $this->sendError('No Content found', 204); 
