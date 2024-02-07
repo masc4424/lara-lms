@@ -46,7 +46,7 @@ class ExaminationController extends BaseController
 				'questionGroups' => [
 					[
 						'question_group_id' 	=> '1',
-						'question_group' => '',
+						'question_group' => 'English',
 						'questionLists' => [
 							[
 								'student_examination_id' => '12',
