@@ -771,8 +771,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/','BulkImportContoller@index')->name('bulkimport.index');
             Route::any('/blukImportForm/{type?}','BulkImportContoller@blukImportForm')->name('bulkimport.blukImportForm');
             Route::any('/blukImporStaff/{slug?}','BulkImportContoller@blukImporStaff')->name('bulkimport.blukImporStaff');
-            Route::any('/blukImportShowimportfiles/{type?}','BulkImportContoller@showimportfiles')->name('bulkimport.showimportfiles');
-            Route::any('/blukImportShowimportdata/{type?}','BulkImportContoller@showimportdata')->name('bulkimport.showimportdata');
+            Route::any('/blukImportShowimportfiles/{type}','BulkImportContoller@showimportfiles')->name('bulkimport.showimportfiles');
+            Route::any('/blukImportShowimportdata/{type}/{id}','BulkImportContoller@showimportdata')->name('bulkimport.showimportdata');
 
             Route::any('/blukImportIndividualData','BulkImportContoller@blukImportIndividualData')->name('bulkimport.blukImportIndividualData');
 
