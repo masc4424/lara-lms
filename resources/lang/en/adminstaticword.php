@@ -1016,7 +1016,8 @@ return [
     'ShowFilesholiday'=>'Show Files Holiday',
     'IsMultipleDays'=>'Is Multiple Days',
     'ShowFilesactive_course'=>'Show Files Active Course',
-    'ShowFilescourse_master'=>'Show Files Course Master'
+    'ShowFilescourse_master'=>'Show Files Course Master',
+    'ShowFilesquestion'=>'Show Files Question'
 
     
 

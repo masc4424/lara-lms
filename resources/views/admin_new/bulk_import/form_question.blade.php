@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_url', $route_list)
 @section('parent_title', $parent_title)
-@section('title', $title)
+@section('title', 'Edit Question')
 @section('body')
 
 @if ($errors->any())
@@ -18,7 +18,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{$title}}</h5>
+      <h5 class="card-header">{!!$title!!}</h5>
     </div>
   </div>
 </div>
@@ -55,7 +55,7 @@
                 Select a type of question
                 </option>
                 @foreach($question_type_option as $key=>$value)
-                <option value="{{$value->id}}" @if($row->c10 == $value->name ) selected @endif>{{$value->name}}</option>
+                <option value="{{$value->name}}" @if($row->c10 == $value->name ) selected @endif>{{$value->name}}</option>
                 @endforeach
               </select>
             </div>
@@ -70,6 +70,7 @@
             </div>
           </div>
 
+      
 
           <div class="row">
             <div class="col-md-12">
@@ -91,39 +92,39 @@
                                 </tr>
                               </thead>
                               <tbody class="table-border-bottom-0">
+                                @for ($i = 1; $i <= 4; $i++)
+                                @php 
+                                  $j ='c'.$i+1; 
 
-                
-                                <tr>
-                                  <td>1</td>
-                                  <td>
-                                    <textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/>{{$row->c2}}</textarea>
-                                  </td>
-                                  <td> <input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="1" @if($row->c6 =='Option1') checked @endif /></td>
-                                </tr>
-                                <tr>
-                                  <td>2</td>
-                                  <td>
-                                    <textarea name="option[]" id="editor4" class="form-control text-editor clear_txt height-34" placeholder="Enter option 2" required/>{{$row->c3}}</textarea>
-                                  </td>
-                                  <td> <input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="2" @if($row->c6 =='Option2') checked @endif /></td>
-                                </tr>
+                                  $isTrueOpt1 = $isTrueOpt2 = $isTrueOpt3 = $isTrueOpt4 = 0;
+                                  $isTrueOpt = 0;
 
-                                <tr>
-                                  <td>3</td>
-                                  <td>
-                                    <textarea name="option[]" id="editor5" class="form-control text-editor clear_txt height-34" placeholder="Enter option 3" required/>{{$row->c4}}</textarea>
-                                  </td>
-                                  <td> <input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="3" @if($row->c6 =='Option3') checked @endif /></td>
-                                </tr>
-
-                                <tr>
-                                  <td>4</td>
-                                  <td>
-                                    <textarea name="option[]" id="editor6" class="form-control text-editor clear_txt height-34" placeholder="Enter option 4" required/>{{$row->c5}}</textarea>
-                                  </td>
-                                  <td> <input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="4" @if($row->c6 =='Option4') checked @endif /></td>
-                                </tr>
-                
+                                  if($row->c10 == 'MCQ (Multiple Choice Questions)'){
+                                    if($row->c6 =='Option'.$i){
+                                      $isTrueOpt = 1;
+                                    }
+                                  }elseif($row->c10 == 'MSQ (Multiple Select Questions)'){
+                                    if($row->c6 =='Option'.$i || $row->c7 =='Option'.$i || $row->c8 =='Option'.$i || $row->c9 =='Option'.$i){
+                                      $isTrueOpt = 1;
+                                    }  
+                                    
+                                  }
+                                
+                                @endphp
+                                  <tr>
+                                    <td>{{$i}}</td>
+                                    <td>
+                                      <textarea name="option[]" id="editor{{$i}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required>{!! $row->$j !!}</textarea>
+                                    </td>
+                                    <td> 
+                                      @if($row->c10 == 'MSQ (Multiple Select Questions)')
+                                        <input class="form-check-input" type="checkbox" name="is_correct[]" id="inlineRadio{{$i}}" value="Option{{$i}}" @if($isTrueOpt == 1) checked @endif />
+                                      @else
+                                      <input class="form-check-input" type="radio" name="is_correct" id="inlineRadio{{$i}}" value="Option{{$i}}" @if($isTrueOpt == 1) checked @endif />
+                                      @endif
+                                    </td>
+                                  </tr>
+                                @endfor                                                
                               </tbody>
                           </table>
                         </div>
@@ -176,6 +177,11 @@
 <script>
   loadSelect2();
   initCkeditor('c1');
+  
+  initCkeditor('editor1');
+  initCkeditor('editor2');
+  initCkeditor('editor3');
+  initCkeditor('editor4');
 
   $(document).on("click", ".text-editor", function() {
   var editorID = $(this).attr('id');
