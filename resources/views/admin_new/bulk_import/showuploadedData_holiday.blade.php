@@ -35,6 +35,7 @@
 
 
 <form action="{{route('bulkimport.blukImportIndividualData')}}">
+  <input type="hidden" name="bulk_import_header_id" value="{{ $bulk_import_header_id }}">
   <div class="card">
 
     <div class="row">
