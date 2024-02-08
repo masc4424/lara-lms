@@ -45,13 +45,13 @@ class ExaminationModel extends Model
 						FLOOR(15 + RAND() *(100 -15)) AS rnd
 				FROM
 						`adm_tran_assign_exam_student` AS t1
-				JOIN adm_tran_examination AS t2
+				JOIN exm.AS t2
 				ON
 						t1.examination_id = t2.examination_id
 				JOIN adm_mst_examination_configuration as ec
 				ON 
 						ec.examination_configuration_id = t2.exam_configuration_id		
-				JOIN adm_tran_examination_question AS t3
+				JOIN exm.question AS t3
 				ON
 						t3.examination_id = t2.examination_id
 				JOIN(
@@ -123,7 +123,7 @@ class ExaminationModel extends Model
 				JOIN adm_tran_assign_exam_student AS aes
 				ON
 				    aes.assign_exam_student_id = se.assign_exam_student_id
-				JOIN adm_tran_examination AS exa 
+				JOIN exm.AS exa 
 					ON exa.examination_id  =  aes.examination_id
 
 				JOIN adm_mst_examination_configuration as ec
@@ -204,7 +204,7 @@ class ExaminationModel extends Model
 				JOIN adm_tran_assign_exam_student AS aes
 				ON
 				    aes.assign_exam_student_id = se.assign_exam_student_id
-				JOIN adm_tran_examination AS exa
+				JOIN exm.AS exa
 				ON 
 					 exa.examination_id  =  aes.examination_id
 
@@ -232,5 +232,30 @@ class ExaminationModel extends Model
 
 
 	}
+
+    public Static function get_student_examination($student_id,$examination_id)
+		{
+			$current_datetime = date('Y-m-d H:i:s');
+			return 	DB::table('exm.as exm')
+								->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "exm.examination_id")
+								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "exm.examination_name_id")
+								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "exm.exam_configuration_id")
+								->where('asgn_exm.student_id', '=', $student_id)
+                ->where('asgn_exm.examination_id', '=', $examination_id)
+								->selectRaw("exm.examination_id, exm.exam_configuration_id, exm.name as exam_name, exm.start_time, exm.have_grace_time, exm.grace_time, exm.end_at, exm.is_fixed_end_time, exm.instruction, exm.result_publish_type, exm.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.end_at as exam_end_at,
+									IFNULL(exm.duration,TIMESTAMPDIFF(minute, exm.start_time, exm.end_at)) as duration,
+									IF(exm.duration, least((exm.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at)), (TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
+									adm_mst_examination_name.name,exm.exam_type,exm_config.total_marks,exm.result_process_status")
+								->selectRaw("CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN exm.start_time AND exm.end_at) THEN 'yet_to_start'
+									WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN exm.start_time AND exm.end_at) THEN 'resume_exam'
+									WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN exm.start_time AND DATE_ADD(exm.start_time,INTERVAL exm.grace_time MINUTE)) THEN 'yet_to_start' 
+									WHEN(exm.start_time > '".$current_datetime."') THEN 'upcoming' 
+									WHEN(exm.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
+									WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NULL AND exm.end_at < '".$current_datetime."') THEN 'expired' 
+									WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NOT NULL AND DATE_ADD(exm.start_time,INTERVAL exm.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
+									END AS exam_scheduled_status")
+								->orderBy('exm.start_time', 'ASC')
+								->first();
+		}
 
 }
