@@ -949,9 +949,9 @@ return [
     'ShowFilesprogram'=> 'Program',
 
     'BulkActionFilesUploaded' => 'Files Uploaded',
-    'BulkActionUploadedBy' => 'Files Uploaded By',
-    'BulkActionFilesUploadedOn' => 'Files Uploaded On',
-    'BulkActionDataStatus' => 'Data Status',
+    'BulkActionUploadedBy' => 'Uploaded By',
+    'BulkActionFilesUploadedOn' => 'Uploaded On',
+    'BulkActionDataStatus' => 'Status',
 
     'BulkActionUploadeddataName'=>'Name',
     'BulkActionUploadeddataEmail'=>'Email',
@@ -1017,7 +1017,10 @@ return [
     'IsMultipleDays'=>'Is Multiple Days',
     'ShowFilesactive_course'=>'Show Files Active Course',
     'ShowFilescourse_master'=>'Show Files Course Master',
-    'ShowFilesquestion'=>'Show Files Question'
+    'ShowFilesquestion'=>'Show Files Question',
+    'Rows'=>'Rows',
+    'Errors'=>'Errors',
+    'Uploaded'=>'Uploaded'
 
     
 
