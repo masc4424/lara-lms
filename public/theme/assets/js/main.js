@@ -429,7 +429,7 @@ if (document.getElementById('layout-menu')) {
     $(".alert").fadeTo(300,0).slideUp(500, function(){
       $(this).remove();
     });
-  },3000);
+  },5000);
 
   function GetTextFromHtml(html) {  
     var dv = document.createElement("DIV");  

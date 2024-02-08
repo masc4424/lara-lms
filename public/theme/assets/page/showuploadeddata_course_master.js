@@ -23,6 +23,7 @@ $(function () {
             targets: 0,
             searchable: false,
             orderable: false,
+            visible:false,
             render: function (data, type, full, meta) {
               if(full.cntstatus == 0)
               {
@@ -41,6 +42,48 @@ $(function () {
             },
             
 
+          },
+          {
+              targets: 1, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
+          },
+          {
+              targets: 2, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
+          },
+          {
+              targets: 3, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
+          },
+          {
+              targets: 4, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
+          },
+          {
+              targets: 5, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
+          },
+          {
+              targets: 6, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
           }
         ],
         order: [],
