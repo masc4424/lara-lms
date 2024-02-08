@@ -20,6 +20,7 @@ $(function () {
             targets: 0,
             searchable: false,
             orderable: false,
+            visible:false,
             render: function (data, type, full, meta) {
               if(full.cntstatus == 0)
               {
