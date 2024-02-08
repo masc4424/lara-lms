@@ -39,6 +39,34 @@ $(function () {
               selectRow: true,
               selectAllRender: '<input type="checkbox" class="form-check-input">'
             },
+          },
+          {
+              targets: 1, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
+          },
+          {
+              targets: 2, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
+          },
+          {
+              targets: 3, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
+          },
+          {
+              targets: 4, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
           }
         ],
         order: [],

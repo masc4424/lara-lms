@@ -48,6 +48,8 @@ class ExaminationController extends BaseController
 						{
 							$questionOptions = [];
 							$questionTotalOptions = 0;
+							$questionMatchingOptions = [];
+							$questionTotalMatchingOptions = 0;
 							switch($question->question_type_id)
 							{
 								case 1:
@@ -62,6 +64,26 @@ class ExaminationController extends BaseController
 									}
 									$questionTotalOptions = $question->maxoption; 
 									break;
+								case 3:
+									for($i=1;$i<=$question->maxmatching;$i++)
+									{
+										$left_matching = 'left_matching_'.$i; $right_matching = 'right_matching_'.$i;
+										$questionMatchingOptions[] = array(
+											'leftMatching' => $question->$left_matching,
+											'rightMatching' => $question->$right_matching,
+										);
+									}
+									for($i=1;$i<=$question->maxoption;$i++)
+									{
+										$option_id = 'option_id_'.$i; $option_value = 'option_'.$i;
+										$questionOptions[] = array(
+											'optionId' => $question->$option_id,
+											'optionValue' => $question->$option_value,
+										);
+									}
+									$questionTotalMatchingOptions = $question->maxmatching; 
+									$questionTotalOptions = $question->maxoption; 
+									break;
 							}
 							$questionLists[] = array(
 								'studentExaminationId' => $question->student_examination_id,
@@ -71,6 +93,8 @@ class ExaminationController extends BaseController
 								'isGroupQuestion' =>  $question->is_group_question,
 								'questionTitle' => $question->question_txt,
 								'questionHint' => $question->question_hint_txt,
+								'questionTotalMatchingOptions' => $questionTotalMatchingOptions,
+								'questionMatchingOptions' => $questionMatchingOptions,
 								'questionTotalOptions' => $questionTotalOptions,
 								'questionOptions' => $questionOptions
 							);

@@ -1,6 +1,6 @@
 @extends(view_admin.'/layouts.master')
 
-@section('title', __('adminstaticword.blukImportConfiguration'))
+@section('title', $title)
 @section('body')
 
 @if(Session::has('success'))
