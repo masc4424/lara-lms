@@ -17,6 +17,13 @@ $(function () {
         ],
         columnDefs: [
           {
+            targets: 1, // Index of the c10 column
+            render: function (data, type, full, meta) {
+                // Decode HTML entities
+                return $('<div/>').html(data).text();
+            }
+          },
+          {
             targets: 0,
             searchable: false,
             orderable: false,
