@@ -27,20 +27,64 @@ class ExaminationController extends BaseController
 	public function getExaminationDetails(Request $request)
 	{
 		try {
+			$studentId = Auth::User()->id;
 			$examId = $request->examId; 
 			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
 			$contentId = $request->has('contentId') ? $request->get('contentId') : NULL;
-			ExaminationModel::init_student_exam(Auth::User()->id,$examId);
-			$examDetails = ExaminationModel::get_student_examination(Auth::User()->id,$examId);
+			ExaminationModel::init_student_exam($studentId,$examId);
+			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 			if(!empty($examDetails))
 			{
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
-				$questionLists = ExaminationModel::prepare_examination_questions(Auth::User()->id,$examDetails->assign_exam_student_id);
-
-
-				return $this->sendResponse($questionLists,'', 'array');
-
-
+				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
+				$questionGroupLists = [];
+				foreach($questionGroups as $questionGroup)
+				{
+					$questionLists = [];
+					$totalQuestions = 0;
+					foreach($questions as $question)
+					{
+						if($questionGroup->examination_configuration_details_id == $question->examination_configuration_details_id)
+						{
+							$questionOptions = [];
+							$questionTotalOptions = 0;
+							switch($question->question_type_id)
+							{
+								case 1:
+								case 2: 
+									for($i=1;$i<=$question->maxoption;$i++)
+									{
+										$option_id = 'option_id_'.$i; $option_value = 'option_'.$i;
+										$questionOptions[] = array(
+											'optionId' => $question->$option_id,
+											'optionValue' => $question->$option_value,
+										);
+									}
+									$questionTotalOptions = $question->maxoption; 
+									break;
+							}
+							$questionLists[] = array(
+								'studentExaminationId' => $question->student_examination_id,
+								'sequenceNumber' => $question->sequence_number,
+								'questionTypeId' => $question->question_type_id,
+								'questionType' => $question->question_type_name,
+								'isGroupQuestion' =>  $question->is_group_question,
+								'questionTitle' => $question->question_txt,
+								'questionHint' => $question->question_hint_txt,
+								'questionTotalOptions' => $questionTotalOptions,
+								'questionOptions' => $questionOptions
+							);
+							$totalQuestions++;
+						}
+					}
+					$questionGroupLists[] = array(
+						'questionGroupId' => $questionGroup->examination_configuration_details_id,
+						'groupName' => $questionGroup->group_name,
+						'groupDuration' => ($examDetails->exam_template_type=='st') ? $questionGroup->duration_in_minutes : NULL,
+						'totalQuestions'=> $totalQuestions,
+						'questionLists' => $questionLists
+					);
+				}				
 				if($examDetails->exam_type=='q') $examTypeName = 'Quiz';
 				else if($examDetails->exam_type=='a') $examTypeName = 'Assignment';
 				else $examTypeName = 'Exam';
@@ -57,44 +101,9 @@ class ExaminationController extends BaseController
 					'durationPending' => $examDetails->duration_pending,
 					'timeElapsed' => $examDetails->time_elapsed,
 					'totalTimeElapsed' => $examDetails->total_time_elapsed,
-					'questionGroups' => [
-						[
-							'question_group_id' 	=> '1',
-							'question_group' => 'English',
-							'questionLists' => [
-								[
-									'student_examination_id' => '12',
-									'sequence_number' => '1',
-									'question_type_id'=> '1',
-									'question_type' 	=> 'mcq',
-									'question_title' 	=> '<p style="text-align:center">What is the national animal in India ?</p>',
-									'question_hint' 	=> '<p>Please follow the image</p>',
-									'question_options'=> [
-										[
-											'option_id' 	=> '12',
-											'option_value'=> '<p>Cat</p>'
-										],
-										[
-											'option_id' 	=> '13',
-											'option_value'=> '<p>Dog</p>'
-										],
-										[
-											'option_id' 	=> '14',
-											'option_value'=> '<p>Cow</p>'
-										],
-										[
-											'option_id' 	=> '15',
-											'option_value'=> '<p>Tiger</p>'
-										]
-									]
-								]
-						]
-						]
-					]
+					'questionGroups' => $questionGroupLists
 				];
 			}
-
-			
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
