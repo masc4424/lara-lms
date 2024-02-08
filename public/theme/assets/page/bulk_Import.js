@@ -117,6 +117,7 @@ $(function () {
 
   loadSelect2();
 
+  //this is delete record section
   // Delete Record
   $('.datatables-basic tbody').on('click', '.delete-record', function () {
     dt_basic.row($(this).parents('tr')).remove().draw();

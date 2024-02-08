@@ -459,6 +459,7 @@ class BulkImportContoller extends Controller
       $this->data['title'] = $slug;
       $this->data['route_list'] = route('bulkimport.showimportdata',[$slug,$id]);
       $this->data['bulk_action_url'] = route('bulkimport.index');
+      $this->data['bulk_import_header_id'] = $id;
       if($slug=='program')
       {
         return view(view_admin.'.bulk_import.showuploadedData_program',$this->data);
@@ -496,11 +497,7 @@ class BulkImportContoller extends Controller
       DB::beginTransaction();
       try {
         $rand_number = rand();
-        if(empty($request->input('bulk_import_details_id')))
-        {
-          return back();
-        }
-        foreach($request->input('bulk_import_details_id') as $key=>$value)
+    /*    foreach($request->input('bulk_import_details_id') as $key=>$value)
         {
 
           $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$value)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
@@ -509,14 +506,24 @@ class BulkImportContoller extends Controller
               $is_update = 1;
             }
             
-        }
+        } */
+        $bulk_import_header_id = $request->input('bulk_import_header_id');
+        //  dd($bulk_import_header_id);
+        $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
+
+
+            if($update_id)
+            {
+              $is_update = 1;
+            }
+
         if($is_update)
         {
           DB::commit();
 
           $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
 
-          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Holiday')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully'));
          
           return back();
