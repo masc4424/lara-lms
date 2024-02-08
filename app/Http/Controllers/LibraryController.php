@@ -397,7 +397,8 @@ class LibraryController extends Controller
 
           if($request->ajax())
           {
-            return true;
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Library')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'Library'])]);
+            //return true;
           }
           else
           {
