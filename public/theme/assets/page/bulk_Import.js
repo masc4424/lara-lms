@@ -416,12 +416,6 @@ $(function () {
       child_id_val = 'label_'+row+'_'+child;
       
       /*fource brack*/
-      /*
-      fb = fb+1;
-      if(fb == 7)
-      {
-        child = 0;
-      }*/
     }
    
     var urlLike = "{{route('ajax.getCourseStructChildOpt')}}";
