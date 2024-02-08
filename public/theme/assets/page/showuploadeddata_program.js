@@ -7,9 +7,10 @@ $(function () {
         url: ajaxUrl,
         columns: [  
           {data: 'bulk_import_details_id', width: '5%'},        
-          {data: 'userName', name: 'userName', width: '20%'},
-          {data: 'c5',  name: 'c5', width: '55%'},
-          {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+          {data: 'c1', name: 'c1', width: '20%'},
+          {data: 'c2',  name: 'c2', width: '25%'},
+          {data: 'errors',  name: 'errors', width: '25%', className: "text-center"},
+          {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
         ],
         columnDefs: [
           {

@@ -49,22 +49,32 @@
                 <div class="row mb-3 g-3">
                   <!-- Basic -->
                   @foreach($PackageList as $key=>$value)
+
+                  @php
+                  $checked = '';
+                    if($active_package){
+                      $checked = 'checked';
+                    }elseif($key == 0){
+                      $checked = 'checked';
+                    } 
+
+                  @endphp
                   <div class="mb-md-0 mb-4 col-md-4">
-                    <div class="card border {{$value->client_package_id ? 'border-primary' : ''}} rounded shadow-none">
+                    <div class="card border {{(($active_package) && ($active_package->package_id == $value->package_id)) ? 'border-primary' : ''}} rounded shadow-none">
                       <div class="card-body">
                         
                         <h3 class="card-title text-center text-capitalize mb-1">{{$value->name}}</h3>
                         
 
                         <ul class="ps-3 my-4 pt-2">
-                          <li class="mb-2" style="list-style: none;">{{$value->description}}</li>
-                          {{--<li class="mb-2">Unlimited forms and surveys</li>
-                          <li class="mb-2">Unlimited fields</li>
-                          <li class="mb-2">Basic form creation tools</li>
-                          <li class="mb-0">Up to 2 subdomains</li>--}}
+                          <li class="mb-2" style="list-style: none;">{{$value->description}}</li>                          
                         </ul>
-                        <input type="radio" class="checkBox" id="package_{{$value->package_id}}" name="package_option" value="{{$value->package_id}}" style="display:none;" {{$value->client_package_id ? 'checked' : ''}} >
-                        <button class="btn d-grid w-100 {{$value->client_package_id ? 'remove_package btn-label-success' : 'select_package btn-primary'}}" data-id="{{$value->package_id}}">Select Package</button>
+                        <input type="radio" class="checkBox" id="package_{{$value->package_id}}" name="package_option" value="{{$value->package_id}}" style="display:none;" {{$checked}} >
+                        @if($value->package_id == 3)
+                          <button class="btn d-grid w-100 {{$value->client_package_id ? 'remove_package btn-label-success' : 'select_package btn-primary'}}" data-id="{{$value->package_id}}" style="display: inline-block !important;">{!!(($active_package) && ($active_package->package_id == $value->package_id)) ? '<i class="fa-solid fa-check"></i> Selected'  : '<i class="fa-light fa-plus"></i> Create' !!}  </button>
+                        @else
+                          <button class="btn d-grid w-100 {{$value->client_package_id ? 'remove_package btn-label-success' : 'select_package btn-primary'}}" data-id="{{$value->package_id}}" style="display: inline-block !important;">{!!(($active_package) && ($active_package->package_id == $value->package_id)) ? '<i class="fa-solid fa-check"></i> Selected'  : 'Select Package' !!}  </button>
+                        @endif
                       </div>
                     </div>
                   </div>
@@ -116,8 +126,9 @@
     e.preventDefault();
     var dataId = $(this).data('id');
     $('#package_'+dataId).prop("checked", true);
-    $(this).html('Selected');
+    $(this).html('<i class="fa-solid fa-check"></i> Selected');
 
+    $('.remove_package').html('Select Package');
     $('.remove_package').parent().parent().removeClass('border-primary');
     $('.remove_package').removeClass('remove_package').removeClass('btn-label-success').addClass('btn-primary').addClass('select_package');
     

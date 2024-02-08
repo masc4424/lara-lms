@@ -750,9 +750,16 @@ class ClientController extends Controller
   public function package(Request $request,$client_id)
   {
 
-    $this->data['PackageList'] = PackageModel::clientList($client_id);
-
     $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+
+    $this->data['user_info'] = \App\User::Where('client_id',$this->data['client_per_info']->client_id)->first();//dd($this->data['user_info']);
+    
+    $this->data['active_package'] = ClientPackageModel::where('client_id',$client_id)->first();//dd($this->data['active_package']);
+    if(is_null($this->data['user_info'])){
+      return redirect(Route('client.user',$client_id));
+    }
+
+    $this->data['PackageList'] = PackageModel::clientList($client_id);
 
     $this->data['active_tab'] = 3;
 
@@ -1048,13 +1055,17 @@ class ClientController extends Controller
   }     
 
   public function view($id){
+
+    $this->data['client_per_info'] = ClientModel::getPerInfo($id);
+    $this->data['user_info'] = \App\User::Where('client_id',$this->data['client_per_info']->client_id)->first();//dd($this->data['user_info']);
+    if(is_null($this->data['user_info'])){
+      return redirect(Route('client.user',$id));
+    }
+
     $this->data['cities'] = Allcity::all();
     $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
     $this->data['active_tab'] = 4;
-
-    $this->data['client_per_info'] = ClientModel::getPerInfo($id);
-    $this->data['user_info'] = \App\User::Where('client_id',$this->data['client_per_info']->client_id)->first();//dd($this->data['user_info']);
 
     $this->data['country']  = \App\Allcountry::where('id',$this->data['user_info']->country_id)->first();
     $this->data['state']   = \App\Allstate::where('id',$this->data['user_info']->state_id)->first();

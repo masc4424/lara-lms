@@ -44,11 +44,7 @@
           
           </div>
 
-          @if(permissionCheck(['exam_setup.exam.create']))
-          <button class="btn btn-primary waves-effect waves-light" >
-            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Upload") }}
-          </button>
-          @endif
+          
           
           
         </div>
@@ -69,6 +65,16 @@
         </thead>
       </table>
     </div>
+  </div>
+  <div class="col-12">
+        
+        @if(permissionCheck(['exam_setup.exam.create']))
+          <button class="btn btn-primary waves-effect waves-light mt-3 float-end" >
+            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Submit") }}
+          </button>
+          @endif
+
+        <a href="{{ route('bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Cancel</a>
   </div>
 </form>
 @endsection

@@ -61,7 +61,8 @@ class CourseModel extends Model
                     'cc.media_type_id',
                     'cc.media_title',
                     'mt.code',
-                    'csp.course_student_performance_id'
+                    'csp.performance_percentage',
+                    'csp.remaining_time'
                 ]);
     }
 
@@ -81,6 +82,10 @@ class CourseModel extends Model
                     })
                 ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
                 ->join('adm_mst_media_type as mt', 'cc.media_type_id', '=', 'mt.media_type_id')
+                ->leftJoin('adm_tran_course_student_performance as csp',function($join) use ($userId) {
+                    $join->on('csp.course_structure_content_session_id','cscs.course_structure_content_session_id')
+                    ->where('student_id', $userId);
+                })
                 ->where('cs.course_id', '=' ,$courseId)
                 ->where('cscs.course_structure_content_session_id', '=' ,$contentId)
                 ->first([
@@ -88,10 +93,12 @@ class CourseModel extends Model
                     'cc.media_content',
                     'cc.media_path',
                     'mt.code',
+                    'csp.performance_percentage',
+                    'csp.remaining_time'
                 ]);
     }
 
-    public Static function markCourseMaterialStatus($courseId, $contentId, $userId)
+    public Static function markCourseMaterialStatus($userId, $courseId, $contentId, $remainingTime=NULL)
     {
         $course_student = DB::table('adm_tran_course_student')
                             ->where('course_id', $courseId)
@@ -108,12 +115,15 @@ class CourseModel extends Model
                     'course_id' => $courseId,
                     'section_id' => $course_student_row->section_id,
                     'student_id' => $userId,
-                    'performance_percentage' => 100,
+                    'performance_percentage' => ($remainingTime == NULL || (int)$remainingTime == 0) ? 100 : 0,
+                    'remaining_time' => $remainingTime,
                     'created_by' => $userId
                 );
                 DB::table('adm_tran_course_student_performance')->insert($input_data);
             } else {
                 $input_data = array(
+                    'performance_percentage' => ($remainingTime == NULL || (int)$remainingTime == 0) ? 100 : 0,
+                    'remaining_time' => $remainingTime,
                     'updated_by' => $userId
                 );
                 $course_performance->update($input_data);
