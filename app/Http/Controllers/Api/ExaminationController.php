@@ -30,26 +30,33 @@ class ExaminationController extends BaseController
 			$examId = $request->examId; 
 			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
 			$contentId = $request->has('contentId') ? $request->get('contentId') : NULL;
-			//ExaminationModel::init_student_exam(Auth::User()->id,$examId);
+			ExaminationModel::init_student_exam(Auth::User()->id,$examId);
 			$examDetails = ExaminationModel::get_student_examination(Auth::User()->id,$examId);
 			if(!empty($examDetails))
 			{
+				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
+				$questionLists = ExaminationModel::prepare_examination_questions(Auth::User()->id,$examDetails->assign_exam_student_id);
+
+
+				return $this->sendResponse($questionLists,'', 'array');
+
+
 				if($examDetails->exam_type=='q') $examTypeName = 'Quiz';
 				else if($examDetails->exam_type=='a') $examTypeName = 'Assignment';
 				else $examTypeName = 'Exam';
 				$this->data = [
-					'examId' => $examDetails->id,
+					'examId' => $examDetails->examination_id,
 					'examStudentAssignedId' => $examDetails->assign_exam_student_id,
 					'examName' => $examDetails->exam_name,
 					'examType' => $examDetails->exam_type,
 					'examTypeName' => $examTypeName,
-					'examMethod' => 'Online',
-					'examTemplateType' => 'ns',
-					'scheduleType' => 'npt',
+					'examMethod' => ($examDetails->exam_method == 'on' ? 'Online' : 'Offline'),
+					'examTemplateType' => $examDetails->exam_template_type,
+					'scheduleType' => $examDetails->schedule_type,
 					'duration' => $examDetails->duration,
-					'totalQuestions' => '10',
-					'timeElapsed' => '0.00',
-					'totalTimeElapsed' => '0.00',
+					'durationPending' => $examDetails->duration_pending,
+					'timeElapsed' => $examDetails->time_elapsed,
+					'totalTimeElapsed' => $examDetails->total_time_elapsed,
 					'questionGroups' => [
 						[
 							'question_group_id' 	=> '1',

@@ -186,7 +186,7 @@ class CourseStructureHelper
                                     'contentName' => $content->media_title,
 									"contentType" => $content->code,
                                     'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
-                                    'contentRemaining' => $content->remaining_time
+                                    'contentRemaining' => (int)$content->remaining_time
                                 );
                             }
                         }
