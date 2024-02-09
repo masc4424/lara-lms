@@ -1745,8 +1745,8 @@ class BulkImportContoller extends Controller
           $input = $request->all();
           $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
-          $insertData['c3'] = $request->c3;
-          $insertData['c4'] = $request->c4;
+          $insertData['c3'] = date('Y-m-d', strtotime($request->c3));
+          $insertData['c4'] = date('Y-m-d', strtotime($request->c4));
           $insertData['c5'] = $request->c5;
           $insertData['c6'] = $request->c6;
          /* $insertData['c7'] = $request->c7;
