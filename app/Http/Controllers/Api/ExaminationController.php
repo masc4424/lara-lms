@@ -93,9 +93,9 @@ class ExaminationController extends BaseController
 								'isGroupQuestion' =>  $question->is_group_question,
 								'questionTitle' => $question->question_txt,
 								'questionHint' => $question->question_hint_txt,
-								'questionTotalMatchingOptions' => $questionTotalMatchingOptions,
+								'questionTotalMatchingOptions' => (int)$questionTotalMatchingOptions,
 								'questionMatchingOptions' => $questionMatchingOptions,
-								'questionTotalOptions' => $questionTotalOptions,
+								'questionTotalOptions' => (int)$questionTotalOptions,
 								'questionOptions' => $questionOptions
 							);
 							$totalQuestions++;
@@ -123,6 +123,7 @@ class ExaminationController extends BaseController
 					'scheduleType' => $examDetails->schedule_type,
 					'duration' => $examDetails->duration,
 					'durationPending' => $examDetails->duration_pending,
+					'examInstruction' => $examDetails->instruction,
 					'timeElapsed' => $examDetails->time_elapsed,
 					'totalTimeElapsed' => $examDetails->total_time_elapsed,
 					'questionGroups' => $questionGroupLists
