@@ -255,7 +255,7 @@ use Carbon\Carbon;
 
               </small>
               </td>
-              <td>All</td>
+              <td>{{$value->p_name}}</td>
               <td>{{$value->c_title}}</td>
               <td>{{$value->section_name}}</td>
               <td><span class="badge  bg-label-success">Active</span></td>
