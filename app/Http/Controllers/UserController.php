@@ -821,7 +821,7 @@ class UserController extends Controller
         {
           DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Profile')]));
-          return redirect()->route('user.my_profile');
+          return redirect()->route('admin.index');
         }
         else
         {
