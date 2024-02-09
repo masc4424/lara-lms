@@ -155,5 +155,5 @@
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/page/bulk_import.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/bulk_import_new.js?v=".time())}}'></script>
 @endsection

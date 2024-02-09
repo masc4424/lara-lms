@@ -1020,7 +1020,18 @@ return [
     'ShowFilesquestion'=>'Show Files Question',
     'Rows'=>'Rows',
     'Errors'=>'Errors',
-    'Uploaded'=>'Uploaded'
+    'Uploaded'=>'Uploaded',
+    'active_course'=>'Active Course',
+    'course_master'=>'Course Master',
+    'program'=> 'Program',
+    'student'=> 'Student',
+    'teacher'=> 'Teacher',
+    'staff'=> 'Staff'
+    
+    
+     
+     
+    
 
     
 
