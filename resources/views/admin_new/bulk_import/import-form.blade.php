@@ -5,7 +5,7 @@
         <div class="row">
 
           @if($slug == 'staff')
-          <div class="col-md-12 mb-2">
+     <!--     <div class="col-md-12 mb-2">
              <label class="form-label" for="formValidationName">{{ __('adminstaticword.SelectRole') }} @if($required_role) <span class="text-danger">*</span> @endif</label>
             <div class="form-group">
               <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" required>
@@ -15,12 +15,12 @@
                 @endforeach
               </select>
             </div>
-          </div>
+          </div> !-->
 
           <div class="col-md-6 mb-2">             
              <div class="mb-3">
                 <label for="formFile" class="form-label">Download Template</label>
-                <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+                <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['staff'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
             </div>
           </div>
           @else
