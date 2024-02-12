@@ -71,11 +71,17 @@ class BulkImportContoller extends Controller
       
       })
       ->where('roles.name','!=',$client_id)
+      ->where('roles.student_specific','n')
+      ->where('roles.student_specific','n')
       ->select('roles.id','roles.is_active','roles.system_create')
       ->selectRaw("cr.role_name as role_name")
       ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
       ->get();      
       /*End Role DROPDOWN*/
+
+      // echo "<pre>";
+      // print_r($roles);
+      // echo "</pre>";dd();
 
       //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
       
