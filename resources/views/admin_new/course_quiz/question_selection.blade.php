@@ -25,7 +25,7 @@
           <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
           <input type="hidden" name="cid" value="{{$cid}}">
           <input type="hidden" name="lid" value="{{$lid}}">
-          <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate Quiz</button>
+          <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate Assignments</button>
         </form>
       </div>
     </div>
