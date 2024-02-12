@@ -446,7 +446,7 @@ class CourseController extends Controller
               $is_save_data = Course::insert($saveData);
 
               DB::commit();
-              return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$programs_details->name])]);
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$programs_details->name]),'redirect'=>route('course.index')]);
 
 
             }
