@@ -1,6 +1,9 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', 'javascript:void(0);')
-@section('parent_title', 'Users')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 
@@ -31,7 +34,7 @@
 
         
       @if(permissionCheck(['student.delete','All Permission']) || permissionCheck(['user.delete','All Permission']) || permissionCheck(['adminteacher.delete','All Permission']))
-        <form method="post" class="form-delete-all" action="{{route('user.delete_all')}}" data-title="{{ $title }}">
+        <form method="post" class="form-delete-all d-none" action="{{route('user.delete_all')}}" data-title="{{ $title }}">
           {{ csrf_field() }}
           <button type="submit" class="btn btn-label-danger waves-effect waves-light remove-user">
             <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ $title }}
@@ -39,14 +42,16 @@
         </form>
       @endif
 
-
       @if($route_create != null)
-        <a href="{{ $route_create }}" class="btn btn-primary waves-effect waves-light">
+        <a href="{{ $route_create }}" class="btn btn-primary waves-effect waves-light" 
+          data-bs-toggle="popover"
+          data-bs-placement="bottom"
+          data-bs-content='Click on <b><i class="ti ti-plus"></i> {{ $title }}</b> button to add {{ $title }} in this organization'
+          title='{{ __("adminstaticword.Add") }} {{ $title }}'>
           <i class="ti ti-plus me-1"></i>{{ $title }}
         </a>
       @endif
-
-      
+      <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm',strtolower($title))}}" data-title="Bulk Import - {{$title}}"><i class="ti ti-upload me-1"></i> Bulk Upload</button>
       </div>
     </div>
   </div>
