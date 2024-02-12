@@ -773,6 +773,8 @@ class StudentExaminationController extends Controller
 
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 
+            //dd($this->data['examination_question_groups']);
+
 
            
             $section_details = array();

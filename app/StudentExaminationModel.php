@@ -670,6 +670,7 @@ class StudentExaminationModel extends Model
 		,off_line_question_sl ASC
 		*/
 		ORDER BY
+		ecd.examination_configuration_details_id,
 		sl_no,
 		lebel_order_no,
 		CASE WHEN ateq.position_order is null then ateq.examination_question_id else ateq.position_order END ASC;
@@ -703,7 +704,7 @@ class StudentExaminationModel extends Model
 			->where('stud_exm.examination_id', '=', $assign_exam_student_id)
 			->whereNotNull('stud_exm.examination_configuration_details_id')
 			->groupby('stud_exm.examination_configuration_details_id')
-			->orderBy('stud_exm.examination_question_id')
+			->orderBy('stud_exm.examination_configuration_details_id')
 			->get(['ques_grp.examination_configuration_details_id','ques_grp.group_name','ques_grp.duration_in_minutes']);
 	}
 }
