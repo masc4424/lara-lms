@@ -148,7 +148,13 @@ class StudentController extends Controller
           $this->data['route_create'] = route('student.create');
         } else {
           $this->data['route_create'] = null;
-        }        
+        }
+        
+        if(permissionCheck(['bulkimport','All Permission'])){
+          $this->data['bulk_import'] = true;
+        } else {
+          $this->data['bulk_import'] = false;
+        }
 
         $this->data['route_change_status'] = route('adminteacher.change_status');
         $this->data['is_student'] = true;

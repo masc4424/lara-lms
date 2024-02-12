@@ -1,9 +1,6 @@
 @extends(view_admin.'/layouts.master')
-
 @section('parent_title', __('adminstaticword.Curriculum'))
 @section('parent_url', __('#'))
-
-
 @section('title', __('adminstaticword.Course').' '.__('adminstaticword.Master'))
 @section('body')
 
@@ -30,19 +27,16 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Course')}}</h5>
-      <div class="float-end">
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
 
-    {{--  <a href="javascript:void(0);" class="btn btn-outline-primary waves-effect form-open" data-action="#" data-title="{{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Course') }}">
-        <i class="ti ti-upload me-1"></i>{{ __("adminstaticword.Bulk") }} {{ __("adminstaticword.Upload") }} {{ __("adminstaticword.Course") }}
-      </a>  !--}}
-
-      @if(permissionCheck(['course-mst.create']))
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course-mst.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Course') }}">
-        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Course") }}
-      </a>
-      @endif
-
-
+        @if(permissionCheck(['course-mst.create']))
+        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course-mst.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Course') }}">
+          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Course") }}
+        </a>
+        @endif
+        @if(permissionCheck(['bulkimport','All Permission']))
+          <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_master')}}" data-title='Bulk Import - {{ __("adminstaticword.course_master") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
+        @endif
       </div>
     </div>
   </div>

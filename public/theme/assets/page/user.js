@@ -27,7 +27,7 @@ $(function () {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
           },
           checkboxes: {
-            selectRow: true,
+            selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },

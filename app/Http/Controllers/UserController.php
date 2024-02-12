@@ -131,6 +131,12 @@ class UserController extends Controller
         } else {
           $this->data['route_create'] = null;
         }
+
+        if(permissionCheck(['bulkimport','All Permission'])){
+          $this->data['bulk_import'] = true;
+        } else {
+          $this->data['bulk_import'] = false;
+        }
         
 
         $this->data['route_change_status'] = route('user.change_status');
