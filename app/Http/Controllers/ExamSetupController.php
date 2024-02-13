@@ -2613,7 +2613,10 @@ class ExamSetupController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Examination')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>'Examination']));
+
+           // Session::flash('success',trans('flash.AddedSuccessfully'));
             return redirect(Route('exam_setup'));
           }
          
