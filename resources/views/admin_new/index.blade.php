@@ -184,7 +184,7 @@ use Carbon\Carbon;
               <th>Program</th>
               <th>Course</th>
               <th>{{ __('adminstaticword.Status') }}</th>
-              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+             
             </tr>
           </thead>
           <tbody>
@@ -235,7 +235,7 @@ use Carbon\Carbon;
               <th>Course</th>
               <th>Section</th>
               <th>{{ __('adminstaticword.Status') }}</th>
-              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+             
             </tr>
           </thead>
           <tbody>
@@ -258,8 +258,15 @@ use Carbon\Carbon;
               <td>{{$value->p_name}}</td>
               <td>{{$value->c_title}}</td>
               <td>{{$value->section_name}}</td>
-              <td><span class="badge  bg-label-success">Active</span></td>
-              <td></td>
+              <td>
+
+                @if($value->is_active == 'y')
+                  <span class="badge  bg-label-success">Active</span>
+                @else
+                  <span class="badge  bg-label-danger">Inactive</span>
+                @endif
+              </td>
+              
             </tr>
             @endforeach
           </tbody>
@@ -338,11 +345,11 @@ use Carbon\Carbon;
     // --------------------------------------------------------------------
     if (dt_multilingual_table.length) {
       var table_language = dt_multilingual_table.DataTable({
-        order: [[ 0, 'desc' ]],
+        order: [[ 1, 'desc' ]],
         columnDefs: [
           {
             // Actions
-            targets: -1,
+      /*      targets: -1,
             title: 'Actions',
             orderable: false,
             searchable: false,
@@ -358,7 +365,7 @@ use Carbon\Carbon;
                 '</div>' +
                 '</div>'
               );
-            }
+            }*/
           }
         ],
       });
