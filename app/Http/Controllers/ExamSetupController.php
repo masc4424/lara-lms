@@ -989,7 +989,7 @@ class ExamSetupController extends Controller
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
 				}
 				DB::commit();
-        return redirect()->back();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Scheduled',['module'=>__('adminstaticword.Exam')]), 'success_details'=> trans('flash.ScheduledSuccessfully',['title'=>__('adminstaticword.Exam'),'date'=>date('d/m/Y', strtotime($request->start_time))])]);
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 

@@ -131,7 +131,7 @@ use Carbon\Carbon;
                     @if(($current_time > $start_time) && ($current_time < $end_time) && ($value->routine_type == 'on'))
                       <td>
 
-                        <a class="btn btn-warning waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join</a>
+                        <a class="btn btn-warning waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
 
                       </td>
 
@@ -201,7 +201,7 @@ use Carbon\Carbon;
   
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
     <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
-    <label style="margin-top:40px;"><b>Upcoming Task</b></label>
+    <label><b>Upcoming Task</b></label>
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
     @foreach($upcoming_task as $key=>$value)

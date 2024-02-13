@@ -14,12 +14,12 @@ $(function () {
       columns: [
         {data: 'title', name: 'title', width: '20%'},
         {data: 'created_by', name: 'created_by', width: '15%'},
-        {data: 'course_title', name: 'course_title', width: '15%'},        
-        {data: 'section_name', name: 'section_name', width: '15%'},
-        {data: 'publish_on', name: 'publish_on', width: '15%'},
-        {data: 'expires_on', name: 'expires_on', width: '15%'},
+        {data: 'course_title', name: 'course_title', width: '20%'},        
+        {data: 'section_name', name: 'section_name', width: '20%'},
+      //  {data: 'publish_on', name: 'publish_on', width: '15%'},
+      //  {data: 'expires_on', name: 'expires_on', width: '15%'},
         // {data: 'is_active', name: 'is_active', width: '20%'},
-        {data: 'action', name: 'action', width: '5%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
        // {
@@ -39,7 +39,7 @@ $(function () {
           // }
       //  },
         { 
-          targets: 6, 
+          targets: 4, 
           orderable:  false
         }
       ],

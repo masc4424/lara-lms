@@ -319,9 +319,10 @@ class AdminController extends Controller
                       ->join('users as u','u.id','ca.created_by')
                       ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
                       ->leftJoin('courses as c','c.id','ca.course_id')
+                      ->leftJoin('adm_mst_program as p','p.program_id','ca.program_id')
                       ->where('ca.client_id', Auth::User()->client_id)
                      
-                      ->select('ca.*','s.name as section_name','c.title as c_title')
+                      ->select('ca.*','s.name as section_name','c.title as c_title','p.name as p_name')
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
                       ->orderBy('ca.announcements_id', 'desc')
                     ->get();

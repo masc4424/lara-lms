@@ -266,7 +266,7 @@ class ExaminationModel extends Model
 			->whereNotNull('stud_exm.examination_configuration_details_id')
 			->groupby('stud_exm.examination_configuration_details_id')
 			->orderBy('stud_exm.sequence_number')
-			->get(['ques_grp.examination_configuration_details_id','ques_grp.group_name','ques_grp.duration_in_minutes']);
+			->get(['ques_grp.examination_configuration_details_id','ques_grp.group_name','ques_grp.duration_in_minutes','ques_grp.total_marks','ques_grp.max_attempt_question']);
 	}
 
 	public Static  function prepare_examination_questions($student_id,$assign_exam_student_id)

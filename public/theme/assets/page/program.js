@@ -15,7 +15,7 @@ $(function () {
         {data: 'program_id', width: '5%'},
         {data: 'name', name: 'name', width: '25%'},
         {data: 'is_active', name: 'is_active', width: '20%'},
-        //{data: 'terms', name: 'terms', width: '30%'},
+        {data: 'terms', name: 'terms', width: '30%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -63,7 +63,7 @@ $(function () {
   $(document).on('click', '#search', function() {
   config.data = {
     name: $('#name').val(),
-  
+    status : $('#status').val(),
     datatable:true
   };
   loadDT(dt_ajax_table, config);
@@ -111,9 +111,10 @@ $(function () {
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
 
-
-
-   // validation
+  loadSelect2();
+  loadPophover();
+  
+  // validation
   $.validator.setDefaults({
     submitHandler: function(form){
       var data = $(form).serialize();
