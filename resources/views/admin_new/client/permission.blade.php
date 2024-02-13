@@ -45,6 +45,8 @@
               <input type="hidden" name="role_id" id="role_id" value="{{$getUperInfo->role}}">
               
               <div id="accordionPayment" class="accordion">
+
+
                 @foreach($package_model as $key=>$value)
                   <div class="card accordion-item">
                     <h2 class="accordion-header">
@@ -58,6 +60,8 @@
                           if(Auth::user()->client_id ==1)
                           {
                             $parent_label = GetPermissionLabeHelperl::paprentLabel($value->module_id,$client_per_info->client_id);
+
+                            //dd($parent_label);
                           }
                           else
                           {
