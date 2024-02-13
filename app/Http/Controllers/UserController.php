@@ -131,6 +131,12 @@ class UserController extends Controller
         } else {
           $this->data['route_create'] = null;
         }
+
+        if(permissionCheck(['bulkimport','All Permission'])){
+          $this->data['bulk_import'] = true;
+        } else {
+          $this->data['bulk_import'] = false;
+        }
         
 
         $this->data['route_change_status'] = route('user.change_status');
@@ -821,7 +827,7 @@ class UserController extends Controller
         {
           DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Profile')]));
-          return redirect()->route('user.my_profile');
+          return redirect()->route('admin.index');
         }
         else
         {

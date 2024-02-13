@@ -446,7 +446,7 @@ class CourseController extends Controller
               $is_save_data = Course::insert($saveData);
 
               DB::commit();
-              return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$programs_details->name])]);
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$programs_details->name]),'redirect'=>route('course.index')]);
 
 
             }
@@ -945,7 +945,7 @@ class CourseController extends Controller
                                     ->where('cu.client_id',Auth::user()->client_id)
                                     ->where('cu.course_id',$id)
                                     ->groupBy('cu.section_id')
-                                    ->select(['cu.course_user_id','cu.section_id','sec.name'])
+                                    ->select(['cu.course_user_id','cu.section_id','sec.name','users.role'])
                                     ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
     $section_count = $course_sections->count();
     $this->data['course_sections'] = $course_sections->get();

@@ -805,7 +805,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/getBulkImportSubmit_ONE','BulkImportContoller@getBulkImportSubmit_ONE')->name('bulkimport.getBulkImportSubmit_ONE');
 
             Route::any('/blukexport/exporturl','BulkImportContoller@getexporturl')->name('blukexport.getexporturl');
-            Route::any('/blukexport/{slug}/{role}','BulkImportContoller@export')->name('blukexport.export');
+            Route::any('/blukexport/{slug}/{role?}','BulkImportContoller@export')->name('blukexport.export');
 
             Route::any('/bulk_academic_structure/level/{id}','BulkImportContoller@bulk_level_list')->name('bulk_academic_structure.level.index')->where('id', '[0-9]+');
 

@@ -93,6 +93,8 @@ class ExaminationController extends BaseController
 								'isGroupQuestion' =>  $question->is_group_question,
 								'questionTitle' => $question->question_txt,
 								'questionHint' => $question->question_hint_txt,
+								'questionPositiveMarks' => $question->weightage,
+								'questionNegetiveMarks' => $question->negative_marks,
 								'questionTotalMatchingOptions' => (int)$questionTotalMatchingOptions,
 								'questionMatchingOptions' => $questionMatchingOptions,
 								'questionTotalOptions' => (int)$questionTotalOptions,
@@ -105,6 +107,8 @@ class ExaminationController extends BaseController
 						'questionGroupId' => $questionGroup->examination_configuration_details_id,
 						'groupName' => $questionGroup->group_name,
 						'groupDuration' => ($examDetails->exam_template_type=='st') ? $questionGroup->duration_in_minutes : NULL,
+						'totalMarks' => $questionGroup->total_marks,
+						'maxQuestionAttempt' => $questionGroup->max_attempt_question,
 						'totalQuestions'=> $totalQuestions,
 						'questionLists' => $questionLists
 					);
@@ -119,11 +123,14 @@ class ExaminationController extends BaseController
 					'examType' => $examDetails->exam_type,
 					'examTypeName' => $examTypeName,
 					'examMethod' => ($examDetails->exam_method == 'on' ? 'Online' : 'Offline'),
+					'examStartTime' => $examDetails->start_time,
+					'examEndTime' => $examDetails->end_at,
 					'examTemplateType' => $examDetails->exam_template_type,
 					'scheduleType' => $examDetails->schedule_type,
 					'duration' => $examDetails->duration,
 					'durationPending' => $examDetails->duration_pending,
 					'examInstruction' => $examDetails->instruction,
+					'totalMarks' => $examDetails->total_marks,
 					'timeElapsed' => $examDetails->time_elapsed,
 					'totalTimeElapsed' => $examDetails->total_time_elapsed,
 					'questionGroups' => $questionGroupLists

@@ -71,11 +71,17 @@ class BulkImportContoller extends Controller
       
       })
       ->where('roles.name','!=',$client_id)
+      ->where('roles.student_specific','n')
+      ->where('roles.student_specific','n')
       ->select('roles.id','roles.is_active','roles.system_create')
       ->selectRaw("cr.role_name as role_name")
       ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
       ->get();      
       /*End Role DROPDOWN*/
+
+      // echo "<pre>";
+      // print_r($roles);
+      // echo "</pre>";dd();
 
       //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
       
@@ -1031,7 +1037,7 @@ class BulkImportContoller extends Controller
        $this->data['slug'] = $slug;
        $this->data['select_validation'] = $select_validation;
 
-        $this->data['title'] = 'Bulk import ' . $slug . ' configuration';
+        $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
@@ -1265,7 +1271,7 @@ class BulkImportContoller extends Controller
     die;
   }
 
-  public function export($slug,$role)
+  public function export($slug,$role = null)
   {
    
       ob_end_clean(); 
@@ -1274,9 +1280,31 @@ class BulkImportContoller extends Controller
       
       if($slug=='staff')
       {
-        $role=array($role);
+
+        $client_id = Auth::User()->client_id;      
+        $roles = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
+        ->where(function($join) use($client_id){
+        $join->where('roles.client_id', '=' , Auth::User()->client_id);
+        
+        })
+        ->where('roles.name','!=',$client_id)
+        ->where('roles.student_specific','n')
+        ->where('roles.student_specific','n')
+        ->select('roles.id','roles.is_active','roles.system_create')
+        ->selectRaw("cr.role_name as role_name")
+        ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
+        ->get();
+
+        $role_arr = array();
+        foreach($roles as $roles_val)
+        { 
+           $role_arr[]=$roles_val->role_name;
+        } 
+
+
+       // $role=array($role);
         $file_name="staff.xlsx";
-        return Excel::download(new UserExport($role), $file_name);
+        return Excel::download(new UserExport($role_arr), $file_name);
       }
       else if($slug=='teacher')
       {
@@ -1745,8 +1773,8 @@ class BulkImportContoller extends Controller
           $input = $request->all();
           $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
-          $insertData['c3'] = $request->c3;
-          $insertData['c4'] = $request->c4;
+          $insertData['c3'] = date('Y-m-d', strtotime($request->c3));
+          $insertData['c4'] = date('Y-m-d', strtotime($request->c4));
           $insertData['c5'] = $request->c5;
           $insertData['c6'] = $request->c6;
          /* $insertData['c7'] = $request->c7;

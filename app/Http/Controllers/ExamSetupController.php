@@ -69,7 +69,7 @@ class ExamSetupController extends Controller
     if ($request->ajax()) {
 
 
-
+      $current_datetime = date('Y-m-d H:i:s');
       $examType = $request->exam_type;
       $examinations = ExaminationModel::leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
       ->leftJoin('users','users.id','aet.teacher_id')
@@ -120,13 +120,18 @@ class ExamSetupController extends Controller
 																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
 																        }
 																      }
+                                      else
+                                      {
+                                        $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+                                      }
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
-     
+    // dd($examinations);
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -989,7 +994,7 @@ class ExamSetupController extends Controller
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
 				}
 				DB::commit();
-        return redirect()->back();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Scheduled',['module'=>__('adminstaticword.Exam')]), 'success_details'=> trans('flash.ScheduledSuccessfully',['title'=>__('adminstaticword.Exam'),'date'=>date('d/m/Y', strtotime($request->start_time))])]);
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
@@ -2613,7 +2618,10 @@ class ExamSetupController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Examination')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>'Examination']));
+
+           // Session::flash('success',trans('flash.AddedSuccessfully'));
             return redirect(Route('exam_setup'));
           }
          

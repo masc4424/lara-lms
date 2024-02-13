@@ -46,7 +46,7 @@
   @if(permissionCheck(['step_of_lms_list']))
     <li class="menu-item {{ Nav::hasSegment('data_information') }}">
       <a href="{{route('data_information.index')}}" class="menu-link">
-        <i class="menu-icon tf-icons ti ti-settings"></i>
+        <i class="menu-icon tf-icons ti ti-list-check"></i>
         <div data-i18n="{{ __('adminstaticword.data_information') }}">{{ __('adminstaticword.data_information') }}</div>
       </a>
     </li>

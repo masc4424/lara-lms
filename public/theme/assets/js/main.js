@@ -1280,11 +1280,14 @@ function loadPlayer()
 
 function loadPophover()
 {
-  const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
-  const popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
-    return new bootstrap.Popover(popoverTriggerEl);
+  // const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+  // const popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+  //   return new bootstrap.Popover(popoverTriggerEl);
+  // });
+  $('[data-bs-toggle="popover"]').popover({ 
+    trigger: "hover",
+    html:true
   });
-  //popoverList.popover('hide');
 }
 
 function ajaxError(msg) {
