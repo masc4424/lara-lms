@@ -279,13 +279,18 @@ use Carbon\Carbon;
         <div class="card mt-2">
           <div class="card-body">
             <div class="dropdown">
-              <button class="btn p-0 show float-end" type="button" id="salesByCountryTabs" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+              <button class="btn p-0 show float-end card-close" type="button" id="salesByCountryTabs" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                 <i class="ti ti-x ti-sm text-muted"></i>
               </button>
             </div>
             <ul class="p-0 m-0">
-              <li class="d-flex align-items-center">
-                <img src="{{asset(theme.'assets/img/avatars/1.png')}}" alt="User" class="rounded-circle me-3" width="34">
+              <li class="d-flex align-items-center align-items-md-stretch">
+                @if(!empty($value->user_img) && file_exists(AWS_PATH.'/profile_img/'.$value->user_img))
+                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value->user_img}}" alt="{{$value->full_name}}" class="rounded-circle me-3" width="34" height="34">
+                @else
+                  <img src="{{ Avatar::create($value->full_name)->toBase64() }}" alt="{{$value->full_name}}" class="rounded-circle me-3" width="34" height="34">
+                @endif
+                <!-- <img src="{{asset(theme.'assets/img/avatars/1.png')}}" alt="User" class="rounded-circle me-3" width="34"> -->
                 <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
                   <div class="me-2">
                     <div class="d-flex align-items-center">
