@@ -1,3 +1,5 @@
+
+
 @extends(view_admin.'/layouts.master')
 @section('parent_url', route('role.index'))
 @section('parent_title', __('adminstaticword.RolesAndPermissions'))
@@ -65,7 +67,7 @@
               <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="detail" disabled="disabled" maxlength="128">@if(!empty($getPerInfo->detail)) {{$getPerInfo->detail}} @endif</textarea>
             </div>
           </div>
-          <div class="col-md-12">
+          <div class="col-md-6">
             <label class="switch">
               <input type="checkbox" class="switch-input" name="is_student_specific" value="y" disabled="disabled" {{(!empty($getPerInfo->student_specific) && $getPerInfo->student_specific == 'y') ? 'checked' : ''}}>
               <span class="switch-toggle-slider">
@@ -75,6 +77,19 @@
               <span class="switch-label">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Specific') }} ?</span>
             </label>
           </div>
+
+          <div class="col-md-6">
+            <label class="switch">
+              <input type="checkbox" class="switch-input" name="is_teacher_spacific" value="y" disabled="disabled" {{(!empty($getPerInfo->is_teacher_spacific) && $getPerInfo->is_teacher_spacific == 'y') ? 'checked' : ''}}>
+              <span class="switch-toggle-slider">
+                <span class="switch-on"></span>
+                <span class="switch-off"></span>
+              </span>
+              <span class="switch-label">{{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Specific') }} ?</span>
+            </label>
+          </div>
+
+
         </div>
       </div>
       <div class="col-12">
@@ -95,7 +110,9 @@
             {{$value->name}}
           </button>
         </h2>
-        @php $parent_label = GetPermissionLabeHelperl::paprentLabelRole($value->module_id,$client_role,$getPerInfo->id); @endphp
+        @php $parent_label = GetPermissionLabeHelperl::paprentLabelRole($value->module_id,$client_role,$getPerInfo->id);
+ 
+        @endphp
         <div id="accordionWithIcon-{{$key}}" class="accordion-collapse collapse show" style="">
           <div class="accordion-body">
             <div class="table-basic">

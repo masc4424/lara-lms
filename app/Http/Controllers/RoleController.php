@@ -41,7 +41,7 @@ class RoleController extends Controller
 
   public function index(Request $request)
   {
-
+   
     $client_id = Auth::User()->client_id;
     if ($request->ajax()) {
       $programs = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
@@ -240,9 +240,22 @@ class RoleController extends Controller
           $insertId = $data->client_role_id;
           if($insertId)
           {
-            $role = RoleModel::create(['name' => $spatie_unique_name, 'detail' => $request->detail, 'guard_name'=>'web','system_create'=>'n','client_id'=>Auth::User()->client_id,'client_role_id'=>$insertId,'student_specific'=>!empty($request->is_student_specific) ? $request->is_student_specific : 'n']);
+            $role = RoleModel::create(
+              [
+                'name' => $spatie_unique_name, 
+                'detail' => $request->detail, 
+                'guard_name'=>'web',
+                'system_create'=>'n',
+                'client_id'=>Auth::User()->client_id,
+                'client_role_id'=>$insertId,
+                'student_specific'=>!empty($request->is_student_specific) ? $request->is_student_specific : 'n',
+                'is_teacher_spacific'=>!empty($request->is_teacher_specific) ? $request->is_teacher_specific : 'n'
+              ]);
+
+          
             $role->save();
             DB::commit();
+            
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Role')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->role_name]));
             return redirect(Route('role.edit', $role->id));
@@ -255,7 +268,7 @@ class RoleController extends Controller
           }
         }
         catch(\Throwable  $e){ 
-     
+          
           DB::rollback(); 
           Session::flash('error',trans('flash.AddErorr'));
           return redirect(Route('role.index'));
@@ -272,7 +285,7 @@ class RoleController extends Controller
   public function edit(Request $request,$role_id)
   {
 
-   
+    
     $this->data['getPerInfo'] = ClientRoleModel::getPerInfo($role_id);
     if($request->isMethod('post')){
       $validator = Validator::make($request->all(), [
@@ -289,11 +302,31 @@ class RoleController extends Controller
           'updated_by'=>Auth::User()->id
         ];
         $saveClientRole->update($saveData);
-        $data = Role::where('client_role_id',$this->data['getPerInfo']->client_role_id)->first();
-        $data->update(['detail' => $request->detail,'student_specific'=>$request->is_student_specific]);
-        if($saveClientRole->client_role_id)
+        $data = RoleModel::where('client_role_id',$this->data['getPerInfo']->client_role_id)->first();
+
+        //dd($data);
+
+
+        $is_update = RoleModel::where('id',$data->id)->update(
+          [
+            'detail' => $request->detail,
+            'student_specific'=>$request->is_student_specific ? $request->is_student_specific : 'n' ,
+            'is_teacher_spacific'=>$request->is_teacher_spacific ?  $request->is_teacher_spacific : 'n'
+          ]
+        );
+
+        //dd($is_update);
+
+        // dd( [
+        //     'detail' => $request->detail,
+        //     'student_specific'=>$request->is_student_specific ? $request->is_student_specific : 'n' ,
+        //     'is_teacher_specific'=>$request->is_teacher_spacific ?  $request->is_teacher_spacific : 'n'
+        //   ]);
+
+        if($saveClientRole->client_role_id || $is_update)
         {
           DB::commit();
+
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Role')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$saveClientRole->role_name]));
           return redirect(Route('role.edit', $data->id));
@@ -306,7 +339,7 @@ class RoleController extends Controller
       }
       catch(\Throwable  $e){ 
         
-       
+        dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('role.index'));
@@ -950,104 +983,104 @@ class RoleController extends Controller
     }
   }
 
-public function permissionAdd_avik($role_id, $permission_id)
-{
-  $input['role_id'] = $role_id;
-  $input['permission_id'] = $permission_id;
-  $isExist = RoleHasPermissionsModel::where(['permission_id'=>$permission_id,'role_id'=>$role_id])->exists();
-  if(!$isExist)
+  public function permissionAdd_avik($role_id, $permission_id)
   {
-    RoleHasPermissionsModel::insert($input);
-    $parent_id = PermissionsModel::where('id',$permission_id)->first()->parents_id;
-    /*give parent permission on this role*/
-    if(!RoleHasPermissionsModel::where(['permission_id'=>$parent_id,'role_id'=>$role_id])->exists())
+    $input['role_id'] = $role_id;
+    $input['permission_id'] = $permission_id;
+    $isExist = RoleHasPermissionsModel::where(['permission_id'=>$permission_id,'role_id'=>$role_id])->exists();
+    if(!$isExist)
     {
-      $input['permission_id'] = $parent_id;
-      $input['role_id'] = $role_id;
-      $insertId = RoleHasPermissionsModel::insert($input);
+      RoleHasPermissionsModel::insert($input);
+      $parent_id = PermissionsModel::where('id',$permission_id)->first()->parents_id;
+      /*give parent permission on this role*/
+      if(!RoleHasPermissionsModel::where(['permission_id'=>$parent_id,'role_id'=>$role_id])->exists())
+      {
+        $input['permission_id'] = $parent_id;
+        $input['role_id'] = $role_id;
+        $insertId = RoleHasPermissionsModel::insert($input);
+      }
     }
   }
-}
 
 
-public function permissionAdd(Request $request)
-{
-
-    
-
-    DB::beginTransaction();
-    try {
-
-      $input['permission_id'] = $request->permission_id;
-      $input['role_id'] = $request->role_id;
-
+  public function permissionAdd(Request $request)
+  {
 
       
 
-      $insertId = RoleHasPermissionsModel::insert($input);
+      DB::beginTransaction();
+      try {
 
-      /*get parent id*/
-
-      $parent_id = PermissionsModel::where('id',$request->permission_id)->first()->parents_id;
-
-
-      /*check parent have permission on role*/
-      $haveParentpermission = RoleHasPermissionsModel::where(['permission_id'=>$parent_id,'role_id'=>$request->role_id])->count();
-
-      /*give parent permission on this role*/
-      if($haveParentpermission==0)
-      {
-
-        $input['permission_id'] = $parent_id;
+        $input['permission_id'] = $request->permission_id;
         $input['role_id'] = $request->role_id;
 
 
-
+        
 
         $insertId = RoleHasPermissionsModel::insert($input);
 
-      }
+        /*get parent id*/
+
+        $parent_id = PermissionsModel::where('id',$request->permission_id)->first()->parents_id;
 
 
-  
+        /*check parent have permission on role*/
+        $haveParentpermission = RoleHasPermissionsModel::where(['permission_id'=>$parent_id,'role_id'=>$request->role_id])->count();
 
-
-
-
-      if($insertId)
-      {
-
-        
-
-        DB::commit();
-
-
-        if($request->ajax())
+        /*give parent permission on this role*/
+        if($haveParentpermission==0)
         {
-          return true;
+
+          $input['permission_id'] = $parent_id;
+          $input['role_id'] = $request->role_id;
+
+
+
+
+          $insertId = RoleHasPermissionsModel::insert($input);
+
+        }
+
+
+    
+
+
+
+
+        if($insertId)
+        {
+
+          
+
+          DB::commit();
+
+
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.AddedSuccessfully'));
+            return redirect(Route('client.accessPermission',$client_id));
+          }
         }
         else
         {
-          Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('client.accessPermission',$client_id));
+          return false;
         }
+
+
       }
-      else
-      {
+      catch(\Throwable  $e){ 
+     
+        DB::rollback(); 
         return false;
       }
 
 
-    }
-    catch(\Throwable  $e){ 
-   
-      DB::rollback(); 
-      return false;
-    }
 
-
-
-}
+  }
 
   public function permissionRemove_Avik($role_id, $permission_id)
   {
