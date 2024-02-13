@@ -1,7 +1,11 @@
 @extends(view_admin.'/layouts.master')
 @section('title', $title)
 @section('body')
-
+<style type="text/css">
+  div.dataTables_filter input.form-control {
+    width: 260px !important;
+}
+</style>
 <div class="accordion stick-top accordion-bordered" id="courseContent">
   <div class="accordion-item mb-1 {{request()->_token ? 'Active' : ''}}">
     <div class="accordion-header" id="headingTwo">
