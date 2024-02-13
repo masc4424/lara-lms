@@ -1037,7 +1037,7 @@ class BulkImportContoller extends Controller
        $this->data['slug'] = $slug;
        $this->data['select_validation'] = $select_validation;
 
-        $this->data['title'] = 'Bulk import ' . $slug . ' configuration';
+        $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;

@@ -1,5 +1,9 @@
 @extends(view_admin.'/layouts.master')
-
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{ route('bulkimport.index') }}">Bulk Action</a> 
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 
@@ -26,7 +30,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{$title}}</h5>
+      <h5 class="card-header">{{ $title }}</h5>
     </div>
   </div>
 </div>
