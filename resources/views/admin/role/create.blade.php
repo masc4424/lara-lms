@@ -116,7 +116,7 @@
 
 
 
-                <div class="col-md-6">
+                <div class="col-md-3">
                   <label for="is_student_specific">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Specific') }}:  <sup class="redstar">*</sup></label>
                   <select id="is_student_specific" class="form-control js-example-basic-single" name="is_student_specific" required>
 
@@ -125,6 +125,23 @@
                     </option>
                    
                     <option {{old('is_student_specific') == 'n' ? 'selected' : ''}} value="n"> 
+                      No
+                    </option>
+                   
+
+                   
+                  </select>
+                </div>
+
+                <div class="col-md-3">
+                  <label for="is_teacher_specific">{{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Specific') }}:  <sup class="redstar">*</sup></label>
+                  <select id="is_teacher_specific" class="form-control js-example-basic-single" name="is_teacher_specific" required>
+
+                    <option {{old('is_teacher_specific') == 'y' ? 'selected' : ''}} value="y"> 
+                      Yes
+                    </option>
+                   
+                    <option {{old('is_teacher_specific') == 'n' ? 'selected' : ''}} value="n"> 
                       No
                     </option>
                    

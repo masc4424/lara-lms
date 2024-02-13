@@ -36,7 +36,7 @@ class ProgramController extends Controller
         {
           $programs =$programs->where('name','like','%'.$request->name.'%');
         }
-        $programs = $programs->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms");
+        $programs = $programs->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms")->orderBy('name','asc');
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
