@@ -27,7 +27,7 @@ $(function () {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
           },
           checkboxes: {
-            selectRow: true,
+            selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
@@ -126,6 +126,7 @@ $(function () {
 
   loadSelect2();
   loadDatePicker();
+  loadPophover();
 
   let accountUserImage = document.getElementById('uploadedAvatar');
   const fileInput = document.querySelector('.account-file-input'),
@@ -274,6 +275,43 @@ $(function () {
     }
   });
 
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          //$('.modal[data-id="commonModal"] form').attr('id','stfFrm');
+          $('.modal[data-id="commonModal"] form').attr('action',data.action);
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
     var termText = $(this).data('title'),
@@ -320,6 +358,10 @@ $(function () {
     });    
   });
 
+  $(document).on('change', '.form-check-input', function(event) {
+    $('input[name="user_id[]"]:checked').length>0?$(".form-delete-all").removeClass("d-none"):$(".form-delete-all").addClass("d-none");
+  });
+
   $(document).on('submit', '.form-delete-all', function(event) {
     event.preventDefault();
     var data = new Array();
@@ -354,7 +396,6 @@ $(function () {
             if(response.error) {
               toastr.error(response.error);
             } else {
-              loadDT(dt_ajax_table, config);
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,
@@ -367,7 +408,9 @@ $(function () {
             }
           },
           complete: function() {
+            loadDT(dt_ajax_table, config);
             $('button.remove-user[type="submit"]').prop('disabled',false);
+            $(".form-delete-all").addClass("d-none");
           },
           error: function(XMLHttpRequest, textStatus, errorThrown) {
             toastr.error("Something went wrong! Please try again");

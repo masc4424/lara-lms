@@ -102,6 +102,9 @@ $(function () {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
+            })
+            .then(function() {
+              window.location.href = response.redirect;
             });
           }
         },
