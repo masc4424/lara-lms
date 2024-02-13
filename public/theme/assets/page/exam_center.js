@@ -57,6 +57,7 @@ $(function () {
             var $status = {
               'on': { title: 'Generated', class: ' bg-label-success' },
               'off': { title: 'In Progress', class: ' bg-label-warning' },
+              'complete': { title: 'Completed', class: ' bg-label-success' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;

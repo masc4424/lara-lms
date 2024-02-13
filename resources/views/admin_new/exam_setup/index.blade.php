@@ -414,7 +414,7 @@
 
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/exam_center.js")}}'></script>
+<script src='{{asset(theme."assets/page/exam_center.js?v=".time())}}'></script>
 @endsection  
 
 

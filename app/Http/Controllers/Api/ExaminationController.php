@@ -123,6 +123,8 @@ class ExaminationController extends BaseController
 					'examType' => $examDetails->exam_type,
 					'examTypeName' => $examTypeName,
 					'examMethod' => ($examDetails->exam_method == 'on' ? 'Online' : 'Offline'),
+					'examStartTime' => $examDetails->start_time,
+					'examEndTime' => $examDetails->end_at,
 					'examTemplateType' => $examDetails->exam_template_type,
 					'scheduleType' => $examDetails->schedule_type,
 					'duration' => $examDetails->duration,
