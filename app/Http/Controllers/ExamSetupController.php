@@ -120,13 +120,18 @@ class ExamSetupController extends Controller
 																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
 																        }
 																      }
+                                      else
+                                      {
+                                        $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+                                      }
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
                                       ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
-     
+    // dd($examinations);
 
         return DataTables::of($examinations)
               ->addIndexColumn()
