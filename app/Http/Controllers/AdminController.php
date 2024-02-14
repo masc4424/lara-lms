@@ -322,14 +322,14 @@ class AdminController extends Controller
                       ->leftJoin('adm_mst_program as p','p.program_id','ca.program_id')
                       ->where('ca.client_id', Auth::User()->client_id)
                      
-                      ->select('ca.*','s.name as section_name','c.title as c_title','p.name as p_name')
+                      ->select('ca.*','s.name as section_name','c.title as c_title','p.name as p_name','ca.is_active')
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
-                      ->orderBy('ca.announcements_id', 'desc')
+                      ->orderBy('ca.publish_on', 'desc')
                     ->get();
 
            // dd($this->data['announcement_list']);        
 
-            $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',if(u.mname,concat(u.mname,' '),''),if(u.lname,u.lname,''))   as full_name FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.routine_id;");
+            $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',u.lname) as full_name, u.user_img FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.routine_id;");
             $this->data['chart_date'] = [];
             return view(view_admin.'.index',$this->data);
         }

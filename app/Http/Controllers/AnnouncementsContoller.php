@@ -64,6 +64,9 @@ class AnnouncementsContoller extends Controller
         $pages = $pages->get();
         return DataTables::of($pages)
           ->addIndexColumn()
+          ->addColumn('title', function($row){
+            return '<a href="'.route('announcement.view',$row->announcements_id).'">'.$row->title.'</a>';
+          })
           ->addColumn('action', function($row){
               $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -81,7 +84,7 @@ class AnnouncementsContoller extends Controller
                       $btn.= '<a href="'.route('announcement.update', $row->announcements_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               return $btn;
           })
-          ->rawColumns(['action'])
+          ->rawColumns(['title','action'])
           ->make(true);
       }
       catch(Exception $e)
