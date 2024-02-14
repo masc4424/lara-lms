@@ -9,13 +9,13 @@ $(function () {
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search announcement here",
+        searchPlaceholder: "Search holiday here",
       },
       columns: [
-        {data: 'start_day', name: 'start_day', width: '15%'},
-        {data: 'end_day', name: 'end_day', width: '15%'},
-        {data: 'name', name: 'name', width: '50%'},
-        {data: 'type', name: 'type', width: '20%'},
+        {data: 'start_day', name: 'start_day', width: '25%'},
+        {data: 'end_day', name: 'end_day', width: '25%'},
+        {data: 'name', name: 'name', width: '25%'},
+        {data: 'type', name: 'type', width: '25%'},
         
        ],
       columnDefs: [

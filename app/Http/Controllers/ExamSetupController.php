@@ -69,7 +69,7 @@ class ExamSetupController extends Controller
     if ($request->ajax()) {
 
 
-
+      $current_datetime = date('Y-m-d H:i:s');
       $examType = $request->exam_type;
       $examinations = ExaminationModel::leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
       ->leftJoin('users','users.id','aet.teacher_id')
@@ -89,7 +89,7 @@ class ExamSetupController extends Controller
                                       ->where('adm_tran_examination.exam_type',$examType)
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
-                                      if(Auth::User()->user_type != 'c')
+                                      if(Auth::User()->user_type != 'c' && Auth::User()->role != 75)
                                       {
                                         $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
                                       }
@@ -120,13 +120,18 @@ class ExamSetupController extends Controller
 																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
 																        }
 																      }
+                                      else
+                                      {
+                                        $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+                                      }
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
-     
+    // dd($examinations);
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -204,7 +209,7 @@ class ExamSetupController extends Controller
 
 
                          
-                if($row->total_student_give_exam == 0)
+                if(5 == 6)
                 {
                   $btn .=   '<div class="dropdown-divider"></div>
                               <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
@@ -960,7 +965,10 @@ class ExamSetupController extends Controller
     if($request->post()) {
       $validator = Validator::make($request->all(), [
         'start_time' => 'required',
-        'end_at' => 'required',
+        'end_at' => 'required|after:start_time',
+      ],
+      [
+        'end_at.after'=> 'End time should be greater than Start time', // custom message
       ]);
       if ($validator->fails()) {
         return \Response::json(['errors'=>$validator->errors()]);
@@ -972,8 +980,6 @@ class ExamSetupController extends Controller
         $data->start_time = date('Y-m-d H:i:s', strtotime($request->start_time));
         $data->end_at = date('Y-m-d H:i:s', strtotime($request->end_at));
         $data->save();
-        
-
 				$examinations = ExaminationModel::leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
 				->leftJoin('adm_tran_question as q',function($join){
 				$join->on('q.question_id','eq.question_id')
@@ -981,28 +987,14 @@ class ExamSetupController extends Controller
 				})
 				->where('adm_tran_examination.examination_id',$request->examination_id)
 				->groupBy('adm_tran_examination.examination_id');
-
-
 				$examinations = $examinations->selectRaw('sum(if(q.question_type_id=6,1,0)) as des_question');
-                                      
-
 				$examinations = $examinations->first();
-
 				if($examinations->des_question == 0)
 				{
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
 				}
-
-
-
-
 				DB::commit();
-
-
-
-      
-         return redirect()
-          ->back(); 
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Scheduled',['module'=>__('adminstaticword.Exam')]), 'success_details'=> trans('flash.ScheduledSuccessfully',['title'=>__('adminstaticword.Exam'),'date'=>date('d/m/Y', strtotime($request->start_time))])]);
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
@@ -2626,7 +2618,10 @@ class ExamSetupController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Examination')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>'Examination']));
+
+           // Session::flash('success',trans('flash.AddedSuccessfully'));
             return redirect(Route('exam_setup'));
           }
          
@@ -3148,7 +3143,7 @@ class ExamSetupController extends Controller
   {
 
     
-
+      
 
       $per_info=OfflineQuestionLebel::find($off_line_question_lebel_id);
       DB::beginTransaction();
@@ -3158,16 +3153,13 @@ class ExamSetupController extends Controller
             JOIN adm_tran_examination_question as t2 on t1.off_line_question_lebel_id = t2.off_line_question_lebel_id
             where t1.off_line_question_lebel_id =$off_line_question_lebel_id");
 
-            if(OfflineQuestionLebel::where('off_line_question_sl_id',$per_info->off_line_question_sl_id)->count() == 0)
-            {
-             OfflineQuestionSerial::where('off_line_question_sl_id',$per_info->off_line_question_sl_id)->delete();
-            }
+            
 
         
           DB::commit();
 
-            Session::flash('success',trans('flash.DeletedSuccessfully'));
-            return back();
+          Session::flash('success',trans('flash.DeletedSuccessfully'));
+          return back();
        
 
       }
@@ -3175,19 +3167,19 @@ class ExamSetupController extends Controller
         DB::rollback(); 
         return back();
       }
+      
 
   }
 
   public function removeExamQuestionSl(Request $request,$off_line_question_sl_id)
   {
-    
-
+      
       $per_info=OfflineQuestionSerial::find($off_line_question_sl_id);
       DB::beginTransaction();
       try {
 
             DB::statement("DELETE t1.*,t2.*,t3.* FROM adm_off_line_question_sl as t1 join `adm_off_line_question_lebel` as t2 on t1.off_line_question_sl_id = t2.off_line_question_sl_id
-            JOIN adm_tran_examination_question as t3 on t2.off_line_question_lebel_id = t2.off_line_question_lebel_id
+            JOIN adm_tran_examination_question as t3 on t2.off_line_question_lebel_id = t3.off_line_question_lebel_id
             where t1.off_line_question_sl_id =$off_line_question_sl_id");
 
         
@@ -3202,6 +3194,11 @@ class ExamSetupController extends Controller
         DB::rollback(); 
         return back();
       }
+      
+
+      
+      
+
   }
 
   public function assignExamTeacherStudent(Request $request,$examination_id)

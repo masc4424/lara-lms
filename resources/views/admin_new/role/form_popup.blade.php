@@ -11,7 +11,7 @@
       <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" name="detail" maxlength="128"></textarea>
     </div>
   </div>
-  <div class="col-md-12">
+  <div class="col-md-6">
     <label class="switch">
       <input type="checkbox" class="switch-input" name="is_student_specific" value="y">
       <span class="switch-toggle-slider">
@@ -21,4 +21,16 @@
       <span class="switch-label">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Specific') }} ?</span>
     </label>
   </div>
+
+  <div class="col-md-6">
+    <label class="switch">
+      <input type="checkbox" class="switch-input" name="is_teacher_specific" value="y">
+      <span class="switch-toggle-slider">
+        <span class="switch-on"></span>
+        <span class="switch-off"></span>
+      </span>
+      <span class="switch-label">{{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Specific') }} ?</span>
+    </label>
+  </div>
+
 </div>

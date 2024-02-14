@@ -1,6 +1,10 @@
 @extends(view_admin.'/layouts.master')
-
-@section('title', __('adminstaticword.blukImportConfiguration'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{ route('bulkimport.index') }}">Bulk Action</a> 
+</li>
+@endsection
+@section('title', $title)
 @section('body')
 
 @if(Session::has('success'))
@@ -26,7 +30,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{$title}}</h5>
+      <h5 class="card-header">{{ $title }}</h5>
     </div>
   </div>
 </div>
@@ -152,6 +156,7 @@
 <script type="text/javascript">
 $(document).on('click','#add_qua',function(){
   var i = parseInt($('#i').val()) + 1;
+  var slug = $('#slug').val();
   $('#i').val(i);
   $("#rem_qua").prop("disabled",false);
   var urlLike = "{{route('bulkimport.getBulkImportRow')}}";
@@ -161,7 +166,7 @@ $(document).on('click','#add_qua',function(){
     },
     type:"GET",
     url: urlLike,
-    data: {i:i},
+    data: {i:i,slug:slug},
     success:function(data){   
       $('#dynamic_table tbody').append(data);
     },

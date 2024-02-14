@@ -130,7 +130,7 @@ class AnnouncementsContoller extends Controller
               return date('d-M-Y',strtotime($row->expires_on));
             })
           ->addColumn('action', function($row){
-              $btn = '<a href="'.route('student.announcement.view', $row->announcements_id).'" class="btn btn-primary me-2 mb-3">'.__('adminstaticword.View').'</a>
+              $btn = '<a href="'.route('student.announcement.view', $row->announcements_id).'" class="btn btn-label-primary">'.__('adminstaticword.view_announcement').'</a>
                     </div>';
                    
               

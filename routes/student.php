@@ -97,6 +97,18 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         Route::any('/join-online-class/{routine_id}', 'RoutineContoller@join_online_class')->name('student.routine.join_online_class');
     });
 
+
+
+    /*//////////////////// Poll //////////////////////*/
+        Route::prefix('studentpoll')->group(function (){
+            Route::any('/showpoll1', 'PollController@showpoll_1')->name('studentpoll.showpoll1');
+            Route::any('/showpoll2', 'PollController@showpoll_2')->name('studentpoll.showpoll2');
+
+        });
+    /*//////////////////// Poll //////////////////////*/
+
+
+
 });
 
 

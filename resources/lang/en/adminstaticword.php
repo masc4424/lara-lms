@@ -946,11 +946,12 @@ return [
     'ShowFilesstaff'=> 'Staff',
     'ShowFilesteacher'=> 'Teacher',
     'ShowFilesstudent'=> 'Student',
+    'ShowFilesprogram'=> 'Program',
 
     'BulkActionFilesUploaded' => 'Files Uploaded',
-    'BulkActionUploadedBy' => 'Files Uploaded By',
-    'BulkActionFilesUploadedOn' => 'Files Uploaded On',
-    'BulkActionDataStatus' => 'Data Status',
+    'BulkActionUploadedBy' => 'Uploaded By',
+    'BulkActionFilesUploadedOn' => 'Uploaded On',
+    'BulkActionDataStatus' => 'Status',
 
     'BulkActionUploadeddataName'=>'Name',
     'BulkActionUploadeddataEmail'=>'Email',
@@ -1007,7 +1008,31 @@ return [
     'username'=>'Username',
     'Access_Credentials'=>'Access Credentials',
     'client_package'=>'Client Package',
-    'Client_details'=>'Client Details'
+    'Client_details'=>'Client Details',
+    'BulkActionDesc'=>'Description',
+
+    'Entity' => 'Entity',
+
+    'ShowFilesholiday'=>'Show Files Holiday',
+    'IsMultipleDays'=>'Is Multiple Days',
+    'ShowFilesactive_course'=>'Show Files Active Course',
+    'ShowFilescourse_master'=>'Show Files Course Master',
+    'ShowFilesquestion'=>'Show Files Question',
+    'Rows'=>'Rows',
+    'Errors'=>'Errors',
+    'Uploaded'=>'Uploaded',
+    'active_course'=>'Active Course',
+    'course_master'=>'Course Master',
+    'program'=> 'Program',
+    'student'=> 'Student',
+    'teacher'=> 'Teacher',
+    'staff'=> 'Staff'
+    
+    
+     
+     
+    
+
     
 
 ];

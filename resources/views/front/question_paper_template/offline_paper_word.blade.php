@@ -118,7 +118,12 @@ hr.top-divider {
 
 						@foreach($off_line_question_lebel_id[$key][$key1] as $key2=>$off_line_question_lebel_id_val)
 
-							
+							@if($off_line_question_lebel_id_val['add_on_opt'])
+
+
+							<b><center><p>{{$off_line_question_lebel_id_val['add_on_opt']}}</p></center></b>
+							@endif
+
 
 							@if($off_line_question_lebel_id_val['lebel_txt'])
 
@@ -180,8 +185,9 @@ hr.top-divider {
 		</div>
 	</div>
 	</div>
-	
+	@if(permissionCheck(['Under Development']))
 	<button onclick="downloadAsWord('exportContent')">Download as Word</button>
+	@endif
 </div>
     <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
 <script type="text/javascript">
@@ -212,6 +218,31 @@ function downloadAsWord(element)
     // Remove the link from the document
     document.body.removeChild(link);
 }
+
+
+
+$(document).ready(function() {
+  // Find all img elements and update the attributes
+  $('img').each(function() {
+    var $img = $(this);
+    var style = $img.attr('style');
+    
+    if (style) {
+      // Extract width and height from the style attribute
+      var matches = style.match(/width\s*:\s*(\d+)\s*px\s*;\s*height\s*:\s*(\d+)\s*px\s*;?/);
+
+      if (matches && matches.length === 3) {
+        // Remove the style attribute
+        $img.removeAttr('style');
+        // Set width and height as separate attributes
+    
+        $img.attr('width', matches[1] );
+        $img.attr('height', matches[2] );
+      }
+    }
+  });
+});
+
 
 </script>
 </body>

@@ -77,7 +77,7 @@ class StudentController extends Controller
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
         ->join('roles as r','r.id','mhr.role_id')
         ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-        ->where('users.role',2)->where('users.client_id',Auth::User()->client_id)
+        ->where('users.user_type','s')->where('users.client_id',Auth::User()->client_id)
         ->where('users.is_deleted','n');
 
         if($request->mobile_no)
@@ -148,7 +148,13 @@ class StudentController extends Controller
           $this->data['route_create'] = route('student.create');
         } else {
           $this->data['route_create'] = null;
-        }        
+        }
+        
+        if(permissionCheck(['bulkimport','All Permission'])){
+          $this->data['bulk_import'] = true;
+        } else {
+          $this->data['bulk_import'] = false;
+        }
 
         $this->data['route_change_status'] = route('adminteacher.change_status');
         $this->data['is_student'] = true;
@@ -675,8 +681,9 @@ class StudentController extends Controller
           ->orderBy("adm_mst_program.name")
           ->get();
         $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
-        $this->data['term_id'] = Terms::where('is_admission','y')->where('client_id',Auth::User()->client_id)
-        ->first()->term_id;
+        //dd($this->data['program_students']);
+        $this->data['term_id'] = Terms::where('is_admission','y')->where('client_id',Auth::User()->client_id)->count() ? Terms::where('is_admission','y')->where('client_id',Auth::User()->client_id)
+        ->first()->term_id : null;
         $this->data['row'] = $this->data['user'] = User::findorfail($id);
         $this->data['user_roles'] = array();
         $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();

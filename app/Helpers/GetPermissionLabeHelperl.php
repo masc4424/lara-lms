@@ -78,8 +78,8 @@ class GetPermissionLabeHelperl
         }
         else
         {
-
-            $result = DB::table('role_has_permissions as rhp')
+            
+            /*$result = DB::table('role_has_permissions as rhp')
             ->join('permissions as p','p.id','rhp.permission_id')
             ->leftJoin('permissions as p1','p.id','p1.parents_id')
 
@@ -89,7 +89,34 @@ class GetPermissionLabeHelperl
             ->whereNotNull('p1.id')
             ->groupBy('p.id')
             ->select('p.id','p.name','p.label_name')
-            ->get();
+            ->get();*/
+
+            $result = DB::select("
+                    SELECT
+                    p1.id,
+                    p1.name,
+                    p1.label_name,
+                    p1.parents_id
+                    FROM permissions as p1
+                    LEFT JOIN(
+
+                    SELECT
+                    p.id,
+                    p.name,
+                    p.label_name,
+                    p.parents_id
+                    FROM
+                    role_has_permissions AS rhp
+                    INNER JOIN permissions AS p
+                    ON
+                    p.id = rhp.permission_id
+                    where rhp.role_id = $client_role AND p.module_id = $model_id
+                    ) as t2 on t2.parents_id = p1.id
+                    where t2.id is not null
+                    GROUP BY
+                    p1.id;
+                ");
+           
             return $result;
 
 

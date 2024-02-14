@@ -143,7 +143,13 @@ class AdminTeacherController extends Controller
           $this->data['route_create'] = route('adminteacher.create');
         } else {
           $this->data['route_create'] = null;
-        }        
+        }
+        
+        if(permissionCheck(['bulkimport','All Permission'])){
+          $this->data['bulk_import'] = true;
+        } else {
+          $this->data['bulk_import'] = false;
+        }
 
         $this->data['route_change_status'] = route('adminteacher.change_status');
         $this->data['is_student'] = false;
@@ -187,6 +193,8 @@ class AdminTeacherController extends Controller
         }
         DB::beginTransaction();
         try {
+
+          //dd($request->input());
           $input = $request->all();
           //dd($input);
           $password = str_replace('-','',$request->dob);
@@ -215,7 +223,7 @@ class AdminTeacherController extends Controller
           $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 't'; 
-          $insertData['role']=3;
+          $insertData['role']=$request->role ? $request->role[0] : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
           $insertData['status'] = isset($request->status) ? 1 : 0; 
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
@@ -224,22 +232,35 @@ class AdminTeacherController extends Controller
           $insertId = $data->id;
           $role_array = $request->input('role');
           /* Employee Details */
-          $employeeData['employee_id']=$request->employee_id;
-          $employeeData['availability']=$request->availability;
-          $employeeData['user_id']=$insertId;
-          $employeeData['created_by']= Auth::user()->id;
-          $employee_insert = EmployeeDetailsModel::insertGetId($employeeData);
-          $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>3,'model_type'=>'App\User','model_id'=>$insertId]);
-          if($request->input('role'))
+          if($request->employee_id)
           {
-            foreach ($role_array as $key => $value) {
-              /*Assign role*/
-              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-            }
+            $employeeData['employee_id']=$request->employee_id;
+            $employeeData['availability']=$request->availability;
+            $employeeData['user_id']=$insertId;
+            $employeeData['created_by']= Auth::user()->id;
+            $employee_insert = EmployeeDetailsModel::insertGetId($employeeData);
           }
+      
+
+            if($request->input('role'))
+            {
+              foreach ($role_array as $key => $value) {
+                /*Assign role*/
+                ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
+              }
+            }
+            else
+            {
+              $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+            }
+          
+          
           if($insertId)
           {
             DB::commit();
+
+
+
 
             $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
             DB::select("update users set role=".$role_id." where id=".$data->id);
@@ -268,7 +289,7 @@ class AdminTeacherController extends Controller
          $this->data['cities'] = City::all();
          $this->data['states'] = State::all();
          $this->data['countries'] = Country::all();
-         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
          $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Teacher');
          $this->data['parent_title'] = __('adminstaticword.Teacher');
          $this->data['route_list'] = route('adminteacher.index');
@@ -353,14 +374,21 @@ class AdminTeacherController extends Controller
           $employeeData['availability']=$request->availability;
           $employeeData['updated_by']= Auth::user()->id;
           $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
-          ModelHasRolesModel::where('model_id',$insertId)->where('role_id','!=',$user->role)->delete();
+
           $role_array = $request->input('role');
+
+          ModelHasRolesModel::where('model_id',$insertId)->delete();
+
           if($request->input('role'))
           {
-            foreach ($role_array as $key => $value) {
-              /*Assign role*/
-              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-            }
+              foreach ($role_array as $key => $value) {
+                /*Assign role*/
+                ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
+              }
+          }
+          else
+          {
+            $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
           }
           if($request->file('user_img')) {
             $file = $request->file('user_img');
@@ -410,7 +438,7 @@ class AdminTeacherController extends Controller
         $this->data['cities'] = City::all();
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
         $this->data['row'] = User::findorfail($id);
         $this->data['user_roles'] = array();
         $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();

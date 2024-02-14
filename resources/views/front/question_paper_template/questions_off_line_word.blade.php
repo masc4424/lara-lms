@@ -133,16 +133,18 @@ use App\common\Utils;
 		@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
+
+				@if($question->$option_value != '<p>.</p>')
 			
-				@if($question->question_type_label_id != 217)
+				@if($question->question_type_label_id == 217)
 				{{NUMTOALPHACAP[$i]}})
 				@endif
 				
-				{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
-                      '<img$1height="$3" width="$5"$6>',
-                      $question->$option_value)  )) !!}
+				{!! strip_tags($question->$option_value,'<img>') !!}
 
 				&nbsp;&nbsp;&nbsp;
+
+				@endif
 				
 				
 			@endif
@@ -154,12 +156,16 @@ use App\common\Utils;
 		@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
+
+				@if($question->$option_value != '<p>.</p>')
 				
 				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
                       '<img$1height="$3" width="$5"$6>',
                       $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
+
+				@endif
 				
 				
 			@endif
@@ -170,12 +176,16 @@ use App\common\Utils;
 		@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
+
+				@if($question->$option_value != '<p>.</p>')
 				
 				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
                       '<img$1height="$3" width="$5"$6>',
                       $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
+
+				@endif
 				
 				
 			@endif
@@ -186,12 +196,16 @@ use App\common\Utils;
 		@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
+
+				@if($question->$option_value != '<p>.</p>')
 				
 				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
                       '<img$1height="$3" width="$5"$6>',
                       $question->$option_value)  )) !!} </span>
 
 				&nbsp;&nbsp;&nbsp;
+
+				@endif
 				
 				
 			@endif
@@ -202,12 +216,16 @@ use App\common\Utils;
 		@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
-				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
-                      '<img$1height="$3" width="$5"$6>',
-                      $question->$option_value)  )) !!} </span>
 
-				&nbsp;&nbsp;&nbsp;
+				@if($question->$option_value != '<p>.</p>')
+				
+					<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+	                      '<img$1height="$3" width="$5"$6>',
+	                      $question->$option_value)  )) !!} </span>
+
+					&nbsp;&nbsp;&nbsp;
+
+				@endif
 				
 				
 			@endif
@@ -218,12 +236,14 @@ use App\common\Utils;
 		@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
-				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
-                      '<img$1height="$3" width="$5"$6>',
-                      $question->$option_value)  )) !!} </span>
 
-				&nbsp;&nbsp;&nbsp;
+				@if($question->$option_value != '<p>.</p>')
+					<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+	                      '<img$1height="$3" width="$5"$6>',
+	                      $question->$option_value)  )) !!} </span>
+
+					&nbsp;&nbsp;&nbsp;
+				@endif
 				
 				
 			@endif

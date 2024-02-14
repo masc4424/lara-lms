@@ -38,7 +38,6 @@
           <th>{{ __('adminstaticword.Entity') }} </th>
           <th>{{ __('adminstaticword.Breadcrumbs') }} </th>
           <th>{{ __('adminstaticword.Status') }}</th>
-          
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
@@ -50,84 +49,84 @@
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>Examination Name</td>
-          <td>Home > Master Setup > Examination</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> Master Setup <i class="ti ti-chevron-right ti-xs"></i> Examination</td>
           <td>
             @if($examination_name)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('master_setup.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>Question Difficulty</td>
-          <td>Home > Master Setup > Question Difficulty</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> Master Setup <i class="ti ti-chevron-right ti-xs"></i> Question Difficulty</td>
           <td>
             @if($question_difficulty)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('master_setup.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>Question Categories</td>
-          <td>Home > Master Setup > Question Categories</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> Master Setup <i class="ti ti-chevron-right ti-xs"></i> Question Categories</td>
           <td>
             @if($question_categories)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('master_setup.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>Gender</td>
-          <td>Home > Master Setup > Gender</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> Master Setup <i class="ti ti-chevron-right ti-xs"></i> Gender</td>
           <td>
             @if($question_gender)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('master_setup.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>Section</td>
-          <td>Home > Master Setup > Section</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> Master Setup <i class="ti ti-chevron-right ti-xs"></i> Section</td>
           <td>
             @if($section)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('master_setup.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{__('adminstaticword.AcademicStructure')}}</td>
-          <td>Home > {{__('adminstaticword.AcademicStructure')}}</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.AcademicStructure')}}</td>
           <td>
             @if($academic_structure)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('academic_structure.group.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('academic_structure.group.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
 
@@ -135,15 +134,15 @@
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{__('adminstaticword.Terms')}}</td>
-          <td>Home > {{__('adminstaticword.Curriculum')}} > {{__('adminstaticword.Terms')}}</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Curriculum')}} <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Terms')}}</td>
           <td>
             @if($terms)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('terms.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('terms.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
 
@@ -152,44 +151,44 @@
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{__('adminstaticword.Programs')}}</td>
-          <td>Home > {{__('adminstaticword.Programs')}}</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Programs')}}</td>
           <td>
             @if($program)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('courseprogram.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('courseprogram.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Template') }}</td>
-          <td>Home > {{__('adminstaticword.Curriculum')}} > {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Template') }}</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Curriculum')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Template') }}</td>
           <td>
             @if($course_template)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('coursetemplate.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('coursetemplate.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Master') }}</td>
-          <td>Home > {{__('adminstaticword.Curriculum')}} > {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Master') }}</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Curriculum')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Master') }}</td>
           <td>
             @if($course_master)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('course-mst.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('course-mst.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
 
         </tr>
 
@@ -200,25 +199,25 @@
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.RolesAndPermissions') }}  </td>
-          <td>Home > {{__('adminstaticword.RolesAndPermissions')}}  </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.RolesAndPermissions')}}  </td>
           <td>
      
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
           
           </td>
-          <td> <a href="{{route('role.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('role.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Staff') }}  </td>
-          <td>Home > {{__('adminstaticword.Users')}} > {{__('adminstaticword.Staff')}}  </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Users')}} <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Staff')}}  </td>
           <td>
      
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
           
           </td>
-          <td> <a href="{{route('user.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('user.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
 
@@ -226,49 +225,49 @@
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Teacher') }}  </td>
-          <td>Home > {{__('adminstaticword.Users')}} > {{__('adminstaticword.Teacher')}}  </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Users')}} <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Teacher')}}  </td>
 
           <td>
 
             @if($teacher)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
 
-          <td> <a href="{{route('adminteacher.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('adminteacher.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Student') }}  </td>
-          <td>Home > {{__('adminstaticword.Users')}} > {{__('adminstaticword.Student')}}  </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Users')}} <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Student')}}  </td>
 
           <td>
 
             @if($student)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
 
-          <td> <a href="{{route('student.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('student.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
-          <td>Home > {{__('adminstaticword.Curriculum')}} > {{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Curriculum')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
           <td>
             @if($courses)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('course.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('course.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
 
@@ -277,29 +276,29 @@
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Details')}}</td>
-          <td>Home > {{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }} > {{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Details')}}</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Details')}}</td>
           <td>
             @if($omp)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('omp.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('omp.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}} </td>
-          <td>Home > {{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }} > {{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}} </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}} </td>
           <td>
             @if($routine_shedule)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('routine.route_schedule')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('routine.route_schedule')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
 
@@ -308,59 +307,59 @@
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Bank') }} </td>
-          <td>Home > {{__('adminstaticword.Examinations')}} > {{ __('adminstaticword.Question') }} {{ __('adminstaticword.Bank') }}</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Examinations')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Question') }} {{ __('adminstaticword.Bank') }}</td>
           <td>
             @if($question_back)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('question.index')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('question.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Libraries') }} </td>
-          <td>Home > {{__('adminstaticword.Examinations')}} > {{ __('adminstaticword.Libraries') }} </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Examinations')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Libraries') }} </td>
           <td>
             @if($libraries)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('library')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('library')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }} </td>
-          <td>Home > {{__('adminstaticword.Examinations')}} > {{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }} </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Examinations')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }} </td>
           <td>
             @if($exam_template)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('exam_template')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('exam_template')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
 
         <tr>
           <td>{{$sl += 1}}.</td>
           <td>{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }} </td>
-          <td>Home > {{__('adminstaticword.Examinations')}} > {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }} </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Examinations')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }} </td>
           <td>
             @if($exam_center)
-            <span class="badge  bg-label-success">Add Data</span>
+            <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">In-Complete</span>
+            <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td> <a href="{{route('exam_setup')}}"><i class="menu-icon tf-icons ti ti-speakerphone"></i></a> </td>
+          <td class="text-center"> <a href="{{route('exam_setup')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
         </tr>
 
 

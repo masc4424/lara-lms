@@ -26,24 +26,33 @@ use Carbon\Carbon;
 @php Session::forget('success'); @endphp
 @endif
 
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
 <div class="row">
   <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12">
     <div class="row g-3">
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('student.index')}}">
-              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                <div>
-                  <h4 class="mb-2">{{$student}}</h4>
-                  <p class="mb-0 fw-medium text-body">Students</p>
-                </div>
-                <span class="avatar">
-                  <span class="avatar-initial bg-label-primary rounded-pill">
-                    <a href="{{route('student.index')}}"><i class="ti-md ti ti-users text-body"></i></a>
-                  </span>
-                </span>
+            <a href="{{route('student.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$student}}</h4>
+                <p class="mb-0 fw-medium text-body">Students</p>
               </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-primary rounded-pill">
+                  <i class="ti-sm ti ti-users"></i>
+                </span>
+              </span>
             </a>
           </div>
         </div>
@@ -51,18 +60,16 @@ use Carbon\Carbon;
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('adminteacher.index')}}">
-              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                <div>
-                  <h4 class="mb-2">{{$teachers}}</h4>
-                  <p class="mb-0 fw-medium text-body">Teachers</p>
-                </div>
-                <span class="avatar">
-                  <span class="avatar-initial bg-label-primary rounded-pill">
-                    <a href="{{route('adminteacher.index')}}"><i class="ti-md ti ti-users text-body"></i></a>
-                  </span>
-                </span>
+            <a href="{{route('adminteacher.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$teachers}}</h4>
+                <p class="mb-0 fw-medium text-body">Teachers</p>
               </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-primary rounded-pill">
+                  <i class="ti-sm ti ti-users"></i>
+                </span>
+              </span>
             </a>
           </div>
         </div>
@@ -70,18 +77,16 @@ use Carbon\Carbon;
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('user.index')}}">
-              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                <div>
-                  <h4 class="mb-2">{{$admin}}</h4>
-                  <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Staff') }}</p>
-                </div>
-                <span class="avatar">
-                  <span class="avatar-initial bg-label-primary rounded-pill">
-                    <a href="{{route('user.index')}}"><i class="ti-md ti ti-users text-body"></i></a>
-                  </span>
-                </span>
+            <a href="{{route('user.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$admin}}</h4>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Staff') }}</p>
               </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-primary rounded-pill">
+                  <i class="ti-sm ti ti-users"></i>
+                </span>
+              </span>
             </a>
           </div>
         </div>
@@ -89,18 +94,16 @@ use Carbon\Carbon;
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('courseprogram.index')}}">
-              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                <div>
-                  <h4 class="mb-2">{{$active_programmes}}</h4>
-                  <p class="mb-0 fw-medium text-body">Active Programmes</p>
-                </div>
-                <span class="avatar">
-                  <span class="avatar-initial bg-label-primary rounded-pill">
-                    <a href="{{route('courseprogram.index')}}"><i class="ti-md ti ti-stack-2 text-body"></i></a>
-                  </span>
-                </span>
+            <a href="{{route('courseprogram.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$active_programmes}}</h4>
+                <p class="mb-0 fw-medium text-body">Active Programmes</p>
               </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-success rounded-pill">
+                  <i class="ti-md ti ti-stack-2"></i>
+                </span>
+              </span>
             </a>
           </div>
         </div>
@@ -108,18 +111,16 @@ use Carbon\Carbon;
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('course.index')}}">
-              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                <div>
-                  <h4 class="mb-2">{{$active_courses}}</h4>
-                  <p class="mb-0 fw-medium text-body">Active Courses</p>
-                </div>
-                <span class="avatar">
-                  <span class="avatar-initial bg-label-danger rounded-pill">
-                    <a href="{{route('course.index')}}"><i class="ti-md ti ti-book text-body"></i></a>
-                  </span>
-                </span>
+            <a href="{{route('course.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$active_courses}}</h4>
+                <p class="mb-0 fw-medium text-body">Active Courses</p>
               </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-danger rounded-pill">
+                  <i class="ti-sm ti ti-book"></i>
+                </span>
+              </span>
             </a>
           </div>
         </div>
@@ -127,21 +128,16 @@ use Carbon\Carbon;
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('course.create_active_course',$new_active_terms->term_id)}}">
-            <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+            <a href="{{route('course.create_active_course',$new_active_terms->term_id)}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$active_terms}}</h4>
                 <p class="mb-0 fw-medium text-body">Active Terms</p>
               </div>
-
-              
-
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
-                  <a href="{{route('course.create_active_course',$new_active_terms->term_id)}}"><i class="ti-md ti ti-calendar-plus text-body"></i></a>
+                  <i class="ti-sm ti ti-calendar-plus"></i>
                 </span>
               </span>
-            </div>
             </a>
           </div>
         </div>
@@ -176,8 +172,7 @@ use Carbon\Carbon;
         </div>
       </div>
     </div>
-
-    <div class="card">
+    <div class="card mb-2">
       <div class="card-datatable table-responsive">
 
         {{-- 
@@ -189,7 +184,7 @@ use Carbon\Carbon;
               <th>Program</th>
               <th>Course</th>
               <th>{{ __('adminstaticword.Status') }}</th>
-              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+             
             </tr>
           </thead>
           <tbody>
@@ -234,13 +229,13 @@ use Carbon\Carbon;
         <table class="datatables-ajax table">
           <thead>
             <tr>
-              <th>{{ __('adminstaticword.Announcement') }} {{ __('adminstaticword.Title') }}</th>
+              <th>{{ __('adminstaticword.Title') }}</th>
               <th>{{ __('adminstaticword.CreatedBy') }}</th>
               <th>Program</th>
               <th>Course</th>
               <th>Section</th>
               <th>{{ __('adminstaticword.Status') }}</th>
-              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+             
             </tr>
           </thead>
           <tbody>
@@ -260,11 +255,18 @@ use Carbon\Carbon;
 
               </small>
               </td>
-              <td>All</td>
+              <td>{{$value->p_name}}</td>
               <td>{{$value->c_title}}</td>
               <td>{{$value->section_name}}</td>
-              <td><span class="badge  bg-label-success">Active</span></td>
-              <td></td>
+              <td>
+
+                @if($value->is_active == 'y')
+                  <span class="badge  bg-label-success">Active</span>
+                @else
+                  <span class="badge  bg-label-danger">Inactive</span>
+                @endif
+              </td>
+              
             </tr>
             @endforeach
           </tbody>
@@ -277,41 +279,48 @@ use Carbon\Carbon;
     </div>
   </div>
   <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
-    <div class="align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">Teacher Activity</h5>
+    <div class="align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-4">
+      <h6 class="card-header">Teacher Activity</h6>
       @if(count($today_list)>0)
-      @foreach($today_list as $key=>$value)
-      <div class="card mt-2">
-        <div class="card-body">
-          <div class="dropdown">
-            <button class="btn p-0 show float-end" type="button" id="salesByCountryTabs" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-              <i class="ti ti-x ti-sm text-muted"></i>
-            </button>
-          </div>
-          <ul class="p-0 m-0">
-            <li class="d-flex align-items-center">
-              <img src="{{asset(theme.'assets/img/avatars/1.png')}}" alt="User" class="rounded-circle me-3" width="34">
-              <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
-                <div class="me-2">
-                  <div class="d-flex align-items-center">
-                    <h6 class="mb-0 me-1">{{$value->full_name}}</h6>
+        @foreach($today_list as $key=>$value)
+        <div class="card mt-2">
+          <div class="card-body">
+            <div class="dropdown">
+              <button class="btn p-0 show float-end card-close" type="button" id="salesByCountryTabs" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                <i class="ti ti-x ti-sm text-muted"></i>
+              </button>
+            </div>
+            <ul class="p-0 m-0">
+              <li class="d-flex align-items-center align-items-md-stretch">
+                @if(!empty($value->user_img) && file_exists(AWS_PATH.'/profile_img/'.$value->user_img))
+                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value->user_img}}" alt="{{$value->full_name}}" class="rounded-circle me-3" width="34" height="34">
+                @else
+                  <img src="{{ Avatar::create($value->full_name)->toBase64() }}" alt="{{$value->full_name}}" class="rounded-circle me-3" width="34" height="34">
+                @endif
+                <!-- <img src="{{asset(theme.'assets/img/avatars/1.png')}}" alt="User" class="rounded-circle me-3" width="34"> -->
+                <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
+                  <div class="me-2">
+                    <div class="d-flex align-items-center">
+                      <h6 class="mb-0 me-1">{{$value->full_name}}</h6>
+                    </div>
+                    <small class="text-muted">No. of class : {{$value->total_class}}</small>
                   </div>
-                  <small class="text-muted">Class - {{$value->total_class}}</small>
                 </div>
-              </div>
-            </li>
-          </ul>
+              </li>
+            </ul>
+          </div>
         </div>
-      </div>
-      @endforeach
+        @endforeach
       @else
-      <div class="card mt-2 text-center">
-        <div class="card-body">
-          <h5 class="card-title">Whoa!</h5>
-          <p class="card-text">It seems that all the teachers are free today</p>
-          <a href="{{route('routine.create')}}" class="btn btn-primary waves-effect waves-light"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
+        <div class="card mt-2 text-center"> 
+          <div class="card-body">
+            <h5 class="card-title"><i class="ti-lg ti ti-mood-suprised text-warning"></i></h5>
+            <p class="card-text">Whoa! It seems that all the teachers are free today</p>
+            @if(permissionCheck(['routine.create','All Permission']))
+            <a href="{{route('routine.create')}}" class="btn btn-primary btn-sm waves-effect waves-light"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Add')}} {{ __('adminstaticword.Routine')}}</a>
+            @endif
+          </div>
         </div>
-      </div>
       @endif
     </div>
   </div>
@@ -341,11 +350,11 @@ use Carbon\Carbon;
     // --------------------------------------------------------------------
     if (dt_multilingual_table.length) {
       var table_language = dt_multilingual_table.DataTable({
-        order: [[ 0, 'desc' ]],
+        order: [[ 1, 'desc' ]],
         columnDefs: [
           {
             // Actions
-            targets: -1,
+      /*      targets: -1,
             title: 'Actions',
             orderable: false,
             searchable: false,
@@ -361,7 +370,7 @@ use Carbon\Carbon;
                 '</div>' +
                 '</div>'
               );
-            }
+            }*/
           }
         ],
       });

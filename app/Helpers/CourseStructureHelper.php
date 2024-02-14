@@ -185,7 +185,8 @@ class CourseStructureHelper
                                     'contentId' => $content->course_structure_content_session_id,
                                     'contentName' => $content->media_title,
 									"contentType" => $content->code,
-                                    'contentVisibilityStatus' => ($content->course_student_performance_id) ? true : false
+                                    'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
+                                    'contentRemaining' => (int)$content->remaining_time
                                 );
                             }
                         }

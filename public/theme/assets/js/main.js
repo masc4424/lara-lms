@@ -270,6 +270,20 @@ if (document.getElementById('layout-menu')) {
     return new bootstrap.Tooltip(tooltipTriggerEl);
   });
 
+  // Card close
+  const closeElementList = [].slice.call(document.querySelectorAll('.card-close'));
+  // --------------------------------------------------------------------
+  if (closeElementList) {
+    closeElementList.map(function (closeElement) {
+      closeElement.addEventListener('click', event => {
+        event.preventDefault();
+        closeElement.closest('.card').classList.add('d-none');
+      });
+    });
+  }
+
+
+
   // Accordion active class
   const accordionActiveFunction = function (e) {
     if (e.type == 'show.bs.collapse' || e.type == 'show.bs.collapse') {
@@ -429,7 +443,7 @@ if (document.getElementById('layout-menu')) {
     $(".alert").fadeTo(300,0).slideUp(500, function(){
       $(this).remove();
     });
-  },3000);
+  },5000);
 
   function GetTextFromHtml(html) {  
     var dv = document.createElement("DIV");  
@@ -975,7 +989,7 @@ function loadDT(table_id, config)
       
     },
     fnDrawCallback: function (settings) {
-      $('.dataTables_filter input').attr('maxlength', 15);
+      // $('.dataTables_filter input').attr('maxlength', 15);
       if($(table_id).find('.dataTables_empty').length==0) {
         $(".create-button").removeClass('d-none')
       } else {
@@ -993,7 +1007,7 @@ function loadDT(table_id, config)
 
 function loadDatePicker()
 {
-  var datePicker = $('.datepicker')
+  var datePicker = $('.datepicker');
   var datePickerDisableFuture = $('.datepicker-disable-future');
   var datePickerDisablePast = $('.datepicker-disable-past');
 
@@ -1019,6 +1033,7 @@ function loadDatePicker()
   if(datePickerDisableFuture.length>0)
   {
     datePickerDisableFuture.each(function() {
+      var datePickerObj = $(this);
       $(this).flatpickr({
         monthSelectorType: 'static',
         dateFormat: 'd-m-Y',
@@ -1029,7 +1044,14 @@ function loadDatePicker()
             from: "01-01-1980",
             to: "today" // 7 days from now
           }
-        ]
+        ],
+        onChange: function(selectedDates, dateStr, instance){
+          if(datePickerObj.hasClass('has-end-datepicker'))
+          {
+            loadDatePickerEnd(dateStr,datePickerObj.data('enddatepicker'));
+          }
+          if (dateStr) instance.close();
+        }
       });
     })
   }
@@ -1037,12 +1059,20 @@ function loadDatePicker()
   if(datePickerDisablePast.length>0)
   {
     datePickerDisablePast.each(function() {
+      var datePickerObj = $(this);
       $(this).flatpickr({
         monthSelectorType: 'static',
         dateFormat: 'd-m-Y',
         //maxDate: new Date(),
         minDate: new Date(),
-        wrap: true
+        wrap: true,
+        onChange: function(selectedDates, dateStr, instance){
+          if(datePickerObj.hasClass('has-end-datepicker'))
+          {
+            loadDatePickerEnd(dateStr,datePickerObj.data('enddatepicker'));
+          }
+          if (dateStr) instance.close();
+        }
       });
     })
   }
@@ -1080,23 +1110,102 @@ function loadDatePickerEnd(startDate,enddatepicker)
         from: startDate,
         to: "01-01-2070" // 7 days from now
       }
-    ]
+    ],
+    onChange: function(selectedDates, dateStr, instance){
+      if (dateStr) instance.close();
+    }
   });
 }
 
 function loadDateTimePicker()
 {
-  var dateTimePicker = $('.datetimepicker')
+  var dateTimePicker = $('.datetimepicker');
+  var dateTimePickerDisableFuture = $('.datetimepicker-disable-future');
+  var dateTimePickerDisablePast = $('.datetimepicker-disable-past');
+
   if(dateTimePicker.length>0)
   {
+    var dateTimePickerObj = $(this);
     dateTimePicker.each(function() {
       $(this).flatpickr({
         monthSelectorType: 'static',
         enableTime: true,
-        dateFormat: 'Y-m-d H:i'
+        dateFormat: 'd-m-Y H:i',
+        wrap: true,
+        onChange: function(selectedDates, dateStr, instance){
+          if(dateTimePickerObj.hasClass('has-end-datetimepicker'))
+          {
+            loadDateTimePickerEnd(dateStr,dateTimePickerObj.data('enddatetimepicker'));
+          }
+        }
       });
     })
   }
+
+  if(dateTimePickerDisableFuture.length>0)
+  {
+    dateTimePickerDisableFuture.each(function() {
+      var dateTimePickerObj = $(this);
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        enableTime: true,
+        dateFormat: 'd-m-Y H:i',
+        maxDate: new Date(),
+        wrap: true,
+        enable: [
+          {
+            from: "01-01-1980",
+            to: "today" // 7 days from now
+          }
+        ],
+        onChange: function(selectedDates, dateStr, instance){
+          if(dateTimePickerObj.hasClass('has-end-datetimepicker'))
+          {
+            loadDateTimePickerEnd(dateStr,dateTimePickerObj.data('enddatetimepicker'));
+          }
+        }
+      });
+    })
+  }
+
+  if(dateTimePickerDisablePast.length>0)
+  {
+    dateTimePickerDisablePast.each(function() {
+      var dateTimePickerObj = $(this);
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        enableTime: true,
+        dateFormat: 'd-m-Y H:i',
+        //maxDate: new Date(),
+        minDate: new Date(),
+        wrap: true,
+        onChange: function(selectedDates, dateStr, instance){
+          if(dateTimePickerObj.hasClass('has-end-datetimepicker'))
+          {
+            loadDateTimePickerEnd(dateStr,dateTimePickerObj.data('enddatetimepicker'));
+          }
+        }
+      });
+    })
+  }
+}
+
+function loadDateTimePickerEnd(startDateTime,enddatetimepicker)
+{
+  $(enddatetimepicker).find('input[type="text"]').val('');
+  $(enddatetimepicker).flatpickr({
+    monthSelectorType: 'static',
+    enableTime: true,
+    dateFormat: 'd-m-Y H:i',
+    wrap: true,
+    enable: [
+      {
+        //from: startDate,
+        from: "07-02-2024 14:00",
+        to: "01-01-2070 11:59" // 7 days from now
+      }
+    ],
+  });
 }
 
 function loadDateTimePickerDisablePreviousDay()
@@ -1161,7 +1270,7 @@ function loadSelect2()
       $(this).data('placeholder');
     }
   }).on('select2:open', function() {
-    $('.select2-search__field').attr('maxlength', 30);
+    //$('.select2-search__field').attr('maxlength', 30);
   });
 }
 
@@ -1185,11 +1294,14 @@ function loadPlayer()
 
 function loadPophover()
 {
-  const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
-  const popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
-    return new bootstrap.Popover(popoverTriggerEl);
+  // const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+  // const popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+  //   return new bootstrap.Popover(popoverTriggerEl);
+  // });
+  $('[data-bs-toggle="popover"]').popover({ 
+    trigger: "hover",
+    html:true
   });
-  //popoverList.popover('hide');
 }
 
 function ajaxError(msg) {

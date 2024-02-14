@@ -34,22 +34,51 @@
 
 
 
-<div class="card">
-  <div class="card-datatable table-responsive">
-    <table class="datatables-ajax table">
-      <thead>
-        <tr>
-          <th></th>
-          <th>{{ __('adminstaticword.BulkActionUploadeddataName') }}</th>
-          <th>{{ __('adminstaticword.BulkActionUploadeddataEmail') }}</th>
-          <th>{{ __('adminstaticword.BulkActionUploadeddataMobile') }}</th>
-          <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-        </tr>
-      </thead>
-    </table>
+<form action="{{route('bulkimport.blukImportIndividualData')}}">
+<input type="hidden" name="bulk_import_header_id" value="{{ $bulk_import_header_id }}">
+<input type="hidden" name="slug" value="{{ $title }}">
+  <div class="card">
+
+    <div class="row">
+      <div class="col-12">
+        <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+          <div class="col-md-6">
+          
+          </div>
+
+          
+          
+          
+        </div>
+      </div>
+    </div>
+
+    <div class="card-datatable table-responsive">
+      <table class="datatables-ajax table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>{{ __('adminstaticword.BulkActionUploadeddataName') }}</th>
+            <th>{{ __('adminstaticword.BulkActionUploadeddataEmail') }}</th>
+            <th>{{ __('adminstaticword.BulkActionUploadeddataMobile') }}</th>
+            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
+            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
   </div>
-</div>
+  <div class="col-12">
+        
+        @if(permissionCheck(['exam_setup.exam.create']))
+          <button class="btn btn-primary waves-effect waves-light mt-3 float-end" >
+            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Submit") }}
+          </button>
+          @endif
+
+        <a href="{{ route('bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Cancel</a>
+  </div>
+</form>
 @endsection
 
 @section('scripts')

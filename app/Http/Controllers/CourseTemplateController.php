@@ -77,10 +77,7 @@ class CourseTemplateController extends Controller
 
       if($request->ajax()) 
       {
-        if(!(Gate::check('All Permission') || Gate::check('course.templates.create')))
-        {
-          return response()->json(['error' => trans('flash.NoPermission')]);
-        }
+     
         $formHtml = view(view_admin.'.course_template.form_popup')->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('coursetemplate.create_step1')]);
       }
@@ -88,10 +85,7 @@ class CourseTemplateController extends Controller
       {
 
 
-        if(!(Gate::check('All Permission') || Gate::check('course.templates.create')))
-        {
-          return response()->json(['error' => trans('flash.NoPermission')]);
-        }
+       
 
         $data = [
           
@@ -111,10 +105,6 @@ class CourseTemplateController extends Controller
 
    
 
-        if(!(Gate::check('All Permission') || Gate::check('course.templates.create')))
-        {
-          return response()->json(['error' => trans('flash.NoPermission')]);
-        }
         if(isset($request->name) && $request->name)
         {
           $row = [
@@ -131,10 +121,7 @@ class CourseTemplateController extends Controller
 
     public function edit(Request $request, $id)
     {
-      if(!(Gate::check('All Permission') || Gate::check('course.templates.edit')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+    
       if($request->isMethod('post')) {
 
 
@@ -205,10 +192,7 @@ class CourseTemplateController extends Controller
 
     public function store(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('course.templates.create')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+     
 
 
       $data = [
@@ -299,10 +283,7 @@ class CourseTemplateController extends Controller
 
   public function delete(Request $request, $id)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.templates.delete')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
+  
 
 
     if($request->ajax()) {
