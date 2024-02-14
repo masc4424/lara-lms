@@ -110,7 +110,7 @@ class GetPermissionLabeHelperl
                     INNER JOIN permissions AS p
                     ON
                     p.id = rhp.permission_id
-                    where rhp.role_id = 72 AND p.module_id = 1
+                    where rhp.role_id = $client_role AND p.module_id = $model_id
                     ) as t2 on t2.parents_id = p1.id
                     where t2.id is not null
                     GROUP BY

@@ -184,7 +184,7 @@ use Carbon\Carbon;
               <th>Program</th>
               <th>Course</th>
               <th>{{ __('adminstaticword.Status') }}</th>
-              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+             
             </tr>
           </thead>
           <tbody>
@@ -235,7 +235,7 @@ use Carbon\Carbon;
               <th>Course</th>
               <th>Section</th>
               <th>{{ __('adminstaticword.Status') }}</th>
-              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+             
             </tr>
           </thead>
           <tbody>
@@ -258,8 +258,15 @@ use Carbon\Carbon;
               <td>{{$value->p_name}}</td>
               <td>{{$value->c_title}}</td>
               <td>{{$value->section_name}}</td>
-              <td><span class="badge  bg-label-success">Active</span></td>
-              <td></td>
+              <td>
+
+                @if($value->is_active == 'y')
+                  <span class="badge  bg-label-success">Active</span>
+                @else
+                  <span class="badge  bg-label-danger">Inactive</span>
+                @endif
+              </td>
+              
             </tr>
             @endforeach
           </tbody>
@@ -279,13 +286,18 @@ use Carbon\Carbon;
         <div class="card mt-2">
           <div class="card-body">
             <div class="dropdown">
-              <button class="btn p-0 show float-end" type="button" id="salesByCountryTabs" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+              <button class="btn p-0 show float-end card-close" type="button" id="salesByCountryTabs" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                 <i class="ti ti-x ti-sm text-muted"></i>
               </button>
             </div>
             <ul class="p-0 m-0">
-              <li class="d-flex align-items-center">
-                <img src="{{asset(theme.'assets/img/avatars/1.png')}}" alt="User" class="rounded-circle me-3" width="34">
+              <li class="d-flex align-items-center align-items-md-stretch">
+                @if(!empty($value->user_img) && file_exists(AWS_PATH.'/profile_img/'.$value->user_img))
+                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value->user_img}}" alt="{{$value->full_name}}" class="rounded-circle me-3" width="34" height="34">
+                @else
+                  <img src="{{ Avatar::create($value->full_name)->toBase64() }}" alt="{{$value->full_name}}" class="rounded-circle me-3" width="34" height="34">
+                @endif
+                <!-- <img src="{{asset(theme.'assets/img/avatars/1.png')}}" alt="User" class="rounded-circle me-3" width="34"> -->
                 <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
                   <div class="me-2">
                     <div class="d-flex align-items-center">
@@ -338,11 +350,11 @@ use Carbon\Carbon;
     // --------------------------------------------------------------------
     if (dt_multilingual_table.length) {
       var table_language = dt_multilingual_table.DataTable({
-        order: [[ 0, 'desc' ]],
+        order: [[ 1, 'desc' ]],
         columnDefs: [
           {
             // Actions
-            targets: -1,
+      /*      targets: -1,
             title: 'Actions',
             orderable: false,
             searchable: false,
@@ -358,7 +370,7 @@ use Carbon\Carbon;
                 '</div>' +
                 '</div>'
               );
-            }
+            }*/
           }
         ],
       });
