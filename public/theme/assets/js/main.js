@@ -270,6 +270,20 @@ if (document.getElementById('layout-menu')) {
     return new bootstrap.Tooltip(tooltipTriggerEl);
   });
 
+  // Card close
+  const closeElementList = [].slice.call(document.querySelectorAll('.card-close'));
+  // --------------------------------------------------------------------
+  if (closeElementList) {
+    closeElementList.map(function (closeElement) {
+      closeElement.addEventListener('click', event => {
+        event.preventDefault();
+        closeElement.closest('.card').classList.add('d-none');
+      });
+    });
+  }
+
+
+
   // Accordion active class
   const accordionActiveFunction = function (e) {
     if (e.type == 'show.bs.collapse' || e.type == 'show.bs.collapse') {
