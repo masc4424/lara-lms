@@ -193,6 +193,16 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
               @endif
             </div>
           </div>  
+          <br>
+          <div class="d-flex justify-content-between gap-3 mb-2">
+            <button type="reset" class="btn btn-primary text-left reset" data-url="{{ route('client.package',$client_per_info->client_id) }}">
+              <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
+            </button>
+            <button type="submit" class="btn btn-md btn-success btn-question-action reset" name="submit" value="submit" data-url="{{ route('client.index') }}">
+              {{ __('adminstaticword.Submit') }} 
+            </button>
+
+          </div>
                                             
         </div>                                             
       </div>                 
@@ -218,6 +228,11 @@ $(".datetimepicker").datetimepicker({
   //autoclose: true,
   format: 'd-m-Y H:i',
 });
+
+$('.reset').click(function(e){
+      var url = $(this).data('url');
+      window.location.href = url;
+    });
 
 </script>
 
