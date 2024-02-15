@@ -94,7 +94,7 @@ class AttandanceController extends Controller
 
 
             Session::flash('success', 'Attendance have been marked');
-            return redirect()->route('teacher.attandance',$routine_id);
+            return redirect()->route('admin.index',$routine_id);
             
           }
           else

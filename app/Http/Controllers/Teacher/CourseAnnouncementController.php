@@ -52,14 +52,43 @@ class CourseAnnouncementController extends Controller
                       ->where('ca.course_id', $id)
                       ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
-      if(isset($request->sortby) && $request->sortby) {
-        if($request->sortby == 'id_desc') {
-          $pages = $pages->orderBy('cp.course_page_id', 'desc');
-        } else if($request->sortby == 'date_asc') {
-          $pages = $pages->orderBy('cp.publish_on', 'asc');
+      // if(isset($request->sortby) && $request->sortby) {
+      //   if($request->sortby == 'id_desc') {
+      //     $pages = $pages->orderBy('cp.course_page_id', 'desc');
+      //   } else if($request->sortby == 'date_asc') {
+      //     $pages = $pages->orderBy('cp.publish_on', 'asc');
+      //   } else {
+      //     $pages = $pages->orderBy('cp.publish_on', 'desc');
+      //   }
+      // }
+
+      if($request->sortby){
+        if($request->sortby == 'date_asc') {
+          $pages = $pages->orderBy('ca.publish_on', 'asc');
+        } else if($request->sortby == 'date_dsc') {
+          $pages = $pages->orderBy('ca.publish_on', 'desc');
         } else {
-          $pages = $pages->orderBy('cp.publish_on', 'desc');
+          $pages = $pages->orderBy('ca.publish_on', 'desc');
         }
+      }
+      
+      if($request->section_id)
+      {
+
+        if($request->section_id == 'wos')
+        {
+
+          $pages = $pages->whereNull('ca.section_id');
+        }
+        else if($request->section_id == 'All')
+        {
+          $pages = $pages->where('ca.course_id', $id);
+        }
+        else
+        {
+          $pages = $pages->where('ca.section_id',$request->section_id);
+        }
+
       }
       $pages = $pages->get();
       return DataTables::of($pages)
@@ -83,6 +112,17 @@ class CourseAnnouncementController extends Controller
             ->make(true);
     } else {
       $this->data['row'] = Course::find($id);
+
+      $course_sections = DB::table('adm_trn_course_user as cu')
+                        ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                        ->join('users','users.id','cu.user_id')
+                        ->where('cu.client_id',Auth::user()->client_id)
+                        ->where('cu.course_id',$id)
+                        ->groupBy('cu.section_id')
+                        ->select(['cu.course_user_id','cu.section_id','sec.name']);
+      $this->data['course_sections'] = $course_sections->get();
+
+
       $this->data['title'] = __('adminstaticword.Announcements');
       $this->data['custom_js'] = 'course_announcements.js';
       $this->data['tab_content'] = view(view_teacher.'.course.tabs.announcements', $this->data)->render();
