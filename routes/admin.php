@@ -303,6 +303,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/create/{type}','ExamSetupController@create')->name('exam_setup.create');
 
+
+            Route::any('/change_offline_paper_status/{exam_id}/{status}','ExamSetupController@changeOfflinePaperStatus')->name('exam_setup.change_offline_paper_status');
+
             Route::any('/template','ExamSetupController@template')->name('exam_setup.template');
             
             Route::any('/edit/{id}','ExamSetupController@edit')->name('exam_setup.edit');
