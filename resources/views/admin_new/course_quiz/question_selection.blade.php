@@ -25,7 +25,7 @@
           <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
           <input type="hidden" name="cid" value="{{$cid}}">
           <input type="hidden" name="lid" value="{{$lid}}">
-          <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate Assignments</button>
+          <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate {{$exam_type_text}}</button>
         </form>
       </div>
     </div>
@@ -38,8 +38,8 @@
       <a href="{{ route('course_contain_exam_setup.edit', [$per_info->examination_id,$cid,$lid]) }}" class="step-trigger" aria-selected="false">
         <span class="bs-stepper-circle">1</span>
         <span class="bs-stepper-label mt-1">
-          <span class="bs-stepper-title">{{ __('adminstaticword.Quiz_configuration') }}</span>
-          <span class="bs-stepper-subtitle">Setup Quiz Settings</span>
+          <span class="bs-stepper-title">{{ $exam_type_text }} configuration</span>
+          <span class="bs-stepper-subtitle">Setup {{$exam_type_text}} Settings</span>
         </span>
       </a>
     </div>

@@ -93,6 +93,9 @@ class CourseController extends Controller
         
         return DataTables::of($courses)
               ->addIndexColumn()
+              ->addColumn('title', function($row){
+              return '<a href="'.route('teacher.course.content',$row->id).'">'.$row->title.'</a>';
+            })
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -113,7 +116,7 @@ class CourseController extends Controller
                   $btn.= '<a href="'.route("teacher.course.content",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   return $btn;
               })
-              ->rawColumns(['action'])
+              ->rawColumns(['title','action'])
               ->make(true);
       } else {
           //$this->data['courses'] = Course::all();

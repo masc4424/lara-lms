@@ -166,69 +166,161 @@ class ExamSetupController extends Controller
                 return $btn;
               })
               ->addColumn('action', function($row){
-              	$btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                            <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
-                              '.csrf_field().'
-                              <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
-                            </form>';
 
-                if($row->assigned_start_time && $row->assigned_end_time==NULL)
-                {
-                  $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
-                }
-
-                if($row->exam_method == 'on')
+                if($row->exam_method == 'off')
                 {
 
-                  $btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
+                  $btn = '<div class="d-inline-block">
+                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                  <div class="dropdown-menu dropdown-menu-end m-0">
+                  ';
 
-                  $btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
+                  if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                  {
 
+                    if($row->off_line_examination_paper_status == 'c')
+                    {
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'rp']).'" class="text-primary dropdown-item">Select for Print Varification </a>'; 
+                    }
+                    else if($row->off_line_examination_paper_status == 'rp')
+                    {
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'wp']).'" class="text-primary dropdown-item">Complete To Print Varification</a>'; 
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+
+
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';  
+
+
+
+
+                    }
+                    else if($row->off_line_examination_paper_status == 'wp')
+                    {
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'p']).'" class="text-primary dropdown-item">Print Complete</a>'; 
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+                    }
+
+                  }
+                  else
+                  {
+                     $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">View Question Paper</a>';
+                  }
+
+                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                    <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                    '.csrf_field().'
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                    </form>';
+                  }
+
+                   $btn .=   '</div>
+                          </div>';
+
+                  if($row->off_line_examination_paper_status == 'i')
+                  {
+                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+                  else
+                  {
+                    if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                    {
+                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
+                  }
+
+                  return $btn;
                 }
                 else
                 {
-                    $btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
-
-                    $btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';  
-                }
-
-                	
-
-                                     
-
- 
-                  $btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
-                
 
 
-                         
-                if(5 == 6)
-                {
-                  $btn .=   '<div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+
+                	$btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+                              <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
                                 '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
                               </form>';
+
+                  if($row->assigned_start_time && $row->assigned_end_time==NULL)
+                  {
+                    $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
+                  }
+
+                  if($row->exam_method == 'on')
+                  {
+
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
+
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
+
+                  }
+                  else
+                  {
+                      $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';  
+                  }
+
+                  	
+
+                                       
+
+   
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
+                  
+
+
+                           
+                  if(5 == 6)
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                                <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>';
+                  }
+                  if($row->result_publish_type=='ba' && $row->result_process_status!='c')
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
+                  }
+                  $btn .=   '</div>
+                          </div>';
+                  if($row->total_student_give_exam == 0)
+                  {
+                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+                  return $btn;
+
                 }
-                if($row->result_publish_type=='ba' && $row->result_process_status!='c')
-                {
-                  $btn .=   '<div class="dropdown-divider"></div>
-                            <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
-                }
-                $btn .=   '</div>
-                        </div>';
-                if($row->total_student_give_exam == 0)
-                {
-                  $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                }
-                return $btn;
+
+
               })
               ->rawColumns(['assign_student','schedule_exam','assign_teacher','action'])
               ->make(true);
@@ -4068,6 +4160,13 @@ class ExamSetupController extends Controller
 				}
 			}
     
+  }
+
+  public function changeOfflinePaperStatus(Request $request,$examination_id,$status)
+  {
+    ExaminationModel::where('examination_id',$examination_id)->update(['off_line_examination_paper_status'=>$status]);
+    Session::flash('success',"Your modefication complete");
+    return redirect(Route('exam_setup'));
   }
 
 

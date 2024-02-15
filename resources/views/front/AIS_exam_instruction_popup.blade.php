@@ -54,11 +54,7 @@
 	</tr>
 	<tr>
 		<td colspan="2">
-			<p>1. {{-- Candidate will be given 10 Multiple Choice Question. !--}} Candidate will be given 60 Multiple Choice Questions and 30 Integer questions.</p>
-			<p>2. {{-- Total 120 minutes will be given for answering all the question. Once 120 minutes are over, the system will redirected to final submission. !--}} Total 180 minutes will be given for answering all the question. Once 180 minutes are over, the system will redirected to final submission.</p>
-			<p>3. Once exam is over, Candidate Registration number will be locked and he/she can not login into the system again.</p>
-			<p>4. Each button displayed on the screen is attached to a question. Total 10 buttons will be displayed on the screen.</p>
-			<p>5. Mobile or any other electronic devices are not permitted in the exam hall.</p>
+			{{$exam_session->instruction}}
 		</td>
 	</tr>
 </table>

@@ -1318,7 +1318,7 @@ class CourseController extends Controller
       $courses =  Course::where('courses.client_id', '=' , Auth::User()->client_id)
                         ->where('is_active', 'y')
                         ->where('academic_struct_id', $academic_struct_id)
-                        ->pluck('title','mst_courses_id')->all();
+                        ->pluck('title','id')->all();
       return response()->json($courses);
     }  
 

@@ -448,7 +448,7 @@ $met = App\Setting::first();
                       </a>
                     </li>
                     <li>
-                      <a class="dropdown-item" href="{{route('user.my_profile')}}">
+                      <a class="dropdown-item" href="{{route('user.my_security')}}">
                         <i class="ti ti-lock me-2 ti-sm"></i>
                         <span class="align-middle">Security</span>
                       </a>
