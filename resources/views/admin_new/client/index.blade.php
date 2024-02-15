@@ -44,7 +44,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-        <th class="text-center">#</th>
+        {{--<th class="text-center">#</th>--}}
         <th >{{ __('adminstaticword.Client') }}</th>
         <th >{{ __('adminstaticword.Code') }}</th>
         <th >{{ __('adminstaticword.Effective') }} {{ __('adminstaticword.From') }}</th>

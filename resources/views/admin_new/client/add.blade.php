@@ -90,7 +90,7 @@
               <div class="row mb-3 g-3">
                 <div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="name">{{ __('adminstaticword.Name') }}:<sup class="redstar">*</sup></label>
-                  <input value="{{ old('name') }}" autofocus required name="name" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Name') }}"/>
+                  <input value="{{ old('name') }}" autofocus required name="name" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Name') }}" maxlength="20" minlength="2"/>
                 </div>
 
                 <div class="col-12 col-md-6">
@@ -157,11 +157,13 @@
                       </label>
                   </div>
               </div>
-                                                          
-              <div class="d-flex justify-content-end gap-3">
-                <button type="reset" class="btn btn-label-secondary">Discard</button>
+              <br>                                            
+              <div class="d-flex justify-content-between gap-3">
+                <button type="reset" class="btn btn-primary text-left reset" data-url="{{ route('client.index') }}">
+                  <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
+                </button>
                 <button type="submit" class="btn btn-primary btn-question-action" name="submit" value="submit">
-                  {{ __('adminstaticword.Save') }} & {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+                  {{ __('adminstaticword.Next') }}<i class="fa fa-long-arrow-right" aria-hidden="true"></i>
                 </button>
               </div>
               
@@ -188,6 +190,12 @@ $(".datetimepicker").datetimepicker({
   format: 'd-m-Y H:i',
 });
 
+</script>
+<script>
+$('.reset').click(function(e){
+      var url = $(this).data('url');
+      window.location.href = url;
+    });
 </script>
 
 @endsection
