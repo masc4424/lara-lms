@@ -60,7 +60,7 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
           <div class="row g-4">
                     
             <!-- Store Details Tab -->
-            <form id="msform" action="{{ route('client.user',$client_per_info->client_id) }}" method="POST" enctype="multipart/form-data">
+            <form id="msform" action="{{ route('client.user',$client_per_info->client_id) }}" method="POST" enctype="multipart/form-data" autocomplete="off">
               {{ csrf_field() }}
                               
                 <div class="row mb-3 g-3">
@@ -87,18 +87,18 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                   <div class="col-12 col-md-6">
                     <label  class="form-label mb-0" for="username">{{ __('adminstaticword.username') }}:<sup class="redstar">*</sup>
                     </label>
-                    <input value="{{$username}}" required name="username" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.username') }}"/>
+                    <input value="{{$username}}" required name="username" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.username') }}" autocomplete="false"/>
                   </div>
 
                   <div class="col-12 col-md-6">
                     <label  class="form-label mb-0" for="password">{{ __('adminstaticword.Password') }}: @if(is_null($user_info)) <sup class="redstar">*</sup> @endif </label>
-                    <input type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control" @if(is_null($user_info)) required @endif>
+                    <input type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control" autocomplete="new-password" @if(is_null($user_info)) required @endif>
                   </div> 
 
                   <div class="col-12 col-md-6">
                     <label  class="form-label mb-0" for="country_id">{{ __('adminstaticword.Country') }}:<sup class="redstar">*</sup> </label>
-                    <select id="country_id" class="form-control js-example-basic-single" name="country_id" required>
-                      <option value=""  disabled hidden> 
+                    <select id="country_id" class="form-control js-example-basic-single select2" name="country_id" required>
+                      <option value=""  hidden> 
                         {{ __('adminstaticword.SelectanOption') }} 
                       </option>
                       @foreach ($countries as $coun)
@@ -109,9 +109,9 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
 
                   <div class="col-12 col-md-6">
                     <label  class="form-label mb-0" for="state_id">{{ __('adminstaticword.State') }}:<sup class="redstar">*</sup> </label>
-                    <select id="upload_id" class="form-control js-example-basic-single" name="state_id" required>
+                    <select id="upload_id" class="form-control js-example-basic-single select2" name="state_id" required>
 
-                      <option value=""  disabled hidden> 
+                      <option value=""  hidden> 
                         {{ __('adminstaticword.SelectanOption') }} 
                       </option>
                       @foreach ($states as $coun)
@@ -124,9 +124,9 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
 
                   <div class="col-12 col-md-6">
                     <label  class="form-label mb-0" for="city_id">{{ __('adminstaticword.City') }}:<sup class="redstar">*</sup> </label>
-                    <select id="grand" class="form-control js-example-basic-single" name="city_id" required>
+                    <select id="grand" class="form-control js-example-basic-single select2" name="city_id" required>
 
-                      <option value=""  disabled hidden> 
+                      <option value=""  hidden> 
                         {{ __('adminstaticword.SelectanOption') }} 
                       </option>
                       @foreach ($cities as $coun)
@@ -149,10 +149,12 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                   
                 </div>
                                 
-                <div class="d-flex justify-content-end gap-3">
-                  <button type="reset" class="btn btn-label-secondary text-left reset" data-url="{{ route('client.edit',$client_per_info->client_id) }}">Back</button>
+                <div class="d-flex justify-content-between gap-3">
+                  <button type="reset" class="btn btn-primary text-left reset" data-url="{{ route('client.edit',$client_per_info->client_id) }}">
+                  <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
+                  </button>
                   <button type="submit" class="btn btn-primary btn-question-action" name="submit" value="submit">
-                    {{ __('adminstaticword.Save') }} & {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+                    {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
                   </button>
                 </div>
               
@@ -198,7 +200,7 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
           data: {catId: cat_id},
           success:function(data){   
             console.log(data);
-            up.append('<option value="0">Please Choose</option>');
+            up.append('<option value="">Please Choose</option>');
             $.each(data, function(id, title) {
               up.append($('<option>', {value:id, text:title}));
             });
@@ -231,7 +233,7 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
           data: {catId: cat_id},
           success:function(data){   
             console.log(data);
-            up.append('<option value="0">Please Choose</option>');
+            up.append('<option value="">Please Choose</option>');
             $.each(data, function(id, title) {
               up.append($('<option>', {value:id, text:title}));
             });
@@ -241,8 +243,10 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
           }
         });
       }
-    });
+    });   
+    
+    $('.select2').select2();
   });
-
+  
 </script>
 @endsection

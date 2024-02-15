@@ -322,9 +322,9 @@ class AdminController extends Controller
                       ->leftJoin('adm_mst_program as p','p.program_id','ca.program_id')
                       ->where('ca.client_id', Auth::User()->client_id)
                      
-                      ->select('ca.*','s.name as section_name','c.title as c_title','p.name as p_name')
+                      ->select('ca.*','s.name as section_name','c.title as c_title','p.name as p_name','ca.is_active')
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
-                      ->orderBy('ca.announcements_id', 'desc')
+                      ->orderBy('ca.publish_on', 'desc')
                     ->get();
 
            // dd($this->data['announcement_list']);        

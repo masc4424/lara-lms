@@ -2,18 +2,19 @@
 
 
 var dt_ajax_table = '.datatables-ajax',
-//page = $('.card-datatable').data('page'),
+page = $('.card-datatable').data('page'),
 ajaxUrl = $('.card-datatable').data('ajax-url');
+
 
     $(function () {
         if (dt_ajax_table.length) {
             var config = {
                 url: ajaxUrl,
                 language: {
-                    //searchPlaceholder: "Search "+page.toLowerCase()+" here",
+                    searchPlaceholder: "Search "+page.toLowerCase()+" here",
                 },
                 columns: [
-                    {data: 'client_id', width: '5%'},
+                    // {data: 'client_id', width: '5%'},
                     {data: 'name', name: 'name', width: '15%'},
                     {data: 'code', name: 'code', width: '15%'},
                     {data: 'active_from', name: 'active_from', width: '15%'},
@@ -27,16 +28,16 @@ ajaxUrl = $('.card-datatable').data('ajax-url');
                     targets: 0,
                     searchable: false,
                     orderable: false,
-                    render: function (data, type, full, meta) {
-                        return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
-                    },
-                    checkboxes: {
-                        selectRow: true,
-                        selectAllRender: '<input type="checkbox" class="form-check-input">'
-                    }
+                    // render: function (data, type, full, meta) {
+                    //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+                    // },
+                    // checkboxes: {
+                    //     selectRow: true,
+                    //     selectAllRender: '<input type="checkbox" class="form-check-input">'
+                    // }
                     },
                     {
-                    targets: 5,
+                    targets: 4,
                     render: function (data, type, full, meta) {
                         var $status_number = full['is_active'];
                         var $status = {
