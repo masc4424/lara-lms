@@ -37,6 +37,9 @@ class CourseAnnouncementController extends Controller
                   ->where('ca.client_id', Auth::User()->client_id)
                   ->where('ca.course_id', $id)
                   ->where('ca.is_active', 'y')
+                  ->whereRaw('CURDATE() BETWEEN ca.publish_on AND ca.expires_on')
+                  
+
                   ->select(['announcements_id', 'ca.name as title']);
       if(isset($request->sortby) && $request->sortby) {
         if($request->sortby == 'id_desc') {

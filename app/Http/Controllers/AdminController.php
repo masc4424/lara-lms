@@ -53,7 +53,10 @@ class AdminController extends Controller
         $user = Auth::user();
 
 
-
+        if(Auth::user()->forcefully_logout == 'y')
+        {
+            return redirect()->route('logout');
+        }
 
 
         if( Auth::User()->user_type == 't')
@@ -316,15 +319,17 @@ class AdminController extends Controller
                       ->join('users as u','u.id','ca.created_by')
                       ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
                       ->leftJoin('courses as c','c.id','ca.course_id')
+                      ->leftJoin('adm_mst_program as p','p.program_id','ca.program_id')
                       ->where('ca.client_id', Auth::User()->client_id)
                      
-                      ->select('ca.*','s.name as section_name','c.title as c_title')
+                      ->select('ca.*','s.name as section_name','c.title as c_title','p.name as p_name','ca.is_active')
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
+                      ->orderBy('ca.publish_on', 'desc')
                     ->get();
 
            // dd($this->data['announcement_list']);        
 
-            $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',if(u.mname,concat(u.mname,' '),''),if(u.lname,u.lname,''))   as full_name FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.routine_id;");
+            $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',u.lname) as full_name, u.user_img FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.routine_id;");
             $this->data['chart_date'] = [];
             return view(view_admin.'.index',$this->data);
         }

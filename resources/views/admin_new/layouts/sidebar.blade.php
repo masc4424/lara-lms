@@ -10,26 +10,8 @@
     </a>
   </li>
 
-  @if(permissionCheck(['access_module.index','access_module.view','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment('access_module-index') }}">
-    <a href="{{route('access_module.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-sitemap"></i>
-      <div data-i18n="{{ __('adminstaticword.AccessModule') }}">{{ __('adminstaticword.AccessModule') }}</div>
-    </a>
-  </li>
-  @endif
 
   @if(permissionCheck(['package.index','package.add','package.edit','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment('package-index') }}">
-    <a href="{{route('package.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-sitemap"></i>
-      <div data-i18n="{{ __('adminstaticword.Package') }}">{{ __('adminstaticword.Package') }}</div>
-    </a>
-  </li>
-  @endif
-
-
-  @if(permissionCheck(['client.index','All Permission']))
 
   <li class="menu-item {{ Nav::hasSegment('client-index') }}">
     <a href="{{route('client.index')}}" class="menu-link">
@@ -39,12 +21,32 @@
   </li>
   @endif
 
+  @if(permissionCheck(['access_module.index','access_module.view']))
+  <li class="menu-item {{ Nav::hasSegment('access_module-index') }}">
+    <a href="{{route('access_module.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-sitemap"></i>
+      <div data-i18n="{{ __('adminstaticword.AccessModule') }}">{{ __('adminstaticword.AccessModule') }}</div>
+    </a>
+  </li>
+  @endif
+
+  @if(permissionCheck(['package.index','package.add','package.edit']))
+  <li class="menu-item {{ Nav::hasSegment('package-index') }}">
+    <a href="{{route('package.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-sitemap"></i>
+      <div data-i18n="{{ __('adminstaticword.Package') }}">{{ __('adminstaticword.Package') }}</div>
+    </a>
+  </li>
+  @endif
+
+
+
   <!-- Master Setup -->
 
-  @if(permissionCheck(['step_of_lms_list','All Permission']))
+  @if(permissionCheck(['step_of_lms_list']))
     <li class="menu-item {{ Nav::hasSegment('data_information') }}">
       <a href="{{route('data_information.index')}}" class="menu-link">
-        <i class="menu-icon tf-icons ti ti-settings"></i>
+        <i class="menu-icon tf-icons ti ti-list-check"></i>
         <div data-i18n="{{ __('adminstaticword.data_information') }}">{{ __('adminstaticword.data_information') }}</div>
       </a>
     </li>
@@ -63,7 +65,7 @@
 
 
   <!-- Academic Structure -->
-  @if(permissionCheck(['academic_structure.index','academic_structure.group.index','academic_structure.level.index']))
+  @if(permissionCheck(['academic_structure.index','academic_structure.group.index','academic_structure.level.index','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('academic-structure') }}">
     <a href="{{route('academic_structure.group.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-sitemap"></i>
@@ -111,7 +113,7 @@
 
   <!-- Program -->
 
-  @if(permissionCheck(['course.program.index','All Permission']))
+  @if(permissionCheck(['course.program.index']))
   <li class="menu-item {{ Nav::hasSegment('course-program') }}">
     <a href="{{route('courseprogram.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-stack-2"></i>
@@ -121,7 +123,7 @@
   @endif
 
 
-  @if(permissionCheck(['term_list','All Permission']))
+  @if(permissionCheck(['term_list']))
   <li class="menu-item {{ Nav::hasSegment('terms') }}">
     <a href="{{route('terms.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-stack-2"></i>
@@ -131,7 +133,7 @@
   @endif
 
 
-  @if(permissionCheck(['holiday.index','All Permission']))
+  @if(permissionCheck(['holiday.index']))
   <li class="menu-item {{ Nav::hasSegment('holiday') }}">
     <a href="{{route('holiday.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-stack-2"></i>
@@ -152,7 +154,7 @@
       <!-- Term -->
   
       <!-- Course Template -->
-      @if(permissionCheck(['course.templates.index']))
+      @if(permissionCheck(['course.templates.index','All Permission']))
    
       <li class="menu-item {{ Nav::hasSegment('course-template') }}">
         <a href="{{route('coursetemplate.index')}}" class="menu-link">
@@ -461,16 +463,16 @@
   </li>
   @endif
 
-@if(permissionCheck(['bulkimport']))
-  <!-- Program -->
-  <li class="menu-item {{ Nav::hasSegment('bulk-import') }}">
-    <a href="{{route('bulkimport.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-copy"></i>
-      <div data-i18n="{{ __('adminstaticword.BulkAction') }}">{{ __('adminstaticword.BulkAction') }}</div>
-    </a>
-  </li>
+  @if(permissionCheck(['bulkimport']))
+    <!-- Program -->
+    <li class="menu-item {{ Nav::hasSegment('bulk-import') }}">
+      <a href="{{route('bulkimport.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-copy"></i>
+        <div data-i18n="{{ __('adminstaticword.BulkAction') }}">{{ __('adminstaticword.BulkAction') }}</div>
+      </a>
+    </li>
 
-@endif
+  @endif
 
 
 

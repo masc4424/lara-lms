@@ -129,7 +129,7 @@ hr.top-divider {
 				@foreach($section_details as $key=>$examination_question_groups_val)
 
 				@php
-				//dd($examination_question_groups_val->examination_configuration_details_id);
+				//dd($sl_no);
 				@endphp
 				
 					<h5 class="question-number text-center text-info">{!! $examination_question_groups_val->group_name !!}</h5>
@@ -137,7 +137,7 @@ hr.top-divider {
 					@foreach($sl_no[$key] as $key1=>$question_new_val)
 
 						@php
-						//dd($question_new_val['off_line_question_sl_id']);
+						//dd($question_new_val);
 						@endphp
 
 						
@@ -157,7 +157,11 @@ hr.top-divider {
 								 	<i class="fa fa-pen" aria-hidden="true" ></i>
 								 </a>
 
+								 @if(permissionCheck(['Under Development']))
+
 									<a href="{{ route('exam_setup.removeExamQuestionSl',$question_new_val['off_line_question_sl_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+
+									@endif
 									
 								</td>
 							</tr>
@@ -178,7 +182,9 @@ hr.top-divider {
 								 	<i class="fa fa-pen" aria-hidden="true" ></i>
 								 </a>
 
-									<a href="{{ route('exam_setup.removeExamQuestionSl',$question_new_val['off_line_question_sl_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+								  @if(permissionCheck(['Under Development']))
+									<a href="{{ route('exam_setup.removeExamQuestionSl',$question_new_val['off_line_question_sl_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a>
+									@endif 
 									
 								</td>
 							</tr>
@@ -216,8 +222,11 @@ hr.top-divider {
 												<i class="fa fa-pen" aria-hidden="true" ></i>
 												</a>
 
+												@if(permissionCheck(['Under Development']))
 
 												<a href="{{ route('exam_setup.removeExamQuestionLebel',$off_line_question_lebel_id_val['off_line_question_lebel_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+
+												@endif
 
 											</span>
 											
@@ -241,8 +250,9 @@ hr.top-divider {
 												<i class="fa fa-pen" aria-hidden="true" ></i>
 												</a>
 
-
+												@if(permissionCheck(['Under Development']))
 												<a href="{{ route('exam_setup.removeExamQuestionLebel',$off_line_question_lebel_id_val['off_line_question_lebel_id']) }}" class="btn " style="color:red"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+												@endif
 
 											</span>
 											

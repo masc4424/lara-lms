@@ -17,7 +17,7 @@ return [
     'StatusInactive'        => ':module - :title is inactive',
     'StatusPublished'        => ':module - :title published',
     'StatusUnpublished'        => ':module - :title is unpublished',
-    'ScheduledSuccessfully'    => ':title is scheduled on :date',
+    'ScheduledSuccessfully'    => ':title has been scheduled on :date',
     'PublishedSuccessfully'    => ':title is published on :date',
 
     'DuplicateEmail' => 'Email already exists in this system. Please try with different Email',

@@ -52,10 +52,7 @@ class AcademicStructureController extends Controller
               ->rawColumns(['action'])
               ->make(true);
     } else {
-      if(!(Gate::check('All Permission') || Gate::check('academic_structure.group.index')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+     
       return view(view_admin.'.academic_structure.index');
       // $this->data['rows'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->get();
       // return view('admin.academic_structure.group.index', $this->data);

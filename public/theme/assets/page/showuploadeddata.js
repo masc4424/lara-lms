@@ -10,6 +10,7 @@ $(function () {
           {data: 'userName', name: 'userName', width: '20%'},
           {data: 'c5',  name: 'c5', width: '20%'},
           {data: 'c6', name: 'c6', width: '20%'},
+          {data: 'errors', name:'errors' , width: '20%', orderable: false, searchable: false, className: "text-center"},
           {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
         ],
         columnDefs: [
@@ -17,15 +18,46 @@ $(function () {
             targets: 0,
             searchable: false,
             orderable: false,
+            visible:false,
             render: function (data, type, full, meta) {
-              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="bulk_import_details_id[]" value="'+full.id+'">';
-            },
+              if(full.cntstatus == 0)
+              {
+                return '<input type="checkbox" class="dt-checkboxes form-check-input" name="bulk_import_details_id[]" value="'+full.bulk_import_details_id+'">';
+            
+
+              }
+              else
+              {
+                return '';
+              }
+              },
             checkboxes: {
               selectRow: true,
               selectAllRender: '<input type="checkbox" class="form-check-input">'
             },
             
 
+          },
+          {
+              targets: 1, // Index of the c1 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
+          },
+          {
+              targets: 2, // Index of the c2 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
+          },
+          {
+              targets: 3, // Index of the c2 column
+              render: function (data, type, full, meta) {
+                  // If data is blank, display "--"
+                  return data ? data : '--';
+              }
           }
         ],
         order: [],

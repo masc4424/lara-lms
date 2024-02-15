@@ -62,7 +62,7 @@ class CoursePageController extends Controller
                         <div class="dropdown-menu dropdown-menu-end m-0">
                             <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                             <div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->course_page_id).'" method="post">
+                            <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.delete_page",$row->course_page_id).'" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                             </form>
@@ -94,12 +94,14 @@ class CoursePageController extends Controller
         return \Response::json(['errors'=>$validator->errors()]);
       } else {
         DB::beginTransaction();
+        $course = Course::findOrFail($id);
         try {
           $input = $request->all();
           $input['client_id'] = Auth::User()->client_id;
-          $input['term_id'] = 1;
+          $input['term_id'] = $course->term_id;
           $input['created_by'] = Auth::User()->id;
           $input['course_id'] = $id;
+          $input['is_active'] = 'y';
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
           $data = CoursePageModel::create($input);
           $data->save();
@@ -131,11 +133,12 @@ class CoursePageController extends Controller
         return \Response::json(['errors'=>$validator->errors()]);
       } else {
         DB::beginTransaction();
+        $course = Course::findOrFail($id);
         try {
           $data = CoursePageModel::findOrFail($pid);
           $input = $request->all();
           $input['client_id'] = Auth::User()->client_id;
-          $input['term_id'] = 1;
+          $input['term_id'] = $course->term_id;
           $input['updated_by'] = Auth::User()->id;
           $input['course_id'] = $id;
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
@@ -186,5 +189,25 @@ class CoursePageController extends Controller
           }
       }
     }
-  }     
+  }
+
+  public function delete(Request $request,$pid) 
+  {
+    if($request->ajax()) 
+    {
+      DB::beginTransaction();
+      try {
+          $data = CoursePageModel::findOrFail($pid);
+          
+          $old_data = $data;
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Page')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }    
 }

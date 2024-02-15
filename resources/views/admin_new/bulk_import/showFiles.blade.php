@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', 'javascript:void(0);')
+@section('parent_url', $bulk_action_url)
 @section('parent_title', 'Bulk Action')
 @section('title',$title)
 @section('body')
@@ -41,6 +41,7 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.BulkActionFilesUploaded') }}</th>
+          <th>{{ __('adminstaticword.Total') }}  {{ __('adminstaticword.Rows') }}/{{ __('adminstaticword.Errors') }}/{{ __('adminstaticword.Uploaded') }}</th>
           <th>{{ __('adminstaticword.BulkActionUploadedBy') }}</th>
           <th>{{ __('adminstaticword.BulkActionFilesUploadedOn') }}</th>
           <th>{{ __('adminstaticword.BulkActionDataStatus') }}</th>          

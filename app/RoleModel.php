@@ -17,9 +17,9 @@ class RoleModel extends Model
 
 	//public $translatable = ['name'];
 
-	protected $fillable = ['name', 'detail', 'guard_name', 'student_specific', 'client_role_id', 'client_id', 'created_by', 'updated_by'];
+	protected $fillable = ['name', 'detail', 'guard_name', 'student_specific', 'is_teacher_spacific', 'client_role_id', 'client_id', 'created_by', 'updated_by'];
 
-	public static function getClientRole($client_id,$user_id=null,$student_spacific=null)
+	public static function getClientRole($client_id,$user_id=null,$student_spacific=null,$teacher_spacific=null)
 	{
 		//$result = RoleModel::join('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id');
 		
@@ -51,22 +51,26 @@ class RoleModel extends Model
 		{
 			$result = $result->selectRaw('"null" as role_id')->select('roles.*');
 		}
-		$result = $result->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name");
+		$result = $result->selectRaw("cr.role_name as name");
 
 		if($student_spacific=='y')
 		{
 			$result = $result->where('roles.student_specific','y');
 		}
+		else if($teacher_spacific == 'y')
+		{
+			$result = $result->where('roles.is_teacher_spacific','y');
+		}
 		else
 		{
-			$result = $result->where('roles.student_specific','n');
+			$result = $result->where('roles.student_specific','n')->where('roles.is_teacher_spacific','n');
 		}
 		
 
 		$result = $result->where(function ($query) use ($client_id) {
 		$query->where(function ($subQuery) use ($client_id) {
-		$subQuery->where('roles.client_id', $client_id)
-		->orWhere('id',1);
+		$subQuery->where('roles.client_id', $client_id);
+		
 		})->orWhere(function ($subQuery) use ($client_id) {
 		$subQuery->where('roles.system_create', 'n')
 		->where('roles.client_id', $client_id);
@@ -74,6 +78,7 @@ class RoleModel extends Model
 		})
 		->where('roles.is_hidden', 'n')
 		->where('roles.is_active', 'y')
+		->where('roles.name','!=',$client_id)
 		->get();
 
 		return $result;

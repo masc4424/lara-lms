@@ -118,11 +118,11 @@
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="exam_method" id="online_exam" value="on" checked>
+									<input class="form-check-input online_off_line_exam" type="radio" name="exam_method" id="online_exam" value="on" checked>
 									<label class="form-check-label" for="online_exam">{{ __('adminstaticword.Online') }} {{ __('adminstaticword.Exam') }}</label>
 								</div>
 								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="exam_method" id="offline_exam" value="off">
+									<input class="form-check-input online_off_line_exam" type="radio" name="exam_method" id="offline_exam" value="off">
 									<label class="form-check-label" for="offline_exam">{{ __('adminstaticword.Offline') }} {{ __('adminstaticword.Exam') }}</label>
 								</div>
 							</div>
@@ -233,7 +233,46 @@
 <script type="text/javascript">
 var route_template = "{{route('exam_setup.template')}}?";
 var route_exam_config = '{!! $exam_config_ajax_url !!}';
+
+
+$('.online_off_line_exam').on('change',function(){
+
+	var online_off_line_exam = $(this).val();
+
+	if(online_off_line_exam == 'off')
+	{
+		$('.online_off_line').hide();
+	}
+	else
+	{
+		$('.online_off_line').show();
+	}
+	
+});
+
+
+function offlinehideShow()
+{
+
+	var online_off_line_exam = $('input[name="exam_method"]:checked').val();
+
+	console.log(online_off_line_exam);
+
+
+	if(online_off_line_exam == 'off')
+	{
+		$('.online_off_line').hide();
+	}
+	else
+	{
+		$('.online_off_line').show();
+	}
+
+}
+
 </script>
 <script src='{{asset(theme."assets/page/exam_configuration.js?v=".time())}}'></script>
+
+
 @endsection  
 

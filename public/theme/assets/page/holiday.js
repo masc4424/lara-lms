@@ -59,16 +59,7 @@ $(function () {
       order: [],
       select:{
         style: "multi"
-      },
-      fnDrawCallback: function (settings) {
-        if($(dt_ajax_table).find('.dataTables_empty').length==0) {
-          $(".create-button").removeClass('d-none')
-        } else {
-          if($('.form-open').length>1) {
-            $(".create-button").addClass('d-none')
-          }
-        }
-      },
+      }
     };
     loadDT(dt_ajax_table, config);
   }

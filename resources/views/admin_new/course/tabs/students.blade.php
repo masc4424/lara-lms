@@ -48,7 +48,7 @@
             <th></th>
             <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
             <th>{{ __('adminstaticword.Email') }}</th>
-            <th>Unique id</th>
+            <th>Roll No</th>
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>
         </thead>

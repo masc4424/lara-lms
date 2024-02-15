@@ -118,23 +118,23 @@
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="primary_color">{{ __('adminstaticword.primary_color') }}:</label>
+                  <label class="form-label mb-0" for="primary_color">{{ __('adminstaticword.primary_color') }} (EG-#000000):</label>
                   <input value="{{ old('primary_color')}}"  name="primary_color" type="text" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="secondary_color">{{ __('adminstaticword.secondary_color') }}:</label>
+                  <label class="form-label mb-0" for="secondary_color">{{ __('adminstaticword.secondary_color') }} (EG-#000000):</label>
                   <input value="{{ old('secondary_color')}}"  name="secondary_color" type="text" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="logo1">{{ __('adminstaticword.logo1') }}:</label>
-                  <input value="{{ old('logo1')}}"  name="logo1" type="file" class="form-control" placeholder="" />
+                  <label class="form-label mb-0" for="logo_1">{{ __('adminstaticword.logo1') }}:</label>
+                  <input value="{{ old('logo_1')}}"  name="logo_1" type="file" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="logo2">{{ __('adminstaticword.logo2') }}:</label>
-                  <input value="{{ old('logo2')}}"  name="logo2" type="file" class="form-control" placeholder="" />
+                  <label class="form-label mb-0" for="logo_2">{{ __('adminstaticword.logo2') }}:</label>
+                  <input value="{{ old('logo_2')}}"  name="logo_2" type="file" class="form-control" placeholder="" />
                 </div>
               </div>  
 

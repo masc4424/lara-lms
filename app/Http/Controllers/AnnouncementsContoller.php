@@ -64,6 +64,9 @@ class AnnouncementsContoller extends Controller
         $pages = $pages->get();
         return DataTables::of($pages)
           ->addIndexColumn()
+          ->addColumn('title', function($row){
+            return '<a href="'.route('announcement.view',$row->announcements_id).'">'.$row->title.'</a>';
+          })
           ->addColumn('action', function($row){
               $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -81,7 +84,7 @@ class AnnouncementsContoller extends Controller
                       $btn.= '<a href="'.route('announcement.update', $row->announcements_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               return $btn;
           })
-          ->rawColumns(['action'])
+          ->rawColumns(['title','action'])
           ->make(true);
       }
       catch(Exception $e)
@@ -160,6 +163,16 @@ class AnnouncementsContoller extends Controller
     } else {
       $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      $course_sections = DB::table('adm_trn_course_user as cu')
+                        ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                        ->join('users','users.id','cu.user_id')
+                        ->where('cu.client_id',Auth::user()->client_id)
+                       // ->where('cu.course_id',$id)
+                        ->groupBy('cu.section_id')
+                        ->select(['cu.course_user_id','cu.section_id','sec.name']);
+      $this->data['course_sections'] = $course_sections->get();
+      
       $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Announcements');
       $this->data['parent_title'] = __('adminstaticword.Announcements');
       $this->data['route_list'] = route('announcement.index');
@@ -228,6 +241,17 @@ class AnnouncementsContoller extends Controller
       $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
+
+       $course_sections = DB::table('adm_trn_course_user as cu')
+                        ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                        ->join('users','users.id','cu.user_id')
+                        ->where('cu.client_id',Auth::user()->client_id)
+                       // ->where('cu.course_id',$id)
+                        ->groupBy('cu.section_id')
+                        ->select(['cu.course_user_id','cu.section_id','sec.name']);
+      $this->data['course_sections'] = $course_sections->get();
+
+   //   echo "<pre>";print_r($this->data['course_sections']);dd();
       $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Announcements');
       $this->data['parent_title'] = __('adminstaticword.Announcements');
       $this->data['route_list'] = route('announcement.index');

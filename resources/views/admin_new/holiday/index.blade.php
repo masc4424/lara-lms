@@ -43,16 +43,15 @@
           <option value="date_desc">Date (Recent to Old)</option>
         </select> -->
       </div>
-      <div class="create-button">
-
-
-          @if(permissionCheck(['holiday.create']))
-          <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('holiday.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Holiday') }}">
-            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Holiday") }}
-          </a>
-          @endif
-
-
+      <div class="create-button2">
+        @if(permissionCheck(['holiday.create','All Permission']))
+        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('holiday.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Holiday') }}">
+          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Holiday") }}
+        </a>
+        @endif
+        @if(permissionCheck(['bulkimport','All Permission']))
+          <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','holiday')}}" data-title='Bulk Import - {{ __("adminstaticword.Holiday") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
+        @endif
       </div>
     </div>
   </div>
@@ -145,5 +144,5 @@ var page = "{{__('adminstaticword.Holiday')}}",
     ajaxUrl = "{{route('holiday.index')}}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/holiday.js")}}'></script>
+<script src='{{asset(theme."assets/page/holiday.js?v=".time())}}'></script>
 @endsection

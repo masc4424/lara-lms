@@ -67,8 +67,8 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
         Route::any('/','CourseController@index')->name('student.course.index');
         Route::prefix('contents')->group(function (){
-            Route::any('/{id}','CourseController@content')->name('student.course.content')->where('id', '[0-9]+');
-            Route::any('view/{id}/{content_session_id}','CourseController@view_content')->name('student.course.view_content');
+            Route::any('/{id}','CourseContentController@content')->name('student.course.content')->where('id', '[0-9]+');
+            Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('student.course.view_content');
         });
 
         Route::prefix('pages')->group(function (){
@@ -96,6 +96,18 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         Route::any('/fetch-events', 'RoutineContoller@fetch_events')->name('student.routine.fetch_events');
         Route::any('/join-online-class/{routine_id}', 'RoutineContoller@join_online_class')->name('student.routine.join_online_class');
     });
+
+
+
+    /*//////////////////// Poll //////////////////////*/
+        Route::prefix('studentpoll')->group(function (){
+            Route::any('/showpoll1', 'PollController@showpoll_1')->name('studentpoll.showpoll1');
+            Route::any('/showpoll2', 'PollController@showpoll_2')->name('studentpoll.showpoll2');
+
+        });
+    /*//////////////////// Poll //////////////////////*/
+
+
 
 });
 

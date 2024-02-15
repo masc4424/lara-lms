@@ -1,6 +1,9 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', 'javascript:void(0);')
-@section('parent_title', 'User')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 
@@ -28,25 +31,28 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{ $title }} List</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        @if(permissionCheck(['student.delete','All Permission']) || permissionCheck(['user.delete','All Permission']) || permissionCheck(['adminteacher.delete','All Permission']))
+          <form method="post" class="form-delete-all d-none" action="{{route('user.delete_all')}}" data-title="{{ $title }}">
+            {{ csrf_field() }}
+            <button type="submit" class="btn btn-label-danger waves-effect waves-light remove-user">
+              <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ $title }}
+            </button>
+          </form>
+        @endif
 
-        
-      @if(permissionCheck(['student.delete','All Permission']) || permissionCheck(['user.delete','All Permission']) || permissionCheck(['adminteacher.delete','All Permission']))
-        <form method="post" class="form-delete-all" action="{{route('user.delete_all')}}" data-title="{{ $title }}">
-          {{ csrf_field() }}
-          <button type="submit" class="btn btn-label-danger waves-effect waves-light remove-user">
-            <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ $title }}
-          </button>
-        </form>
-      @endif
+        @if($route_create != null)
+          <a href="{{ $route_create }}" class="btn btn-primary waves-effect waves-light" 
+            data-bs-toggle="popover"
+            data-bs-placement="bottom"
+            data-bs-content='Click here to add {{ $title }} in this organization'
+            title='{{ __("adminstaticword.Add") }} {{ $title }}'>
+            <i class="ti ti-plus me-1"></i>{{ $title }}
+          </a>
+        @endif
 
-
-      @if($route_create != null)
-        <a href="{{ $route_create }}" class="btn btn-primary waves-effect waves-light">
-          <i class="ti ti-plus me-1"></i>{{ $title }}
-        </a>
-      @endif
-
-      
+        @if($bulk_import)
+        <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm',strtolower($title))}}" data-title="Bulk Import - {{$title}}"><i class="ti ti-upload me-1"></i> Bulk Upload</button>
+        @endif
       </div>
     </div>
   </div>

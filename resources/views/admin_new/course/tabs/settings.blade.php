@@ -114,8 +114,8 @@
   </div>
   <div class="col-md-4" style="padding: 10px;">
 
-    <div class="d-flex align-items-start align-items-sm-center gap-4">
-        @if(!empty($row->preview_image)  && file_exists(AWS_PATH_SHOW.'/course/'.$row->preview_image))
+    <div class="d-flex align-items-start gap-4">
+        @if(!empty($row->preview_image)  && file_exists(AWS_PATH.'/course/'.$row->preview_image))
           <img src="{{AWS_PATH_SHOW}}/course/{{$row->preview_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
         @else
         <img src="{{ Avatar::create($row->title)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">

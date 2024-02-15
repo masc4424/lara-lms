@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.Program'))
+@section('title', __('adminstaticword.Programs'))
 @section('body')
 
 @if(Session::has('success'))
@@ -24,16 +24,22 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Program')}}</h5>
-     
+      <h5 class="card-header">{{__('adminstaticword.Programs')}}</h5>
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        @if(permissionCheck(['course.program.create','All Permission']))
+          <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" 
+            data-bs-toggle="popover"
+            data-bs-placement="bottom"
+            data-bs-content="Click here to add {{ __('adminstaticword.Program') }} in this organization"
+            data-action="{{route('courseprogram.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Program") }}
+          </a>
+        @endif
 
-    @if(permissionCheck(['course.program.create','All Permission']))
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('courseprogram.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
-        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Program") }}
-      </a>
-    @endif
-
-
+        @if(permissionCheck(['bulkimport','All Permission']))
+          <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','program')}}" data-title='Bulk Import - {{ __("adminstaticword.Program") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
+        @endif
+      </div>
     </div>
   </div>
 </div>
@@ -66,16 +72,16 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-
-          
-
-            <div class="col-md-4 mb-4">
+            <div class="col-md-6 mb-4">
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
-
-           
-         
-           
+            <div class="col-md-6 mb-4">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+                <option value="">Status</option>
+                <option value="y">Active</option>
+                <option value="n">Inactive</option>
+              </select>
+            </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -98,7 +104,7 @@
           <th></th>
           <th>{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
-          <!-- <th>{{ __('adminstaticword.Terms') }}</th> -->
+          <th>{{ __('adminstaticword.Terms') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

@@ -31,12 +31,19 @@ class ProgramController extends Controller
     if ($request->ajax()) {
       try
       {
-        $programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id);
-        if($request->name)
-        {
-          $programs =$programs->where('name','like','%'.$request->name.'%');
-        }
-        $programs = $programs->selectRaw("program_id, name, is_active, 'Semister II +5 more' AS terms");
+        $programs = ProgramModel::leftJoin('courses as c','c.program_id','adm_mst_program.program_id')
+                                ->leftJoin('adm_trn_term as t','t.term_id','c.term_id')
+                                ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id);
+                                if($request->name)
+                                {
+                                  $programs = $programs->where('adm_mst_program.name','like','%'.$request->name.'%');
+                                }
+                                if($request->status!='')
+                                {
+                                  $programs = $programs->where('adm_mst_program.is_active',$request->status);
+                                }
+                                $programs = $programs->select(['adm_mst_program.program_id','adm_mst_program.name', 'adm_mst_program.is_active',  DB::raw("group_concat(DISTINCT CONCAT(t.term_name)) as terms")])
+                                ->groupBy('adm_mst_program.program_id');
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -75,10 +82,7 @@ class ProgramController extends Controller
         return null;
       }        
     } else {
-      if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+     
       return view(view_admin.'.course_program.index');
     }
   }
@@ -92,10 +96,7 @@ class ProgramController extends Controller
 
   public function create(Request $request)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.program.create')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
+  
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
@@ -142,10 +143,7 @@ class ProgramController extends Controller
   */
 
   public function update(Request $request, $id) {
-    if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
+ 
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
@@ -596,10 +594,7 @@ class ProgramController extends Controller
    */
   public function change_status(Request $request)
   {
-    if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
-		{
-			return response()->json(['error' => trans('flash.NoPermission')]);
-		}
+   
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',
@@ -632,10 +627,7 @@ class ProgramController extends Controller
    */
   public function delete(Request $request, $id)
   {
-		// if(!(Gate::check('All Permission') || Gate::check('course.program.delete')))
-		// {
-		// 	return response()->json(['error' => trans('flash.NoPermission')]);
-		// }
+	
     if($request->ajax()) {
       DB::beginTransaction();
 			try {
@@ -714,10 +706,7 @@ class ProgramController extends Controller
         return null;
       }        
     } else {
-      if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+   
       $this->data['active_term'] = Terms::getClientTerms(Auth::User()->client_id);
       $this->data['program_term'] = Terms::getProgramTerms($id);
       $this->data['programs'] = ProgramModel::getClientProgram();
