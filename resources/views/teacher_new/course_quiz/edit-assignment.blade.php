@@ -199,14 +199,26 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
-									<input type="text" name="publish_date" id="publish_date" value="{{$per_info->publish_date}}" class="form-control datepicker-disable-past" placeholder="">
+									<!-- <input type="text" name="publish_date" id="publish_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
+
+									<div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{$per_info->publish_date}}" autocomplete="off" data-input>
+										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+									</div>
+
 								</div>
 							</div>
 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="name">Last Date to Submit<span class="text-danger">*</span></label>
-									<input type="text" name="end_date" value="{{$per_info->end_date}}" class="form-control datepicker-disable-past" placeholder="">
+									<!-- <input type="text" name="end_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
+
+									<div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{$per_info->end_date}}" autocomplete="off" data-input>
+										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+									</div>
+
 									
 								</div>
 							</div>							
@@ -249,7 +261,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 				</div>
 			</div>
 			<div class="col-md-6 col-xs-12">
-				<h6>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Instruction') }}</h6>
+				<h6>{{ __('adminstaticword.Assignment') }} {{ __('adminstaticword.Instruction') }}</h6>
 				<div class="form-group mb-3">
 					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{{$per_info->instruction}}</textarea>
 				</div>

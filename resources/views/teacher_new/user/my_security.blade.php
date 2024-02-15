@@ -1,4 +1,4 @@
-@extends(view_admin.'/layouts.master')
+@extends(view_teacher.'/layouts.master')
 @section('parent_url', $route_list)
 @section('parent_title', $parent_title)
 @section('title', $title)
