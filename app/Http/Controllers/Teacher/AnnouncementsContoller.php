@@ -7,6 +7,10 @@ use Auth;
 use DB;
 use Image;
 use DataTables;
+use App\AnnouncementModel;
+use App\ProgramModel;
+use App\AcademicGroupModel;
+use App\AcademicStructModel;
 
 use Illuminate\Http\Request;
 
@@ -50,10 +54,15 @@ class AnnouncementsContoller extends Controller
       //dd($pages);
       return DataTables::of($pages)
             ->addIndexColumn()
+            ->addColumn('title', function($row){
+              return '<a href="'.route('teacher.announcement.view',$row->announcements_id).'">'.$row->title.'</a>';
+            })
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
+                          <a href="'.route('teacher.announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
+                          <div class="dropdown-divider"></div>
                             <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->announcements_id).'" method="post">
@@ -65,7 +74,7 @@ class AnnouncementsContoller extends Controller
                
                 return $btn;
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['title','action'])
             ->make(true);
       } 
       else {
@@ -76,6 +85,30 @@ class AnnouncementsContoller extends Controller
         return view(view_teacher.'.announcements.index', $this->data);
       }
 
+    }
+
+    public function view(Request $request, $id)
+    {
+      $this->data['id'] = $id;
+      $this->data['row'] = AnnouncementModel::findOrFail($id);
+      $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
+      $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Announcements');
+      $this->data['parent_title'] = __('adminstaticword.Announcements');
+      $this->data['route_list'] = route('teacher.announcement.index');
+      return view(view_teacher.'.announcements.view',$this->data);
+    }
+    public function download(Request $request, $id)
+    {
+      $row = AnnouncementModel::findOrFail($id);
+      if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
+        $filepath = url("/lms_media/announcements/".$row->announcement_file);
+        $headers = array(
+          'Content-Type: image/jpeg',
+        );
+        return Response::download($filepath, $row->announcement_file, $headers);
+      }
     }
 
 }

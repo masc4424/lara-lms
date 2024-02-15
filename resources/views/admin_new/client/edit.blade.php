@@ -110,12 +110,18 @@ $secondary_color = old('secondary_color') ? old('secondary_color') : ($client_pe
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="logo_1">{{ __('adminstaticword.logo1') }}:</label>
+                  <label class="form-label mb-1" for="logo_1">{{ __('adminstaticword.logo1') }}:</label><br>
+                  @if($client_per_info->logo_1 !='')
+                  <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_1}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                  @endif
                   <input value="{{ old('logo_1')}}"  name="logo_1" type="file" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
-                    <label class="form-label mb-0" for="logo_2">{{ __('adminstaticword.logo2') }}:</label>
+                    <label class="form-label mb-1" for="logo_2">{{ __('adminstaticword.logo2') }}:</label><br>
+                    @if($client_per_info->logo_2 !='')
+                    <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_2}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                    @endif
                     <input value="{{ old('logo_2')}}"  name="logo_2" type="file" class="form-control" placeholder="" />
                     </div>
                 </div>  
@@ -145,9 +151,12 @@ $secondary_color = old('secondary_color') ? old('secondary_color') : ($client_pe
                 <br>
                 
 
-                <div class="box-footer pl-0 text-center">
+                <div class="d-flex justify-content-between gap-3">
+                  <button type="reset" class="btn btn-primary text-left reset" data-url="{{ route('client.index') }}">
+                    <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
+                  </button>
                   <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
-                    {{ __('adminstaticword.Save') }} & {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+                    {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
                   </button>
 
                 </div>
@@ -169,5 +178,10 @@ $secondary_color = old('secondary_color') ? old('secondary_color') : ($client_pe
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/client.js?v=".time())}}'></script>
-
+<script>
+$('.reset').click(function(e){
+      var url = $(this).data('url');
+      window.location.href = url;
+    });
+</script>
 @endsection
