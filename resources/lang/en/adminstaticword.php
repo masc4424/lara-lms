@@ -1026,7 +1026,8 @@ return [
     'program'=> 'Program',
     'student'=> 'Student',
     'teacher'=> 'Teacher',
-    'staff'=> 'Staff'
+    'staff'=> 'Staff',
+    'offLinePaperTruck'=>'Off Line Paper Truck'
     
     
      
