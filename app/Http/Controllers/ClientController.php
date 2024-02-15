@@ -268,8 +268,11 @@ class ClientController extends Controller
     if($request->isMethod('post')) {
 
       $rules = [
-        'name' => 'required',
-        'active_from' => 'required',       
+        'name' => 'required|max:30',
+        'active_from' => 'required',    
+        'active_to' => 'required',  
+        'primary_color' => 'max:25',
+        'secondary_color' => 'max:25'   
       ];
 
       if($request->file('logo_1')){
@@ -411,9 +414,10 @@ class ClientController extends Controller
 
 
       $validator = Validator::make($request->all(), [
-        'name' => 'required',
+        'name' => 'required|max:30',
         'active_from' => 'required',
-        
+        'primary_color' => 'max:25',
+        'secondary_color' => 'max:25'  
       ]);
 
       if($request->file('logo_1')){
@@ -489,10 +493,17 @@ class ClientController extends Controller
           'created_by'=>Auth::User()->id,
           'primary_color'=>$request->input('primary_color'),
           'secondary_color'=>$request->input('secondary_color'),
-          'logo_1'=>$filename1,
-          'logo_2'=>$filename2,
+          
         ];
 
+        if($filename1!=''){
+          $saveData['logo_1']=$filename1;
+        }
+
+        if($filename2!=''){
+          $saveData['logo_2']=$filename2;
+        }
+        
 
         //Insert exam configuration data and return insert id
         $insertId = ClientModel::where('client_id',$client_id)->update($saveData);
@@ -573,21 +584,28 @@ class ClientController extends Controller
     if($request->isMethod('post')) {
 
       $rules = [
-        'fname' => 'required',
-        'lname' => 'required',        
-        'mobile' => 'required|regex:/[0-9]{9}/',        
-        
+        'fname' => 'required|min:2|max:20',
+        'lname' => 'required|min:2|max:20',
+        'mobile' => 'required|regex:/[0-9]{9}/',
+        //'email' => 'required|unique:users,email',
+        //'password' => 'required|min:6|max:20',
+        //'username' => 'required|max:10|min:3',
+        'country_id' => 'required',
+        'state_id' => 'required',
+        'city_id' => 'required',
+        'pin_code' => 'required',
+        'address' => 'max:120'
         
       ];
 
       if($this->data['user_info']){
-        $rules = [
+        $rules += [
           'username' => 'required|min:3|unique:users,username,'.$this->data['user_info']->id,
           'email' => 'required|unique:users,email,'.$this->data['user_info']->id,
         ];
 
       }else{
-        $rules = [
+        $rules += [
           'username' => 'required|min:3|unique:users,username',
           'email' => 'required|unique:users,email',
           'password' => 'required|min:8|max:20'
@@ -769,7 +787,7 @@ class ClientController extends Controller
         'package_option' => 'required',
         
       ],[
-        'package_option.required'=>'Please select any pricing plan'
+        'package_option.required'=>'Please select any package'
       ]);
 
       if ($validator->fails()) {
@@ -890,12 +908,17 @@ class ClientController extends Controller
 
 
       // $validator = Validator::make($request->all(), [
-      //   'fname' => 'required',
-      //   'lname' => 'required',
+      //   'fname' => 'required|max:20|min:2',
+      //   'lname' => 'required|max:20|min:2',
       //   'mobile' => 'required|regex:/[0-9]{9}/',
       //   'email' => 'required|unique:users,email',
-      //   'password' => 'required|min:6|max:20'
-        
+      //   'password' => 'required|min:6|max:20',
+      //   'username' => 'required|max:10|min:3',
+      //   'country_id' => 'required',
+      //   'upload_id' => 'required',
+      //   'grand' => 'required',
+      //   'pin_code' => 'required',
+      //   'address' => 'max:120'
       // ]);
       // if ($validator->fails()) {
       //   if($request->ajax())
@@ -987,7 +1010,7 @@ class ClientController extends Controller
   }
 
   public function change_status(Request $request)
-  {
+  {//dd($request->all);
 		// if(!(Gate::check('All Permission') || Gate::check('term.update')))
 		// {
 		// 	return response()->json(['error' => trans('flash.NoPermission')]);
@@ -1009,6 +1032,12 @@ class ClientController extends Controller
               $data = ClientModel::findOrFail($request->client_id);
               $data->is_active = $request->status;
               $data->save();
+
+              $user = User::where('client_id',$request->client_id)->first();
+              if($user){
+                $user->status = ($request->status=='y')?1:0;
+                $user->save();
+              }
               DB::commit();
 							$status_change = ['module'=>'Client Setting','title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

@@ -215,6 +215,8 @@ class CourseController extends BaseController
 					"examEnd"		=> $result->end_at,
 					'examDuration' => $result->duration,
 					'examFullMarks' => $result->total_marks,
+					'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
+					'examStatus' => $result->exam_scheduled_status
 				);
 			}
 			return $this->sendResponse($this->data,'', 'array');
