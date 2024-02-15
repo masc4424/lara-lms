@@ -91,6 +91,7 @@ use Carbon\Carbon;
                       $start_time = str_replace(':','',$value->start_time);
                       $end_time = str_replace(':','',$value->end_time);
                       @endphp
+                      
                       @if(($current_time > $start_time)&&($current_time < $end_time))
 
                       <td><span class="badge bg-label-danger me-1">Ongoing</span></td>
@@ -123,7 +124,7 @@ use Carbon\Carbon;
                          <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
                         @else
 
-                         <a class="btn btn-warning btn-sm waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                         <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
 
                         @endif
                       </td>
@@ -132,7 +133,7 @@ use Carbon\Carbon;
 
                       <td>
                         @if($value->routine_type == 'off')
-                         <a class="btn btn-secondary btn-sm waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                         <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
                         @else
 
                          <a class="btn btn-info btn-sm waves-effect waves-light " href="javascript::void(0)" style="float: right">View Recording</a>
@@ -147,7 +148,7 @@ use Carbon\Carbon;
                         @if($value->routine_type == 'off')
                          <a class="btn btn-secondary waves-effect waves-light " href="javascript::void(0)" style="float: right">Mark Attendance</a>
                          @else
-                         <a class="btn btn-warning waves-effect waves-light " href="javascript::void(0)" style="float: right">Join here</a>
+                         <a class="btn btn-primary waves-effect waves-light " href="javascript::void(0)" style="float: right">Join here</a>
 
                          @endif
                       </td>
