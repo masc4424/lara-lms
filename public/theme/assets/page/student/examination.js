@@ -30,6 +30,7 @@ $(function () {
           targets: 0,
           searchable: false,
           orderable: false,
+          visible:false,
           render: function (data, type, full, meta) {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
           },
@@ -43,11 +44,11 @@ $(function () {
           render: function (data, type, full, meta) {
             var $status_number = full['exam_scheduled_status'];
             var $status = {
-              'completed': { title: 'Completed', class: ' bg-label-success' },
-              'upcoming': { title: 'Upcoming', class: ' bg-label-primary' },
-              'expired': { title: 'Expired', class: ' bg-label-danger' },
-              'yet_to_start': { title: 'Yet to start', class: ' bg-label-warning' },
-              'resume_exam': { title: 'Resumed Exam', class: ' bg-label-warning' },
+              'completed': { title: 'Completed', class: ' bg-label-success pt-2 pb-2' },
+              'upcoming': { title: 'Upcoming', class: ' bg-label-primary pt-2 pb-2' },
+              'expired': { title: 'Expired', class: ' bg-label-danger pt-2 pb-2' },
+              'yet_to_start': { title: 'Yet to start', class: ' bg-label-warning pt-2 pb-2' },
+              'resume_exam': { title: 'Resumed Exam', class: ' bg-label-warning pt-2 pb-2' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;

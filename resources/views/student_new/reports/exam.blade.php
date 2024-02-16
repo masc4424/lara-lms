@@ -4,6 +4,13 @@
 @section('parent_title', 'Reports & Analytics')
 @section('body')
 
+<style type="text/css">
+#navs-top-profile #exam_summary
+{
+  display: none;
+}
+</style>
+
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -196,9 +203,9 @@
                     <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
-                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <!-- <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                   <i class="ti ti-download me-1"></i>Download Report
-                </a>
+                </a> -->
               </div>
             </div>
           </div>
@@ -254,6 +261,8 @@
 <script>
   var chartData = JSON.parse('{!!$chartData!!}');
   var columns = [0,1];
+
+  // $("#navs-top-profile .btn-primary").css("display", "none");
 </script>
 
 <script type="text/JavaScript" src="https://cdnjs.cloudflare.com/ajax/libs/jQuery.print/1.6.0/jQuery.print.js"></script>

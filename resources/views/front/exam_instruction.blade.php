@@ -22,7 +22,7 @@
 					</div>
 					<div class="col-md-6 mt-2">
 						<div class="exam-information text-center text-uppercase">
-							<p><strong>{{$exam_session['exam_name']}}</strong></p>
+							<p><strong>{{$exam_info['name']}}</strong></p>
 						</div>
 					</div>
 					<div class="col-md-3 mt-3 mt-md-0 text-md-right text-sm-center">
