@@ -70,6 +70,7 @@ class CourseContentController extends Controller
           if($content->code =='Quiz' || $content->code =='Assignment')
           {
             $content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
+            
           }
           else
           {
