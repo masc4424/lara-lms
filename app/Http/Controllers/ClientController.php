@@ -388,7 +388,7 @@ class ClientController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-        //dd($e->getMessage());
+        dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('client.index'));
