@@ -14,10 +14,10 @@ $(function () {
       columns: [
         {data: 'id', width: '5%'},
         {data: 'course_code', name: 'course_code', width: '15%'},
-        {data: 'title', name: 'title', width: '25%'},
+        {data: 'title', name: 'title', width: '20%'},
         {data: 'instructors', name: 'instructors', width: '25%'},
-        {data: 'progress', name: 'progress', width: '15%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'progress', name: 'progress', width: '25%'},
+        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
