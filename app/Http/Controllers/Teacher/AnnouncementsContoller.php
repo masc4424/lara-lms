@@ -7,6 +7,10 @@ use Auth;
 use DB;
 use Image;
 use DataTables;
+use App\AnnouncementModel;
+use App\ProgramModel;
+use App\AcademicGroupModel;
+use App\AcademicStructModel;
 
 use Illuminate\Http\Request;
 
@@ -36,24 +40,59 @@ class AnnouncementsContoller extends Controller
                       //->where('ca.course_id', $id)
                       ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
-      if(isset($request->sortby) && $request->sortby) {
-        if($request->sortby == 'id_desc') {
-          $pages = $pages->orderBy('cp.course_page_id', 'desc');
-        } else if($request->sortby == 'date_asc') {
-          $pages = $pages->orderBy('cp.publish_on', 'asc');
+      // if(isset($request->sortby) && $request->sortby) {
+      //   if($request->sortby == 'id_desc') {
+      //     $pages = $pages->orderBy('cp.course_page_id', 'desc');
+      //   } else if($request->sortby == 'date_asc') {
+      //     $pages = $pages->orderBy('cp.publish_on', 'asc');
+      //   } else {
+      //     $pages = $pages->orderBy('cp.publish_on', 'desc');
+      //   }
+      // }
+
+
+      if($request->sortby){
+        if($request->sortby == 'date_asc') {
+          $pages = $pages->orderBy('ca.publish_on', 'asc');
+        } else if($request->sortby == 'date_dsc') {
+          $pages = $pages->orderBy('ca.publish_on', 'desc');
         } else {
-          $pages = $pages->orderBy('cp.publish_on', 'desc');
+          $pages = $pages->orderBy('ca.publish_on', 'desc');
         }
+      }
+      
+      if($request->section_id)
+      {
+
+        if($request->section_id == 'wos')
+        {
+
+          $pages = $pages->whereNull('ca.section_id');
+        }
+        else if($request->section_id == 'All')
+        {
+          $pages = $pages->where('ca.course_id', $id);
+        }
+        else
+        {
+          $pages = $pages->where('ca.section_id',$request->section_id);
+        }
+
       }
       $pages = $pages->get();
 
       //dd($pages);
       return DataTables::of($pages)
             ->addIndexColumn()
+            ->addColumn('title', function($row){
+              return '<a href="'.route('teacher.announcement.view',$row->announcements_id).'">'.$row->title.'</a>';
+            })
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
+                          <a href="'.route('teacher.announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
+                          <div class="dropdown-divider"></div>
                             <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->announcements_id).'" method="post">
@@ -65,10 +104,21 @@ class AnnouncementsContoller extends Controller
                
                 return $btn;
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['title','action'])
             ->make(true);
       } 
       else {
+
+        $course_sections = DB::table('adm_trn_course_user as cu')
+                        ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                        ->join('users','users.id','cu.user_id')
+                        ->where('cu.client_id',Auth::user()->client_id)
+                    //    ->where('cu.course_id',$id)
+                        ->groupBy('cu.section_id')
+                        ->select(['cu.course_user_id','cu.section_id','sec.name']);
+      $this->data['course_sections'] = $course_sections->get();
+
+
        
         $this->data['title'] = __('adminstaticword.Announcements');
 
@@ -76,6 +126,30 @@ class AnnouncementsContoller extends Controller
         return view(view_teacher.'.announcements.index', $this->data);
       }
 
+    }
+
+    public function view(Request $request, $id)
+    {
+      $this->data['id'] = $id;
+      $this->data['row'] = AnnouncementModel::findOrFail($id);
+      $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
+      $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Announcements');
+      $this->data['parent_title'] = __('adminstaticword.Announcements');
+      $this->data['route_list'] = route('teacher.announcement.index');
+      return view(view_teacher.'.announcements.view',$this->data);
+    }
+    public function download(Request $request, $id)
+    {
+      $row = AnnouncementModel::findOrFail($id);
+      if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
+        $filepath = url("/lms_media/announcements/".$row->announcement_file);
+        $headers = array(
+          'Content-Type: image/jpeg',
+        );
+        return Response::download($filepath, $row->announcement_file, $headers);
+      }
     }
 
 }

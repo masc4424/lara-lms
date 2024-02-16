@@ -4,6 +4,8 @@ namespace App;
 
 use DB;
 
+use Auth;
+
 use Illuminate\Database\Eloquent\Model;
 
 class ClientModel extends Model
@@ -17,9 +19,10 @@ class ClientModel extends Model
         'name','primary_color','secondary_color'
     ]; 
 
-    public static function getPerInfo($client_id)
+    public static function getPerInfo($client_id=null)
     {
 
+        $client_id  = Auth::User()->client_id;
     	$perInfo = ClientModel::where('adm_mst_client.client_id',$client_id)->select('adm_mst_client.*')->first();
 
     	return $perInfo; 

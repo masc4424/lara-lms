@@ -560,6 +560,9 @@ class StudentExaminationController extends Controller
 
     public function questionPaperTemplate(Request $request,$examination_id,$type)
     {
+
+
+
         if($type == 'off')
         {
 
@@ -765,6 +768,8 @@ class StudentExaminationController extends Controller
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
             ->where('examination_id',$examination_id)
             ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+
+            //dd( $this->data['examination_info']);
 
 
 

@@ -180,6 +180,7 @@
 								<th>{{ __('adminstaticword.Schedule') }}</th>
 								<th>{{ __('adminstaticword.Teachers') }}</th>
 								<th>{{ __('adminstaticword.Status') }}</th>
+								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>
@@ -292,6 +293,9 @@
 								<th>{{ __('adminstaticword.Schedule') }}</th>
 								<th>{{ __('adminstaticword.Teachers') }}</th>
 								<th>{{ __('adminstaticword.Status') }}</th>
+
+								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>
+
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>
@@ -401,6 +405,8 @@
 								<th>{{ __('adminstaticword.Schedule') }}</th>
 								<th>{{ __('adminstaticword.Teachers') }}</th>
 								<th>{{ __('adminstaticword.Status') }}</th>
+
+								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>

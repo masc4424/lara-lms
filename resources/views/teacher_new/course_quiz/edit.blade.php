@@ -149,14 +149,22 @@
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
-									<input type="text" name="publish_date" id="publish_date" value="{{$per_info->publish_date}}" class="form-control datepicker-disable-past" placeholder="">
+									<!-- <input type="text" name="publish_date" id="publish_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
+									<div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{$per_info->publish_date}}" autocomplete="off" data-input>
+										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+									</div>
 								</div>
 							</div>
 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="name">End Date<span class="text-danger">*</span></label>
-									<input type="text" name="end_date" value="{{$per_info->end_date}}" class="form-control datepicker-disable-past" placeholder="">
+									<!-- <input type="text" name="end_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
+									<div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{$per_info->end_date}}" autocomplete="off" data-input>
+										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+									</div>
 									
 								</div>
 							</div>							

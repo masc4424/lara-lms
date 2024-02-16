@@ -4,6 +4,9 @@
 $language = Session::get('changed_language'); //or 'english' //set the system language
 $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
 $met = App\Setting::first();
+
+$client_info = App\ClientModel::getPerInfo();
+
 @endphp
 
 <html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
@@ -119,9 +122,17 @@ $met = App\Setting::first();
           <div class="app-brand demo">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
+
+                @if($client_info->logo_1)
+
+                <img title="{{ $project_title }}" src="{{ url('lms_media/client_logo/'.$client_info->logo_1) }}" alt="{{ $project_title }}"/>
+
+                @else
                 <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo_mini) }}" alt="{{ $project_title }}"/>
+
+                @endif
               </span>
-              <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/></span>
+              <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_1) {{ url('lms_media/client_logo/'.$client_info->logo_1) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" style="height: 65px;" /></span>
             </a>
 
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">

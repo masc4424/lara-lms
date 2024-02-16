@@ -1,13 +1,37 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-      <div class="col-md-2">
+      <div class="col-md-9 d-flex gap-4">
         <!-- <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
           <option value="">Sort By</option>
           <option value="id_desc">Relevance</option>
           <option value="date_asc">Date (Old to Recent)</option>
           <option value="date_desc">Date (Recent to Old)</option>
         </select> -->
+
+          <div class="col-md-3">
+              <select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+                <option value="">Sort By</option>
+                <option value="id_desc">Relevance</option>
+                <option value="date_asc">Date (Old to Recent)</option>
+                <option value="date_desc">Date (Recent to Old)</option>
+              </select>
+            </div>
+
+
+            <div class="col-md-3">
+              <select id="section_id" name="section_id" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Section" style="width:100%">
+                <option value="">Section</option>
+                <option value="All">Section</option>
+            
+                <option value="wos">With Out Section</option>
+                @foreach($course_sections as $section)
+                <option value="{{$section->section_id}}">{{$section->name}}</option>
+                @endforeach
+              </select>
+            </div>
+
+
       </div>
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.course.create_page1', $row->id)}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Announcement') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Announcement") }}

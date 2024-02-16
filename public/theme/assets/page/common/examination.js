@@ -546,7 +546,10 @@ $(document).on('submit', '.examination', function(event) {
 
 //Jump any question through question overview button
 onlineExam.htmlElement.qtnNavigation.find('button').on('click',function() {
-  onlineExam.switchQuestion($(this).data('question-btn-id'));
+  var questionBtnId = $(this).data('question-btn-id');
+  onlineExam.saveAnswer().then(
+    function(value) {onlineExam.switchQuestion(questionBtnId)}
+  );
 });
 
 //Skip any question to Previous
