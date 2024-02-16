@@ -465,8 +465,8 @@ class CourseController extends Controller
                 }
                 else if($exam_status->exam_scheduled_status == 'completed'){
                     if($exam_status->result_publish_type == 'i' || $exam_status->result_process_status == 'c'){
-                        $html .= '
-                        <a href="'.route("myexams.result",$exam_status->assign_exam_student_id).'" class="btn btn-label-primary" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>';
+                        //$html .= '<a href="'.route("teacher.course_contain_exam_setup.resultProcess",$exam_status->examination_id).'" class="btn btn-sm me-1 btn-label-primary" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>';
+                        $html .= '<button type="button" class=btn-sm me-1 btn btn-label-warning">Show Result</button>';
                     } else {
                         $html .= '
                             <button type="button" class=btn-sm me-1 btn btn-label-warning">Not yet published</button>';
