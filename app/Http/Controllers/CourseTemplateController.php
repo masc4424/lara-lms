@@ -49,7 +49,7 @@ class CourseTemplateController extends Controller
                         </form>
                       </div>
                     </div>';
-            //$btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            $btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             return $btn;
           })
           ->rawColumns(['action'])
