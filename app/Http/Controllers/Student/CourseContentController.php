@@ -66,7 +66,19 @@ class CourseContentController extends Controller
 
             // $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
 
+
+          if($content->code =='Quiz' || $content->code =='Assignment')
+          {
+            $content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
+          }
+          else
+          {
             $content_route = route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
+          }
+
+
+
+            //$content_route = route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
 
             $html .= '<div class="card accordion-item border">
                           <h2 class="accordion-header d-flex align-items-center">
