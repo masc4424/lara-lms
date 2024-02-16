@@ -69,9 +69,11 @@ class TermsController extends Controller
 														</form>
 												</div>
 												</div>';
-							if(permissionCheck(['term_update','All Permission'])){
+							/*if(permissionCheck(['term_update','All Permission'])){
 								$btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("terms.update",$row->term_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Term').'"><i class="text-primary ti ti-pencil"></i></a>';
-							}
+							}*/
+
+							$btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("terms.update",$row->term_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Term').'"><i class="text-primary ti ti-pencil"></i></a>';
 							return $btn;
 
 						})

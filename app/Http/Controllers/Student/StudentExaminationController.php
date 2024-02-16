@@ -825,7 +825,9 @@ class StudentExaminationController extends Controller
 
                 //dd($this->data['my_rank']); 
                 /*Get persentage*/
-                $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $total_marks * 100) : 0; 
+                $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks /  $my_rank->total_marks * 100) : 0;
+
+                //dd($get_persentage); 
 
                 $get_persentage = round($get_persentage);
 

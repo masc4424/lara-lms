@@ -123,13 +123,40 @@ class CourseController extends Controller
                 return $btn;
             })
             ->addColumn('progress',function($row){
+              $per = round($row->total_red_performance_percentage);
+              //$per = 100;
+              if($per == 0)
+              {
+                $progress_bar_class = '';
+              }
+              elseif(($per >= 1) && ($per <= 30))
+              {
+                $progress_bar_class = 'progress-bar  bg-danger';
+              }
+              elseif(($per >= 31) && ($per <= 50))
+              {
+                $progress_bar_class = 'progress-bar  bg-warning';
+              }
+              elseif(($per >= 51) && ($per <= 75))
+              {
+                $progress_bar_class = 'progress-bar  bg-info';
+              }
+              elseif(($per > 75))
+              {
+                $progress_bar_class = 'progress-bar  bg-success';
+              }
+              else
+              {
+                $progress_bar_class = 'progress-bar';
+              }
 
-               return '<div class="progress">
-                <div class="progress-bar '.$row->id.'" role="progressbar" style="width: '.$row->total_red_performance_percentage.'%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
-                '.round($row->total_red_performance_percentage).'%
-                </div>';
+                $progress ='<div class="d-flex flex-row"><div class="progress col-9 nopadding-md">
+                <div class="'.$progress_bar_class.' prog-class '.$row->id.'" role="progressbar" style="width: '.$row->total_red_performance_percentage.'%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">                
+                </div></div>';
 
-
+                $progress .= '<div class="col-3 mt-n1 pl-1">'.round($row->total_red_performance_percentage).'%</div>';
+                $progress .= '</div>';
+                return $progress;
 
             })
             ->addColumn('action', function($row){
