@@ -1026,7 +1026,11 @@ return [
     'program'=> 'Program',
     'student'=> 'Student',
     'teacher'=> 'Teacher',
-    'staff'=> 'Staff'
+    'staff'=> 'Staff',
+    'Logomark'=>'Logomark',
+    'Full_Logo' => 'Full Logo',
+    'Fav_Icon' =>'Fav Icon',
+    'copyright'=>'Copyright'
     
     
      
