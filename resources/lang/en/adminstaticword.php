@@ -1027,7 +1027,11 @@ return [
     'student'=> 'Student',
     'teacher'=> 'Teacher',
     'staff'=> 'Staff',
-    'offLinePaperTruck'=>'Off Line Paper Truck'
+    'offLinePaperTruck'=>'Off Line Paper Truck',
+    'Logomark'=>'Logomark',
+    'Full_Logo' => 'Full Logo',
+    'Fav_Icon' =>'Fav Icon',
+    'copyright'=>'Copyright'
     
     
      

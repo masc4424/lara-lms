@@ -90,7 +90,9 @@ class ClientController extends Controller
                           </div>';
                 //if(permissionCheck(['course.program.update','All Permission'])){
                   $btn.= '<a href="'.route('client.edit',$row->client_id).'" class="btn btn-sm btn-icon item-edit form-open" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Client').'"><i class="text-primary ti ti-pencil"></i></a>';
-                  $btn.= '<a href="'.route('client.view',$row->client_id).'" class="btn btn-sm btn-icon item-edit form-open" data-title="'. __("adminstaticword.view") .' '. __('adminstaticword.Client').'"><i class="text-primary ti ti-eye"></i></a>';
+                  if($row->completed_step==3){
+                    $btn.= '<a href="'.route('client.view',$row->client_id).'" class="btn btn-sm btn-icon item-edit form-open" data-title="'. __("adminstaticword.view") .' '. __('adminstaticword.Client').'"><i class="text-primary ti ti-eye"></i></a>';
+                  }
                 //}
 
 
@@ -271,19 +273,31 @@ class ClientController extends Controller
         'name' => 'required|max:30',
         'active_from' => 'required',    
         'active_to' => 'required',  
-        'primary_color' => 'max:25',
-        'secondary_color' => 'max:25'   
+        // 'primary_color' => 'max:25',
+        // 'secondary_color' => 'max:25'   
       ];
 
-      if($request->file('logo_1')){
+      if($request->file('logomark')){
         $rules = [
-          'logo_1' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
+          'logomark' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
         ];
       }
 
       if($request->file('logo_2')){
         $rules = [
           'logo_2' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
+        ];
+      }
+
+      if($request->file('full_logo')){
+        $rules = [
+          'full_logo' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
+        ];
+      }
+
+      if($request->file('fav_icon')){
+        $rules = [
+          'fav_icon' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
         ];
       }
 
@@ -309,9 +323,9 @@ class ClientController extends Controller
 
         $getCode = $this->getCode(Auth::User()->client_id);
 
-        $filename1 = $filename2 = '';
-        if($request->file('logo_1')){
-            $file = $request->file('logo_1');
+        $filename1 = $filename2 = $filename3 = $filename4 = '';
+        if($request->file('logomark')){
+            $file = $request->file('logomark');
             // File extension
             $extension = $file->getClientOriginalExtension();
             // File Name
@@ -334,6 +348,30 @@ class ClientController extends Controller
           $file->move($location,$filename2);
         }
 
+        if($request->file('full_logo')){
+          $file = $request->file('full_logo');
+          // File extension
+          $extension = $file->getClientOriginalExtension();
+          // File Name
+          $filename3 = time().'l3'.rand(1,99).'.'.$extension;
+          // File upload location
+          $location = AWS_PATH.'/client_logo/';
+          // Upload file
+          $file->move($location,$filename3);
+        }
+
+        if($request->file('fav_icon')){
+          $file = $request->file('fav_icon');
+          // File extension
+          $extension = $file->getClientOriginalExtension();
+          // File Name
+          $filename4 = time().'l4'.rand(1,99).'.'.$extension;
+          // File upload location
+          $location = AWS_PATH.'/client_logo/';
+          // Upload file
+          $file->move($location,$filename4);
+        }
+
         $saveData = [
           'parent_client_id'=>Auth::User()->client_id,
           'code'=>$getCode,
@@ -347,11 +385,13 @@ class ClientController extends Controller
 
           'details'=>$request->input('detail'),
 
-          'primary_color'=>$request->input('primary_color'),
-          'secondary_color'=>$request->input('secondary_color'),
-          'logo_1'=>$filename1,
+          // 'primary_color'=>$request->input('primary_color'),
+          // 'secondary_color'=>$request->input('secondary_color'),
+          'logomark'=>$filename1,
           'logo_2'=>$filename2,
-
+          'full_logo'=>$filename3,
+          'fav_icon'=>$filename4,
+          'copyright'=>$request->input('copyright'),
           'completed_step' =>1,
           'created_by'=>Auth::User()->id
         ];
@@ -406,7 +446,7 @@ class ClientController extends Controller
     $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
 
-    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+    $this->data['client_per_info'] = ClientModel::find($client_id);
     $this->data['active_tab'] = 1;
 
     if($request->isMethod('post')) {
@@ -416,19 +456,31 @@ class ClientController extends Controller
       $validator = Validator::make($request->all(), [
         'name' => 'required|max:30',
         'active_from' => 'required',
-        'primary_color' => 'max:25',
-        'secondary_color' => 'max:25'  
+        // 'primary_color' => 'max:25',
+        // 'secondary_color' => 'max:25'  
       ]);
 
-      if($request->file('logo_1')){
+      if($request->file('logomark')){
         $rules = [
-          'logo_1' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
+          'logomark' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
         ];
       }
 
       if($request->file('logo_2')){
         $rules = [
           'logo_2' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
+        ];
+      }
+
+      if($request->file('full_logo')){
+        $rules = [
+          'full_logo' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
+        ];
+      }
+
+      if($request->file('fav_icon')){
+        $rules = [
+          'fav_icon' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
         ];
       }
 
@@ -452,9 +504,9 @@ class ClientController extends Controller
 
         $getCode = $this->getCode(Auth::User()->client_id);
 
-        $filename1 = $filename2 = '';
-        if($request->file('logo_1')){
-            $file = $request->file('logo_1');
+        $filename1 = $filename2 = $filename3 = $filename4 = '';
+        if($request->file('logomark')){
+            $file = $request->file('logomark');
             // File extension
             $extension = $file->getClientOriginalExtension();
             // File Name
@@ -477,6 +529,31 @@ class ClientController extends Controller
           $file->move($location,$filename2);
         }
 
+        if($request->file('full_logo')){
+          $file = $request->file('full_logo');
+          // File extension
+          $extension = $file->getClientOriginalExtension();
+          // File Name
+          $filename3 = time().'l3'.$client_id.'.'.$extension;
+          // File upload location
+          $location = AWS_PATH.'/client_logo/';
+          // Upload file
+          $file->move($location,$filename3);
+        }
+
+        if($request->file('fav_icon')){
+          $file = $request->file('fav_icon');
+          // File extension
+          $extension = $file->getClientOriginalExtension();
+          // File Name
+          $filename4 = time().'l4'.$client_id.'.'.$extension;
+          // File upload location
+          $location = AWS_PATH.'/client_logo/';
+          // Upload file
+          $file->move($location,$filename4);
+        }
+
+
         $saveData = [
           'parent_client_id'=>Auth::User()->client_id,
           //'code'=>$getCode,
@@ -491,17 +568,26 @@ class ClientController extends Controller
           'details'=>$request->input('detail'),
           'completed_step' =>1,
           'created_by'=>Auth::User()->id,
-          'primary_color'=>$request->input('primary_color'),
-          'secondary_color'=>$request->input('secondary_color'),
+          'copyright'=>$request->input('copyright'),
+          // 'primary_color'=>$request->input('primary_color'),
+          // 'secondary_color'=>$request->input('secondary_color'),
           
         ];
 
         if($filename1!=''){
-          $saveData['logo_1']=$filename1;
+          $saveData['logomark']=$filename1;
         }
 
         if($filename2!=''){
           $saveData['logo_2']=$filename2;
+        }
+
+        if($filename3!=''){
+          $saveData['full_logo']=$filename3;
+        }
+
+        if($filename4!=''){
+          $saveData['fav_icon']=$filename4;
         }
         
 
@@ -539,7 +625,7 @@ class ClientController extends Controller
           return redirect(Route('client.created'));
         }
       }
-      catch(\Throwable  $e){ 
+      catch(\Throwable  $e){ //dd($e->getMessage());
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('client.index'));
@@ -559,7 +645,7 @@ class ClientController extends Controller
     // $this->data['cities'] = Allcity::all();
     // $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
-    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+    $this->data['client_per_info'] = ClientModel::find($client_id);
 
     $this->data['user_info'] = User::getClientUser($client_id);
  
@@ -654,6 +740,7 @@ class ClientController extends Controller
 
           $data = User::where('id',$this->data['user_info']->id)->update($input);
 
+          ClientModel::where('client_id',$client_id)->update(['completed_step'=>2]);
 
           /*Update user */
           if($data)
@@ -709,6 +796,9 @@ class ClientController extends Controller
 
 
           $data = User::create($input);
+
+          ClientModel::where('client_id',$client_id)->update(['completed_step'=>2]);
+
           $insertId = $data->save();
           $insertId = $data->id;
 
@@ -750,7 +840,7 @@ class ClientController extends Controller
         }
         
       }
-      catch(\Throwable  $e){ dd($e->getMessage());
+      catch(\Throwable  $e){ //dd($e->getMessage());
        
         DB::rollback();
      
@@ -768,12 +858,13 @@ class ClientController extends Controller
   public function package(Request $request,$client_id)
   {
 
-    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+    $this->data['client_per_info'] = ClientModel::find($client_id);
 
     $this->data['user_info'] = \App\User::Where('client_id',$this->data['client_per_info']->client_id)->first();//dd($this->data['user_info']);
     
     $this->data['active_package'] = ClientPackageModel::where('client_id',$client_id)->first();//dd($this->data['active_package']);
-    if(is_null($this->data['user_info'])){
+    
+    if($this->data['client_per_info']['completed_step']<2){
       return redirect(Route('client.user',$client_id));
     }
 
@@ -828,12 +919,8 @@ class ClientController extends Controller
         //Insert exam configuration data and return insert id
         $insertId = ClientPackageModel::insert($saveData);
 
-        ClientModel::where('client_id',$client_id)->update(['completed_step'=>2]);
-
-
-
-       
-       
+        ClientModel::where('client_id',$client_id)->update(['completed_step'=>3]);
+    
         if($insertId)
         {
           DB::commit();
@@ -847,6 +934,7 @@ class ClientController extends Controller
               Session::flash('success',trans('flash.AddedSuccessfully'));
               return redirect(Route('client.accessPermission',$client_id));
             }else{
+              
               Session::flash('success',trans('flash.AddedSuccessfully'));
               return redirect(Route('client.view',$client_id));
             }
@@ -885,7 +973,11 @@ class ClientController extends Controller
 
       //dd($request->all(),$client_id);
 
-    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+    $this->data['client_per_info'] = ClientModel::find($client_id);
+
+    if($this->data['client_per_info']['completed_step']<2){
+      return redirect(Route('client.user',$client_id));
+    }
 
     $this->data['getUperInfo'] = User::where('client_id',$client_id)->first();
 
@@ -966,6 +1058,7 @@ class ClientController extends Controller
           
           $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$getUser->id,$request->permission);
 
+          ClientModel::where('client_id',$client_id)->update(['completed_step'=>3]);
           DB::commit();
 
 
@@ -1083,9 +1176,14 @@ class ClientController extends Controller
     }
   }     
 
-  public function view($id){
+  public function view($client_id){
 
-    $this->data['client_per_info'] = ClientModel::getPerInfo($id);
+    $this->data['client_per_info'] = ClientModel::find($client_id);
+
+    if($this->data['client_per_info']['completed_step']<3){
+      return redirect(Route('client.package',$client_id));
+    }
+
     $this->data['user_info'] = \App\User::Where('client_id',$this->data['client_per_info']->client_id)->first();//dd($this->data['user_info']);
     if(is_null($this->data['user_info'])){
       return redirect(Route('client.user',$id));

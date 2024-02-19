@@ -17,6 +17,8 @@ use App\CourseContentModel;
 use App\MediaTypeModel;
 use App\CourseStructureModel;
 
+use App\ExaminationModel;
+
 class CourseContentController extends Controller
 {
   public function content(Request $request, $id)
@@ -52,22 +54,63 @@ class CourseContentController extends Controller
         foreach ($contents as $key => $content) 
         {
           $media_type = MediaTypeModel::where('media_type_id', '=', $content->media_type_id)->first();
-          if($content->code =='Quiz' || $content->code =='Assignment')
+          if($content->code =='quiz' || $content->code =='assignment')
           {
-            $content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
+
+            $content_route = "#";
+            $target = '';
           }
           else
           {
             $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('course.view_content',[$id,$content->course_structure_content_session_id]);
+            $target = '"target="_blank"';
           }
           
           $html .= '<div class="card accordion-item border">
                         <h2 class="accordion-header d-flex align-items-center">
                           <i class="ti ti-grip-vertical ti-sm ms-3"></i>
-                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" target="_blank">
+                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" '.$target.'>
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
                           </a>';
+
+            if($content->code =='quiz' || $content->code =='assignment')
+            {
+
+              $exam_status = getexaminationState($content->media_content);
+
+              //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
+
+                if($exam_status->exam_scheduled_status == 'yet_to_start'){
+                    $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
+                }
+                else if($exam_status->exam_scheduled_status == 'resume_exam'){
+                    $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Resume Exam</button></form>';
+                }
+                else if($exam_status->exam_scheduled_status == 'expired'){
+                    $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<button type="button" name="processed_examination" class="btn-sm me-1 btn btn-label-danger">Expired</button></form>';
+                }
+                else if($exam_status->exam_scheduled_status == 'upcoming'){
+                    $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<button type="button" name="processed_examination" class="btn-sm me-1 btn btn-label-info">Upcoming</button></form>';
+                }
+                else if($exam_status->exam_scheduled_status == 'completed'){
+                    if($exam_status->result_publish_type == 'i' || $exam_status->result_process_status == 'c'){
+                        $html .= '
+                        <a href="'.route("myexams.adminResult",$exam_status->examination_id).'" class="btn btn-sm me-1 btn-label-primary" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>';
+                    } else {
+                        $html .= '
+                            <button type="button" class=btn-sm me-1 btn btn-label-warning">Not yet published</button>';
+                    }
+                } else {
+                        $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
+                }
+
+
+
+              
+              //$html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" ><i class="ti ti-check"></i></button>';
+            }
+
             if($content->is_active=='y')
             {
               $html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" data-id="'.$content->course_structure_content_session_id.'" data-action="'.route('course.content_change_status').'" data-inverse-status="n" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'"><i class="ti ti-check"></i></button>';
@@ -212,6 +255,8 @@ class CourseContentController extends Controller
       return view(view_admin.'.course.form', $this->data);
     }
   }
+
+
 
   public function content_structure(Request $request, $id, $sid=NULL)
   {
