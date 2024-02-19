@@ -117,7 +117,7 @@
                   <h5 class="card-title m-0">Branding Information</h5>
                 </div>
 
-                <div class="col-12 col-md-6">
+                {{--<div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="primary_color">{{ __('adminstaticword.primary_color') }} (EG-#000000):</label>
                   <input value="{{ old('primary_color')}}"  name="primary_color" type="text" class="form-control" placeholder="" />
                 </div>
@@ -125,16 +125,31 @@
                 <div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="secondary_color">{{ __('adminstaticword.secondary_color') }} (EG-#000000):</label>
                   <input value="{{ old('secondary_color')}}"  name="secondary_color" type="text" class="form-control" placeholder="" />
-                </div>
+                </div>--}}
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="logo_1">{{ __('adminstaticword.logo1') }}:</label>
-                  <input value="{{ old('logo_1')}}"  name="logo_1" type="file" class="form-control" placeholder="" />
+                  <label class="form-label mb-0" for="logomark">{{ __('adminstaticword.Logomark') }}:</label>
+                  <input value="{{ old('logomark')}}"  name="logomark" type="file" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="logo_2">{{ __('adminstaticword.logo2') }}:</label>
                   <input value="{{ old('logo_2')}}"  name="logo_2" type="file" class="form-control" placeholder="" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label mb-0" for="full_logo">{{ __('adminstaticword.Full_Logo') }}:</label>
+                  <input value="{{ old('full_logo')}}"  name="full_logo" type="file" class="form-control" placeholder="" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label mb-0" for="fav_icon">{{ __('adminstaticword.Fav_Icon') }}:</label>
+                  <input value="{{ old('fav_icon')}}"  name="fav_icon" type="file" class="form-control" placeholder="" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label mb-0" for="copyright">{{ __('adminstaticword.copyright') }}:</label>
+                  <input value="{{ old('copyright')}}"  name="copyright" type="text" class="form-control" placeholder="" />
                 </div>
               </div>  
 
