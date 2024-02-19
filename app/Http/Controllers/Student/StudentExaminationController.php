@@ -55,9 +55,9 @@ class StudentExaminationController extends Controller
             $exams =  $exams->where('aes.student_id', Auth::User()->id);
         } 
         $data['exams'] =  $exams->pluck('e.name','e.examination_id')->all();
-        if(Auth::user()->role != '2') {
-            return redirect()->route('exam_setup');
-        }
+        // if(Auth::user()->role != '2') {
+        //     return redirect()->route('exam_setup');
+        // }
         
         // return view(view_student.'.examination.index', compact('current_datetime','student_exams'));
         //dd($data['exams']);
@@ -112,29 +112,29 @@ class StudentExaminationController extends Controller
                 ->addColumn('action', function($row){
                     $action = 'N/A';
                     if($row->exam_scheduled_status == 'yet_to_start'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-4 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light">Start Exam</button></div></form>';
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
                     }
                     else if($row->exam_scheduled_status == 'resume_exam'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-4 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light">Resume Exam</button></div></form>';
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume Exam</button></div></form>';
                     }
                     else if($row->exam_scheduled_status == 'expired'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-4 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light">Expired</button></div></form>';
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light btn-sm">Expired</button></div></form>';
                     }
                     else if($row->exam_scheduled_status == 'upcoming'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-4 "><button type="button" name="processed_examination" class="btn btn-info waves-effect waves-light">Upcoming</button></div></form>';
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-info waves-effect waves-light btn-sm">Upcoming</button></div></form>';
                     }
                     else if($row->exam_scheduled_status == 'completed'){
                         if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
-                            $action = '<div class="text-right mt-4 ">
-                            <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                            $action = '<div class="text-right mt-0 ">
+                            <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
                             </div>';
                         } else {
-                            $action = '<div class="text-right mt-4 ">
-                                <button type="button" class="btn btn-warning waves-effect waves-light">Not yet published</button>
+                            $action = '<div class="text-right mt-0 ">
+                                <button type="button" class="btn btn-warning waves-effect waves-light btn-sm">Not yet published</button>
                             </div>';
                         }
                     } else {
-                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-4 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light">Start Exam</button></div></form>';
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
                     }
 
                     return $action;
@@ -289,7 +289,7 @@ class StudentExaminationController extends Controller
             return redirect()->back();
         }
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
-        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
+        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_instruction' => $current_exam->instruction, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
         return redirect()->route('myexams.instruction');
     }
 
@@ -297,11 +297,13 @@ class StudentExaminationController extends Controller
     {
 
         $exam_session = Session::get('exam_session');
+        
         if(empty($exam_session)) 
         {
             return redirect()->route('myexams.show');
         }
-        return view('front.exam_instruction',compact('exam_session'));
+        $exam_info = ExaminationModel::find($exam_session['examination_id']);
+        return view('front.exam_instruction',compact('exam_session','exam_info'));
     }
 
     public function processing_exam(Request $request)
@@ -339,7 +341,7 @@ class StudentExaminationController extends Controller
             return redirect()->back();
         }
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
-        $exam_session = ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed];
+        $exam_session = ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_instruction' => $current_exam->instruction, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed];
         Session::put('exam_session', $exam_session);
         if(empty($exam_session)) {
             return redirect()->route('myexams.show');
@@ -396,8 +398,8 @@ class StudentExaminationController extends Controller
 
 
             //return view('front.exam_paper_no_section',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
-
-            return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
+            $exam_info = ExaminationModel::find($exam_session['examination_id']);
+            return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info'));
         }
     }
 
@@ -472,7 +474,7 @@ class StudentExaminationController extends Controller
             return redirect()->back();
         }
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
-        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
+        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_instruction' => $current_exam->instruction, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
         $data['success'] = 1;
         $data['message'] = 'Successfully Paused';
         return Response::json($data);
@@ -493,7 +495,7 @@ class StudentExaminationController extends Controller
         AssignExamStudentModel::where('assign_exam_student_id', $current_exam->assign_exam_student_id)->update($update_data);
         $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$id])->first();
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
-        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
+        Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_instruction' => $current_exam->instruction, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
         return redirect()->route('myexams.start');
     }
 
@@ -825,7 +827,9 @@ class StudentExaminationController extends Controller
 
                 //dd($this->data['my_rank']); 
                 /*Get persentage*/
-                $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $total_marks * 100) : 0; 
+                $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks /  $my_rank->total_marks * 100) : 0;
+
+                //dd($get_persentage); 
 
                 $get_persentage = round($get_persentage);
 

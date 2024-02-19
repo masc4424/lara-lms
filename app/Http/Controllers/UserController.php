@@ -863,12 +863,22 @@ class UserController extends Controller
       $this->data['is_student'] = ($this->data['row']->user_type == 's') ? true : false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       if($this->data['row']->user_type=='s') {
+
+        $this->data['route_list'] = route('user.my_profile');
+        $this->data['parent_title'] = __('adminstaticword.Student');
         return view(view_student.'.user.my_profile',$this->data);
+
       } else if($this->data['row']->user_type=='t') {
+
+        $this->data['parent_title'] = __('adminstaticword.Teacher');
         $this->data['route_list'] = route('user.my_profile');
         $this->data['parent_title'] = __('adminstaticword.Teacher');
+
         return view(view_teacher.'.user.my_profile',$this->data);
       } else {
+
+        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['route_list'] = route('user.my_profile');
         return view(view_admin.'.user.my_profile',$this->data);
       }
     }
@@ -928,16 +938,28 @@ class UserController extends Controller
     } else {
       $this->data['row'] = User::findorfail($id);
       $this->data['title'] = $this->data['row']->full_name;
-      $this->data['parent_title'] = __('adminstaticword.Staff');
-      $this->data['route_list'] = route('user.index');
+      
+      
       $this->data['is_student'] = false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       if($this->data['row']->user_type=='s') {
+
+        $this->data['route_list'] = route('user.my_profile');
+        $this->data['parent_title'] = __('adminstaticword.Student');
         return view(view_student.'.user.my_security',$this->data);
+
       } else if($this->data['row']->user_type=='t') {
+
+        $this->data['route_list'] = route('user.my_profile');
+        $this->data['parent_title'] = __('adminstaticword.Teacher');
         return view(view_teacher.'.user.my_security',$this->data);
+
       } else {
+
+        $this->data['route_list'] = route('user.my_profile');
+        $this->data['parent_title'] = __('adminstaticword.Admin');
         return view(view_admin.'.user.my_security',$this->data);
+
       }
     }
   }

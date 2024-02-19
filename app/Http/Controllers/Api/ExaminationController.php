@@ -26,6 +26,10 @@ class ExaminationController extends BaseController
 
 	public function getExaminationDetails(Request $request)
 	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
 		try {
 			$studentId = Auth::User()->id;
 			$examId = $request->examId; 
@@ -143,4 +147,54 @@ class ExaminationController extends BaseController
 		}
 	}
 
+	public function saveExamAnswered(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
+			$answers = $request->has('answers') ? $request->get('answers') : NULL;
+			$current_datetime = date('Y-m-d H:i:s');
+			if(!empty($answers))
+			{
+				foreach($answers as $value)
+				{
+					$student_examination_id = $value['studentExaminationId'];
+					$question_type = $value['questionTypeId'];
+					$answer_options = !empty($value['answer']) ? explode(",",$value['answer']) : NULL;
+					$answer_fields =  ($question_type == 6) ? 'desc' : 'ans';
+					$total_fields =  ($question_type == 6) ? 2 : 5;
+					if(!empty($answer_options)) {
+						$update_data = [];
+						$i=1;
+						foreach($answer_options as $answer_option)
+						{
+							$field_ans = $answer_fields.$i;
+							$update_data[$field_ans] = $answer_option;
+							$i++;
+						}
+						$update_data['is_student_answered'] = 'y';
+            DB::table('adm_tran_student_examination')->where('student_examination_id', '=', $student_examination_id)->update($update_data);
+					} else {
+						$update_data = [];
+						$i=1;
+						for($i=1; $i<=$total_fields; $i++)
+						{
+							$field_ans = $answer_fields.$i;
+							$update_data[$field_ans] = NULL;
+						}
+						$update_data['is_student_answered'] = 'n';
+            DB::table('adm_tran_student_examination')->where('student_examination_id', '=', $student_examination_id)->update($update_data);
+					}
+				}
+				DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id', '=', $examStudentAssignedId)->update(['end_at'=>$current_datetime]);
+			}
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
 }

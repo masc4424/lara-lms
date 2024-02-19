@@ -533,7 +533,8 @@ $(document).ready(function() {
       }
       $(this).parent().addClass("open")
       $(this).parent().animate({"right":"0"})
-      $(this).parent().parent().find(".exam-question-section").animate({"width": (questionWrapperWidth-360)+"px"})
+      $(this).parent().parent().find(".exam-question-section").animate({"width": "1139px"})
+      //$(this).parent().parent().find(".exam-question-section").animate({"width": (questionWrapperWidth-360)+"px"})
       $(this).find(".fa").removeClass("fa-chevron-left").addClass("fa-chevron-right")
     }
   })
@@ -546,7 +547,10 @@ $(document).on('submit', '.examination', function(event) {
 
 //Jump any question through question overview button
 onlineExam.htmlElement.qtnNavigation.find('button').on('click',function() {
-  onlineExam.switchQuestion($(this).data('question-btn-id'));
+  var questionBtnId = $(this).data('question-btn-id');
+  onlineExam.saveAnswer().then(
+    function(value) {onlineExam.switchQuestion(questionBtnId)}
+  );
 });
 
 //Skip any question to Previous

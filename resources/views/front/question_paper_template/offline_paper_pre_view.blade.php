@@ -312,13 +312,30 @@ hr.top-divider {
 	</div>
 	</div>
 
-	<div class="float-end p-5">
-		<a href="{{route('myexams.questionPaperTemplate',[$examination_info->examination_id,'off'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Preview In PDF</a>
 
-		<a href="{{route('myexams.questionPaperTemplate',[$examination_info->examination_id,'doc'])}}" class="btn btn-info" ><i class="fa fa-file-word" aria-hidden="true"></i> Preview in DOC</a>
 
-		<a href="{{route('exam_setup.assignQuestionSelection',$examination_info->examination_id)}}" class="float-end text-danger"><i class="fa fa-link"></i> Add Other Group/New Label of Question </a>
+
+
+	<div class="p-1">
+		@if($examination_info->off_line_examination_paper_status == 'i')
+		<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Papper Complete & Send to Admin</a>
+		@else
+
+			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate to teacher </a>
+
+		@endif	
+
+		<div class="float-end">	
+
+			<a href="{{route('myexams.questionPaperTemplate',[$examination_info->examination_id,'off'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Preview In PDF</a>
+
+			<a href="{{route('myexams.questionPaperTemplate',[$examination_info->examination_id,'doc'])}}" class="btn btn-info" ><i class="fa fa-file-word" aria-hidden="true"></i> Preview in DOC</a>
+
+			<a href="{{route('exam_setup.assignQuestionSelection',$examination_info->examination_id)}}" class="text-danger"><i class="fa fa-link"></i> Add Other Group/New Label of Question </a>
+
+		</div>
 	</div>
+
 </div>
 
 <div class="modal fade" id="backDropModal" data-id="commonModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">

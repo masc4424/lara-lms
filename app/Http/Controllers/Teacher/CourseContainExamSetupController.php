@@ -316,7 +316,7 @@ class CourseContainExamSetupController extends Controller
   {
    
     ExaminationResultDetailsModel::prepare_exam_result($examination_id);
-
+    
     Session::flash('success',trans('flash.AddedSuccessfully'));
     return redirect(Route('course_contain_exam_setup'));
   }
@@ -492,7 +492,7 @@ class CourseContainExamSetupController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-
+        //dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('teacher.course_contain_exam_setup'));

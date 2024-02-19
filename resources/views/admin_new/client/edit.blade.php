@@ -35,8 +35,8 @@ $active_to = old('active_to') ? old('active_to') : ($client_per_info ? Carbon::c
 $is_active = old('is_active') ? old('is_active') : ($client_per_info ? $client_per_info->is_active : null);
 
 $details = old('details') ? old('details') : ($client_per_info ? $client_per_info->details : null);
-$primary_color = old('primary_color') ? old('primary_color') : ($client_per_info ? $client_per_info->primary_color : null);
-$secondary_color = old('secondary_color') ? old('secondary_color') : ($client_per_info ? $client_per_info->secondary_color : null);
+//$primary_color = old('primary_color') ? old('primary_color') : ($client_per_info ? $client_per_info->primary_color : null);
+//$secondary_color = old('secondary_color') ? old('secondary_color') : ($client_per_info ? $client_per_info->secondary_color : null);
 
 
 @endphp
@@ -99,7 +99,7 @@ $secondary_color = old('secondary_color') ? old('secondary_color') : ($client_pe
                   <h5 class="card-title m-0">Branding Information</h5>
                 </div>
 
-                <div class="col-12 col-md-6">
+                {{--<div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="primary_color">{{ __('adminstaticword.primary_color') }} (EG-#000000):</label>
                   <input value="{{ $primary_color }}"  name="primary_color" type="text" class="form-control" placeholder="" />
                 </div>
@@ -107,14 +107,14 @@ $secondary_color = old('secondary_color') ? old('secondary_color') : ($client_pe
                 <div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="secondary_color">{{ __('adminstaticword.secondary_color') }} (EG-#000000):</label>
                   <input value="{{ $secondary_color}}"  name="secondary_color" type="text" class="form-control" placeholder="" />
-                </div>
+                </div>--}}
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-1" for="logo_1">{{ __('adminstaticword.logo1') }}:</label><br>
-                  @if($client_per_info->logo_1 !='')
-                  <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_1}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                  <label class="form-label mb-1" for="logomark">{{ __('adminstaticword.Logomark') }}:</label><br>
+                  @if($client_per_info->logomark !='')
+                  <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logomark}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
                   @endif
-                  <input value="{{ old('logo_1')}}"  name="logo_1" type="file" class="form-control" placeholder="" />
+                  <input value="{{ old('logomark')}}"  name="logomark" type="file" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
@@ -123,8 +123,32 @@ $secondary_color = old('secondary_color') ? old('secondary_color') : ($client_pe
                     <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_2}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
                     @endif
                     <input value="{{ old('logo_2')}}"  name="logo_2" type="file" class="form-control" placeholder="" />
-                    </div>
-                </div>  
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label class="form-label mb-1" for="full_logo">{{ __('adminstaticword.Full_Logo') }}:</label><br>
+                    @if($client_per_info->full_logo !='')
+                    <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->full_logo}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                    @endif
+                    <input value="{{ old('full_logo')}}"  name="full_logo" type="file" class="form-control" placeholder="" />
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label class="form-label mb-1" for="fav_icon">{{ __('adminstaticword.Fav_Icon') }}:</label><br>
+                    @if($client_per_info->fav_icon !='')
+                    <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->fav_icon}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                    @endif
+                    <input value="{{ old('fav_icon')}}"  name="fav_icon" type="file" class="form-control" placeholder="" />
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label class="form-label mb-0" for="copyright">{{ __('adminstaticword.copyright') }}:</label>
+                    <input value="{{ $client_per_info->copyright }}"  name="copyright" type="text" class="form-control" placeholder="" />
+                  </div>
+              </div>  
+
+               
+                
                 
                
                 <div class="col-md-3 col-12">
