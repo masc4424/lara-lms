@@ -519,6 +519,9 @@ class CourseContainExamSetupController extends Controller
 
     if($request->type == 'quiz') {
   		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
+
+  		$this->data['content_list_url'] = route('course.content',$slug[3]);
+
       return view(view_admin.'.course_quiz.create',$this->data);
   	} else if($request->type == 'assignment') {
   		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
