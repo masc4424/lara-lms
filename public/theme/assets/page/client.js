@@ -20,8 +20,9 @@ ajaxUrl = $('.card-datatable').data('ajax-url');
                     {data: 'active_from', name: 'active_from', width: '15%'},
                     {data: 'active_to', name: 'active_to', width: '15%'},
                     {data: 'is_active', name: 'is_active', width: '10%'},
+                    {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false}
                     //{data: 'terms', name: 'terms', width: '30%'},
-                    {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
+                    //{data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
                 ],
                 columnDefs  : [
                     {
