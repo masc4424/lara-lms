@@ -865,7 +865,7 @@ class UserController extends Controller
       if($this->data['row']->user_type=='s') {
 
         $this->data['route_list'] = route('user.my_profile');
-        $this->data['parent_title'] = __('adminstaticword.Staff');
+        $this->data['parent_title'] = __('adminstaticword.Student');
         return view(view_student.'.user.my_profile',$this->data);
 
       } else if($this->data['row']->user_type=='t') {
@@ -945,7 +945,7 @@ class UserController extends Controller
       if($this->data['row']->user_type=='s') {
 
         $this->data['route_list'] = route('user.my_profile');
-        $this->data['parent_title'] = __('adminstaticword.Staff');
+        $this->data['parent_title'] = __('adminstaticword.Student');
         return view(view_student.'.user.my_security',$this->data);
 
       } else if($this->data['row']->user_type=='t') {

@@ -14,16 +14,17 @@ $(function () {
       columns: [
         {data: 'id', width: '5%'},
         {data: 'course_code', name: 'course_code', width: '15%'},
-        {data: 'title', name: 'title', width: '25%'},
+        {data: 'title', name: 'title', width: '20%'},
         {data: 'instructors', name: 'instructors', width: '25%'},
-        {data: 'progress', name: 'progress', width: '15%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'progress', name: 'progress', width: '25%'},
+        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
           targets: 0,
           searchable: false,
           orderable: false,
+          visible:false,
           render: function (data, type, full, meta) {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
           },

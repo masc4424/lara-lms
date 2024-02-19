@@ -131,7 +131,7 @@ use Carbon\Carbon;
                     @if(($current_time > $start_time) && ($current_time < $end_time) && ($value->routine_type == 'on'))
                       <td>
 
-                        <a class="btn btn-warning waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                        <a class="btn btn-primary waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
 
                       </td>
 
@@ -157,7 +157,7 @@ use Carbon\Carbon;
                   @endforeach
                   @else
                   <tr>
-                  <td colspan="5"><p style="text-align: center;">No Record found.</td></p>
+                  <td colspan="6"><p style="text-align: center;">No classes scheduled today.</td></p>
                   </tr>
                   @endif
 

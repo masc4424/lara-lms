@@ -66,7 +66,21 @@ class CourseContentController extends Controller
 
             // $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
 
+
+          if($content->code =='quiz' || $content->code =='assignment')
+          {
+            //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
+            $content_route = "#";
+            $target = '';
+          }
+          else
+          {
             $content_route = route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
+          }
+
+
+
+            //$content_route = route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
 
             $html .= '<div class="card accordion-item border">
                           <h2 class="accordion-header d-flex align-items-center">
@@ -75,6 +89,46 @@ class CourseContentController extends Controller
                             <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                             '.$content->media_title.'
                             </a>';
+
+
+            if($content->code =='quiz' || $content->code =='assignment')
+            {
+
+              $exam_status = getexaminationState($content->media_content);
+
+              //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
+
+                if($exam_status->exam_scheduled_status == 'yet_to_start'){
+                    $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
+                }
+                else if($exam_status->exam_scheduled_status == 'resume_exam'){
+                    $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Resume Exam</button></form>';
+                }
+                else if($exam_status->exam_scheduled_status == 'expired'){
+                    $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<button type="button" name="processed_examination" class="btn-sm me-1 btn btn-label-danger">Expired</button></form>';
+                }
+                else if($exam_status->exam_scheduled_status == 'upcoming'){
+                    $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<button type="button" name="processed_examination" class="btn-sm me-1 btn btn-label-info">Upcoming</button></form>';
+                }
+                else if($exam_status->exam_scheduled_status == 'completed'){
+                    if($exam_status->result_publish_type == 'i' || $exam_status->result_process_status == 'c'){
+                        $html .= '
+                        <a href="'.route("myexams.result",$exam_status->assign_exam_student_id).'" class="btn btn-sm me-1 btn-label-primary" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>';
+                    } else {
+                        $html .= '
+                            <button type="button" class=btn-sm me-1 btn btn-label-warning">Not yet published</button>';
+                    }
+                } else {
+                        $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
+                }
+
+
+
+              
+              //$html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" ><i class="ti ti-check"></i></button>';
+            }
+
+
             if($content->course_student_performance_id) {
               $html .= '<div class="badge p-1 bg-label-success rounded-circle me-3">
                   <i class="ti ti-check ti-md"></i>

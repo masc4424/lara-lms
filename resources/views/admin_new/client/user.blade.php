@@ -137,8 +137,8 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                     </select>
                   </div>
                   <div class="col-12 col-md-6"> 
-                    <label  class="form-label mb-0" for="pin_code">{{ __('adminstaticword.Pincode') }}:</sup></label>
-                    <input value="{{$pin_code}}" placeholder="{{ __('adminstaticword.Enter') }} pincode" type="text" name="pin_code" class="form-control">
+                    <label  class="form-label mb-0" for="pin_code">{{ __('adminstaticword.Pincode') }}:<sup class="redstar">*</sup></label>
+                    <input value="{{$pin_code}}" placeholder="{{ __('adminstaticword.Enter') }} pincode" type="text" name="pin_code" class="form-control" required>
                   </div>
 
                   <div class="col-12 col-md-12">

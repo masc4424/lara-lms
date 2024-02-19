@@ -50,7 +50,7 @@
         <th >{{ __('adminstaticword.Effective') }} {{ __('adminstaticword.From') }}</th>
         <th >{{ __('adminstaticword.Effective') }} {{ __('adminstaticword.To') }}</th>
         <th >{{ __('adminstaticword.Status') }}</th>
-        <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+        <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
     </table>
@@ -93,7 +93,7 @@
                   <th >{{ __('adminstaticword.Effective') }} {{ __('adminstaticword.From') }}</th>
                   <th >{{ __('adminstaticword.Effective') }} {{ __('adminstaticword.To') }}</th>
                   <th >{{ __('adminstaticword.Status') }}</th>
-                  <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                  <th>{{ __('adminstaticword.Action') }}</th>
                 </tr>
               </thead>
               <tbody></tbody>

@@ -5,6 +5,9 @@
     cursor: pointer;
     display: flex;
 }
+.exam-card-body .exam-question-overview-section .overview-toggle-btn {
+  height: 72px !important;
+}
 </style>
 <section class="exam-instruction pb-3" id="exam_panel" data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}">
 	<div class="bg-white">
@@ -28,7 +31,7 @@
 					<div class="col-md-6 mt-2">
 						<div class="exam-information text-center">
 							<p>
-								<strong class="text-uppercase">{{$exam_session['exam_name']}}</strong>
+								<strong class="text-uppercase">{{$exam_info['name']}}</strong>
 								@if($exam_settings->schedule_type !='nt')
 								<span id="exam_timer_container"><span class="ml-3" id="exam_timer">{{$exam_session['duration']}}</span> mins left</span>
 								@endif
