@@ -446,7 +446,7 @@ class ClientController extends Controller
     $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
 
-    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+    $this->data['client_per_info'] = ClientModel::find($client_id);
     $this->data['active_tab'] = 1;
 
     if($request->isMethod('post')) {
@@ -645,7 +645,7 @@ class ClientController extends Controller
     // $this->data['cities'] = Allcity::all();
     // $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
-    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+    $this->data['client_per_info'] = ClientModel::find($client_id);
 
     $this->data['user_info'] = User::getClientUser($client_id);
  
@@ -858,7 +858,7 @@ class ClientController extends Controller
   public function package(Request $request,$client_id)
   {
 
-    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+    $this->data['client_per_info'] = ClientModel::find($client_id);
 
     $this->data['user_info'] = \App\User::Where('client_id',$this->data['client_per_info']->client_id)->first();//dd($this->data['user_info']);
     
@@ -973,7 +973,7 @@ class ClientController extends Controller
 
       //dd($request->all(),$client_id);
 
-    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+    $this->data['client_per_info'] = ClientModel::find($client_id);
 
     if($this->data['client_per_info']['completed_step']<2){
       return redirect(Route('client.user',$client_id));
@@ -1178,7 +1178,7 @@ class ClientController extends Controller
 
   public function view($client_id){
 
-    $this->data['client_per_info'] = ClientModel::getPerInfo($client_id);
+    $this->data['client_per_info'] = ClientModel::find($client_id);
 
     if($this->data['client_per_info']['completed_step']<3){
       return redirect(Route('client.package',$client_id));

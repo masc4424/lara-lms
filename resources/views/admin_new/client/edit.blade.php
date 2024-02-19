@@ -35,8 +35,8 @@ $active_to = old('active_to') ? old('active_to') : ($client_per_info ? Carbon::c
 $is_active = old('is_active') ? old('is_active') : ($client_per_info ? $client_per_info->is_active : null);
 
 $details = old('details') ? old('details') : ($client_per_info ? $client_per_info->details : null);
-$primary_color = old('primary_color') ? old('primary_color') : ($client_per_info ? $client_per_info->primary_color : null);
-$secondary_color = old('secondary_color') ? old('secondary_color') : ($client_per_info ? $client_per_info->secondary_color : null);
+//$primary_color = old('primary_color') ? old('primary_color') : ($client_per_info ? $client_per_info->primary_color : null);
+//$secondary_color = old('secondary_color') ? old('secondary_color') : ($client_per_info ? $client_per_info->secondary_color : null);
 
 
 @endphp
