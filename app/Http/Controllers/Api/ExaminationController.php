@@ -138,7 +138,7 @@ class ExaminationController extends BaseController
 					'timeElapsed' => $examDetails->time_elapsed,
 					'totalTimeElapsed' => $examDetails->total_time_elapsed,
 					'resultPublishType' => $examDetails->result_publish_type,
-					'result_process_status' => $examDetails->result_process_status,
+					'resultProcessStatus' => $examDetails->result_process_status,
 					'questionGroups' => $questionGroupLists
 				];
 			}
@@ -273,13 +273,35 @@ class ExaminationController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
-			$this->data = DB::table('adm_tran_assign_exam_student')
-												->join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_student.examination_id')
-												->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
-												->join('users as u','u.id','adm_tran_assign_exam_student.student_id')
-												->where('adm_tran_assign_exam_student.assign_exam_student_id',$examStudentAssignedId)
-												->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish','e.result_publish_type','e.result_process_status','e.end_at','e.examination_id')->first();
+			$examId = $request->examId;
+			$examStudentAssignedId = $request->examStudentAssignedId;
+			$studentId = Auth::User()->id;
+			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+
+			$this->data = [
+				'resultPublishType' => $examDetails->result_publish_type,
+				'resultPublishDateTime' =>  $examDetails->publish_time,
+				'resultProcessStatus' => $examDetails->result_process_status,
+				'resultData' => [
+					'myRank' => '50',
+					'highestRank' => '95',
+					'myScore' => '60',
+					'totalScore' => '80',
+					'highestScore' => '75',
+					'percentile' => '60%',
+					'accuracy' => '75.4%',
+					'myAttempts' => '7',
+					'maxAttempts' => '10',
+					'correct' => '6',
+					'incorrect' => '1'
+				]
+			];
+			// $this->data = DB::table('adm_tran_assign_exam_student')
+			// 									->join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_student.examination_id')
+			// 									->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
+			// 									->join('users as u','u.id','adm_tran_assign_exam_student.student_id')
+			// 									->where('adm_tran_assign_exam_student.assign_exam_student_id',$examStudentAssignedId)
+			// 									->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish','e.result_publish_type','e.result_process_status','e.end_at','e.examination_id')->first();
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {
