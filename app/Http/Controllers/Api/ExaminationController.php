@@ -176,7 +176,7 @@ class ExaminationController extends BaseController
 						$student_examination_id = $value['studentExaminationId'];
 						$question_type = $value['questionTypeId'];
 						$answer_options = !empty($value['answer']) ? explode(",",$value['answer']) : NULL;
-						$answer_fields =  ($question_type == 6) ? 'desc' : 'ans';
+						$answer_fields =  ($question_type == 6) ? 'desc_ans' : 'ans';
 						$total_fields =  ($question_type == 6) ? 2 : 5;
 						if(!empty($answer_options)) {
 							$update_data = [];
