@@ -154,47 +154,135 @@ class ExaminationController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
-			$answers = $request->has('answers') ? $request->get('answers') : NULL;
-			$current_datetime = date('Y-m-d H:i:s');
-			if(!empty($answers))
+			$validator = Validator::make($request->all(), [
+				'examStudentAssignedId' => 'required',
+				'answers' => 'required'
+			]);
+			if($validator->fails()) 
 			{
-				foreach($answers as $value)
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
+				$answers = $request->has('answers') ? $request->get('answers') : NULL;
+				$current_datetime = date('Y-m-d H:i:s');
+				if(!empty($answers))
 				{
-					$student_examination_id = $value['studentExaminationId'];
-					$question_type = $value['questionTypeId'];
-					$answer_options = !empty($value['answer']) ? explode(",",$value['answer']) : NULL;
-					$answer_fields =  ($question_type == 6) ? 'desc' : 'ans';
-					$total_fields =  ($question_type == 6) ? 2 : 5;
-					if(!empty($answer_options)) {
-						$update_data = [];
-						$i=1;
-						foreach($answer_options as $answer_option)
-						{
-							$field_ans = $answer_fields.$i;
-							$update_data[$field_ans] = $answer_option;
-							$i++;
+					foreach($answers as $value)
+					{
+						$student_examination_id = $value['studentExaminationId'];
+						$question_type = $value['questionTypeId'];
+						$answer_options = !empty($value['answer']) ? explode(",",$value['answer']) : NULL;
+						$answer_fields =  ($question_type == 6) ? 'desc' : 'ans';
+						$total_fields =  ($question_type == 6) ? 2 : 5;
+						if(!empty($answer_options)) {
+							$update_data = [];
+							$i=1;
+							foreach($answer_options as $answer_option)
+							{
+								$field_ans = $answer_fields.$i;
+								$update_data[$field_ans] = $answer_option;
+								$i++;
+							}
+							$update_data['is_student_answered'] = 'y';
+							DB::table('adm_tran_student_examination')->where('student_examination_id', '=', $student_examination_id)->update($update_data);
+						} else {
+							$update_data = [];
+							$i=1;
+							for($i=1; $i<=$total_fields; $i++)
+							{
+								$field_ans = $answer_fields.$i;
+								$update_data[$field_ans] = NULL;
+							}
+							$update_data['is_student_answered'] = 'n';
+							DB::table('adm_tran_student_examination')->where('student_examination_id', '=', $student_examination_id)->update($update_data);
 						}
-						$update_data['is_student_answered'] = 'y';
-            DB::table('adm_tran_student_examination')->where('student_examination_id', '=', $student_examination_id)->update($update_data);
-					} else {
-						$update_data = [];
-						$i=1;
-						for($i=1; $i<=$total_fields; $i++)
-						{
-							$field_ans = $answer_fields.$i;
-							$update_data[$field_ans] = NULL;
-						}
-						$update_data['is_student_answered'] = 'n';
-            DB::table('adm_tran_student_examination')->where('student_examination_id', '=', $student_examination_id)->update($update_data);
 					}
+					DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id', '=', $examStudentAssignedId)->update(['end_at'=>$current_datetime]);
 				}
-				DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id', '=', $examStudentAssignedId)->update(['end_at'=>$current_datetime]);
+				return $this->sendResponse($this->data,'', 'array');
+			}
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function saveExamAnsweredFile(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'examStudentAssignedId' => 'required',
+				'answerFile' => 'required|mimes:jpg,jpeg,pdf,doc|max:5120'
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$student_id = Auth::user()->id;
+				$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
+				$all_question_one_file_upload = DB::table('adm_tran_assign_exam_student')
+																					->where('assign_exam_student_id', '=', $examStudentAssignedId)
+																					->where('student_id', '=', $student_id)
+																					->first(['all_question_one_file_upload'])->all_question_one_file_upload;
+				$file = $request->file('answerFile');
+				// File extension
+				$extension = $file->getClientOriginalExtension();
+				// File Name
+				$filename = 'S'.$student_id.time().'.'.$extension;
+				// File upload location
+				$location = AWS_PATH.'/'.AWS_PATH_FOLDER.'/';
+				// Upload file
+				$file->move($location,$filename);
+				// Remove if file exist
+				if(!empty($all_question_one_file_upload)){
+						if(file_exists(AWS_PATH.'/'.$all_question_one_file_upload)){
+								unlink(AWS_PATH.'/'.$all_question_one_file_upload);
+						}
+				}
+				//Update DB Data
+				$update_data = array(
+						'all_question_one_file_upload' => AWS_PATH_FOLDER.'/'.$filename,
+						'updated_by' => $student_id
+				);
+				//Update Query
+				DB::table('adm_tran_assign_exam_student')
+					->where('assign_exam_student_id', '=', $examStudentAssignedId)
+					->where('student_id', '=', $student_id)->update($update_data);
 			}
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
 		}
+	}
+
+	public function getExaminationResult(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
+			$this->data = DB::table('adm_tran_assign_exam_student')
+												->join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_student.examination_id')
+												->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
+												->join('users as u','u.id','adm_tran_assign_exam_student.student_id')
+												->where('adm_tran_assign_exam_student.assign_exam_student_id',$examStudentAssignedId)
+												->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish','e.result_publish_type','e.result_process_status','e.end_at','e.examination_id')->first();
+			return $this->sendResponse($this->data,'', 'array');
+		}   
+		catch(Exception $e) {
+			return $this->sendError('Forbidden', 403);
+		} 
+		
 	}
 }

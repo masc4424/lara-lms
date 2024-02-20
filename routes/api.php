@@ -55,6 +55,8 @@ Route::prefix('arivoo')->group(function (){
 		/* My Exam/Quiz/Assignment */
 		Route::get('getExaminationDetails','Api\ExaminationController@getExaminationDetails');
 		Route::post('saveExamAnswered','Api\ExaminationController@saveExamAnswered');
+		Route::post('saveExamAnsweredFile','Api\ExaminationController@saveExamAnsweredFile');
+		Route::get('getExaminationResult','Api\ExaminationController@getExaminationResult');
 	});
 
 });
