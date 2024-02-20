@@ -11,7 +11,12 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'sl_no', name: 'sl_no', width: '10%'},
+      //  {data: 'sl_no', name: 'sl_no', width: '10%'},
+        {data: 'SrNo',
+       render: function (data, type, row, meta) {
+            return meta.row + 1;
+       }
+    },
        
          {data: 'programs', name: 'programs', width: '15%'},
         {data: 'assign_course', name: 'assign_course', width: '65%'},

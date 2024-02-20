@@ -235,7 +235,7 @@ use Carbon\Carbon;
               <th>Course</th>
               <th>Section</th>
               <th>{{ __('adminstaticword.Status') }}</th>
-             
+              <th>{{ __('adminstaticword.Action') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -261,10 +261,31 @@ use Carbon\Carbon;
               <td>
 
                 @if($value->is_active == 'y')
-                  <span class="badge  bg-label-success">Active</span>
+                  <span id="status_{{$value->announcements_id}}" class="badge  bg-label-success">Active</span>
                 @else
-                  <span class="badge  bg-label-danger">Inactive</span>
+                  <span id="status_{{$value->announcements_id}}" class="badge  bg-label-danger">Inactive</span>
                 @endif
+              </td>
+              <td class="text-center">
+
+
+                <div class="d-inline-block"> 
+                  <a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown"><i class="text-primary ti ti-dots-vertical"></i></a> 
+                  <div class="dropdown-menu dropdown-menu-end m-0"> 
+                    <a class="dropdown-item change-status" href="{{route('announcement.view',$value->announcements_id)}}">View</a>
+                      <div class="dropdown-divider"></div>
+
+                    <a  href="javascript:;" class="dropdown-item change-status status_dd_{{$value->announcements_id}}" data-id="{{$value->announcements_id}}" data-action="{{ route('announcement.change_status') }}" inverse-status="{{ ($value->is_active=='n' ? 'y' : 'n') }}">{{ ($value->is_active=='n' ? "Active" : "Inactive") }}</a>
+
+                        <div class="dropdown-divider"></div> 
+
+                    <a class="dropdown-item change-status" href="{{route('announcement.update',$value->announcements_id)}}">
+                      Edit
+                    </a>
+                  </div> 
+                </div>
+
+
               </td>
               
             </tr>
@@ -538,7 +559,58 @@ use Carbon\Carbon;
 
 
 
+ $(document).on('click', '.change-status', function() {
+    var id = $(this).data('id');
+    var status = $(this).attr('inverse-status');
+    var ajaxUpdateStatusUrl = $(this).data('action');
+    if(id && status)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateStatusUrl,
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+            //alert(status);
+          } else { 
+            toastr.success(response.success);
+            // loadDT(dt_ajax_table, config);
+            
+            var status_button = '#status_' + id;
+            var status_dd_button = '.status_dd_' + id;
+            if(status == 'y')
+            {
+              $(status_button).removeClass();
+              $(status_button).addClass('badge  bg-label-success');
+              $(status_button).text("Active");             
+              $(status_dd_button).text('Inactive');
 
+             // $(status_dd_button).data('inverse-status').text('n');
+              $(status_dd_button).attr('inverse-status','n');
+
+            }
+            else if(status == 'n')
+            {
+              $(status_button).removeClass();
+              $(status_button).addClass('badge bg-label-danger');
+              $(status_button).text("Inactive");
+              $(status_dd_button).text('Active');
+
+              $(status_dd_button).attr('inverse-status','y');
+            }
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  });
 </script>
 
 
