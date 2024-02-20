@@ -137,6 +137,8 @@ class ExaminationController extends BaseController
 					'totalMarks' => $examDetails->total_marks,
 					'timeElapsed' => $examDetails->time_elapsed,
 					'totalTimeElapsed' => $examDetails->total_time_elapsed,
+					'resultPublishType' => $examDetails->result_publish_type,
+					'result_process_status' => $examDetails->result_process_status,
 					'questionGroups' => $questionGroupLists
 				];
 			}
