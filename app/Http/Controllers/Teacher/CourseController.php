@@ -478,8 +478,26 @@ class CourseController extends Controller
             }
             $html .= '<div class="d-inline-block me-3">
                         <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="javascript:void(0);" 
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                        if($content->code =='quiz' || $content->code =='assignment'){
+                          $edit_url = route("teacher.course_contain_exam_setup.edit",[$content->media_content, $id, $course_structure_id]);
+                        
+                          $html .=  '<a href="'.$edit_url.'" 
+                            class="dropdown-item" 
+                            >
+                            Edit
+                          </a>
+                          <div class="dropdown-divider"></div>
+                          <form class="form-delete" id="form_delete_'.$content->course_structure_content_session_id.'" data-title="'.$media_type->name.'" data-template-id="'.$template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'" data-course-structure="'.$course_structure_id.'" data-type="'.$content->code.'" action="'.route("course.delete_content",[$id,$content->course_structure_content_session_id]).'" method="post">
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>';
+                        } 
+                        else
+                        {
+
+                          $html .= '<a href="javascript:void(0);" 
                             class="form-open dropdown-item" 
                             data-action="'.route('teacher.course.content_data',[$id,$course_structure_id,$content->course_structure_content_session_id]).'"
                             data-template-id="'.$template->course_template_id.'" 
@@ -494,8 +512,11 @@ class CourseController extends Controller
                           <form class="form-delete" id="form_delete_'.$content->course_structure_content_session_id.'" data-title="'.$media_type->name.'" data-template-id="'.$template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'" data-course-structure="'.$course_structure_id.'" data-type="'.$content->code.'" action="'.route("teacher.course.delete_content",[$id,$content->course_structure_content_session_id]).'" method="post">
                           '.csrf_field().'
                           <button type="submit" class="dropdown-item text-danger">Delete</button>
-                          </form>
-                        </div>
+                          </form>';
+                        }
+
+
+                        $html .= '</div>
                       </div>';
             $html .= '</h2>
             </div>';
