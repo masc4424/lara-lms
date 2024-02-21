@@ -235,7 +235,7 @@ $(function () {
         },
         formFile: {
           required: "Please upload file",
-          extension:"Please select .xlsx file",
+          extension:"Please upload a .xlsx file format",
         },
     },
     errorElement: 'span',
