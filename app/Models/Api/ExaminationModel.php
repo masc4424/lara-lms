@@ -309,17 +309,10 @@ class ExaminationModel extends Model
 		return $examination_questions;
 	}
 
-	public Static function get_examination_result($studentId,$examStudentAssignedId)
+	public Static function get_examination_result($studentId,$examStudentAssignedId,$examination_id)
 	{
 		$data = [];
-		$examPerformanceInfo = DB::table('adm_tran_assign_exam_student as aes')
-												->join('adm_tran_examination as e','e.examination_id','aes.examination_id')
-												->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
-												->join('users as u','u.id','aes.student_id')
-												->where('aes.assign_exam_student_id',$examStudentAssignedId)
-												->select('aes.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','aes.is_result_publish','e.result_publish_type','e.result_process_status','e.end_at','e.examination_id')
-												->first();
-		if($examPerformanceInfo->examination_id)
+		if($examination_id)
 		{
 			$examInfoQuery = DB::select("SELECT c.examination_id,IF(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quiz','Assignment')) AS exam_type,
 																	c.start_time,c.end_at,c.name,
@@ -331,7 +324,7 @@ class ExaminationModel extends Model
 																	JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
 																	LEFT JOIN courses as c1 on c1.id = cd.course_id
 																	LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-																	WHERE c.examination_id = ".$examPerformanceInfo->examination_id." group by c.examination_id having c.examination_id is not null Limit 1"
+																	WHERE c.examination_id = ".$examination_id." group by c.examination_id having c.examination_id is not null Limit 1"
 																);
 			if(count($examInfoQuery)) {						
 				$examInfo = $examInfoQuery[0];
@@ -343,7 +336,7 @@ class ExaminationModel extends Model
 																			JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id = ec.examination_configuration_id
 																			JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
 																			JOIN adm_tran_examination_question as eq on eq.examination_configuration_details_id = ecd.examination_configuration_details_id
-																			WHERE e.examination_id = ".$examPerformanceInfo->examination_id." 
+																			WHERE e.examination_id = ".$examination_id." 
 																			GROUP by ecd.examination_configuration_details_id,e.examination_id
 																		) as t1 on t1.examination_id = e.examination_id GROUP by e.examination_id");
 				$totalMarks = $totalMarkQuery[0]->total_marks;
@@ -352,7 +345,7 @@ class ExaminationModel extends Model
 				$rankListQuery = DB::Select("SELECT t1.*,ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
 																		FROM(
 																			SELECT u.id ,u.fname ,u.mname ,u.lname ,u.full_name,u.email,ecd.group_name,ec.configuration_name,
-																						sum(COALESCE(rd.weightage)) as get_marks,sum(COALESCE(rd.negative_marks)) as negative_marks,
+																						sum(COALESCE(rd.weightage)) as postive_marks,sum(COALESCE(rd.negative_marks)) as negative_marks,
 																						sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
 																						if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
 																						sum(if(rd.answer_status='c',1,0)) as get_correct,
@@ -370,17 +363,20 @@ class ExaminationModel extends Model
 																			JOIN adm_tran_student_examination AS se
 																				ON se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
 																				JOIN users as u on u.id = rd.student_id
-																			WHERE rd.examination_id = ".$examPerformanceInfo->examination_id."
+																			WHERE rd.examination_id = ".$examination_id."
 																			GROUP BY rd.student_id ORDER BY get_marks DESC
 																		)
 																		as t1");
 				if(count($rankListQuery)) {
+					$rankList = $rankListQuery[0];
+
+
 					$myRankQuery = DB::Select("SELECT t2.* 
 																		FROM(
 																			SELECT t1.*, ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
 																			FROM(
 																						SELECT u.id ,u.fname ,u.mname ,u.lname ,u.email, ecd.group_name,ec.configuration_name,
-																						sum(COALESCE(rd.weightage)) as get_marks,sum(COALESCE(rd.negative_marks)) as negative_marks,
+																						sum(COALESCE(rd.weightage)) as postive_marks,sum(COALESCE(rd.negative_marks)) as negative_marks,
 																						sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
 																						if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
 																						sum(if(rd.answer_status='c',1,0)) as get_correct,
@@ -402,7 +398,7 @@ class ExaminationModel extends Model
 																						ON
 																								se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
 																						JOIN users as u on u.id=rd.student_id    
-																						WHERE rd.examination_id = ".$examPerformanceInfo->examination_id."
+																						WHERE rd.examination_id = ".$examination_id."
 																						GROUP BY rd.student_id
 																						ORDER BY get_marks DESC
 																					) 
@@ -413,23 +409,32 @@ class ExaminationModel extends Model
 
 					/*Get Percentage*/
 					$percentage = $my_rank->total_marks ? ($my_rank->get_marks /  $my_rank->total_marks * 100) : 0;
-					$data['percentage']	= round($percentage);
 
 					/*Get Accuracy*/
-					$accuracy =  $my_rank->attempted ?  $my_rank->get_correct * 100 / $my_rank->attempted : 0 ;
-					$data['accuracy']	= round($accuracy);		
+					$accuracy =  $my_rank->attempted ?  $my_rank->get_correct * 100 / $my_rank->attempted : 0 ;	
 
 					/*Correct Percentage*/
-					$correct_percentage = round($my_rank->get_correct*100/$examInfo[0]->max_attempt_question);
-					$data['correct_percentage'] = round($correct_percentage);
+					$correct_percentage = round($my_rank->get_correct*100/$examInfo->max_attempt_question);
 					
 					/*Incorrect Percentage*/
-					$incorrect_percentage = $my_rank->get_incorrect*100/$examInfo[0]->max_attempt_question;
-					$data['incorrect_percentage'] = round($incorrect_percentage); 
+					$incorrect_percentage = $my_rank->get_incorrect*100/$examInfo->max_attempt_question; 
 
 					/*Not Attempted*/
-					$not_attempt_percentage = ($examInfo[0]->max_attempt_question - $my_rank->attempted)*100/$examInfo[0]->max_attempt_question;
-					$data['not_attempt_percentage'] = round($not_attempt_percentage);
+					$not_attempt_percentage = ($examInfo->max_attempt_question - $my_rank->attempted)*100/$examInfo->max_attempt_question;
+
+					$data = [
+						'myRank' => $my_rank->student_rank,
+						'highestRank' => (string)count($rankListQuery),
+						'myScore' => $my_rank->get_marks,
+						'totalScore' => $my_rank->total_marks,
+						'highestScore' => $rankList->get_marks,
+						'percentile' => round($percentage).'%',
+						'accuracy' => round($accuracy).'%',
+						'myAttempts' => $my_rank->attempted,
+						'maxAttempts' => $examInfo->max_attempt_question,
+						'correct' => $my_rank->get_correct,
+						'incorrect' => $my_rank->get_incorrect
+					];															
 				}
 			}
 		}

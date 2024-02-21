@@ -277,29 +277,30 @@ class ExaminationController extends BaseController
 			$examStudentAssignedId = $request->examStudentAssignedId;
 			$studentId = Auth::User()->id;
 			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
-			$this->data = ExaminationModel::get_examination_result($studentId,$examStudentAssignedId);
-			return $this->sendResponse($this->data,'', 'array');
+			$examPerformanceInfo = DB::table('adm_tran_assign_exam_student as aes')
+												->join('adm_tran_examination as e','e.examination_id','aes.examination_id')
+												->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
+												->join('users as u','u.id','aes.student_id')
+												->where('aes.assign_exam_student_id',$examStudentAssignedId)
+												->select('aes.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','aes.is_result_publish','e.result_publish_type','e.result_process_status','aes.end_at','e.examination_id')
+												->first();
+			$resultData = [];
+			$resultMessage = "";
+			if(($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status == 'c') || ($examDetails->result_publish_type != 'ba' && strtotime(date('Y-m-d H:m:s')) > strtotime($examPerformanceInfo->end_at)))
+			{
+				$resultData = ExaminationModel::get_examination_result($studentId,$examStudentAssignedId,$examPerformanceInfo->examination_id);
+			}
+			else if($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status != 'c')
+			{
+				$resultMessage = "Result will be publish soon";
+			}
 			$this->data = [
 				'resultPublishType' => $examDetails->result_publish_type,
 				'resultPublishDateTime' =>  $examDetails->publish_time,
 				'resultProcessStatus' => $examDetails->result_process_status,
-				'resultData' => [
-					'myRank' => '50',
-					'highestRank' => '95',
-					'myScore' => '60',
-					'totalScore' => '80',
-					'highestScore' => '75',
-					'percentile' => '60%',
-					'accuracy' => '75.4%',
-					'myAttempts' => '7',
-					'maxAttempts' => '10',
-					'correct' => '6',
-					'incorrect' => '1'
-				]
+				'resultMessage' => $resultMessage,
+				'resultData' => $resultData
 			];
-
-
-
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {
