@@ -41,6 +41,7 @@ class ExaminationController extends BaseController
 			{
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
 				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
+				//return $this->sendResponse($questions,'', 'array');
 				$questionGroupLists = [];
 				foreach($questionGroups as $questionGroup)
 				{
@@ -54,19 +55,27 @@ class ExaminationController extends BaseController
 							$questionTotalOptions = 0;
 							$questionMatchingOptions = [];
 							$questionTotalMatchingOptions = 0;
+							$correctAnswers = "";
 							switch($question->question_type_id)
 							{
 								case 1:
-								case 2: 
+								case 2:
+									$correctOptions = []; 
 									for($i=1;$i<=$question->maxoption;$i++)
 									{
-										$option_id = 'option_id_'.$i; $option_value = 'option_'.$i;
+										$option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; 
+										if($question->$is_correct == 'on')
+										{
+											$correctOptions[] = $question->$option_id;
+										}
 										$questionOptions[] = array(
 											'optionId' => $question->$option_id,
 											'optionValue' => $question->$option_value,
+											'isCorrect' => ($question->$is_correct == 'on' ? 'true' : 'false')
 										);
 									}
 									$questionTotalOptions = $question->maxoption; 
+									$correctAnswers = implode(",",$correctOptions);
 									break;
 								case 3:
 									for($i=1;$i<=$question->maxmatching;$i++)
@@ -77,17 +86,42 @@ class ExaminationController extends BaseController
 											'rightMatching' => $question->$right_matching,
 										);
 									}
+									$correctOptions = [];
 									for($i=1;$i<=$question->maxoption;$i++)
 									{
-										$option_id = 'option_id_'.$i; $option_value = 'option_'.$i;
+										$option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i;
+										if($question->$is_correct == 'on')
+										{
+											$correctOptions[] = $question->$option_id;
+										}
 										$questionOptions[] = array(
 											'optionId' => $question->$option_id,
 											'optionValue' => $question->$option_value,
+											'isCorrect' => ($question->$is_correct == 'on' ? 'true' : 'false')
 										);
 									}
 									$questionTotalMatchingOptions = $question->maxmatching; 
-									$questionTotalOptions = $question->maxoption; 
+									$questionTotalOptions = $question->maxoption;
+									$correctAnswers = implode(",",$correctOptions); 
 									break;
+								case 5:
+								case 9:
+								case 10:
+									$correctOptions = [];
+									for($i=1;$i<=$question->maxoption;$i++)
+									{
+										$option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i;
+										if($question->$is_correct == 'on')
+										{
+											$correctOptions[] = $question->$option_value;
+										}
+									}
+									$correctAnswers = implode(",",$correctOptions); 
+									break;
+								case 7:
+									$option_value = 'option_1';
+									$correctAnswers = $question->$option_value;
+									break;	
 							}
 							$questionLists[] = array(
 								'studentExaminationId' => $question->student_examination_id,
@@ -102,7 +136,8 @@ class ExaminationController extends BaseController
 								'questionTotalMatchingOptions' => (int)$questionTotalMatchingOptions,
 								'questionMatchingOptions' => $questionMatchingOptions,
 								'questionTotalOptions' => (int)$questionTotalOptions,
-								'questionOptions' => $questionOptions
+								'questionOptions' => $questionOptions,
+								'correctAnswers' => $correctAnswers
 							);
 							$totalQuestions++;
 						}
