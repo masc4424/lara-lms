@@ -636,16 +636,16 @@ class BulkImportContoller extends Controller
 
     elseif($slug == 'program')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Program Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
     elseif($slug == 'course_master' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Master Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
 
     elseif($slug == 'active_course' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Active Course Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
 
     elseif($slug == 'holiday' )
@@ -1225,7 +1225,16 @@ class BulkImportContoller extends Controller
           ->update($input);
           }
         }
-        return back()->with('success', 'Bulk Import Configuration update successfully..');
+
+        //Session::flash('success',trans('flash.UpdatedSuccessfully'));
+       // return redirect(Route('bulkimport.index'));
+
+
+        Session::flash('success',trans('flash.Updated',['module'=>$slug . ' configuration']));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$slug . ' configuration']));
+            return redirect(Route('bulkimport.index'));
+
+        //return back()->with('success', 'Bulk Import Configuration update successfully..');
       }
     }
   }
