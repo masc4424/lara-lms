@@ -292,13 +292,10 @@ class ExaminationController extends BaseController
 			}
 			else if($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status != 'c')
 			{
-				$resultMessage = "Result will be publish soon";
+				$resultMessage = "Result will be publish after Examiner Approval";
 			}
 			$this->data = [
-				'resultPublishType' => $examDetails->result_publish_type,
-				'resultPublishDateTime' =>  $examDetails->publish_time,
-				'resultProcessStatus' => $examDetails->result_process_status,
-				'resultMessage' => $resultMessage,
+				'resultStatus' => $resultMessage,
 				'resultData' => $resultData
 			];
 			return $this->sendResponse($this->data,'', 'array');
