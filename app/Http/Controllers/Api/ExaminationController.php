@@ -277,7 +277,8 @@ class ExaminationController extends BaseController
 			$examStudentAssignedId = $request->examStudentAssignedId;
 			$studentId = Auth::User()->id;
 			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
-
+			$this->data = ExaminationModel::get_examination_result($studentId,$examStudentAssignedId);
+			return $this->sendResponse($this->data,'', 'array');
 			$this->data = [
 				'resultPublishType' => $examDetails->result_publish_type,
 				'resultPublishDateTime' =>  $examDetails->publish_time,
@@ -296,12 +297,9 @@ class ExaminationController extends BaseController
 					'incorrect' => '1'
 				]
 			];
-			// $this->data = DB::table('adm_tran_assign_exam_student')
-			// 									->join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_student.examination_id')
-			// 									->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
-			// 									->join('users as u','u.id','adm_tran_assign_exam_student.student_id')
-			// 									->where('adm_tran_assign_exam_student.assign_exam_student_id',$examStudentAssignedId)
-			// 									->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish','e.result_publish_type','e.result_process_status','e.end_at','e.examination_id')->first();
+
+
+
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {
