@@ -112,7 +112,7 @@
                 </div>
               </div>
             </div>
-
+{{--
             <div class="col-md-12">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Description') }} </label>
@@ -121,7 +121,9 @@
                 <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="c7" name="c7">{{isset($row) ? $row->c7 : ''}}</textarea>
 
               </div>
-            </div>           
+            </div>
+!--}}
+
           </div>            
         </div>
       </div>

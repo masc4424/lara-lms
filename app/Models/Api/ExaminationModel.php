@@ -309,4 +309,307 @@ class ExaminationModel extends Model
 		return $examination_questions;
 	}
 
+	public Static function prepare_student_exam_result($assign_exam_student_id)
+	{
+		DB::statement("INSERT INTO `adm_tran_result_details`(
+			`assign_exam_student_id`,
+			`examination_id`,
+			`exam_configuration_id`,
+			`examination_configuration_details_id`,
+			`student_id`,
+			`question_id`,
+			`question_type_id`,
+			`answer_status`,
+			`weightage`,
+			`negative_marks`
+		)
+		SELECT
+			pre_result.*
+		FROM
+		(
+			SELECT
+				ae.assign_exam_student_id,
+				e.examination_id,
+				e.exam_configuration_id,
+				se.examination_configuration_details_id,
+				se.student_id,
+				q.question_id,
+				q.question_type_id,
+				CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL 
+                THEN 
+				CASE WHEN(
+						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
+				) THEN 'c' WHEN(
+						q.question_type_id = 2 AND(
+								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN 'c' 
+
+				WHEN(
+						q.question_type_id = 2 AND(
+								NOT FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN 'p' 
+				WHEN(
+						q.question_type_id = 2 AND(
+								 FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and NOT FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN 'p' 
+
+				WHEN(
+						q.question_type_id = 1 AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+				) THEN 'c' WHEN(
+						q.question_type_id = 3 AND mtch_ans.is_correct = 1
+				) THEN 'c' WHEN(
+						q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
+				) THEN 'c' ELSE 'i'
+                END
+                ELSE NULL                
+				END AS answer_status,
+				CASE WHEN(
+						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8) ,CONVERT(CAST(correct_option_value as BINARY) USING utf8) )
+				) THEN qpq.weightage WHEN(
+						q.question_type_id = 2 AND(
+								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) OR FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN IF(
+						FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) AND FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)),
+						qpq.weightage,
+						IF(
+								ecd.partial_marks IS NOT NULL,
+								(
+										qpq.weightage *(ecd.partial_marks / 100)
+								),
+								qpq.weightage
+						)
+				) WHEN(
+						q.question_type_id = 1 AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+				) THEN qpq.weightage WHEN(
+						q.question_type_id = 3 AND mtch_ans.is_correct = 1
+				) THEN qpq.weightage WHEN(
+						q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
+				) THEN aetsm.marks ELSE 0
+				END AS weightage,
+				CASE WHEN(
+						q.question_type_id IN(5, 7) AND ! FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
+				) THEN IF(
+						ecd.negative_marks IS NOT NULL,
+						qpq.weightage *(ecd.negative_marks / 100),
+						0
+				) WHEN(
+						q.question_type_id = 2 AND(
+								! FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) AND ! FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN IF(
+						ecd.negative_marks IS NOT NULL,
+						qpq.weightage *(ecd.negative_marks / 100),
+						0
+				) WHEN(
+						q.question_type_id = 1 AND ! FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+				) THEN IF(
+						ecd.negative_marks IS NOT NULL,
+						qpq.weightage *(ecd.negative_marks / 100),
+						0
+				) WHEN(
+						q.question_type_id = 3 AND mtch_ans.is_correct = 0
+				) THEN IF(
+						ecd.negative_marks IS NOT NULL,
+						qpq.weightage *(ecd.negative_marks / 100),
+						0
+				) WHEN(q.question_type_id = 6) THEN 0 ELSE 0
+				END AS negative_marks
+			FROM
+				`adm_tran_student_examination` AS se
+				JOIN adm_tran_question AS q ON q.question_id = se.question_id
+				LEFT JOIN(
+					SELECT
+							question_id,
+							GROUP_CONCAT(question_option_id) AS correct_ans_id,
+							GROUP_CONCAT(option_value) AS correct_option_value
+					FROM
+							`adm_tran_question_option`
+					WHERE
+							is_correct = 'on'
+					GROUP BY
+							question_id
+			) AS qo
+			ON se.question_id = qo.question_id
+			JOIN adm_tran_assign_exam_student AS ae ON ae.assign_exam_student_id = se.assign_exam_student_id
+			JOIN adm_tran_examination AS e ON e.examination_id = ae.examination_id
+			JOIN adm_tran_examination_question AS qpq ON qpq.examination_id = e.examination_id AND qpq.question_id = se.question_id
+			LEFT JOIN(
+				SELECT
+						`question_id`,
+						`student_id`,
+						`assign_exam_student_id`,
+						IF(
+								MAX(
+										IF(
+												left_ans_option_id != right_ans_option_id,
+												1,
+												0
+										)
+								) = 1,
+								0,
+								1
+						) AS is_correct
+				FROM
+					`adm_tran_student_examination_matching_option`
+				GROUP BY
+					`question_id`,
+					`student_id`,
+					`assign_exam_student_id`
+				) AS mtch_ans
+				ON
+						mtch_ans.`question_id` = se.question_id AND se.student_id = mtch_ans.student_id AND mtch_ans.assign_exam_student_id = se.assign_exam_student_id
+				LEFT JOIN adm_mst_examination_configuration_details AS ecd
+				ON
+						ecd.examination_configuration_details_id = se.examination_configuration_details_id
+				LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+				ON
+						aets.assign_exam_student_id = se.assign_exam_student_id
+				LEFT JOIN adm_tran_assign_exam_teacher_student_marks AS aetsm
+				ON
+						aetsm.assign_exam_teacher_student_id = aets.assign_exam_teacher_student_id AND aetsm.question_id = se.question_id
+				WHERE
+						ae.assign_exam_student_id = $assign_exam_student_id
+				) AS pre_result
+				LEFT JOIN adm_tran_result_details AS rd
+				ON
+						rd.examination_id = pre_result.examination_id AND rd.exam_configuration_id = pre_result.exam_configuration_id AND rd.examination_configuration_details_id = pre_result.examination_configuration_details_id AND rd.student_id = pre_result.student_id AND rd.question_id = pre_result.question_id
+				WHERE
+		rd.result_details_id IS NULL");	
+	}
+
+	public Static function get_examination_result($studentId,$examStudentAssignedId,$examination_id)
+	{
+		$data = [];
+		if($examination_id)
+		{
+			$examInfoQuery = DB::select("SELECT c.examination_id,IF(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quiz','Assignment')) AS exam_type,
+																	c.start_time,c.end_at,c.name,
+																	if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
+																	if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
+																	ec.duration,sum(cd.pass_marks) as pass_marks,sum(cd.max_attempt_question) as max_attempt_question,sum(cd.total_number_question) as total_number_question 
+																	FROM adm_tran_examination AS c
+																	JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
+																	JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
+																	LEFT JOIN courses as c1 on c1.id = cd.course_id
+																	LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
+																	WHERE c.examination_id = ".$examination_id." group by c.examination_id having c.examination_id is not null Limit 1"
+																);
+			if(count($examInfoQuery)) {						
+				$examInfo = $examInfoQuery[0];
+				/*Total marks*/
+				$totalMarkQuery = DB::select("SELECT t1.examination_id,sum(t1.total_marks) as total_marks from adm_tran_examination AS e
+																		JOIN(
+																			SELECT e.examination_id,if(ecd.max_attempt_question,ecd.max_attempt_question*ecd.question_marks,sum(eq.weightage)) as total_marks,ecd.max_attempt_question
+																			FROM adm_tran_examination AS e
+																			JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id = ec.examination_configuration_id
+																			JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
+																			JOIN adm_tran_examination_question as eq on eq.examination_configuration_details_id = ecd.examination_configuration_details_id
+																			WHERE e.examination_id = ".$examination_id." 
+																			GROUP by ecd.examination_configuration_details_id,e.examination_id
+																		) as t1 on t1.examination_id = e.examination_id GROUP by e.examination_id");
+				$totalMarks = $totalMarkQuery[0]->total_marks;
+
+				/*Rank List*/
+				$rankListQuery = DB::Select("SELECT t1.*,ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
+																		FROM(
+																			SELECT u.id ,u.fname ,u.mname ,u.lname ,u.full_name,u.email,ecd.group_name,ec.configuration_name,
+																						sum(COALESCE(rd.weightage)) as postive_marks,sum(COALESCE(rd.negative_marks)) as negative_marks,
+																						sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+																						if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+																						sum(if(rd.answer_status='c',1,0)) as get_correct,
+																						sum(if(rd.answer_status in('c','p','i'),1,0)) as attempted,
+																						ecd.max_attempt_question as total_question,
+																						sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+																						ecd.pass_marks,rd.examination_configuration_details_id,rd.examination_id
+																			FROM `adm_tran_result_details` AS rd
+																			JOIN adm_mst_examination_configuration_details AS ecd
+																				ON ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+																			JOIN adm_mst_examination_configuration ec 
+																				ON ec.examination_configuration_id = ecd.examination_configuration_id
+																			JOIN adm_tran_examination_question AS eq
+																				ON eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
+																			JOIN adm_tran_student_examination AS se
+																				ON se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
+																				JOIN users as u on u.id = rd.student_id
+																			WHERE rd.examination_id = ".$examination_id."
+																			GROUP BY rd.student_id ORDER BY get_marks DESC
+																		)
+																		as t1");
+				if(count($rankListQuery)) {
+					$rankList = $rankListQuery[0];
+
+
+					$myRankQuery = DB::Select("SELECT t2.* 
+																		FROM(
+																			SELECT t1.*, ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
+																			FROM(
+																						SELECT u.id ,u.fname ,u.mname ,u.lname ,u.email, ecd.group_name,ec.configuration_name,
+																						sum(COALESCE(rd.weightage)) as postive_marks,sum(COALESCE(rd.negative_marks)) as negative_marks,
+																						sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+																						if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+																						sum(if(rd.answer_status='c',1,0)) as get_correct,
+																						sum(if(rd.answer_status in('c','p','i'),1,0)) as attempted,
+																						ecd.max_attempt_question as total_question,
+																						sum(if(rd.answer_status='i',1,0))  as get_incorrect,ecd.pass_marks,
+																						rd.examination_configuration_details_id,rd.examination_id
+																						FROM
+																								`adm_tran_result_details` AS rd
+																						JOIN adm_mst_examination_configuration_details AS ecd
+																						ON
+																								ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+																						JOIN adm_mst_examination_configuration ec ON
+																								ec.examination_configuration_id = ecd.examination_configuration_id
+																						JOIN adm_tran_examination_question AS eq
+																						ON
+																								eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
+																						JOIN adm_tran_student_examination AS se
+																						ON
+																								se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
+																						JOIN users as u on u.id=rd.student_id    
+																						WHERE rd.examination_id = ".$examination_id."
+																						GROUP BY rd.student_id
+																						ORDER BY get_marks DESC
+																					) 
+																			as t1) 
+																		as t2 where t2.id =".$studentId);
+					$my_rank = $myRankQuery[0];
+					$data['my_rank'] = 	$my_rank;
+
+					/*Get Percentage*/
+					$percentage = $my_rank->total_marks ? ($my_rank->get_marks /  $my_rank->total_marks * 100) : 0;
+
+					/*Get Accuracy*/
+					$accuracy =  $my_rank->attempted ?  $my_rank->get_correct * 100 / $my_rank->attempted : 0 ;	
+
+					/*Correct Percentage*/
+					$correct_percentage = round($my_rank->get_correct*100/$examInfo->max_attempt_question);
+					
+					/*Incorrect Percentage*/
+					$incorrect_percentage = $my_rank->get_incorrect*100/$examInfo->max_attempt_question; 
+
+					/*Not Attempted*/
+					$not_attempt_percentage = ($examInfo->max_attempt_question - $my_rank->attempted)*100/$examInfo->max_attempt_question;
+
+					$data = [
+						'myRank' => $my_rank->student_rank,
+						'highestRank' => (string)count($rankListQuery),
+						'myScore' => $my_rank->get_marks,
+						'totalScore' => $my_rank->total_marks,
+						'highestScore' => $rankList->get_marks,
+						'percentile' => round($percentage).'%',
+						'accuracy' => round($accuracy).'%',
+						'myAttempts' => $my_rank->attempted,
+						'maxAttempts' => $examInfo->max_attempt_question,
+						'correct' => $my_rank->get_correct,
+						'incorrect' => $my_rank->get_incorrect
+					];															
+				}
+			}
+		}
+		return $data;
+	}
 }

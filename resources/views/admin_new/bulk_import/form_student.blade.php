@@ -89,8 +89,38 @@
                 <input type="text" id="c6" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} 10-digit {{ __('adminstaticword.Mobile') }}" name="c6" maxlength="10" @if(!empty($row->c6)) value="{{$row->c6}}" @else value="{{old('c6')}}" @endif />
               </div>
             </div>
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.DOB') }} <span class="text-danger">*</span></label>
+                <input type="text" id="c7" class="form-control datepicker-disable-future" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.DOB') }} (DD/MM/YYYY)" name="c7" @if(!empty($row->c7)) value="{{date('d-m-Y',strtotime($row->c7))}}" @else value="{{old('c7')}}" @endif />
+              </div>
+            </div>
          
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}  <span class="text-danger">*</span></label>
+                <select id="c8" name="c8" class="form-select select2" data-allow-clear="true" data-placeholder="Select" required>
+                  <option value="">Select</option>
+                  @php $selected_program = isset($row->c8) ? $row->c8 : old('program'); @endphp
+                  @foreach($program as  $program_val)
+                  <option value="{{$program_val->name}}" {{($selected_program==$program_val->name) ? 'selected="selected"' : ''}}>{{$program_val->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
 
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }}  <span class="text-danger">*</span></label>
+                <select id="c9" name="c9" class="form-select select2" data-allow-clear="true" data-placeholder="Select" required>
+                  <option value="">Select</option>
+                  @php $selected_term = isset($row->c9) ? $row->c9 : old('term'); @endphp
+                  @foreach($term as  $term_val)
+                  <option value="{{$term_val->term_name}}" {{($selected_term==$term_val->term_name) ? 'selected="selected"' : ''}}>{{$term_val->term_name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
             
             
 

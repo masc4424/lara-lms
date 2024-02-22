@@ -16,33 +16,38 @@
               </select>
             </div>
           </div> !-->
-
-          <div class="col-md-6 mb-2">             
-             <div class="mb-3">
-                <label for="formFile" class="form-label">Download Template</label>
-                <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['staff'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+          <div class="col-md-6">
+            <div class="form-group">
+              <div class="col-md-12 mb-2">             
+                 <div class="mb-3">
+                    <label for="formFile" class="form-label">Download Template</label>
+                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['staff'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+                </div>
+              </div>
             </div>
           </div>
           @else
-
-           <div class="col-md-6 mb-2">             
-             <div class="mb-3">
-                <label for="formFile" class="form-label">Download Template</label>
-                <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['teacher','teacher'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+          <div class="col-md-6">
+            <div class="form-group">
+              <div class="col-md-12 mb-2">             
+               <div class="mb-3">
+                  <label for="formFile" class="form-label">Download Template</label>
+                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['teacher','teacher'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+                </div>
+              </div>
             </div>
           </div>
-
-
           @endif
-
-          <div class="col-md-6 mb-2">
-            <div class="mb-3">
-                <label for="formFile" class="form-label">Upload file</label>
-                <input class="form-control btn btn-outline-info waves-effect"  type="file" id="formFile" name="formFile" required>
+          <div class="col-md-6">
+            <div class="form-group">
+              <div class="col-md-12 mb-2">
+                <div class="mb-3">
+                    <label for="formFile" class="form-label">Upload file</label>
+                    <input class="form-control btn btn-outline-info waves-effect"  type="file" id="formFile" name="formFile" required>
+                </div>
+              </div>
             </div>
           </div>
-
-
         </div>
       </li>
     </ul>
