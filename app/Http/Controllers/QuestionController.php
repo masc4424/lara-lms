@@ -230,6 +230,8 @@ class QuestionController extends Controller
 
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
+      //dd($this->data['program_list']);
+
       $this->data['course_difficulty_count'] = 1;
       $this->data['course_difficulty'] = NULL;
 
@@ -249,6 +251,8 @@ class QuestionController extends Controller
       
       
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
+
+
       return view(view_admin.'.question_bank.create',$this->data);
     }
 
@@ -1468,35 +1472,35 @@ class QuestionController extends Controller
     }
 
     
-  public function change_status(Request $request)
-  {
-    if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
+    public function change_status(Request $request)
     {
-      //return response()->json(['error' => trans('flash.NoPermission')]);
-    }
-    if($request->ajax()) {
-      $validator = Validator::make($request->all(), [
-          'id' => 'required',
-          'status' => 'required',
-      ]);
-      if($validator->fails()) {
-          return response()->json(['error' => trans('flash.UpdateError')]);
-      } else {
-          DB::beginTransaction();
-          try {
-              $data = QuestionModel::where('question_id', $request->id)->first();
-              $data->is_active = $request->status;
-              $data->save();
-              DB::commit();
-              $status_change = ['module'=>__('adminstaticword.Question'),'title'=>$data->name];
-              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
-          }   
-          catch(Exception $e) {   
-              DB::rollback(); 
-              return back();
-          }
+      if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
+      {
+        //return response()->json(['error' => trans('flash.NoPermission')]);
+      }
+      if($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required',
+        ]);
+        if($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = QuestionModel::where('question_id', $request->id)->first();
+                $data->is_active = $request->status;
+                $data->save();
+                DB::commit();
+                $status_change = ['module'=>__('adminstaticword.Question'),'title'=>$data->name];
+                return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
       }
     }
-  }
        
 }

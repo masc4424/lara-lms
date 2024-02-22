@@ -1,6 +1,7 @@
 <?php
 
 namespace App;
+use Auth;
 
 use Illuminate\Database\Eloquent\Model;
 
@@ -14,7 +15,7 @@ class QuestionTypeModel extends Model
 
     public Static function getSelectOption()
     {
-        $result =  QuestionTypeModel::join('adm_mst_question_type as qt','qt.question_type_id','adm_mst_question_type_label.question_type_id')->where('adm_mst_question_type_label.is_active','y')->select('adm_mst_question_type_label.question_type_label_id as id','adm_mst_question_type_label.name')->orderBy('qt.menual_order')->get();
+        $result =  QuestionTypeModel::join('adm_mst_question_type as qt','qt.question_type_id','adm_mst_question_type_label.question_type_id')->where('adm_mst_question_type_label.is_active','y')->where('adm_mst_question_type_label.client_id',Auth::user()->client_id)->select('adm_mst_question_type_label.question_type_label_id as id','adm_mst_question_type_label.name')->orderBy('qt.menual_order')->get();
         return $result;
     }
 
