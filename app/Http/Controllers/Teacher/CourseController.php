@@ -447,8 +447,10 @@ class CourseController extends Controller
 
             if($content->code =='quiz' || $content->code =='assignment') //$content->code =='quiz' || 
             {
+              
 
               $exam_status = getexaminationStateForTeacher($content->media_content);
+              
                 if($exam_status && !empty($exam_status)){
                   if($exam_status[0]->is_active == 'n'){
                       $html .= ' <a href="'.route("teacher.examination.student_summary",$exam_status[0]->examination_id).'">

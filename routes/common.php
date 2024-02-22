@@ -422,6 +422,8 @@ Route::any('/viewIntegratedQuestionPaper', 'AjaxController@viewIntegratedQuestio
 
 Route::any('/getDefficultyRow', 'AjaxController@getDefficultyRow')->name('ajax.getDefficultyRow');
 
+Route::any('/imgConvertWord', 'AjaxController@imgConvertWord')->name('ajax.imgConvertWord');
+
 Route::any('/getDefaultQuestionPaperFormate', 'AjaxController@getDefaultQuestionPaperFormate')->name('ajax.getDefaultQuestionPaperFormate');
 
 
