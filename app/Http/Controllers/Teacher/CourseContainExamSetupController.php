@@ -2611,7 +2611,13 @@ class CourseContainExamSetupController extends Controller
 				  $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
 				}
 
-        $questions = $questions->where('adm_tran_question.question_type_id','!=', 6);
+        
+
+        if($this->data['per_info']->exam_type != "a"){
+          $questions = $questions->where('adm_tran_question.question_type_id','!=', 6);
+        }else{
+          $questions = $questions->where('adm_tran_question.question_type_id', 6);
+        }
 
 				/*question label checking*/
 				if($request->input('label0'))
