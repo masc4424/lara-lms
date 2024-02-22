@@ -2663,7 +2663,7 @@ class CourseContainExamSetupController extends Controller
 
 				//$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks')->get();	
 
-        $programs = $questions->selectRaw('adm_tran_question1.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get();      
+        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get();      
 
 	      return DataTables::of($programs)
 	        
