@@ -25,7 +25,7 @@ WHERE table_schema = 'first_ph_arivoo'
 AND table_name NOT IN (
     SELECT table_name
     FROM information_schema.key_column_usage
-    WHERE constraint_schema = 'your_database_name'
+    WHERE constraint_schema = 'first_ph_arivoo'
     AND constraint_name = 'PRIMARY'
 );
 
