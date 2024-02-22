@@ -1022,7 +1022,7 @@ class BulkImportContoller extends Controller
             'c4' => 'Option three',
             'c5' => 'Option four',
             'c6' => 'Answer',
-            'c7' => 'Question Type'
+            'c10' => 'Question Type'
           );
       }
       elseif($slug == 'holiday')
@@ -1152,7 +1152,7 @@ class BulkImportContoller extends Controller
             'c4' => 'Option three',
             'c5' => 'Option four',
             'c6' => 'Answer',
-            'c7' => 'Question Type'
+            'c10' => 'Question Type'
           );
       }
       elseif($slug == 'holiday')
@@ -1483,6 +1483,10 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+
+          
+
+          
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
