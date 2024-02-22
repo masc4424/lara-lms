@@ -192,6 +192,7 @@ class ExaminationController extends BaseController
 		}
 		try {
 			$validator = Validator::make($request->all(), [
+				'examId' => 'required',
 				'examStudentAssignedId' => 'required',
 				'answers' => 'required'
 			]);
@@ -201,8 +202,11 @@ class ExaminationController extends BaseController
 			}
 			else
 			{
+				$studentId = Auth::User()->id;
+				$examId = $request->examId;
 				$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
 				$answers = $request->has('answers') ? $request->get('answers') : NULL;
+				$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 				$current_datetime = date('Y-m-d H:i:s');
 				if(!empty($answers))
 				{
@@ -239,7 +243,7 @@ class ExaminationController extends BaseController
 					DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id', '=', $examStudentAssignedId)->update(['end_at'=>$current_datetime]);
 					if($examDetails->result_publish_type == 'i')
 					{
-						DB::table('adm_tran_result_details')->prepare_student_exam_result($examStudentAssignedId);
+						ExaminationModel::prepare_student_exam_result($examStudentAssignedId);
 						DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id', '=', $examStudentAssignedId)->update(['is_result_publish'=>'y']);
 					}
 
@@ -327,7 +331,7 @@ class ExaminationController extends BaseController
 												->first();
 			$resultData = [];
 			$resultMessage = "";
-			if(($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status == 'c') || ($examDetails->result_publish_type != 'ba' && strtotime(date('Y-m-d H:m:s')) > strtotime($examPerformanceInfo->end_at)))
+			if(($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status == 'c') || ($examDetails->result_publish_type != 'ba'))
 			{
 				$resultData = ExaminationModel::get_examination_result($studentId,$examStudentAssignedId,$examPerformanceInfo->examination_id);
 			}
