@@ -50,7 +50,7 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c5' => trim($row['email']),
             'c6' => trim($row['mobile']),
             'c7' =>  date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
-            'c9' => trim($row['employee_id']),
+            'c8' => trim($row['employee_id']),
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
             ]);
