@@ -9,6 +9,8 @@ use App\common\Utils;
 <meta name="csrf-token" content="{{csrf_token()}}">
 <title>@yield('title') | {{ $project_title ?? '' }}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<script src="https://www.wiris.net/demo/plugins/app/WIRISplugins.js"></script>
 <style>
 body {
   font-family: serif;
@@ -186,25 +188,39 @@ hr.top-divider {
 	</div>
 	</div>
 	@if(permissionCheck(['Under Development']))
-	<button onclick="downloadAsWord('exportContent')">Download as Word</button>
+	<div class="col-md-12" style="display: flex;padding: 30px;" >
+
+	<div class="col-md-6">
+		<a href="{{route('myexams.questionPaperTemplate',[$examination_info->examination_id,'doc_con_img'])}}">
+		<button style="padding-right: 30px;">Solve Math Equation</button></a>
+	</div>
+
+	<div class="col-md-6">
+		<button onclick="downloadAsWord('exportContent')" style="padding-left:30px">Download as Word</button>
+	</div>
+
+	
+</div>
 	@endif
 </div>
     <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
 <script type="text/javascript">
 
-$("#print_button").click(function(){
-	$("#print_button").hide();
-  window.print();
-  window.location.reload(true);
-});
+
+
+
 
 function downloadAsWord(element)
 {
   var customCss = '<style></style>';
     var preHtml = "<!DOCTYPE html><html><head><meta http-equiv='Content-type' content='text/html;charset=UTF-8'><title>Export HTML To Doc</title><link href=\"https://qb.adamas.co.in/css/bootstrap.min.css\" rel=\"stylesheet\" type=\"text/css\"/>" + customCss + "</head><body>";
     var postHtml = "</body></html>";
+
+
     const htmlContent = preHtml+document.getElementById(element).innerHTML+postHtml;
     // Create a Blob containing the HTML content
+
+    //console.log(htmlContent);
     const blob = new Blob([htmlContent], { type: 'application/msword' });
     // Create a link element
     const link = document.createElement('a')
