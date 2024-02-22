@@ -265,7 +265,7 @@ class ExaminationController extends BaseController
 		try {
 			$validator = Validator::make($request->all(), [
 				'examStudentAssignedId' => 'required',
-				'answerFile' => 'required|mimes:jpg,jpeg,pdf,doc|max:5120'
+				'answerFile' => 'required|mimes:jpg,jpeg,pdf,doc|max:5120',
 			]);
 			if($validator->fails()) 
 			{
@@ -275,6 +275,7 @@ class ExaminationController extends BaseController
 			{
 				$student_id = Auth::user()->id;
 				$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
+				$answerComments = $request->has('answerComments') ? $request->get('answerComments') : NULL;
 				$all_question_one_file_upload = DB::table('adm_tran_assign_exam_student')
 																					->where('assign_exam_student_id', '=', $examStudentAssignedId)
 																					->where('student_id', '=', $student_id)
@@ -297,6 +298,7 @@ class ExaminationController extends BaseController
 				//Update DB Data
 				$update_data = array(
 						'all_question_one_file_upload' => AWS_PATH_FOLDER.'/'.$filename,
+						'all_question_one_comment' => $answerComments,
 						'updated_by' => $student_id
 				);
 				//Update Query
