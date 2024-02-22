@@ -237,6 +237,12 @@ class ExaminationController extends BaseController
 						}
 					}
 					DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id', '=', $examStudentAssignedId)->update(['end_at'=>$current_datetime]);
+					if($examDetails->result_publish_type == 'i')
+					{
+						DB::table('adm_tran_result_details')->prepare_student_exam_result($examStudentAssignedId);
+						DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id', '=', $examStudentAssignedId)->update(['is_result_publish'=>'y']);
+					}
+
 				}
 				return $this->sendResponse($this->data,'', 'array');
 			}
