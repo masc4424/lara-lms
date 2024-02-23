@@ -1,234 +1,190 @@
 BEGIN
- 
-DROP TEMPORARY TABLE IF EXISTS temp_op_table;
- 
-CREATE TEMPORARY TABLE temp_op_table
- 
-SELECT
- 
-    bid.bulk_import_details_id,bih.bulk_import_header_id,bih.module_name
- 
+declare var_end_date date;
+declare var_term_id int;
+declare var_client_id int;
+declare var_assign_teacher_id int;
+
+INSERT into adm_tran_course_content(media_type_id,
+media_title,
+media_content,
+created_by)
+
+select
+tn.media_type_id,
+tn.media_title,
+tn.media_content,
+tn.created_by
+
+from(
+select 
+t2.media_type_id,
+t1.media_title,
+t1.media_content,
+t1.created_by
 FROM
- 
-    `adm_tran_bulk_import_details` as bid
- 
-    JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id = bid.bulk_import_header_id
- 
+(
+SELECT if(ex.exam_type='q','quiz','assignment') as media_code,
+ex.name as media_title,
+ex.examination_id as media_content,
+created_by as created_by
+FROM adm_tran_examination as ex WHERE ex.examination_id = examination_id
+) as t1 
+JOIN adm_mst_media_type as t2 ON t2.code = t1.media_code) as tn
+left join  adm_tran_course_content as cc on cc.media_content = tn.media_content
+where cc.media_content is null; 
+
+
+-- select course_content_id into adm_tran_course_content 
+set @course_content_id = (select course_content_id from adm_tran_course_content order BY course_content_id DESC limit 1);
+
+
+insert into adm_tran_course_structure_content_session(
+    course_structure_id,
+    course_content_id,
+    term_id,
+    created_by
+)
+select
+
+tn.course_structure_id,
+tn.course_content_id,
+tn.term_id,
+tn.created_by
+
+from
+(
+select 
+lib_id as course_structure_id,
+@course_content_id as course_content_id,
+c.term_id as term_id,
+created_by as created_by
+from courses as c WHERE c.id = course_id) as tn
+left join adm_tran_course_structure_content_session as cscs on cscs.course_content_id = tn.course_content_id and tn.course_structure_id = cscs.course_structure_id and tn.term_id = cscs.term_id
+where cscs.course_structure_content_session_id is null;
+
+
+
+-- update adm_tran_examination
+
+select end_date into var_end_date from courses as c  join adm_trn_term as tt on tt.term_id = c.term_id where c.id= course_id limit 1;
+
+
+update adm_tran_examination
+set start_time = NOW(),
+end_at = var_end_date,
+is_publish='on',
+is_examination_paper_generate='on',
+examination_step_complete = 'on'
+
+  where examination_id = examination_id;
+  
+  select u.client_id into var_client_id from users as u   where u.id= created_by limit 1;
+
+
+
+INSERT into adm_tran_assign_exam_student(examination_id,
+student_id,
+client_id,
+created_by
+)
+
+select
+
+tn.examination_id,
+tn.student_id,
+tn.client_id,
+tn.created_by
+
+from(
+SELECT
+examination_id as examination_id,
+`user_id` as student_id,
+var_client_id as client_id,
+created_by as created_by
+
+FROM
+`adm_tran_course_student` AS cs
+WHERE cs.course_id = course_id) as tn 
+LEFT JOIN adm_tran_assign_exam_student as aes on aes.student_id =tn.student_id and aes.examination_id = tn.examination_id
+where aes.assign_exam_student_id is null;
+
+
+
+INSERT into adm_tran_assign_exam_teacher(
+examination_id,
+teacher_id,
+client_id,
+created_by
+)
+
+select
+
+tn.examination_id,
+tn.user_id,
+tn.client_id,
+tn.created_by 
+
+from
+(
+
+SELECT
+examination_id as examination_id,
+cu.user_id,
+var_client_id as client_id,
+created_by as created_by 
+FROM
+`adm_trn_course_user` AS cu
+join adm_tran_examination as e on 1=1
+
+
 WHERE
- 
-   CASE
- 
-    WHEN var_bulk_import_header_id = 0 THEN bid.bulk_import_details_id = var_bulk_import_details_id
- 
-    WHEN var_bulk_import_details_id = 0 THEN bid.bulk_import_header_id = var_bulk_import_header_id
- 
-    ELSE
- 
-    bid.bulk_import_header_id = var_bulk_import_header_id
- 
-    AND bid.bulk_import_details_id = var_bulk_import_details_id
- 
-    END
- 
+cu.course_id = course_id
+and e.exam_type = 'a'
+and e.examination_id  = examination_id) as tn 
+LEFT JOIN adm_tran_assign_exam_teacher as aet on aet.teacher_id = tn.user_id and aet.examination_id = tn.examination_id
+where aet.assign_exam_teacher_id is null
+;
+
+-- tempurary solution
+
+select cu.user_id into var_assign_teacher_id from adm_trn_course_user as cu   where cu.course_id = course_id limit 1;
+
+
+INSERT into adm_tran_assign_exam_teacher_student(
+    examination_id,
+    assign_exam_teacher__id,
+    assign_exam_student_id,
+    client_id,
+    created_by
+
+    )
+
+select 
+
+    tn.examination_id,
+    tn.assign_exam_teacher__id,
+    tn.student_id,
+    tn.client_id,
+    tn.assign_exam_teacher__id as created_by
+
+from(    
+SELECT
+    examination_id as examination_id,
+    var_assign_teacher_id as assign_exam_teacher__id,
+    aes.student_id,
+    var_client_id as client_id
+
+    
+FROM
+    adm_tran_assign_exam_student AS aes
+    JOIN adm_tran_examination as e on aes.examination_id = e.examination_id AND e.exam_type = 'a'
+    
+WHERE
+    aes.examination_id = examination_id) as tn
+
+    LEFT JOIN adm_tran_assign_exam_teacher_student as ets on ets.examination_id = tn.examination_id and  ets.assign_exam_student_id = tn.student_id
+
+    where ets.assign_exam_teacher_student_id is null
     ;
- 
-    -- SELECT * from temp_op_table;
-    select module_name,bulk_import_header_id INTO @staff,@bulk_import_header_id from temp_op_table LIMIT 1;
-    -- select @staff;
-    -- delete exiting data
-    
-    
-    UPDATE
-    adm_tran_bulk_import_details
-SET
- c1 = IF(c1 = '', NULL, c1),
-c2 = IF(c2 = '', NULL, c2),
-c3 = IF(c3 = '', NULL, c3),
-c4 = IF(c4 = '', NULL, c4),
-c5 = IF(c5 = '', NULL, c5),
-c6 = IF(c6 = '', NULL, c6),
-c7 = IF(c7 = '', NULL, c7),
-c8 = IF(c8 = '', NULL, c8),
-c9 = IF(c9 = '', NULL, c9),
-c10 = IF(c10 = '', NULL, c10)
-    
-    
-WHERE
-    `bulk_import_header_id` = @bulk_import_header_id;
- 
-DELETE t1.* FROM adm_trn_bulk_import_validation_ind_status as t1
- 
-      JOIN temp_op_table on temp_op_table.bulk_import_details_id = t1.bulk_import_details_id;
 
-
- 
-    DROP TEMPORARY TABLE IF EXISTS temp_validation;
- 
-    CREATE TEMPORARY TABLE temp_validation
- 
-    SELECT t1.field_name, t2.validation_query
- 
-    FROM `adm_trn_bulk_import_validation` AS t1
- 
-    JOIN `adm_mst_bulk_import_validation_rule` AS t2
- 
-    ON t1.rule_id = t2.rule_id WHERE t1.module_name = @staff;
-
-    SELECT COUNT(*) into @have_check_validation FROM temp_validation;
-
-    IF @have_check_validation != 0 THEN
-
-
-        set @case_state := ' ,case ';
-     
-        set @sub_sql := '';
-        while (SELECT COUNT(*) FROM temp_validation) do
-     
-        begin
-     
-       SELECT field_name,validation_query INTO @field_name,@validation_query FROM temp_validation LIMIT 1;
-     
-     
-        set @sub_sql := CONCAT(@sub_sql,@case_state,"WHEN t3.field_name = '",@field_name,"' then bid.",@field_name);
-     
-        set @case_state := ' ';
-     
-        DELETE FROM temp_validation WHERE field_name = @field_name
-     
-        and validation_query = @validation_query;
-     
-        end;
-     
-        end while;
-
-     
-     
-        set @sub_sql := CONCAT(@sub_sql,' ELSE null end as col_val');
-
-
-     
-        -- SELECT @sub_sql;
-     
-     
-        -- end prepersta=etement
-     
-
-
-
-
-    DROP TEMPORARY TABLE IF EXISTS temp_validation_result;  
-     
-    set @tst = CONCAT("
-     
-    CREATE TEMPORARY TABLE temp_validation_result
-     
-    select
-     
-    t5.*
-    ,CASE
-     
-        WHEN  (t5.validation_query = 'IS NULL' AND t5.col_val is not null)   THEN 'Valid'
-     
-           WHEN  t5.col_val  REGEXP t5.validation_query THEN 'Valid'
-     
-          ELSE 'Invalid'
-     
-        END AS result_status
-     
-        FROM(
-     
-    SELECT
-     
-        bid.bulk_import_details_id ,bid.bulk_import_header_id,record_status,t3.*",@sub_sql,"
-     
-        from(
-     
-          select t1.field_name,t1.rule_id,t1.fieldvalidation_id,t2.validation_query
-     
-    FROM `adm_trn_bulk_import_validation` AS t1
-     
-    JOIN `adm_mst_bulk_import_validation_rule` AS t2
-     
-    ON t1.rule_id = t2.rule_id WHERE t1.module_name = '",@staff,"'
-     
-      ) as t3
-    JOIN  adm_tran_bulk_import_details  as bid on 1=1
-     
-    JOIN temp_op_table on bid.bulk_import_details_id = temp_op_table.bulk_import_details_id) as t5");
-    -- select @tst;
-     
-    UPDATE `adm_tran_bulk_import_header` SET `process_status` = 'vf' WHERE bulk_import_header_id = @bulk_import_header_id;
-     
-    PREPARE stmt FROM @tst;
-     
-    EXECUTE stmt;
-    -- SELECT  * from temp_validation_result;
-
-    INSERT INTO adm_trn_bulk_import_validation_ind_status (`field_name`, `status`, `bulk_import_details_id`, `fieldvalidation_id`)
-     
-    SELECT
-     
-    -- *
-     
-    vr.field_name as field_name
-     
-    ,'y' as status
-     
-    ,vr.bulk_import_details_id as bulk_import_details_id
-     
-    ,vr.  fieldvalidation_id as fieldvalidation_id
-    from  temp_validation_result as vr
-     
-    where vr.result_status = 'Invalid';
-
-END IF;
-
-
-update adm_tran_bulk_import_details
-
-    set record_status = 'n'
-    where bulk_import_details_id = var_bulk_import_details_id;
-
-update adm_tran_bulk_import_details as bid
- 
-LEFT JOIN(
- 
-SELECT
- 
-    ivis.*
- 
-FROM
- 
-    `adm_trn_bulk_import_validation_ind_status` AS ivis
- 
-JOIN adm_trn_bulk_import_validation AS biv
- 
-ON
- 
-    biv.fieldvalidation_id = ivis.fieldvalidation_id AND biv.status = 'y') as t1 on t1.bulk_import_details_id = bid.bulk_import_details_id
- 
-    set bid.record_status = 'y'
- 
-    WHERE bid.bulk_import_header_id = @bulk_import_header_id and t1.bulk_import_details_id is null;
-
-update adm_tran_bulk_import_header as bih
- 
-left JOIN(
- 
-SELECT
- 
-    *
- 
-FROM
- 
-    `adm_tran_bulk_import_details`
- 
-WHERE
- 
-    `bulk_import_header_id` = @bulk_import_header_id and `record_status` = 'n') as t1 on t1.`bulk_import_header_id` = bih.bulk_import_header_id
- 
-    set bih.process_status = 'vs'
- 
-    WHERE t1.bulk_import_header_id is null and bih.bulk_import_header_id = @bulk_import_header_id;    
- 
 END
