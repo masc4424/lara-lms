@@ -190,7 +190,7 @@ class TeacherController extends Controller
   public function assessment(Request $request,$assign_exam_teacher_student_id)
   {
 
-
+    //dd($assign_exam_teacher_student_id);
 
     $this->data['tab'] = 'student-response';
     if($request->input('tab'))
