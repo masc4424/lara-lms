@@ -448,7 +448,7 @@ class CourseContainExamSetupController extends Controller
     			$examConfigurationDetailsData = [
     				'examination_configuration_id'=>$examConfigurationId,
     				'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-    				'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+    				'course_id'=>isset($slug[3]) && !empty($slug[4]) ? $slug[4] : NULL,
     				'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
 
     				
@@ -647,7 +647,7 @@ class CourseContainExamSetupController extends Controller
     			$examConfigurationDetailsData = [
     				'examination_configuration_id'=>$examConfigurationId,
     				'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-    				'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+    				'course_id'=>$slug[4],
     				'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
 
     				
@@ -865,7 +865,7 @@ class CourseContainExamSetupController extends Controller
           $examConfigurationDetailsData = [
             'examination_configuration_id'=>$this->data['per_info']->examination_configuration_id,
             'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-            'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+            'course_id'=>$request->input('cid'),
             'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
             'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
             'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
@@ -986,7 +986,7 @@ class CourseContainExamSetupController extends Controller
 
 
   public function assignmentEdit(Request $request,$examination_id = null,$cid = null,$lid = null){
-
+    //dd($cid);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
 
      $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
@@ -1108,7 +1108,7 @@ class CourseContainExamSetupController extends Controller
           $examConfigurationDetailsData = [
             'examination_configuration_id'=>$this->data['per_info']->examination_configuration_id,
             'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-            'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+            'course_id'=>$request->input('cid'),
             'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
             'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
             'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
