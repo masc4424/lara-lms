@@ -612,4 +612,32 @@ class ExaminationModel extends Model
 		}
 		return $data;
 	}
+
+	public Static  function clear_exam_records($client_id,$student_id,$examination_id)
+	{
+		if(DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->exists()) {
+			$assignExamData = DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->first();
+			$examStudentAssignedId = $assignExamData->assign_exam_student_id;
+			$updateData = [
+				'start_time' => NULL,
+				'end_at' => NULL,
+				'duration' => NULL,
+				'all_question_one_file_upload' => NULL,
+				'all_question_one_comment' => NULL,
+				'is_result_publish' => 'n',
+				'updated_by' => $student_id,
+				'is_paused' => 'n',
+				'time_elapsed' => NULL,
+				'total_time_elapsed' => NULL
+			];
+			DB::table('adm_tran_assign_exam_student')
+				->where('assign_exam_student_id',$examStudentAssignedId)
+				->update($updateData);
+			if(DB::table('adm_tran_result_details')->where('assign_exam_student_id',$examStudentAssignedId)->exists()) {
+				DB::table('adm_tran_result_details')->where('assign_exam_student_id',$examStudentAssignedId)->delete();
+			}
+			return true;
+		}
+	}
+
 }
