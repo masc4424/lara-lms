@@ -1,190 +1,300 @@
 BEGIN
-declare var_end_date date;
-declare var_term_id int;
-declare var_client_id int;
-declare var_assign_teacher_id int;
 
-INSERT into adm_tran_course_content(media_type_id,
-media_title,
-media_content,
-created_by)
-
-select
-tn.media_type_id,
-tn.media_title,
-tn.media_content,
-tn.created_by
-
-from(
-select 
-t2.media_type_id,
-t1.media_title,
-t1.media_content,
-t1.created_by
+INSERT INTO `adm_trn_client_role`(`role_name`, `spatie_unique_name`, `client_id`, `is_active`, `created_by`) 
+SELECT
+    CASE 
+    WHEN inc.id = 1 THEN 'Admin'
+    WHEN inc.id =2 THEN 'Teacher'
+    ELSE
+    'Student'
+    END
+    as `role_name`
+    ,CASE 
+    WHEN inc.id = 1 THEN concat('Admin','_',var_client_id)
+    WHEN inc.id =2 THEN concat('Teacher','_',var_client_id)
+    ELSE
+    concat('Student','_',var_client_id)
+    END
+    as `spatie_unique_name`
+   ,var_client_id AS `client_id`
+    ,'y' as `is_active`
+    ,'1' as `created_by`
 FROM
-(
-SELECT if(ex.exam_type='q','quiz','assignment') as media_code,
-ex.name as media_title,
-ex.examination_id as media_content,
-created_by as created_by
-FROM adm_tran_examination as ex WHERE ex.examination_id = examination_id
-) as t1 
-JOIN adm_mst_media_type as t2 ON t2.code = t1.media_code) as tn
-left join  adm_tran_course_content as cc on cc.media_content = tn.media_content
-where cc.media_content is null; 
-
-
--- select course_content_id into adm_tran_course_content 
-set @course_content_id = (select course_content_id from adm_tran_course_content order BY course_content_id DESC limit 1);
-
-
-insert into adm_tran_course_structure_content_session(
-    course_structure_id,
-    course_content_id,
-    term_id,
-    created_by
+    `adm_incr` as inc
+    left JOIN adm_trn_client_role as cr on 1=1 and cr.client_id = var_client_id
+WHERE
+    inc.id < 4 and cr.client_role_id is null;
+    
+    
+ -- inser role table
+ INSERT INTO `roles`(
+    `name`,
+    `guard_name`,
+    `detail`,
+    `system_create`,
+    `client_role_id`,
+    `student_specific`,
+     `is_teacher_spacific`,
+    `is_hidden`,
+    `client_id`,
+    `is_active`
 )
-select
-
-tn.course_structure_id,
-tn.course_content_id,
-tn.term_id,
-tn.created_by
-
-from
-(
-select 
-lib_id as course_structure_id,
-@course_content_id as course_content_id,
-c.term_id as term_id,
-created_by as created_by
-from courses as c WHERE c.id = course_id) as tn
-left join adm_tran_course_structure_content_session as cscs on cscs.course_content_id = tn.course_content_id and tn.course_structure_id = cscs.course_structure_id and tn.term_id = cscs.term_id
-where cscs.course_structure_content_session_id is null;
-
-
-
--- update adm_tran_examination
-
-select end_date into var_end_date from courses as c  join adm_trn_term as tt on tt.term_id = c.term_id where c.id= course_id limit 1;
+SELECT
+    cr.spatie_unique_name,
+    'web',
+    NULL,
+    'n',
+    cr.client_role_id,
+    if(cr.role_name ='Student','y','n'),
+    if(cr.role_name ='Teacher','y','n'),
+    'n',
+    var_client_id,
+    'y'
+FROM
+    adm_trn_client_role AS cr
+    LEFT JOIN roles on roles.client_role_id = cr.client_role_id
+WHERE
+    cr.client_id = var_client_id
+    and roles.client_role_id is null;
 
 
-update adm_tran_examination
-set start_time = NOW(),
-end_at = var_end_date,
-is_publish='on',
-is_examination_paper_generate='on',
-examination_step_complete = 'on'
+-- Insert master data
 
-  where examination_id = examination_id;
+    INSERT INTO `adm_mst_examination_name`(
+    `name`,
+    `client_id`,
+    `description`,
+    `is_active`,
+    `created_by`,
+    `created_at`,
+    `updated_by`,
+    `updated_at`
+)
+SELECT
+    en.`name`,
+    var_client_id,
+    en.`description`,
+    en.`is_active`,
+    en.`created_by`,
+    en.`created_at`,
+    en.`updated_by`,
+    en.`updated_at`
+FROM
+    adm_mst_examination_name AS en
+LEFT JOIN (SELECT * FROM adm_mst_examination_name where client_id = var_client_id) AS t1
+ON
+    t1.name = en.name 
+WHERE
+    en.client_id = 1 AND t1.examination_name_id IS NULL;
+
+
+-- insert gender
+
+INSERT INTO `adm_mst_gender`(
+    `name`,
+    `client_id`,
+    `description`,
+    `is_active`,
+    `created_by`,
+    `created_at`,
+    `updated_by`,
+    `updated_at`
+)
+SELECT
+    en.`name`,
+    var_client_id,
+    en.`description`,
+    en.`is_active`,
+    en.`created_by`,
+    en.`created_at`,
+    en.`updated_by`,
+    en.`updated_at`
+FROM
+    adm_mst_gender en
+LEFT JOIN (SELECT * FROM adm_mst_gender where client_id = var_client_id) t1
+ON
+    t1.name = en.name AND t1.client_id = var_client_id
+WHERE
+    en.client_id = 1 AND t1.gender_id IS NULL;
+
+
+-- Insert Holy day
+
+INSERT INTO `adm_mst_holy_day_type`(
+   
+    `client_id`,
+    `name`,
+    `is_active`,
+    `created_at`,
+    `created_by`,
+    `updated_at`,
+    `updated_by`
+)
+SELECT
+    var_client_id,
+    en.`name`,
+    en.`is_active`,
+    en.`created_at`,
+    en.`created_by`,
+    en.`updated_at`,
+    en.`updated_by`
+FROM
+    adm_mst_holy_day_type en
+LEFT JOIN (SELECT * FROM adm_mst_holy_day_type where client_id = var_client_id) t1
+ON
+    t1.name = en.name AND t1.client_id = var_client_id
+WHERE
+    en.client_id = 1 AND t1.holy_type_id IS NULL;
+
+
+-- Insert Question Type
+
+INSERT INTO `adm_mst_question_type_label`(
+ 
+    `question_type_id`,
+    `menual_order`,
+    `name`,
+    `description`,
+    `hint_text`,
+    `is_active`,
+    `client_id`,
+    `created_at`,
+    `created_by`,
+    `updated_at`,
+    `updated_by`
+)
+SELECT
+    en.`question_type_id`,
+    en.`menual_order`,
+    en.`name`,
+    en.`description`,
+    en.`hint_text`,
+    en.`is_active`,
+    var_client_id,
+    en.`created_at`,
+    en.`created_by`,
+    en.`updated_at`,
+    en.`updated_by`
+FROM
+    adm_mst_question_type_label en
+LEFT JOIN (SELECT * FROM adm_mst_question_type_label where client_id = var_client_id) t1
+ON
+    t1.name = en.name AND t1.client_id = var_client_id
+WHERE
+    en.client_id = 1 AND t1.question_type_label_id IS NULL;
+
+
+
+-- Insert adm_mst_question_difficulty
+
+INSERT INTO `adm_mst_question_difficulty`(
+    
+    `name`,
+    `description`,
+    `status`,
+    `is_active`,
+    `client_id`,
+    `created_at`,
+    `created_by`,
+    `updated_at`,
+    `updated_by`
+)
+SELECT
+    en.`name`,
+    en.`description`,
+    en.`status`,
+    en.`is_active`,
+    var_client_id,
+    en.`created_at`,
+    en.`created_by`,
+    en.`updated_at`,
+    en.`updated_by`
+FROM
+    adm_mst_question_difficulty en
+LEFT JOIN (SELECT * FROM adm_mst_question_difficulty where client_id = var_client_id) t1
+ON
+    t1.name = en.name AND t1.client_id = var_client_id
+WHERE
+    en.client_id = 1 AND t1.question_difficulty_id IS NULL;
+
+
+-- Insert Section
+
+INSERT INTO `adm_mst_section`(
+
+    `client_id`,
+    `name`,
+    `description`,
+    `created_at`,
+    `created_by`,
+    `is_active`,
+    `updated_at`,
+    `updated_by`
+) 
+SELECT
+
   
-  select u.client_id into var_client_id from users as u   where u.id= created_by limit 1;
-
-
-
-INSERT into adm_tran_assign_exam_student(examination_id,
-student_id,
-client_id,
-created_by
-)
-
-select
-
-tn.examination_id,
-tn.student_id,
-tn.client_id,
-tn.created_by
-
-from(
-SELECT
-examination_id as examination_id,
-`user_id` as student_id,
-var_client_id as client_id,
-created_by as created_by
-
+    var_client_id,
+    en.`name`,
+    en.`description`,
+    en.`created_at`,
+    en.`created_by`,
+    en.`is_active`,
+    en.`updated_at`,
+    en.`updated_by`
+   
 FROM
-`adm_tran_course_student` AS cs
-WHERE cs.course_id = course_id) as tn 
-LEFT JOIN adm_tran_assign_exam_student as aes on aes.student_id =tn.student_id and aes.examination_id = tn.examination_id
-where aes.assign_exam_student_id is null;
-
-
-
-INSERT into adm_tran_assign_exam_teacher(
-examination_id,
-teacher_id,
-client_id,
-created_by
-)
-
-select
-
-tn.examination_id,
-tn.user_id,
-tn.client_id,
-tn.created_by 
-
-from
-(
-
-SELECT
-examination_id as examination_id,
-cu.user_id,
-var_client_id as client_id,
-created_by as created_by 
-FROM
-`adm_trn_course_user` AS cu
-join adm_tran_examination as e on 1=1
-
-
+    adm_mst_section en
+LEFT JOIN (SELECT * FROM adm_mst_section where client_id = var_client_id) t1
+ON
+    t1.name = en.name AND t1.client_id = var_client_id
 WHERE
-cu.course_id = course_id
-and e.exam_type = 'a'
-and e.examination_id  = examination_id) as tn 
-LEFT JOIN adm_tran_assign_exam_teacher as aet on aet.teacher_id = tn.user_id and aet.examination_id = tn.examination_id
-where aet.assign_exam_teacher_id is null
-;
-
--- tempurary solution
-
-select cu.user_id into var_assign_teacher_id from adm_trn_course_user as cu   where cu.course_id = course_id limit 1;
+    en.client_id = 1 AND t1.section_id IS NULL;   
 
 
-INSERT into adm_tran_assign_exam_teacher_student(
-    examination_id,
-    assign_exam_teacher__id,
-    assign_exam_student_id,
-    client_id,
-    created_by
 
-    )
+-- INSERT adm_mst_question_categories
 
-select 
 
-    tn.examination_id,
-    tn.assign_exam_teacher__id,
-    tn.student_id,
-    tn.client_id,
-    tn.assign_exam_teacher__id as created_by
-
-from(    
+INSERT INTO `adm_mst_question_categories`(
+ 
+    `menual_order`,
+    `name`,
+    `description`,
+    `hint_text`,
+    `status`,
+    `is_active`,
+    `client_id`,
+    `created_at`,
+    `created_by`,
+    `updated_at`,
+    `updated_by`
+)
 SELECT
-    examination_id as examination_id,
-    var_assign_teacher_id as assign_exam_teacher__id,
-    aes.student_id,
-    var_client_id as client_id
+ 
+    en.`menual_order`,
+    en.`name`,
+    en.`description`,
+    en.`hint_text`,
+    en.`status`,
+    en.`is_active`,
+    var_client_id,
+    en.`created_at`,
+    en.`created_by`,
+    en.`updated_at`,
+    en.`updated_by`
+   
+FROM
+    adm_mst_question_categories en
+LEFT JOIN (SELECT * FROM adm_mst_question_categories where client_id = var_client_id) t1
+ON
+    t1.name = en.name AND t1.client_id = var_client_id
+WHERE
+    en.client_id = 1 AND t1.question_categories_id IS NULL;      
+
+
+
 
     
-FROM
-    adm_tran_assign_exam_student AS aes
-    JOIN adm_tran_examination as e on aes.examination_id = e.examination_id AND e.exam_type = 'a'
-    
-WHERE
-    aes.examination_id = examination_id) as tn
-
-    LEFT JOIN adm_tran_assign_exam_teacher_student as ets on ets.examination_id = tn.examination_id and  ets.assign_exam_student_id = tn.student_id
-
-    where ets.assign_exam_teacher_student_id is null
-    ;
 
 END

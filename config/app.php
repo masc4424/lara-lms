@@ -187,7 +187,7 @@ return [
         Jackiedo\DotenvEditor\DotenvEditorServiceProvider::class,
         PragmaRX\Google2FALaravel\ServiceProvider::class,
         Spatie\Permission\PermissionServiceProvider::class,
-        
+
 
 
 
@@ -203,7 +203,6 @@ return [
         // App\Providers\BroadcastServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
-        Maatwebsite\Excel\ExcelServiceProvider::class,
 
     ],
 
@@ -278,7 +277,6 @@ return [
         'PDF' => niklasravnsborg\LaravelPdf\Facades\Pdf::class,
         'DotenvEditor' => Jackiedo\DotenvEditor\Facades\DotenvEditor::class,
         'Google2FA' => PragmaRX\Google2FALaravel\Facade::class,
-        'Excel' => Maatwebsite\Excel\Facades\Excel::class,
 
         
     ],

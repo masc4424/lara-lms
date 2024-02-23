@@ -116,6 +116,7 @@
             "Tests\\": "tests/"
         }
     },
+    "conflict": {    "symfony/console": "5.4.35"  },
     "minimum-stability": "alpha",
     "prefer-stable": true,
     "scripts": {
