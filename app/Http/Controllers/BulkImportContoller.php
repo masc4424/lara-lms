@@ -526,7 +526,7 @@ class BulkImportContoller extends Controller
         if($is_update)
         {
           DB::commit();
-
+          
           $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
 
           Session::flash('success',trans('flash.Updated',['module'=>ucfirst($slug).' List']));
@@ -1471,6 +1471,8 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
+
+          /*
           $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->option[0];
           $insertData['c3'] = $request->option[1];
@@ -1480,11 +1482,76 @@ class BulkImportContoller extends Controller
           $insertData['c7'] = $request->is_correct[1];
           $insertData['c8'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
           $insertData['c9'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+          */
 
-       
+          switch ($request->question_type_id) {
+              case '1':
+
+                    $insertData['c1'] = $request->c1;
+
+                    $insertData['c2'] = $request->option[0];
+                    $insertData['c3'] = $request->option[1];
+                    $insertData['c4'] = $request->option[2];
+                    $insertData['c5'] = $request->option[3];
+
+                    $insertData['c6'] = $request->is_correct;
+                    
+                  break;
+              case '2':
+
+                    $insertData['c1'] = $request->c1;
+
+                    $insertData['c2'] = $request->option[0];
+                    $insertData['c3'] = $request->option[1];
+                    $insertData['c4'] = $request->option[2];
+                    $insertData['c5'] = $request->option[3];
+
+                    $insertData['c6'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
+                    $insertData['c7'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
+                    $insertData['c8'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
+                    $insertData['c9'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+
+                  break;
+              case '5':
+                   
+                    $insertData['c1'] = $request->c1;
+
+                    $insertData['c2'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
+                    $insertData['c3'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
+                    $insertData['c4'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
+                    $insertData['c5'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+
+                  break;
+              case '6':
+
+                    $insertData['c1'] = $request->c1;
+
+                  break;
+              case '7':
+
+                    $insertData['c1'] = $request->c1;              
+
+                    $insertData['c2'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
+
+                  break;
+              default:
+
+                    $insertData['c1'] = $request->c1;
+
+                    $insertData['c2'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
+                    $insertData['c3'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
+                    $insertData['c4'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
+                    $insertData['c5'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+
+          }
+
+      
+
+
+
           $insertData['updated_at'] = date('Y-m-d H:i:s');
 
-          
+          //dd($insertData);
 
           
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
@@ -1515,9 +1582,16 @@ class BulkImportContoller extends Controller
       {
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
+
+        ->join('adm_tran_bulk_question_tagging as tag','tag.bulk_import_header_id','atbid.bulk_import_header_id')
+
+        ->select('atbid.*','tag.question_type_id')
         ->where('atbid.bulk_import_details_id',$id)
-        ->first();//dd($this->data['row']);
+        ->first();
+
+
+
+       // dd($this->data['row']);
         // dd($this->data['employeeDetails']);
 
         $this->data['title'] = $this->data['row']->c1;
