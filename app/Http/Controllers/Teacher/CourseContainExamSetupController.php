@@ -370,8 +370,9 @@ class CourseContainExamSetupController extends Controller
     			'schedule_type'=>$request->input('schedule_type'),
     			'description'=>$request->input('description'),
     			'question_navigation'=>$request->input('question_navigation'),
-    			'shuffle_question'=>$request->input('shuffle_question'),
-    			'exam_review_by_student'=>$request->input('exam_review_by_student'),
+    			
+          'shuffle_question'=> $request->input('shuffle_question'),
+    			'exam_review_by_student'=>'y',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -411,7 +412,7 @@ class CourseContainExamSetupController extends Controller
     			'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
     			'duration'=>$sum_of_duration,
     			'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'i',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -568,8 +569,9 @@ class CourseContainExamSetupController extends Controller
     			'schedule_type'=> !empty($request->input('schedule_type'))?$request->input('schedule_type'):'nt', //$request->input('schedule_type'),
     			'description'=>$request->input('description'),
     			'question_navigation'=>$request->input('question_navigation'),
-    			'shuffle_question'=>!empty($request->input('shuffle_question'))?$request->input('shuffle_question'):'off',
-    			'exam_review_by_student'=>$request->input('exam_review_by_student'),
+    			
+          'shuffle_question'=>'n',
+    			'exam_review_by_student'=>'n',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -609,7 +611,7 @@ class CourseContainExamSetupController extends Controller
     			'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
     			'duration'=>$sum_of_duration,
     			'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'ba',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -789,8 +791,9 @@ class CourseContainExamSetupController extends Controller
           //'schedule_type'=>$request->input('schedule_type'),
           'description'=>$request->input('description'),
           'question_navigation'=>$request->input('question_navigation'),
+          
           'shuffle_question'=>$request->input('shuffle_question'),
-          'exam_review_by_student'=>$request->input('exam_review_by_student'),
+    			'exam_review_by_student'=>'y',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -831,7 +834,7 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
           'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'i',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -1032,8 +1035,9 @@ class CourseContainExamSetupController extends Controller
           //'schedule_type'=>$request->input('schedule_type'),
           'description'=>$request->input('description'),
           'question_navigation'=>$request->input('question_navigation'),
-          'shuffle_question'=>$request->input('shuffle_question'),
-          'exam_review_by_student'=>$request->input('exam_review_by_student'),
+          
+          'shuffle_question'=>'n',
+    			'exam_review_by_student'=>'n',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -1074,7 +1078,7 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
           'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'ba',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 

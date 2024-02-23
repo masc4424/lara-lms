@@ -379,7 +379,7 @@ class CourseContainExamSetupController extends Controller
     			'description'=>$request->input('description'),
     			'question_navigation'=>$request->input('question_navigation'),
     			
-          'shuffle_question'=>'n',
+          'shuffle_question'=>$request->input('shuffle_question'),
     			'exam_review_by_student'=>'y',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -420,7 +420,7 @@ class CourseContainExamSetupController extends Controller
     			'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
     			'duration'=>$sum_of_duration,
     			'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'i',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -623,7 +623,7 @@ class CourseContainExamSetupController extends Controller
     			'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
     			'duration'=>$sum_of_duration,
     			'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'ba',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -804,7 +804,7 @@ class CourseContainExamSetupController extends Controller
           'description'=>$request->input('description'),
           'question_navigation'=>$request->input('question_navigation'),          
           
-          'shuffle_question'=>'n',
+          'shuffle_question'=>$request->input('shuffle_question'),
     			'exam_review_by_student'=>'y',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -843,7 +843,7 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
           'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'i',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -1087,7 +1087,8 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
           'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+
+          'result_publish_type'=>'ba',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -2622,41 +2623,45 @@ class CourseContainExamSetupController extends Controller
 				  $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
 				} 
 
-        $questions = $questions->where('adm_tran_question.question_type_id','!=', 6);
+        if($this->data['per_info']->exam_type != "a"){
+          $questions = $questions->where('adm_tran_question.question_type_id','!=', 6);
+        }else{
+          $questions = $questions->where('adm_tran_question.question_type_id', 6);
+        }
 
-
+        $lebel_result_arr = DB::select('call Child_to_parent_course_structure('.$lid.')');
 				/*question label checking*/
-				if($request->input('label0'))
+				if(!empty($lebel_result_arr[0]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-0',$request->input('label0'));
+				  $questions =$questions->where('tqt.label-0', $lebel_result_arr[0]->course_structure_id);
 				}
-				if($request->input('label1'))
+				if(!empty($lebel_result_arr[1]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-1',$request->input('label1'));
+				  $questions =$questions->where('tqt.label-1',$lebel_result_arr[1]->course_structure_id);
 				}
-				if($request->input('label2'))
+				if(!empty($lebel_result_arr[2]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-2',$request->input('label2'));
+				  $questions =$questions->where('tqt.label-2',$lebel_result_arr[2]->course_structure_id);
 				}
-				if($request->input('label3'))
+				if(!empty($lebel_result_arr[3]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-3',$request->input('label3'));
+				  $questions =$questions->where('tqt.label-3',$lebel_result_arr[3]->course_structure_id);
 				}
-				if($request->input('label4'))
+				if(!empty($lebel_result_arr[4]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-4',$request->input('label4'));
+				  $questions =$questions->where('tqt.label-4',$lebel_result_arr[4]->course_structure_id);
 				}
-				if($request->input('label5'))
+				if(!empty($lebel_result_arr[5]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-5',$request->input('label5'));
+				  $questions =$questions->where('tqt.label-5',$lebel_result_arr[5]->course_structure_id);
 				}
-				if($request->input('label6'))
+				if(!empty($lebel_result_arr[6]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-6',$request->input('label6'));
+				  $questions =$questions->where('tqt.label-6',$lebel_result_arr[6]->course_structure_id);
 				}
-				if($request->input('label7'))
+				if(!empty($lebel_result_arr[7]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-7',$request->input('label7'));
+				  $questions =$questions->where('tqt.label-7',$lebel_result_arr[7]->course_structure_id);
 				}
 
 
