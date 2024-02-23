@@ -24,17 +24,21 @@ class ExaminationController extends BaseController
 		$this->client = Client::find(2);
 	}
 
-	public function getExaminationDetails(Request $request)
+	public function initializeExamination(Request $request)
 	{
 		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+			$clientId = Auth::User()->client_id;
 			$studentId = Auth::User()->id;
-			$examId = $request->examId; 
-			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
-			$contentId = $request->has('contentId') ? $request->get('contentId') : NULL;
+			$examId = $request->examId;
+			$reAttempt = $request->reAttempt;
+			if($reAttempt=='true')
+			{
+				$this->data = ExaminationModel::clear_exam_records($clientId,$studentId,$examId);
+			}
 			ExaminationModel::init_student_exam($studentId,$examId);
 			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 			if(!empty($examDetails))
@@ -265,7 +269,7 @@ class ExaminationController extends BaseController
 		try {
 			$validator = Validator::make($request->all(), [
 				'examStudentAssignedId' => 'required',
-				'answerFile' => 'required|mimes:jpg,jpeg,pdf,doc|max:5120',
+				'answerFile' => 'required|mimes:jpg,jpeg,png,heic,pdf,doc|max:5120',
 			]);
 			if($validator->fails()) 
 			{
@@ -332,9 +336,11 @@ class ExaminationController extends BaseController
 												->select('aes.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','aes.is_result_publish','e.result_publish_type','e.result_process_status','aes.end_at','e.examination_id')
 												->first();
 			$resultData = [];
+			$resultStatus = "inprogress";
 			$resultMessage = "";
 			if(($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status == 'c') || ($examDetails->result_publish_type != 'ba'))
 			{
+				$resultStatus = "published";
 				$resultData = ExaminationModel::get_examination_result($studentId,$examStudentAssignedId,$examPerformanceInfo->examination_id);
 			}
 			else if($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status != 'c')
@@ -342,7 +348,8 @@ class ExaminationController extends BaseController
 				$resultMessage = "Result will be publish after Examiner Approval";
 			}
 			$this->data = [
-				'resultStatus' => $resultMessage,
+				'resultStatus' => $resultStatus,
+				'resultMessage' => $resultMessage,
 				'resultData' => $resultData
 			];
 			return $this->sendResponse($this->data,'', 'array');

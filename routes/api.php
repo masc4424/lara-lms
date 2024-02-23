@@ -53,10 +53,13 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('getAnnouncements','Api\AnnouncementController@getAnnouncements');
 
 		/* My Exam/Quiz/Assignment */
-		Route::get('getExaminationDetails','Api\ExaminationController@getExaminationDetails');
+		Route::post('initializeExamination','Api\ExaminationController@initializeExamination');
 		Route::post('saveExamAnswered','Api\ExaminationController@saveExamAnswered');
 		Route::post('saveExamAnsweredFile','Api\ExaminationController@saveExamAnsweredFile');
 		Route::get('getExaminationResult','Api\ExaminationController@getExaminationResult');
+
+		/* Report API */
+		
 	});
 
 });
