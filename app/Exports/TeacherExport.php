@@ -19,7 +19,7 @@ class TeacherExport implements FromCollection,WithHeadings,WithEvents
     protected  $row_count;
     protected  $column_count;
 
-    public function __construct()
+    public function __construct($role)
     {
      
         $client_id=Auth::user()->client_id;
@@ -39,6 +39,14 @@ class TeacherExport implements FromCollection,WithHeadings,WithEvents
         }
         /*End Create Gender array for drop down */
      
+        if(!empty($role))
+        {
+            foreach($role as $role_val)
+            { 
+               $role_arr[]=$role_val->name;
+            }
+        }
+
 
         /*$selects=[  //selects should have column_name and options
             ['columns_name'=>'D','options'=>$gender_arr],
@@ -47,7 +55,7 @@ class TeacherExport implements FromCollection,WithHeadings,WithEvents
         //$role=['admin'];
         $selects=[  //selects should have column_name and options
             ['columns_name'=>'D','options'=>$gender_arr],
-          
+            ['columns_name'=>'H','options'=>$role_arr]
         ];
 
         $this->selects=$selects;
@@ -71,7 +79,7 @@ class TeacherExport implements FromCollection,WithHeadings,WithEvents
             'Email',
             'Mobile',          
             'Date of birth',
-           
+            'Role',
             'Employee id'
         ];
     }

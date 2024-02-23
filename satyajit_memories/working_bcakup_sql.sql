@@ -192,13 +192,13 @@ FROM
     WHERE bid.rand_upload_lock = var_rand_upload_lock    
     ) as t1
     LEFT JOIN adm_tran_program_student as ps on ps.program_id=t1.program_id and ps.user_id = t1.user_id and ps.term_id = t1.term_id
-    where ps.program_student_id is null;
+    where ps.program_student_id is null; 
 
 
 
     
     update adm_tran_bulk_import_details as bid
-    set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;        
+    set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;       
 
 
     WHEN 'program' THEN
@@ -407,7 +407,7 @@ WHEN 'question' THEN
 INSERT INTO `adm_tran_question`(`question_type_id`, `question_type_label_id`,`question_txt`, `client_id`, `created_by`, `bulk_import_details_id`)
 SELECT
     t1.`question_type_id`,
-    t1.question_type_id as `question_type_label_id`,
+    t1.question_type_label_id as `question_type_label_id`,
     t1.c1 as `question_txt`,
     t1.`client_id`,
     t1.client_id as `created_by`,
@@ -415,7 +415,8 @@ SELECT
 FROM
     (
     SELECT
-        bqt.question_type_id,
+        qtl.question_type_label_id,
+        qtl.question_type_id,
         bid.c1,
         bih.client_id,
         bid.bulk_import_details_id
@@ -427,6 +428,7 @@ FROM
     JOIN adm_tran_bulk_question_tagging AS bqt
     ON
         bqt.bulk_import_header_id = bih.bulk_import_header_id
+    JOIN adm_mst_question_type_label as qtl on qtl.question_type_label_id  = bqt.question_type_id     
     WHERE
         bid.rand_upload_lock = var_rand_upload_lock
          ) as t1

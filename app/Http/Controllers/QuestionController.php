@@ -778,6 +778,8 @@ class QuestionController extends Controller
 
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
 
+      //dd($this->data['question_type_option']);
+
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
 
