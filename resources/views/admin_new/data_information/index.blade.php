@@ -38,7 +38,10 @@
           <th>{{ __('adminstaticword.Entity') }} </th>
           <th>{{ __('adminstaticword.Breadcrumbs') }} </th>
           <th>{{ __('adminstaticword.Status') }}</th>
+
+          @if(permissionCheck(['step_of_lms_action','All Permission']))
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          @endif
         </tr>
       </thead>
       <tbody>
@@ -57,7 +60,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
         <tr>
           <td>{{$sl += 1}}.</td>
@@ -70,7 +77,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
         <tr>
@@ -84,7 +95,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
         <tr>
@@ -98,7 +113,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
         <tr>
@@ -112,7 +131,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
         <tr>
@@ -126,7 +149,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('academic_structure.group.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('academic_structure.group.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a>         
+
+
+          @endif</td>
         </tr>
 
 
@@ -142,7 +169,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('terms.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('terms.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
 
@@ -159,7 +190,12 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('courseprogram.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('courseprogram.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a>         
+
+
+            @endif
+          </td>
         </tr>
 
 
@@ -174,8 +210,15 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('coursetemplate.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('coursetemplate.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a>       
+
+
+            @endif</td>
         </tr>
+
+
+
 
         <tr>
           <td>{{$sl += 1}}.</td>
@@ -188,7 +231,12 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('course-mst.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('course-mst.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
 
         </tr>
 
@@ -205,7 +253,9 @@
             <span class="badge  bg-label-success">Data added</span>
           
           </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
           <td class="text-center"> <a href="{{route('role.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @endif
         </tr>
 
         <tr>
@@ -217,7 +267,12 @@
             <span class="badge  bg-label-success">Data added</span>
           
           </td>
+
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+
           <td class="text-center"> <a href="{{route('user.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+
+          @endif
         </tr>
 
 
@@ -235,8 +290,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
 
-          <td class="text-center"> <a href="{{route('adminteacher.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          <td class="text-center"> <a href="{{route('adminteacher.index' )}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+
+          @endif
         </tr>
 
         <tr>
@@ -252,8 +310,10 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
 
           <td class="text-center"> <a href="{{route('student.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+            @endif
         </tr>
 
         <tr>
@@ -267,7 +327,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('course.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('course.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
 
@@ -284,7 +348,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('omp.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('omp.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
         <tr>
@@ -298,7 +366,14 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('routine.route_schedule')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('routine.route_schedule')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a>        
+
+
+            @endif
+
+
+          </td>
         </tr>
 
 
@@ -315,7 +390,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('question.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('question.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
         <tr>
@@ -329,7 +408,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('library')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('library')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
 
@@ -344,7 +427,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('exam_template')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('exam_template')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
 
@@ -359,7 +446,11 @@
             <span class="badge  bg-label-danger">Data not yet add</span>
             @endif
           </td>
-          <td class="text-center"> <a href="{{route('exam_setup')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('exam_setup')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+
+          @endif
         </tr>
 
 
