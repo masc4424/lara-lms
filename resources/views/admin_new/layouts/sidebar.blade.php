@@ -11,7 +11,7 @@
   </li>
 
 
-  @if(permissionCheck(['package.index','package.add','package.edit','All Permission']))
+  @if(permissionCheck(['client.index','All Permission']))
 
   <li class="menu-item {{ Nav::hasSegment('client-index') }}">
     <a href="{{route('client.index')}}" class="menu-link">

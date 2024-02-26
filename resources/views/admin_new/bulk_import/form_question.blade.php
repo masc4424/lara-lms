@@ -1,6 +1,12 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', $route_list)
-@section('parent_title', $parent_title)
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{ route('bulkimport.index') }}">Bulk Action</a> 
+</li>
+<li class="breadcrumb-item">
+  <a href="{{ route('bulkimport.showimportdata',[$breadcrumbs->module_name,$breadcrumbs->bulk_import_header_id]) }}">{{$parent_title}}</a>
+</li>
+@endsection
 @section('title', 'Edit Question')
 @section('body')
 
@@ -28,7 +34,7 @@
     <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
       {{ csrf_field() }}
 
-      <input class="form-check-input" type="hidden" name="question_type_id"  value="{!! $row->question_type_id !!}" />
+      <input class="form-control" type="hidden" name="question_type_id"  value="{!! $row->question_type_id !!}" />
 
 
       <div class="card">

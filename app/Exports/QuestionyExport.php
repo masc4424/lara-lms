@@ -57,7 +57,9 @@ class QuestionyExport implements FromCollection,WithHeadings,WithEvents
 
         $is_multipledays_arra = ['Option1','Option2','Option3','Option4'];
 
-        $question_type_info_data = DB::table('adm_mst_question_type')->where('question_type_id',$question_type_id)->first();
+        $question_type_info_data = DB::table('adm_mst_question_type_label')->where('question_type_label_id',$question_type_id)->first();
+
+        $question_type_id = $question_type_info_data->question_type_id;
         
 
         $question_type_array[]=$question_type_info_data->name;
