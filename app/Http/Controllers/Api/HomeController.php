@@ -144,7 +144,9 @@ class HomeController extends BaseController
 			$termId = $request->termId;
 			$page = $request->has('page') ? $request->get('page') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
-			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $programId, $page, $limit);
+			$keyword = NULL;
+			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
+			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $programId, $page, $limit, $keyword, $isComplete);
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{
