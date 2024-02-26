@@ -17,8 +17,10 @@ class QuestionDifficultyModel extends Model
 
     public Static function getInfo()
     {
+        $client_id = Auth::User()->client_id;
     	$result =  QuestionDifficultyModel::where('adm_mst_question_difficulty.status','on')
     	->select('adm_mst_question_difficulty.question_difficulty_id as id','adm_mst_question_difficulty.name')
+        ->where('client_id',$client_id)
     	->get();
     	return $result;
     }

@@ -2949,7 +2949,12 @@ class CourseContainExamSetupController extends Controller
           }
           else
           {
-            Session::flash('success',"You have successfuly added a quiz");
+            if($this->data['per_info']->exam_type != "a"){
+               Session::flash('success',"You have successfuly added a quiz");
+            } else {
+              Session::flash('success',"You have successfuly added a Assignment");
+            }
+            
             return redirect(Route('course.content',$cid));
           }
          
