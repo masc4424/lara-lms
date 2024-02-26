@@ -46,6 +46,8 @@ class ExaminationController extends BaseController
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
 				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
 				//return $this->sendResponse($questions,'', 'array');
+				$current_datetime = date('Y-m-d H:i:s');
+				DB::table('adm_tran_assign_exam_student')->where('examination_id',$examId)->where('student_id',$studentId)->update(['start_time'=>$current_datetime]);
 				$questionGroupLists = [];
 				foreach($questionGroups as $questionGroup)
 				{
@@ -349,9 +351,12 @@ class ExaminationController extends BaseController
 			}
 			$this->data = [
 				'resultStatus' => $resultStatus,
-				'resultMessage' => $resultMessage,
-				'resultData' => $resultData
+				'resultMessage' => $resultMessage
 			];
+			if($resultStatus == 'published')
+			{
+				$this->data['resultData'] = $resultData;
+			}
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {

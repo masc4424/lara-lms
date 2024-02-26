@@ -101,33 +101,8 @@ class HomeController extends BaseController
 									})
 					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
 					->orderBy('t.start_date','asc')
+					->groupBy('raw_data.term_id')
 					->get();
-			//dd($result);
-			//=======ROW Query=========//
-			/*SELECT
-				p.name as programName,
-				raw_data.program_id,    
-				raw_data.term_id,
-				t.term_name as termsName,
-				t.start_date as sessionStartDate,
-				t.end_date as sessionEndDate
-			FROM
-				adm_mst_program AS p
-			JOIN(
-				SELECT c.*
-				FROM
-					`courses` AS c
-				JOIN adm_tran_course_student AS cs
-				ON
-					c.id = cs.course_id AND cs.user_id = 147
-			) AS raw_data
-			ON
-				raw_data.program_id = p.program_id
-			JOIN adm_trn_term AS t
-			ON
-			t.term_id = raw_data.term_id;*/
-
-			//========================//
 
 			$grouped = $result->groupBy('program_id')->map(function ($items) 
 			{
@@ -165,12 +140,11 @@ class HomeController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$isComplete = "no";
 			$programId = $request->programId;
 			$termId = $request->termId;
 			$page = $request->has('page') ? $request->get('page') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
-			$result = RoutineModel::getClassDetails(Auth::user()->id, $isComplete, $termId, $programId, $page, $limit);
+			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $programId, $page, $limit);
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{
@@ -296,7 +270,8 @@ class HomeController extends BaseController
 	}
 
 
-	public function courseList(Request $request){
+	public function courseList(Request $request)
+	{
 		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
@@ -443,7 +418,5 @@ class HomeController extends BaseController
 			return $this->sendError('Forbidden', 403);
 		}
 	}
-
-
 
 }

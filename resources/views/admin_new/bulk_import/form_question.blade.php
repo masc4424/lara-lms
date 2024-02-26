@@ -28,7 +28,7 @@
     <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
       {{ csrf_field() }}
 
-      <input class="form-check-input" type="hidden" name="question_type_id"  value="{!! $row->question_type_id !!}" />
+      <input class="form-control" type="hidden" name="question_type_id"  value="{!! $row->question_type_id !!}" />
 
 
       <div class="card">

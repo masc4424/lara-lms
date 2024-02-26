@@ -7,7 +7,7 @@ use DB;
 
 class RoutineModel extends Model
 {
-    public static function getClassDetails($user_id, $isComplete, $termId=NULL, $programId=NULL, $page, $limit)
+    public static function getClassDetails($user_id, $termId=NULL, $programId=NULL, $page, $limit, $isComplete='no')
     {
         $data['total_record'] = 0;
         $data['classDetails'] = array();
