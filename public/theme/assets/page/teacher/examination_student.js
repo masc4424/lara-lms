@@ -11,6 +11,7 @@ $(function () {
       },
       columns: [
         {data: 'name', name: 'name', width: '25%'},
+        {data: 'email', name: 'email', width: '25%'},
         {data: 'is_active', name: 'is_active', width: '10%'},
         {data: 'ranking', name: 'ranking', width: '20%'},
         {data: 'marks', name: 'marks', width: '10%'},
@@ -18,7 +19,7 @@ $(function () {
       ],
       columnDefs  : [
         {
-          targets: 1,
+          targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -35,7 +36,7 @@ $(function () {
           }
         },
         { 
-          targets: 3 , 
+          targets: 4 , 
           orderable:  false,
         }
       ],

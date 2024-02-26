@@ -1180,6 +1180,8 @@ class ClientController extends Controller
 
     $this->data['client_per_info'] = ClientModel::find($client_id);
 
+    //dd($this->data['client_per_info']);
+
     if($this->data['client_per_info']['completed_step']<3){
       return redirect(Route('client.package',$client_id));
     }

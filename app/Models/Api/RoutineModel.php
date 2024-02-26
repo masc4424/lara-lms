@@ -7,7 +7,7 @@ use DB;
 
 class RoutineModel extends Model
 {
-    public static function getClassDetails($user_id, $termId=NULL, $programId=NULL, $page, $limit, $isComplete='no')
+    public static function getClassDetails($user_id, $termId=NULL, $programId=NULL, $page, $limit, $keyword = NULL, $isComplete='no')
     {
         $data['total_record'] = 0;
         $data['classDetails'] = array();
@@ -46,6 +46,14 @@ class RoutineModel extends Model
         else
         {
             $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.start_time) >= Now()");
+        }
+
+        if($keyword)
+        {
+            $classes = $classes->where('program.name', 'like', '%'.$keyword.'%')
+                               ->orWhere('courses.title', 'like', '%'.$keyword.'%')
+                               ->orWhere('routine.location', 'like', '%'.$keyword.'%')
+                               ->orWhere('u.fname', 'like', '%'.$keyword.'%');
         }
         
         $classes = $classes->selectRaw("

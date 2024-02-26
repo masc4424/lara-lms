@@ -63,9 +63,11 @@ class CourseController extends BaseController
 		try {
 			$courseId = $request->courseId;
 			$contentId = $request->contentId;
+			$studentId = Auth::User()->id;
 			$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
 			if(!empty($content))
 			{
+				$examStudentAssignedId = NULL;
 				if($content->media_path) {
 					$mimeType = pathinfo(basename($content->media_path), PATHINFO_EXTENSION); // To get extension
 				} else {
@@ -73,6 +75,12 @@ class CourseController extends BaseController
 						$mimeType = 'youtube';
 					} elseif($content->code == 'page') {
 						$mimeType = 'html';
+					} elseif($content->code == 'quiz' || $content->code == 'assignment') {
+						$mimeType = $content->code;
+						if(DB::table('adm_tran_assign_exam_student')->where('examination_id',$content->media_content)->where('student_id',$studentId)->count())
+						{
+							$examStudentAssignedId = DB::table('adm_tran_assign_exam_student')->where('examination_id',$content->media_content)->where('student_id',$studentId)->first('assign_exam_student_id')->assign_exam_student_id;
+						}
 					} else {
 						$mimeType = $content->code;
 					}
@@ -82,6 +90,7 @@ class CourseController extends BaseController
 					'contentType'	=> $content->code,
 					'mimeType' => $mimeType,
 					'content' => ($content->media_content ? $content->media_content : URL::to('/').AWS_PATH_SHOW.'/'.$content->media_path),
+					'examStudentAssignedId' => $examStudentAssignedId,
 					'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
 					'contentRemaining' => (int)$content->remaining_time
 				);

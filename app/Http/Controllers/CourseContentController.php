@@ -99,7 +99,7 @@ class CourseContentController extends Controller
                         <a href="'.route("myexams.adminResult",$exam_status->examination_id).'" class="btn btn-sm me-1 btn-label-primary" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>';
                     } else {
                         $html .= '
-                            <button type="button" class=btn-sm me-1 btn btn-label-warning">Not yet published</button>';
+                            <button type="button" class="btn btn-sm me-1 btn-label-warning">Not yet published</button>';
                     }
                 } else {
                         $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';

@@ -372,10 +372,12 @@ class ExaminationContoller extends Controller
           SELECT
         tc_al.assign_exam_teacher_student_id
         ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
+          ,u.email
           ,tc_al.paper_checking_status as is_active
           ,'' as ranking
           ,'' as marks
           ,aes.end_at
+          
       FROM
           adm_tran_assign_exam_teacher_student AS tc_al
           JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
@@ -415,7 +417,7 @@ class ExaminationContoller extends Controller
 
 
 
-
+    //dd($examinations);
 
     return DataTables::of($examinations)
       ->addIndexColumn()
