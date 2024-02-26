@@ -1,2 +1,0 @@
-1. adm_tran_batch_allowed_courses
-2. adm_tran_batch_allowed_users

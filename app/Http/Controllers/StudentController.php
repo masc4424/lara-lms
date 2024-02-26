@@ -62,10 +62,7 @@ class StudentController extends Controller
 
     public function index(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('student.index')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+     
       if ($request->ajax()) {
 
         try
@@ -137,10 +134,7 @@ class StudentController extends Controller
 
 
       } else {
-        if(!(Gate::check('All Permission') || Gate::check('user.index')))
-        {
-          return redirect()->back()->withErrors(trans('flash.NoPermission'));
-        }
+       
         $this->data['title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
 
@@ -961,10 +955,7 @@ class StudentController extends Controller
      */
     public function change_status(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('adminteacher.edit')))
-      {
-        return response()->json(['error' => trans('flash.NoPermission')]);
-      }
+     
       if($request->ajax()) {
         $validator = Validator::make($request->all(), [
             'id' => 'required',
@@ -1004,10 +995,7 @@ class StudentController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!(Gate::check('All Permission') || Gate::check('student.delete')))
-      {
-        return response()->json(['error' => trans('flash.NoPermission')]);
-      }
+     
       DB::beginTransaction();
       try {
         $data = User::findOrFail($request->id);

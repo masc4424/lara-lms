@@ -50,6 +50,7 @@ use App\QuestionCategoriesModel;
 use App\QuestionTypeModel;
 use App\Course;
 
+
  
 class BulkImportContoller extends Controller
 {
@@ -160,7 +161,8 @@ class BulkImportContoller extends Controller
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
-      $this->data['question_type_option'] = DB::table('adm_mst_question_type')->where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->get();
+      $this->data['question_type_option'] = DB::table('adm_mst_question_type_label')->where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->where('client_id',Auth::User()->client_id)->select('name','question_type_label_id as question_type_id')->get();
+
 
       $this->data['course_list'] = Course::getInfo();
       //dd($this->data['course_list']);
@@ -789,7 +791,7 @@ class BulkImportContoller extends Controller
         $insertData['c6'] = $request->c6;
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d');
         $insertData['c8'] = $request->c8;
-        //$insertData['c9'] = $request->c9;
+        $insertData['c9'] = $request->c9;
 
       
      
@@ -824,12 +826,12 @@ class BulkImportContoller extends Controller
     else 
     {
      
-
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
       $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
       ->select('*')
       ->where('atbid.bulk_import_details_id',$id)
       ->first();
-      // dd($this->data['employeeDetails']);
+      // dd($this->data['row']);
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Staff');
@@ -1349,8 +1351,13 @@ class BulkImportContoller extends Controller
       }
       else if($slug=='teacher')
       {
+
+
+        $role = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
+
+        //dd($role);
         $file_name="teacher.xlsx";
-        return Excel::download(new TeacherExport(), $file_name);
+        return Excel::download(new TeacherExport($role), $file_name);
       }
       else if($slug=='student')
       {
@@ -1516,10 +1523,10 @@ class BulkImportContoller extends Controller
                    
                     $insertData['c1'] = $request->c1;
 
-                    $insertData['c2'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
-                    $insertData['c3'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
-                    $insertData['c4'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
-                    $insertData['c5'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+                    $insertData['c2'] = $request->option[0];
+                    $insertData['c3'] = $request->option[1];
+                    $insertData['c4'] = $request->option[2];
+                    $insertData['c5'] = $request->option[3];
 
                   break;
               case '6':
@@ -1531,7 +1538,27 @@ class BulkImportContoller extends Controller
 
                     $insertData['c1'] = $request->c1;              
 
-                    $insertData['c2'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
+                    $insertData['c2'] = $request->option[0];
+
+                  break;
+              case '9':
+                   
+                    $insertData['c1'] = $request->c1;
+
+                    $insertData['c2'] = $request->option[0];
+                    $insertData['c3'] = $request->option[1];
+                    $insertData['c4'] = $request->option[2];
+                    $insertData['c5'] = $request->option[3];
+
+                  break;
+              case '10':
+                   
+                    $insertData['c1'] = $request->c1;
+
+                    $insertData['c2'] = $request->option[0];
+                    $insertData['c3'] = $request->option[1];
+                    $insertData['c4'] = $request->option[2];
+                    $insertData['c5'] = $request->option[3];
 
                   break;
               default:
@@ -1584,8 +1611,10 @@ class BulkImportContoller extends Controller
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
 
         ->join('adm_tran_bulk_question_tagging as tag','tag.bulk_import_header_id','atbid.bulk_import_header_id')
+        ->join('adm_mst_question_type_label as qtl','tag.question_type_id','qtl.question_type_label_id')
 
-        ->select('atbid.*','tag.question_type_id')
+
+        ->select('atbid.*','qtl.question_type_id  as question_type_id')
         ->where('atbid.bulk_import_details_id',$id)
         ->first();
 
@@ -1599,7 +1628,9 @@ class BulkImportContoller extends Controller
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        $this->data['question_type_option'] = \App\QuestionTypeModel::getSelectOption();
+
+
+        $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
         return view(view_admin.'.bulk_import.form_question',$this->data);
       }
   }
