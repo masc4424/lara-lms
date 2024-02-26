@@ -34,7 +34,8 @@ class RoutineController extends BaseController
 			$termId = $request->termId;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $programId, $page, $limit);
+			$keyword = $request->has('keyword') ? $request->get('keyword') : NULL;
+			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $programId, $page, $limit,$keyword);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($result['total_record']/$limit);
 			foreach($result['classes'] as $class)
