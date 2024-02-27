@@ -198,6 +198,7 @@
 			</div>
 		</div>
 	</div>
+	
 	<div id="exam_configuration"></div>
 </form>
 @endsection
