@@ -246,14 +246,14 @@ use Carbon\Carbon;
       @foreach($upcoming_course as $key=>$value)
       <div class="col-sm-6 col-lg-4">
         <div class="card p-2 h-100 shadow-none border">
-          <div class="rounded-2 text-center mb-3">
+          <div class="rounded-2 text-center mb-3 h-px-250">
             <a href="{{route('student.course.content',$value->id)}}">
               @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-              <img class="img-fluid" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+              <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
               @else
-              <img class="img-fluid w-100" src="{{ Avatar::create($value->title)->toBase64() }}" alt="{{$value->title}}"/>
+              <img class="img-fluid h-100 w-100" src="{{ Avatar::create($value->title)->toBase64() }}" alt="{{$value->title}}"/>
               @endif
-          </a>
+            </a>
           </div>
           <div class="card-body p-3 pt-2">
             <a href="{{route('student.course.content',$value->id)}}" class="h5">{{$value->title}}</a>
