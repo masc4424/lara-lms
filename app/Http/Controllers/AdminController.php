@@ -174,30 +174,32 @@ class AdminController extends Controller
         }
         elseif(Auth::User()->user_type == 's')
         {
-
-
+            $userId = Auth::User()->id;
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
-            
+            ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
+            ->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
+                $join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
+                    ->whereNotNull('course_structure_content_sessions.course_content_id');
+            })
+            ->leftJoin('adm_tran_course_content as course_contents', 'course_contents.course_content_id', '=', 'course_structure_content_sessions.course_content_id')
+            ->leftJoin('adm_tran_course_student_performance as course_student_performances', function ($join) use ($userId) {
+                $join->on('course_student_performances.course_structure_content_session_id', '=', 'course_structure_content_sessions.course_structure_content_session_id')
+                    ->where('cs.user_id', '=', $userId)
+                    ->on('course_student_performances.student_id', '=', 'cs.user_id');
+            })
             ->where('courses.is_active','y')
-            ->where('cs.user_id',Auth::User()->id);
-          
-            
-
+            ->where('cs.user_id',Auth::User()->id)
+            ->groupBy('cs.course_student_id');
             $this->data['acive_course_count'] = $teacher_course->count();
-
-            
-
-
+            $teacher_course = $teacher_course->select('courses.*',\DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage'));
             $this->data['teacher_course'] = $teacher_course->get();
-
-
-
             $this->data['today_class'] = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
             ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
            ->join('adm_mst_program as p','p.program_id','c.program_id')
            ->join('adm_trn_term as t','t.term_id','c.term_id')
            ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+           ->join('users as u', 'u.id', 'rh.user_id')
            ->join('adm_tran_course_student as cs',function($join){
             $join->on('cs.course_id','adm_tran_routine.course_id')
             ->on('cs.section_id','adm_tran_routine.section_id')
@@ -212,6 +214,7 @@ class AdminController extends Controller
 
 
             ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','rh.location')
+            ->selectRaw("concat(u.fname,' ',u.lname) as instructor_full_name")
 
 
             ->where('cs.user_id',Auth::User()->id)
@@ -220,7 +223,7 @@ class AdminController extends Controller
            
             ->get();
 
-            //dd($this->data['today_class']);
+            //dd($this->data['today_class']->toArray());
 
 
 
