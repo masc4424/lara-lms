@@ -528,8 +528,13 @@ class StudentExaminationController extends Controller
         if($result_publish_type == 'i') {
             ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
             AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['is_result_publish'=>'y']);
+            return redirect()->route('myexams.result',$assign_exam_student_id);
+        } else {
+            return redirect()->route('myexams.show')
+            ->with('result_type', 'ba')
+            ->with('message', 'Please come back once result is published by Admin!');
         }
-        return redirect()->route('myexams.result',$assign_exam_student_id);
+        
     }
 
     public function exam_result($assign_exam_student_id)

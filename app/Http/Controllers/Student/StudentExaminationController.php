@@ -594,8 +594,6 @@ class StudentExaminationController extends Controller
 
     public function end_exam()
     {
-
-
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
         $examination_id = $exam_session['examination_id'];
@@ -605,13 +603,17 @@ class StudentExaminationController extends Controller
         if($result_publish_type == 'i') {
             ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
             AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['is_result_publish'=>'y']);
+            return redirect()->route('myexams.result',$assign_exam_student_id);
+        } else {
+            return redirect()->route('myexams.show')
+            ->with('result_type', 'ba')
+            ->with('message', 'Please come back once result is published by Admin!');
         }
-        return redirect()->route('myexams.result',$assign_exam_student_id);
+        
     }
 
     public function exam_result(Request $request, $assign_exam_student_id)
     {
-
 
         $chartData = array();
 
@@ -822,7 +824,7 @@ class StudentExaminationController extends Controller
 
 
 
-
+                    
 
 
                 //dd($this->data['my_rank']); 
