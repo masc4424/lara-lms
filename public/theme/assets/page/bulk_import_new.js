@@ -228,6 +228,12 @@ $(function () {
       required: true,
       extension: 'xlsx'
       },
+      academic_group_id: {
+      required: true,
+      },
+      academic_struct_id: {
+      required: true,
+      }
     },
     messages: {
         role: {
