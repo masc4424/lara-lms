@@ -258,6 +258,7 @@ use Carbon\Carbon;
           <div class="card-body p-3 pt-2">
             <a href="{{route('student.course.content',$value->id)}}" class="h5">{{$value->title}}</a>
             <p class="mt-2">{{$value->course_code}}</p>
+            <p class="mt-2 mb-1">By - {{$value->instructors}}</p>
             @php
             $per = round($value->total_red_performance_percentage);
             if($per == 0)

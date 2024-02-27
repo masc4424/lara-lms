@@ -188,11 +188,16 @@ class AdminController extends Controller
                     ->where('cs.user_id', '=', $userId)
                     ->on('course_student_performances.student_id', '=', 'cs.user_id');
             })
+            ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+            ->leftJoin('users as u','cu.user_id','u.id')
             ->where('courses.is_active','y')
             ->where('cs.user_id',Auth::User()->id)
             ->groupBy('cs.course_student_id');
             $this->data['acive_course_count'] = $teacher_course->count();
-            $teacher_course = $teacher_course->select('courses.*',\DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage'));
+            $teacher_course = $teacher_course->select('courses.*',
+                \DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage'),
+                \DB::raw("group_concat(DISTINCT CONCAT(u.full_name)) as instructors")
+            );
             $this->data['teacher_course'] = $teacher_course->get();
             $this->data['today_class'] = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
             ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
