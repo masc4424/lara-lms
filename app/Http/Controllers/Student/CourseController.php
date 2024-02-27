@@ -10,6 +10,7 @@ use Auth;
 
 use App\Course;
 use App\CoursePageModel;
+use Avatar;
 
 
 
@@ -63,7 +64,7 @@ class CourseController extends Controller
         \DB::raw('COUNT(course_student_performances.course_student_performance_id) AS contain_read_count'),
         \DB::raw('SUM(course_student_performances.performance_percentage) AS total_red_performance'),
         \DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage'),
-        \DB::raw('group_concat(DISTINCT u.user_img) as instructor_images')
+        \DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")
     )
     ->join('users','course_students.user_id','users.id')
     ->join('courses', 'course_students.course_id', '=', 'courses.id')
@@ -109,12 +110,35 @@ class CourseController extends Controller
       return DataTables::of($courses)
             ->addIndexColumn()
             ->addColumn('instructors', function($row) {
-              if($row->instructor_images) {
+           /*   if($row->instructor_images) {
                   $instructor_images = explode(',',$row->instructor_images);
                   $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
                   foreach($instructor_images as $instructor_image)
                   {
                     $btn .= '<div class="avatar avatar-sm"><img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_image.'" alt="Avatar" class="rounded-circle pull-up"></div>';
+                  }
+                  $btn .= '</div>';
+                } else {
+                  $btn = '';
+                } */
+
+                if($row->instructors) {
+                  $instructors = explode(',',$row->instructors);
+                  $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
+                  foreach($instructors as $value)
+                  {
+                    $instructor = explode('-',$value);
+
+                    if(!empty($instructor[2]) && file_exists(AWS_PATH.'/profile_img/'.$instructor[2]))
+                    {
+                      $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
+                    }
+                    else
+                    {
+                      $shortname = strtoupper(substr($instructor[1], 0, 1));
+                      $image_path = Avatar::create($shortname)->toBase64();
+                    }
+                    $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
                   }
                   $btn .= '</div>';
                 } else {

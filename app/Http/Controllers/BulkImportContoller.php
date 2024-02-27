@@ -88,6 +88,14 @@ class BulkImportContoller extends Controller
       
       $this->data['roles'] = $roles;
 
+
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      // echo "<pre>";
+      // print_r($this->data['academic_structure_group']);
+      // echo "</pre>";dd();
+
+
 			$formHtml = view(view_admin.'.bulk_import.import-form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff')]);
     }
@@ -96,6 +104,10 @@ class BulkImportContoller extends Controller
       $client_id = Auth::User()->client_id; 
       $this->data['required_role'] = false;
       //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
+
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+
       $this->data['slug'] = 'teacher';
       $formHtml = view(view_admin.'.bulk_import.import-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','teacher')]);
@@ -580,16 +592,34 @@ class BulkImportContoller extends Controller
     $created_by=Auth::User()->id;
     $updated_by=Auth::User()->id;
     $client_id=Auth::User()->client_id;
-    
-    $header_data=array("module_name"=>$module_name,
-    "file_name"=>$uploaded_file_name,
-    "status"=>$status,
-    "created_by"=>$created_by,
-    "updated_by"=>$updated_by,
-    'client_id'=>$client_id);
 
+    if(($slug == 'staff') || ($slug == 'teacher'))
+    {
 
-    
+      $academic_group_id = $request->input('academic_group_id');
+      $academic_struct_id = $request->input('academic_struct_id');
+
+      $header_data=array("module_name"=>$module_name,
+      "file_name"=>$uploaded_file_name,
+      "status"=>$status,
+      "academic_group_id"=>$academic_group_id,
+      "academic_struct_id"=>$academic_struct_id,
+      "created_by"=>$created_by,
+      "updated_by"=>$updated_by,
+      'client_id'=>$client_id);
+
+    }
+    else
+    {
+      
+      $header_data=array("module_name"=>$module_name,
+      "file_name"=>$uploaded_file_name,
+      "status"=>$status,
+      "created_by"=>$created_by,
+      "updated_by"=>$updated_by,
+      'client_id'=>$client_id);
+
+    }
    
 
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
