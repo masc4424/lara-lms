@@ -1206,6 +1206,44 @@ class AjaxController extends Controller
     }
 
 
+    public function getExamByProgramTermCourseUser(Request $request)
+    {
+        
+        $exams = DB::table('adm_tran_examination as e')
+        ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
+
+        ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+        ->join('users as u','aes.student_id','u.id')
+        ->leftJoin('courses as c','c.id','ed.course_id')
+        //->where('ed.course_id', $id)
+
+
+        ->where('e.client_id', Auth::User()->client_id)
+        ->where('e.is_active', 'y');
+
+        if(Auth::User()->user_type == 's')
+        {
+            $exams =  $exams->where('aes.student_id', Auth::User()->id);
+        }
+        if($request->program_id)
+        {
+            $exams =  $exams->where('c.program_id',$request->program_id);
+        }
+        if($request->term_id)
+        {
+            $exams =  $exams->where('c.term_id',$request->term_id);
+        }
+        if($request->course_id)
+        {
+            $exams =  $exams->where('c.id',$request->course_id);
+        }
+
+        $exams =  $exams->groupby('e.examination_id');
+        $exams =  $exams->pluck('e.name','e.examination_id')->all();
+        return response()->json($exams);
+    }
+
+
 
     public function getCourseByTerm(Request $request)
     {

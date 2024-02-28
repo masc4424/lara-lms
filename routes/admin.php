@@ -175,7 +175,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/update-permission/{id}','RoleController@permissionUpdate')->name('role.update_permission');
             Route::any('/permissionRemove','RoleController@permissionRemove')->name('role.permissionRemove');
 
-            Route::any('/updateUserLastlogin/{role_id}','RoleController@updateUserLastlogin')->name('role.updateUserLastlogin');
+            Route::any('/updateUserLastlogin/{role_id?}','RoleController@updateUserLastlogin')->name('role.updateUserLastlogin');
 
 
         });

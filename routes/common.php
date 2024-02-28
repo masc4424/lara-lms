@@ -451,6 +451,8 @@ Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm'
 Route::get('/get-course-by-program-term-user','AjaxController@getCourseByProgramTermUser')->name('ajax.course_by_programterm_user');
 Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('ajax.exam_by_course');
 
+Route::get('/get-exam-program-term-course-user','AjaxController@getExamByProgramTermCourseUser')->name('ajax.get_exam_program_term_course_user');
+
 Route::get('/get-course-by-term','AjaxController@getCourseByTerm')->name('teacher.course_by_term');
 Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('teacher.section_by_course');
 

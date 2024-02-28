@@ -41,7 +41,7 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.exam')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Programme">
+      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="Programme">
         <option value="">Programme</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
@@ -51,7 +51,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
+      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="Term">
         <option value="">Term</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
@@ -61,7 +61,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="exam_id" data-next-url="{{route('ajax.exam_by_course')}}" data-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="Course">
+      <select id="course_id" name="course_id" class="form-select select2 filter_multi" data-next-id="exam_id" data-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-next-value="{{$exam_id}}"  data-allow-clear="true" data-placeholder="Course">
         <option value="">Course</option>
       </select>
     </div>
@@ -69,7 +69,10 @@
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="exam_id" name="exam_id" class="form-select select2" data-allow-clear="true" data-placeholder="Exam">
-        <option value="">Exam</option>
+        <option value="">Select Exam</option>
+        @foreach($list_exam as $key=>$exam)
+        <option value="{{$key}}" {{($key==$exam_id) ? 'selected' : ''}}>{{$exam}}</option>
+        @endforeach
       </select>
     </div>
   </div>
@@ -122,27 +125,29 @@
             </div>
           </div>
           <div class="table-responsive text-nowrap border mb-3">
-            <table class="table">
+               <table class="table">
               <thead>
                 <tr>
                   <th class="border-bottom">Passing Marks</th>
                   <th class="border-bottom">Attempted</th>
                   <th class="border-bottom">Correct</th>
+                  <th class="border-bottom">Partially Correct</th>
                   <th class="border-bottom">Incorrect</th>
                   <th class="border-bottom">Not Attempted</th>
-                  <th class="border-bottom">Time Taken</th>
+                  {{-- <th class="border-bottom">Time Taken</th> !--}}
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td class="py-3">{{$my_rank->pass_marks}}</td>
+                  <td class="py-3">{{$exam_info->pass_marks}}</td>
 
-                  <td class="py-3">{{ $my_rank->total_question -  $my_rank->not_attempted}}<sub>/{{$my_rank->total_question}}</sub></td>
-                  <td class="py-3">{{$my_rank->get_correct}}<sub>/{{$my_rank->total_question}}</sub></td>
-                  <td class="py-3">{{$my_rank->get_incorrect}}<sub>/{{$my_rank->total_question}}</sub></td>
-                  <td class="py-3">{{$my_rank->not_attempted}}<sub>/{{$my_rank->total_question}}</sub></td>
+                  <td class="py-3">{{ $my_rank->attempted}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
+                  <td class="py-3">{{$my_rank->get_correct}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
+                  <td class="py-3">{{$my_rank->get_pertial_correct}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
+                  <td class="py-3">{{$my_rank->get_incorrect}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
+                  <td class="py-3">{{$exam_info->max_attempt_question - $my_rank->attempted}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
 
-                  <td class="py-3">5 min<sub>/{{$exam_info->duration}} min</sub></td>
+                  {{-- <td class="py-3">5 min<sub>/{{$exam_info->duration}} min</sub></td> !--}}
                 </tr>
               </tbody>
             </table>
@@ -185,6 +190,8 @@
             </div>
           </div>
         </div>
+
+
         <div class="tab-pane fade" id="navs-top-profile" role="tabpanel">
           <div class="row">
             <div class="col-12">
