@@ -54,7 +54,8 @@ class ReportController extends BaseController
 							$rankLists[] = [
 								'rank' => ($key+1),
 								'studentName' => $rankList->full_name,
-								'studentImage' => $user_img
+								'studentImage' => $user_img,
+								'score' => $rankList->get_marks
 							];
 						}
 					}
