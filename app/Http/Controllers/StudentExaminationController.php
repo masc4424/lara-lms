@@ -264,6 +264,7 @@ class StudentExaminationController extends Controller
         Session::put('exam_session',$exam_session);
         $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
                                         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
+       
         //dd($exam_settings->toArray());
         $examination_question_groups = StudentExaminationModel::get_examination_question_group($exam_session['assign_exam_student_id']);
         $examination_questions = StudentExaminationModel::prepare_examination_questions($student_id,$exam_session['assign_exam_student_id']);
@@ -516,8 +517,9 @@ class StudentExaminationController extends Controller
         }
     }
 
-    public function end_exam()
+    public function end_exam(Request $request)
     {
+        
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
         $this->save_time_elapsed($exam_session);
@@ -525,15 +527,25 @@ class StudentExaminationController extends Controller
         $assign_exam_student_id = $exam_session['assign_exam_student_id'];
         AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['end_at'=>$current_datetime]);
         $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)->first(['result_publish_type'])->result_publish_type;
+        
+        
         if($result_publish_type == 'i') {
             ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
             AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['is_result_publish'=>'y']);
-            return redirect()->route('myexams.result',$assign_exam_student_id);
+            //return redirect()->route('myexams.result',$assign_exam_student_id);
+            
+            $data['redirect_url'] = route('myexams.result',$assign_exam_student_id);
+            $data['publish_type'] = "i";
+
+
         } else {
-            return redirect()->route('myexams.show')
-            ->with('result_type', 'ba')
-            ->with('message', 'Please come back once result is published by Admin!');
+
+            $data['redirect_url'] = route('myexams.show');
+            $data['publish_type'] = "ba";
+            $data['message'] = "Please come back once result is published by Admin!";            
         }
+
+        return Response::json($data);
         
     }
 
