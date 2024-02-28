@@ -193,12 +193,12 @@ class AdminController extends Controller
             ->where('courses.is_active','y')
             ->where('cs.user_id',Auth::User()->id)
             ->groupBy('cs.course_student_id');
-            $this->data['acive_course_count'] = $teacher_course->count();
             $teacher_course = $teacher_course->select('courses.*',
                 \DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage'),
                 \DB::raw("group_concat(DISTINCT CONCAT(u.full_name)) as instructors")
             );
             $this->data['teacher_course'] = $teacher_course->get();
+            $this->data['acive_course_count'] = count($this->data['teacher_course']);
             $this->data['today_class'] = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
             ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
            ->join('adm_mst_program as p','p.program_id','c.program_id')
@@ -337,7 +337,7 @@ class AdminController extends Controller
 
            // dd($this->data['announcement_list']);        
 
-            $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',u.lname) as full_name, u.user_img FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.routine_id;");
+            $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',u.lname) as full_name, u.user_img FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.user_id;");
             $this->data['chart_date'] = [];
             return view(view_admin.'.index',$this->data);
         }

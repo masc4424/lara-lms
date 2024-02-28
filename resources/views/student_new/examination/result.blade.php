@@ -67,6 +67,7 @@
                   <th class="border-bottom">Passing Marks</th>
                   <th class="border-bottom">Attempted</th>
                   <th class="border-bottom">Correct</th>
+                  <th class="border-bottom">Partially Correct</th>
                   <th class="border-bottom">Incorrect</th>
                   <th class="border-bottom">Not Attempted</th>
                   {{-- <th class="border-bottom">Time Taken</th> !--}}
@@ -78,6 +79,9 @@
 
                   <td class="py-3">{{ $my_rank->attempted}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
                   <td class="py-3">{{$my_rank->get_correct}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
+
+                  <td class="py-3">{{$my_rank->get_pertial_correct}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
+
                   <td class="py-3">{{$my_rank->get_incorrect}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
                   <td class="py-3">{{$exam_info->max_attempt_question - $my_rank->attempted}}<sub>/{{$exam_info->max_attempt_question}}</sub></td>
 
@@ -203,6 +207,7 @@
           <th>{{ __('adminstaticword.Section') }}</th>
           <th>{{ __('adminstaticword.YourScore') }}</th>
           <th>{{ __('adminstaticword.Correct') }}</th>
+          <th class="border-bottom">Partially Correct</th>
           <th>{{ __('adminstaticword.In') }} {{ __('adminstaticword.Correct') }}</th>
           <th>{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Attempted') }}</th>
           {{-- <th>{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Taken') }}</th> !--}}
@@ -212,9 +217,12 @@
       <tbody>
               @foreach($result_summary_details as $key=>$value)
               <tr>
-                  <td>{{$value->group_name ? $value->group_name : $value->configuration_name}}</td>
+              <td>{{$value->group_name ? $value->group_name : $value->configuration_name}}</td>
               <td><b>{{$value->get_marks}}/</b>{{$value->total_marks}}</td>
               <td><b>{{$value->get_correct}}/</b>{{$value->total_question}}</td>
+              
+              <td><b>{{$value->get_pertial_correct}}/</b>{{$value->total_question}}</td>
+              
               <td><b>{{$value->get_incorrect}}/</b>{{$value->total_question}}</td>
               <td><b>{{$value->not_attempted}}/</b>{{$value->total_question}}</td>
               {{-- <td><b>23/</b>90 min</td> !--}}
