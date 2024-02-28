@@ -88,4 +88,46 @@ class ReportController extends BaseController
 		}
 	}
 
+	public function getCourseReport(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'programId' => 'required',
+				'termId' => 'required',
+				'courseId' => 'required'
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$studentId = Auth::user()->id;
+				$programId = $request->programId;
+				$termId = $request->termId;
+				$courseId = $request->courseId;
+				$reportData = ReportModel::getCourseReport($studentId,$programId,$termId,$courseId);
+				if($reportData)
+				{
+					$attempted = !empty($reportData['overallRecords']) ? $reportData['overallRecords']->total_number_question - $reportData['overallRecords']->not_attem : NULL;
+					$this->data = [
+						'courseExams' => !empty($reportData['courseExams']) ? $reportData['courseExams'] : NULL,
+						'correctPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->correct_answer*100)/$reportData['overallRecords']->total_number_question))) : NULL,
+						'incorrectPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->in_correct_answer*100)/$reportData['overallRecords']->total_number_question))) : NULL,
+						'notAttemptedPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->not_attem*100)/$reportData['overallRecords']->total_number_question))) : NULL,
+						'accuracyPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->correct_answer*100)/$attempted))) : NULL
+					];
+				}
+			} 
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
 }

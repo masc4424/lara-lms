@@ -81,6 +81,103 @@ class ReportModel extends Model
         return $data;
     }
 
+    public static function getCourseReport($studentId,$programId,$termId,$courseId)
+    {
+        $data = [];
+        $scoreQuery = DB::select("SELECT t2.examination_id,t2.max_weightage,t3.won_weightage,t3.name,cou.id,cou.term_id,cou.program_id,ec.total_marks,
+                            if(ec.total_marks,t3.won_weightage*100/ec.total_marks,t3.won_weightage) as marks_percentage,t3.correct_answer,t3.in_correct_answer,
+                            ecd.max_attempt_question - sum(ecd.max_attempt_question) as not_attem,sum(ecd.max_attempt_question) as total_number_question
+                            FROM (
+                                SELECT t1.examination_id,t1.assign_exam_student_id,max(t1.weightage) as max_weightage
+                                FROM (
+                                    SELECT rd.examination_id,rd.assign_exam_student_id,sum(rd.weightage) as weightage
+                                    FROM `adm_tran_result_details` as rd
+                                    GROUP BY rd.examination_id,rd.assign_exam_student_id
+                                ) as t1
+                                GROUP by t1.examination_id
+                            ) as t2
+                            JOIN (
+                                SELECT rd.examination_id,e.name,e.exam_configuration_id,rd.assign_exam_student_id,sum(rd.weightage) as won_weightage,
+                                sum(if(rd.answer_status='c',1,0)) as correct_answer,sum(if(rd.answer_status='i',1,0)) as in_correct_answer-- ,sum(if(rd.answer_status,0,1)) as not_attem
+                                ,sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attem_pre
+                                FROM `adm_tran_result_details` as rd
+                                JOIN adm_tran_examination as e on e.examination_id = rd.examination_id
+                                -- JOIN adm_mst_examination_configuration_details as ecd on e.exam_configuration_id = ecd.examination_configuration_id
+                                WHERE rd.student_id = ".$studentId."
+                                GROUP BY rd.examination_id,rd.assign_exam_student_id
+                            ) as t3 on t3.examination_id = t2.examination_id
+                            JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t3.exam_configuration_id
+                            JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
+                            JOIN (
+                                SELECT p3.examination_configuration_id,if(count(distinct new_course_id)>1,'1','0') as problem_status
+                                FROM
+                                    (
+                                        SELECT p2.examination_configuration_id,if(p2.course_id is null,-1,p2.course_id) as new_course_id
+                                        FROM `adm_mst_examination_configuration_details` as p1
+                                        JOIN adm_mst_examination_configuration_details as p2 on p1.examination_configuration_id = p2.examination_configuration_id
+                                        WHERE p1.course_id =".$courseId."
+                                        GROUP BY p2.examination_configuration_details_id
+                                    ) as p3
+                                group by p3.examination_configuration_id
+                            ) as chk on chk.examination_configuration_id=ecd.examination_configuration_id and problem_status = 0
+                            JOIN courses as cou on cou.id = ecd.course_id
+                            WHERE cou.id =".$courseId." AND cou.term_id=".$termId." AND cou.program_id = ".$programId."
+                            GROUP by t3.examination_id");
+        if(count($scoreQuery) > 0)
+        {
+            $courseExams = [];
+            foreach($scoreQuery as $score)
+            {
+                $courseExams[] = [
+                    'examName' => $score->name,
+                    'highestMarks' => $score->max_weightage,
+                    'myMarks' => $score->won_weightage,
+                    'myMarksPercentage' => round($score->marks_percentage)
+                ];
+            }
+            $data['courseExams'] = $courseExams;
+            $overallRecordQuery = DB::select("SELECT sum(t4.correct_answer) as correct_answer,sum(t4.in_correct_answer) as in_correct_answer,
+                                            sum(t4.not_attem) as not_attem,sum(t4.total_number_question) as total_number_question
+                                            FROM (
+                                                SELECT t2.examination_id,t2.student_id,t2.max_weightage,t3.won_weightage,t3.name,cou.id,
+                                                cou.term_id,cou.program_id,
+                                                if(ec.total_marks,t3.won_weightage*100/ec.total_marks,t3.won_weightage) as marks_percentage,
+                                                t3.correct_answer,t3.in_correct_answer,t3.not_attem,sum(ecd.max_attempt_question) as total_number_question
+                                                FROM (
+                                                    SELECT t1.examination_id,t1.assign_exam_student_id,t1.student_id,max(t1.weightage) as max_weightage
+                                                    FROM (
+                                                        SELECT rd.examination_id,rd.assign_exam_student_id,sum(rd.weightage) as weightage,rd.student_id
+                                                        FROM `adm_tran_result_details` as rd
+                                                        GROUP BY rd.examination_id,rd.assign_exam_student_id
+                                                    ) as t1
+                                                    GROUP by t1.examination_id
+                                                ) as t2
+                                                JOIN (
+                                                    SELECT rd.examination_id,e.name,e.exam_configuration_id,rd.assign_exam_student_id,sum(rd.weightage) as won_weightage,
+                                                    sum(if(rd.answer_status='c',1,0)) as correct_answer,
+                                                    sum(if(rd.answer_status='i',1,0)) as in_correct_answer,
+                                                    sum(if(rd.answer_status,0,1)) as not_attem
+                                                    FROM `adm_tran_result_details` as rd
+                                                    JOIN adm_tran_examination as e on e.examination_id = rd.examination_id
+                                                    WHERE rd.student_id = ".$studentId."
+                                                    GROUP BY rd.examination_id,rd.assign_exam_student_id
+                                                ) as t3 on t3.examination_id = t2.examination_id
+                                                JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t3.exam_configuration_id
+                                                JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
+                                                JOIN courses as cou on cou.id = ecd.course_id
+                                                WHERE cou.id = ".$courseId." AND cou.term_id = ".$termId." AND cou.program_id = ".$programId."
+                                                GROUP by t3.examination_id
+                                            ) as t4
+                                            GROUP by t4.student_id");
+            if(count($overallRecordQuery)>0)
+            {
+                $data['overallRecords'] = $overallRecordQuery[0];
+            }
+
+        }
+        return $data;
+    }
+
 
 
 }
