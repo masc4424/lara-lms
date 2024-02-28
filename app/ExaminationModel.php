@@ -5,6 +5,7 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 use DB;
+use Auth;
 
 class ExaminationModel extends Model
 {
@@ -99,6 +100,7 @@ class ExaminationModel extends Model
 
 		if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
 		sum(if(rd.answer_status='c',1,0)) as get_correct,
+		sum(if(rd.answer_status='p',1,0)) as get_pertial_correct,
 		ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
 		ecd.max_attempt_question as total_question,
 
@@ -255,6 +257,45 @@ class ExaminationModel extends Model
 	public function examinationNameModel()
     {
     	return $this->belongsTo('App\ExaminationNameModel','examination_name_id','examination_name_id');
+    }
+
+    public static function getExamByProgramTermCourseUser($program_id=null,$term_id=null,$course_id=null)
+    {
+
+
+    	 $exams = DB::table('adm_tran_examination as e')
+        ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
+
+        ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+        ->join('users as u','aes.student_id','u.id')
+        ->leftJoin('courses as c','c.id','ed.course_id')
+        //->where('ed.course_id', $id)
+
+
+        ->where('e.client_id', Auth::User()->client_id)
+        ->where('e.is_active', 'y');
+
+        if(Auth::User()->user_type == 's')
+        {
+            $exams =  $exams->where('aes.student_id', Auth::User()->id);
+        }
+        if($program_id)
+        {
+            $exams =  $exams->where('c.program_id',$program_id);
+        }
+        if($term_id)
+        {
+            $exams =  $exams->where('c.term_id',$term_id);
+        }
+        if($course_id)
+        {
+            $exams =  $exams->where('c.id',$course_id);
+        }
+
+        $exams =  $exams->groupby('e.examination_id');
+        $exams =  $exams->pluck('e.name','e.examination_id')->all();
+        return $exams;
+
     }
 
 

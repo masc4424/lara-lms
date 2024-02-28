@@ -33,7 +33,7 @@ $(function () {
   });
   $('#validation-form').validate({
     rules: {
-      program_id: {
+     /* program_id: {
         required: true,
       },
       course_id: {
@@ -41,7 +41,7 @@ $(function () {
       },
       term_id: {
         required: true,
-      },
+      },*/
       exam_id: {
         required: true,
       },

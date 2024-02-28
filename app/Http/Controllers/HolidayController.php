@@ -144,10 +144,7 @@ class HolidayController extends Controller
     } else {
 
       $this->data = array();
-
-      $this->data['holiday_type'] = DB::table('adm_mst_holy_day_type')->where('is_active','y')->get();
-
-     
+      $this->data['holiday_type'] = DB::table('adm_mst_holy_day_type')->where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       $formHtml = view(view_admin.'.holiday.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('holiday.create')]);
     }
