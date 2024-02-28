@@ -753,8 +753,10 @@ class ReportsContoller extends Controller
             ,sum(t3.quize) as total_quize
             ,sum(t3.attemp_quize) as total_attemp_quize
               
-              FROM
-              (
+            FROM
+            (
+
+
 
             select
             t1.*
@@ -776,62 +778,69 @@ class ReportsContoller extends Controller
             FROM
             (
 
-            SELECT
-                
-                 cs.`course_student_id`
-                ,cs.`course_id`
-                ,cs.`section_id`
-                ,cs.`user_id`
-                ,cs.`term_id`
-                ,c.title
-                ,c.course_code
-                ,count(cc.course_content_id) as total_content
-                ,count(cc.course_content_id) * 100 as total_percentage
-                ,count(csp.course_student_performance_id) as contain_read_count
-                ,sum(csp.performance_percentage) as total_red_performance
-                ,sum(csp.performance_percentage) /count(cc.course_content_id) as total_red_performance_percentage 
-                
-                
-            FROM
-                `adm_tran_course_student` as cs
-                JOIN courses as c on cs.course_id = c.id
-                JOIN adm_tran_course_structure as cstr on cstr.course_id = c.id
-                LEFT JOIN adm_tran_course_structure_content_session as cscs on cscs.course_structure_id = cstr.course_structure_id and cscs.course_content_id is not null
-                left JOIN adm_tran_course_content as cc on cc.course_content_id = cscs.course_content_id
-                LEFT JOIN adm_tran_course_student_performance as csp on csp.course_structure_content_session_id = cscs.course_structure_content_session_id and cs.user_id = csp.student_id
-                
-            WHERE
-               
-                c.term_id=".$request->term_id."
-               and c.program_id=".$request->program_id."
-               and cc.course_content_id is not null
-               and cs.`user_id` = ".Auth::User()->id."
-               GROUP by cs.course_student_id) as t1
-               
-               left JOIN
-               (
-                   SELECT
-                e.exam_type
-                ,e.examination_id
-                ,e.examination_name_id
-                ,ecd.course_id
-                ,aes.student_id
-                ,aes.start_time
-                ,aes.end_at
-            FROM
-                `adm_tran_examination` as e
-                JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id=ec.examination_configuration_id
-                JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id and ecd.course_id is not null
-                JOIN adm_tran_assign_exam_student as aes on aes.examination_id = e.examination_id
+                SELECT
+                    
+                    cs.`course_student_id`
+                    ,cs.`course_id`
+                    ,cc.`media_content`
+                    ,cs.`section_id`
+                    ,cs.`user_id`
+                    ,cs.`term_id`
+                    ,c.title
+                    ,c.course_code
+                    ,count(cc.course_content_id) as total_content
+                    ,count(cc.course_content_id) * 100 as total_percentage
+                    ,count(csp.course_student_performance_id) as contain_read_count
+                    ,sum(csp.performance_percentage) as total_red_performance
+                    ,sum(csp.performance_percentage) /count(cc.course_content_id) as total_red_performance_percentage 
+                    
+                    
+                FROM
+                    `adm_tran_course_student` as cs
+                    JOIN courses as c on cs.course_id = c.id
+                    JOIN adm_tran_course_structure as cstr on cstr.course_id = c.id
+                    LEFT JOIN adm_tran_course_structure_content_session as cscs on cscs.course_structure_id = cstr.course_structure_id and cscs.course_content_id is not null
+                    left JOIN adm_tran_course_content as cc on cc.course_content_id = cscs.course_content_id
+                    LEFT JOIN adm_tran_course_student_performance as csp on csp.course_structure_content_session_id = cscs.course_structure_content_session_id and cs.user_id = csp.student_id
+                    
+                WHERE
                    
-                ) as t2 on t1.course_id = t2.course_id and t1.user_id = t2.student_id
-                  ) as t3 where t3.course_id is not null and t3.user_id is not null GROUP by t3.user_id,t3.exam_type,t3.course_id;
+                    c.term_id=".$request->term_id."
+                   and c.program_id=".$request->program_id."
+                   and cc.course_content_id is not null
+                   and cs.`user_id` = ".Auth::User()->id."
+                   GROUP by cs.course_student_id
+               ) as t1
+               
+                left JOIN
+                (
+                    SELECT
+                    e.exam_type
+                    ,e.examination_id
+                    ,e.examination_name_id
+                    ,ecd.course_id
+                    ,aes.student_id
+                    ,aes.start_time
+                    ,aes.end_at
+                    FROM
+                    `adm_tran_examination` as e
+                    JOIN adm_tran_course_content as cc on cc.media_content = e.examination_id    
+
+                    JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id=ec.examination_configuration_id
+
+                    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id and ecd.course_id is not null
+
+
+                    JOIN adm_tran_assign_exam_student as aes on aes.examination_id = e.examination_id
+                   
+                ) as t2 on t1.course_id = t2.course_id  and t1.user_id = t2.student_id
+            ) as t3 where t3.course_id is not null and t3.user_id is not null GROUP by t3.user_id,t3.exam_type,t3.course_id;
 
         ");
 
-            
-        //dd($sql);
         $this->data['reports_result'] = $sql;
+
+        //dd( $this->data['reports_result']);
 
       }
 
