@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Api\BaseController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
+use Laravel\Passport\Client;
+
+use DB;
+use Validator;
+use App\Models\Api\ReportModel;
+
+class ReportController extends BaseController
+{
+
+	protected $data;
+	private 	$client;
+
+	public function __construct()
+	{
+		$this->data = [];
+		$this->client = Client::find(2);
+	}
+
+	public function getExaminationReport(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'examId' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$studentId = Auth::user()->id;
+				$examId = $request->examId;
+				$reportData = ReportModel::getExaminationReport($examId,$studentId);
+				if($reportData)
+				{
+					$rankLists = [];
+					if(!empty($reportData['rankLists']))
+					{
+						foreach($reportData['rankLists'] as $key => $rankList)
+						{
+							$user_img = (!empty($rankList->user_img) && file_exists(AWS_PATH.'/profile_img/'.$rankList->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$rankList->user_img : NULL;
+							$rankLists[] = [
+								'rank' => ($key+1),
+								'studentName' => $rankList->full_name,
+								'studentImage' => $user_img
+							];
+						}
+					}
+					$this->data = [
+						'resultStatus' => !empty($reportData['myRank']) && ($reportData['myRank']->pass_marks < $reportData['myRank']->get_marks) ? 'Pass' : 'Fail',
+						'myRank' => !empty($reportData['myRank']) ? $reportData['myRank']->student_rank : NULL,
+						'myScore' => !empty($reportData['myRank']) ? $reportData['myRank']->get_marks : NULL,
+						'highestScore' => !empty($reportData['highestRank']) ? $reportData['highestRank']->get_marks : NULL,
+						'totalScore' => !empty($reportData['myRank']) ? $reportData['myRank']->total_marks : NULL,
+						'maxAttemptQuestions' => !empty($reportData['examInfo']) ? $reportData['examInfo']->max_attempt_question : NULL,
+						'passMarks' => !empty($reportData['examInfo']) ? $reportData['examInfo']->pass_marks : NULL,
+						'attempted' => !empty($reportData['myRank']) ? $reportData['myRank']->attempted : NULL,
+						'correct' => !empty($reportData['myRank']) ? $reportData['myRank']->get_correct : NULL,
+						'partiallyCorrect' => !empty($reportData['myRank']) ? $reportData['myRank']->get_pertial_correct : NULL,
+						'incorrect' => !empty($reportData['myRank']) ? $reportData['myRank']->get_incorrect : NULL,
+						'notAttempted' => (!empty($reportData['examInfo']) && !empty($reportData['myRank'])) ? (string)($reportData['examInfo']->max_attempt_question - $reportData['myRank']->attempted) : NULL,
+						'correctPercentage' => (!empty($reportData['examInfo']) && !empty($reportData['myRank'])) ? (string)(round(round(($reportData['myRank']->get_correct*100)/$reportData['examInfo']->max_attempt_question))) : NULL,
+						'incorrectPercentage' => (!empty($reportData['examInfo']) && !empty($reportData['myRank'])) ? (string)(round(round(($reportData['myRank']->get_incorrect*100)/$reportData['examInfo']->max_attempt_question))) : NULL,
+						'notAttemptedPercentage' => (!empty($reportData['examInfo']) && !empty($reportData['myRank'])) ? (string)(round(round((($reportData['examInfo']->max_attempt_question - $reportData['myRank']->attempted)*100)/$reportData['examInfo']->max_attempt_question))) : NULL,
+						'accuracyPercentage' => !empty($reportData['myRank']) ? (string)round(($reportData['myRank']->get_correct*100)/$reportData['myRank']->attempted) : NULL,
+						'percentile' => !empty($reportData['myRank']) ? (string)round($reportData['myRank']->get_marks/$reportData['myRank']->total_marks * 100) : NULL,
+						'rankLists' => $rankLists 
+					];
+				}
+			} 
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+}
