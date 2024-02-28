@@ -178,6 +178,46 @@ class ReportModel extends Model
         return $data;
     }
 
+    public static function getAttendanceReport($studentId,$programId,$termId)
+    {
+        $data = [];
+        $attendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.id,t1.attendence_type,count(t1.date) as total_class,
+                                    sum(t1.prasent) as prasent,sum(t1.absent) as absent,sum(t1.no_mark) as no_mark
+                                    FROM
+                                    (
+                                        SELECT r.routine_id,c.title,c.course_code,c.id,sa.attendence_type,
+                                        IF(COALESCE(sa.attendence_type) = 1,1,0) prasent,
+                                        IF(COALESCE(sa.attendence_type) = 0,1,0) absent,
+                                        IF(sa.attendence_type,0,1) no_mark,r.date
+                                        FROM `adm_tran_routine` as r
+                                        JOIN courses as c on c.id=r.course_id
+                                        LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id AND sa.student_id = '.$studentId.'
+                                        WHERE NOW() >= r.`date` and c.program_id = '.$programId.' and c.term_id = '.$termId.'
+                                    ) as t1
+                                    GROUP BY t1.id');
+        if(count($attendanceQuery)>0)
+        {
+            $data['attendanceLists'] = $attendanceQuery;
+        }
+        $overallAttendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.id,t1.attendence_type,count(t1.date) as total_class,
+                                            sum(t1.prasent) as prasent,sum(t1.absent) as absent,sum(t1.no_mark) as no_mark
+                                            FROM (
+                                                SELECT r.routine_id,c.title,c.course_code,c.id,sa.attendence_type,
+                                                IF(COALESCE(sa.attendence_type) = 1,1,0) prasent,
+                                                IF(COALESCE(sa.attendence_type) = 0,1,0) absent,
+                                                IF(sa.attendence_type,0,1) no_mark,r.date
+                                                FROM `adm_tran_routine` as r
+                                                JOIN courses as c on c.id=r.course_id
+                                                LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id
+                                                AND sa.student_id = '.$studentId.'
+                                                WHERE NOW() >= r.`date` and c.program_id = '.$programId.' and c.term_id = '.$termId.'
+                                            ) as t1');
+        if(count($overallAttendanceQuery)>0)
+        {
+            $data['overallAttendance'] = $overallAttendanceQuery[0];
+        }
+        return $data;
+    }
 
 
 }
