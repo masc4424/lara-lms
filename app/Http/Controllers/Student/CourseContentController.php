@@ -45,7 +45,8 @@ class CourseContentController extends Controller
                                                         ->where('student_id', Auth::User()->id);
                                                       })
                                                       ->where('course_structure_id', '=' ,$course_structure_id)
-                                                      ->where('term_id', '=', $course->term_id);
+                                                      ->where('term_id', '=', $course->term_id)
+                                                      ->where('adm_tran_course_structure_content_session.is_active', '=', 'y');
         if($contents->count() == 0) {
           $html = '<h6 class="text-center">No data found</h6>';
         } else {
@@ -146,7 +147,11 @@ class CourseContentController extends Controller
 
         $child_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
-        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id);
+        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
+
+        ->where('course_id', '=' ,$course->id)
+        ->where('parent_course_structure_id', '=' , $course_structure_id)
+        ->where('adm_tran_course_structure.is_active', '=' , 'y');
         if($structures->count() == 0) {
           $html = '<h6 class="text-center">No data found</h6>';
         } else {
