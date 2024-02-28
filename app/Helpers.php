@@ -38,10 +38,17 @@
             $join->on('model_has_roles.role_id','roles.id')
             ->where('model_has_roles.model_id',$user_id);
         })
-        ->select('roles.*');
+        ->join('adm_trn_client_role as cr','cr.spatie_unique_name','roles.name')
+        ->leftJoin('adm_trn_academic_structure_user_role as sur',function($join){
+            $join->on('sur.user_id','model_has_roles.model_id')
+            ->on('model_has_roles.role_id','sur.role_id');
+        })
+        ->leftJoin('adm_tran_academic_struct as ac','ac.academic_struct_id','sur.academic_struct_id')
+        ->whereNotNull('sur.academic_structure_user_role_id')
+        ->select('roles.*','ac.name as ac_name','sur.academic_structure_user_role_id','cr.role_name');
         
 
-
+        //dd($programs->get());
 
         return $programs->count()  > 1 ? $programs->get() : [] ;
     }
