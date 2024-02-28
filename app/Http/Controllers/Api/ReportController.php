@@ -130,4 +130,55 @@ class ReportController extends BaseController
 		}
 	}
 
+	public function getAttendanceReport(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'programId' => 'required',
+				'termId' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$studentId = Auth::user()->id;
+				$programId = $request->programId;
+				$termId = $request->termId;
+				$reportData = ReportModel::getAttendanceReport($studentId,$programId,$termId);
+				if($reportData)
+				{
+					$attendanceLists = [];
+					if($reportData['attendanceLists'])
+					{
+						foreach($reportData['attendanceLists'] as $attendance)
+						{
+							$attendanceLists[] = [
+								'courseName' => $attendance->title,
+								'courseCode' => $attendance->course_code,
+								'myAttendance' => $attendance->prasent,
+								'totalClass' => $attendance->total_class,
+								'attendancePercentage' => ($attendance->total_class) ? round($attendance->prasent*100/$attendance->total_class) : "0",
+								'requiredAttendancePercentage' => "75"
+							];
+						}
+					}
+					$this->data = [
+						'overallAttendancePercentage' => (!empty($reportData['overallAttendance']) && $reportData['overallAttendance']->total_class) ? round($reportData['overallAttendance']->prasent*100/$reportData['overallAttendance']->total_class) : "0",
+						'attendanceLists' => $attendanceLists
+					];
+				}
+			} 
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
 }
