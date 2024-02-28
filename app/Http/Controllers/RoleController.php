@@ -1145,15 +1145,38 @@ class RoleController extends Controller
     
   }
 
-  public function updateUserLastlogin(Request $request,$role_id)
+  public function updateUserLastlogin(Request $request,$academic_structure_user_role_id)
   {
+
+   // dd($academic_structure_user_role_id);
+
+    $sur_info=DB::table('adm_trn_academic_structure_user_role as sur')->where('sur.academic_structure_user_role_id',$academic_structure_user_role_id)->first();
+   // dd($sur_info);
+
+
     $user_id =  Auth::User()->id;
 
-    $data = Role::where('id',$role_id)->first()->toArray();
+    $data = Role::where('id',$sur_info->role_id)->first();
+    $user_type = 'op';
+
+    if($data->is_teacher_spacific == 'y')
+    {
+      $user_type = 't';
+    }
+    else if($data->student_specific == 'y')
+    {
+      $user_type = 's';
+    }
+
     
-    $user = User::find($user_id);
-    $user->last_login_role = $data['name'];
-    $user->update();
+    //$user = User::find($user_id);
+
+    //dd(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id]);
+
+    
+    User::where('id',$user_id)->update(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id,'user_type'=>$user_type]);
+
+    //dd();
     Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>$data['name']]));
     return redirect(Route('admin.index'));
   }

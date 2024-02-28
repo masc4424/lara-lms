@@ -562,6 +562,11 @@ if (document.getElementById('layout-menu')) {
     var nextElement = $('select#'+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),
         ajaxUrl = $(this).data('next-url');
+
+    var successNextElement = $('select#'+$(this).data('success-next-id')),
+        successNextElementId = $(this).data('success-next-value'),
+        successAjaxUrl = $(this).data('success-next-url');
+
     if(nextElement.length>0 && $(this).val()) 
     {
       var data = {};
@@ -586,6 +591,37 @@ if (document.getElementById('layout-menu')) {
           })
           nextElement.html(html);
           nextElement.change();
+          if(successNextElement.length>0) 
+          {
+            var data = {};
+            $('.filter_multi').each(function() {
+              data[$(this).attr('id')] = $(this).val();
+            })
+            $.ajax({
+              headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+              url: successAjaxUrl,
+              dataType: "json",
+              data: data,
+              success:function(data){
+                var html = "<option value=''>Select</option>";
+                $.each(data, function(id, value) {
+                  html+= "<option value='"+id+"'"
+                  if(successNextElementId && id==successNextElementId) {
+                    html+= " selected"
+                  }
+                  html+= ">"+value+"</option>"
+                })
+                successNextElement.html(html);
+                successNextElement.change();
+              }
+            });
+          }
+          else
+          {
+            successNextElement.empty();
+          }
         }
       });
     }

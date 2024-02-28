@@ -625,8 +625,8 @@ class StudentExaminationController extends Controller
 
 
        
-        $this->data['id'] = $assign_exam_student_id;
-        $this->data['result_summary_details'] = ExaminationModel::getResultSummaryDetails($assign_exam_student_id);
+            $this->data['id'] = $assign_exam_student_id;
+            $this->data['result_summary_details'] = ExaminationModel::getResultSummaryDetails($assign_exam_student_id);
         
 
 
@@ -711,11 +711,11 @@ class StudentExaminationController extends Controller
 
 
 
-                 /*Rank List*/
+                /*Rank List*/
 
-                 $this->data['Rank_list'] = DB::Select("
-                  select t1.*,
-                  ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
+                $this->data['Rank_list'] = DB::Select("
+                    select t1.*,
+                     ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
                    from(
 
 
@@ -732,6 +732,7 @@ class StudentExaminationController extends Controller
 
                     if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
                     sum(if(rd.answer_status='c',1,0)) as get_correct,
+                    sum(if(rd.answer_status='p',1,0)) as get_pertial_correct,
                     sum(if(rd.answer_status in('c','p','i'),1,0)) as attempted,
                     ecd.max_attempt_question as total_question,
 
@@ -741,26 +742,26 @@ class StudentExaminationController extends Controller
                     rd.examination_configuration_details_id
                     ,rd.examination_id
 
-                FROM
-                    `adm_tran_result_details` AS rd
-                JOIN adm_mst_examination_configuration_details AS ecd
-                ON
-                    ecd.examination_configuration_details_id = rd.examination_configuration_details_id
-                JOIN adm_mst_examination_configuration ec ON
-                    ec.examination_configuration_id = ecd.examination_configuration_id
-                JOIN adm_tran_examination_question AS eq
-                ON
-                    eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                JOIN adm_tran_student_examination AS se
-                ON
-                    se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
-                JOIN users as u on u.id=rd.student_id    
-                WHERE
-                    rd.examination_id = ".$this->data['exam_per_info']->examination_id."
-                GROUP BY
-                    rd.student_id
+                    FROM
+                        `adm_tran_result_details` AS rd
+                    JOIN adm_mst_examination_configuration_details AS ecd
+                    ON
+                        ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+                    JOIN adm_mst_examination_configuration ec ON
+                        ec.examination_configuration_id = ecd.examination_configuration_id
+                    JOIN adm_tran_examination_question AS eq
+                    ON
+                        eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
+                    JOIN adm_tran_student_examination AS se
+                    ON
+                        se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
+                    JOIN users as u on u.id=rd.student_id    
+                    WHERE
+                        rd.examination_id = ".$this->data['exam_per_info']->examination_id."
+                    GROUP BY
+                        rd.student_id
 
-                ORDER BY get_marks DESC) as t1 
+                    ORDER BY get_marks DESC) as t1 
 
                 ");
         
@@ -787,6 +788,7 @@ class StudentExaminationController extends Controller
 
                     if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
                     sum(if(rd.answer_status='c',1,0)) as get_correct,
+                    sum(if(rd.answer_status='p',1,0)) as get_pertial_correct,
                     sum(if(rd.answer_status in('c','p','i'),1,0)) as attempted,
                     ecd.max_attempt_question as total_question,
 
@@ -795,30 +797,30 @@ class StudentExaminationController extends Controller
                     rd.examination_configuration_details_id
                     ,rd.examination_id
 
-                FROM
-                    `adm_tran_result_details` AS rd
-                JOIN adm_mst_examination_configuration_details AS ecd
-                ON
-                    ecd.examination_configuration_details_id = rd.examination_configuration_details_id
-                JOIN adm_mst_examination_configuration ec ON
-                    ec.examination_configuration_id = ecd.examination_configuration_id
-                JOIN adm_tran_examination_question AS eq
-                ON
-                    eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                JOIN adm_tran_student_examination AS se
-                ON
-                    se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
-                JOIN users as u on u.id=rd.student_id    
-                WHERE
-                    rd.examination_id = ".$this->data['exam_per_info']->examination_id."
-                GROUP BY
-                    rd.student_id
+                    FROM
+                        `adm_tran_result_details` AS rd
+                    JOIN adm_mst_examination_configuration_details AS ecd
+                    ON
+                        ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+                    JOIN adm_mst_examination_configuration ec ON
+                        ec.examination_configuration_id = ecd.examination_configuration_id
+                    JOIN adm_tran_examination_question AS eq
+                    ON
+                        eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
+                    JOIN adm_tran_student_examination AS se
+                    ON
+                        se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
+                    JOIN users as u on u.id=rd.student_id    
+                    WHERE
+                        rd.examination_id = ".$this->data['exam_per_info']->examination_id."
+                    GROUP BY
+                        rd.student_id
 
-                ORDER BY get_marks DESC) as t1) as t2 where t2.id =".Auth::User()->id
+                    ORDER BY get_marks DESC) as t1) as t2 where t2.id =".Auth::User()->id
 
-                        );
+                    );
 
-                 $this->data['my_rank'] = $my_rank = $my_rank_sql[0];
+                $this->data['my_rank'] = $my_rank = $my_rank_sql[0];
 
 
 
@@ -904,8 +906,7 @@ class StudentExaminationController extends Controller
             //$this->data['chartData'] = json_encode([]);
 
 
-        
-        
+
 
 
 
