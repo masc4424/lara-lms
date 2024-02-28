@@ -45,7 +45,13 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 			<div class="card m-1">
 				<div class="card-body px-2 py-2">
 					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-						<label class="form-label" for="template_name">{{ __('adminstaticword.exam_review_by_student') }} <span class="text-danger">*</span></label>
+						<label class="form-label" for="template_name">{{ __('adminstaticword.exam_review_by_student') }} <span class="text-danger">*</span>
+							<i
+							class="ti ti-help text-muted ti-xs"
+							data-bs-toggle="tooltip"
+							data-bs-placement="top"
+							title="Applicable for only the Descriptive Question in exam."></i>
+						</label>
 						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
 							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student1" value="y" {{$shuffle_question == 'y' ? 'checked' : ''}}>
 							<label class="btn btn-outline-primary btn-sm waves-effect" for="exam_review_by_student1">{{ __('adminstaticword.Yes') }}</label>
