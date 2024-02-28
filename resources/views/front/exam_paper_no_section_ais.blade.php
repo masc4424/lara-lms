@@ -9,7 +9,7 @@
   height: 72px !important;
 }
 </style>
-<section class="exam-instruction pb-3" id="exam_panel" data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}">
+<section class="exam-instruction pb-3" id="exam_panel" data-qnavigation="{{$exam_settings->question_navigation}}"  data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
@@ -99,7 +99,8 @@
 										<div class="col-sm-12 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-answered">0</button> {{ __('frontstaticword.MarkedAndAnswered') }}</div>
 									</div>
 								</div>
-								@if($exam_settings->question_navigation=='y')
+								
+								{{-- @if($exam_settings->question_navigation=='y') --}}
 								<div class="row question-navigation">
 									@foreach($examination_questions as $question)
 									<div class="col-sm-2">
@@ -107,7 +108,8 @@
 									</div>
 									@endforeach
 								</div>
-								@endif   
+								{{-- @endif   --}}
+								
 							</div>
 						</div>
 					</div>
