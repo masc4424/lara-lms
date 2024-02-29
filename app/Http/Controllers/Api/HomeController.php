@@ -288,7 +288,8 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 20;			
 
 			$courses = DB::table('adm_tran_course_student as course_students')->select(        
-					'courses.*',				
+					'courses.*',
+					DB::raw('p.name AS program_name'),				
 					DB::raw('COUNT(course_contents.course_content_id) AS total_content'),
 					DB::raw('COUNT(course_contents.course_content_id) * 100 AS total_percentage'),
 					DB::raw('COUNT(course_student_performances.course_student_performance_id) AS contain_read_count'),
@@ -300,6 +301,7 @@ class HomeController extends BaseController
 				)
 				->join('users','course_students.user_id','users.id')
 				->join('courses', 'course_students.course_id', '=', 'courses.id')
+				->join('adm_mst_program as p', 'p.program_id', '=', 'courses.program_id')
 				->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
 				->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
 					$join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
@@ -375,6 +377,7 @@ class HomeController extends BaseController
 								"is_elective_course" => $val->is_elective_course,
 								"course_code" => $val->course_code,
 								"course_title" => $val->title,
+								"program_name" => $val->program_name,
 								"total_content" => $val->total_content,
 								"total_percentage" => $val->total_percentage,
 								"contain_read_count" => $val->contain_read_count,
