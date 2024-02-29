@@ -47,7 +47,8 @@ class CourseContentController extends Controller
                                                           'adm_tran_course_content.media_title',
                                                           'adm_tran_course_content.media_content',
                                                           'adm_tran_course_content.media_path',
-                                                          'adm_mst_media_type.code'
+                                                          'adm_mst_media_type.code',
+                                                          'adm_mst_media_type.icon'
                                                         ]);
         $html  = '';
         
