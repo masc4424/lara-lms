@@ -1031,7 +1031,8 @@ return [
     'Logomark'=>'Logomark',
     'Full_Logo' => 'Full Logo',
     'Fav_Icon' =>'Fav Icon',
-    'copyright'=>'Copyright'
+    'copyright'=>'Copyright',
+    'Accounts' => 'Accounts',
     
     
      
