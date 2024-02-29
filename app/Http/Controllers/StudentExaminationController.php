@@ -311,7 +311,7 @@ class StudentExaminationController extends Controller
 
 
             //return view('front.exam_paper_no_section',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
-
+            
             return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
         }
     }

@@ -81,7 +81,7 @@ class ReportController extends BaseController
 					];
 				}
 			} 
-			return $this->sendResponse($this->data,'', 'array');
+			return $this->sendResponse($this->data,'', 'object');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
@@ -123,7 +123,7 @@ class ReportController extends BaseController
 					];
 				}
 			} 
-			return $this->sendResponse($this->data,'', 'array');
+			return $this->sendResponse($this->data,'', 'object');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
@@ -174,7 +174,7 @@ class ReportController extends BaseController
 					];
 				}
 			} 
-			return $this->sendResponse($this->data,'', 'array');
+			return $this->sendResponse($this->data,'', 'object');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
@@ -240,7 +240,7 @@ class ReportController extends BaseController
 					];
 				}
 			} 
-			return $this->sendResponse($this->data,'', 'array');
+			return $this->sendResponse($this->data,'', 'object');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
@@ -291,7 +291,7 @@ class ReportController extends BaseController
 					];
 				}
 			} 
-			return $this->sendResponse($this->data,'', 'array');
+			return $this->sendResponse($this->data,'', 'object');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
