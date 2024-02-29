@@ -79,9 +79,13 @@ class ReportController extends BaseController
 						'percentile' => !empty($reportData['myRank']) ? (string)round($reportData['myRank']->get_marks/$reportData['myRank']->total_marks * 100) : "0",
 						'rankLists' => $rankLists 
 					];
+					return $this->sendResponse($this->data,'', 'object');
 				}
-			} 
-			return $this->sendResponse($this->data,'', 'object');
+				else
+				{
+					return $this->sendError('No data found', 204);
+				}
+			}
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
