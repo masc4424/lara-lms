@@ -562,10 +562,10 @@ table .instruction-heading {
 
 .btn-question-number-block,.btn-question-number-non-block,.btn-question-number-block-static {
     text-align: center;
-    width: 30px;
-    height: 30px;
+    width: 36px;
+    height: 36px;
     padding: 6px;
-    border-radius: 15px;
+    border-radius: 18px;
     font-size: 11px;
 }
 
