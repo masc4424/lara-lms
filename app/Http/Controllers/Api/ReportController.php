@@ -130,6 +130,57 @@ class ReportController extends BaseController
 		}
 	}
 
+	public function getExamLeaderboardReport(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'programId' => 'required',
+				'termId' => 'required',
+				'courseId' => 'required'
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$studentId = Auth::user()->id;
+				$programId = $request->programId;
+				$termId = $request->termId;
+				$courseId = $request->courseId;
+				$reportData = ReportModel::getExamLeaderboardReport($studentId,$programId,$termId,$courseId);
+				if($reportData)
+				{
+					$examLeaderboardLists = [];
+					if(!empty($reportData['examLeaderboardList']))
+					{
+						foreach($reportData['examLeaderboardList'] as $key => $value)
+						{
+							$examLeaderboardLists[] = [
+								'rank' => ($key+1),
+								'studentName' => $value->full_name,
+								'score' => $value->weightage
+							];
+						}
+					}
+					$this->data = [
+						'myRank' =>  !empty($reportData['myExamLeaderboard']) ? $reportData['myExamLeaderboard']->student_rank : NULL,
+						'myScore' =>  !empty($reportData['myExamLeaderboard']) ? $reportData['myExamLeaderboard']->weightage : NULL,
+						'examLeaderboardList' => $examLeaderboardLists
+					];
+				}
+			} 
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
 	public function getAttendanceReport(Request $request)
 	{
 		if(!$this->validateClient($this->client))
