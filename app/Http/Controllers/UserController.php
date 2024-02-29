@@ -6,6 +6,7 @@ use App\User;
 use App\Allstate;
 use App\Allcity;
 use App\Allcountry;
+use App\AcademicGroupModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
@@ -203,6 +204,7 @@ class UserController extends Controller
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 'op'; 
           $insertData['role']=null;
+          $insertData['last_login_auth_struct'] = $request->academic_struct_id;//Aivie
           $insertData['status'] = isset($request->status) ? 1 : 0; 
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
@@ -280,6 +282,8 @@ class UserController extends Controller
         $this->data['route_list'] = route('user.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = true;
+
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         return view(view_admin.'.user.form',$this->data);
       }
       //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
@@ -338,6 +342,7 @@ class UserController extends Controller
           $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['role']=null;
+          $insertData['last_login_auth_struct'] = $request->academic_struct_id;//Aivie
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
@@ -439,6 +444,7 @@ class UserController extends Controller
         $this->data['route_list'] = route('user.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.user.edit',$this->data);
       }

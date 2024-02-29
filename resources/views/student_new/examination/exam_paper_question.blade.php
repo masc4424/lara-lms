@@ -66,8 +66,8 @@
 
 							@for($i=1;$i<=$question->maxoption;$i++)
 								@php
-								$option_id = 'option_id_'.$i;
-								$option_id_array[] = $question->$option_id;
+								$ans = 'ans'.$i ;
+								$ans_id_array[] = $question->$ans;
 								@endphp
 
 						  @endfor		
@@ -89,10 +89,10 @@
 
 					//echo $question->$option_id;
 
-					print_r($option_id_array);
+					/*print_r($option_id_array);
 									echo "<pre>";
 										print_r($question);
-									echo "</pre>";
+									echo "</pre>";*/
 									@endphp
 
 
@@ -102,7 +102,7 @@
 									<div class="form-check answer-option-block col-sm-8">
 										<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}][]" value="{{$question->$option_id}}" 
 
-										@php if(in_array($question->$ans,$option_id_array)) echo 'checked'; @endphp
+										@php if(in_array($question->$option_id,$ans_id_array)) echo 'checked'; @endphp
 
 
 
@@ -117,11 +117,16 @@
 								//	echo "</pre>";
 									@endphp
 
-									@if($question->$is_correct == 'on' && $question->student_give_ans_status != 'c')
+									@if($question->$is_correct == 'on')
 									
 									<div class="col-sm-4 response-msg text-success">
 										<i class="fa fa-check-circle"></i> This is Correct Answer
 									</div>
+
+									@elseif($question->$is_correct == 'off' && in_array($question->$option_id,$ans_id_array))
+
+									<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> Your Answer is Incorrect</div>
+									
 
 									@endif
 
