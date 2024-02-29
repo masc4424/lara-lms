@@ -178,6 +178,87 @@ class ReportModel extends Model
         return $data;
     }
 
+    public static function getExamLeaderboardReport($studentId,$programId,$termId,$courseId)
+    {
+        $data = [];
+        $examLeaderboardQuery = DB::select("SELECT ROW_NUMBER() OVER(ORDER BY t1.weightage desc) student_rank,t1.*
+                                            FROM (
+                                                SELECT rd.examination_id,rd.assign_exam_student_id,sum(rd.weightage) as weightage,rd.student_id,
+                                                u.fname,u.mname,u.lname,u.full_name
+                                                FROM `adm_tran_result_details` as rd
+                                                JOIN adm_mst_examination_configuration_details as ecd on rd.examination_configuration_details_id = ecd.examination_configuration_details_id
+                                                JOIN (
+                                                    SELECT p3.examination_configuration_id,if(count(distinct new_course_id)>1,'1','0') as problem_status
+                                                    FROM (
+                                                        SELECT p2.examination_configuration_id,if(p2.course_id is null,-1,p2.course_id) as new_course_id
+                                                        FROM `adm_mst_examination_configuration_details` as p1
+                                                        JOIN adm_mst_examination_configuration_details as p2 on p1.examination_configuration_id = p2.examination_configuration_id
+                                                        WHERE p1.course_id =".$courseId."
+                                                        GROUP BY p2.examination_configuration_details_id
+                                                    ) as p3
+                                                    GROUP BY p3.examination_configuration_id
+                                                ) as chk on chk.examination_configuration_id=ecd.examination_configuration_id and problem_status = 0
+                                                JOIN users as u on u.id = rd.student_id
+                                                GROUP BY rd.student_id
+                                            ) as t1
+                                            JOIN adm_tran_examination as e on e.examination_id = t1.examination_id
+                                            JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = e.exam_configuration_id
+                                            JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
+                                            JOIN (
+                                                SELECT p3.examination_configuration_id,if(count(distinct new_course_id)>1,'1','0') as problem_status
+                                                FROM (
+                                                    SELECT p2.examination_configuration_id,if(p2.course_id is null,-1,p2.course_id) as new_course_id
+                                                    FROM `adm_mst_examination_configuration_details` as p1
+                                                    JOIN adm_mst_examination_configuration_details as p2 on p1.examination_configuration_id = p2.examination_configuration_id
+                                                    WHERE p1.course_id =".$courseId."
+                                                    GROUP BY p2.examination_configuration_details_id
+                                                ) as p3
+                                                GROUP BY p3.examination_configuration_id
+                                            ) as chk on chk.examination_configuration_id=ec.examination_configuration_id and problem_status = 0
+                                            JOIN courses as cou on cou.id = ecd.course_id
+                                            WHERE cou.id =".$courseId." AND cou.term_id=".$termId." AND cou.program_id =".$programId."
+                                        ORDER BY student_rank");
+        if(count($examLeaderboardQuery)>0)
+        {
+            $data['examLeaderboardList'] = $examLeaderboardQuery;
+        }
+
+        $myExamLeaderboardQuery = DB::select("SELECT t2.*,sum(ecd.total_marks) as total_marks
+                                              FROM (
+                                                SELECT ROW_NUMBER() OVER(ORDER BY t1.weightage desc) student_rank,t1.*,e.exam_configuration_id
+                                                FROM (
+                                                    SELECT rd.examination_id,sum(rd.weightage) as weightage,rd.student_id,u.fname,u.mname,u.lname
+                                                    FROM `adm_tran_result_details` as rd
+                                                    JOIN adm_mst_examination_configuration_details as ecd on rd.examination_configuration_details_id = ecd.examination_configuration_details_id
+                                                    JOIN (
+                                                        SELECT p3.examination_configuration_id,if(count(distinct new_course_id)>1,'1','0') as problem_status
+                                                        FROM (
+                                                            SELECT p2.examination_configuration_id,if(p2.course_id is null,-1,p2.course_id) as new_course_id
+                                                            FROM `adm_mst_examination_configuration_details` as p1
+                                                            JOIN adm_mst_examination_configuration_details as p2 on p1.examination_configuration_id = p2.examination_configuration_id
+                                                            WHERE p1.course_id =".$courseId."
+                                                            group by p2.examination_configuration_details_id
+                                                        ) as p3
+                                                        group by p3.examination_configuration_id
+                                                    ) as chk on chk.examination_configuration_id=ecd.examination_configuration_id and problem_status = 0
+                                                    JOIN users as u on u.id = rd.student_id
+                                                    GROUP BY rd.student_id
+                                                ) as t1
+                                                JOIN adm_tran_examination as e on e.examination_id = t1.examination_id
+                                                order by student_rank
+                                            ) as t2
+                                            JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t2.exam_configuration_id
+                                            JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
+                                            JOIN courses as cou on cou.id = ecd.course_id
+                                            WHERE cou.id =".$courseId." and cou.term_id=".$termId." and cou.program_id =".$programId." AND t2.student_id = ".$studentId);
+        if(count($myExamLeaderboardQuery)>0)
+        {
+            $data['myExamLeaderboard'] = $myExamLeaderboardQuery[0];
+        }
+
+        return $data;
+    }
+
     public static function getAttendanceReport($studentId,$programId,$termId)
     {
         $data = [];

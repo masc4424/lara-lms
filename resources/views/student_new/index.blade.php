@@ -120,7 +120,13 @@ use Carbon\Carbon;
                     <td>{{$value->start_time}} </td>
 
                     <td><div>{{$value->se_name}}</div><small class="text-muted">Teacher : {{$value->instructor_full_name}}</small></td>
-                    <td>{{$value->location}}</td>
+                    <td>
+                      @if($value->location != "")
+                        {{$value->location}}
+                      @else
+                        <span>--</span>
+                      @endif
+                    </td>
 
                     @if($value->attendence_type == 1)                     
                       
@@ -137,8 +143,9 @@ use Carbon\Carbon;
 
                       @else
 
-                      <td>
-                        <span class="text-warning">No Mark</span>
+                     <td>
+                      <a class="btn btn-primary waves-effect waves-light disabled" href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                      {{--   <span class="text-warning">No Mark</span> !--}}
                       </td>
                     @endif
 
@@ -212,7 +219,7 @@ use Carbon\Carbon;
         <h5 class="card-title">{{$value->name}}</h5>
         <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
         @if($value->start_time)
-          <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y')}}</p>
+          <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>
         @else
           <p>Due Date : </p>
         @endif

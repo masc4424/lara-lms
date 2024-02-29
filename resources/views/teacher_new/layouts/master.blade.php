@@ -96,6 +96,14 @@ $met = App\Setting::first();
     <noscript>
       <img style="display:none" src="https://www.facebook.com/tr?id={{ $met->fb_pixel }}&ev=PageView&noscript=1"/>
     </noscript>
+
+    <style type="text/css">
+      .app-brand-logo.demo img {
+  width: 40px;
+  height: auto;
+}
+    </style>
+    
     @yield('stylesheets')
   </head>
 
@@ -109,7 +117,7 @@ $met = App\Setting::first();
           <div class="app-brand demo">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
-                <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo_mini) }}" alt="{{ $project_title }}"/>
+                <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
               </span>
               <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt=""/></span>
             </a>
