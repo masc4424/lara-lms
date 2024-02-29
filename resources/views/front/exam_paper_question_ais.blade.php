@@ -9,7 +9,13 @@
 		<div class="question">{!! $question->question_txt !!}</div>
 	</div>
 	<div class="pull-right">
-		{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-answered">+{{(int)$question->weightage}}</button> &nbsp;<button type="button" class="btn btn-question-number-block btn-danger"> -1</button>
+		{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-answered">+{{(int)$question->weightage}}</button> &nbsp;<button type="button" class="btn btn-question-number-block btn-danger"> 
+			@php
+				$negative_m = ((int)$question->weightage*$nagative_marks)/100;
+			@endphp
+			@if($negative_m != 0) - @endif 
+			{{ $negative_m }}
+			</button>
 	</div>
 	<div class="clearfix"></div>
 </div>
