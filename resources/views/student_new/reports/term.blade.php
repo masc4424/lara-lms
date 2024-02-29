@@ -120,8 +120,9 @@ $overall_percentage = $total_read_percentage * 100 / $total_percentage;
           </td>
           <td>{{$value->contain_read_count}}<sub>/{{$value->total_content}}</sub></td>
           <td>{{$value->total_attemp_exam}}<sub>/{{$value->total_attemp_exam}}</sub></td>
-          <td>{{$value->total_attemp_asessment}}<sub>/{{$value->total_asessment}}</sub></td>
           <td>{{$value->total_attemp_quize}}<sub>/{{$value->total_quize}}</sub></td>
+          <td>{{$value->total_attemp_asessment}}<sub>/{{$value->total_asessment}}</sub></td>
+         
           <td><a href="{{route('student.course.content',$value->course_id)}}" class="btn btn-label-primary waves-effect">View Course</a></td>
         </tr>
         @endforeach
