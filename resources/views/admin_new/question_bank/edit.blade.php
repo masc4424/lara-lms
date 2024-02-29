@@ -84,6 +84,24 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                         />
                       <label class="form-check-label" for="inlineRadio2">Group Question</label>
                     </div>
+
+
+                    @if(!empty($remark_search_key_list))
+
+                    <div class="col-md-5 form-check form-check-inline">
+
+                      <select name="remark_search_key_id" id="remark_search_key_id" class="select2 form-select" data-allow-clear="true">
+                        <option value=""> 
+                        Select Your Remark Word
+                        </option>
+                        @foreach($remark_search_key_list as $key=>$value)
+                        <option value="{{$value->remark_search_key_id}}" {{$value->remark_search_key_id == $question_header->remark_search_key_id ? 'selected' : '' }}>{{$value->key_word}}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                    @endif
+
+
                   </div>
 
                   <div class="form-check d-flex align-items-center mb-3  @if($paragraph_contain_id == null) d-none @endif" id="categories">
