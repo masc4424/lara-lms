@@ -61,6 +61,7 @@ Route::prefix('arivoo')->group(function (){
 		/* Report API */
 		Route::post('getExaminationReport','Api\ReportController@getExaminationReport');
 		Route::post('getCourseReport','Api\ReportController@getCourseReport');
+		Route::post('getExamLeaderboardReport','Api\ReportController@getExamLeaderboardReport');
 		Route::post('getAttendanceReport','Api\ReportController@getAttendanceReport');
 
 	});
