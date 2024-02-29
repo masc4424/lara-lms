@@ -112,6 +112,8 @@ $(function () {
       marks : $('#marks').val(),
       library_id : $('#library_id').val(),
       examination_name_id : $('#examination_name_id').val(),
+
+      remark_search_key_id : $('#remark_search_key_id').val(),
     
       datatable:true
     };
