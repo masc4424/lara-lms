@@ -258,6 +258,57 @@ class ReportModel extends Model
 
         return $data;
     }
+    
+    public static function getTermReport($studentId,$programId,$termId)
+    {
+        $data = [];
+        $termReportQuery = DB::select("SELECT t3.`user_id`,t3.`term_id`,t3.course_id,t3.title,t3.course_code,
+                                     COALESCE(t3.total_content,0) as total_content,
+                                     COALESCE(t3.total_percentage,0) as total_percentage,
+                                     COALESCE(t3.contain_read_count,0) as contain_read_count,
+                                     COALESCE(t3.total_red_performance,0) as total_red_performance,
+                                     COALESCE(t3.total_red_performance_percentage,0) as total_red_performance_percentage,
+                                     t3.exam_type,sum(t3.exam) as total_exam,sum(t3.attemp_exam) as total_attemp_exam,
+                                     sum(t3.asessment) as total_asessment,sum(t3.attemp_asessment) as total_attemp_asessment,
+                                     sum(t3.quize) as total_quize,sum(t3.attemp_quize) as total_attemp_quize
+                                     FROM (
+                                        SELECT t1.*,t2.exam_type,
+                                        if(t2.exam_type = 'e',1,0) as exam,if(t2.exam_type = 'a',1,0) as asessment,if(t2.exam_type = 'q',1,0) as quize,
+                                        if(t2.exam_type = 'e' and t2.start_time is not null,1,0) as attemp_exam,
+                                        if(t2.exam_type = 'a' and t2.start_time is not null,1,0) as attemp_asessment,
+                                        if(t2.exam_type = 'q' and t2.start_time is not null,1,0) as attemp_quize,
+                                        t2.examination_id,t2.examination_name_id,t2.student_id,t2.start_time,t2.end_at
+                                        FROM (
+                                            SELECT cs.`course_student_id`,cs.`course_id`,cc.`media_content`,cs.`section_id`,cs.`user_id`,cs.`term_id`,
+                                            c.title,c.course_code,count(cc.course_content_id) as total_content,
+                                            count(cc.course_content_id) * 100 as total_percentage,
+                                            count(csp.course_student_performance_id) as contain_read_count,
+                                            sum(csp.performance_percentage) as total_red_performance,
+                                            sum(csp.performance_percentage) /count(cc.course_content_id) as total_red_performance_percentage
+                                            FROM `adm_tran_course_student` as cs
+                                            JOIN courses as c on cs.course_id = c.id
+                                            JOIN adm_tran_course_structure as cstr on cstr.course_id = c.id
+                                            LEFT JOIN adm_tran_course_structure_content_session as cscs on cscs.course_structure_id = cstr.course_structure_id and cscs.course_content_id is not null
+                                            LEFT JOIN adm_tran_course_content as cc on cc.course_content_id = cscs.course_content_id
+                                            LEFT JOIN adm_tran_course_student_performance as csp on csp.course_structure_content_session_id = cscs.course_structure_content_session_id and cs.user_id = csp.student_id
+                                            WHERE c.term_id=".$termId." and c.program_id=".$programId." and cc.course_content_id is not null and cs.`user_id` = ".$studentId."
+                                            GROUP by cs.course_student_id
+                                        ) as t1
+                                        LEFT JOIN (
+                                            SELECT e.exam_type,e.examination_id,e.examination_name_id,ecd.course_id,aes.student_id,aes.start_time,aes.end_at
+                                            FROM `adm_tran_examination` as e
+                                            JOIN adm_tran_course_content as cc on cc.media_content = e.examination_id
+                                            JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id=ec.examination_configuration_id
+                                            JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id and ecd.course_id is not null
+                                            JOIN adm_tran_assign_exam_student as aes on aes.examination_id = e.examination_id
+                                        ) as t2 on t1.course_id = t2.course_id  and t1.user_id = t2.student_id
+                                    ) as t3 where t3.course_id is not null and t3.user_id is not null GROUP by t3.user_id,t3.exam_type,t3.course_id");
+        if(count($termReportQuery)>0)
+        {
+            $data['termReportLists'] = $termReportQuery;
+        }
+        return $data;
+    }
 
     public static function getAttendanceReport($studentId,$programId,$termId)
     {

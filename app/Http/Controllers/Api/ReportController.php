@@ -181,6 +181,72 @@ class ReportController extends BaseController
 		}
 	}
 
+	public function getTermReport(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'programId' => 'required',
+				'termId' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$studentId = Auth::user()->id;
+				$programId = $request->programId;
+				$termId = $request->termId;
+				$reportData = ReportModel::getTermReport($studentId,$programId,$termId);
+				if($reportData)
+				{
+					$overAllPercentage = 0;
+					$totalReadPercentage = 0;
+					$totalPercentage = 0;
+					$termReportLists = [];
+					if(!empty($reportData['termReportLists']))
+					{
+						foreach($reportData['termReportLists'] as $key => $value)
+						{
+							$termReportLists[] = [
+								'courseId'	 => $value->course_id,
+								'courseName' => $value->title,
+								'courseCode' => $value->course_code,
+								'courseProgressPercentage' => round($value->total_red_performance_percentage),
+								'contentViewed' => $value->contain_read_count,
+								'totalContent' => $value->total_content,
+								'examGiven' => $value->total_attemp_exam,
+								'totalExam' => $value->total_exam,
+								'quizGiven' => $value->total_attemp_quize,
+								'totalQuiz' => $value->total_quize,
+								'assignmentGiven' => $value->total_attemp_asessment,
+								'totalAssignment' => $value->total_asessment,
+							];
+							$totalReadPercentage = $totalReadPercentage + $value->total_red_performance; 
+  						$totalPercentage = $totalPercentage + $value->total_percentage; 
+						}
+					}
+					if($totalPercentage>0)
+					{
+						$overAllPercentage = $totalReadPercentage * 100 / $totalPercentage;
+					}
+					$this->data = [
+						'overAllPercentage' => round($overAllPercentage),
+						'termReportLists' => $termReportLists
+					];
+				}
+			} 
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
 	public function getAttendanceReport(Request $request)
 	{
 		if(!$this->validateClient($this->client))
