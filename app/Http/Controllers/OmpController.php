@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
 
 use DataTables;
 use Validator;
@@ -39,6 +40,10 @@ class OmpController extends Controller
   public function index(Request $request)
   {
 
+    if(!permissionCheck(['omp.index']))
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
+
     if ($request->ajax()) {
 
       try
@@ -64,14 +69,16 @@ class OmpController extends Controller
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
                     
-                      <div class="dropdown-divider"></div>
-                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->omp_details_id.'" data-action="'.route('omp.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                      <div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$row->omp_details_id.'" data-title="'.$row->name.'" action="'.route("omp.delete",$row->omp_details_id).'" method="post">
+                      <div class="dropdown-divider"></div>';
+                    $btn .=  '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->omp_details_id.'" data-action="'.route('omp.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                      <div class="dropdown-divider"></div>';
+
+                      $btn .= '<form class="form-delete" id="form_delete_'.$row->omp_details_id.'" data-title="'.$row->name.'" action="'.route("omp.delete",$row->omp_details_id).'" method="post">
                       '.csrf_field().'
                       <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>
+                      </form>';
+                      
+                    $btn .= '</div>
                     </div>';
                     $btn.= '<a href="'.route('omp.update', $row->omp_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             return $btn;

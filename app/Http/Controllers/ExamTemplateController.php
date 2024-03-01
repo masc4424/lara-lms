@@ -60,9 +60,9 @@ class ExamTemplateController extends Controller
   public function index(Request $request)
   {
 
-
-
-
+    if(!permissionCheck(['exam_template'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     
     if ($request->ajax()) {
 
@@ -98,7 +98,9 @@ class ExamTemplateController extends Controller
                               </form>
                             </div>
                           </div>';
+                          
                   $btn.= '<a href="'.route('exam_template.edit',$row->examination_configuration_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+
                   return $btn;
               })
               ->rawColumns(['action','checkbox'])

@@ -66,6 +66,9 @@ class QuestionController extends Controller
     public function index(Request $request)
     {
 
+      if(!permissionCheck(['question.index'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
 
       if ($request->ajax()) 
       {
@@ -157,23 +160,30 @@ class QuestionController extends Controller
                 ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                  <div class="dropdown-menu dropdown-menu-end m-0">
+                  <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                  if(permissionCheck(['question.edit'])){
+                    $btn .= '<a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>';
+                 
 
 
-                  <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>
+                  $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                  <div class="dropdown-divider"></div>';
 
-
-
-                  <a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                  <div class="dropdown-divider"></div>
-
-                  <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
+                  }
+                if(permissionCheck(['question.delete'])){
+                  $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
                   '.csrf_field().'
                   <button type="submit" class="dropdown-item text-danger">Delete</button>
-                  </form>
-                  </div>
+                  </form>';
+                }
+
+                  $btn .= '</div>
                   </div>';
+
+                  if(permissionCheck(['question.edit'])){
                   $btn.= '<a href="'.route('question.edit',$row->question_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
                   return $btn;
                 })
                 ->addColumn('checkbox', function($row){
