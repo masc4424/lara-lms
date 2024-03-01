@@ -314,7 +314,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
   });
 
   /* Convert to Ckeditor on clicking text area input  */
-  $(document).on("click", ".editor", function() {
+  $(document).on("click", ".text-editor", function() {
     var editorID = $(this).attr('id');
     initCkeditor(editorID);
     //CKEDITOR.instances[editorID].destroy();

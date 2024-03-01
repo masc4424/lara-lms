@@ -109,7 +109,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                             Select a type of question
                             </option>
                             @foreach($question_type_option as $key=>$value)
-                            <option value="{{$value->id}}" {{$value->id == $question_header->question_type_id ? 'selected' : ''}}>{{$value->name}}</option>
+                            <option value="{{$value->id}}" {{$value->id == $question_header->question_type_label_id ? 'selected' : ''}}>{{$value->name}}</option>
                             @endforeach
                           </select>
                         </div>
@@ -341,7 +341,7 @@ $('#download_template').on('click',function(){
 });
 
 /* Convert to Ckeditor on clicking text area input  */
-$(document).on("click", ".editor", function() {
+$(document).on("click", ".text-editor", function() {
   var editorID = $(this).attr('id');
   initCkeditor(editorID);
   //CKEDITOR.instances[editorID].destroy();
@@ -444,7 +444,9 @@ $('#createquestionfrom').on('submit',function(e){
             confirmButton: 'btn btn-primary'
           },
           buttonsStyling: false
-        });
+        }).then(function() {
+              window.location = data.redirect;
+            });
       }
       else
       {
