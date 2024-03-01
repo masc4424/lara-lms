@@ -467,14 +467,16 @@ class QuestionController extends Controller
         {
           return response()->json([
             'paragraph_contain_id' =>$paragraph_contain_id,
-            'error' => NULL
+            'error' => NULL,
+            'redirect'=>route('teacher.question.index')
           ]);
         }
         else
         {
           return response()->json([
             'paragraph_contain_id' =>null,
-            'error' => NULL
+            'error' => NULL,
+            'redirect'=>route('teacher.question.index')
           ]);
         }
         

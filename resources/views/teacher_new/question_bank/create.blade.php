@@ -421,7 +421,9 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
               confirmButton: 'btn btn-primary'
             },
             buttonsStyling: false
-          });
+          }).then(function() {
+              window.location = data.redirect;
+            });
           $('#submit').prop('disabled', false);
         }
         else
