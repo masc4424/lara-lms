@@ -627,6 +627,10 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
         switchPrevOrNextElement($(this).data('id') + 1);
       }
     }
+    else if($(this).data('id') == 2)
+    {
+      $('#nxt_' + ($(this).data('id') + 1)).click();
+    }
   });
 
   $('.previous').on('click',function(){
