@@ -149,9 +149,11 @@ class QuestionController extends Controller
           $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
           if($request->search['value'])
           {
-              $programs = $programs->get();
-          }
+             
+             
 
+            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%')->get();
+          }
           return DataTables::of($programs)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){

@@ -2310,17 +2310,6 @@ class ExamSetupController extends Controller
 
     $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
 
-
-
-
-
-
-
-
-
-
-
-
     
     if($request->ajax()) {
 
