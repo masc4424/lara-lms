@@ -26,7 +26,7 @@ $(function () {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
           },
           checkboxes: {
-            selectRow: true,
+            selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
@@ -52,9 +52,9 @@ $(function () {
         // }
       ],
       order: [],
-      select: {
-        style: 'multi'
-      }
+      // select: {
+      //   style: 'multi'
+      // }
 
     };
     loadDT(dt_ajax_table, config);
