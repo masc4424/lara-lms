@@ -45,6 +45,7 @@ use App\Terms;
 use App\ProgramModel;
 use App\CourseTemplateModel;
 use App\CourseStructureModel;
+use App\RemarkSearchKeyModel;
 
 
 
@@ -148,9 +149,11 @@ class QuestionController extends Controller
           $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
           if($request->search['value'])
           {
-              $programs = $programs->get();
-          }
+             
+             
 
+            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%')->get();
+          }
           return DataTables::of($programs)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){
@@ -222,6 +225,8 @@ class QuestionController extends Controller
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+      $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
+      //dd($this->data['remark_search_key_list']);
 
        
 
@@ -591,9 +596,11 @@ class QuestionController extends Controller
         /* Insert Data in adm_tran_question*/
         $saveData=[
           'question_type_id'=>$question_type_id,
+
           'question_type_label_id'=>$request->input('question_type_id'),
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
+          'remark_search_key_id'=>$request->input('remark_search_key_id'),
           'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id,
           'paragraph_contain_id' => $paragraph_contain_id
@@ -790,6 +797,9 @@ class QuestionController extends Controller
       $this->data['course_list'] = Course::getInfo();
       $this->data['course_difficulty_count'] = QuestionTaggingModel::where('question_id',$question_id)->count();
 
+      $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
+      
+
       $this->data['course_difficulty'] = QuestionTaggingModel::join('courses as c','c.id','adm_tran_question_tagging.courses_id')->where('question_id',$question_id)->select('c.program_id','adm_tran_question_tagging.*')->get();
 
 
@@ -922,6 +932,7 @@ class QuestionController extends Controller
           'question_type_label_id'=>$request->input('question_type_label_id'),
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
+          'remark_search_key_id'=>$request->input('remark_search_key_id'),
           'updated_by'=>Auth::User()->id,
           'paragraph_contain_id' => $paragraph_contain_id
         ];

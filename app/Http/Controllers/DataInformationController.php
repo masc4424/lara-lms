@@ -43,14 +43,11 @@ class DataInformationController extends Controller
 
     $this->data[]=[];
 
+    if(!permissionCheck(['step_of_lms_list']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
 
-
-    // if(!(Gate::check('All Permission') || Gate::check('client.index')))
-    // {
-
-    //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      
-    // }
     
     $this->data['examination_name'] = DB::table('adm_mst_examination_name')->where('client_id',Auth::User()->client_id)->count();
 

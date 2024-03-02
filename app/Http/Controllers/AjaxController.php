@@ -361,7 +361,7 @@ class AjaxController extends Controller
     public function getQuestionRowTemplate(Request $request)
     {
         $i = $request->input('i');
-        $question_type = $request->input('question_type');
+        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type'))->first()->question_type_id;
         $new_qua = '';
         switch($question_type)
         {
