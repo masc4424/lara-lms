@@ -247,6 +247,17 @@
                                     
                                     <input type="text" name="marks" id="marks" value="" placeholder="marks" class="form-control" maxlength="30">
                                   </div>
+
+                                  <div class="col-md-3 question">
+                                    <select name="remark_search_key_id" id="remark_search_key_id" class="select2 form-select" data-allow-clear="true" >
+                                      <option value="none" selected> 
+                                      Select Your Remark Word
+                                      </option>
+                                      @foreach($remark_search_key_list as $key=>$value)
+                                      <option value="{{$value->remark_search_key_id}}">{{$value->key_word}}</option>
+                                      @endforeach
+                                    </select>
+                                  </div>
                                   
 
                                   <div class="col-md-3 library d-none">

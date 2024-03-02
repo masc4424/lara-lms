@@ -73,7 +73,9 @@ class QuestionController extends Controller
 
         $questions = new QuestionModel;
               $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
-              $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+             // $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+
+              $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
 
               $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
 
@@ -90,9 +92,9 @@ class QuestionController extends Controller
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                               <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                                <a href="javascript:;" class="dropdown-item change-status"  data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                                 <div class="dropdown-divider"></div>
-                                <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->question_id).'" method="post">
+                                <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.str_replace(['<p>', '</p>'], '', $row->question_db).'" action="'.route("teacher.question.delete",$row->question_id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>
@@ -329,10 +331,14 @@ class QuestionController extends Controller
           
         }
 
+         $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
 
         /* Insert Data in adm_tran_question*/
         $saveData=[
-          'question_type_id'=>$request->question_type_id,
+          'question_type_id'=>$question_type_id,
+
+          'question_type_label_id'=>$request->input('question_type_id'),
+
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
           'created_by'=>Auth::User()->id,
@@ -467,14 +473,16 @@ class QuestionController extends Controller
         {
           return response()->json([
             'paragraph_contain_id' =>$paragraph_contain_id,
-            'error' => NULL
+            'error' => NULL,
+            'redirect'=>route('teacher.question.index')
           ]);
         }
         else
         {
           return response()->json([
             'paragraph_contain_id' =>null,
-            'error' => NULL
+            'error' => NULL,
+            'redirect'=>route('teacher.question.index')
           ]);
         }
         
@@ -494,9 +502,6 @@ class QuestionController extends Controller
 
 
       $this->data['question_header'] = QuestionModel::getInfo($question_id);
-
-    
-
 
       $this->data['paragraph_contain_id'] = $this->data['question_header']->paragraph_contain_id;
       if($this->data['paragraph_contain_id'])
@@ -834,7 +839,23 @@ class QuestionController extends Controller
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
         }
         DB::commit();
-        return true;
+
+        if($question_id)
+        {
+          return response()->json([
+           // 'error' => NULL,
+            'redirect'=>route('teacher.question.index')
+          ]);
+        }
+        else
+        {
+          return response()->json([
+           // 'error' => NULL,
+            'redirect'=>route('teacher.question.index')
+          ]);
+        }
+
+        //return true;
       }
       catch(\Throwable  $e){ 
       
@@ -1048,7 +1069,7 @@ class QuestionController extends Controller
       
       if($request->isMethod('post'))
       {
-
+        $question_header = QuestionModel::getInfo($question_id);
         
         DB::beginTransaction();
         try {
@@ -1060,7 +1081,8 @@ class QuestionController extends Controller
 
             if($request->ajax())
             {
-              return true;
+              
+              return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Question')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.Question').' : '.str_replace(['<p>', '</p>'], '', $question_header->question_txt)])]);
             }
             else
             {
