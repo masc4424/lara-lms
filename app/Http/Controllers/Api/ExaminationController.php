@@ -27,10 +27,12 @@ class ExaminationController extends BaseController
 	public function getExaminations(Request $request)
 	{
 		try {
+			$programId = $request->has('programId') ? $request->get('programId') : NULL;
+			$termId = $request->has('termId') ? $request->get('termId') : NULL;
 			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$results = ExaminationModel::getExaminations(Auth::user()->id, $courseId, $page, $limit);
+			$results = ExaminationModel::getExaminations(Auth::user()->id, $programId, $termId, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['examLists'] as $result)
