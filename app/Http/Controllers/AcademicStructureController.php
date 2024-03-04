@@ -24,6 +24,10 @@ class AcademicStructureController extends Controller
    * 
   */
   public function group_list(Request $request) {
+    if(!permissionCheck(['academic_structure.index','academic_structure.group.index','academic_structure.level.index','All Permission'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
+
 
     $this->data['client_name'] = \App\ClientModel::where('client_id',Auth::user()->client_id)->pluck('name')->first();
     if ($request->ajax()) {

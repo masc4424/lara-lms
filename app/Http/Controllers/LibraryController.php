@@ -54,6 +54,10 @@ class LibraryController extends Controller
 
   public function index(Request $request)
   {
+
+    if(!permissionCheck(['library'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['all_data'] = LibraryModel::getInfo();
 
 
@@ -82,19 +86,27 @@ class LibraryController extends Controller
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="'.route('library.integrated-question',$row->library_id).'" class="dropdown-item change-status">Assign Questions</a>
-                              <div class="dropdown-divider"></div>
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->library_id.'" data-action="'.route('library.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                              <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->library_id.'" data-title="'.$row->name.'" action="'.route("library.delete",$row->library_id).'" method="post">
-                              '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>
-                            </div>
-                          </div>';
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
+                            if(permissionCheck(['library.edit'])){  
+                            $btn .= '<a href="'.route('library.integrated-question',$row->library_id).'" class="dropdown-item change-status">Assign Questions</a>
+                              <div class="dropdown-divider"></div>';
+                            
+                              
+                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->library_id.'" data-action="'.route('library.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                              <div class="dropdown-divider"></div>';
+                            }
+                          if(permissionCheck(['library.delete'])){
+                            $btn .= '<form class="form-delete" id="form_delete_'.$row->library_id.'" data-title="'.$row->name.'" action="'.route("library.delete",$row->library_id).'" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>';
+                          }
 
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('library.edit',$row->library_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Libraries').'"><i class="text-primary ti ti-pencil"></i></a>';
+                             $btn .= '</div>
+                          </div>';
+                  if(permissionCheck(['library.edit'])){
+                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('library.edit',$row->library_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Libraries').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
 
 
                   return $btn;

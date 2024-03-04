@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Course;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
 use DB;
 use Image;
 use Auth;
@@ -32,6 +33,9 @@ class MasterSetupController extends Controller
     public function index(Request $request)
     {
 
+      if(!(permissionCheck(['master_setup_list','All Permission']) || Gate::check('master_setup.index'))){
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
     
       // $this->data['exam_data'] = ExaminationNameModel::getClientExaminationName();
       // $this->data['difficalty_data'] = QuestionDifficultyModel::getClientDifficaltyName();
@@ -45,9 +49,17 @@ class MasterSetupController extends Controller
         $primary_key = app("App\\".$model_name)->getKeyName();
         if($header_code=='omp'){
           $examinations = app("App\\".$model_name)::get();
-        }else{
-          $examinations = app("App\\".$model_name)::where('client_id',Auth::user()->client_id);
+        } else {
+          if($header_code == "examination" && permissionCheck(['master_setup_examination','All Permission']) || $header_code == "question_difficulty" && permissionCheck(['master_setup_question_difficulty','All Permission']) || $header_code == "question_categories" && permissionCheck(['master_setup_question_categories','All Permission']) || $header_code == "gender" && permissionCheck(['master_setup_gender','All Permission']) || $header_code == "section" && permissionCheck(['master_setup_section','All Permission']) || $header_code == "question_type" && permissionCheck(['master_setup_question_type','All Permission']) || $header_code == "holiday_type" && permissionCheck(['master_setup_holiday_type','All Permission'])){
+            $examinations = app("App\\".$model_name)::where('client_id',Auth::user()->client_id);
+          } else {
+            $examinations = [];
+          }
+          
         }
+        
+
+        //$examinations = [''];
           return DataTables::of($examinations)
           ->addIndexColumn()
           ->addColumn('action', function($row) use($primary_key, $master_setup,$header_code){
@@ -73,6 +85,8 @@ class MasterSetupController extends Controller
       } else {
       
         $this->data['headers'] = DB::table('master_setup_header')->where('is_active','y')->get();
+        
+
         return view(view_admin.'.master_setup.index',$this->data);
       }
 

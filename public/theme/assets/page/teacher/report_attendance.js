@@ -29,7 +29,7 @@ $(function () {
                 columns: columns,
                 // prevent avatar to be display
                 format: {
-                  body: function (inner, coldex, rowdex) {
+                  body: function (inner, coldex, rowdex) {alert('123');
                     if (inner.length <= 0) return inner;
                     var el = $.parseHTML(inner);
                     var result = '';
