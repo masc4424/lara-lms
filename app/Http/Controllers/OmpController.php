@@ -41,8 +41,10 @@ class OmpController extends Controller
   {
 
     if(!permissionCheck(['omp.index']))
+    {
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
+    
 
     if ($request->ajax()) {
 
