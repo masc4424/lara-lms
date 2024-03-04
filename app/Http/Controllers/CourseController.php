@@ -961,7 +961,6 @@ class CourseController extends Controller
 
   public function assign_students_by_section(Request $request, $id, $sid)
   {
-    
 
     if($request->isMethod('post')) {
       $rule  =  array(
@@ -996,6 +995,7 @@ class CourseController extends Controller
         }
       }
     } else {
+
         
         $this->data['row'] = Course::find($id);
         $course_sections = DB::table('adm_trn_course_user as cu')

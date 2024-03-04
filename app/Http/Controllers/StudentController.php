@@ -391,7 +391,6 @@ class StudentController extends Controller
           $validator = Validator::make($request->all(),$data, []);
             /* Check unique account */
             if($request->dob)
-
             {
               if(User::where('email',$request->email)->where('dob',Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d'))->count())
               {
@@ -1179,6 +1178,48 @@ class StudentController extends Controller
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         return view(view_admin.'.user.course_details',$this->data);
       
+    }
+
+
+    public function procedurePasswordChange(Request $request,$lock_id=null)
+    {
+
+      $list_data = DB::table('users')->where('bulk_data_transfer_lock',$lock_id)->get();
+
+      DB::beginTransaction();
+      try {
+
+        foreach($list_data as $key=>$value)
+        {
+
+          //$password = str_replace('-','',$request->dob);
+
+
+          $password =  Hash::make(str_replace('-','',Carbon::createFromFormat('Y-m-d',$value->dob)->format('d-m-Y')));
+
+          //print_r(Carbon::createFromFormat('Y-m-d',$value->dob)->format('d-m-Y'));
+
+          //print_r($password);
+
+          DB::commit();
+
+
+          User::where('id',$value->id)->update(['password'=>$password]);
+          //dd($value->email);
+        }
+
+        DB::commit();
+
+        //dd(123);
+        return back();
+      }
+      catch(Exception $e) {
+        dd($e);
+        DB::rollback(); 
+        return back();
+      }
+
+    
     }
 
 }
