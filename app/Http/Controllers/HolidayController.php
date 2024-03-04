@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use DataTables;
 use Validator;
 use DB;
@@ -32,6 +33,10 @@ class HolidayController extends Controller
   */
   public function index(Request $request)
   {
+
+    if(!permissionCheck(['holiday.index'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     
     if ($request->ajax()) {
 
@@ -86,8 +91,6 @@ class HolidayController extends Controller
     else {
 
         $this->data['title'] = __('adminstaticword.Holidays');
-
-
         return view(view_admin.'.holiday.index', $this->data);
     }
     

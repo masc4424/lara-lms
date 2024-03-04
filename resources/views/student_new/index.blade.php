@@ -144,7 +144,7 @@ use Carbon\Carbon;
                       @else
 
                      <td>
-                      <a class="btn btn-primary waves-effect waves-light disabled" href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                      <a class="btn btn-primary waves-effect waves-light" href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
                       {{--   <span class="text-warning">No Mark</span> !--}}
                       </td>
                     @endif

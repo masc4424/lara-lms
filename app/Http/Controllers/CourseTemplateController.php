@@ -60,10 +60,10 @@ class CourseTemplateController extends Controller
           return null;
         }  
       } else {
-        // if(!(Gate::check('All Permission') || Gate::check('course.templates.index')))
-        // {
-        //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
-        // }
+        if(!permissionCheck(['course.templates.index','course-mst.index','course.index','All Permission']))
+        {
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         return view(view_admin.'.course_template.index');
         // $rows = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
         // return view('admin.course_template.index',compact('rows'));

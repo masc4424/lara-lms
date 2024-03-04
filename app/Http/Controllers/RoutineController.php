@@ -33,7 +33,9 @@ class RoutineController extends Controller
    */
   public function index(Request $request)
   {
-
+    if(!permissionCheck(['routine'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
 
 
     $this->data['holidays'] = array();
@@ -535,6 +537,9 @@ class RoutineController extends Controller
   public function routeSchedule(Request $request)
   {
 
+    if(!permissionCheck(['routine_schedule'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
 
     if ($request->ajax()) {
 
