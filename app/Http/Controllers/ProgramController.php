@@ -28,6 +28,10 @@ class ProgramController extends Controller
    */
   public function index(Request $request)
   {
+
+    if(!permissionCheck(['course.program.index', 'All Permission'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     if ($request->ajax()) {
       try
       {
@@ -53,18 +57,25 @@ class ProgramController extends Controller
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-action="'.route('courseprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
+                              
+                              if(permissionCheck(['course.program.update','All Permission'])){
+                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-action="'.route('courseprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                               <div class="dropdown-divider"></div>';
+                              }
 
                               $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
                               <div class="dropdown-divider"></div>';
                               
-                              $btn.= '<form class="form-delete" id="form_delete_'.$row->program_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->program_id).'" method="post">
-                              '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>
-                            </div>
+                              if(permissionCheck(['course.program.delete','All Permission'])){
+                                $btn.= '<form class="form-delete" id="form_delete_'.$row->program_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->program_id).'" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>';
+                              }
+
+
+                            $btn.= '</div>
                           </div>';
                 if(permissionCheck(['course.program.update','All Permission'])){
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
@@ -82,7 +93,6 @@ class ProgramController extends Controller
         return null;
       }        
     } else {
-     
       return view(view_admin.'.course_program.index');
     }
   }

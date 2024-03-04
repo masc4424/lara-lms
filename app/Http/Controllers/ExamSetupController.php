@@ -66,6 +66,9 @@ class ExamSetupController extends Controller
 	public function index(Request $request)
 	{
 
+    if(!permissionCheck(['exam_setup'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
 
     if ($request->ajax()) {
 
