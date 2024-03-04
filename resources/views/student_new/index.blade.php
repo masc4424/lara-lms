@@ -119,8 +119,14 @@ use Carbon\Carbon;
                     @endif
                     <td>{{$value->start_time}} </td>
 
-                    <td>{{$value->se_name}}</td>
-                    <td>{{$value->location}}</td>
+                    <td><div>{{$value->se_name}}</div><small class="text-muted">Teacher : {{$value->instructor_full_name}}</small></td>
+                    <td>
+                      @if($value->location != "")
+                        {{$value->location}}
+                      @else
+                        <span>--</span>
+                      @endif
+                    </td>
 
                     @if($value->attendence_type == 1)                     
                       
@@ -137,8 +143,9 @@ use Carbon\Carbon;
 
                       @else
 
-                      <td>
-                        <span class="text-warning">No Mark</span>
+                     <td>
+                      <a class="btn btn-primary waves-effect waves-light" href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                      {{--   <span class="text-warning">No Mark</span> !--}}
                       </td>
                     @endif
 
@@ -171,6 +178,8 @@ use Carbon\Carbon;
         </div>
 
       </div>
+
+      
 
       {{--<div class="col-md-6 col-xl-4">
         @foreach($upcoming_task as $key=>$value)
@@ -210,7 +219,7 @@ use Carbon\Carbon;
         <h5 class="card-title">{{$value->name}}</h5>
         <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
         @if($value->start_time)
-          <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y')}}</p>
+          <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>
         @else
           <p>Due Date : </p>
         @endif
@@ -231,52 +240,77 @@ use Carbon\Carbon;
 
 </div>
 
-<!-- Earning Reports Tabs-->
 @if(isset($upcoming_course) && count($upcoming_course)>0)
-<div class="col-12 col-xl-12 mb-4 order-1 order-lg-0">
-  
-    <div class="card-header d-flex justify-content-between">
-      <div class="card-title m-0">
-        <h5 class="mb-2">Ongoing Courses</h5>        
-      </div>      
+<div class="card mb-4">
+  <div class="card-header d-flex flex-wrap justify-content-between gap-3">
+    <div class="card-title mb-0 me-1">
+      <h5 class="mb-1">Ongoing Courses</h5>
+      <p class="text-muted mb-0">You have total {{count($upcoming_course)}} courses</p>
     </div>
-
-    
-    <div class="card-body">
-      <div class="nav nav-tabs widget-nav-tabs pb-3 gap-4 mx-1 d-flex flex-nowrap" role="tablist">
-
-        @foreach($upcoming_course as $key=>$value)
-
-
-          <div class="col-lg-3 col-sm-6 mb-4">
+  </div>
+  <div class="card-body">
+    <div class="row gy-4 mb-4">
+      @foreach($upcoming_course as $key=>$value)
+      <div class="col-sm-6 col-lg-4">
+        <div class="card p-2 h-100 shadow-none border">
+          <div class="rounded-2 text-center mb-3 h-px-250">
             <a href="{{route('student.course.content',$value->id)}}">
-            <div class="card card-border-shadow-primary h-100">
-              <img class="card-img-top" style="height: 100px;" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="Card image cap" />
-              <div class="card-body">
-                <h6 class="card-title">{{$value->course_name}}</h6>
-
-                <small class="text-muted">{{$value->course_code}}</small>
-              </div>
-            </div>
+              @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
+              <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+              @else
+              <img class="img-fluid h-100 w-100" src="{{ Avatar::create($value->title)->toBase64() }}" alt="{{$value->title}}"/>
+              @endif
             </a>
           </div>
-
-        @endforeach
+          <div class="card-body p-3 pt-2">
+            <a href="{{route('student.course.content',$value->id)}}" class="h5">{{$value->title}}</a>
+            <p class="mt-2">{{$value->course_code}}</p>
+            <p class="mt-2 mb-1">By - {{$value->instructors}}</p>
+            @php
+            $per = round($value->total_red_performance_percentage);
+            if($per == 0)
+            {
+              $progress_bar_class = '';
+            }
+            elseif(($per >= 1) && ($per <= 30))
+            {
+              $progress_bar_class = 'progress-bar  bg-danger';
+            }
+            elseif(($per >= 31) && ($per <= 50))
+            {
+              $progress_bar_class = 'progress-bar  bg-warning';
+            }
+            elseif(($per >= 51) && ($per <= 75))
+            {
+              $progress_bar_class = 'progress-bar  bg-info';
+            }
+            elseif(($per > 75))
+            {
+              $progress_bar_class = 'progress-bar  bg-success';
+            }
+            else
+            {
+              $progress_bar_class = 'progress-bar';
+            }
+            @endphp
+            <p class="mb-1 float-end">{{round($value->total_red_performance_percentage)}}% </p>
+            <div class="clearfix"></div>
+            <div class="progress mb-4" style="height: 8px">
+              <div
+                class="{{$progress_bar_class}} w-{{$per}}"
+                role="progressbar"
+                aria-valuenow="25"
+                aria-valuemin="0"
+                aria-valuemax="100"></div>
+            </div>
+          </div>
+        </div>
       </div>
+      @endforeach
     </div>
-    
-    
+  </div>
 </div>
 @endif
-
-
-
-
-
-
-
-
-
 
 @endsection
 

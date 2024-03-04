@@ -126,6 +126,9 @@ function getConfigurationData() {
 		},
 		error: function (err) {
 		// check the err for error details
+		},
+		complete:function(){
+			loadTooltip();
 		}
 	}); // ajax call closing
 }
@@ -158,6 +161,20 @@ function initConfigurationJS()
 		/*Negative Marks*/
 		$('.have-negative-marks').find('input[type="radio"]').on("change",function(){
 			"off"==$(this).val()?$(this).parents(".negative-marks-container").find(".negative-marks").val("").attr("disabled",!0).attr("required",!1):$(this).parents(".negative-marks-container").find(".negative-marks").attr("disabled",!1).attr("required",!0)
+		});
+
+		$('.have-negative-marks').find('input[type="radio"]').on("change",function(){
+			"off"==$(this).val()?$(this).parents(".negative-marks-container").find(".negative-marks").val("").attr("disabled",!0).attr("required",!1):$(this).parents(".negative-marks-container").find(".negative-marks").attr("disabled",!1).attr("required",!0)
+
+		});
+
+		$(".negative-marks").on('keyup', function(e){
+			var negative_val = $(this);
+			var negative_mark = negative_val.val();
+			if(negative_mark < 1 || negative_mark > 100){
+				toastr.error("Enter 0-100 as percentage of marks per question.");
+				negative_val.val("");
+			}
 		});
 
 		/*Partial Marks*/

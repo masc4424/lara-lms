@@ -62,16 +62,24 @@ class RoleController extends Controller
                 {
                   $btn.= '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-action="'.route('role.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                              <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->role_name.'" action="'.route("role.delete",$row->id).'" method="post">
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                        if(permissionCheck('role.edit')){         
+                        $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-action="'.route('role.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                              $btn.= '<div class="dropdown-divider"></div>';
+                        }
+                        if(permissionCheck('role.delete')){          
+                        $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->role_name.'" action="'.route("role.delete",$row->id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>
-                            </div>
+                              </form>';
+                        }
+
+                           $btn.=  '</div>
                           </div>';
-                  $btn.= '<a href="'.route('role.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';          
+                  if(permissionCheck('role.edit')){    
+                    $btn.= '<a href="'.route('role.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';          
+                  }
                 }       
                
                 return $btn;
@@ -1145,15 +1153,38 @@ class RoleController extends Controller
     
   }
 
-  public function updateUserLastlogin(Request $request,$role_id)
+  public function updateUserLastlogin(Request $request,$academic_structure_user_role_id)
   {
+
+   // dd($academic_structure_user_role_id);
+
+    $sur_info=DB::table('adm_trn_academic_structure_user_role as sur')->where('sur.academic_structure_user_role_id',$academic_structure_user_role_id)->first();
+   // dd($sur_info);
+
+
     $user_id =  Auth::User()->id;
 
-    $data = Role::where('id',$role_id)->first()->toArray();
+    $data = Role::where('id',$sur_info->role_id)->first();
+    $user_type = 'op';
+
+    if($data->is_teacher_spacific == 'y')
+    {
+      $user_type = 't';
+    }
+    else if($data->student_specific == 'y')
+    {
+      $user_type = 's';
+    }
+
     
-    $user = User::find($user_id);
-    $user->last_login_role = $data['name'];
-    $user->update();
+    //$user = User::find($user_id);
+
+    //dd(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id]);
+
+    
+    User::where('id',$user_id)->update(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id,'user_type'=>$user_type]);
+
+    //dd();
     Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>$data['name']]));
     return redirect(Route('admin.index'));
   }

@@ -11,7 +11,7 @@
   </li>
 
 
-  @if(permissionCheck(['package.index','package.add','package.edit','All Permission']))
+  @if(permissionCheck(['client.index','All Permission']))
 
   <li class="menu-item {{ Nav::hasSegment('client-index') }}">
     <a href="{{route('client.index')}}" class="menu-link">
@@ -69,7 +69,7 @@
   <li class="menu-item {{ Nav::hasSegment('academic-structure') }}">
     <a href="{{route('academic_structure.group.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-sitemap"></i>
-      <div data-i18n="{{ __('adminstaticword.AcademicStructure') }}">{{ __('adminstaticword.AcademicStructure') }}</div>
+      <div data-i18n="{{ __('adminstaticword.Accounts') }}">{{ __('adminstaticword.Accounts') }}</div>
     </a>
   </li>
   @endif

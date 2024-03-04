@@ -1,6 +1,12 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', $route_list)
-@section('parent_title', $parent_title)
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{ route('bulkimport.index') }}">Bulk Action</a> 
+</li>
+<li class="breadcrumb-item">
+  <a href="{{ route('bulkimport.showimportdata',[$breadcrumbs->module_name,$breadcrumbs->bulk_import_header_id]) }}">{{$parent_title}}</a>
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 
@@ -112,7 +118,7 @@
                 </div>
               </div>
             </div>
-
+{{--
             <div class="col-md-12">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Description') }} </label>
@@ -121,7 +127,9 @@
                 <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="c7" name="c7">{{isset($row) ? $row->c7 : ''}}</textarea>
 
               </div>
-            </div>           
+            </div>
+!--}}
+
           </div>            
         </div>
       </div>

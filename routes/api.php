@@ -47,14 +47,24 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('markCourseMaterialStatus','Api\CourseController@markCourseMaterialStatus');
 		Route::post('updateCourseMaterialProgress','Api\CourseController@updateCourseMaterialProgress');
 		Route::get('getCoursePages','Api\CourseController@getCoursePages');
-		Route::get('getCourseExams','Api\CourseController@getCourseExams');
 
 		/* My Announcement */
 		Route::get('getAnnouncements','Api\AnnouncementController@getAnnouncements');
 
 		/* My Exam/Quiz/Assignment */
-		Route::get('getExaminationDetails','Api\ExaminationController@getExaminationDetails');
+		Route::get('getExaminations','Api\ExaminationController@getExaminations');
+		Route::post('initializeExamination','Api\ExaminationController@initializeExamination');
 		Route::post('saveExamAnswered','Api\ExaminationController@saveExamAnswered');
+		Route::post('saveExamAnsweredFile','Api\ExaminationController@saveExamAnsweredFile');
+		Route::get('getExaminationResult','Api\ExaminationController@getExaminationResult');
+
+		/* Report API */
+		Route::post('getExaminationReport','Api\ReportController@getExaminationReport');
+		Route::post('getCourseReport','Api\ReportController@getCourseReport');
+		Route::post('getExamLeaderboardReport','Api\ReportController@getExamLeaderboardReport');
+		Route::post('getTermReport','Api\ReportController@getTermReport');
+		Route::post('getAttendanceReport','Api\ReportController@getAttendanceReport');
+
 	});
 
 });

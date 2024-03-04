@@ -133,7 +133,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::get('/','StudentController@index')->name('student.index');
             Route::any('/create','StudentController@create')->name('student.create');
             Route::post('/insertstudent','StudentController@store')->name('student.store');
-            Route::any('edit/{id}','StudentController@edit')->name('student.edit'); 
+            Route::any('edit/{id}','StudentController@edit')->name('student.edit');
+
+            Route::any('procedurePasswordChange/{lock_id}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
+
             Route::any('/update/{id}','StudentController@update')->name('student.update');
             Route::any('profile/{id}','StudentController@profile')->name('student.profile');
             Route::any('security/{id}','StudentController@security')->name('student.security');    
@@ -175,7 +178,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/update-permission/{id}','RoleController@permissionUpdate')->name('role.update_permission');
             Route::any('/permissionRemove','RoleController@permissionRemove')->name('role.permissionRemove');
 
-            Route::any('/updateUserLastlogin/{role_id}','RoleController@updateUserLastlogin')->name('role.updateUserLastlogin');
+            Route::any('/updateUserLastlogin/{role_id?}','RoleController@updateUserLastlogin')->name('role.updateUserLastlogin');
 
 
         });
@@ -399,9 +402,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/template','CourseContainExamSetupController@template')->name('course_contain_exam_setup.template');
             
-            Route::any('/edit/{id}/{cid?}/{lid?}','CourseContainExamSetupController@edit')->name('course_contain_exam_setup.edit');
+            Route::any('/edit/{id}/{cid?}/{strid?}','CourseContainExamSetupController@edit')->name('course_contain_exam_setup.edit');
 
-            Route::any('/edit-assignment/{id}/{cid?}/{lid?}','CourseContainExamSetupController@assignmentEdit')->name('course_contain_exam_setup.assignmentEdit');
+            Route::any('/edit-assignment/{id}/{cid?}/{strid?}','CourseContainExamSetupController@assignmentEdit')->name('course_contain_exam_setup.assignmentEdit');
             
             Route::get('/exam-configuration','CourseContainExamSetupController@examConfiguationAjax')->name('course_contain_exam_setup.examConfiguationAjax');
 

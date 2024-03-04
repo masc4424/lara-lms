@@ -1,0 +1,306 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Api\BaseController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
+use Laravel\Passport\Client;
+
+use DB;
+use Validator;
+use App\Models\Api\ReportModel;
+
+class ReportController extends BaseController
+{
+
+	protected $data;
+	private 	$client;
+
+	public function __construct()
+	{
+		$this->data = [];
+		$this->client = Client::find(2);
+	}
+
+	public function getExaminationReport(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'examId' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$studentId = Auth::user()->id;
+				$examId = $request->examId;
+				$reportData = ReportModel::getExaminationReport($examId,$studentId);
+				if($reportData)
+				{
+					$rankLists = [];
+					if(!empty($reportData['rankLists']))
+					{
+						foreach($reportData['rankLists'] as $key => $rankList)
+						{
+							$user_img = (!empty($rankList->user_img) && file_exists(AWS_PATH.'/profile_img/'.$rankList->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$rankList->user_img : NULL;
+							$rankLists[] = [
+								'rank' => ($key+1),
+								'studentName' => $rankList->full_name,
+								'studentImage' => $user_img,
+								'score' => $rankList->get_marks
+							];
+						}
+					}
+					$this->data = [
+						'resultStatus' => !empty($reportData['myRank']) && ($reportData['myRank']->pass_marks < $reportData['myRank']->get_marks) ? 'Pass' : 'Fail',
+						'myRank' => !empty($reportData['myRank']) ? $reportData['myRank']->student_rank : "0",
+						'myScore' => !empty($reportData['myRank']) ? $reportData['myRank']->get_marks : "0",
+						'highestScore' => !empty($reportData['highestRank']) ? $reportData['highestRank']->get_marks : "0",
+						'totalScore' => !empty($reportData['myRank']) ? $reportData['myRank']->total_marks : "0",
+						'maxAttemptQuestions' => !empty($reportData['examInfo']) ? $reportData['examInfo']->max_attempt_question : "0",
+						'passMarks' => !empty($reportData['examInfo']) ? $reportData['examInfo']->pass_marks : "0",
+						'attempted' => !empty($reportData['myRank']) ? $reportData['myRank']->attempted : "0",
+						'correct' => !empty($reportData['myRank']) ? $reportData['myRank']->get_correct : "0",
+						'partiallyCorrect' => !empty($reportData['myRank']) ? $reportData['myRank']->get_pertial_correct : "0",
+						'incorrect' => !empty($reportData['myRank']) ? $reportData['myRank']->get_incorrect : "0",
+						'notAttempted' => (!empty($reportData['examInfo']) && !empty($reportData['myRank'])) ? (string)($reportData['examInfo']->max_attempt_question - $reportData['myRank']->attempted) : "0",
+						'correctPercentage' => (!empty($reportData['examInfo']) && !empty($reportData['myRank'])) ? (string)(round(round(($reportData['myRank']->get_correct*100)/$reportData['examInfo']->max_attempt_question))) : "0",
+						'incorrectPercentage' => (!empty($reportData['examInfo']) && !empty($reportData['myRank'])) ? (string)(round(round(($reportData['myRank']->get_incorrect*100)/$reportData['examInfo']->max_attempt_question))) : "0",
+						'notAttemptedPercentage' => (!empty($reportData['examInfo']) && !empty($reportData['myRank'])) ? (string)(round(round((($reportData['examInfo']->max_attempt_question - $reportData['myRank']->attempted)*100)/$reportData['examInfo']->max_attempt_question))) : "0",
+						'accuracyPercentage' => !empty($reportData['myRank']) ? (string)round(($reportData['myRank']->get_correct*100)/$reportData['myRank']->attempted) : "0",
+						'percentile' => !empty($reportData['myRank']) ? (string)round($reportData['myRank']->get_marks/$reportData['myRank']->total_marks * 100) : "0",
+						'rankLists' => $rankLists 
+					];
+					return $this->sendResponse($this->data,'', 'object');
+				}
+				else
+				{
+					return $this->sendError('No data found', 204);
+				}
+			}
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function getCourseReport(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'programId' => 'required',
+				'termId' => 'required',
+				'courseId' => 'required'
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$studentId = Auth::user()->id;
+				$programId = $request->programId;
+				$termId = $request->termId;
+				$courseId = $request->courseId;
+				$reportData = ReportModel::getCourseReport($studentId,$programId,$termId,$courseId);
+				if($reportData)
+				{
+					$attempted = !empty($reportData['overallRecords']) ? $reportData['overallRecords']->total_number_question - $reportData['overallRecords']->not_attem : NULL;
+					$this->data = [
+						'courseExams' => !empty($reportData['courseExams']) ? $reportData['courseExams'] : NULL,
+						'correctPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->correct_answer*100)/$reportData['overallRecords']->total_number_question))) : "0",
+						'incorrectPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->in_correct_answer*100)/$reportData['overallRecords']->total_number_question))) : "0",
+						'notAttemptedPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->not_attem*100)/$reportData['overallRecords']->total_number_question))) : "0",
+						'accuracyPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->correct_answer*100)/$attempted))) : "0",
+					];
+				}
+			} 
+			return $this->sendResponse($this->data,'', 'object');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function getExamLeaderboardReport(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'programId' => 'required',
+				'termId' => 'required',
+				'courseId' => 'required'
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$studentId = Auth::user()->id;
+				$programId = $request->programId;
+				$termId = $request->termId;
+				$courseId = $request->courseId;
+				$reportData = ReportModel::getExamLeaderboardReport($studentId,$programId,$termId,$courseId);
+				if($reportData)
+				{
+					$examLeaderboardLists = [];
+					if(!empty($reportData['examLeaderboardList']))
+					{
+						foreach($reportData['examLeaderboardList'] as $key => $value)
+						{
+							$examLeaderboardLists[] = [
+								'rank' => ($key+1),
+								'studentName' => $value->full_name,
+								'score' => $value->weightage
+							];
+						}
+					}
+					$this->data = [
+						'myRank' =>  !empty($reportData['myExamLeaderboard']) ? $reportData['myExamLeaderboard']->student_rank : NULL,
+						'myScore' =>  !empty($reportData['myExamLeaderboard']) ? $reportData['myExamLeaderboard']->weightage : NULL,
+						'examLeaderboardList' => $examLeaderboardLists
+					];
+				}
+			} 
+			return $this->sendResponse($this->data,'', 'object');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function getTermReport(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'programId' => 'required',
+				'termId' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$studentId = Auth::user()->id;
+				$programId = $request->programId;
+				$termId = $request->termId;
+				$reportData = ReportModel::getTermReport($studentId,$programId,$termId);
+				if($reportData)
+				{
+					$overAllPercentage = 0;
+					$totalReadPercentage = 0;
+					$totalPercentage = 0;
+					$termReportLists = [];
+					if(!empty($reportData['termReportLists']))
+					{
+						foreach($reportData['termReportLists'] as $key => $value)
+						{
+							$termReportLists[] = [
+								'courseId'	 => $value->course_id,
+								'courseName' => $value->title,
+								'courseCode' => $value->course_code,
+								'courseProgressPercentage' => round($value->total_red_performance_percentage),
+								'contentViewed' => $value->contain_read_count,
+								'totalContent' => $value->total_content,
+								'examGiven' => $value->total_attemp_exam,
+								'totalExam' => $value->total_exam,
+								'quizGiven' => $value->total_attemp_quize,
+								'totalQuiz' => $value->total_quize,
+								'assignmentGiven' => $value->total_attemp_asessment,
+								'totalAssignment' => $value->total_asessment,
+							];
+							$totalReadPercentage = $totalReadPercentage + $value->total_red_performance; 
+  						$totalPercentage = $totalPercentage + $value->total_percentage; 
+						}
+					}
+					if($totalPercentage>0)
+					{
+						$overAllPercentage = $totalReadPercentage * 100 / $totalPercentage;
+					}
+					$this->data = [
+						'overAllPercentage' => round($overAllPercentage),
+						'termReportLists' => $termReportLists
+					];
+				}
+			} 
+			return $this->sendResponse($this->data,'', 'object');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+	public function getAttendanceReport(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'programId' => 'required',
+				'termId' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$studentId = Auth::user()->id;
+				$programId = $request->programId;
+				$termId = $request->termId;
+				$reportData = ReportModel::getAttendanceReport($studentId,$programId,$termId);
+				if($reportData)
+				{
+					$attendanceLists = [];
+					if($reportData['attendanceLists'])
+					{
+						foreach($reportData['attendanceLists'] as $attendance)
+						{
+							$attendanceLists[] = [
+								'courseName' => $attendance->title,
+								'courseCode' => $attendance->course_code,
+								'myAttendance' => $attendance->prasent,
+								'totalClass' => $attendance->total_class,
+								'attendancePercentage' => ($attendance->total_class) ? (string)(round($attendance->prasent*100/$attendance->total_class)) : "0",
+								'requiredAttendancePercentage' => "75"
+							];
+						}
+					}
+					$this->data = [
+						'overallAttendancePercentage' => (!empty($reportData['overallAttendance']) && $reportData['overallAttendance']->total_class) ? (string)(round($reportData['overallAttendance']->prasent*100/$reportData['overallAttendance']->total_class)) : "0",
+						'requiredAttendancePercentage' => "75",
+						'attendanceLists' => $attendanceLists
+					];
+				}
+			} 
+			return $this->sendResponse($this->data,'', 'object');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+}

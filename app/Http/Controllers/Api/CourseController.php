@@ -63,9 +63,11 @@ class CourseController extends BaseController
 		try {
 			$courseId = $request->courseId;
 			$contentId = $request->contentId;
+			$studentId = Auth::User()->id;
 			$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
 			if(!empty($content))
 			{
+				$examStudentAssignedId = NULL;
 				if($content->media_path) {
 					$mimeType = pathinfo(basename($content->media_path), PATHINFO_EXTENSION); // To get extension
 				} else {
@@ -73,6 +75,12 @@ class CourseController extends BaseController
 						$mimeType = 'youtube';
 					} elseif($content->code == 'page') {
 						$mimeType = 'html';
+					} elseif($content->code == 'quiz' || $content->code == 'assignment') {
+						$mimeType = $content->code;
+						if(DB::table('adm_tran_assign_exam_student')->where('examination_id',$content->media_content)->where('student_id',$studentId)->count())
+						{
+							$examStudentAssignedId = DB::table('adm_tran_assign_exam_student')->where('examination_id',$content->media_content)->where('student_id',$studentId)->first('assign_exam_student_id')->assign_exam_student_id;
+						}
 					} else {
 						$mimeType = $content->code;
 					}
@@ -82,6 +90,7 @@ class CourseController extends BaseController
 					'contentType'	=> $content->code,
 					'mimeType' => $mimeType,
 					'content' => ($content->media_content ? $content->media_content : URL::to('/').AWS_PATH_SHOW.'/'.$content->media_path),
+					'examStudentAssignedId' => $examStudentAssignedId,
 					'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
 					'contentRemaining' => (int)$content->remaining_time
 				);
@@ -179,44 +188,6 @@ class CourseController extends BaseController
 				$this->data['lists'][] = array(
 					"title" => $result->title,
 					"content"		=> $result->content
-				);
-			}
-			return $this->sendResponse($this->data,'', 'array');
-		}
-		catch(Exception $e) {   
-			return $this->sendError('Forbidden', 403);
-		}
-	}
-
-	public function getCourseExams(Request $request)
-	{
-		try {
-			$courseId = $request->courseId;
-			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
-			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$results = CourseModel::getCourseExams(Auth::user()->id, $courseId, $page, $limit);
-			$this->data = array();
-			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
-			foreach($results['examLists'] as $result)
-			{
-				$examType = 'exam';
-				if($result->exam_type == 'q')
-				{
-					$examType = 'quiz';
-				}
-				else if($result->exam_type == 'a')
-				{
-					$examType = 'assignment';
-				}
-				$this->data['examLists'][] = array(
-					"examName" => $result->exam_name,
-					"examType" => $examType,
-					"examStart"		=> $result->start_time,
-					"examEnd"		=> $result->end_at,
-					'examDuration' => $result->duration,
-					'examFullMarks' => $result->total_marks,
-					'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
-					'examStatus' => $result->exam_scheduled_status
 				);
 			}
 			return $this->sendResponse($this->data,'', 'array');

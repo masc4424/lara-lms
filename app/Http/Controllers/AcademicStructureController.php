@@ -24,41 +24,207 @@ class AcademicStructureController extends Controller
    * 
   */
   public function group_list(Request $request) {
+    if(!permissionCheck(['academic_structure.index','academic_structure.group.index','academic_structure.level.index','All Permission'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
+
+
+    $this->data['client_name'] = \App\ClientModel::where('client_id',Auth::user()->client_id)->pluck('name')->first();
     if ($request->ajax()) {
-      $academic_group = AcademicGroupModel::where('client_id',Auth::user()->client_id);
-      return DataTables::of($academic_group)
-              ->addIndexColumn()
-              ->addColumn('action', function($row){
-                $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->academic_group_id.'" data-action="'.route('academic_structure.group.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                            <div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_'.$row->academic_group_id.'" data-title="'.$row->name.'" action="'.route("academic_structure.group.delete",$row->academic_group_id).'" method="post">
-														'.csrf_field().'
-														<button type="submit" class="dropdown-item text-danger">Delete</button>
-														</form>
+      $academic_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->get();
+      $html = '';
+
+      $group_id = $request->input('group_id');
+      $client_id = $request->input('client_id');
+      $struct_id = $request->input('struct_id');
+
+      if(($group_id!=null && $client_id!=null && $struct_id!=null)){
+          // $academic_level = AcademicStructModel::get_structures(Auth::user()->client_id,$group->academic_group_id);   dd($academic_level);
+          $academic_level = AcademicStructModel::where('client_id',Auth::user()->client_id)
+                              ->where('academic_group_id',$group_id)
+                              ->where('parent_academic_struct_id',$struct_id)->get();
+          
+          
+          if($academic_level){
+            foreach($academic_level as $k=>$level){//dd($level);
+
+              if($level->parent_academic_struct_id!=0){
+                $subpath = $this->getLevelPath($level->parent_academic_struct_id,'');//dd($subpath);
+              }else{
+                $groupName = AcademicGroupModel::where('academic_group_id',$level->academic_group_id)->pluck('name')->first();
+                $subpath = '/'.$groupName;
+              }
+              
+              
+              $level_count = AcademicStructModel::where('client_id',$client_id)
+                ->where('academic_group_id',$group_id)
+                ->where('parent_academic_struct_id',$level->academic_struct_id)->count();
+
+              $btn_level = '<div class="d-inline-block me-3">
+                    <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+                      <a href="javascript:void(0);" class="dropdown-item item-edit form-open" data-action="'.route('academic_structure.level.update',$level->academic_struct_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.level').'">'.__('adminstaticword.Edit').'</a>
+                      <div class="dropdown-divider"></div>
+                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$level->academic_struct_id.'" data-action="'.route('academic_structure.level.change_status').'" data-inverse-status="'.($level->is_active=='n' ? "y" : "n").'">'.($level->is_active=='n' ? "Active" : "Inactive").'</a>
+                      <div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$level->academic_struct_id.'" data-title="'.$level->name.'" action="'.route("academic_structure.level.delete",$level->academic_struct_id).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>
+                  </div>';
+          //$btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('academic_structure.level.update',$level->academic_struct_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.level').'"><i class="text-primary ti ti-pencil"></i></a>';
+
+              $html .= '<div class="card accordion-item border" id="item_'.$level->academic_group_id.'_'.$level->academic_struct_id.'">
+                          <h2 class="accordion-header d-flex align-items-center">
+                            
+                            <button
+                              type="button"
+                              class="accordion-button px-2 radio-course-structure collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapse'.$level->academic_struct_id.'"
+                              aria-expanded="true" 
+                              data-client-id="'.$level->client_id.'" 
+                              data-group-id="'.$level->academic_group_id.'"                     
+                              data-struct-id="'.$level->academic_struct_id.'" 
+                              data-structure-name="'.$level->name.'">
+                              '.$level->name.' ('.$level_count.')<br>'.$this->data['client_name'].$subpath.'
+                            </button>
+                            <button type="button"
+                              class="btn btn-label-primary btn-sm me-1 form-open level-button"
+                              data-action="'.route('academic_structure.level.create',[$level->academic_group_id]).'"
+                              data-parent-structure="'.$level->academic_struct_id.'" 
+                              data-course-structure="'.$level->academic_struct_id.'"
+                              data-type="all"
+                              data-title="'.__('adminstaticword.New').' '.__('adminstaticword.Level').'">
+                              <i class="ti ti-plus me-1"></i>                        
+                            </button>'.$btn_level.'
+                          </h2>
+                          <div id="collapse'.$level->academic_struct_id.'" class="accordion-collapse collapse">
+                              <div class="accordion-body">
+                                <div class="accordion " id="account_'.$level->academic_group_id.'_'.$level->academic_struct_id.'">
+                                </div>
+                                
+
+                              </div>
                           </div>
                         </div>';
-                if(permissionCheck(['academic_structure_group_edit','All Permission']))
-                {
-                  $btn.= '<a href="'.route('academic_structure.group.update',$row->academic_group_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                }
+              
+            }
+          } 
+      }else{//dd(5);
+        foreach($academic_group as $key=>$group){
+
+          $level_count = AcademicStructModel::where('client_id',Auth::user()->client_id)
+          ->where('academic_group_id',$group->academic_group_id)
+          ->where('parent_academic_struct_id',0)->count();
+          
+          $btn = '<div class="d-inline-block me-3">
+                    <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+                      <a href="javascript:void(0);" data-action="'.route('academic_structure.group.update',$group->academic_group_id).'" class="dropdown-item item-edit form-open" data-title="Edit Group">'.__('adminstaticword.Edit').'</a>
+                      <div class="dropdown-divider"></div>
+                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$group->academic_group_id.'" data-action="'.route('academic_structure.group.change_status').'" data-inverse-status="'.($group->is_active=='n' ? "y" : "n").'">'.($group->is_active=='n' ? "Active" : "Inactive").'</a>
+                      <div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$group->academic_group_id.'" data-title="'.$group->name.'" action="'.route("academic_structure.group.delete",$group->academic_group_id).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>
+                  </div>';
+          // if(permissionCheck(['academic_structure_group_edit','All Permission']))
+          // {
+          //   $btn.= '<a href="'.route('academic_structure.group.update',$group->academic_group_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+          // }
+
+          $html .= '<div class="card accordion-item border" id="item_'.$group->academic_group_id.'_0">
+                      <h2 class="accordion-header d-flex align-items-center">
+                        
+                        <button
+                          type="button"
+                          class="accordion-button px-2 radio-course-structure collapsed"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#collapse'.$group->academic_group_id.'"
+                          aria-expanded="true"                                
+                          data-client-id="'.$group->client_id.'" 
+                          data-group-id="'.$group->academic_group_id.'" 
+                          data-struct-id="0"
+                          data-structure-name="'.$group->name.'" >
+                          '.$group->name.' ('.$level_count.') <br> '.$this->data['client_name'].'
+                        </button>
+                        <button type="button"
+                          class="btn btn-label-primary btn-sm me-1 form-open"
+                          data-action="'.route('academic_structure.level.create',[$group->academic_group_id]).'"
+                          data-parent-structure="'.$group->academic_group_id.'" 
+                          data-course-structure="'.$group->academic_group_id.'"
+                          data-type="all"
+                          data-title="'.__('adminstaticword.New').' '.__('adminstaticword.Level').'"  data-popup="tooltip-custom" data-bs-placement="top">
+                          <i class="ti ti-plus me-1"></i>                        
+                        </button>'.$btn.'
+                      </h2>
+                      <div id="collapse'.$group->academic_group_id.'" class="accordion-collapse collapse">
+                        <div class="accordion-body">
+                          <div class="accordion " id="account_'.$group->academic_group_id.'_0"></div>
+                          
+
+                        </div>
+                      </div>
+                    </div>';
+        }
+      }
+      
+
+      return \Response::json(['html'=>$html]);
+      // return DataTables::of($academic_group)
+      //         ->addIndexColumn()
+      //         ->addColumn('action', function($row){
+      //           $btn = '<div class="d-inline-block">
+      //                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+      //                     <div class="dropdown-menu dropdown-menu-end m-0">
+      //                       <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->academic_group_id.'" data-action="'.route('academic_structure.group.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+      //                       <div class="dropdown-divider"></div>
+      //                       <form class="form-delete" id="form_delete_'.$row->academic_group_id.'" data-title="'.$row->name.'" action="'.route("academic_structure.group.delete",$row->academic_group_id).'" method="post">
+			// 											'.csrf_field().'
+			// 											<button type="submit" class="dropdown-item text-danger">Delete</button>
+			// 											</form>
+      //                     </div>
+      //                   </div>';
+      //           if(permissionCheck(['academic_structure_group_edit','All Permission']))
+      //           {
+      //             $btn.= '<a href="'.route('academic_structure.group.update',$row->academic_group_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+      //           }
                 
 
 
-                return $btn;
-              })
-              ->rawColumns(['action'])
-              ->make(true);
+      //           return $btn;
+      //         })
+      //         ->rawColumns(['action'])
+      //         ->make(true);
+      
     } else {
      
-      return view(view_admin.'.academic_structure.index');
+      
+      $this->data['total_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->count();
+      return view(view_admin.'.academic_structure.index', $this->data);
       // $this->data['rows'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->get();
       // return view('admin.academic_structure.group.index', $this->data);
     }
   }
 
+  public function getLevelPath($parent_id,$path){//echo $parent_id.'@';
+    //$path = '';
+    $getLevel = AcademicStructModel::where('academic_struct_id',$parent_id)->first();
+    if($getLevel){//echo 'aaa';
+      $path ='/'.$getLevel->name.$path;
+      return $this->getLevelPath($getLevel->parent_academic_struct_id,$path);
+      return $path;
+    }
+
+    if(!$getLevel){return $path;}
+    //echo 'bb';
+    //echo $path;die;
+    //return $path;
+  }
   /**
    * Create new group
    *
@@ -94,7 +260,22 @@ class AcademicStructureController extends Controller
           $id = $data->academic_group_id;
           // dd($id);
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.AcademicStructure')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name]),'readnotification_url'=>route('academic_structure.group.update',$id)]);
+
+          $resData = array(
+            'type'=>'account',
+            'job' =>'add',
+            'client_id'=>$data->client_id,
+            'group_id'=>$data->academic_group_id,
+            'struct_id'=>0,
+            'name'=>$data->name,
+            'is_active'=>($data->is_active=='n' ? "y" : "n"),
+            'create_route'=>route('academic_structure.level.create',[$data->academic_group_id]),
+            'edit_route'=>route('academic_structure.group.update',$data->academic_group_id),
+            'status_route'=>route('academic_structure.group.change_status'),
+            'delete_route'=>route("academic_structure.group.delete",$data->academic_group_id)
+          );
+
+          return \Response::json(['status' => 'true','data'=>$resData, 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Account')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name]),'readnotification_url'=>route('academic_structure.group.update',$id)]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -143,7 +324,21 @@ class AcademicStructureController extends Controller
           $input['is_active'] = isset($request->is_active) ? 'y' : 'n';
           $data->update($input);
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.AcademicStructure')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
+
+          $resData = array(
+            'type'=>'account',
+            'job' =>'edit',
+            'client_id'=>$data->client_id,
+            'group_id'=>$data->academic_group_id,
+            'struct_id'=>0,
+            'name'=>$data->name,
+            'is_active'=>($data->is_active=='n' ? "y" : "n"),
+            'create_route'=>route('academic_structure.level.create',[$data->academic_group_id]),
+            'edit_route'=>route('academic_structure.group.update',$data->academic_group_id),
+            'status_route'=>route('academic_structure.group.change_status'),
+            'delete_route'=>route("academic_structure.group.delete",$data->academic_group_id)
+          );
+          return \Response::json(['status' => 'true','data'=>$resData, 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Account')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -151,9 +346,12 @@ class AcademicStructureController extends Controller
         }
       } 
     } else {
-      $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.AcademicStructure');
+      $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Account');
       $this->data['row'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('academic_group_id',$id)->first();
-      return view(view_admin.'.academic_structure.form', $this->data);
+      $formHtml = view(view_admin.'.academic_structure.form_popup', $this->data)->render();
+      
+      return \Response::json(['html'=>$formHtml, 'action'=>route('academic_structure.group.update', $id)]);
+      //return view(view_admin.'.academic_structure.form', $this->data);
     }
   }
 
@@ -168,7 +366,7 @@ class AcademicStructureController extends Controller
 					$old_data = $data;
 					$data->delete();
 					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.AcademicStructure')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+					return \Response::json(['status' => 'true','group_id'=>$old_data->academic_group_id,'struct_id'=>0, 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Account')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   
 			catch(Exception $e) {   
 					DB::rollback(); 
@@ -198,7 +396,7 @@ class AcademicStructureController extends Controller
             $data->is_active = $request->status;
             $data->save();
             DB::commit();
-            $status_change = ['module'=>__('adminstaticword.AcademicStructure'),'title'=>$data->name];
+            $status_change = ['module'=>__('adminstaticword.Account'),'title'=>$data->name];
             return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
           }   
           catch(Exception $e) {   
@@ -289,7 +487,23 @@ class AcademicStructureController extends Controller
           $data = AcademicStructModel::create($input);
           $data->save();
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+
+          $resData = array(
+            'type'=>'level',
+            'jod'=>'add',
+            'client_id'=>$data->client_id,
+            'group_id'=>$data->academic_group_id,
+            'struct_id'=>$data->academic_struct_id,
+            'parent_id'=>$data->parent_academic_struct_id,
+            'name'=>$data->name,
+            'is_active'=>($data->is_active=='n' ? "y" : "n"),
+            'create_route'=>route('academic_structure.level.create',[$data->academic_group_id]),
+            'edit_route'=>route('academic_structure.level.update',$data->academic_struct_id),
+            'status_route'=>route('academic_structure.level.change_status'),
+            'delete_route'=>route("academic_structure.level.delete",$data->academic_group_id)
+          );
+
+          return \Response::json(['status' => 'true','data'=>$resData, 'success'=> trans('flash.Added',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         } catch(Exception $e) { 
           DB::rollback(); 
           return back();
@@ -342,7 +556,22 @@ class AcademicStructureController extends Controller
           $input['updated_by'] = Auth::User()->id;
           $data->update($input);
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
+
+          $resData = array(
+            'type'=>'level',
+            'job' =>'edit',
+            'client_id'=>$data->client_id,
+            'group_id'=>$data->academic_group_id,
+            'struct_id'=>$data->academic_struct_id,
+            'parent_id'=>$data->parent_academic_struct_id,
+            'name'=>$data->name,
+            'is_active'=>($data->is_active=='n' ? "y" : "n"),
+            'create_route'=>route('academic_structure.level.create',[$data->academic_group_id]),
+            'edit_route'=>route('academic_structure.level.update',$data->academic_struct_id),
+            'status_route'=>route('academic_structure.level.change_status'),
+            'delete_route'=>route("academic_structure.level.delete",$data->academic_group_id)
+          );
+          return \Response::json(['status' => 'true','data'=>$resData, 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
 
         }
         catch(Exception $e) {
@@ -368,9 +597,9 @@ class AcademicStructureController extends Controller
 			try {
 					$data = AcademicStructModel::findOrFail($id);
 					$old_data = $data;
-					//$data->delete();
+					$data->delete();
 					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+					return \Response::json(['status' => 'true','group_id'=>$old_data->academic_group_id,'struct_id'=>$old_data->academic_struct_id, 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   
 			catch(Exception $e) {   
 					DB::rollback(); 

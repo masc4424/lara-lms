@@ -10,6 +10,7 @@ use Laravel\Passport\Client;
 
 use DB;
 use App\Models\Api\RoutineModel;
+use App\Models\Api\ExaminationModel;
 
 class HomeController extends BaseController
 {
@@ -101,33 +102,8 @@ class HomeController extends BaseController
 									})
 					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
 					->orderBy('t.start_date','asc')
+					->groupBy('raw_data.term_id')
 					->get();
-			//dd($result);
-			//=======ROW Query=========//
-			/*SELECT
-				p.name as programName,
-				raw_data.program_id,    
-				raw_data.term_id,
-				t.term_name as termsName,
-				t.start_date as sessionStartDate,
-				t.end_date as sessionEndDate
-			FROM
-				adm_mst_program AS p
-			JOIN(
-				SELECT c.*
-				FROM
-					`courses` AS c
-				JOIN adm_tran_course_student AS cs
-				ON
-					c.id = cs.course_id AND cs.user_id = 147
-			) AS raw_data
-			ON
-				raw_data.program_id = p.program_id
-			JOIN adm_trn_term AS t
-			ON
-			t.term_id = raw_data.term_id;*/
-
-			//========================//
 
 			$grouped = $result->groupBy('program_id')->map(function ($items) 
 			{
@@ -165,12 +141,13 @@ class HomeController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$isComplete = "no";
 			$programId = $request->programId;
 			$termId = $request->termId;
 			$page = $request->has('page') ? $request->get('page') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
-			$result = RoutineModel::getClassDetails(Auth::user()->id, $isComplete, $termId, $programId, $page, $limit);
+			$keyword = NULL;
+			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
+			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $programId, $page, $limit, $keyword, $isComplete);
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{
@@ -239,55 +216,42 @@ class HomeController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$programId = $request->programId;
-			$termId = $request->termId;
-			$data = [
-					"pendingAssignments" => [
-						[
-							"id" => "",
-							"assignmaneName" => "Submission Physics",
-							"assignDate" => "2023-06-26T07:16:06.000000Z",
-							"dueDate" => "2023-06-26T07:16:06.000000Z",
-							"programName" => "Msc",
-							"termName" => "2023",
-							"courseName" => "Msc in physics"
-						],
-						[
-							"id" => "",
-							"assignmaneName" => "Submission Physics",
-							"assignDate" => "2023-06-26T07:16:06.000000Z",
-							"dueDate" => "2023-06-26T07:16:06.000000Z",
-							"programName" => "Msc",
-							"termName" => "2023",
-							"courseName" => "Msc in physics"
-						]
-					],
-					"pendingQuiz" => [
-					[
-						"id" => "",
-						"quizName" => "Monthly Quiz II",
-						"assignDate" => "2023-06-26T07:16:06.000000Z",
-						"dueDate" => "2023-06-26T07:16:06.000000Z",
-						"programName" => "Msc",
-						"termName" => "2023",
-						"courseName" => "Msc in physics",
-						"status" => "Started",
-						"completedPercentage" => "10"
-					],
-					[
-						"id" => "",
-						"quizName" => "Monthly Quiz II",
-						"assignDate" => "2023-06-26T07:16:06.000000Z",
-						"dueDate" => "2023-06-26T07:16:06.000000Z",
-						"programName" => "Msc",
-						"termName" => "2023",
-						"courseName" => "Msc in physics",
-						"status" => "Started",
-						"completedPercentage" => "10"
-					]
-				]
-			];
-			$this->data = $data;
+			$programId = $request->has('programId') ? $request->get('programId') : NULL;
+			$termId = $request->has('termId') ? $request->get('termId') : NULL;
+			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
+			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 20;
+			$results = ExaminationModel::getExaminations(Auth::user()->id, $programId, $termId, $courseId, $page, $limit);
+			$this->data = array();
+			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
+			foreach($results['examLists'] as $result)
+			{
+				if($result->exam_scheduled_status=='yet_to_start')
+				{
+					$examTypeName = 'Exam';
+					if($result->exam_type == 'q')
+					{
+						$examTypeName = 'Quiz';
+					}
+					else if($result->exam_type == 'a')
+					{
+						$examTypeName = 'Assignment';
+					}
+					$this->data['examLists'][] = array(
+						"examId" => $result->examination_id,
+						"examStudentAssignedId" => $result->assign_exam_student_id,
+						"examName" => $result->exam_name,
+						"examType" => $result->exam_type,
+						"examTypeName" => $examTypeName,
+						"examStart"		=> $result->start_time,
+						"examEnd"		=> $result->end_at,
+						'examDuration' => $result->duration,
+						'examFullMarks' => $result->total_marks,
+						'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
+						'examStatus' => $result->exam_scheduled_status
+					);
+				}
+			}
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
@@ -296,7 +260,8 @@ class HomeController extends BaseController
 	}
 
 
-	public function courseList(Request $request){
+	public function courseList(Request $request)
+	{
 		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
@@ -311,7 +276,8 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 20;			
 
 			$courses = DB::table('adm_tran_course_student as course_students')->select(        
-					'courses.*',				
+					'courses.*',
+					DB::raw('p.name AS program_name'),				
 					DB::raw('COUNT(course_contents.course_content_id) AS total_content'),
 					DB::raw('COUNT(course_contents.course_content_id) * 100 AS total_percentage'),
 					DB::raw('COUNT(course_student_performances.course_student_performance_id) AS contain_read_count'),
@@ -323,6 +289,7 @@ class HomeController extends BaseController
 				)
 				->join('users','course_students.user_id','users.id')
 				->join('courses', 'course_students.course_id', '=', 'courses.id')
+				->join('adm_mst_program as p', 'p.program_id', '=', 'courses.program_id')
 				->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
 				->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
 					$join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
@@ -398,6 +365,7 @@ class HomeController extends BaseController
 								"is_elective_course" => $val->is_elective_course,
 								"course_code" => $val->course_code,
 								"course_title" => $val->title,
+								"program_name" => $val->program_name,
 								"total_content" => $val->total_content,
 								"total_percentage" => $val->total_percentage,
 								"contain_read_count" => $val->contain_read_count,
@@ -443,7 +411,5 @@ class HomeController extends BaseController
 			return $this->sendError('Forbidden', 403);
 		}
 	}
-
-
 
 }

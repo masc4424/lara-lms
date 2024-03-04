@@ -75,6 +75,7 @@ use Carbon\Carbon;
                       <th>Status</th>
                       <th>Time</th>
                       <th>Section</th>
+                      <th>Location</th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -113,7 +114,13 @@ use Carbon\Carbon;
                       
                       <td>
                         <div>{{$value->se_name}}</div>
-                        <small class="text-muted">{{$value->location}}</small>
+                       </td>
+                       <td>
+                      @if($value->location != "")
+                        <div><small class="text-muted">{{$value->location}}</small></div>
+                      @else
+                        <div><span>--</span></div>
+                      @endif
                       </td>
                    
 
@@ -136,7 +143,7 @@ use Carbon\Carbon;
                          <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
                         @else
 
-                         <a class="btn btn-info btn-sm waves-effect waves-light " href="javascript::void(0)" style="float: right">View Recording</a>
+                         <a class="badge bg-label-primary me-1" href="javascript::void(0)" style="float: right">View Recording</a>
 
                          @endif
                       </td>

@@ -264,6 +264,7 @@ class StudentExaminationController extends Controller
         Session::put('exam_session',$exam_session);
         $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
                                         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
+       
         //dd($exam_settings->toArray());
         $examination_question_groups = StudentExaminationModel::get_examination_question_group($exam_session['assign_exam_student_id']);
         $examination_questions = StudentExaminationModel::prepare_examination_questions($student_id,$exam_session['assign_exam_student_id']);
@@ -310,7 +311,7 @@ class StudentExaminationController extends Controller
 
 
             //return view('front.exam_paper_no_section',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
-
+            
             return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload'));
         }
     }
@@ -516,8 +517,9 @@ class StudentExaminationController extends Controller
         }
     }
 
-    public function end_exam()
+    public function end_exam(Request $request)
     {
+        
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
         $this->save_time_elapsed($exam_session);
@@ -525,11 +527,26 @@ class StudentExaminationController extends Controller
         $assign_exam_student_id = $exam_session['assign_exam_student_id'];
         AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['end_at'=>$current_datetime]);
         $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)->first(['result_publish_type'])->result_publish_type;
+        
+        
         if($result_publish_type == 'i') {
             ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
             AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['is_result_publish'=>'y']);
+            //return redirect()->route('myexams.result',$assign_exam_student_id);
+            
+            $data['redirect_url'] = route('myexams.result',$assign_exam_student_id);
+            $data['publish_type'] = "i";
+
+
+        } else {
+
+            $data['redirect_url'] = route('myexams.show');
+            $data['publish_type'] = "ba";
+            $data['message'] = "Please come back once result is published by Admin!";            
         }
-        return redirect()->route('myexams.result',$assign_exam_student_id);
+
+        return Response::json($data);
+        
     }
 
     public function exam_result($assign_exam_student_id)
@@ -757,6 +774,110 @@ class StudentExaminationController extends Controller
             $this->data['question_details'] = $question_details;
 
             return view('front.question_paper_template.offline_paper_word',$this->data);
+
+            //return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
+            
+        }
+
+
+        else if($type == 'doc_con_img')
+        {
+
+
+            $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+
+
+
+
+
+
+            $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+
+           
+            $section_details = array();
+            $sl_no=array();
+            $off_line_question_lebel_id=array();
+            $question_details = array();
+            // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+            {
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
+                {
+                    
+                    $section_details[$key]= $examination_question_groups_val;
+
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+                     
+                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+
+                        //dd($ecd_question);
+                        foreach($ecd_question as $key1=>$row_val)
+                        {
+
+
+                            //dd($row_val);
+                            
+                            $sl_no[$key][$row_val->off_line_question_sl_id] = [
+                            'sl_no'=>$row_val->sl_no,
+                            'question_sl_txt'=>$row_val->question_sl_txt,
+                            'marks_division'=>$row_val->marks_division,
+                            'total_marks'=>$row_val->total_marks,
+
+                            'off_line_question_sl_id' => $row_val->off_line_question_sl_id   
+                            ];
+
+
+
+                            $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id] = [
+
+                                'lebel_order_no'=>$row_val->lebel_order_no,
+                                'lebel_txt'=>$row_val->lebel_txt,
+                                'lql_marks_division'=>$row_val->lql_marks_division,
+                                'lql_total_marks'=>$row_val->lql_total_marks,
+                                'add_on_opt'=>$row_val->add_on_opt,
+                                'off_line_question_lebel_id'=>$row_val->off_line_question_lebel_id
+
+                            ];
+
+                            if($row_val->paragraph_contain_id){
+
+                                $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = $row_val->contain;
+
+                            }
+                            else
+                            {
+                                 $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = null;
+                            }
+
+                            $question_details[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id][] = $row_val;
+
+                        }
+
+
+
+
+                    }
+                               
+                }
+            }
+            
+
+            
+            $this->data['section_details']=$section_details;
+            $this->data['sl_no']=$sl_no;
+            $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
+            $this->data['question_details'] = $question_details;
+
+            //return view('front.question_paper_template.offline_paper_word',$this->data);
+
+            return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
             
         }
 

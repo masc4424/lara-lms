@@ -2,11 +2,12 @@
 
 //Datatable
 $(function () {
-  var dt_ajax_table = '.datatables-ajax';
+  
+  // var dt_ajax_table = '.datatables-ajax';
 
-  if (dt_ajax_table.length>0) {
-    loadDT(dt_ajax_table, config_2);
-  }
+  // if (dt_ajax_table.length>0) {
+  //   loadDT(dt_ajax_table, config_2);
+  // }
 
   // Change Status
   $(document).on('click', '.change-status', function() {
@@ -22,13 +23,18 @@ $(function () {
         type:"post",
         url: ajaxUpdateStatusUrl,
         dataType : "json",
+        context: this,
         data: {id:id,status:status},
         success:function(response){
           if(response.error) {
             toastr.error(response.error);
           } else { 
             toastr.success(response.success);
-            loadDT(dt_ajax_table, config_2);
+            //loadDT(dt_ajax_table, config_2);
+            var nstatus = ($(this).attr('data-inverse-status')=='y'?'n':'y');
+            var ntext = ($(this).attr('data-inverse-status')=='y'?'Inactive':'Active');
+            $(this).attr('data-inverse-status',nstatus);
+            $(this).text(ntext);
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -74,7 +80,8 @@ $(function () {
               buttonsStyling: false
             });
           } else {
-            loadDT(dt_ajax_table, config_2);
+            loadAccount(response.data);
+            //loadDT(dt_ajax_table, config_2);
             Swal.fire({
               title: response.success,
               text:  response.success_details,
@@ -134,6 +141,9 @@ $(function () {
       },
       academic_type_id: {
         required: true,
+      },
+      description:{
+        required: true,
       }
     },
     messages: {
@@ -145,6 +155,9 @@ $(function () {
       },
       academic_type_id: {
         required: "Please choose one type",
+      },
+      description:{
+        required: "Please enter description",
       }
     },
     errorElement: 'span',
@@ -159,6 +172,57 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  function loadAccount(data){
+    console.log(data.client_id);
+    var csrf = document.querySelector('meta[name="csrf-token"]').content;
+    var resHtml ='<div class="card accordion-item border" id="item_'+data.group_id+'_'+data.struct_id+'">'+
+    '<h2 class="accordion-header d-flex align-items-center">'+
+      
+      '<button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse'+data.struct_id+'" aria-expanded="true"  data-client-id="'+data.client_id+'"  data-group-id="'+data.group_id+'"     data-struct-id="'+parseInt(data.struct_id)+'"  data-structure-name="'+data.name+'"> '+data.name+'</button>'+
+      '<button type="button" class="btn btn-label-primary btn-sm me-1 form-open" data-action="'+data.create_route+'" data-parent-structure="'+data.struct_id+'"  data-course-structure="'+data.struct_id+'" data-type="all" data-title="New level"> <i class="ti ti-plus me-1"></i></button>'+
+      '<div class="d-inline-block me-3">'+
+          '<a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>'+
+          '<div class="dropdown-menu dropdown-menu-end m-0">'+
+            '<a href="javascript:void(0);" class="dropdown-item item-edit form-open" data-action="'+data.edit_route+'" data-title="Edit Level">Edit</a>'+
+            '<div class="dropdown-divider"></div>'+
+            '<a href="javascript:;" class="dropdown-item change-status" data-id="'+data.group_id+'" data-action="'+data.status_route+'" data-inverse-status="'+(data.is_active=='n' ? "y" : "n")+'">'+(data.is_active=='n' ? "Active" : "Inactive")+'</a>'+
+            '<div class="dropdown-divider"></div>'+
+            '<form class="form-delete" id="form_delete_'+data.struct_id+'" data-title="'+data.name+'" action="'+data.delete_route+'" method="post">'+
+            '<input type="hidden" name="_token" value="' + csrf + '">'+
+            '<button type="submit" class="dropdown-item text-danger">Delete</button>'+
+            '</form>'+
+          '</div>'+
+        '</div>'+
+    '</h2>'+
+    '<div id="collapse'+data.struct_id+'" class="accordion-collapse collapse">'+
+        '<div class="accordion-body">'+
+          '<div class="accordion " id="account_'+data.group_id+'_'+data.struct_id+'">'+
+  
+          '</div>'+
+          
+  
+        '</div>'+
+      '</div>'+
+  '</div>';
+
+    if(data.type=='account'){
+      if(data.job =='add'){
+        $('#account'+data.struct_id).append(resHtml);
+      }else{console.log(data.group_id,data.struct_id);
+        $('#item_'+data.group_id+'_'+data.struct_id).replaceWith(resHtml);
+      }
+      
+    }else{
+      if(data.job =='add'){
+        $('#account_'+data.group_id+'_'+data.parent_id).append(resHtml);
+      }else{
+        $('#item_'+data.group_id+'_'+data.struct_id).replaceWith(resHtml);
+      }
+    }
+    
+  }
+
 
   // Get Form
   $(document).on('click', '.form-open', function() {
@@ -229,7 +293,8 @@ $(function () {
             if(response.error) {
               toastr.error(response.error);
             } else {
-              loadDT(dt_ajax_table, config_2);
+              $('#item_'+response.group_id+'_'+response.struct_id).remove();
+              //loadDT(dt_ajax_table, config_2);
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,
@@ -248,5 +313,54 @@ $(function () {
       }
     });    
   });
+
+
+  //Aivie Ladge 20.02.2024
+
+  
+  initDataList().then(
+    function(resHtml) {
+      $('#account0').html(resHtml);
+    }
+  );
+
+  $(document).on('click', '.radio-course-structure', function() {
+    var thisObj = $(this);
+    var groupId = parseInt($(this).data('group-id'));
+    var clientId = parseInt($(this).data('client-id'));
+    var structId = parseInt($(this).data('struct-id'));
+    initDataList(groupId, clientId, structId).then(
+      function(resHtml) {
+        thisObj.find('.fa').toggleClass('fa-folder-open-o');
+        $('#account_'+groupId+'_'+structId).html(resHtml);
+      }
+    );
+  });
+
+  async function initDataList(groupId='', clientId='', structId='')
+{
+
+  if((groupId!='' && clientId!='')){
+    var ajaxUrl = APP_URL+"/academic-structure?group_id="+groupId+"&client_id="+clientId+"&struct_id="+structId;
+  }else{
+    var ajaxUrl = APP_URL+"/academic-structure";
+  }
+  
+  return new Promise(function(resolve, reject) {
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxUrl,
+      success:function(data){
+        resolve(data.html);
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        Swal.fire({title: 'Error!', text: errorThrown, icon: 'warning', confirmButtonText: 'Ok'})
+      }
+    });
+  }); 
+}
 
 });

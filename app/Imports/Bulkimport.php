@@ -50,7 +50,8 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c5' => trim($row['email']),
             'c6' => trim($row['mobile']),
             'c7' =>  date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
-            'c9' => trim($row['employee_id']),
+            'c8' => trim($row['employee_id']),
+            'c9' => trim($row['role']),
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
             ]);
@@ -149,7 +150,10 @@ class Bulkimport implements ToModel,WithHeadingRow
             $per_info=DB::table('adm_tran_bulk_question_tagging')->where('bulk_import_header_id',$per_info->bulk_import_header_id)->first();
 
 
-            if($per_info->question_type_id == 1)
+            $question_type_info_data = DB::table('adm_mst_question_type_label')->where('question_type_label_id',$per_info->question_type_id)->first();
+
+
+            if($question_type_info_data->question_type_id == 1)
             {
 
                 return new Bulkimportdetail([
@@ -169,7 +173,7 @@ class Bulkimport implements ToModel,WithHeadingRow
                 ]);
 
             }
-            else if($per_info->question_type_id == 2)
+            else if($question_type_info_data->question_type_id == 2)
             {
 
                 return new Bulkimportdetail([
@@ -193,7 +197,7 @@ class Bulkimport implements ToModel,WithHeadingRow
 
             }
            
-            else if($per_info->question_type_id == 5)
+            else if($question_type_info_data->question_type_id == 5)
             {
 
                 return new Bulkimportdetail([
@@ -211,7 +215,7 @@ class Bulkimport implements ToModel,WithHeadingRow
                 ]);
 
             }
-            else if($per_info->question_type_id == 6)
+            else if($question_type_info_data->question_type_id == 6)
             {
 
                 return new Bulkimportdetail([
@@ -224,7 +228,7 @@ class Bulkimport implements ToModel,WithHeadingRow
                 ]);
 
             }
-            else if($per_info->question_type_id == 7)
+            else if($question_type_info_data->question_type_id == 7)
             {
 
                 return new Bulkimportdetail([

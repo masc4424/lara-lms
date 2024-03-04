@@ -108,7 +108,12 @@ $client_info = App\ClientModel::getPerInfo();
         position: absolute !important;
       }
     </style>
-
+    <style type="text/css">
+      .app-brand-logo.demo img {
+  width: 40px;
+  height: auto;
+}
+    </style>
     @yield('stylesheets')
   </head>
 
@@ -125,14 +130,14 @@ $client_info = App\ClientModel::getPerInfo();
 
                 @if($client_info->logo_1)
 
-                <img title="{{ $project_title }}" src="{{ url('lms_media/client_logo/'.$client_info->logo_1) }}" alt="{{ $project_title }}"/>
+                <img title="{{ $project_title }}" src="@if($client_info->logo_1) {{ url('lms_media/client_logo/'.$client_info->logo_1) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
 
                 @else
-                <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo_mini) }}" alt="{{ $project_title }}"/>
+                <img title="{{ $project_title }}" src="@if($client_info->logo_1) {{ url('lms_media/client_logo/'.$client_info->logo_1) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
 
                 @endif
               </span>
-              <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_1) {{ url('lms_media/client_logo/'.$client_info->logo_1) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" style="height: 65px;" /></span>
+              <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_1) {{ url('lms_media/client_logo/'.$client_info->logo_1) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
 
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -180,7 +185,7 @@ $client_info = App\ClientModel::getPerInfo();
                 @if($roll)
                 <ul class="navbar-nav flex-row align-items-center roll-nav">
                    <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                     {{Auth::user()->last_login_role}}
+                     Select Account & Role
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
                     @php
@@ -191,9 +196,9 @@ $client_info = App\ClientModel::getPerInfo();
                         $cou++;
                         @endphp                     
                           <li>
-                            <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->id)}}">
+                            <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
                               <span class="align-middle">
-                                {{ $roll_val->name}}
+                                {{ $roll_val->ac_name}} - {{ $roll_val->role_name}}
                               </span>
                             </a>
                           </li>

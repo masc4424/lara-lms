@@ -7,7 +7,7 @@ use DB;
 
 class RoutineModel extends Model
 {
-    public static function getClassDetails($user_id, $isComplete, $termId=NULL, $programId=NULL, $page, $limit)
+    public static function getClassDetails($user_id, $termId=NULL, $programId=NULL, $page, $limit, $keyword = NULL, $isComplete='no')
     {
         $data['total_record'] = 0;
         $data['classDetails'] = array();
@@ -30,22 +30,32 @@ class RoutineModel extends Model
                             })
                             ->orWhereNull('cs.course_id');
                     })
-                    ->where('cs.user_id',$user_id);
-        // if($termId) 
-        // {
-        //     $classes = $classes->where('routine_head.term_id',$termId);
-        // }
-        // if($programId) 
-        // {
-        //     $classes = $classes->where('routine.program_id',$programId);
-        // }
+                    ->where('cs.user_id',$user_id); 
+        if($termId) 
+        {
+            $classes = $classes->where('routine_head.term_id',$termId);
+        }
+        if($programId) 
+        {
+            $classes = $classes->where('routine.program_id',$programId);
+        }
         if($isComplete == 'yes')
         {
             $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
         }
         else
         {
-            $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.start_time) >= Now()");
+            $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) >= Now()");
+        }
+
+        if($keyword)
+        {
+            $classes = $classes->where(function($condition) use ($keyword) {
+                $condition->where('program.name', 'like', '%'.$keyword.'%')
+                    ->orWhere('courses.title', 'like', '%'.$keyword.'%')
+                    ->orWhere('routine.location', 'like', '%'.$keyword.'%')
+                    ->orWhere('u.fname', 'like', '%'.$keyword.'%');
+            });
         }
         
         $classes = $classes->selectRaw("
@@ -69,7 +79,6 @@ class RoutineModel extends Model
 
         $classes = $classes->limit($limit)->offset(($page - 1) * $limit);
         $data['classes'] = $classes->get();
-        //dd($data);
         return $data;
     }
 

@@ -6,11 +6,15 @@
 onlineExam = new function() {
   this.examConfig = $('#exam_panel').data('exam-type'),
   this.examPaused = $('#exam_panel').data('paused'),
+  this.isNavigation = $('#exam_panel').data('qnavigation'),
   this.qtnCurrent = '';
   this.qtnCurrentGroup = '';
   this.qtnCurrentType = '';
   this.qtnTotal = $(".exam_question_container").length,
   this.lastVisitedQuestion = [],
+  this.unlockedGroup = [],
+  this.firstVisitedGroup = '';
+  this.lastVisitedGroup = '';
   this.btnSaveSection = '.btn-save-section',
   this.sectionalInterval = '';
 
@@ -91,6 +95,10 @@ onlineExam = new function() {
     {
       onlineExam.startTimer();
       onlineExam.startSectionalTimer();
+      var qtnCurrentGroup = $('.exam_question_container.active').data('question-group');
+      this.unlockedGroup.push(qtnCurrentGroup);
+      this.firstVisitedGroup = qtnCurrentGroup;
+      this.lastVisitedGroup = qtnCurrentGroup;
       onlineExam.checkVisitedQuestion();
     }
     else {
@@ -112,7 +120,10 @@ onlineExam = new function() {
       if(hours>10) onlineExam.htmlElement.examTimerContainer.html('');
       setTimeout(function(){ 
         onlineExam.saveAnswer().then(
-          function(value) {sessionStorage.setItem("isExamStart", "n"); window.location.href = APP_URL+'/end-exam';}
+          function(value) {sessionStorage.setItem("isExamStart", "n"); 
+            //window.location.href = APP_URL+'/end-exam';
+            onlineExam.examProcess();
+          }
         );
       }, delay);
       setInterval(function() {
@@ -161,8 +172,8 @@ onlineExam = new function() {
     this.lastVisitedQuestion[this.qtnCurrentGroup] = this.qtnCurrent;
     if(this.examConfig == 'st')
     {
-      var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
-      var gql = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:last").data('question-id');
+      var gqf = $("#subject-group-"+this.firstVisitedGroup).find(".exam_question_container:first").data('question-id');
+      var gql = $("#subject-group-"+this.lastVisitedGroup).find(".exam_question_container:last").data('question-id');
       if(this.qtnCurrent==gqf) {
         this.htmlElement.btnPrev.prop('disabled',true);
         this.htmlElement.btnNext.prop('disabled',false);
@@ -209,7 +220,11 @@ onlineExam = new function() {
         onlineExam.startSectionalTimer();
       } else {
         onlineExam.saveAnswer().then(
-          function(value) {sessionStorage.setItem("isExamStart", "n"); window.location.href = APP_URL+'/end-exam'; }
+          function(value) {sessionStorage.setItem("isExamStart", "n"); 
+            //window.location.href = APP_URL+'/end-exam'; 
+            onlineExam.examProcess();
+          
+          }
         );
       }
     }
@@ -498,12 +513,49 @@ onlineExam = new function() {
           /* Read more about isConfirmed, isDenied below */
           if (result.isConfirmed) {
             sessionStorage.setItem("isExamStart", "n");
-            window.location.href = APP_URL+'/end-exam';
+            //window.location.href = APP_URL+'/end-exam';
+            onlineExam.examProcess();
           }
         })
       }
     );
   }
+
+  this.examProcess = function (){
+    $.ajax({
+        url: APP_URL+'/end-exam',
+        headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+        type: 'GET',
+        dataType: 'JSON',
+        success: function (data) {
+          if(data.publish_type == "ba"){
+              Swal.fire({
+                title: 'Success!',text: data.message, icon: 'success',showCancelButton: false,confirmButtonText: 'Back',cancelButtonText: 'No'
+              }).then((result) => {
+                /* Read more about isConfirmed, isDenied below */
+                if (result.isConfirmed) {
+                  window.location.href = data.redirect_url;
+                }
+              })
+
+              var timeleft = 10;
+              var redirectTimer = setInterval(function(){
+                if(timeleft <= 0){
+                  clearInterval(redirectTimer);
+                  window.location.href = data.redirect_url;
+                }
+                timeleft -= 1;
+              }, 1000);
+
+              
+          } else {
+            window.location.href = data.redirect_url;
+          }
+        }
+      })
+  }
+
+
 }
 
 $(document).ready(function() {
@@ -547,10 +599,12 @@ $(document).on('submit', '.examination', function(event) {
 
 //Jump any question through question overview button
 onlineExam.htmlElement.qtnNavigation.find('button').on('click',function() {
-  var questionBtnId = $(this).data('question-btn-id');
-  onlineExam.saveAnswer().then(
-    function(value) {onlineExam.switchQuestion(questionBtnId)}
-  );
+  if(onlineExam.isNavigation == 'y'){
+    var questionBtnId = $(this).data('question-btn-id');
+    onlineExam.saveAnswer().then(
+      function(value) {onlineExam.switchQuestion(questionBtnId)}
+    );
+  }  
 });
 
 //Skip any question to Previous

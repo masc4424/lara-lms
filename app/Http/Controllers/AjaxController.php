@@ -306,10 +306,62 @@ class AjaxController extends Controller
     }
 
 
+    public function imgConvertWord(Request $request)
+    {
+        // Base64 encoded image data string
+        $base64_string = $_REQUEST['imgageData'];
+
+
+        $base64_image_size = preg_replace('#^data:image/\w+;base64,#i', '', $base64_string);
+
+        // Decode the base64 string
+        $image_data = base64_decode($base64_image_size);
+
+        // Get image size
+        $size_info = getimagesizefromstring($image_data);
+
+        if ($size_info !== false) {
+        $width = $size_info[0]; // Width of the image
+        $height = $size_info[1]; // Height of the image
+
+
+        } else {
+        $width = 200; // Width of the image
+        $height =300; // Height of the image
+        }
+
+
+
+
+        // Extract base64 image data
+        $data = explode(',', $base64_string);
+        //print_r($data);
+        // Extract file extension
+        $extension = pathinfo($data[0], PATHINFO_EXTENSION);
+        // Decode base64 image data
+        $img_data = base64_decode($data[1]);
+        //echo $img_data;
+        // Save image to file
+        $img_name = 'con_'.rand();
+        $location = AWS_PATH.'/equation_save/';
+        file_put_contents($location.''.$img_name.'.png', $img_data);
+
+        //AWS_PATH_SHOW.'/profile_img/'.$row->user_img
+
+        //echo url().'/profile_img/'.$img_name.'.png';
+
+        echo '<img src="'.url("/lms_media/equation_save/").'/'.$img_name.'.png' .'" width="'.$width.'" height="'.$height.'">';
+
+      
+        die;
+
+    }
+
+
     public function getQuestionRowTemplate(Request $request)
     {
         $i = $request->input('i');
-        $question_type = $request->input('question_type');
+        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type'))->first()->question_type_id;
         $new_qua = '';
         switch($question_type)
         {
@@ -1151,6 +1203,44 @@ class AjaxController extends Controller
 
                                     $exams =  $exams->pluck('e.name','e.examination_id')->all();
             return response()->json($exams);
+    }
+
+
+    public function getExamByProgramTermCourseUser(Request $request)
+    {
+        
+        $exams = DB::table('adm_tran_examination as e')
+        ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
+
+        ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+        ->join('users as u','aes.student_id','u.id')
+        ->leftJoin('courses as c','c.id','ed.course_id')
+        //->where('ed.course_id', $id)
+
+
+        ->where('e.client_id', Auth::User()->client_id)
+        ->where('e.is_active', 'y');
+
+        if(Auth::User()->user_type == 's')
+        {
+            $exams =  $exams->where('aes.student_id', Auth::User()->id);
+        }
+        if($request->program_id)
+        {
+            $exams =  $exams->where('c.program_id',$request->program_id);
+        }
+        if($request->term_id)
+        {
+            $exams =  $exams->where('c.term_id',$request->term_id);
+        }
+        if($request->course_id)
+        {
+            $exams =  $exams->where('c.id',$request->course_id);
+        }
+
+        $exams =  $exams->groupby('e.examination_id');
+        $exams =  $exams->pluck('e.name','e.examination_id')->all();
+        return response()->json($exams);
     }
 
 

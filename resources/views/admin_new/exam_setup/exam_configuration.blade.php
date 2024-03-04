@@ -45,7 +45,13 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 			<div class="card m-1">
 				<div class="card-body px-2 py-2">
 					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-						<label class="form-label" for="template_name">{{ __('adminstaticword.exam_review_by_student') }} <span class="text-danger">*</span></label>
+						<label class="form-label" for="template_name">{{ __('adminstaticword.exam_review_by_student') }} <span class="text-danger">*</span>
+							<i
+							class="ti ti-help text-muted ti-xs"
+							data-bs-toggle="tooltip"
+							data-bs-placement="top"
+							title="Applicable for only the Descriptive Question in exam."></i>
+						</label>
 						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
 							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student1" value="y" {{$shuffle_question == 'y' ? 'checked' : ''}}>
 							<label class="btn btn-outline-primary btn-sm waves-effect" for="exam_review_by_student1">{{ __('adminstaticword.Yes') }}</label>
@@ -159,7 +165,13 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_negative_marks">Negetive Marking (by %)</label>
+								<label class="form-label" for="have_negative_marks">Negetive Marking (by %)
+									<i
+                                    class="ti ti-help text-muted ti-xs"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Enter 0-100 as percentage of marks per question."></i>
+								</label>
 								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
@@ -170,14 +182,21 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif />
+						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
 					</div>
 				</div>
 				<div class="col-md-6 col-xs-12 partial-marks-container">
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_partial_marks">Partial Marking (by %)</label>
+								<label class="form-label" for="have_partial_marks">Partial Marking (by %)
+									<i
+                                    class="ti ti-help text-muted ti-xs"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Marks given to response when not all the correct options are chosen.">
+									</i>
+								</label>
 								<div class="btn-group have-partial-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks0{{$i}}" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_partial_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
@@ -278,7 +297,13 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_negative_marks">Negetive Marking (by %) <span class="text-danger">*</span></label>
+								<label class="form-label" for="have_negative_marks">Negetive Marking (by %) <span class="text-danger">*</span>
+									<i
+                                    class="ti ti-help text-muted ti-xs"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Enter 0-100 as percentage of marks per question."></i>
+								</label>
 								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
@@ -289,14 +314,21 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif />
+						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
 					</div>
 				</div>
 				<div class="col-md-6 col-xs-12 partial-marks-container">
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_partial_marks">Partial Marking (by %) <span class="text-danger">*</span></label>
+								<label class="form-label" for="have_partial_marks">Partial Marking (by %) <span class="text-danger">*</span>
+									<i
+                                    class="ti ti-help text-muted ti-xs"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Marks given to response when not all the correct options are chosen.">
+									</i>
+								</label>
 								<div class="btn-group have-partial-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks0{{$i}}" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_partial_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>

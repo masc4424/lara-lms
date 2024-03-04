@@ -370,8 +370,9 @@ class CourseContainExamSetupController extends Controller
     			'schedule_type'=>$request->input('schedule_type'),
     			'description'=>$request->input('description'),
     			'question_navigation'=>$request->input('question_navigation'),
-    			'shuffle_question'=>$request->input('shuffle_question'),
-    			'exam_review_by_student'=>$request->input('exam_review_by_student'),
+    			
+          'shuffle_question'=> $request->input('shuffle_question'),
+    			'exam_review_by_student'=>'y',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -411,7 +412,7 @@ class CourseContainExamSetupController extends Controller
     			'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
     			'duration'=>$sum_of_duration,
     			'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'i',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -448,7 +449,7 @@ class CourseContainExamSetupController extends Controller
     			$examConfigurationDetailsData = [
     				'examination_configuration_id'=>$examConfigurationId,
     				'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-    				'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+    				'course_id'=>isset($slug[3]) && !empty($slug[4]) ? $slug[4] : NULL,
     				'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
 
     				
@@ -568,8 +569,9 @@ class CourseContainExamSetupController extends Controller
     			'schedule_type'=> !empty($request->input('schedule_type'))?$request->input('schedule_type'):'nt', //$request->input('schedule_type'),
     			'description'=>$request->input('description'),
     			'question_navigation'=>$request->input('question_navigation'),
-    			'shuffle_question'=>!empty($request->input('shuffle_question'))?$request->input('shuffle_question'):'off',
-    			'exam_review_by_student'=>$request->input('exam_review_by_student'),
+    			
+          'shuffle_question'=>'n',
+    			'exam_review_by_student'=>'n',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -609,7 +611,7 @@ class CourseContainExamSetupController extends Controller
     			'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
     			'duration'=>$sum_of_duration,
     			'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'ba',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -647,7 +649,7 @@ class CourseContainExamSetupController extends Controller
     			$examConfigurationDetailsData = [
     				'examination_configuration_id'=>$examConfigurationId,
     				'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-    				'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+    				'course_id'=>$slug[4],
     				'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
 
     				
@@ -789,8 +791,9 @@ class CourseContainExamSetupController extends Controller
           //'schedule_type'=>$request->input('schedule_type'),
           'description'=>$request->input('description'),
           'question_navigation'=>$request->input('question_navigation'),
+          
           'shuffle_question'=>$request->input('shuffle_question'),
-          'exam_review_by_student'=>$request->input('exam_review_by_student'),
+    			'exam_review_by_student'=>'y',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -831,7 +834,7 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
           'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'i',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -865,7 +868,7 @@ class CourseContainExamSetupController extends Controller
           $examConfigurationDetailsData = [
             'examination_configuration_id'=>$this->data['per_info']->examination_configuration_id,
             'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-            'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+            'course_id'=>$request->input('cid'),
             'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
             'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
             'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
@@ -986,7 +989,7 @@ class CourseContainExamSetupController extends Controller
 
 
   public function assignmentEdit(Request $request,$examination_id = null,$cid = null,$lid = null){
-
+    //dd($cid);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
 
      $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
@@ -1032,8 +1035,9 @@ class CourseContainExamSetupController extends Controller
           //'schedule_type'=>$request->input('schedule_type'),
           'description'=>$request->input('description'),
           'question_navigation'=>$request->input('question_navigation'),
-          'shuffle_question'=>$request->input('shuffle_question'),
-          'exam_review_by_student'=>$request->input('exam_review_by_student'),
+          
+          'shuffle_question'=>'n',
+    			'exam_review_by_student'=>'n',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -1074,7 +1078,7 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
           'instruction'=>$request->input('instruction'),
-          'result_publish_type'=>$request->input('result_publish_type'),
+          'result_publish_type'=>'ba',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
@@ -1108,7 +1112,7 @@ class CourseContainExamSetupController extends Controller
           $examConfigurationDetailsData = [
             'examination_configuration_id'=>$this->data['per_info']->examination_configuration_id,
             'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-            'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+            'course_id'=>$request->input('cid'),
             'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
             'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
             'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
@@ -2611,40 +2615,48 @@ class CourseContainExamSetupController extends Controller
 				  $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
 				}
 
-        $questions = $questions->where('adm_tran_question.question_type_id','!=', 6);
+        
+
+        if($this->data['per_info']->exam_type != "a"){
+          $questions = $questions->where('adm_tran_question.question_type_id','!=', 6);
+        }else{
+          $questions = $questions->where('adm_tran_question.question_type_id', 6);
+        }
+
+        $lebel_result_arr = DB::select('call Child_to_parent_course_structure('.$lid.')');
 
 				/*question label checking*/
-				if($request->input('label0'))
+				if(!empty($lebel_result_arr[0]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-0',$request->input('label0'));
+				  $questions =$questions->where('tqt.label-0', $lebel_result_arr[0]->course_structure_id);
 				}
-				if($request->input('label1'))
+				if(!empty($lebel_result_arr[1]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-1',$request->input('label1'));
+				  $questions =$questions->where('tqt.label-1',$lebel_result_arr[1]->course_structure_id);
 				}
-				if($request->input('label2'))
+				if(!empty($lebel_result_arr[2]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-2',$request->input('label2'));
+				  $questions =$questions->where('tqt.label-2',$lebel_result_arr[2]->course_structure_id);
 				}
-				if($request->input('label3'))
+				if(!empty($lebel_result_arr[3]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-3',$request->input('label3'));
+				  $questions =$questions->where('tqt.label-3',$lebel_result_arr[3]->course_structure_id);
 				}
-				if($request->input('label4'))
+				if(!empty($lebel_result_arr[4]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-4',$request->input('label4'));
+				  $questions =$questions->where('tqt.label-4',$lebel_result_arr[4]->course_structure_id);
 				}
-				if($request->input('label5'))
+				if(!empty($lebel_result_arr[5]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-5',$request->input('label5'));
+				  $questions =$questions->where('tqt.label-5',$lebel_result_arr[5]->course_structure_id);
 				}
-				if($request->input('label6'))
+				if(!empty($lebel_result_arr[6]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-6',$request->input('label6'));
+				  $questions =$questions->where('tqt.label-6',$lebel_result_arr[6]->course_structure_id);
 				}
-				if($request->input('label7'))
+				if(!empty($lebel_result_arr[7]->course_structure_id))
 				{
-				  $questions =$questions->where('tqt.label-7',$request->input('label7'));
+				  $questions =$questions->where('tqt.label-7',$lebel_result_arr[7]->course_structure_id);
 				}
 
 
@@ -2932,7 +2944,11 @@ class CourseContainExamSetupController extends Controller
           }
           else
           {
-            Session::flash('success',"You have successfuly added a quiz");
+            if($this->data['per_info']->exam_type != "a"){
+               Session::flash('success',"You have successfuly added a quiz");
+            } else {
+              Session::flash('success',"You have successfuly added a Assignment");
+            }
             return redirect(Route('teacher.course.content',$cid));
           }
          

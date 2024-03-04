@@ -45,7 +45,8 @@ class CourseContentController extends Controller
                                                         ->where('student_id', Auth::User()->id);
                                                       })
                                                       ->where('course_structure_id', '=' ,$course_structure_id)
-                                                      ->where('term_id', '=', $course->term_id);
+                                                      ->where('term_id', '=', $course->term_id)
+                                                      ->where('adm_tran_course_structure_content_session.is_active', '=', 'y');
         if($contents->count() == 0) {
           $html = '<h6 class="text-center">No data found</h6>';
         } else {
@@ -94,7 +95,7 @@ class CourseContentController extends Controller
             if($content->code =='quiz' || $content->code =='assignment')
             {
 
-              $exam_status = getexaminationState($content->media_content);
+              $exam_status = getexaminationStateForStudent($content->media_content);
 
               //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
 
@@ -116,7 +117,7 @@ class CourseContentController extends Controller
                         <a href="'.route("myexams.result",$exam_status->assign_exam_student_id).'" class="btn btn-sm me-1 btn-label-primary" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>';
                     } else {
                         $html .= '
-                            <button type="button" class=btn-sm me-1 btn btn-label-warning">Not yet published</button>';
+                            <button type="button" class="btn btn-sm me-1 btn-label-warning">Not yet published</button>';
                     }
                 } else {
                         $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
@@ -146,7 +147,11 @@ class CourseContentController extends Controller
 
         $child_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
-        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id);
+        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
+
+        ->where('course_id', '=' ,$course->id)
+        ->where('parent_course_structure_id', '=' , $course_structure_id)
+        ->where('adm_tran_course_structure.is_active', '=' , 'y');
         if($structures->count() == 0) {
           $html = '<h6 class="text-center">No data found</h6>';
         } else {

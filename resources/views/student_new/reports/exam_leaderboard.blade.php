@@ -73,7 +73,7 @@
           <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$result_my->student_rank}}</span> </h5>
         </div>
         <div class="me-4">
-          <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$result_my->weightage}}<sub>/{{$result_my->total_marks}}</sub></span> </h5>
+          <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$result_my->weightage}}</span> </h5>
         </div>
       </div>
     </div>

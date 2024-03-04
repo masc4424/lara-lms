@@ -45,6 +45,7 @@ use App\Terms;
 use App\ProgramModel;
 use App\CourseTemplateModel;
 use App\CourseStructureModel;
+use App\RemarkSearchKeyModel;
 
 
 
@@ -65,6 +66,9 @@ class QuestionController extends Controller
     public function index(Request $request)
     {
 
+      if(!permissionCheck(['question.index'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
 
       if ($request->ajax()) 
       {
@@ -148,31 +152,40 @@ class QuestionController extends Controller
           $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
           if($request->search['value'])
           {
-              $programs = $programs->get();
-          }
+             
+             
 
+            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%')->get();
+          }
           return DataTables::of($programs)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                  <div class="dropdown-menu dropdown-menu-end m-0">
+                  <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                  if(permissionCheck(['question.edit'])){
+                    $btn .= '<a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>';
+                 
 
 
-                  <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>
+                  $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                  <div class="dropdown-divider"></div>';
 
-
-
-                  <a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                  <div class="dropdown-divider"></div>
-
-                  <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
+                  }
+                if(permissionCheck(['question.delete'])){
+                  $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
                   '.csrf_field().'
                   <button type="submit" class="dropdown-item text-danger">Delete</button>
-                  </form>
-                  </div>
+                  </form>';
+                }
+
+                  $btn .= '</div>
                   </div>';
+
+                  if(permissionCheck(['question.edit'])){
                   $btn.= '<a href="'.route('question.edit',$row->question_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
                   return $btn;
                 })
                 ->addColumn('checkbox', function($row){
@@ -222,6 +235,8 @@ class QuestionController extends Controller
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+      $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
+      //dd($this->data['remark_search_key_list']);
 
        
 
@@ -229,6 +244,8 @@ class QuestionController extends Controller
   
 
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
+
+      //dd($this->data['program_list']);
 
       $this->data['course_difficulty_count'] = 1;
       $this->data['course_difficulty'] = NULL;
@@ -249,6 +266,8 @@ class QuestionController extends Controller
       
       
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
+
+
       return view(view_admin.'.question_bank.create',$this->data);
     }
 
@@ -587,9 +606,11 @@ class QuestionController extends Controller
         /* Insert Data in adm_tran_question*/
         $saveData=[
           'question_type_id'=>$question_type_id,
+
           'question_type_label_id'=>$request->input('question_type_id'),
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
+          'remark_search_key_id'=>$request->input('remark_search_key_id'),
           'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id,
           'paragraph_contain_id' => $paragraph_contain_id
@@ -774,6 +795,8 @@ class QuestionController extends Controller
 
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
 
+      //dd($this->data['question_type_option']);
+
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
 
@@ -783,6 +806,9 @@ class QuestionController extends Controller
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
       $this->data['course_list'] = Course::getInfo();
       $this->data['course_difficulty_count'] = QuestionTaggingModel::where('question_id',$question_id)->count();
+
+      $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
+      
 
       $this->data['course_difficulty'] = QuestionTaggingModel::join('courses as c','c.id','adm_tran_question_tagging.courses_id')->where('question_id',$question_id)->select('c.program_id','adm_tran_question_tagging.*')->get();
 
@@ -916,6 +942,7 @@ class QuestionController extends Controller
           'question_type_label_id'=>$request->input('question_type_label_id'),
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
+          'remark_search_key_id'=>$request->input('remark_search_key_id'),
           'updated_by'=>Auth::User()->id,
           'paragraph_contain_id' => $paragraph_contain_id
         ];
@@ -1468,35 +1495,35 @@ class QuestionController extends Controller
     }
 
     
-  public function change_status(Request $request)
-  {
-    if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
+    public function change_status(Request $request)
     {
-      //return response()->json(['error' => trans('flash.NoPermission')]);
-    }
-    if($request->ajax()) {
-      $validator = Validator::make($request->all(), [
-          'id' => 'required',
-          'status' => 'required',
-      ]);
-      if($validator->fails()) {
-          return response()->json(['error' => trans('flash.UpdateError')]);
-      } else {
-          DB::beginTransaction();
-          try {
-              $data = QuestionModel::where('question_id', $request->id)->first();
-              $data->is_active = $request->status;
-              $data->save();
-              DB::commit();
-              $status_change = ['module'=>__('adminstaticword.Question'),'title'=>$data->name];
-              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
-          }   
-          catch(Exception $e) {   
-              DB::rollback(); 
-              return back();
-          }
+      if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
+      {
+        //return response()->json(['error' => trans('flash.NoPermission')]);
+      }
+      if($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required',
+        ]);
+        if($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = QuestionModel::where('question_id', $request->id)->first();
+                $data->is_active = $request->status;
+                $data->save();
+                DB::commit();
+                $status_change = ['module'=>__('adminstaticword.Question'),'title'=>$data->name];
+                return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
       }
     }
-  }
        
 }

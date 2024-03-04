@@ -60,33 +60,73 @@
 					@break
 					@case(2)
 						<div class="answer-block">
+							@php
+							$option_id_array = array();
+							@endphp
+
 							@for($i=1;$i<=$question->maxoption;$i++)
-							@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; $ans = 'ans'.$i @endphp
+								@php
+								$ans = 'ans'.$i ;
+								$ans_id_array[] = $question->$ans;
+								@endphp
+
+						  @endfor		
+
+
+							@for($i=1;$i<=$question->maxoption;$i++)
+							@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; $ans = 'ans'.$i ;
+
+
+							@endphp
 							@if($question->$option_id)
 
 
 
-
+							
+							
 
 					@php
-								//	echo "<pre>";
-								//		print_r($question);
-								//	echo "</pre>";
+
+					//echo $question->$option_id;
+
+					/*print_r($option_id_array);
+									echo "<pre>";
+										print_r($question);
+									echo "</pre>";*/
 									@endphp
 
 
  
-							<div class="form-group mb-2 @if($question->$is_correct == 'on' && $question->student_give_ans_status != 'c') correct-answer @endif">
+							<div class="form-group mb-2 @if($question->$is_correct == 'on') correct-answer @endif  @if($question->$option_id==$question->ans1) @if($question->student_give_ans_status == 'c')  correct-answer @else student-response @endif @endif">
 								<div class="d-flex">
 									<div class="form-check answer-option-block col-sm-8">
-										<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}][]" value="{{$question->$option_id}}" @if($question->$option_id==$question->$ans) checked @endif>
+										<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}][]" value="{{$question->$option_id}}" 
+
+										@php if(in_array($question->$option_id,$ans_id_array)) echo 'checked'; @endphp
+
+
+
+										>
 										<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 									</div>
-									@if($question->$is_correct == 'on' && $question->student_give_ans_status != 'c')
+
+									@php
+								//	echo "<pre>";
+								//		print_r($is_correct);
+								//		print_r($question);
+								//	echo "</pre>";
+									@endphp
+
+									@if($question->$is_correct == 'on')
 									
 									<div class="col-sm-4 response-msg text-success">
 										<i class="fa fa-check-circle"></i> This is Correct Answer
 									</div>
+
+									@elseif($question->$is_correct == 'off' && in_array($question->$option_id,$ans_id_array))
+
+									<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> Your Answer is Incorrect</div>
+									
 
 									@endif
 

@@ -17,12 +17,13 @@ class ProgramModel extends Model
 
     public Static function getActiveTermProgram($term_id = null)
     {
+
         $sql = ProgramModel::join('courses as c','c.program_id','adm_mst_program.program_id')
                 ->join('adm_trn_term as t','t.term_id','c.term_id')
                 ->where('c.is_active','y')
                 ->where('t.is_active','y')
                 ->where('adm_mst_program.is_active','y')
-                ->where('c.id',Auth::User()->client_id)
+                ->where('c.client_id',Auth::User()->client_id)
                 ->select('adm_mst_program.program_id','adm_mst_program.name','t.term_name as  t_name','t.term_id')
 
                 ->groupBy('adm_mst_program.program_id')->groupby('t.term_id')->orderBy('adm_mst_program.name')->get();
@@ -45,10 +46,11 @@ class ProgramModel extends Model
         ->join('users as u','cs.user_id','u.id')
         ->select(['p.program_id', 'p.name'])
         ->where('courses.client_id', '=' , Auth::User()->client_id)
-        ->where('p.client_id', '=' , Auth::User()->client_id)
+      
         ->where('courses.is_active', '=' , 'y')
         ->where('p.is_active', '=' , 'y')
         ->where('cs.user_id', '=' , Auth::User()->id)
+        ->groupBy('p.program_id')
         ->get();
     }
 

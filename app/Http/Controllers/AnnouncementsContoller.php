@@ -36,6 +36,9 @@ class AnnouncementsContoller extends Controller
   */
   public function index(Request $request)
   {
+    if(!permissionCheck(['announcement_list'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     if ($request->ajax()) {
 
       try
@@ -70,18 +73,27 @@ class AnnouncementsContoller extends Controller
           ->addColumn('action', function($row){
               $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                      <div class="dropdown-menu dropdown-menu-end m-0">
-                        <a href="'.route('announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
-                        <div class="dropdown-divider"></div>
-                        <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                        <div class="dropdown-divider"></div>
-                        <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("announcement.delete",$row->announcements_id).'" method="post">
-                        '.csrf_field().'
-                        <button type="submit" class="dropdown-item text-danger">Delete</button>
-                        </form>
-                      </div>
+                      <div class="dropdown-menu dropdown-menu-end m-0">';
+                  $btn.= '<a href="'.route('announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>';
+
+                  if(permissionCheck(['announcement.update'])){ 
+                    $btn.= '<div class="dropdown-divider"></div>
+                        <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                  }
+
+                  if(permissionCheck(['announcement.delete'])){ 
+                    $btn.= '<div class="dropdown-divider"></div>
+                          <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("announcement.delete",$row->announcements_id).'" method="post">
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>';
+                    }
+                    
+                    $btn.= '</div>
                       </div>';
+                  if(permissionCheck(['announcement.update'])){ 
                       $btn.= '<a href="'.route('announcement.update', $row->announcements_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
               return $btn;
           })
           ->rawColumns(['title','action'])

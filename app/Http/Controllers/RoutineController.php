@@ -33,7 +33,9 @@ class RoutineController extends Controller
    */
   public function index(Request $request)
   {
-
+    if(!permissionCheck(['routine'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
 
 
     $this->data['holidays'] = array();
@@ -51,6 +53,8 @@ class RoutineController extends Controller
 
   public function fetch_events(Request $request)
   {
+
+
 
     $calendar_events = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
@@ -395,15 +399,19 @@ class RoutineController extends Controller
 
           $response = curl_exec($curl);
 
+
+
           curl_close($curl);
 
           $response=$response_temp = json_decode($response);
 
-          if($response->error)
+          //dd($response);
+          
+          if(isset($response->error))
           {
             return redirect()->back();
           }
-
+            
           //dd($response);
 
           //dd($response->access_token);
@@ -535,6 +543,9 @@ class RoutineController extends Controller
   public function routeSchedule(Request $request)
   {
 
+    if(!permissionCheck(['routine_schedule'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
 
     if ($request->ajax()) {
 

@@ -51,6 +51,7 @@ use App\OfflineQuestionSerial;
 
 use App\Terms;
 use App\ProgramModel;
+use App\RemarkSearchKeyModel;
 
 
 class ExamSetupController extends Controller
@@ -65,6 +66,9 @@ class ExamSetupController extends Controller
 	public function index(Request $request)
 	{
 
+    if(!permissionCheck(['exam_setup'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
 
     if ($request->ajax()) {
 
@@ -778,7 +782,7 @@ class ExamSetupController extends Controller
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          //'created_by'=>Auth::User()->id
         ];
 
 
@@ -811,7 +815,7 @@ class ExamSetupController extends Controller
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
           'client_id'=>Auth::User()->client_id,
-                'created_by'=>Auth::User()->id
+                //'created_by'=>Auth::User()->id
         ];
       
         //Insert exam data and return insert id
@@ -853,7 +857,7 @@ class ExamSetupController extends Controller
             'total_number_question'=>!empty($request->input('total_number_question')[$i])?$request->input('total_number_question')[$i]:NULL,
             //'note'=>!empty($request->input('note')[$i])?$request->input('note')[$i]:NULL,
             'client_id'=>Auth::User()->client_id,
-            'created_by'=>Auth::User()->id
+            //'created_by'=>Auth::User()->id
           ];
 
           //dd($examConfigurationDetailsData);
@@ -2307,6 +2311,8 @@ class ExamSetupController extends Controller
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
+    $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
+
     
     if($request->ajax()) {
 
@@ -2371,6 +2377,12 @@ class ExamSetupController extends Controller
 
 				  $questions = $questions->where('tqt.marks',$request->input('marks'));
 				}
+
+        if($request->input('remark_search_key_id'))
+        {
+
+          $questions = $questions->where('adm_tran_question.remark_search_key_id',$request->input('remark_search_key_id'));
+        }
 
 
 
