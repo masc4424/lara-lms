@@ -62,6 +62,12 @@ class StudentController extends Controller
 
     public function index(Request $request)
     {
+
+      if(!(Gate::check('All Permission') || Gate::check('student.index')))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+
      
       if ($request->ajax()) {
 

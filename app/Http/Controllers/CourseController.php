@@ -186,7 +186,11 @@ class CourseController extends Controller
       }        
       } else {
         
-       
+          if(!permissionCheck(['course.index']))
+          {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+          }
+
           $this->data['programs'] = ProgramModel::getClientProgram();
           $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);  
       
