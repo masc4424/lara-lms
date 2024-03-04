@@ -12,6 +12,9 @@ onlineExam = new function() {
   this.qtnCurrentType = '';
   this.qtnTotal = $(".exam_question_container").length,
   this.lastVisitedQuestion = [],
+  this.unlockedGroup = [],
+  this.firstVisitedGroup = '';
+  this.lastVisitedGroup = '';
   this.btnSaveSection = '.btn-save-section',
   this.sectionalInterval = '';
 
@@ -92,6 +95,10 @@ onlineExam = new function() {
     {
       onlineExam.startTimer();
       onlineExam.startSectionalTimer();
+      var qtnCurrentGroup = $('.exam_question_container.active').data('question-group');
+      this.unlockedGroup.push(qtnCurrentGroup);
+      this.firstVisitedGroup = qtnCurrentGroup;
+      this.lastVisitedGroup = qtnCurrentGroup;
       onlineExam.checkVisitedQuestion();
     }
     else {
@@ -165,8 +172,8 @@ onlineExam = new function() {
     this.lastVisitedQuestion[this.qtnCurrentGroup] = this.qtnCurrent;
     if(this.examConfig == 'st')
     {
-      var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
-      var gql = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:last").data('question-id');
+      var gqf = $("#subject-group-"+this.firstVisitedGroup).find(".exam_question_container:first").data('question-id');
+      var gql = $("#subject-group-"+this.lastVisitedGroup).find(".exam_question_container:last").data('question-id');
       if(this.qtnCurrent==gqf) {
         this.htmlElement.btnPrev.prop('disabled',true);
         this.htmlElement.btnNext.prop('disabled',false);
