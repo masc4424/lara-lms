@@ -177,7 +177,7 @@ $( document ).ready(function() {
       let startDiff = moment().diff(eventToUpdate.start, 'minutes');
       let endDiff = moment().diff(eventToUpdate.end, 'minutes');
       if(eventToUpdate.extendedProps.routine_type=='on' && startDiff>=0 && endDiff<=0) {
-        var joinLink = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
+        var joinLink = APP_URL+"/student/routine/join-online-class/"+eventToUpdate.id;
         btnJoin.innerHTML = '<a href="'+joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2">Join</a>';
       }
       eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' '+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')
