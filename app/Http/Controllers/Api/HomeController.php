@@ -10,6 +10,7 @@ use Laravel\Passport\Client;
 
 use DB;
 use App\Models\Api\RoutineModel;
+use App\Models\Api\ExaminationModel;
 
 class HomeController extends BaseController
 {
@@ -215,55 +216,42 @@ class HomeController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$programId = $request->programId;
-			$termId = $request->termId;
-			$data = [
-					"pendingAssignments" => [
-						[
-							"id" => "",
-							"assignmaneName" => "Submission Physics",
-							"assignDate" => "2023-06-26T07:16:06.000000Z",
-							"dueDate" => "2023-06-26T07:16:06.000000Z",
-							"programName" => "Msc",
-							"termName" => "2023",
-							"courseName" => "Msc in physics"
-						],
-						[
-							"id" => "",
-							"assignmaneName" => "Submission Physics",
-							"assignDate" => "2023-06-26T07:16:06.000000Z",
-							"dueDate" => "2023-06-26T07:16:06.000000Z",
-							"programName" => "Msc",
-							"termName" => "2023",
-							"courseName" => "Msc in physics"
-						]
-					],
-					"pendingQuiz" => [
-					[
-						"id" => "",
-						"quizName" => "Monthly Quiz II",
-						"assignDate" => "2023-06-26T07:16:06.000000Z",
-						"dueDate" => "2023-06-26T07:16:06.000000Z",
-						"programName" => "Msc",
-						"termName" => "2023",
-						"courseName" => "Msc in physics",
-						"status" => "Started",
-						"completedPercentage" => "10"
-					],
-					[
-						"id" => "",
-						"quizName" => "Monthly Quiz II",
-						"assignDate" => "2023-06-26T07:16:06.000000Z",
-						"dueDate" => "2023-06-26T07:16:06.000000Z",
-						"programName" => "Msc",
-						"termName" => "2023",
-						"courseName" => "Msc in physics",
-						"status" => "Started",
-						"completedPercentage" => "10"
-					]
-				]
-			];
-			$this->data = $data;
+			$programId = $request->has('programId') ? $request->get('programId') : NULL;
+			$termId = $request->has('termId') ? $request->get('termId') : NULL;
+			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
+			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 20;
+			$results = ExaminationModel::getExaminations(Auth::user()->id, $programId, $termId, $courseId, $page, $limit);
+			$this->data = array();
+			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
+			foreach($results['examLists'] as $result)
+			{
+				if($result->exam_scheduled_status=='yet_to_start')
+				{
+					$examTypeName = 'Exam';
+					if($result->exam_type == 'q')
+					{
+						$examTypeName = 'Quiz';
+					}
+					else if($result->exam_type == 'a')
+					{
+						$examTypeName = 'Assignment';
+					}
+					$this->data['examLists'][] = array(
+						"examId" => $result->examination_id,
+						"examStudentAssignedId" => $result->assign_exam_student_id,
+						"examName" => $result->exam_name,
+						"examType" => $result->exam_type,
+						"examTypeName" => $examTypeName,
+						"examStart"		=> $result->start_time,
+						"examEnd"		=> $result->end_at,
+						'examDuration' => $result->duration,
+						'examFullMarks' => $result->total_marks,
+						'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
+						'examStatus' => $result->exam_scheduled_status
+					);
+				}
+			}
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
