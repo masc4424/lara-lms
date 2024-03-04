@@ -284,13 +284,14 @@ class ReportController extends BaseController
 								'courseCode' => $attendance->course_code,
 								'myAttendance' => $attendance->prasent,
 								'totalClass' => $attendance->total_class,
-								'attendancePercentage' => ($attendance->total_class) ? round($attendance->prasent*100/$attendance->total_class) : "0",
+								'attendancePercentage' => ($attendance->total_class) ? (string)(round($attendance->prasent*100/$attendance->total_class)) : "0",
 								'requiredAttendancePercentage' => "75"
 							];
 						}
 					}
 					$this->data = [
-						'overallAttendancePercentage' => (!empty($reportData['overallAttendance']) && $reportData['overallAttendance']->total_class) ? round($reportData['overallAttendance']->prasent*100/$reportData['overallAttendance']->total_class) : "0",
+						'overallAttendancePercentage' => (!empty($reportData['overallAttendance']) && $reportData['overallAttendance']->total_class) ? (string)(round($reportData['overallAttendance']->prasent*100/$reportData['overallAttendance']->total_class)) : "0",
+						'requiredAttendancePercentage' => "75",
 						'attendanceLists' => $attendanceLists
 					];
 				}
