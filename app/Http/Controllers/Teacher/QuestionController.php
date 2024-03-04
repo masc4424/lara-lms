@@ -92,6 +92,10 @@ class QuestionController extends Controller
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                               <div class="dropdown-menu dropdown-menu-end m-0">
+
+
+                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>
+
                                 <a href="javascript:;" class="dropdown-item change-status"  data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                                 <div class="dropdown-divider"></div>
                                 <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.str_replace(['<p>', '</p>'], '', $row->question_db).'" action="'.route("teacher.question.delete",$row->question_id).'" method="post">
@@ -109,9 +113,13 @@ class QuestionController extends Controller
                     return $btn;
                 })
                 ->addColumn('question', function($row){
-                    $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
+                    $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db));
+
+                    $btn_new = str_replace(['<p>', '</p>'], '', $btn);
+
+                    $wrape_anchor = '<a href="javascript:void(0);" class="form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'">'.$btn_new.'</a></div>';
                     
-                    return $btn;
+                    return $wrape_anchor;
                 })
                 ->rawColumns(['action','checkbox','question'])
                 ->make(true);
