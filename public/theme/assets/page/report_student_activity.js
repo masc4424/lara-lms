@@ -35,7 +35,8 @@ $(function () {
                     var result = '';
                     $.each(el, function (index, item) {
                       if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        result = result + item.lastChild.firstChild.textContent;
+                        //result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.emp_name').textContent;
                       } else if (item.innerText === undefined) {
                         result = result + item.textContent;
                       } else result = result + item.innerText;
@@ -59,7 +60,8 @@ $(function () {
                     var result = '';
                     $.each(el, function (index, item) {
                       if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        result = result + item.lastChild.firstChild.textContent;
+                        //result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.emp_name').textContent;
                       } else if (item.innerText === undefined) {
                         result = result + item.textContent;
                       } else result = result + item.innerText;
@@ -83,7 +85,8 @@ $(function () {
                     var result = '';
                     $.each(el, function (index, item) {
                       if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        result = result + item.lastChild.firstChild.textContent;
+                        //result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.emp_name').textContent;
                       } else if (item.innerText === undefined) {
                         result = result + item.textContent;
                       } else result = result + item.innerText;
@@ -160,5 +163,79 @@ $(function () {
     $('#program_id').change()
   } else if($('#term_id').val()) {
     $('#term_id').change()
+  }
+
+   // Radial bar chart functions
+  let cardColor, headingColor, legendColor, labelColor;
+  if (isDarkStyle) {
+    cardColor = config.colors_dark.cardColor;
+    labelColor = config.colors_dark.textMuted;
+    legendColor = config.colors_dark.bodyColor;
+    headingColor = config.colors_dark.headingColor;
+  } else {
+    cardColor = config.colors.cardColor;
+    labelColor = config.colors.textMuted;
+    legendColor = config.colors.bodyColor;
+    headingColor = config.colors.headingColor;
+  }
+   // Progress Chart
+  // --------------------------------------------------------------------
+  // All progress chart
+  const chartProgressList = document.querySelectorAll('.chart-progress');
+  if (chartProgressList) {
+    chartProgressList.forEach(function (chartProgressEl) {
+      const color = config.colors[chartProgressEl.dataset.color],
+        series = chartProgressEl.dataset.series;
+      const progress_variant = chartProgressEl.dataset.progress_variant
+        ? chartProgressEl.dataset.progress_variant
+        : 'false';
+      const optionsBundle = radialBarChart(color, series, progress_variant);
+      const chart = new ApexCharts(chartProgressEl, optionsBundle);
+      chart.render();
+    });
+  }
+  function radialBarChart(color, value, show) {
+    const radialBarChartOpt = {
+      chart: {
+        height: show == 'true' ? 48 : 53,
+        width: show == 'true' ? 48 : 43,
+        type: 'radialBar'
+      },
+      plotOptions: {
+        radialBar: {
+          hollow: {
+            size: show == 'true' ? '45%' : '33%'
+          },
+          dataLabels: {
+            show: show == 'true' ? true : false,
+            value: {
+              offsetY: -10,
+              fontSize: '12px',
+              fontWeight: 500,
+              fontFamily: 'Public Sans',
+              color: headingColor
+            }
+          },
+          track: {
+            background: config.colors_label.secondary
+          }
+        }
+      },
+      stroke: {
+        lineCap: 'round'
+      },
+      colors: [color],
+      grid: {
+        padding: {
+          top: show == 'true' ? -12 : -15,
+          bottom: show == 'true' ? -17 : -15,
+          left: show == 'true' ? -17 : -5,
+          right: -15
+        }
+      },
+      series: [value],
+      labels: show == 'true' ? [''] : ['Progress']
+    };
+    return radialBarChartOpt;
   }
 });

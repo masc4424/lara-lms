@@ -130,7 +130,7 @@
           </thead>
           <tbody>
             @foreach($report_data as $r_data)
-            <tr>
+            <tr class="">
               <td>
                 <div class="d-flex justify-content-start align-items-center user-name">
                   <div class="avatar-wrapper">
@@ -146,7 +146,7 @@
                 </div>
               </td>
               <td><div class="d-flex justify-content-start align-items-center">{{$r_data->section_name}}</div></td>
-              <td><div class="d-flex justify-content-start align-items-center">{{$r_data->attendance}} <sub>/{{$class_taken}}</sub></div></td>
+              <td class=""><div class="d-flex justify-content-start align-items-center">{{$r_data->attendance}} <sub>/{{$class_taken}}</sub></div></td>
               <td>
                 @php $attendance_percentage = (int)(($r_data->attendance*100)/$class_taken); @endphp
                 <div class="chart-progress me-3" data-color="{{($attendance_percentage>75) ? 'success' : 'danger'}}" data-series="{{$attendance_percentage}}" data-progress_variant="true"></div>
@@ -170,9 +170,14 @@
 @endif
 @endsection
 @section('scripts')
+
 <script>
   var columns = [0,1,2,3];
+
+
+  
 </script>
 <script src='{{asset(theme."assets/page/report_student_activity.js?v=".time())}}'></script>
+
 @endsection
 
