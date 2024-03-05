@@ -212,10 +212,13 @@ class UserController extends Controller
           $insertData['role']=null;
 
           $insertData['last_login_auth_struct'] = $request->academic_struct_id;
+          $insertData['academic_struct_id'] = $request->academic_struct_id;
           $insertData['academic_group_id'] = $request->academic_group_id;
+
           $insertData['status'] = isset($request->status) ? 1 : 0; 
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
+          $insertData['availability'] = $request->availability;
 
           $data = User::create($insertData);
       
@@ -260,6 +263,7 @@ class UserController extends Controller
             $academic_stc_user_role_data['user_id'] = $insertId;
             $academic_stc_user_role_data['role_id'] = $role_id;
             $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
+            $academic_stc_user_role_data['created_by'] = Auth::user()->id;
 
             $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
             $academic_stc_user_role->save();
@@ -363,13 +367,16 @@ class UserController extends Controller
           $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['role']=null;
-          $insertData['last_login_auth_group'] = $request->academic_group_id;
-          $insertData['last_login_auth_struct'] = $request->academic_struct_id;//Aivie
+          
+          $insertData['last_login_auth_struct'] = $request->academic_struct_id;
+          $insertData['academic_struct_id'] = $request->academic_struct_id;
           $insertData['academic_group_id'] = $request->academic_group_id;
+
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['availability'] = $request->availability;
 
  
 
@@ -427,6 +434,7 @@ class UserController extends Controller
             $academic_stc_user_role_data['user_id'] = $insertId;
             $academic_stc_user_role_data['role_id'] = $request->input('role');
             $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
+            $academic_stc_user_role_data['updated_by'] = Auth::user()->id;
 
             $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
             $academic_stc_user_role->save();
