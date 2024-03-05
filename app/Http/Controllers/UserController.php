@@ -208,6 +208,7 @@ class UserController extends Controller
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 'op'; 
           $insertData['role']=null;
+          $insertData['last_login_auth_group'] = $request->academic_group_id;
           $insertData['last_login_auth_struct'] = $request->academic_struct_id;//Aivie
           $insertData['status'] = isset($request->status) ? 1 : 0; 
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
@@ -346,6 +347,7 @@ class UserController extends Controller
           $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['role']=null;
+          $insertData['last_login_auth_group'] = $request->academic_group_id;
           $insertData['last_login_auth_struct'] = $request->academic_struct_id;//Aivie
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
