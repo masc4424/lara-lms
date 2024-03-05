@@ -180,7 +180,7 @@ $(function () {
       dob: {
         required: true,
       },
-      "role[]": {
+      "role": {
         required: (requiredRole) ? true : false,
       },
       program_id: {

@@ -39,6 +39,8 @@ use App\ModelHasRolesModel;
 use App\EmployeeDetailsModel;
 use App\ProgramModel;
 use App\ProgramStudentModel;
+use App\AcademicStructureUserRoleModel;
+use App\AcademicStructModel;
 use Carbon\Carbon;
 use DataTables;
 
@@ -208,7 +210,8 @@ class UserController extends Controller
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 'op'; 
           $insertData['role']=null;
-          $insertData['last_login_auth_struct'] = $request->academic_struct_id;//Aivie
+          $insertData['last_login_auth_struct'] = $request->academic_struct_id;
+          $insertData['academic_group_id'] = $request->academic_group_id;
           $insertData['status'] = isset($request->status) ? 1 : 0; 
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
@@ -217,7 +220,7 @@ class UserController extends Controller
       
           $data->save();
           $insertId = $data->id;
-          $role_array = $request->input('role');
+          //$role_array = $request->input('role');
 
           $mail_data = [
             'fname' => $insertData['fname'],
@@ -235,19 +238,31 @@ class UserController extends Controller
           */
           if($request->input('role'))
           {
-            foreach ($role_array as $key => $value) {
-              /*Assign role*/
-              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-            }
+            /*Assign role*/
+            ModelHasRolesModel::insert(['role_id'=>$request->input('role'),'model_type'=>'App\User','model_id'=>$insertId]);            
+
           }
+
           if($insertId)
           {
             DB::commit();
 
             $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
-              DB::select("update users set role=".$role_id." where id=".$data->id);
+            DB::select("update users set role=".$role_id." where id=".$data->id);
 
-              DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+            DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+
+
+            /*Insert into academic_structure_user_role*/
+
+            $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
+            $academic_stc_user_role_data['user_id'] = $insertId;
+            $academic_stc_user_role_data['role_id'] = $role_id;
+            $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
+
+            $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
+            $academic_stc_user_role->save();
+
             
             $setting = Setting::first();
             if($setting->w_email_enable == 1){
@@ -287,7 +302,8 @@ class UserController extends Controller
         $this->data['is_student'] = false;
         $this->data['required_role'] = true;
 
-        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();        
+        $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
         return view(view_admin.'.user.form',$this->data);
       }
       //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
@@ -347,6 +363,7 @@ class UserController extends Controller
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['role']=null;
           $insertData['last_login_auth_struct'] = $request->academic_struct_id;//Aivie
+          $insertData['academic_group_id'] = $request->academic_group_id;
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
@@ -366,19 +383,15 @@ class UserController extends Controller
           // $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
 
           ModelHasRolesModel::where('model_id',$id)->delete();
-          $role_array = $request->input('role');
+          //$role_array = $request->input('role');
 
       
           if($request->input('role'))
           {
-
-
-            foreach ($role_array as $key => $value) {
-              /*Assign role*/
-              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-            }
-
+            /*Assign role*/
+            ModelHasRolesModel::insert(['role_id'=>$request->input('role'),'model_type'=>'App\User','model_id'=>$insertId]);
           }
+          
           if($request->file('user_img')) {
             $file = $request->file('user_img');
             // File extension
@@ -405,6 +418,18 @@ class UserController extends Controller
           }
           if($isUpdate)
           {
+
+            /*Insert into academic_structure_user_role*/
+            $deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
+            $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
+            $academic_stc_user_role_data['user_id'] = $insertId;
+            $academic_stc_user_role_data['role_id'] = $request->input('role');
+            $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
+
+            $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
+            $academic_stc_user_role->save();
+
+
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
@@ -449,6 +474,9 @@ class UserController extends Controller
         $this->data['is_student'] = false;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
+        //dd($this->data['academic_structure']);
+        $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.user.edit',$this->data);
       }
