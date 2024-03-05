@@ -95,10 +95,10 @@
     </div>
   </div>
   <div class="col-12">
-    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+    <button type="submit" name="action" value="save" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
       Save
     </button>
-    <button class="btn btn-label-primary me-2 mt-3 waves-effect float-end">Clear All</button>
+    <a href="{{ route('teacher.attandance_clear',$routine_id) }}" class="btn btn-label-primary me-2 mt-3 waves-effect float-end">Clear All</a>
   </div>
 </form>
 

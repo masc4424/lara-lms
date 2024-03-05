@@ -220,7 +220,7 @@ class QuestionController extends Controller
         $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
 
 
-        $this->data['courses'] = Course::all();
+     //   $this->data['courses'] = Course::all();
         return view(view_admin.'.question_bank.index', $this->data);
       }
 
