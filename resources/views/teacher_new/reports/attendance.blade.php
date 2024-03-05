@@ -92,9 +92,9 @@
       </thead>
       <tbody>
         @foreach($report_data as $r_data)
-        <tr class=" user-name">
+        <tr class="">
           <td>
-            <div class="d-flex justify-content-start align-items-center">
+            <div class="d-flex justify-content-start align-items-center user-name">
               <div class="avatar-wrapper">
                 <div class="avatar me-2">
                   @if(!empty($r_data->student_image))
