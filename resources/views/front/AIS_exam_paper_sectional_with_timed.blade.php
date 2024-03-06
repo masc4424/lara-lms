@@ -10,7 +10,7 @@
 }
 </style>
 <?php $nagative_marks = $exam_settings->negative_marks; ?>
-<section class="exam-instruction pb-3" id="exam_panel" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-type="st" data-paused="{{$exam_session['is_paused']}}">
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="st" data-paused="{{$exam_session['is_paused']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
@@ -158,7 +158,9 @@
 						<div class="col-md-3 @if($exam_settings->schedule_type!='pt') text-md-right @endif">
 							<button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" id="instruction"><i class="fa fa-info-circle"></i></button>
 							@if($exam_settings->schedule_type=='pt')
-							<button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="pause_time"><i class="fa fa-pause mr-1"></i>{{ __('frontstaticword.PauseExam') }}</button>
+							<button type="button" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-1" id="pause_time"><i class="fa fa-pause mr-1"></i>{{ __('frontstaticword.PauseExam') }}</button>
+							@else
+							<a href="{{$exam_session['route_exam']}}" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-1"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}</a>
 							@endif
 							<button type="button" class="btn btn-primary btn-save-finish btn-question-action mb-2" id="save_finish"><i class="fa fa-check-circle-o mr-1"></i> {{ __('frontstaticword.SubmitExam') }}</button>
 						</div>

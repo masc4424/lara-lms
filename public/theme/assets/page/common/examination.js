@@ -4,6 +4,7 @@
  */
 
 onlineExam = new function() {
+  this.examId = $('#exam_panel').data('exam-id'),
   this.examConfig = $('#exam_panel').data('exam-type'),
   this.examPaused = $('#exam_panel').data('paused'),
   this.isNavigation = $('#exam_panel').data('qnavigation'),
@@ -12,9 +13,6 @@ onlineExam = new function() {
   this.qtnCurrentType = '';
   this.qtnTotal = $(".exam_question_container").length,
   this.lastVisitedQuestion = [],
-  this.unlockedGroup = [],
-  this.firstVisitedGroup = '';
-  this.lastVisitedGroup = '';
   this.btnSaveSection = '.btn-save-section',
   this.sectionalInterval = '';
 
@@ -95,10 +93,6 @@ onlineExam = new function() {
     {
       onlineExam.startTimer();
       onlineExam.startSectionalTimer();
-      var qtnCurrentGroup = $('.exam_question_container.active').data('question-group');
-      this.unlockedGroup.push(qtnCurrentGroup);
-      this.firstVisitedGroup = qtnCurrentGroup;
-      this.lastVisitedGroup = qtnCurrentGroup;
       onlineExam.checkVisitedQuestion();
     }
     else {
@@ -152,7 +146,7 @@ onlineExam = new function() {
     var seconds = parseInt(timer[1],10);
     var delay = minutes*60*1000;
     setTimeout(function(){ 
-      changeGroup();
+      onlineExam.changeGroup();
     }, delay);
     this.sectionalInterval = setInterval(function() {
       --seconds;
@@ -172,8 +166,8 @@ onlineExam = new function() {
     this.lastVisitedQuestion[this.qtnCurrentGroup] = this.qtnCurrent;
     if(this.examConfig == 'st')
     {
-      var gqf = $("#subject-group-"+this.firstVisitedGroup).find(".exam_question_container:first").data('question-id');
-      var gql = $("#subject-group-"+this.lastVisitedGroup).find(".exam_question_container:last").data('question-id');
+      var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
+      var gql = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:last").data('question-id');
       if(this.qtnCurrent==gqf) {
         this.htmlElement.btnPrev.prop('disabled',true);
         this.htmlElement.btnNext.prop('disabled',false);
@@ -479,6 +473,7 @@ onlineExam = new function() {
   this.pausedExam = function () {
     if(this.examPaused=='y')
     {
+      var examId = this.examId;
       Swal.fire({
         title: 'Time Paused!',
         text: "You can resume or leave from examination",
@@ -491,9 +486,10 @@ onlineExam = new function() {
       }).then((result) => {
         if (result.isConfirmed) {
           sessionStorage.setItem("isExamStart", "n");
-          window.location.href = APP_URL+'/student/resume-exam/8';
+          window.location.href = APP_URL+'/resume-exam/exam/'+examId;
         } else {
-          alert('Leave');
+          sessionStorage.setItem("isExamStart", "n");
+          window.location.href = APP_URL+'/dashboard';
         }
       })
     }

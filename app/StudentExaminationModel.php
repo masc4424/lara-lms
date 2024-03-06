@@ -4,6 +4,10 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use App\ExaminationModel;
+use App\AssignExamStudentModel;
+use App\StudentExaminationOptionModel;
+use App\StudentExaminationMatchingOptionModel;
+use App\ExaminationResultDetailsModel;
 
 use DB;
 

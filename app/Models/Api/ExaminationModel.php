@@ -605,37 +605,39 @@ class ExaminationModel extends Model
 																					) 
 																			as t1) 
 																		as t2 where t2.id =".$studentId);
-					$my_rank = $myRankQuery[0];
-					$data['my_rank'] = 	$my_rank;
+					if(count($myRankQuery)) {
+						$my_rank = $myRankQuery[0];
+						$data['my_rank'] = 	$my_rank;
 
-					/*Get Percentage*/
-					$percentage = $my_rank->total_marks ? ($my_rank->get_marks /  $my_rank->total_marks * 100) : 0;
+						/*Get Percentage*/
+						$percentage = $my_rank->total_marks ? ($my_rank->get_marks /  $my_rank->total_marks * 100) : 0;
 
-					/*Get Accuracy*/
-					$accuracy =  $my_rank->attempted ?  $my_rank->get_correct * 100 / $my_rank->attempted : 0 ;	
+						/*Get Accuracy*/
+						$accuracy =  $my_rank->attempted ?  $my_rank->get_correct * 100 / $my_rank->attempted : 0 ;	
 
-					/*Correct Percentage*/
-					$correct_percentage = round($my_rank->get_correct*100/$examInfo->max_attempt_question);
-					
-					/*Incorrect Percentage*/
-					$incorrect_percentage = $my_rank->get_incorrect*100/$examInfo->max_attempt_question; 
+						/*Correct Percentage*/
+						$correct_percentage = round($my_rank->get_correct*100/$examInfo->max_attempt_question);
+						
+						/*Incorrect Percentage*/
+						$incorrect_percentage = $my_rank->get_incorrect*100/$examInfo->max_attempt_question; 
 
-					/*Not Attempted*/
-					$not_attempt_percentage = ($examInfo->max_attempt_question - $my_rank->attempted)*100/$examInfo->max_attempt_question;
+						/*Not Attempted*/
+						$not_attempt_percentage = ($examInfo->max_attempt_question - $my_rank->attempted)*100/$examInfo->max_attempt_question;
 
-					$data = [
-						'myRank' => $my_rank->student_rank,
-						'highestRank' => (string)count($rankListQuery),
-						'myScore' => $my_rank->get_marks,
-						'totalScore' => $my_rank->total_marks,
-						'highestScore' => $rankList->get_marks,
-						'percentile' => round($percentage).'%',
-						'accuracy' => round($accuracy).'%',
-						'myAttempts' => $my_rank->attempted,
-						'maxAttempts' => $examInfo->max_attempt_question,
-						'correct' => $my_rank->get_correct,
-						'incorrect' => $my_rank->get_incorrect
-					];															
+						$data = [
+							'myRank' => $my_rank->student_rank,
+							'highestRank' => (string)count($rankListQuery),
+							'myScore' => $my_rank->get_marks,
+							'totalScore' => $my_rank->total_marks,
+							'highestScore' => $rankList->get_marks,
+							'percentile' => round($percentage).'%',
+							'accuracy' => round($accuracy).'%',
+							'myAttempts' => $my_rank->attempted,
+							'maxAttempts' => $examInfo->max_attempt_question,
+							'correct' => $my_rank->get_correct,
+							'incorrect' => $my_rank->get_incorrect
+						];
+					}															
 				}
 			}
 		}

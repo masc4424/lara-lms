@@ -15,20 +15,12 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/course-grid','StudentExaminationController@show_grid')->name('mycourse.show_grid');
     Route::any('course-content/{content_session_id}','StudentExaminationController@view_course_content')->name('mycourse.view_course_content');
     
-    Route::post('/save-answer', 'StudentExaminationController@save_answer')->name('myexams.saveanswer');
-    Route::post('/pause-exam', 'StudentExaminationController@pause_exam')->name('myexams.pauseexam');
-    Route::post('/mark-review', 'StudentExaminationController@mark_review')->name('myexams.markreview');
-    Route::post('/upload-answer-file', 'StudentExaminationController@save_answer_file')->name('myexams.upload_answer_file');
-    Route::get('/end-exam', 'StudentExaminationController@end_exam')->name('myexams.end');
+    
     
 
 
 Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 {
-
-    Route::any('/pre-processing-exam/{slug}/{id}', 'StudentExaminationController@pre_processing_exam')->name('myexams.preprocessing');
-
-    Route::get('/exam-instruction', 'StudentExaminationController@instruction')->name('myexams.instruction');
 
     Route::get('/exam-result/{id}', 'StudentExaminationController@exam_result')->name('myexams.result');
 
@@ -38,12 +30,12 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
     Route::get('/attandance','AttandanceController@attandance')->name('student.attandance');
 
-    Route::post('/processing-exam', 'StudentExaminationController@processing_exam')->name('myexams.processing');
+    
 
 
 
-    Route::any('/resume-exam/{slug}/{id}', 'StudentExaminationController@resume_exam')->name('myexams.resume_exam');
-    Route::any('/start-exam', 'StudentExaminationController@start_exam')->name('myexams.start');
+    
+    
     
     
 
