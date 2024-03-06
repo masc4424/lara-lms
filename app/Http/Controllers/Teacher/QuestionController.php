@@ -352,6 +352,7 @@ class QuestionController extends Controller
           'created_by'=>Auth::User()->id,
           'paragraph_contain_id' => $paragraph_contain_id
         ];
+        $request->question_type_id = $question_type_id;
         if($request->categories == 'gq')
         {
           $saveData['is_group_question'] ='y';

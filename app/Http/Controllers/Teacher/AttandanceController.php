@@ -138,6 +138,7 @@ class AttandanceController extends Controller
         ->selectRaw('u.fname,u.mname,u.lname,ps.roll_no,sa.attendence_type,c.title');
 
 
+        $this->data['routine_id'] = $routine_id;
 
         $this->data['course_student_count'] = $course_student_list->count();
 
@@ -158,6 +159,13 @@ class AttandanceController extends Controller
       }
 
      
+    }
+
+    public function attandance_clear(Request $request,$routine_id)
+    {
+      StudentAttendenceModel::where('routine_id',$routine_id)->delete();
+      Session::flash('success', 'Data Clear Successfully');
+      return redirect()->route('admin.index',$routine_id);
     }
 
 }

@@ -137,15 +137,15 @@ use Carbon\Carbon;
                     @if(($current_time > $start_time) && ($current_time < $end_time) && ($value->routine_type == 'on'))
                       <td>
 
-                        <a class="btn btn-primary waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                        <a class="btn btn-primary waves-effect waves-light " href="{{route('student.routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
 
                       </td>
 
                       @else
 
                      <td>
-                      <a class="btn btn-primary waves-effect waves-light" href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
-                      {{--   <span class="text-warning">No Mark</span> !--}}
+                      
+                        <span class="text-warning">No Mark</span>
                       </td>
                     @endif
 

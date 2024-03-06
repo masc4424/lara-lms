@@ -202,7 +202,7 @@
         success:function(data){   
        
           $.each(data, function(id, title) {
-            $('#course_id').append('<option value="'+title.id+'">'+title.title+'</option>');
+            $('#course_id').append('<option value="'+id+'">'+title+'</option>');
           });
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -238,7 +238,7 @@
         success:function(data){   
        
           $.each(data, function(id, title) {
-            $('#course_id').append('<option value="'+title.id+'">'+title.title+'</option>');
+            $('#course_id').append('<option value="'+id+'">'+title+'</option>');
           });
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
