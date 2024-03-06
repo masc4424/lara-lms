@@ -80,6 +80,7 @@ $(function () {
 
   $('input[name="isRepetition"]').on('change', function (e) {
     ($(this).is(':checked')) ? $(".repetition-fields").removeClass('d-none') : $(".repetition-fields").addClass('d-none');
+    ($(this).is(':checked')) ? $('.repetition_week').attr('checked', 'checked') : $('.repetition_week').attr('checked', '');
   });
 
   // on key up from input field
