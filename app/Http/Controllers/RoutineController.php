@@ -272,7 +272,7 @@ class RoutineController extends Controller
             }
 
           }
-          dd(12234234242);
+
 
           $update_sataus = $this->CreateRoutineByInsertId($routineInsertId);
 
