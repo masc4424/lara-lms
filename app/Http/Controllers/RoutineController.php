@@ -236,87 +236,51 @@ class RoutineController extends Controller
           $saveData['sat']='y';
         }
         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
+
+
+        /* Check  if any confict routine */
+
+     
+
+
+
         if($routineInsertId)
         {
           DB::commit();
-          /* Insert Routine data */
-          DB::statement("
-          INSERT INTO adm_tran_routine(
+
+          $result = RoutineHeaderModel::conflictCheck($routineInsertId);
+
+          if($result[0]->is_confict > 0)
+          {
+
+            $validator = Validator::make($request->all(),[], []);
+
+            
+
+              //dd(43645646);
+
+              $validator->after(function ($validator){
+              $validator->errors()->add('OMP', 'Your Routine shedule is confict');
+            });
+          
+       
 
 
-              routine_header_id
+            if($validator->fails()) {
+
+              return back()->withErrors($validator)->withInput();
+            }
+
+          }
+          dd(12234234242);
+
+          $update_sataus = $this->CreateRoutineByInsertId($routineInsertId);
 
 
-              ,routine_type
-              ,routine_categories
-              ,program_id
-              ,course_id
-              ,section_id
-              ,user_id
-              ,location
-              ,description
-              ,client_id
 
 
-              ,date
-              ,start_time
-              ,end_time
-              ,created_by
 
-         
-          )
-          SELECT t1.routine_header_id
-
-          ,t1.routine_type
-          ,t1.routine_categories
-          ,t1.program_id
-          ,t1.course_id
-          ,t1.section_id
-          ,t1.user_id
-          ,t1.location
-          ,t1.description
-          ,t1.client_id
-
-
-          ,t1.dt
-          ,t1.start_time
-          ,t1.end_time
-          ,t1.created_by FROM
-          ( 
-          SELECT 
-              t1.routine_header_id
-              
-
-
-              ,t1.routine_type
-              ,t1.routine_categories
-              ,t1.program_id
-              ,t1.course_id
-              ,t1.section_id
-              ,t1.user_id
-              ,t1.location
-              ,t1.description
-              ,t1.client_id
-
-
-              ,date_add(start_date, interval (t2.id-1) day) as dt
-              ,t1.start_time
-              ,t1.end_time
-              ,t1.created_by
-              ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
-              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 0 and t1.mon = 'y' then 1
-              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 1 and t1.tue = 'y' then 1
-              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 2 and t1.wed = 'y' then 1
-              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 3 and t1.thu = 'y' then 1
-              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 4 and t1.fri = 'y' then 1
-              when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 5 and t1.sat = 'y' then 1
-              else 0
-              end  as active_day
-              FROM `adm_tran_routine_header` as t1
-              join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
-              WHERE t1.routine_header_id=".$routineInsertId."
-              ) as t1 where active_day=1;"
-          );
+          
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Routine')]));
           return redirect()->route('routine.index');
         }
@@ -341,6 +305,100 @@ class RoutineController extends Controller
     //return view('admin.routine.create',$this->data);
     return view(view_admin.'.routine.form',$this->data);
   }
+
+
+
+  public function CreateRoutineByInsertId($routineInsertId)
+  {
+
+   
+         
+      /* Insert Routine data */
+      DB::statement("
+      INSERT INTO adm_tran_routine(
+
+
+          routine_header_id
+
+
+          ,routine_type
+          ,routine_categories
+          ,program_id
+          ,course_id
+          ,section_id
+          ,user_id
+          ,location
+          ,description
+          ,client_id
+
+
+          ,date
+          ,start_time
+          ,end_time
+          ,created_by
+
+     
+      )
+      SELECT t1.routine_header_id
+
+      ,t1.routine_type
+      ,t1.routine_categories
+      ,t1.program_id
+      ,t1.course_id
+      ,t1.section_id
+      ,t1.user_id
+      ,t1.location
+      ,t1.description
+      ,t1.client_id
+
+
+      ,t1.dt
+      ,t1.start_time
+      ,t1.end_time
+      ,t1.created_by FROM
+      ( 
+      SELECT 
+          t1.routine_header_id
+          
+
+
+          ,t1.routine_type
+          ,t1.routine_categories
+          ,t1.program_id
+          ,t1.course_id
+          ,t1.section_id
+          ,t1.user_id
+          ,t1.location
+          ,t1.description
+          ,t1.client_id
+
+
+          ,date_add(start_date, interval (t2.id-1) day) as dt
+          ,t1.start_time
+          ,t1.end_time
+          ,t1.created_by
+          ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 0 and t1.mon = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 1 and t1.tue = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 2 and t1.wed = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 3 and t1.thu = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 4 and t1.fri = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 5 and t1.sat = 'y' then 1
+          else 0
+          end  as active_day
+          FROM `adm_tran_routine_header` as t1
+          join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
+          WHERE t1.routine_header_id=".$routineInsertId."
+          ) as t1 where active_day=1;"
+      );
+
+      return true;
+          
+  }
+
+
+
+
 
   public function join_online_class(Request $request, $routine_id)
   {
