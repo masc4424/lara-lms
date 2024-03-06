@@ -128,7 +128,7 @@
           <td>
             <a href="{{route('reports.course.attendance',$value->id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
           </td>
-x
+
      
           
         </tr>
@@ -172,7 +172,7 @@ x
         success:function(data){   
        
           $.each(data, function(id, title) {
-            $('#course_id').append('<option value="'+title.id+'">'+title.title+'</option>');
+            $('#course_id').append('<option value="'+id+'">'+title+'</option>');
           });
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -208,7 +208,7 @@ x
         success:function(data){   
        
           $.each(data, function(id, title) {
-            $('#course_id').append('<option value="'+title.id+'">'+title.title+'</option>');
+            $('#course_id').append('<option value="'+id+'">'+title+'</option>');
           });
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {

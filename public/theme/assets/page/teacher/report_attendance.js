@@ -29,13 +29,14 @@ $(function () {
                 columns: columns,
                 // prevent avatar to be display
                 format: {
-                  body: function (inner, coldex, rowdex) {alert('123');
+                  body: function (inner, coldex, rowdex) {
                     if (inner.length <= 0) return inner;
                     var el = $.parseHTML(inner);
                     var result = '';
                     $.each(el, function (index, item) {
                       if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        result = result + item.lastChild.firstChild.textContent;
+                        //result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.emp_name').textContent;
                       } else if (item.innerText === undefined) {
                         result = result + item.textContent;
                       } else result = result + item.innerText;
@@ -59,7 +60,8 @@ $(function () {
                     var result = '';
                     $.each(el, function (index, item) {
                       if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        result = result + item.lastChild.firstChild.textContent;
+                        //result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.emp_name').textContent;
                       } else if (item.innerText === undefined) {
                         result = result + item.textContent;
                       } else result = result + item.innerText;
@@ -83,7 +85,8 @@ $(function () {
                     var result = '';
                     $.each(el, function (index, item) {
                       if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        result = result + item.lastChild.firstChild.textContent;
+                        //result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.emp_name').textContent;
                       } else if (item.innerText === undefined) {
                         result = result + item.textContent;
                       } else result = result + item.innerText;

@@ -131,7 +131,7 @@ use Carbon\Carbon;
                          <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
                         @else
 
-                         <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                         <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('teacher.routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
 
                         @endif
                       </td>
@@ -155,7 +155,7 @@ use Carbon\Carbon;
                         @if($value->routine_type == 'off')
                          <a class="btn btn-secondary waves-effect waves-light " href="javascript::void(0)" style="float: right">Mark Attendance</a>
                          @else
-                         <a class="btn btn-primary waves-effect waves-light " href="javascript::void(0)" style="float: right">Join here</a>
+                         <a class="btn btn-primary waves-effect waves-light disabled" href="javascript::void(0)" style="float: right">Join here</a>
 
                          @endif
                       </td>

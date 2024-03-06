@@ -6,6 +6,7 @@ use App\User;
 use App\Allstate;
 use App\Allcity;
 use App\Allcountry;
+use App\AcademicGroupModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -295,6 +296,7 @@ class AdminTeacherController extends Controller
          $this->data['route_list'] = route('adminteacher.index');
          $this->data['is_student'] = false;
          $this->data['required_role'] = false;
+         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
          return view(view_admin.'.user.form',$this->data);
        }
        //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
@@ -452,6 +454,7 @@ class AdminTeacherController extends Controller
         $this->data['route_list'] = route('adminteacher.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         return view(view_admin.'.user.form',$this->data);
       }
     }
