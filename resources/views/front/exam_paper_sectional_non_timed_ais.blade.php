@@ -59,7 +59,9 @@
 								</li>
 								@foreach($examination_question_groups as $group_key => $examination_question_group)
 								<li class="nav-item">
+
 									<a class="nav-link @if($group_key==0) active @endif" data-toggle="tab" href="#subject-group-{{$examination_question_group->examination_configuration_details_id}}" data-subject-group="{{$examination_question_group->examination_configuration_details_id}}" role="tab" aria-controls="{!! strip_tags($examination_question_group->group_name) !!}">{!! strip_tags($examination_question_group->group_name) !!}</a>
+
 								</li>
 								@endforeach
 								<li>
@@ -101,7 +103,9 @@
 														<div class="row question-navigation">
 															<div class="col-sm-12">
 															<p class="text-uppercase">Section</p>
+
 															<h5 class="text-uppercase">{!! strip_tags($examination_question_group->group_name) !!}</h5>
+
 															</div>
 														</div>
 														<div class="row question-navigation">
@@ -118,7 +122,9 @@
 											<div class="exam-question-section">
 												<div class="card-header bg-white section-name">
 													<div class="pull-left">
+
 														<h5 class="text-uppercase">{!! strip_tags($examination_question_group->group_name) !!}</h5>
+
 													</div>
 													<div class="pull-right">
 														
