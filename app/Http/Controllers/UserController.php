@@ -150,6 +150,7 @@ class UserController extends Controller
         $this->data['is_student'] = false;
         $this->data['required_role'] = true;
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+        $this->data['ajaxUrlAccountRole'] = "";
         
         return view(view_admin.'.user.index',$this->data);
       }
@@ -212,10 +213,13 @@ class UserController extends Controller
           $insertData['role']=null;
 
           $insertData['last_login_auth_struct'] = $request->academic_struct_id;
+          $insertData['academic_struct_id'] = $request->academic_struct_id;
           $insertData['academic_group_id'] = $request->academic_group_id;
+
           $insertData['status'] = isset($request->status) ? 1 : 0; 
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
+          $insertData['availability'] = $request->availability;
 
           $data = User::create($insertData);
       
@@ -260,6 +264,7 @@ class UserController extends Controller
             $academic_stc_user_role_data['user_id'] = $insertId;
             $academic_stc_user_role_data['role_id'] = $role_id;
             $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
+            $academic_stc_user_role_data['created_by'] = Auth::user()->id;
 
             $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
             $academic_stc_user_role->save();
@@ -305,6 +310,7 @@ class UserController extends Controller
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();        
         $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+        $this->data['ajaxUrlAccountRole'] = "";
         return view(view_admin.'.user.form',$this->data);
       }
       //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
@@ -363,13 +369,16 @@ class UserController extends Controller
           $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['role']=null;
-          $insertData['last_login_auth_group'] = $request->academic_group_id;
-          $insertData['last_login_auth_struct'] = $request->academic_struct_id;//Aivie
+          
+          $insertData['last_login_auth_struct'] = $request->academic_struct_id;
+          $insertData['academic_struct_id'] = $request->academic_struct_id;
           $insertData['academic_group_id'] = $request->academic_group_id;
+
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['availability'] = $request->availability;
 
  
 
@@ -427,6 +436,7 @@ class UserController extends Controller
             $academic_stc_user_role_data['user_id'] = $insertId;
             $academic_stc_user_role_data['role_id'] = $request->input('role');
             $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
+            $academic_stc_user_role_data['updated_by'] = Auth::user()->id;
 
             $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
             $academic_stc_user_role->save();
@@ -477,6 +487,7 @@ class UserController extends Controller
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
+        $this->data['ajaxUrlAccountRole'] = "";
         //dd($this->data['academic_structure']);
         $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
         return view(view_admin.'.user.form',$this->data);
@@ -620,6 +631,7 @@ class UserController extends Controller
         $this->data['route_security'] = route('user.security', $id);
         $this->data['is_student'] = false;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
         return view(view_admin.'.user.profile',$this->data);
       }
     }
@@ -1003,4 +1015,137 @@ class UserController extends Controller
       }
     }
   }
+
+  public function assignNewRole(Request $request, $id)
+	{
+		
+		if($request->isMethod('post')) { 
+			$rule  =  array(
+				'academic_struct_id' => 'required',
+				'role_id' => 'required'
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+					$duplicateCheck = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id,'role_id' => $request->role_id,'user_id' => $id])->count();
+          if($duplicateCheck){
+            return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected user already assigned to this user."]);
+          } else {
+            $input = array(
+              'academic_struct_id' 	=> $request->academic_struct_id,
+              'user_id' 	          => $id,
+              'role_id' 	          => $request->role_id,
+              'client_id'						=> Auth::User()->client_id,
+              'created_by'					=> Auth::User()->id	
+					  );
+            $data = AcademicStructureUserRoleModel::create($input);
+            $data->save();
+            DB::commit();
+          }
+					
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->term_name])]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+		} else {
+      $this->data['user_id'] = $id;
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+			$formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('user.assignNewRole',$id)]);
+		}
+	}
+
+
+  public function assignedRoleAjax(Request $request, $id){
+    if ($request->ajax()) {
+        try {
+          sleep(1);
+          $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id');
+          $account_role = $account_role ->join('adm_tran_academic_struct as as', 'as.academic_struct_id', 'adm_trn_academic_structure_user_role.academic_struct_id');
+          $account_role = $account_role->select('roles.name as role_name','as.name as account_name','adm_trn_academic_structure_user_role.academic_structure_user_role_id as id')->where('adm_trn_academic_structure_user_role.user_id', $id);
+
+          //dd($account_role);
+          return DataTables::of($account_role)
+            ->addColumn('action', function($row){
+                $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                          <div class="dropdown-menu dropdown-menu-end m-0">';
+                            
+                          $btn .= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            </form>
+                            
+                          </div>
+                        </div>';
+
+                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("user.assignedRoleUpdate",$row->id).'" data-title="'.__('adminstaticword.Edit').' "><i class="text-primary ti ti-pencil"></i></a>';
+                return $btn;
+            })
+            ->rawColumns(['full_name','email','action'])
+            ->make(true);
+          }
+          catch(Exception $e)
+          {
+            return null;
+          }     
+      } 
+  }
+
+  public function assignedRoleUpdate(Request $request, $id)
+	{
+		if($request->isMethod('post')) {
+			$rule  =  array(
+				'term_name' => 'required',
+				'academic_group_id' => 'required',
+				'academic_struct_id' => 'required',
+				'start_date' => 'required',
+				'end_date' => 'required'
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+					$data = Terms::findOrFail($id);
+					$input = array(
+						'term_name'        		=> $request->term_name,
+						'academic_group_id' 	=> $request->academic_group_id,
+						'academic_struct_id' 	=> $request->academic_struct_id,
+						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
+						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
+						'updated_by'					=> Auth::User()->id	
+					);
+					$data->update($input);
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->term_name])]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+		} else {
+      $this->data['user_id'] = $id;
+      $this->data['row'] = AcademicStructureUserRoleModel::findOrFail($id);
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      //$this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
+			$formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('user.assignedRoleUpdate',$id)]);
+
+
+
+		}
+	}
+
+
 }

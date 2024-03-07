@@ -6,7 +6,7 @@ $(function () {
 
   if (dt_ajax_table.length>0) {
     var config = {
-      url: ajaxUrl,
+      url: ajaxUrlAccountRole,
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
@@ -83,6 +83,33 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
+
+  // Datatable for Account & Role //
+
+    var dt_ajax_table_1 = '.datatables-ajax-a';
+
+  if (dt_ajax_table_1.length>0) {
+    var config = {
+      "searching": false,
+      "paging": false,
+      "ordering": false,
+      "info":     false,
+      "lengthChange":false,
+      url: ajaxUrlAccountRole,
+      columns: [
+        {data: 'role_name', name: 'role_name', width: '5%'},
+        {data: 'account_name', name: 'account_name', width: '13%'},
+        
+        {data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+      ],
+      columnDefs: [
+      ],
+    };
+    loadDT(dt_ajax_table_1, config);
+  }
+
+  //====== END Account Role=========//
+
   // Change Status
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id');
@@ -153,7 +180,37 @@ $(function () {
       return true;
     }
   });
-  $('#validation-form').validate({
+
+   // validation
+  // $.validator.setDefaults({
+  //   submitHandler: function(form){
+  //     var data = $(form).serialize();
+  //     $.ajax({
+  //       url: $(form).attr('action'),
+  //       data: data,
+  //       type: 'POST',
+  //       success: function(response) {
+  //         $('.modal[data-id="commonModal"]').modal('hide');
+  //         loadDT(dt_ajax_table, config);
+  //         Swal.fire({
+  //           title: response.success,
+  //           text:  response.success_details,
+  //           icon: 'success',
+  //           customClass: {
+  //             confirmButton: 'btn btn-primary'
+  //           },
+  //           buttonsStyling: false
+  //         }); 
+  //       },
+  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
+  //         toastr.error("Something went wrong! Please try again");
+  //       }
+  //     });
+  //   }
+  // });
+
+
+  $('#validation-form-1').validate({
     rules: {
       fname: {
         required: true,
@@ -275,9 +332,67 @@ $(function () {
     }
   });
 
+
+  $('#validation-form').validate({
+    rules: {
+    },
+    messages: {},
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    },
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      $.ajax({
+        url: $(form).attr('action'),
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          console.log(response);
+          $('.modal[data-id="commonModal"]').modal('hide');
+          loadDT(dt_ajax_table, config);
+          if(response.status == "true"){
+            Swal.fire({
+              title: "Roles & Account",
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            }); 
+          } else {
+            Swal.fire({
+              title: "Roles & Account",
+              text:  response.success_details,
+              icon: 'error',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            }); 
+          }
+          
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+
+  });
+
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
+        console.log(ajaxFormUrl);
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

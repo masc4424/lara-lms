@@ -148,9 +148,11 @@
 <script>
 var page = "{{ $title }}",
     ajaxUrl = "{{ $route_list }}",
+    ajaxUrlAccountRole = "{{ $route_list }}",
     ajaxUpdateStatusUrl = "{{ $route_change_status }}",
     isStudent = "{{ $is_student }}",
     requiredRole = "{{ $required_role }}";
+    
     
 </script>
 <script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>

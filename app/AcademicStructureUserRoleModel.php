@@ -14,5 +14,5 @@ class AcademicStructureUserRoleModel extends Model
     protected $fillable = [
         'academic_struct_id', 'user_id', 'role_id', 'client_id', 'status'
     ];
-   
+    
 }
