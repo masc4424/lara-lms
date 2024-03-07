@@ -79,7 +79,7 @@
 				</div>
 				<div class="clearfix"></div>
 
-				<div class="question-wrapper">
+				<div class="question-wrapper" style="margin-bottom:56px">
 					<div class="exam-question-overview-section open">
 						<div class="overview-toggle-btn">
 							<i class="fa fa-chevron-right"></i>
@@ -116,35 +116,13 @@
 					</div>
 					<div class="exam-question-section">
 						@foreach($examination_questions as $question)
-						<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$question->examination_configuration_details_id}}">
+						<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$question->examination_configuration_details_id}}" data-question-group-name="">
 							@include('front.exam_paper_question_ais', [$question, $nagative_marks])
 						</div>
 						@endforeach
 					</div>
 				</div>
-				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
-					<div class="row">
-						<div class="col-md-2 col-sm-12 text-md-left">
-							<button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="prev"><i class="fa fa-chevron-left mr-2"></i> {{ __('frontstaticword.Previous') }}</button>
-						</div>
-						<div class="col-md-5 col-sm-12 text-md-center">
-							<button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>
-							<button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button>
-						</div>
-						<div class="col-md-2 col-sm-12 text-md-right">
-							<button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="next">{{ __('frontstaticword.Next') }} <i class="fa fa-chevron-right ml-2"></i></button>
-						</div>
-						<div class="col-md-3 text-md-right">
-							<button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" id="instruction"><i class="fa fa-info-circle"></i></button>
-							@if($exam_settings->schedule_type=='pt')
-							<button type="button" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-1" id="pause_time"><i class="fa fa-pause mr-1"></i>{{ __('frontstaticword.PauseExam') }}</button>
-							@else
-							<a href="{{$exam_session['route_exam']}}" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-1"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}</a>
-							@endif
-							<button type="button" class="btn btn-primary btn-save-finish btn-question-action-2 mb-2" id="save_finish"><i class="fa fa-check-circle-o mr-1"></i> {{ __('frontstaticword.SubmitExam') }}</button>
-						</div>
-					</div>
-				</div>
+				@include('front.exam_paper_footer_button', [$exam_settings, $exam_session])
 			</div>
 		</div>
 	</div>
