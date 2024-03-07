@@ -5,7 +5,7 @@
     <ul class="list-group">
       <li class="list-group-item d-flex justify-content-between flex-column">
         <div class="row">
-          
+
           <div class="col-md-6 mb-2">
             <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Group') }} <span class="text-danger">*</span></label>
             <div class="form-group">
@@ -38,7 +38,7 @@
                 <select id="role_id" name="role_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" required>
                     <option value="">{{ __('adminstaticword.SelectRole') }}</option>
 
-                    @php $selected_role = isset($row->role) ? $row->role : old('role'); @endphp
+                    @php $selected_role = isset($row->role_id) ? $row->role_id : old('role_id'); @endphp
 
                     @foreach($role as $key=>$value)
                     <option value="{{$value->id}}" {{ $value->id == $selected_role  ? 'selected' : ''}}>{{$value->name}}</option>

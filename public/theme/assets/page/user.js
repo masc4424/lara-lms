@@ -86,26 +86,25 @@ $(function () {
 
   // Datatable for Account & Role //
 
-    var dt_ajax_table_1 = '.datatables-ajax-a';
+    var dt_ajax_table_role = '.datatables-ajax-a';
 
-  if (dt_ajax_table_1.length>0) {
+  if (dt_ajax_table_role.length>0) {
     var config = {
-      "searching": false,
-      "paging": false,
-      "ordering": false,
-      "info":     false,
-      "lengthChange":false,
+      searching: false,
+      paging: false,
+      ordering: false,
+      info:false,
+      lengthChange:false,
       url: ajaxUrlAccountRole,
       columns: [
         {data: 'role_name', name: 'role_name', width: '5%'},
         {data: 'account_name', name: 'account_name', width: '13%'},
-        
         {data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
       ],
     };
-    loadDT(dt_ajax_table_1, config);
+    loadDT(dt_ajax_table_role, config);
   }
 
   //====== END Account Role=========//
@@ -357,7 +356,7 @@ $(function () {
         success: function(response) {
           console.log(response);
           $('.modal[data-id="commonModal"]').modal('hide');
-          loadDT(dt_ajax_table, config);
+          loadDT(dt_ajax_table_role, config);
           if(response.status == "true"){
             Swal.fire({
               title: "Roles & Account",
@@ -547,4 +546,53 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   });
+
+
+    $(document).on('submit', '.form-delete-role', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+    Swal.fire({
+      title: 'Are you sure you want to delete '+termText+' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table_role, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
+
 });
