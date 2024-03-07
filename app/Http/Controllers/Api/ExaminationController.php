@@ -170,6 +170,17 @@ class ExaminationController extends BaseController
 									$correctAnswers = implode(",",$correctOptions); 
 									break;
 								case 5:
+									$correctOptions = [];
+									for($i=1;$i<=$question->maxoption;$i++)
+									{
+										$option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i;
+										if($question->$is_correct == 'on')
+										{
+											$correctOptions[] = strip_tags($question->$option_value);
+										}
+									}
+									$correctAnswers = implode(",",$correctOptions); 
+									break;
 								case 9:
 								case 10:
 									$correctOptions = [];
