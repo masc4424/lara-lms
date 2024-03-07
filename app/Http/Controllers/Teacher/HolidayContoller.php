@@ -28,7 +28,9 @@ class HolidayContoller extends Controller
     public function index(Request $request)
     {
 
-      
+      if(!permissionCheck(['holiday_list','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
 
       if ($request->ajax()) {
         $pages = DB::table('adm_tran_holy_day_calendar as ca')
