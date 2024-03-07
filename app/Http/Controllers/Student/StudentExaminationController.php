@@ -361,6 +361,7 @@ class StudentExaminationController extends Controller
         if(empty($examination_questions)) {
             return redirect()->route('myexams.show');
         }
+
         $all_question_one_file_upload = AssignExamStudentModel::where('examination_id', '=', $exam_session['examination_id'])->where('student_id', '=', $student_id)->first(['all_question_one_file_upload'])->all_question_one_file_upload;
         ////DB::table('adm_tran_assign_exam_student')->where('examination_id', '=', $exam_session['examination_id'])->where('student_id', '=', $student_id)->update(['start_time'=>$current_datetime]);
         if($exam_settings->exam_template_type != 'ns') {
