@@ -293,6 +293,7 @@ class OnlineExaminationController extends Controller
   {
     $student_id = Auth::user()->id;
     $examination_id = $id;
+    $client_id = Auth::user()->client_id;
     $update_data = array(
       'is_paused' => 'n',
       'updated_by' => $student_id
@@ -300,12 +301,14 @@ class OnlineExaminationController extends Controller
     AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
     if(Auth::user()->user_type == 's')
     {
+      $this->reinitialize_exam($client_id, $student_id, $examination_id);
       $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
     }
     else
     {
       if(permissionCheck(['myexams.preprocessing','All Permission']))
       {
+        $this->reinitialize_exam($client_id, $student_id, $examination_id);
         $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
       }
     }
@@ -323,6 +326,7 @@ class OnlineExaminationController extends Controller
       'is_paused' => $current_exam->is_paused, 
       'time_elapsed' => $current_exam->time_elapsed
     ]);
+    StudentExaminationModel::init_student_exam($student_id,$examination_id);
     return redirect()->route('myexams.start');
   }
 
