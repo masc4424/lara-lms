@@ -105,53 +105,54 @@ class ExaminationContoller extends Controller
 
   public function index(Request $request)
   {
-
-
+    if(!permissionCheck(['exam_management','All Permission'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     if ($request->ajax()) {
 
 
 
       $examinations = DB::select("
 
-    SELECT
-    ec.examination_configuration_id,
-    adm_tran_examination.examination_id,
-    `adm_tran_examination`.`name`,
-    adm_tran_examination.start_time AS schedule,
-    CASE 
-    when t_s_status._status='n' THEN 'n'
-    when t_s_status._status='c' THEN 'c'
-    ELSE 'p' END AS is_active,
-    SUM(ec.total_marks) AS marks,
-    SUM(ec.duration) AS duration
-    FROM
-        `adm_tran_examination`
-    JOIN adm_mst_examination_configuration AS ec
-    ON
-        ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
-    JOIN adm_mst_examination_configuration_details AS ecd
-    ON
-        ecd.examination_configuration_id = ec.examination_configuration_id
-    JOIN adm_tran_assign_exam_teacher AS et
-    ON
-        et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id."
-    JOIN(SELECT
-            tc_al.examination_id,
-            GROUP_CONCAT(
-                DISTINCT `paper_checking_status` SEPARATOR ', '
-            ) AS _status
-    FROM
-        `adm_tran_assign_exam_teacher_student` AS tc_al
-    GROUP BY
-        tc_al.examination_id
-        ) AS t_s_status
-    ON
-        t_s_status.examination_id = adm_tran_examination.examination_id
-    GROUP BY
-        adm_tran_examination.examination_id;
+      SELECT
+      ec.examination_configuration_id,
+      adm_tran_examination.examination_id,
+      `adm_tran_examination`.`name`,
+      adm_tran_examination.start_time AS schedule,
+      CASE 
+      when t_s_status._status='n' THEN 'n'
+      when t_s_status._status='c' THEN 'c'
+      ELSE 'p' END AS is_active,
+      SUM(ec.total_marks) AS marks,
+      SUM(ec.duration) AS duration
+      FROM
+          `adm_tran_examination`
+      JOIN adm_mst_examination_configuration AS ec
+      ON
+          ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
+      JOIN adm_mst_examination_configuration_details AS ecd
+      ON
+          ecd.examination_configuration_id = ec.examination_configuration_id
+      JOIN adm_tran_assign_exam_teacher AS et
+      ON
+          et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id."
+      JOIN(SELECT
+              tc_al.examination_id,
+              GROUP_CONCAT(
+                  DISTINCT `paper_checking_status` SEPARATOR ', '
+              ) AS _status
+      FROM
+          `adm_tran_assign_exam_teacher_student` AS tc_al
+      GROUP BY
+          tc_al.examination_id
+          ) AS t_s_status
+      ON
+          t_s_status.examination_id = adm_tran_examination.examination_id
+      GROUP BY
+          adm_tran_examination.examination_id;
 
-            
-    ");
+              
+      ");
                 
 
 

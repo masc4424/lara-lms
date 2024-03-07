@@ -32,6 +32,9 @@ class AnnouncementsContoller extends Controller
     public function index(Request $request)
     {
 
+      if(!permissionCheck(['announcement_list','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
       if ($request->ajax()) {
       $pages = DB::table('adm_tran_announcements as ca')
                       ->leftJoin('users as u','u.id','ca.created_by')
