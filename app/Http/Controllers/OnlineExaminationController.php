@@ -289,6 +289,43 @@ class OnlineExaminationController extends Controller
     return redirect()->route('myexams.start');
   }
 
+  public function reattempt_exam(Request $request,$slug,$id)
+  {
+    $student_id = Auth::user()->id;
+    $examination_id = $id;
+    $update_data = array(
+      'is_paused' => 'n',
+      'updated_by' => $student_id
+    );
+    AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
+    if(Auth::user()->user_type == 's')
+    {
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+    }
+    else
+    {
+      if(permissionCheck(['myexams.preprocessing','All Permission']))
+      {
+        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+      }
+    }
+    if(!$current_exam) {
+      return redirect()->back();
+    }
+    $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
+    Session::put('exam_session', [
+      'assign_exam_student_id' => $current_exam->assign_exam_student_id,
+      'examination_id' => $current_exam->examination_id,
+      'exam_instruction' => $current_exam->instruction, 
+      'exam_name' => $current_exam->name, 
+      'total_questions' => $total_questions, 
+      'duration' => (int)$current_exam->duration_pending.':00', 
+      'is_paused' => $current_exam->is_paused, 
+      'time_elapsed' => $current_exam->time_elapsed
+    ]);
+    return redirect()->route('myexams.start');
+  }
+
   public function save_answer_file(Request $request)
   {
     $exam_session = Session::get('exam_session');

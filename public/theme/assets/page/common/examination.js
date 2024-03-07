@@ -7,6 +7,7 @@ onlineExam = new function() {
   this.examId = $('#exam_panel').data('exam-id'),
   this.examConfig = $('#exam_panel').data('exam-type'),
   this.examPaused = $('#exam_panel').data('paused'),
+  this.examRoute = $('#exam_panel').data('exam-route'),
   this.isNavigation = $('#exam_panel').data('qnavigation'),
   this.qtnCurrent = '';
   this.qtnCurrentGroup = '';
@@ -504,7 +505,7 @@ onlineExam = new function() {
           window.location.href = APP_URL+'/resume-exam/exam/'+examId;
         } else {
           sessionStorage.setItem("isExamStart", "n");
-          window.location.href = APP_URL+'/dashboard';
+          window.location.href = onlineExam.examRoute;
         }
       })
     }
