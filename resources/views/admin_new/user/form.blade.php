@@ -122,7 +122,7 @@
                 <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}">
                   <option value="">Select a {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }} </option>
                   @foreach($academic_structure_group as $group)
-                  <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->last_login_auth_group)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
+                  <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -137,7 +137,7 @@
                   @foreach($academic_structure as $strc)
                   <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
                   @endforeach
-                  @endif--}}
+                  @endif
                 </select>
               </div>
             </div>
@@ -148,10 +148,10 @@
                 <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" >
                   <option value="">{{ __('adminstaticword.SelectRole') }}</option>
 
-                  @php $selected_role = isset($user_roles) ? $user_roles : old('role'); @endphp
+                  @php $selected_role = isset($row->role) ? $row->role : old('role'); @endphp
 
                   @foreach($role as $key=>$value)
-                  <option value="{{$value->id}}" {{ (!empty($selected_role) && in_array($value->id, $selected_role))  ? 'selected' : ''}}>{{$value->name}}</option>
+                  <option value="{{$value->id}}" {{ $value->id == $selected_role  ? 'selected' : ''}}>{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -405,31 +405,11 @@
 var page = "{{ $title }}",
     ajaxUrl = "{{ $route_list }}",
     isStudent = "{{ $is_student }}",
+    ajaxUpdateStatusUrl = "",
     requiredRole = "{{ $required_role }}";
 
 
-$( document ).ready(function() {
 
-  function resolveAfter2Seconds() {
-    return new Promise((resolve) => {
-      $('#academic_group_id').trigger('change');
-      setTimeout(() => {
-        resolve('resolved');
-      }, 2000);
-    });
-  }
-
-  async function asyncCall() {    
-    const result = await resolveAfter2Seconds(); 
-    $("#academic_struct_id option[value={{$row->last_login_auth_struct}}]").attr('selected', true);  
-    //$("#academic_struct_id").select2().select2('val',{{$row->last_login_auth_struct}});  
-  }
-
-asyncCall();
-  
-
-  
-});
 </script>
 <script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
 
