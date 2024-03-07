@@ -464,5 +464,18 @@ Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name
 Route::get('/getSectionListByCourse','AjaxController@getSectionListByCourse')->name('ajax.getSectionListByCourse');
 Route::get('/getProgramListByTerm','AjaxController@getProgramListByTerm')->name('ajax.getProgramListByTerm');
 
+Route::middleware(['is_active', 'auth'])->group(function () {
 
+    Route::any('/pre-processing-exam/{slug}/{id}', 'OnlineExaminationController@pre_processing_exam')->name('myexams.preprocessing');
+    Route::get('/exam-instruction', 'OnlineExaminationController@instruction')->name('myexams.instruction');
+    Route::post('/processing-exam', 'OnlineExaminationController@processing_exam')->name('myexams.processing');
+    Route::any('/start-exam', 'OnlineExaminationController@start_exam')->name('myexams.start');
+    Route::any('/resume-exam/{slug}/{id}', 'OnlineExaminationController@resume_exam')->name('myexams.resume_exam');
+    Route::post('/save-answer', 'OnlineExaminationController@save_answer')->name('myexams.saveanswer');
+    Route::post('/pause-exam', 'OnlineExaminationController@pause_exam')->name('myexams.pauseexam');
+    Route::post('/mark-review', 'OnlineExaminationController@mark_review')->name('myexams.markreview');
+    Route::post('/upload-answer-file', 'OnlineExaminationController@save_answer_file')->name('myexams.upload_answer_file');
+    Route::get('/end-exam', 'OnlineExaminationController@end_exam')->name('myexams.end');
+
+});
 

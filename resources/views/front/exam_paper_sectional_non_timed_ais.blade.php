@@ -8,7 +8,7 @@
 }
 </style>
 <?php $nagative_marks = $exam_settings->negative_marks; ?>
-<section class="exam-instruction pb-3" id="exam_panel" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-type="snt" data-paused="{{$exam_session['is_paused']}}">
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="snt" data-paused="{{$exam_session['is_paused']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
@@ -59,7 +59,7 @@
 								</li>
 								@foreach($examination_question_groups as $group_key => $examination_question_group)
 								<li class="nav-item">
-									<a class="nav-link @if($group_key==0) active @endif" data-toggle="tab" href="#subject-group-{{$examination_question_group->examination_configuration_details_id}}" data-subject-group="{{$examination_question_group->examination_configuration_details_id}}" role="tab" aria-controls="{{$examination_question_group->group_name}}">{{$examination_question_group->group_name}}</a>
+									<a class="nav-link @if($group_key==0) active @endif" data-toggle="tab" href="#subject-group-{{$examination_question_group->examination_configuration_details_id}}" data-subject-group="{{$examination_question_group->examination_configuration_details_id}}" role="tab" aria-controls="{!! strip_tags($examination_question_group->group_name) !!}">{!! strip_tags($examination_question_group->group_name) !!}</a>
 								</li>
 								@endforeach
 								<li>
@@ -99,7 +99,7 @@
 														<div class="row question-navigation">
 															<div class="col-sm-12">
 															<p class="text-uppercase">Section</p>
-															<h5 class="text-uppercase">{{$examination_question_group->group_name}}</h5>
+															<h5 class="text-uppercase">{!! strip_tags($examination_question_group->group_name) !!}</h5>
 															</div>
 														</div>
 														<div class="row question-navigation">
@@ -116,7 +116,7 @@
 											<div class="exam-question-section">
 												<div class="card-header bg-white section-name">
 													<div class="pull-left">
-														<h5 class="text-uppercase">{{$examination_question_group->group_name}}</h5>
+														<h5 class="text-uppercase">{!! strip_tags($examination_question_group->group_name) !!}</h5>
 													</div>
 													<div class="pull-right">
 														
@@ -124,7 +124,7 @@
 													<div class="clearfix"></div>
 												</div>
 												@foreach($examination_question_group->examination_questions as $question)
-												<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
+												<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}" data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}">
 													@include('front.exam_paper_question_ais', [$question, $nagative_marks])
 												</div>
 												@endforeach
@@ -137,27 +137,7 @@
 						</div>     
 					</div>
 				</div>
-				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
-					<div class="row">
-						<div class="col-md-2 col-sm-12 text-md-left">
-							<button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="prev"><i class="fa fa-chevron-left mr-2"></i> {{ __('frontstaticword.Previous') }}</button>
-						</div>
-						<div class="col-md-5 col-sm-12 text-md-center">
-							<button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>
-							<button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button>
-						</div>
-						<div class="col-md-2 col-sm-12 text-md-right">
-							<button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="next">{{ __('frontstaticword.Next') }} <i class="fa fa-chevron-right ml-2"></i></button>
-						</div>
-						<div class="col-md-3 @if($exam_settings->schedule_type!='pt') text-md-right @endif">
-							<button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" id="instruction"><i class="fa fa-info-circle"></i></button>
-							@if($exam_settings->schedule_type=='pt')
-							<button type="button" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-1" id="pause_time"><i class="fa fa-pause mr-1"></i>{{ __('frontstaticword.PauseExam') }}</button>
-							@endif
-							<button type="button" class="btn btn-primary btn-save-finish btn-question-action-2 mb-2" id="save_finish"><i class="fa fa-check-circle-o mr-1"></i> {{ __('frontstaticword.SubmitExam') }}</button>
-						</div>
-					</div>
-				</div>
+				@include('front.exam_paper_footer_button', [$exam_settings, $exam_session])
 			</div>
 		</div>
 	</div>

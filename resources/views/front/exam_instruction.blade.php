@@ -49,11 +49,7 @@
 				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
 					<div class="row">
 						<div class="col-md-9 col-sm-12">
-							@if(Auth::user()->role=='admin')
-							<a href="{{ route('exam_setup') }}" class="btn btn-custom-primary btn-question-action mr-1"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}</a>
-							@else
-							<a href="{{ route('myexams.show') }}" class="btn btn-custom-primary btn-question-action mr-1"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}</a>
-							@endif
+						<a href="{{$exam_session['route_exam']}}" class="btn btn-custom-primary btn-question-action mr-1"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}</a>
 						</div>
 						<div class="col-md-3 text-md-right">
 							<form class="process-examination" name="process_examination" method="post" action="{{Route('myexams.processing')}}">

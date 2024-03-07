@@ -40,10 +40,13 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
+
+                
+
                 <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Terms') }}">
                   <option value="">{{ __('adminstaticword.Terms') }}</option>
                   @foreach($term_list as $value)
-                  <option value="{{$value->term_id}}">{{$value->term_name}}</option>
+                  <option @if(old('term_id') == $value->term_id) {{ 'selected' }} @endif value="{{$value->term_id}}">{{$value->term_name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -60,7 +63,7 @@
                 <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Program') }}">
                   <option value="">{{ __('adminstaticword.Program') }}</option>
                   @foreach($programs as $value)
-                  <option value="{{$value->program_id}}">{{$value->name}}</option>
+                  <option @if(old('program_id') == $value->program_id) {{ 'selected' }} @endif value="{{$value->program_id}}">{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -71,7 +74,7 @@
                 <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}">
                   <option value="">{{ __('adminstaticword.Course') }}</option>
                   @foreach($courses as $value)
-                  <option value="{{$value->id}}">{{$value->title}}</option>
+                  <option @if(old('course_id') == $value->id) {{ 'selected' }} @endif value="{{$value->id}}">{{$value->title}}</option>
                   @endforeach
                 </select>
               </div>
@@ -85,7 +88,7 @@
                 <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Section') }}">
                   <option value="">{{ __('adminstaticword.Section') }}</option>
                   @foreach($sections as $value)
-                  <option value="{{$value->section_id}}">{{$value->name}}</option>
+                  <option @if(old('section_id') == $value->section_id) {{ 'selected' }} @endif value="{{$value->section_id}}">{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -96,7 +99,7 @@
                 <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Teacher') }}">
                   <option value="">{{ __('adminstaticword.Teacher') }}</option>
                   @foreach($users as $value)
-                  <option value="{{$value->id}}">{{$value->full_name}}</option>
+                  <option @if(old('instructor_id') == $value->id) {{ 'selected' }} @endif value="{{$value->id}}">{{$value->full_name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -111,23 +114,23 @@
             <h6 class="mt-2 mb-4">Plan the Routine</h6>
             <hr class="mt-2" />
           </div>
-          
+         
           <div class="row">
             <div class="col-md-3">
               <div class="form-group mb-4">
                 <div class="form-check form-check-inline mt-1">
-                  <input class="form-check-input" type="radio" name="class_mode" id="offline" value="off" checked>
+                  <input class="form-check-input" type="radio" name="class_mode" id="offline" value="off" {{ (old('class_mode') == 'off' || old('class_mode') === null) ? 'checked' : '' }}>
                   <label class="form-check-label" for="offline">Offline</label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="class_mode" id="online" value="on">
+                  <input class="form-check-input" type="radio" name="class_mode" id="online" value="on" {{(old('class_mode') == 'on') ? 'checked' : ''}} >
                   <label class="form-check-label" for="online">Online</label>
                 </div>
               </div>
             </div>
             <div class="col-md-2">
               <label class="switch">
-                <input type="checkbox" class="switch-input" name="isRepetition" id="isRepetition" value="1" checked>
+                <input type="checkbox" class="switch-input" name="isRepetition" id="isRepetition" value="1" {{(old('isRepetition') == '1') ? 'checked' : ''}}>
                 <span class="switch-label px-0">Repetitions</span>
                 <span class="switch-toggle-slider mx-1">
                   <span class="switch-on"></span>
@@ -137,7 +140,7 @@
             </div>
           </div>
 
-          <div class="row online-fields d-none">
+          <div class="row online-fields {{(old('class_mode') == 'on') ? '' : 'd-none'}}">
             <div class="col-md-1 mb-md-0 mb-2">
               <div class="form-check custom-option custom-option-image custom-option-image-radio mb-3 checked">
                 <label class="form-check-label custom-option-content" for="customRadioImg1">
@@ -174,7 +177,7 @@
             !--}}
           </div>
 
-          <div class="row repetition-fields">
+          <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
             @foreach($weekdays as $key => $weekday)
             <div class="col-md mb-md-0">
               <div class="form-check custom-option custom-option-icon mb-2">
@@ -182,7 +185,14 @@
                   <span class="custom-option-body">
                     <span class="custom-option-title"> {{ucfirst($weekday)}} </span>
                   </span>
-                  <input class="form-check-input" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}" checked="">
+                 
+                  <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}"  
+                  @if(empty(old($weekday)))
+                    ""
+                  @elseif(!empty(old($weekday)) && old($weekday) == 'y')
+                    checked = "checked"
+                  @endif
+                  >
                 </label>
               </div>
             </div>
@@ -194,16 +204,16 @@
               <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
               <div class="form-group">
                 <div class="input-group datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-                  <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
+                  <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="{{ old('start_date') }}" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
               </div>
             </div>
-            <div class="col-md-6 mb-2 repetition-fields">
+            <div class="col-md-6 mb-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
               <label for="end_date" class="form-label">End Date</label>
               <div class="form-group">
                 <div class="input-group datepicker-disable-past end-datepicker" id="datepickerEnd">
-                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
+                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{ old('end_date') }}" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
               </div>
@@ -214,7 +224,7 @@
             <div class="col-md mb-md-0 mb-2">
               <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
               <div class="form-group">
-                <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="">
+                <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
               </div>
             </div>
             <div class="col-md mb-md-0 mb-2">
@@ -226,13 +236,13 @@
           </div>
 
           <div class="row">
-            <div class="col-md mb-md-0 mt-2 mb-3 offline-fields">
+            <div class="col-md mb-md-0 mt-2 mb-3 offline-fields {{(old('class_mode') == 'on') ? 'd-none' : ''}}">
               <label class="form-label" for="location">{{ __('adminstaticword.Location') }}</label>
-              <textarea rows="3" class="form-control" placeholder="Please provide a location" id="location" name="location"></textarea>
+              <textarea rows="3" class="form-control" placeholder="Please provide a location" id="location" name="location">{{ old('location') }}</textarea>
             </div>
             <div class="col-md mb-md-0 mt-2 mb-3">
               <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
-              <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="detail"></textarea>
+              <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="detail">{{ old('detail') }}</textarea>
             </div>  
           </div>
 
@@ -375,7 +385,6 @@ if(course_id)
 
 }
 });
-
 </script>
 <script src='{{asset(theme."assets/page/routine.js")}}'></script>
 @endsection

@@ -66,7 +66,7 @@ class QuestionController extends Controller
     public function index(Request $request)
     {
 
-      if(!permissionCheck(['question.index'])){
+      if(!permissionCheck(['question.index','question.create','question.store'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
 
@@ -231,6 +231,10 @@ class QuestionController extends Controller
     
     public function Create(Request $request)
     {
+
+      if(!permissionCheck(['question.index','question.create','question.store'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
 
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
@@ -555,7 +559,9 @@ class QuestionController extends Controller
     public function store(Request $request)
     {
 
-
+      if(!permissionCheck(['question.index','question.create','question.store'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
       $validator = Validator::make($request->all(), [
       
       'question_type_id'=>'required',

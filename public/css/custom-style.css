@@ -450,8 +450,8 @@ label.modal-title {
 }
 
 .exam-instruction .logo .img-fluid {
-    width:95px;
-    height:58px;
+    width:75px;
+    height:30px;
 }
 
 .exam-instruction .student-information p {
@@ -502,6 +502,11 @@ table .instruction-heading {
 
 .exam_question_container .question-number {
     border-bottom: 1px solid #ccc;
+    padding:0.85rem 0rem;
+}
+
+.exam_question_container .card-text {
+    border-top: 1px solid #ccc;
     padding:0.85rem 0rem;
 }
 
@@ -648,12 +653,12 @@ table .instruction-heading {
     /* padding: 6px 14px; */
     padding: 6px 9px;
     text-transform:uppercase;
-    font-size: 13px;
+    font-size: 12px;
     width: 125px;
 }
 
 .btn.btn-instruction {
-    padding: 9px 11px;
+    padding: 6px 11px;
     width: 40px;
 }
 
@@ -666,7 +671,7 @@ table .instruction-heading {
 }
 
 .exam-card-body .exam-question-section {
-    width: calc(100% - 360px);
+    width: calc(100% - 361px);
     position: relative;
     margin-right: 10px;
 }
@@ -677,6 +682,7 @@ table .instruction-heading {
     right: 0;
     width: 361px;
     background: #ffffff;
+    z-index:999999;
 }
 
 .exam-card-body .exam-question-overview-section .overview-toggle-btn {

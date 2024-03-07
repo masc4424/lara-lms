@@ -4,17 +4,16 @@
  */
 
 onlineExam = new function() {
+  this.examId = $('#exam_panel').data('exam-id'),
   this.examConfig = $('#exam_panel').data('exam-type'),
   this.examPaused = $('#exam_panel').data('paused'),
   this.isNavigation = $('#exam_panel').data('qnavigation'),
   this.qtnCurrent = '';
   this.qtnCurrentGroup = '';
+  this.qtnCurrentGroupName = '';
   this.qtnCurrentType = '';
   this.qtnTotal = $(".exam_question_container").length,
   this.lastVisitedQuestion = [],
-  this.unlockedGroup = [],
-  this.firstVisitedGroup = '';
-  this.lastVisitedGroup = '';
   this.btnSaveSection = '.btn-save-section',
   this.sectionalInterval = '';
 
@@ -95,10 +94,6 @@ onlineExam = new function() {
     {
       onlineExam.startTimer();
       onlineExam.startSectionalTimer();
-      var qtnCurrentGroup = $('.exam_question_container.active').data('question-group');
-      this.unlockedGroup.push(qtnCurrentGroup);
-      this.firstVisitedGroup = qtnCurrentGroup;
-      this.lastVisitedGroup = qtnCurrentGroup;
       onlineExam.checkVisitedQuestion();
     }
     else {
@@ -152,7 +147,7 @@ onlineExam = new function() {
     var seconds = parseInt(timer[1],10);
     var delay = minutes*60*1000;
     setTimeout(function(){ 
-      changeGroup();
+      onlineExam.changeGroup();
     }, delay);
     this.sectionalInterval = setInterval(function() {
       --seconds;
@@ -169,11 +164,12 @@ onlineExam = new function() {
     this.qtnCurrent = $('.exam_question_container.active').data('question-id');
     this.qtnCurrentType = $('.exam_question_container.active').data('question-type');
     this.qtnCurrentGroup = $('.exam_question_container.active').data('question-group');
+    this.qtnCurrentGroupName = $('.exam_question_container.active').data('question-group-name');
     this.lastVisitedQuestion[this.qtnCurrentGroup] = this.qtnCurrent;
     if(this.examConfig == 'st')
     {
-      var gqf = $("#subject-group-"+this.firstVisitedGroup).find(".exam_question_container:first").data('question-id');
-      var gql = $("#subject-group-"+this.lastVisitedGroup).find(".exam_question_container:last").data('question-id');
+      var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").data('question-id');
+      var gql = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:last").data('question-id');
       if(this.qtnCurrent==gqf) {
         this.htmlElement.btnPrev.prop('disabled',true);
         this.htmlElement.btnNext.prop('disabled',false);
@@ -181,7 +177,7 @@ onlineExam = new function() {
         this.htmlElement.btnPrev.prop('disabled',false);
         this.htmlElement.btnNext.prop('disabled',false);
         if(this.qtnCurrent==gql) {
-          this.htmlElement.btnNext.prop('disabled',true);
+          //this.htmlElement.btnNext.prop('disabled',true);
         }
       }
     }
@@ -194,7 +190,7 @@ onlineExam = new function() {
         this.htmlElement.btnPrev.prop('disabled',false);
         this.htmlElement.btnNext.prop('disabled',false);
         if(this.qtnCurrent==this.qtnTotal) {
-          this.htmlElement.btnNext.prop('disabled',true);
+          //this.htmlElement.btnNext.prop('disabled',true);
         }
       }
     }
@@ -210,6 +206,7 @@ onlineExam = new function() {
     if(this.examConfig == 'st')
     {
       $('[data-subject-group="'+this.qtnCurrentGroup+'"]').addClass('disabled');
+      $('[data-subject-group="'+this.qtnCurrentGroup+'"]').addClass('submitted-section').removeClass('not-submitted-section');
       if($('[data-subject-group="'+this.qtnCurrentGroup+'"]').parent('.nav-item').next().find('.nav-link').length>0) {
         this.qtnCurrentGroup = $('[data-subject-group="'+this.qtnCurrentGroup+'"]').parent('.nav-item').next().find('.nav-link').attr('data-subject-group');
         $('[data-subject-group="'+this.qtnCurrentGroup+'"]').removeClass('disabled');
@@ -283,6 +280,10 @@ onlineExam = new function() {
         var nq = Number(this.qtnCurrent)+1;
         this.switchQuestion(nq);
       }
+      else if(Number(this.qtnCurrent)==Number(gql))
+      {
+        $(".btn-save-section[data-section='"+this.qtnCurrentGroup+"']").click();
+      }
     }
     else if(this.examConfig == 'snt')
     {
@@ -291,12 +292,20 @@ onlineExam = new function() {
         var nqg = $("[data-question-id='"+nq+"']").data('question-group');
         this.qtnCurrentGroup!=nqg?(this.qtnCurrentGroup=nqg,this.lastVisitedQuestion[this.qtnCurrentGroup]=nq,this.changeGroup()):this.switchQuestion(nq);
       }
+      else if(this.qtnCurrent==this.qtnTotal)
+      {
+       this.finishExam();
+      }
     }
     else
     {
       if(this.qtnCurrent<this.qtnTotal) {
         var nq = Number(this.qtnCurrent)+1;
         this.switchQuestion(nq);
+      }
+      else if(this.qtnCurrent==this.qtnTotal)
+      {
+       this.finishExam();
       }
     }
   }
@@ -479,6 +488,7 @@ onlineExam = new function() {
   this.pausedExam = function () {
     if(this.examPaused=='y')
     {
+      var examId = this.examId;
       Swal.fire({
         title: 'Time Paused!',
         text: "You can resume or leave from examination",
@@ -491,9 +501,10 @@ onlineExam = new function() {
       }).then((result) => {
         if (result.isConfirmed) {
           sessionStorage.setItem("isExamStart", "n");
-          window.location.href = APP_URL+'/student/resume-exam/8';
+          window.location.href = APP_URL+'/resume-exam/exam/'+examId;
         } else {
-          alert('Leave');
+          sessionStorage.setItem("isExamStart", "n");
+          window.location.href = APP_URL+'/dashboard';
         }
       })
     }
@@ -565,7 +576,7 @@ $(document).ready(function() {
   let isExamStart = sessionStorage.getItem("isExamStart");
   if(isExamStart == 'y') {
     sessionStorage.setItem("isExamStart", "n");
-    window.location.href = APP_URL+'/dashboard';
+    //window.location.href = APP_URL+'/dashboard';
   } else {
     sessionStorage.setItem("isExamStart", "y");
   }
@@ -586,7 +597,7 @@ $(document).ready(function() {
       $(this).parent().addClass("open")
       $(this).parent().animate({"right":"0"})
       $(this).parent().parent().find(".exam-question-section").animate({"width": "1139px"})
-      //$(this).parent().parent().find(".exam-question-section").animate({"width": (questionWrapperWidth-360)+"px"})
+      $(this).parent().parent().find(".exam-question-section").animate({"width": (questionWrapperWidth-361)+"px"})
       $(this).find(".fa").removeClass("fa-chevron-left").addClass("fa-chevron-right")
     }
   })
@@ -726,14 +737,41 @@ onlineExam.htmlElement.pauseTime.on('click',function() {
 
 //Submit Section
 $(document).on('click',onlineExam.btnSaveSection,function() { 
+  if($('[data-subject-group="'+onlineExam.qtnCurrentGroup+'"]').parent('.nav-item').next().find('.nav-link').length>0) 
+  {
+    Swal.fire({
+      title: 'Warning!',text: "Are you sure you want to submit this section and go to next section?",icon: 'warning',showCancelButton: true,confirmButtonText: 'Yes',cancelButtonText: 'No'
+    }).then((result) => {
+      /* Read more about isConfirmed, isDenied below */
+      if (result.isConfirmed) {
+        onlineExam.saveAnswer().then(
+          function(value) {onlineExam.changeGroup()}
+        );
+      }
+    })
+  }
+  else
+  {
+    onlineExam.saveAnswer().then(
+      function(value) {onlineExam.finishExam()}
+    );
+  }
+});
+
+//Alert when submitted section are clicked
+$(document).on('click','.submitted-section',function() { 
   Swal.fire({
-    title: 'Warning!',text: "You can't switch to the previous section. Are you sure to want to complete this section?",icon: 'warning',showCancelButton: true,confirmButtonText: 'Yes',cancelButtonText: 'No'
-  }).then((result) => {
-    /* Read more about isConfirmed, isDenied below */
-    if (result.isConfirmed) {
-      onlineExam.saveAnswer().then(
-        function(value) {onlineExam.changeGroup()}
-      );
-    }
+    title: 'Warning!',text: "This section has been submitted already.",icon: 'warning',showCancelButton: false,confirmButtonText: 'Yes'
   })
+});
+
+//Alert when submitted section are clicked
+$(document).on('click','.not-submitted-section',function() {
+  var qtnGroup = $(this).data('subject-group')
+  if(qtnGroup != onlineExam.qtnCurrentGroup)
+  {
+    Swal.fire({
+      title: 'Warning!',text: "You cannot go this section without submitting "+onlineExam.qtnCurrentGroupName,icon: 'warning',showCancelButton: false,confirmButtonText: 'Yes'
+    })
+  }
 });
