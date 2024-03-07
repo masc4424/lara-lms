@@ -364,6 +364,7 @@
   </div>
 </div>
 
+@if(!$is_student)
 <div class="card mt-3">
   <div class="card-body">
       <div class="row">
@@ -371,7 +372,7 @@
           <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
             <h5 class="card-header">Roles & Account</h5>
 
-            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('user.assignNewRole', $row->id)}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Account') }}">
+            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{$account_role_url}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Account') }}">
               <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Account") }}
             </a>
 
@@ -394,6 +395,8 @@
     </div>
   </div>
 </div>
+@endif
+
 
 <div class="card mt-3">
   <h5 class="card-header">Delete Account</h5>
