@@ -94,6 +94,11 @@ class OnlineExaminationController extends Controller
     }
     $student_id = Auth::user()->id;
     $examination_id = $exam_session['examination_id'];
+    $update_data = array(
+      'is_paused' => 'n',
+      'updated_by' => $student_id
+    );
+    AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
     StudentExaminationModel::init_student_exam($student_id,$examination_id);
     return redirect()->route('myexams.start');
   }
