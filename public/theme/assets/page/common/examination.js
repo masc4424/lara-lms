@@ -116,7 +116,6 @@ onlineExam = new function() {
       setTimeout(function(){ 
         onlineExam.saveAnswer().then(
           function(value) {sessionStorage.setItem("isExamStart", "n"); 
-            //window.location.href = APP_URL+'/end-exam';
             onlineExam.examProcess();
           }
         );
@@ -152,11 +151,12 @@ onlineExam = new function() {
     this.sectionalInterval = setInterval(function() {
       --seconds;
       minutes = (seconds < 0) ? --minutes : minutes;
-      //if (minutes < 0) clearInterval(sectionalInterval);
+      if (minutes < 0) clearInterval(sectionalInterval);
       seconds = (seconds < 0) ? 59 : seconds;
       seconds = (seconds < 10) ? '0' + seconds : seconds;
       //minutes = (minutes < 10) ?  minutes : minutes;
-      $('#exam_timer_'+this.qtnCurrentGroup).html(minutes + ':' + seconds);
+      console.log(minutes + ':' + seconds)
+      $('#exam_timer_'+onlineExam.qtnCurrentGroup).html(minutes + ':' + seconds);
     }, 1000);
   }
 
