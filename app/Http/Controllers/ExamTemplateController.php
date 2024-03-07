@@ -91,9 +91,9 @@ class ExamTemplateController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                             
-                          if(permissionCheck(['update.exam_template'])){ 
+                          //if(permissionCheck(['update.exam_template'])){ 
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_configuration_id.'" data-action="'.route('exam_template.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
-                          }
+                          //}
                           if(permissionCheck(['delete.exam_template'])){     
                             $btn .='<div class="dropdown-divider"></div>
                               <form class="form-delete" id="form_delete_'.$row->examination_configuration_id.'" data-title="'.$row->name.'" action="'.route("exam_template.delete",$row->examination_configuration_id).'" method="post">
@@ -104,9 +104,9 @@ class ExamTemplateController extends Controller
 
                             $btn .='</div>
                           </div>';
-                      if(permissionCheck(['update.exam_template'])){       
+                      //if(permissionCheck(['update.exam_template'])){       
                         $btn.= '<a href="'.route('exam_template.edit',$row->examination_configuration_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                      }
+                      //}
 
                   return $btn;
               })
