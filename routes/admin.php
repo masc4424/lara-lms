@@ -125,6 +125,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('delete/{id}','UserController@delete')->name('user.delete');
             Route::post('delete-all','UserController@delete_all')->name('user.delete_all');
             Route::post('/change-status','UserController@change_status')->name('user.change_status');
+            Route::any('/assignNewRole/{id}','UserController@assignNewRole')->name('user.assignNewRole');
+            Route::any('/assigned-role-update/{id}','UserController@assignedRoleUpdate')->name('user.assignedRoleUpdate');
+            Route::any('/assignedRoleAjax/{id}','UserController@assignedRoleAjax')->name('user.assignedRoleAjax');
+
         });
 
 

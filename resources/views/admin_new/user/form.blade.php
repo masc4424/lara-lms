@@ -405,6 +405,7 @@
 var page = "{{ $title }}",
     ajaxUrl = "{{ $route_list }}",
     isStudent = "{{ $is_student }}",
+    ajaxUpdateStatusUrl = "",
     requiredRole = "{{ $required_role }}";
 
 
