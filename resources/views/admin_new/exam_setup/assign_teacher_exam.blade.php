@@ -74,6 +74,8 @@
                           <label class="form-check-label" for="inlineRadio2">Automatic</label>
                         </div>
                       </div>
+
+
                       <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignExamTeacherStudent',$per_info->examination_id)}}">
                       {{csrf_field()}}
                         <div class="table-responsive">
@@ -86,6 +88,8 @@
                               </tr>
                             </thead>
                             <tbody>
+                            @if(count($teacher_info) > 0)
+
                               @foreach($teacher_info as $key=>$value)
                               <tr>
                                 <td>{{$value->fname}} {{$value->lname}} : [{{$value->id}}] <br>
@@ -108,7 +112,15 @@
                                   </div>
                                 </td>
                               </tr>
-                              @endforeach   
+                              @endforeach
+
+                            @else
+
+                              <tr>
+                                <td class="text-center" colspan="3"> No data available in table. </td>
+                              </tr>
+
+                            @endif 
                             </tbody>
                           </table>
                         </div>
