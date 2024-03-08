@@ -548,3 +548,27 @@ $(function () {
     loadDT(dt_ajax_table, config);
   });
 });
+
+$(document).on('change','#program_id',function(){
+
+    //var role=$(this).val();
+    var program_id=$(this).find(":selected").val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    
+    $.ajax({
+      url: ajaxurl,
+      data: {
+        program_id: program_id,
+        slug:'student'
+      },
+      type: 'get',
+      success: function(response) {
+        $("#exporttemplate").removeClass('disablehref');
+        $("#exporttemplate").attr('href', response);
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+
+  });
