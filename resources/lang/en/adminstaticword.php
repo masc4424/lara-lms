@@ -1033,6 +1033,7 @@ return [
     'Fav_Icon' =>'Fav Icon',
     'copyright'=>'Copyright',
     'Accounts' => 'Accounts',
+    'account_switch' => "Switch role and acoount"
     
     
      
