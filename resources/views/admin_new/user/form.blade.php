@@ -25,7 +25,7 @@
 
 <div class="row">
   <div class="col-12">
-    <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
+    <form id="validation-form-3" class="g-3" method="post" enctype="multipart/form-data">
       {{ csrf_field() }}
       <div class="card">
         @if(isset($row))
@@ -406,6 +406,7 @@ var page = "{{ $title }}",
     ajaxUrl = "{{ $route_list }}",
     isStudent = "{{ $is_student }}",
     ajaxUpdateStatusUrl = "",
+    ajaxUrlAccountRole = "",
     requiredRole = "{{ $required_role }}";
 
 

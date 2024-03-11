@@ -97,8 +97,8 @@ $(function () {
       lengthChange:false,
       url: ajaxUrlAccountRole,
       columns: [
-        {data: 'role_name', name: 'role_name', width: '5%'},
         {data: 'account_name', name: 'account_name', width: '13%'},
+        {data: 'role_name', name: 'role_name', width: '5%'},
         {data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -548,7 +548,7 @@ $(function () {
   });
 
 
-    $(document).on('submit', '.form-delete-role', function(event) {
+  $(document).on('submit', '.form-delete-role', function(event) {
     event.preventDefault();
     var termText = $(this).data('title'),
         data = $(this).serialize(),
@@ -593,6 +593,33 @@ $(function () {
       }
     });    
   });
+
+
+    // Change Status
+  $(document).on('click','.switch_account', function(e){
+    var struct_id = $(this).data('struct_id');
+    var group_id = $(this).data('group_id');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"post",
+      url: switch_account_url,
+      dataType : "json",
+      data: {struct_id:struct_id,group_id:group_id},
+      success:function(response){
+        if(response.error) {
+          toastr.error(response.error);
+        } else { 
+          toastr.success(response.success);
+          loadDT(dt_ajax_table, config);
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  })
 
 
 });

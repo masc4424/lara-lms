@@ -576,9 +576,9 @@ class StudentController extends Controller
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
           //$role_array = $request->input('role');
-          ModelHasRolesModel::where('model_id',$insertId)->where('role_id','!=',$user->role)->delete();
+          ModelHasRolesModel::where('model_id',$insertId)->delete();
           if($request->input('role'))
-          {            
+          {    
             /*Assign role*/
             ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
           }

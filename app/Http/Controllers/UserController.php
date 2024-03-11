@@ -259,8 +259,9 @@ class UserController extends Controller
 
 
             /*Insert into academic_structure_user_role*/
-
+            
             $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
+            $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
             $academic_stc_user_role_data['user_id'] = $insertId;
             $academic_stc_user_role_data['role_id'] = $role_id;
             $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
@@ -384,7 +385,6 @@ class UserController extends Controller
 
           $isUpdate = $user->where('id',$id)->update($insertData);
 
-
           $insertId = $id;
 
           /* Employee Details */
@@ -429,10 +429,12 @@ class UserController extends Controller
           }
           if($isUpdate)
           {
-
+            
             /*Insert into academic_structure_user_role*/
             $deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
+            
             $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
+            $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
             $academic_stc_user_role_data['user_id'] = $insertId;
             $academic_stc_user_role_data['role_id'] = $request->input('role');
             $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
@@ -440,12 +442,14 @@ class UserController extends Controller
 
             $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
             $academic_stc_user_role->save();
-
+           
 
             DB::commit();
+             
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
             return redirect()->route('user.index');
+            
           }
           else
           {
@@ -456,7 +460,7 @@ class UserController extends Controller
 
         }
         catch(Exception $e) {
-        
+          
           DB::rollback(); 
           return back();
         }
@@ -690,6 +694,7 @@ class UserController extends Controller
         $this->data['route_profile'] = route('user.profile', $id);
         $this->data['is_student'] = false;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        $this->data['ajaxUrlAccountRole'] = "";
         return view(view_admin.'.user.security',$this->data);
       }
     }
@@ -932,6 +937,7 @@ class UserController extends Controller
 
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['route_list'] = route('user.my_profile');
+        $this->data['ajaxUrlAccountRole'] = "";
         return view(view_admin.'.user.my_profile',$this->data);
       }
     }
@@ -1011,6 +1017,7 @@ class UserController extends Controller
 
         $this->data['route_list'] = route('user.my_profile');
         $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['ajaxUrlAccountRole'] = "";
         return view(view_admin.'.user.my_security',$this->data);
 
       }
@@ -1060,6 +1067,7 @@ class UserController extends Controller
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
 			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 			$formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $this->data['ajaxUrlAccountRole'] = "";
 			return \Response::json(['html'=>$formHtml, 'action'=>route('user.assignNewRole',$id)]);
 		}
 	}
@@ -1070,8 +1078,9 @@ class UserController extends Controller
         try {
           sleep(1);
           $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id');
-          $account_role = $account_role ->join('adm_tran_academic_struct as as', 'as.academic_struct_id', 'adm_trn_academic_structure_user_role.academic_struct_id');
-          $account_role = $account_role->select('roles.name as role_name','as.name as account_name','adm_trn_academic_structure_user_role.academic_structure_user_role_id as id','adm_trn_academic_structure_user_role.user_id')->where('adm_trn_academic_structure_user_role.user_id', $id);
+          $account_role = $account_role->join('adm_tran_academic_struct as as', 'as.academic_struct_id', 'adm_trn_academic_structure_user_role.academic_struct_id');
+          $account_role = $account_role->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id');
+          $account_role = $account_role->select('cr.role_name','as.name as account_name','adm_trn_academic_structure_user_role.academic_structure_user_role_id as id','adm_trn_academic_structure_user_role.user_id')->where('adm_trn_academic_structure_user_role.user_id', $id);
 
           //dd($account_role);
           return DataTables::of($account_role)
@@ -1163,6 +1172,117 @@ class UserController extends Controller
     catch(Exception $e) {   
         DB::rollback(); 
         return back();
+    }
+  }
+
+
+  public function switchRoleAccount(Request $request)
+  {
+    $id = Auth::user()->id;
+    if($request->isMethod('post')) 
+    {
+      
+      DB::beginTransaction();
+      try {
+        $user = User::where('id', $id)->first();
+        $struct_id = $request->struct_id;
+        $group_id = $request->group_id;
+
+        $input = array(
+          'last_login_auth_struct' => $struct_id
+        );
+        $isUpdate = $user->update($input);
+        if($isUpdate)
+        {
+          DB::commit();
+          //return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.UpdatedSuccessfully')]);
+          return response()->json(['success' => trans('flash.Updated',['module'=> "Account & Role"]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
+        }
+        else
+        {
+          DB::rollback();
+          return back();
+        }
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    } else {
+
+      $sql = 'SELECT
+      `asur`.`academic_struct_id`,
+      `asur`.`academic_group_id`,
+      `asur`.`role_id`,
+      `asur`.`user_id`,
+      `cr`.`role_name`,
+      `as`.`name` AS `account_name`,
+      `at`.`type_name`
+      FROM
+          `adm_trn_academic_structure_user_role` AS `asur`
+      JOIN `roles` ON `roles`.`id` = `asur`.`role_id`
+      LEFT JOIN `adm_trn_client_role` AS `cr`
+      ON
+          `cr`.`client_role_id` = `roles`.`client_role_id`
+      JOIN `adm_tran_academic_struct` AS `as`
+      ON
+          `asur`.`academic_struct_id` = `as`.`academic_struct_id`
+      LEFT JOIN `adm_mst_academic_type` AS `at` ON `at`.`academic_type_id` = `as`.`academic_type_id`
+      where `asur`.`user_id` = '.$id.'
+      GROUP BY
+          `asur`.`role_id`,
+          `asur`.`academic_struct_id`';
+
+      $result = DB::select($sql);
+      
+      $nestedArray = [];
+
+      foreach ($result as $item) {
+          $nestedArray[$item->academic_struct_id][] = [
+              'academic_group_id' => $item->academic_group_id,
+              'academic_struct_id' => $item->academic_struct_id,
+              'role_id' => $item->role_id,
+              'user_id' => $item->user_id,
+              'role_name' => $item->role_name,
+              'account_name' => $item->account_name,
+              'type_name' => $item->type_name
+          ];
+      }
+
+      $this->data['account_role'] = $nestedArray;
+      //dd($this->data['account_role']);
+
+      $this->data['row'] = User::findorfail($id);
+      $this->data['title'] = $this->data['row']->full_name;
+      
+      
+      $this->data['is_student'] = false;
+      $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      if($this->data['row']->user_type=='s') {
+
+        $this->data['route_list'] = route('user.switchRoleAccount');
+        $this->data['parent_title'] = __('adminstaticword.Student');
+        $this->data['ajaxUrlAccountRole'] = "";
+        $this->data['account_change_url'] = route('user.switchRoleAccount');
+        return view(view_student.'.user.switch_role_account',$this->data);
+
+      } else if($this->data['row']->user_type=='t') {
+
+        $this->data['route_list'] = route('user.switchRoleAccount');
+        $this->data['parent_title'] = __('adminstaticword.Teacher');
+        $this->data['ajaxUrlAccountRole'] = "";
+        $this->data['account_change_url'] = route('user.switchRoleAccount');
+        return view(view_teacher.'.user.switch_role_account',$this->data);
+
+      } else {
+
+        $this->data['route_list'] = route('user.switchRoleAccount');
+        $this->data['parent_title'] = __('adminstaticword.Admin');
+        $this->data['ajaxUrlAccountRole'] = "";
+        $this->data['account_change_url'] = route('user.switchRoleAccount');
+        return view(view_admin.'.user.switch_role_account',$this->data);
+
+      }
     }
   }
 
