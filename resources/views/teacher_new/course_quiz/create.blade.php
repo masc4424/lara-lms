@@ -1,6 +1,14 @@
 @extends(view_teacher.'/layouts.master')
-@section('parent_url', route('teacher.course_contain_exam_setup'))
-@section('parent_title', __('adminstaticword.Quiz').' '. __('adminstaticword.Center'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('teacher.course.index')}}">Course</a>
+</li>
+@if(isset($course_details))
+<li class="breadcrumb-item">
+  <a href="{{route('teacher.course.content',$cid)}}">{{$course_details->title}}</a>
+</li>
+@endif
+@endsection
 @section('title', __('adminstaticword.New').' '. __('adminstaticword.Quiz'))
 @section('stylesheets')
 <style>

@@ -24,6 +24,17 @@ use Carbon\Carbon;
 @php Session::forget('success'); @endphp
 @endif
 
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
 <div class="row">
   <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
     <div class="row g-3">
@@ -248,50 +259,40 @@ use Carbon\Carbon;
 </div>
 
 <!-- Earning Reports Tabs-->
+
 @if(isset($upcoming_course) && count($upcoming_course)>0)
-<div class="col-12 col-xl-12 mb-4 order-1 order-lg-0">
-  
-    <div class="card-header d-flex justify-content-between">
-      <div class="card-title m-0">
-        <h5 class="mb-2">Ongoing Courses</h5>        
-      </div>      
+<div class="card mb-4">
+  <div class="card-header d-flex flex-wrap justify-content-between gap-3">
+    <div class="card-title mb-0 me-1">
+      <h5 class="mb-1">Ongoing Courses</h5>
+      <p class="text-muted mb-0">You have total {{count($upcoming_course)}} courses</p>
     </div>
-
-    
-    <div class="card-body">
-      <div class="nav nav-tabs widget-nav-tabs pb-3 gap-4 mx-1 d-flex flex-nowrap" role="tablist">
-
-        @foreach($upcoming_course as $key=>$value)
-
-
-          <div class="col-lg-3 col-sm-6 mb-4">
-            <a href="{{route('teacher.course.content',$value->id)}}">
-            <div class="card card-border-shadow-primary h-100">
-              <img class="card-img-top" style="height: 100px;" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="Card image cap" />
-              <div class="card-body">
-                <h6 class="card-title">{{$value->course_name}}</h6>
-
-                <small class="text-muted">{{$value->course_code}}</small>
-              </div>
-            </div>
+  </div>
+  <div class="card-body">
+    <div class="row gy-4 mb-4">
+      @foreach($upcoming_course as $key=>$value)
+      <div class="col-sm-6 col-lg-4">
+        <div class="card p-2 h-100 shadow-none border">
+          <div class="rounded-2 text-center mb-3 h-px-250">
+            <a href="{{route('student.course.content',$value->id)}}">
+              @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
+              <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+              @else
+              <img class="img-fluid h-100 w-100" src="{{ Avatar::create($value->title)->toBase64() }}" alt="{{$value->title}}"/>
+              @endif
             </a>
           </div>
-
-        @endforeach
+          <div class="card-body p-3 pt-2">
+            <a href="{{route('student.course.content',$value->id)}}" class="h5">{{$value->title}}</a>
+            <p class="mt-2">{{$value->course_code}}</p>
+          </div>
+        </div>
       </div>
+      @endforeach
     </div>
-    
-    
+  </div>
 </div>
 @endif
-
-
-
-
-
-
-
-
 
 @endsection
 

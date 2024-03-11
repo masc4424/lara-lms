@@ -45,6 +45,7 @@
           {{ __('adminstaticword.Account') }}
         </a>
       </li>
+      @if(isset($course_details))
       <li class="nav-item me-2" role="presentation">
         <a class="nav-link" 
           href="{{$course_details}}" 
@@ -54,6 +55,7 @@
           {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}
         </a>
       </li>
+      @endif
       <li class="nav-item" role="presentation">
         <a class="nav-link active" 
           href="javascript:void(0);" 

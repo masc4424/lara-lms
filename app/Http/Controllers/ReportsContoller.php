@@ -92,7 +92,7 @@ class ReportsContoller extends Controller
         'Examination',
         IF(
         c.exam_type = 'q',
-        'Quizze',
+        'Quiz',
         'Assessment'
         )
         ) AS exam_type,
@@ -126,11 +126,7 @@ class ReportsContoller extends Controller
 
         left JOIN courses as c1 on c1.id = cd.course_id
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-
-
-
-        WHERE
-        c.client_id = ".Auth::User()->client_id." ".$costom_condition."
+        WHERE c.exam_type = 'e' AND c.client_id = ".Auth::User()->client_id." ".$costom_condition." AND c.start_time IS NOT NULL
         GROUP BY
         c.examination_id
 

@@ -130,6 +130,7 @@ $(function () {
 
     config2.data = {
       courseId: $('#course').val(),
+      question_type_id: $('#question_type_id').val(),
       datatable:true
     };
   

@@ -2164,7 +2164,7 @@ class ExamSetupController extends Controller
 
             if($value_psd->total_number_question != count($group_question[$value_psd->examination_configuration_details_id]))
             {
-              $validator->errors()->add('question_count', 'Mismatch ! Your Integrate Not Matching on Configuration');
+              $validator->errors()->add('question_count', 'Please assign the required no of questions before generating the exam');
 
             }
           }
@@ -2659,7 +2659,7 @@ class ExamSetupController extends Controller
 
             if($value_psd->total_number_question != count($group_question[$value_psd->examination_configuration_details_id]))
             {
-              $validator->errors()->add('question_count', 'Mismatch ! Your Integrate Not Matching on Configuration');
+              $validator->errors()->add('question_count', 'Please assign the required no of questions before generating the exam');
 
             }
           }

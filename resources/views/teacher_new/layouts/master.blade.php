@@ -510,6 +510,8 @@ $met = App\Setting::first();
                   <li class="breadcrumb-item">
                     <a href="@yield('parent_url')">@yield('parent_title')</a>
                   </li>
+                  @elseif(View::hasSection('breadcrumbs'))
+                    @yield('breadcrumbs')
                   @endif
                   <li class="breadcrumb-item active">@yield('title')</li>
                 </ol>
