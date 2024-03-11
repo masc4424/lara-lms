@@ -95,7 +95,7 @@
 
 
 
-                      <div class="col-md-2">
+                      <div class="col-md-4">
 
                         <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course" style="width:100%">
                           <option value="">Course</option>
@@ -109,6 +109,18 @@
 
                       </div>
 
+                      <div class="col-md-4">
+
+                        <select id="question_type_id" name="question_type_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Question Type" style="width:100%">
+                          <option value="">Question Type</option>
+                           @foreach($question_type_option as $key=>$value)
+                            <option value="{{$value->type_id}}">{{$value->name}}</option>
+                           @endforeach
+
+                         
+                        </select>
+
+                      </div>
 
 
 

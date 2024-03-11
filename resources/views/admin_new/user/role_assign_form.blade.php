@@ -7,7 +7,7 @@
         <div class="row">
 
           <div class="col-md-6 mb-2">
-            <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Group') }} <span class="text-danger">*</span></label>
+            <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }} <span class="text-danger">*</span></label>
             <div class="form-group">
               <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group" required>
                 <option value="">Select a group</option>
@@ -33,7 +33,7 @@
           </div>
 
           <div class="col-md-6 mb-2">
-            <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
+            <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.SelectRole') }} <span class="text-danger">*</span></label>
             <div class="form-group">
                 <select id="role_id" name="role_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" required>
                     <option value="">{{ __('adminstaticword.SelectRole') }}</option>

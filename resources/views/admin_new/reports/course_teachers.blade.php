@@ -69,14 +69,36 @@
       <tbody>
         @foreach($report_data as $r_data)
         @php
-        $instructor_images = explode(',',$r_data->instructor_images);
-        $assign_teachers = '<div class="d-flex align-items-center avatar-group gap-1">';
-        foreach($instructor_images as $instructor_image)
-        {
-          if($instructor_image) {
-            $assign_teachers .= '<div class="avatar avatar-sm"><img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_image.'" alt="Avatar" class="rounded-circle pull-up"></div>';
+
+
+       
+
+        $instructor_array_all = explode(',',$r_data->instructor_images);
+       
+        $assign_teachers = '<div class="d-flex align-items-center avatar-group gap-1 user-name">';
+          foreach($instructor_array_all as $instructor_image_withname)
+          {
+            $instructor_data = explode('|',$instructor_image_withname);
+            
+            if($instructor_data[1]) {
+
+            $assign_teachers .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="'.$instructor_data[0].'" data-bs-original-title="'.$instructor_data[0].'">';
+
+              if(!empty($instructor_data[1]) && file_exists(AWS_PATH.'/profile_img/'.$instructor_data[1]))
+              {
+              $assign_teachers .= '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_data[1].'" alt="'.$instructor_data[0].'" class="rounded-circle pull-up">';
+
+              }else{
+            $assign_teachers .= '<img src="'.Avatar::create(mb_substr($instructor_data[0], 0, 1))->toBase64().'" alt="'.$instructor_data[0].'" class="rounded-circle pull-up" id="uploadedAvatar">';
+            }
+
+            $assign_teachers .= '</div>';
+
+            }
+
+            
+
           }
-        }
         $assign_teachers .= '</div>';
         @endphp
         <tr>

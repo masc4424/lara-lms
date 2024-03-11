@@ -1,7 +1,21 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', $content_list_url)
-@section('parent_title', __('adminstaticword.Quiz').' '. __('adminstaticword.Center'))
+
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Curriculum</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{route('course.index')}}">Active Course</a>
+</li>
+@if(isset($course_details))
+<li class="breadcrumb-item">
+  <a href="{{route('course.content',$cid)}}">{{$course_details->title}}</a>
+</li>
+@endif
+@endsection
 @section('title', __('adminstaticword.New').' '. __('adminstaticword.Quiz'))
+
+
 @section('stylesheets')
 <style>
 .btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {

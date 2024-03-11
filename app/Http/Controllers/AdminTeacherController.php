@@ -263,6 +263,7 @@ class AdminTeacherController extends Controller
             /*Insert into academic_structure_user_role*/
 
             $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
+            $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
             $academic_stc_user_role_data['user_id'] = $insertId;
             $academic_stc_user_role_data['role_id'] = $role_id;
             $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
@@ -425,6 +426,7 @@ class AdminTeacherController extends Controller
             /*Insert into academic_structure_user_role*/
             $deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
             $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
+            $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
             $academic_stc_user_role_data['user_id'] = $insertId;
             $academic_stc_user_role_data['role_id'] = $request->input('role');
             $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
@@ -853,7 +855,8 @@ class AdminTeacherController extends Controller
           sleep(1);
           $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id');
           $account_role = $account_role ->join('adm_tran_academic_struct as as', 'as.academic_struct_id', 'adm_trn_academic_structure_user_role.academic_struct_id');
-          $account_role = $account_role->select('roles.name as role_name','as.name as account_name','adm_trn_academic_structure_user_role.academic_structure_user_role_id as id','adm_trn_academic_structure_user_role.user_id')->where('adm_trn_academic_structure_user_role.user_id', $id);
+          $account_role = $account_role->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id');
+          $account_role = $account_role->select('cr.role_name','as.name as account_name','adm_trn_academic_structure_user_role.academic_structure_user_role_id as id','adm_trn_academic_structure_user_role.user_id')->where('adm_trn_academic_structure_user_role.user_id', $id);
 
           //dd($account_role);
           return DataTables::of($account_role)
