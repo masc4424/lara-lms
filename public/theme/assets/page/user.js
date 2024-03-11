@@ -97,8 +97,8 @@ $(function () {
       lengthChange:false,
       url: ajaxUrlAccountRole,
       columns: [
-        {data: 'role_name', name: 'role_name', width: '5%'},
         {data: 'account_name', name: 'account_name', width: '13%'},
+        {data: 'role_name', name: 'role_name', width: '5%'},
         {data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -548,8 +548,7 @@ $(function () {
   });
 
 
-
-    $(document).on('submit', '.form-delete-role', function(event) {
+  $(document).on('submit', '.form-delete-role', function(event) {
     event.preventDefault();
     var termText = $(this).data('title'),
         data = $(this).serialize(),
@@ -596,30 +595,30 @@ $(function () {
   });
 
 
-});
-
-
-
-$(document).on('change','#program_id',function(){
-
-    //var role=$(this).val();
-    var program_id=$(this).find(":selected").val();
-    var ajaxurl=$("#exporttemplate").data('ajax-url');
-    
+    // Change Status
+  $(document).on('click','.switch_account', function(e){
+    var struct_id = $(this).data('struct_id');
+    var group_id = $(this).data('group_id');
     $.ajax({
-      url: ajaxurl,
-      data: {
-        program_id: program_id,
-        slug:'student'
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },
-      type: 'get',
-      success: function(response) {
-        $("#exporttemplate").removeClass('disablehref');
-        $("#exporttemplate").attr('href', response);
+      type:"post",
+      url: switch_account_url,
+      dataType : "json",
+      data: {struct_id:struct_id,group_id:group_id},
+      success:function(response){
+        if(response.error) {
+          toastr.error(response.error);
+        } else { 
+          toastr.success(response.success);
+        }
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         toastr.error("Something went wrong! Please try again");
       }
     });
+  })
 
-  });
+
+});
