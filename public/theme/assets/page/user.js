@@ -598,7 +598,9 @@ $(function () {
     // Change Status
   $(document).on('click','.switch_account', function(e){
     var struct_id = $(this).data('struct_id');
+    var role_id = $(this).data('role');
     var group_id = $(this).data('group_id');
+    //console.log(role_id);
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -606,12 +608,15 @@ $(function () {
       type:"post",
       url: switch_account_url,
       dataType : "json",
-      data: {struct_id:struct_id,group_id:group_id},
+      data: {struct_id:struct_id,group_id:group_id,role_id:role_id},
       success:function(response){
         if(response.error) {
           toastr.error(response.error);
         } else { 
           toastr.success(response.success);
+          setTimeout(function(){
+            location.reload(true);
+          }, 1000);
         }
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
