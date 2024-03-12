@@ -96,7 +96,7 @@
                         <div class="col-md-8">
                           <p class="me-3">
                             <div class="form-check mt-3">
-                              <input name="default-radio-1" class="form-check-input switch_account" type="radio" value="" id="defaultRadio1" data-role="{{$account[$i]['role_id']}}" data-struct_id="{{$account[$i]['academic_struct_id']}}" data-group_id="{{$account[$i]['academic_group_id']}}">
+                              
                               <a href="javascript:void(0)" class="text-body">{{$account[$i]['account_name']}}({{$account[$i]['type_name']}})</a>
                             </div>
                           </p>
@@ -104,8 +104,21 @@
                           <div class="text-muted mb-2 d-flex flex-wrap">
                             <span class="me-4"></span>
                             <span class="me-3">My Role</span><br>
-                            <?php $j = 0; ?>
+                            <?php $j = 0; $checked = ""; ?>
                             @foreach($account as $role)
+                              @if(($role['unique_role_name'] == Auth::user()->last_login_role) && $role['academic_struct_id'] == Auth::user()->last_login_auth_struct) 
+                                @php
+                                  $checked = "checked";
+                                @endphp
+
+                              @else
+                                @php
+                                  $checked = "";
+                                @endphp
+                              @endif
+                              
+                            <input name="default-radio-1" class="form-check-input switch_account me-1" type="radio" value="" id="defaultRadio1" data-role="{{$role['role_id']}}" data-struct_id="{{$account[$i]['academic_struct_id']}}" data-group_id="{{$account[$i]['academic_group_id']}}" {{$checked}} >
+
                             <span class="badge bg-label-warning me-2">{{$role['role_name']}}</span>
                              <?php $j++; ?>
                             @endforeach
@@ -114,13 +127,13 @@
                          
                           
                         </div>
-                        <div class="col-md-4">
+                        <!-- <div class="col-md-4">
                           <div class="text-md-end">
                             <button type="button" class="btn btn-sm btn-label-success mt-md-3">
                               Staff
                             </button>
                           </div>
-                        </div>
+                        </div> -->
                       </div>
                     </div>
                   </div>
