@@ -75,9 +75,9 @@
                 <div class="col-md-6">
                   <select id="schedule_type" name="schedule_type" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Schedule Type" style="width:100%">
                     <option value="">Schedule Type</option>
-                    <option value="npt" {{request()->schedule_type == 'npt' ? 'selected' : ''}} >Time Doesn't Pause</option>
-                    <option value="pt" {{request()->schedule_type == 'pt' ? 'selected' : ''}} >Time cant be Paused</option>
-                    <option value="nt" {{request()->schedule_type == 'nt' ? 'selected' : ''}} >No Timer</option>
+                    <option value="npt" {{request()->schedule_type == 'npt' ? 'selected' : ''}} >Time doesn't Pause</option>
+                    <option value="pt" {{request()->schedule_type == 'pt' ? 'selected' : ''}} >Time can Pause</option>
+                    <option value="nt" {{request()->schedule_type == 'nt' ? 'selected' : ''}} >No timer</option>
                   </select>
                 </div>
                
@@ -94,8 +94,8 @@
                   <select id="exam_template_type" name="exam_template_type" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Exam Type" style="width:100%">
                     <option value="">Exam Type</option>
                     <option value="ns" {{request()->exam_template_type == 'ns' ? 'selected' : ''}} >Non-Sectional</option>
-                    <option value="snt" {{request()->exam_template_type == 'snt' ? 'selected' : ''}} >Sectional whith No Time Limit</option>
-                    <option value="nt" {{request()->exam_template_type == 'nt' ? 'selected' : ''}} >Sectional with Time Limit</option>
+                    <option value="snt" {{request()->exam_template_type == 'snt' ? 'selected' : ''}} >Sectional with no time Limit</option>
+                    <option value="nt" {{request()->exam_template_type == 'nt' ? 'selected' : ''}} >Sectional with time limit</option>
                   </select>
                 </div>
               </div>

@@ -46,6 +46,21 @@ class ExaminationController extends BaseController
 				{
 					$examTypeName = 'Assignment';
 				}
+
+				if($result->exam_scheduled_status == 'completed')
+				{
+					$resultStatus = "inprogress";
+					if(($result->result_publish_type == 'ba' && $result->result_process_status == 'c') || ($result->result_publish_type != 'ba'))
+					{
+						$resultStatus = "published";
+					}
+				}
+				else
+				{
+					$resultStatus = "";
+				}
+				
+				
 				$this->data['examLists'][] = array(
 					"examId" => $result->examination_id,
 					"examStudentAssignedId" => $result->assign_exam_student_id,
@@ -57,7 +72,8 @@ class ExaminationController extends BaseController
 					'examDuration' => $result->duration,
 					'examFullMarks' => $result->total_marks,
 					'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
-					'examStatus' => $result->exam_scheduled_status
+					'examStatus' => $result->exam_scheduled_status,
+					'resultStatus' => $resultStatus
 				);
 			}
 			return $this->sendResponse($this->data,'', 'array');
@@ -154,6 +170,17 @@ class ExaminationController extends BaseController
 									$correctAnswers = implode(",",$correctOptions); 
 									break;
 								case 5:
+									$correctOptions = [];
+									for($i=1;$i<=$question->maxoption;$i++)
+									{
+										$option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i;
+										if($question->$is_correct == 'on')
+										{
+											$correctOptions[] = strip_tags($question->$option_value);
+										}
+									}
+									$correctAnswers = implode(",",$correctOptions); 
+									break;
 								case 9:
 								case 10:
 									$correctOptions = [];
@@ -383,14 +410,17 @@ class ExaminationController extends BaseController
 			$resultData = [];
 			$resultStatus = "inprogress";
 			$resultMessage = "";
-			if(($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status == 'c') || ($examDetails->result_publish_type != 'ba'))
+			if(!empty($examDetails) && $examDetails->exam_scheduled_status=='completed' && !empty($examPerformanceInfo))
 			{
-				$resultStatus = "published";
-				$resultData = ExaminationModel::get_examination_result($studentId,$examStudentAssignedId,$examPerformanceInfo->examination_id);
-			}
-			else if($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status != 'c')
-			{
-				$resultMessage = "Result will be publish after Examiner Approval";
+				if(($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status == 'c') || ($examDetails->result_publish_type != 'ba'))
+				{
+					$resultStatus = "published";
+					$resultData = ExaminationModel::get_examination_result($studentId,$examStudentAssignedId,$examPerformanceInfo->examination_id);
+				}
+				else if($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status != 'c')
+				{
+					$resultMessage = "Result will be publish after Examiner Approval";
+				}
 			}
 			$this->data = [
 				'resultStatus' => $resultStatus,

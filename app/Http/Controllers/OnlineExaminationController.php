@@ -1,0 +1,476 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Response;
+
+use Session;
+use DB;
+use Auth;
+
+use App\ExaminationModel;
+use App\ExaminationConfigurationDetailsModel;
+use App\AssignExamStudentModel;
+use App\StudentExaminationModel;
+use App\ExaminationResultDetailsModel;
+use App\ExaminationQuestionModel;
+Use App\StudentExaminationOptionModel;
+Use App\StudentExaminationMatchingOptionModel;
+
+class OnlineExaminationController extends Controller
+{
+  protected $route_exam;
+
+  public function __construct()
+  {
+    $this->middleware(function ($request, $next) {
+      if(Auth::user()->user_type == 's')
+        $this->route_exam = 'myexams.show';
+      else if(Auth::user()->user_type == 't')
+        $this->route_exam = 'teacher.examination.index';
+      else
+        $this->route_exam = 'exam_setup';
+      return $next($request);
+    });
+  }
+
+  public function pre_processing_exam(Request $request,$slug,$id)
+  {
+    $current_datetime = date('Y-m-d H:i:s');
+    $student_id = Auth::user()->id;
+    $client_id = Auth::user()->client_id;
+    $examination_id = $id;
+    if(Auth::user()->user_type == 's')
+    {
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+    }
+    else
+    {
+      if(permissionCheck(['myexams.preprocessing','All Permission']))
+      {
+        $this->reinitialize_exam($client_id, $student_id, $examination_id);
+        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+      }
+    }
+    if(!$current_exam) {
+      return redirect()->route($this->route_exam);
+    }
+    $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
+    Session::put('exam_session', [
+      'assign_exam_student_id' => $current_exam->assign_exam_student_id,
+      'examination_id' => $current_exam->examination_id,
+      'exam_instruction' => $current_exam->instruction, 
+      'exam_name' => $current_exam->name, 
+      'total_questions' => $total_questions, 
+      'duration' => (int)$current_exam->duration_pending.':00', 
+      'is_paused' => $current_exam->is_paused, 
+      'time_elapsed' => $current_exam->time_elapsed,
+      'route_exam'   => route($this->route_exam)
+    ]);
+    return redirect()->route('myexams.instruction');
+  }
+
+  public function instruction(Request $request)
+  {
+    $exam_session = Session::get('exam_session');
+    if(empty($exam_session)) 
+    {
+      return redirect()->route($this->route_exam);
+    }
+    $exam_info = ExaminationModel::find($exam_session['examination_id']);
+    return view('front.exam_instruction',compact('exam_session','exam_info'));
+  }
+
+  public function processing_exam(Request $request)
+  {
+    $exam_session = Session::get('exam_session');
+    if(empty($exam_session)) 
+    {
+      return redirect()->route($this->route_exam);
+    }
+    $student_id = Auth::user()->id;
+    $examination_id = $exam_session['examination_id'];
+    $update_data = array(
+      'is_paused' => 'n',
+      'updated_by' => $student_id
+    );
+    AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
+    StudentExaminationModel::init_student_exam($student_id,$examination_id);
+    return redirect()->route('myexams.start');
+  }
+
+  public function start_exam()
+  {
+    $current_datetime = date('Y-m-d H:i:s');
+    $student_id = Auth::user()->id;
+    $exam_session = Session::get('exam_session');
+    $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
+    $update_data = array(
+      'start_time' => $current_datetime,
+      'time_elapsed' => NULL,
+      'total_time_elapsed' => ($assign_exam_data->total_time_elapsed + $assign_exam_data->time_elapsed),
+      'updated_by' => $student_id
+    );
+    AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
+    $exam_session = [
+      'assign_exam_student_id'  => $exam_session['assign_exam_student_id'],
+      'examination_id'          => $exam_session['examination_id'], 
+      'exam_instruction'        => $exam_session['exam_instruction'], 
+      'exam_name'               => $exam_session['exam_name'], 
+      'total_questions'         => $exam_session['total_questions'], 
+      'duration'                => (int)$exam_session['duration'].':00', 
+      'is_paused'               => $exam_session['is_paused'],
+      'time_elapsed'            => NULL,
+      'exam_start_time'         => $current_datetime,
+      'route_exam'              => route($this->route_exam)
+    ];
+    Session::put('exam_session',$exam_session);
+    $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
+                                     ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+                                     ->join('adm_mst_examination_configuration_details as ecd','ec.examination_configuration_id','ecd.examination_configuration_id')->first();
+    $examination_question_groups = StudentExaminationModel::get_examination_question_group($exam_session['assign_exam_student_id']);
+    $examination_questions = StudentExaminationModel::prepare_examination_questions($student_id,$exam_session['assign_exam_student_id']);
+    if(empty($examination_questions)) {
+      return redirect()->route($this->route_exam);
+    }
+
+    $all_question_one_file_upload = AssignExamStudentModel::where('examination_id', '=', $exam_session['examination_id'])->where('student_id', '=', $student_id)->first(['all_question_one_file_upload'])->all_question_one_file_upload;
+    if($exam_settings->exam_template_type != 'ns') 
+    {
+      if($exam_settings->exam_template_type == 'snt')
+      {
+        foreach($examination_question_groups as $group_key => $examination_question_group) {
+          foreach($examination_questions as $examination_question) {
+            if($examination_question_group->examination_configuration_details_id == $examination_question->examination_configuration_details_id)
+            {
+              $examination_question_groups[$group_key]->examination_questions[] = $examination_question;
+            }
+          }
+        }
+        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload'));
+      }
+      else
+      {
+        $duration = 0;
+        foreach($examination_question_groups as $group_key => $examination_question_group) {
+            foreach($examination_questions as $examination_question) {
+                if($examination_question_group->examination_configuration_details_id == $examination_question->examination_configuration_details_id)
+                {
+                    $examination_question_groups[$group_key]->examination_questions[] = $examination_question;
+                }
+            }
+            $duration = $duration+(int)$examination_question_group->duration_in_minutes;
+        }
+        $exam_session['duration'] = (int)$duration.':00';
+        Session::put('exam_session',$exam_session);
+        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload')); 
+      }
+    } else {
+      $exam_info = ExaminationModel::find($exam_session['examination_id']);
+      return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info'));
+    }
+  }
+
+  public function save_answer(Request $request)
+  {
+    $exam_session = Session::get('exam_session');
+    $this->save_time_elapsed($exam_session);
+    $student_examination_id = $request->input('student_examination_id');
+    $sequence_number = $request->input('sequence_number');
+    $question_type = $request->input('question_type');
+    $question_group = $request->input('question_group');
+    $answer_fields = 'ans';
+    $total_fields = 5;
+    if($question_type == 6) {
+        $answer_fields = 'desc_ans';
+        $total_fields = 2;  
+    }
+    $answer_options = $request->input('answer_option');
+    if(isset($answer_options[$sequence_number]) && $answer_options[$sequence_number] != NULL) {
+        $i=1;
+        $update_data = [];
+        if(is_array($answer_options[$sequence_number])) {
+            foreach($answer_options[$sequence_number] as $ans) {
+                $field_ans =$answer_fields.$i;
+                $update_data[$field_ans] = $ans;
+                $i++;
+            }
+        } else {
+            $field_ans = $answer_fields.$i;
+            $update_data[$field_ans] = $answer_options[$sequence_number];
+        }
+        $max_attempt_question = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id', '=', $question_group)->first(['max_attempt_question'])->max_attempt_question;
+        $total_grouped_question_answered = StudentExaminationModel::where('assign_exam_student_id', '=', $exam_session['assign_exam_student_id'])->where('examination_configuration_details_id', '=', $question_group)->where('is_student_answered', '=', 'y')->count();
+        $already_answered = StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->first(['is_student_answered'])->is_student_answered;
+        if($total_grouped_question_answered < $max_attempt_question || $already_answered == 'y')
+        {
+            $data['success'] = 1;
+            $data['message'] = 'Successfully Answered';
+            $update_data['is_student_answered'] = 'y';
+            StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
+        }
+        else
+        {
+            $data['success'] = 0;
+            $data['message'] = 'You cannot answer more than '.$max_attempt_question.' questions';
+        } 
+    } else {
+        $update_data = [];
+        for($i=1; $i<=$total_fields; $i++) {
+            $field_ans =$answer_fields.$i;
+            $update_data[$field_ans] = NULL;
+        }
+        $update_data['is_student_answered'] = 'n';
+        StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
+        $data['success'] = 2;
+        $data['message'] = 'Successfully Cleared Answered';
+    } 
+    return Response::json($data);
+  }
+
+  public function pause_exam(Request $request)
+  {
+    $exam_session = Session::get('exam_session');
+    $student_id = Auth::user()->id;
+    $update_data = array(
+        'is_paused' => 'y',
+        'updated_by' => Auth::user()->id
+    );
+    AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
+    $current_exam = StudentExaminationModel::get_student_examination($student_id, $exam_session['examination_id'])->first();
+    if(!$current_exam) {
+        return redirect()->back();
+    }
+    $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
+    Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_instruction' => $current_exam->instruction, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
+    $data['success'] = 1;
+    $data['message'] = 'Successfully Paused';
+    return Response::json($data);
+  }
+
+  public function resume_exam(Request $request,$slug,$id)
+  {
+    $student_id = Auth::user()->id;
+    $examination_id = $id;
+    $update_data = array(
+      'is_paused' => 'n',
+      'updated_by' => $student_id
+    );
+    AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
+    if(Auth::user()->user_type == 's')
+    {
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+    }
+    else
+    {
+      if(permissionCheck(['myexams.preprocessing','All Permission']))
+      {
+        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+      }
+    }
+    if(!$current_exam) {
+      return redirect()->back();
+    }
+    $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
+    Session::put('exam_session', [
+      'assign_exam_student_id' => $current_exam->assign_exam_student_id,
+      'examination_id' => $current_exam->examination_id,
+      'exam_instruction' => $current_exam->instruction, 
+      'exam_name' => $current_exam->name, 
+      'total_questions' => $total_questions, 
+      'duration' => (int)$current_exam->duration_pending.':00', 
+      'is_paused' => $current_exam->is_paused, 
+      'time_elapsed' => $current_exam->time_elapsed
+    ]);
+    return redirect()->route('myexams.start');
+  }
+
+  public function reattempt_exam(Request $request,$slug,$id)
+  {
+    $student_id = Auth::user()->id;
+    $examination_id = $id;
+    $client_id = Auth::user()->client_id;
+    $update_data = array(
+      'is_paused' => 'n',
+      'updated_by' => $student_id
+    );
+    AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
+    if(Auth::user()->user_type == 's')
+    {
+      $this->reinitialize_exam($client_id, $student_id, $examination_id);
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+    }
+    else
+    {
+      if(permissionCheck(['myexams.preprocessing','All Permission']))
+      {
+        $this->reinitialize_exam($client_id, $student_id, $examination_id);
+        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+      }
+    }
+    if(!$current_exam) {
+      return redirect()->back();
+    }
+    $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
+    Session::put('exam_session', [
+      'assign_exam_student_id' => $current_exam->assign_exam_student_id,
+      'examination_id' => $current_exam->examination_id,
+      'exam_instruction' => $current_exam->instruction, 
+      'exam_name' => $current_exam->name, 
+      'total_questions' => $total_questions, 
+      'duration' => (int)$current_exam->duration_pending.':00', 
+      'is_paused' => $current_exam->is_paused, 
+      'time_elapsed' => $current_exam->time_elapsed
+    ]);
+    StudentExaminationModel::init_student_exam($student_id,$examination_id);
+    return redirect()->route('myexams.start');
+  }
+
+  public function save_answer_file(Request $request)
+  {
+    $exam_session = Session::get('exam_session');
+    $examination_id = $exam_session['examination_id'];
+    $student_id = Auth::user()->id;
+    $validator = Validator::make($request->all(), [
+        'file' => 'required|mimes:jpg,jpeg,pdf,doc|max:5120'
+    ]);
+    if ($validator->fails()) {
+        $data['success'] = 0;
+        $data['message'] = $validator->errors()->first('file');// Error response
+    } else {
+      if($request->file('file')) {
+          $all_question_one_file_upload = AssignExamStudentModel::where('examination_id', '=', $examination_id)->where('student_id', '=', $student_id)->first(['all_question_one_file_upload'])->all_question_one_file_upload;
+          $file = $request->file('file');
+          // File extension
+          $extension = $file->getClientOriginalExtension();
+          // File Name
+          $filename = 'S'.$student_id.time().'.'.$extension;
+          // File upload location
+          $location = AWS_PATH.'/'.AWS_PATH_FOLDER.'/';
+          // Upload file
+          $file->move($location,$filename);
+          // Remove if file exist
+          if(!empty($all_question_one_file_upload)){
+              if(file_exists(AWS_PATH.'/'.$all_question_one_file_upload)){
+                  unlink(AWS_PATH.'/'.$all_question_one_file_upload);
+              }
+          }
+          //Update DB Data
+          $update_data = array(
+              'all_question_one_file_upload' => AWS_PATH_FOLDER.'/'.$filename,
+              'updated_by' => $student_id
+          );
+          //Update Query
+          AssignExamStudentModel::where('examination_id', '=', $examination_id)->where('student_id', '=', $student_id)->update($update_data);
+          // Response
+          $data['success'] = 1;
+          $data['message'] = 'File Uploaded Successfully!';
+          $data['filename'] = $filename;
+      } else {
+          $data['success'] = 2;
+          $data['message'] = 'File not uploaded.'; 
+      }
+    }
+    return Response::json($data); 
+  }
+
+  public function mark_review(Request $request)
+  {
+    $validator = Validator::make($request->all(), [
+        'student_examination_id' => 'required',
+    ]);
+    if ($validator->fails()) {
+        $data['success'] = 0;
+        $data['message'] = $validator->errors()->first('file');// Error response
+    } else {
+        $student_examination_id = $request->input('student_examination_id');
+        $update_data['student_remark'] = $request->input('question_review');
+        StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
+        $data['success'] = 1;
+        $data['message'] = 'Review Submitted Successfully!';
+    }
+    return Response::json($data);
+  }
+
+  public function clear_answer(Request $request)
+  {
+    $student_examination_id = $request->input('student_examination_id');
+    $sequence_number = $request->input('sequence_number');
+    $update_data = [];
+    for($i=1;$i<=5;$i++) {
+        $field_ans = 'ans'.$i;
+        $update_data[$field_ans] = NULL;
+    }
+  }
+
+  public function end_exam()
+  {
+    $current_datetime = date('Y-m-d H:i:s');
+    $exam_session = Session::get('exam_session');
+    $examination_id = $exam_session['examination_id'];
+    $assign_exam_student_id = $exam_session['assign_exam_student_id'];
+    AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['end_at'=>$current_datetime]);
+    $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)->first(['result_publish_type'])->result_publish_type;
+    if($result_publish_type == 'i') {
+        ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
+        AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['is_result_publish'=>'y']);
+        //return redirect()->route('myexams.result',$assign_exam_student_id);
+        $data['redirect_url'] = route('myexams.result',$assign_exam_student_id);
+        $data['publish_type'] = "i";
+    } else {
+        $data['redirect_url'] = route($this->route_exam);
+        $data['publish_type'] = "ba";
+        $data['message'] = "Please come back once result is published by Admin!";
+    }
+    return Response::json($data); 
+  }
+
+  protected function save_time_elapsed($exam_session)
+  {
+      $current_datetime = date('Y-m-d H:i:s');
+      $to_time = strtotime($current_datetime);
+      $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
+      $from_time = strtotime($assign_exam_data->start_time); 
+      $time_elapsed = round(abs($to_time - $from_time) / 60);
+      $time_elapsed = ($time_elapsed==0) ? 1 : $time_elapsed;
+      $update_data = array(
+          'time_elapsed' => $time_elapsed,
+          'updated_by' => Auth::user()->id
+      );
+      AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
+  }
+
+  protected function reinitialize_exam($client_id, $student_id,$examination_id)
+	{
+		if(AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) 
+		{
+			$assign_exam_student_id = AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)
+																											->first(['assign_exam_student_id'])->assign_exam_student_id;
+			if(StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+			}
+			if(StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+			}
+			if(StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+			}
+			if(ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
+				ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();
+			}
+			AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();
+		}
+		$assign_exam_data[]=[
+			'examination_id'=>$examination_id,
+			'student_id'=>$student_id,
+			'client_id'=>$client_id,
+			'created_by'=>$student_id
+		];
+		AssignExamStudentModel::insert($assign_exam_data);
+		return true;
+	}
+}

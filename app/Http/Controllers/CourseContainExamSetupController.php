@@ -517,7 +517,9 @@ class CourseContainExamSetupController extends Controller
   	$this->data['exam_config_ajax_url'] = route('course_contain_exam_setup.examConfiguationAjax');
     $this->data['cid'] = isset($slug[3]) && !empty($slug[3]) ? $slug[3] : '';
     $this->data['lid'] = isset($slug[4]) && !empty($slug[4]) ? $slug[4] : '';
-
+    if($this->data['cid']) {
+      $this->data['course_details'] = Course::find($this->data['cid']);
+    }
     if($request->type == 'quiz') {
   		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
 
@@ -2401,7 +2403,7 @@ class CourseContainExamSetupController extends Controller
 
             if($value_psd->total_number_question != count($group_question[$value_psd->examination_configuration_details_id]))
             {
-              $validator->errors()->add('question_count', 'Mismatch ! Your Integrate Not Matching on Configuration');
+              $validator->errors()->add('question_count', 'Please assign the required no of questions before generating the exam');
 
             }
           }
@@ -2867,7 +2869,7 @@ class CourseContainExamSetupController extends Controller
 
           if($value_psd->total_number_question != count($group_question[$value_psd->examination_configuration_details_id]))
           {
-            $validator->errors()->add('question_count', 'Mismatch ! Your Integrate Not Matching on Configuration');
+            $validator->errors()->add('question_count', 'Please assign the required no of questions before generating the exam');
 
           }
         }

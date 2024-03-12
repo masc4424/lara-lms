@@ -31,8 +31,10 @@ class ReportsContoller extends Controller
 
     public function index()
     {
-
-      return view(view_teacher.'.reports.index');
+        if(!permissionCheck(['reports_course_attendance_list','All Permission'])){
+            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }  
+        return view(view_teacher.'.reports.index');
     }
 
     public function course_activity(Request $request)
@@ -428,6 +430,10 @@ class ReportsContoller extends Controller
 
     public function attendance_report(Request $request)
     {
+        if(!permissionCheck(['reports_course_attendance_list','All Permission'])){
+            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        } 
+
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
         $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
@@ -519,7 +525,9 @@ class ReportsContoller extends Controller
   public function running_exam(Request $request)
   {
 
-
+    if(!permissionCheck(['exam_running','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    } 
     $this->data['title'] = 'Running Exam';
 
     $costom_condition = '';
@@ -636,6 +644,9 @@ class ReportsContoller extends Controller
 
   public function todays_exam(Request $request)
   {
+    if(!permissionCheck(['exam_todays','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    } 
     $this->data['title'] = "Today's Exam";
 
 
@@ -773,6 +784,9 @@ class ReportsContoller extends Controller
 
   public function upcoming_exam(Request $request)
   {
+    if(!permissionCheck(['reports_exam_upcoming','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['title'] = "Upcoming Exam";
 
 
@@ -909,7 +923,9 @@ class ReportsContoller extends Controller
 
   public function completed_exam(Request $request)
   {
-
+    if(!permissionCheck(['reports_exam_completed','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['title'] = "completed Exam";
 
 
@@ -1038,7 +1054,9 @@ class ReportsContoller extends Controller
   public function list_exam(Request $request)
   {
 
-
+    if(!permissionCheck(['reports_exam_list','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
 
     $this->data['title'] = "Examination Summary";
 
@@ -1142,7 +1160,9 @@ class ReportsContoller extends Controller
 
   public function list_attence(Request $request)
   {
-
+    if(!permissionCheck(['reports_exam_list_attence','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
 
         $this->data['title'] = "Attendance Log";
 
@@ -1250,7 +1270,9 @@ class ReportsContoller extends Controller
 
   public function list_marks(Request $request)
   {
-
+    if(!permissionCheck(['reports_exam_list_marks','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
 
         $this->data['title'] = "Student Marks";
 

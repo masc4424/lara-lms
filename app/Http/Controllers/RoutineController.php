@@ -628,7 +628,7 @@ class RoutineController extends Controller
           }
           if($request->course_id)
           {
-            $shedule_list =$shedule_list->where('c.course_id',$request->course_id);
+            $shedule_list =$shedule_list->where('c.id',$request->course_id);
           }
 
           $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);

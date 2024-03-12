@@ -980,6 +980,9 @@ function loadDT(table_id, config)
   if(typeof config.data === "undefined") config.data = {datatable:true};
   if(typeof config.select === "undefined") config.select = [];
   if(typeof config.searching === "undefined") config.searching = true;
+  if(typeof config.info === "undefined") config.info = true;
+  if(typeof config.paging === "undefined") config.paging = true;
+  if(typeof config.lengthChange === "undefined") config.lengthChange = true;
   
   dtTable = $(table_id).dataTable({
     ajax: {
@@ -995,7 +998,8 @@ function loadDT(table_id, config)
     //stateSave     : true,
     scrollX       : true,
     scrollY       : false,
-    paging        : true,
+    paging        : config.paging,
+    lengthChange  : config.lengthChange,
     searchDelay   : 100,
     searching     : config.searching,        
     order         : config.order,
@@ -1003,6 +1007,7 @@ function loadDT(table_id, config)
     columns       : config.columns,
     columnDefs    : config.columnDefs,
     select        : config.select,
+    info          : config.info,
     bDestroy      : true,
     initComplete  : function() {
       $('.dataTables_filter input[type="search"]').css({'display' : 'inline-block', 'font-size' : '0.9375rem' });

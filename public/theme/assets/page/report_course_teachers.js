@@ -35,7 +35,8 @@ $(function () {
                     var result = '';
                     $.each(el, function (index, item) {
                       if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        result = result + item.lastChild.firstChild.textContent;
+                       // result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.avatar-sm img').getAttribute('alt');
                       } else if (item.innerText === undefined) {
                         result = result + item.textContent;
                       } else result = result + item.innerText;

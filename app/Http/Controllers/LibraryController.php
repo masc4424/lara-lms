@@ -162,12 +162,12 @@ class LibraryController extends Controller
         {
 
 
-
-          
-          return redirect()
-          ->back()
-          ->withErrors($validator)
-          ->withInput();
+          Session::flash('success',trans($validator->errors()->all()[0]));
+          return redirect(Route('library'));
+          // return redirect()
+          // ->back()
+          // ->withErrors($validator)
+          // ->withInput();
           
         }
       }

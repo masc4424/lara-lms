@@ -247,7 +247,10 @@ class StudentController extends Controller
             $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
             $insertData['client_id'] = Auth::user()->client_id;
             $insertData['user_type'] = 's'; 
-            $insertData['role']=2;
+
+            
+            $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
+
             $insertData['status'] = isset($request->status) ? 1 : 0; 
             $insertData['verified'] = isset($request->verified) ? 1 : 0;
             $insertData['detail'] = $request->detail;
@@ -266,15 +269,9 @@ class StudentController extends Controller
 
 
             $insertId = $data->id;
-            $role_array = $request->input('role');
-            $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>2,'model_type'=>'App\User','model_id'=>$insertId]);
-            if($request->input('role'))
-            {
-              foreach ($role_array as $key => $value) {
-                /*Assign role*/
-                ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-              }
-            }
+            //$role_array = $request->input('role');            
+            /*Assign role*/
+            ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
             /*Get Active term*/
             //dd(Auth::User()->client_id);
             $trans_id = Terms::where('is_active','y')->where('client_id',Auth::User()->client_id)
@@ -438,21 +435,21 @@ class StudentController extends Controller
               $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
               $insertData['client_id'] = Auth::user()->client_id;
               $insertData['user_type'] = 's'; 
-              $insertData['role']=2;
+              //$insertData['role']=2;
+              $insertData['role']= $request->role;
               $insertData['status'] = isset($request->status) ? 1 : 0; 
               $insertData['verified'] = isset($request->verified) ? 1 : 0;
               $insertData['detail'] = $request->detail;
               $data = User::create($insertData);
               $data->save();
               $insertId = $data->id;
-              $role_array = $request->input('role');
-              $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>2,'model_type'=>'App\User','model_id'=>$insertId]);
+
+              //$role_array = $request->input('role');
+              //$isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>2,'model_type'=>'App\User','model_id'=>$insertId]);
               if($request->input('role'))
               {
-                foreach ($role_array as $key => $value) {
-                  /*Assign role*/
-                  ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-                }
+                /*Assign role*/
+                ModelHasRolesModel::insert(['role_id'=>$request->input('role'),'model_type'=>'App\User','model_id'=>$insertId]);
               }
               /*Get Active term*/
               //dd(Auth::User()->client_id);
@@ -575,16 +572,15 @@ class StudentController extends Controller
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
+          $insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
-          $role_array = $request->input('role');
-          ModelHasRolesModel::where('model_id',$insertId)->where('role_id','!=',$user->role)->delete();
+          //$role_array = $request->input('role');
+          ModelHasRolesModel::where('model_id',$insertId)->delete();
           if($request->input('role'))
-          {
-            foreach ($role_array as $key => $value) {
-              /*Assign role*/
-              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-            }
+          {    
+            /*Assign role*/
+            ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
           }
 
           if($request->file('user_img')) {
@@ -669,7 +665,8 @@ class StudentController extends Controller
         $this->data['cities'] = City::all();
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
+        //$this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,'y');
         $this->data['programs'] = ProgramModel::join('courses','courses.program_id','adm_mst_program.program_id')
           ->Join('adm_trn_term as t','courses.term_id','t.term_id')
           ->where('t.is_admission','y')
@@ -876,6 +873,8 @@ class StudentController extends Controller
         $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
+        $this->data['ajaxUrlAccountRole'] = "";
+        $this->data['account_role_url'] = "";
         return view(view_admin.'.user.profile',$this->data);
         //return view('admin.student.edit',$this->data);
       }

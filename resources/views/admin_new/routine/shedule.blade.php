@@ -68,43 +68,28 @@
           
 
             <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id"  data-next-value="" data-allow-clear="true" data-placeholder="Term">
-                <option value="">Term</option>
-
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="All Terms">
+                <option value="">All Terms</option>
                 @foreach($term_list as $value)
                   <option value="{{$value->term_id}}">{{$value->term_name}}</option>
                 @endforeach
-
-               
               </select>
             </div>
 
             <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id"  data-next-value="" data-allow-clear="true" data-placeholder="Programme">
-                <option value="">Programme</option>
-
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id"  data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="All Programme">
+                <option value="">All Programme</option>
                 @foreach($programs as $value)
                   <option value="{{$value->program_id}}">{{$value->name}}</option>
                 @endforeach
-
-
-               
               </select>
             </div>
 
             <div class="col-md-3 mb-3">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-                <option value="">Course</option>
-
-                @foreach($courses as $value)
-                  <option value="{{$value->id}}">{{$value->title}}</option>
-                @endforeach
+              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="All Courses" style="width:100%">
+                <option value="">All Courses</option>
               </select>
             </div>
-
-           
-         
-           
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -127,6 +112,7 @@
           <th>{{ __('adminstaticword.SlNo') }}</th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Program') }}</th>
+          <th>{{ __('adminstaticword.Course') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

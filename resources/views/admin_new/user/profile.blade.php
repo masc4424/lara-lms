@@ -71,7 +71,7 @@
 
 <div class="row">
   <div class="col-12">
-    <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
+    <form id="validation-form-1" class="g-3" method="post" enctype="multipart/form-data">
       {{ csrf_field() }}
       @if(!empty($program_students->program_id))
       <input type="hidden" name="hidden_program_id" value="{{$program_students->program_id}}">
@@ -350,15 +350,53 @@
               </div>
             </div>
           </div>
+      
           <div class="mt-2">
             <button type="submit" class="btn btn-primary me-2 waves-effect waves-light">Save changes</button>
             <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 waves-effect">Cancel</a>
           </div>
         </div>
       </div>
+
+
+      
     </form>
   </div>
 </div>
+
+@if(!$is_student)
+<div class="card mt-3">
+  <div class="card-body">
+      <div class="row">
+        <div class="col-12">
+          <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+            <h5 class="card-header">Roles & Account</h5>
+
+            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{$account_role_url}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Account') }}">
+              <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Account") }}
+            </a>
+
+          </div>
+        </div>
+      </div>
+
+
+
+    <div class="card-datatable table-responsive">
+      <table class="datatables-ajax-a table">
+        <thead>
+          <tr>
+            <th>{{ __('adminstaticword.Account') }}</th>
+            <th>{{ __('adminstaticword.Role') }}</th>
+            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
+  </div>
+</div>
+@endif
+
 
 <div class="card mt-3">
   <h5 class="card-header">Delete Account</h5>
@@ -388,6 +426,7 @@
 <script>
 var page = "{{ $title }}",
     ajaxUrl = "{{ $route_list }}",
+    ajaxUrlAccountRole = "{{ $ajaxUrlAccountRole }}",
     isStudent = "{{ $is_student }}",
     requiredRole = "{{ $required_role }}";
 </script>

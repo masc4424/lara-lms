@@ -16,12 +16,13 @@ $(function () {
         {data: 'routine_header_id', name: 'routine_header_id', width: '15%'},
         {data: 'term_name', name: 'term_name', width: '25%'},
         {data: 'p_name', name: 'p_name', width: '20%'},
+        {data: 'c_title', name: 'c_title', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
-          targets: 3,
+          targets: 4,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -37,7 +38,7 @@ $(function () {
           }
         },
         { 
-          targets: 4, 
+          targets: 5, 
           orderable:  false
         }
       ],
@@ -45,6 +46,8 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   }
+
+  loadSelect2();
 
 
   $(document).on('click', '#search', function() {

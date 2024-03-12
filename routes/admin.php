@@ -116,6 +116,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('my-security','UserController@my_security')->name('user.my_security');
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
+        Route::any('switch-role-account','UserController@switchRoleAccount')->name('user.switchRoleAccount');
+
         Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');
             Route::any('/create','UserController@create')->name('user.create');
@@ -125,6 +127,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('delete/{id}','UserController@delete')->name('user.delete');
             Route::post('delete-all','UserController@delete_all')->name('user.delete_all');
             Route::post('/change-status','UserController@change_status')->name('user.change_status');
+            
+            Route::any('/assignNewRole/{id}','UserController@assignNewRole')->name('user.assignNewRole');
+            Route::any('/assigned-role-update/{id}/{user_id?}','UserController@assignedRoleUpdate')->name('user.assignedRoleUpdate');
+            Route::any('/assignedRoleAjax/{id}','UserController@assignedRoleAjax')->name('user.assignedRoleAjax');
+
+            Route::post('delete-role/{id}','UserController@deleteRole')->name('user.deleteRole');
+
         });
 
 
@@ -160,6 +169,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('delete/{id}','AdminTeacherController@delete')->name('adminteacher.delete');
             Route::post('/change-status','AdminTeacherController@change_status')->name('adminteacher.change_status');
             Route::delete('giveMultipleRole/{id}','AdminTeacherController@giveMultipleRole')->name('adminteacher.giveMultipleRole');
+
+            Route::any('/assignNewRole/{id}','AdminTeacherController@assignNewRole')->name('adminteacher.assignNewRole');
+            Route::any('/assigned-role-update/{id}/{user_id?}','AdminTeacherController@assignedRoleUpdate')->name('adminteacher.assignedRoleUpdate');
+            Route::any('/assignedRoleAjax/{id}','AdminTeacherController@assignedRoleAjax')->name('adminteacher.assignedRoleAjax');
+
+            Route::post('delete-role/{id}','AdminTeacherController@deleteRole')->name('adminteacher.deleteRole');
+
         });
 
 
