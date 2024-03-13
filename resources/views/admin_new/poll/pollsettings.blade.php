@@ -45,7 +45,7 @@
     <div class="card-header pt-1">
       <ul class="nav nav-tabs card-header-tabs" role="tablist">
         <li class="nav-item" role="presentation">          
-          <a href="{{route('poll.addpoll')}}" class="nav-link" role="tab">
+          <a href="{{route('poll.create',[$cid,$lid])}}" class="nav-link" role="tab">
           Create
           </a>
         </li>
