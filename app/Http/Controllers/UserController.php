@@ -1222,17 +1222,15 @@ class UserController extends Controller
       FROM
           `adm_trn_academic_structure_user_role` AS `asur`
       JOIN `roles` ON `roles`.`id` = `asur`.`role_id`
-      LEFT JOIN `adm_trn_client_role` AS `cr`
+      JOIN `adm_trn_client_role` AS `cr`
       ON
           `cr`.`client_role_id` = `roles`.`client_role_id`
       JOIN `adm_tran_academic_struct` AS `as`
       ON
           `asur`.`academic_struct_id` = `as`.`academic_struct_id`
-      LEFT JOIN `adm_mst_academic_type` AS `at` ON `at`.`academic_type_id` = `as`.`academic_type_id`
-      where `asur`.`user_id` = '.$id.'
-      GROUP BY
-          `asur`.`role_id`,
-          `asur`.`academic_struct_id`';
+      JOIN `adm_mst_academic_type` AS `at` ON `at`.`academic_type_id` = `as`.`academic_type_id`
+      where `asur`.`user_id` = '.$id;
+
 
       $result = DB::select($sql);
       
