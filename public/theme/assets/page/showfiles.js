@@ -51,9 +51,9 @@ $(function () {
           }
         ],
         order: [],
-        select: {
-          style: 'multi'
-        },
+        // select: {
+        //   style: 'multi'
+        // },
         "searching": false
       };
       loadDT(dt_ajax_table, config);
