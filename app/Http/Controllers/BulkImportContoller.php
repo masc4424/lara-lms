@@ -653,7 +653,25 @@ class BulkImportContoller extends Controller
     
 
     Excel::import(new Bulkimport, request()->file('formFile'));
-    $validation_exicution = DB::select('call bulkUploadFromValidation(0,'.$header_id.')');
+
+  $blankrecodeDeleted = BulkImportDetailsModel::where(function($con){
+  $con->whereNull('c1')
+  ->orWhere('c1',' ')
+  ->where('c1','');
+  })->delete();
+
+  $validation_exicution = DB::select('call bulkUploadFromValidation(0,'.$header_id.')');
+
+  $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $header_id)->first();
+  if(is_null($details_data)){
+
+
+    return response()->json([
+            'error' => "Your Excel file did not upload successfully. Please review the file to ensure compatibility with our system. It's possible that the data format or content within the Excel file is not supported"
+          ]);
+
+    // return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Your Excel file did not upload successfully. Please review the file to ensure compatibility with our system. It's possible that the data format or content within the Excel file is not supported.",'redirect'=>route('bulkimport.index')]);
+  }
     
     if($slug == 'staff')
     {
@@ -690,6 +708,10 @@ class BulkImportContoller extends Controller
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
+
+    
+
+
         
   }
 
