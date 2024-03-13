@@ -53,7 +53,7 @@ class RoutineController extends Controller
     {
 
 
-      $calendar_events = DB::table('adm_tran_routine as routine')
+      $class_event = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                             ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                             ->leftJoin('courses','routine.course_id','courses.id')
@@ -62,30 +62,30 @@ class RoutineController extends Controller
 
                             if($request->programId)
                             {
-                              $calendar_events =  $calendar_events->where('routine.program_id',$request->programId);
+                              $class_event =  $class_event->where('routine.program_id',$request->programId);
                             }
                             if($request->course)
                             {
-                              $calendar_events =  $calendar_events->where('routine.course_id',$request->course);
+                              $class_event =  $class_event->where('routine.course_id',$request->course);
                             }
                             if($request->section)
                             {
-                              $calendar_events =  $calendar_events->where('routine.section_id',$request->section);
+                              $class_event =  $class_event->where('routine.section_id',$request->section);
                             }
                             if(Auth::User()->user_type != 'c')
                             {
-                              $calendar_events =  $calendar_events->where('routine.user_id',Auth::User()->id);
+                              $class_event =  $class_event->where('routine.user_id',Auth::User()->id);
 
                               //dd(Auth::User()->id);
                             }
 
-                            $calendar_events =  $calendar_events->where('routine.client_id',Auth::User()->client_id);
+                            $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
 
 
 
 
 
-                          $calendar_events =  $calendar_events->selectRaw("
+                          $class_event =  $class_event->selectRaw("
                               routine.routine_id as id,
                               routine_head.description as title,
                               CONCAT(routine.date, 'T', routine_head.start_time)  as start,
@@ -99,6 +99,53 @@ class RoutineController extends Controller
                               courses.title as course_name,
                               section.name as section_name
                           ")->get();
+
+
+
+
+
+
+     $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+    ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
+    ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
+    ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
+    ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
+    ->selectRaw("
+  
+
+
+      adm_tran_examination.examination_id AS id,
+      adm_tran_examination.name AS title,
+      adm_tran_examination.start_time AS start,
+      adm_tran_examination.end_at AS end,
+      GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
+
+      GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
+
+      adm_tran_examination.exam_method AS routine_type,
+      'exam' AS routine_categories,
+      'define Venu' AS location,
+      GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
+      GROUP_CONCAT(DISTINCT courses.title) AS course_name,
+      NULL AS section_name
+
+
+    ");
+    
+
+    $exam_event =  $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id);
+
+    $exam_event =  $exam_event->where('adm_tran_assign_exam_teacher.teacher_id',Auth::User()->id);
+
+    $exam_event = $exam_event->where('adm_tran_examination.exam_type', 'e')
+    ->groupBy('adm_tran_examination.examination_id')
+    //->limit(5)
+    ->get();
+
+
+    $calendar_events = $class_event->merge($exam_event);   
+    
+
       $calendar_events = $calendar_events->map(function($calendar_event){
         if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
           $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));

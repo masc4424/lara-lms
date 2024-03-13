@@ -112,7 +112,9 @@ class RoutineController extends Controller
                           program.name as program_name,
                           courses.title as course_name,
                           section.name as section_name
-                      ")->limit(5)->get();
+                      ")
+                      //->limit(5)
+                      ->get();
 
 
 
@@ -148,7 +150,8 @@ class RoutineController extends Controller
 
     $exam_event = $exam_event->where('adm_tran_examination.exam_type', 'e')
     ->groupBy('adm_tran_examination.examination_id')
-    ->limit(5)->get();                      
+    //->limit(5)
+    ->get();                      
 
 
    $calendar_events = $class_event->merge($exam_event);                       
