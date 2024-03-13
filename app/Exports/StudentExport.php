@@ -156,7 +156,7 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
                 }
 
                 $dateColumn = 'G'; // Assuming "Date of birth" is in the 7th column
-                $event->sheet->getStyle("{$dateColumn}2:{$dateColumn}{$row_count}")->getNumberFormat()->setFormatCode('yyyy-mm-dd');
+                $event->sheet->getStyle("{$dateColumn}2:{$dateColumn}{$row_count}")->getNumberFormat()->setFormatCode('dd-mm-yyyy');
                 $event->sheet->getStyle("{$dateColumn}2:{$dateColumn}{$row_count}")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
                
 
