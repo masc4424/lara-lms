@@ -9,29 +9,48 @@
     @foreach($media_types as $media_type)
     <div class="col-md-3 mb-3">
       <div class="form-check custom-option custom-option-icon">
-        <label class="form-check-label custom-option-content form-open" data-action="{{route('course.content_data',[$id,$structure->course_structure_id])}}" 
-            data-template-id="{{$structure->course_template_id}}" 
-            data-parent-structure="{{$structure->course_structure_id}}" 
-            data-parent-template-id="{{$structure->course_template_id}}"
-            data-course-structure="{{$structure->course_structure_id}}"
-            data-type="{{$media_type->code}}"
-            data-title="{{__('adminstaticword.New')}} {{$media_type->name}}">
-          <span class="custom-option-body">
-          <i class="text-primary ti ti-{{$media_type->icon}}"></i>
-          <span class="custom-option-title">{{$media_type->name}}</span>
-          </span>
-        </label>
+        @if($media_type->special_case=='y')
+          @if($media_type->code=='poll')
+          <a href="{{route('poll.create',[$id,$structure->course_structure_id])}}">
+          @else
+          <a href="{{route('course_contain_exam_setup.create',[$media_type->code,$id,$structure->course_structure_id])}}">
+          @endif
+          <label class="form-check-label custom-option-content" data-action="{{route('course.content_data',[$id,$structure->course_structure_id])}}" 
+              data-template-id="{{$structure->course_template_id}}" 
+              data-parent-structure="{{$structure->course_structure_id}}" 
+              data-parent-template-id="{{$structure->course_template_id}}"
+              data-course-structure="{{$structure->course_structure_id}}"
+              data-type="{{$media_type->code}}"
+              data-title="{{__('adminstaticword.New')}} {{$media_type->name}}">
+            <span class="custom-option-body">
+            <i class="text-primary ti ti-{{$media_type->icon}}"></i>
+            <span class="custom-option-title">{{$media_type->name}}</span>
+            </span>
+          </label>
+          </a>
+        @else
+          <label class="form-check-label custom-option-content form-open" data-action="{{route('course.content_data',[$id,$structure->course_structure_id])}}" 
+              data-template-id="{{$structure->course_template_id}}" 
+              data-parent-structure="{{$structure->course_structure_id}}" 
+              data-parent-template-id="{{$structure->course_template_id}}"
+              data-course-structure="{{$structure->course_structure_id}}"
+              data-type="{{$media_type->code}}"
+              data-title="{{__('adminstaticword.New')}} {{$media_type->name}}">
+            <span class="custom-option-body">
+            <i class="text-primary ti ti-{{$media_type->icon}}"></i>
+            <span class="custom-option-title">{{$media_type->name}}</span>
+            </span>
+          </label>
+        @endif
       </div>
     </div>
     @endforeach
-    <div class="col-md-3 mb-3">
+    <!-- <div class="col-md-3 mb-3">
       <div class="form-check custom-option custom-option-icon">
         <a href="{{route('course_contain_exam_setup.create',['quiz',$id,$structure->course_structure_id])}}">
           <label class="form-check-label custom-option-content" 
               data-type="Quiz"
               data-title="{{__('adminstaticword.New')}} Quiz">
-
-              {{-- data-action="{{route('course.content_data',[$id,$structure->course_structure_id])}}"  --}}
             <span class="custom-option-body">
             <i class="text-primary ti ti-clipboard-list"></i>
             <span class="custom-option-title">Quiz</span>
@@ -54,7 +73,7 @@
           </label>
         </a>
       </div>
-    </div>
+    </div> -->
   </div>
 @else
   <input type="hidden" name="course_structure_id" value="{{$structure->course_structure_id}}"/>

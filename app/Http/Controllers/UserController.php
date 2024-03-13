@@ -1181,21 +1181,21 @@ class UserController extends Controller
     $id = Auth::user()->id;
     if($request->isMethod('post')) 
     {
-      
       DB::beginTransaction();
       try {
         $user = User::where('id', $id)->first();
         $struct_id = $request->struct_id;
         $group_id = $request->group_id;
-
+        $role_id = $request->role_id;
+        $role_name = RoleModel::select('name')->where('id', $role_id)->first();
         $input = array(
-          'last_login_auth_struct' => $struct_id
+          'last_login_auth_struct' => $struct_id,
+          'last_login_role' => $role_name->name,
         );
         $isUpdate = $user->update($input);
         if($isUpdate)
         {
           DB::commit();
-          //return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.UpdatedSuccessfully')]);
           return response()->json(['success' => trans('flash.Updated',['module'=> "Account & Role"]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
         }
         else
@@ -1217,21 +1217,20 @@ class UserController extends Controller
       `asur`.`user_id`,
       `cr`.`role_name`,
       `as`.`name` AS `account_name`,
-      `at`.`type_name`
+      `at`.`type_name`,
+      `roles`.`name` AS `unique_role_name`
       FROM
           `adm_trn_academic_structure_user_role` AS `asur`
       JOIN `roles` ON `roles`.`id` = `asur`.`role_id`
-      LEFT JOIN `adm_trn_client_role` AS `cr`
+      JOIN `adm_trn_client_role` AS `cr`
       ON
           `cr`.`client_role_id` = `roles`.`client_role_id`
       JOIN `adm_tran_academic_struct` AS `as`
       ON
           `asur`.`academic_struct_id` = `as`.`academic_struct_id`
-      LEFT JOIN `adm_mst_academic_type` AS `at` ON `at`.`academic_type_id` = `as`.`academic_type_id`
-      where `asur`.`user_id` = '.$id.'
-      GROUP BY
-          `asur`.`role_id`,
-          `asur`.`academic_struct_id`';
+      JOIN `adm_mst_academic_type` AS `at` ON `at`.`academic_type_id` = `as`.`academic_type_id`
+      where `asur`.`user_id` = '.$id;
+
 
       $result = DB::select($sql);
       
@@ -1245,7 +1244,8 @@ class UserController extends Controller
               'user_id' => $item->user_id,
               'role_name' => $item->role_name,
               'account_name' => $item->account_name,
-              'type_name' => $item->type_name
+              'type_name' => $item->type_name,
+              'unique_role_name' => $item->unique_role_name
           ];
       }
 

@@ -828,6 +828,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/blukexport/exporturl','BulkImportContoller@getexporturl')->name('blukexport.getexporturl');
             Route::any('/blukexport/{slug}/{role?}','BulkImportContoller@export')->name('blukexport.export');
+            //Route::any('/blukexport/{slug}/{role?}','BulkImportContoller@export')->name('bulkimport.export');
 
             Route::any('/bulk_academic_structure/level/{id}','BulkImportContoller@bulk_level_list')->name('bulk_academic_structure.level.index')->where('id', '[0-9]+');
 
@@ -907,10 +908,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         /*//////////////////// Poll //////////////////////*/
         Route::prefix('poll')->group(function (){
-            Route::any('/addpoll', 'PollController@addpoll')->name('poll.addpoll');
-            Route::any('/getPollDynamicQuestion','PollController@polldynamicquestion')->name('poll.getPollDynamicQuestion');
-            Route::any('/getPollDynamicOptions','PollController@polldynamicoptions')->name('poll.getPollDynamicOptions');
-            Route::any('/pollsettings', 'PollController@pollsettings')->name('poll.pollsettings');
+            Route::any('/create/{cid?}/{sid?}', 'PollController@create')->name('poll.create');
+            Route::any('/update/{pid}/{cid?}/{sid?}', 'PollController@update')->name('poll.update');
+            Route::any('/settings/{pid}/{cid?}/{sid?}', 'PollController@settings')->name('poll.settings');
+            Route::post('/delete', 'PollController@delete')->name('poll.delete');
+            Route::post('/delete-content', 'PollController@delete_content')->name('poll.delete_content');
             Route::any('/pollquestion', 'PollController@pollquestion')->name('poll.pollquestion');
             Route::any('/pollquestiondetails', 'PollController@pollquestionDetails')->name('poll.pollquestiondetails');
         });

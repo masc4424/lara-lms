@@ -27,6 +27,7 @@ $( document ).ready(function() {
       calendarsColor = {
         on_classes: 'warning',
         off_classes: 'primary',
+        on_exam: 'success',
         //Holiday: 'success',
       },
       offcanvasTitle = document.querySelector('.offcanvas-title'),
@@ -373,15 +374,19 @@ $( document ).ready(function() {
         {
           if(eventElement.classList.contains('fc-event-main-frame'))
           {
-            var instructorInfo = document.createElement('div');
-                instructorInfo.classList.add('fc-event-instructor', 'fc-sticky');
-                instructorInfo.append(info.event.extendedProps.instructor_name);
-            eventElement.childNodes[1].append(instructorInfo);
+            if(info.event.extendedProps.instructor_name)
+            {
+              var instructorInfo = document.createElement('div');
+              instructorInfo.classList.add('fc-event-instructor', 'fc-sticky');
+              instructorInfo.append(info.event.extendedProps.instructor_name);
+              eventElement.childNodes[1].append(instructorInfo);
+            }
+            
 
-            var joinBtnInfo = document.createElement('div');
-                joinBtnInfo.classList.add('fc-event-join');
-                joinBtnInfo.append(joinBtn);
-            eventElement.append(joinBtnInfo);
+            // var joinBtnInfo = document.createElement('div');
+            //     joinBtnInfo.classList.add('fc-event-join');
+            //     joinBtnInfo.append(joinBtn);
+            // eventElement.append(joinBtnInfo);
           }
           eventElement = eventElement.childNodes[0];
         }
