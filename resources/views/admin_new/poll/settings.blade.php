@@ -42,9 +42,9 @@
   </div>
   <div class="col-2">
     <a class="btn btn-outline-primary badge bg-label-primary float-end" href="#">
-                        <i class="ti ti-sunglasses me-1"></i>
-                        Preview
-                      </a>
+      <i class="ti ti-sunglasses me-1"></i>
+      Preview
+    </a>
   </div>
 </div>
 
@@ -67,26 +67,25 @@
       </ul>
     </div>
     <div class="card-body card-action">
-
       <div class="row g-3 mt-2">
         <div class="col-sm-6 ">
           <label class="form-label" for="username">Poll Publish Date & Time</label>
-            <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-              <input type="text" id="publish_on" name="publish_on" class="form-control flatpickr-input" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input="" readonly="readonly">
-             {{-- <span class="input-group-text cursor-pointer" data-toggle=""><i class="ti ti-calendar ti-sm"></i></span> !--}}
+            <div class="input-group datetimepicker has-end-datetimepicker" id="datetimepickerStart" data-enddatepicker=".end-datetimepicker">
+              <input type="text" id="publish_on" name="publish_on" class="form-control flatpickr-input" placeholder="" value="{{($pollSettingsData->publish_on) ? date('d-m-Y H:i',strtotime($pollSettingsData->publish_on)) : ''}}" autocomplete="off" data-input="" readonly="readonly">
+              <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
             </div>
         </div>
         <div class="col-sm-6">
           <label class="form-label" for="email">Poll Expiry Date & Time</label>
-            <div class="input-group datepicker end-datepicker" id="datepickerEnd">
-              <input type="text" id="expires_on" name="expires_on" class="form-control flatpickr-input active" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input="" required="" readonly="readonly">
-              {{-- <span class="input-group-text cursor-pointer" data-toggle=""><i class="ti ti-calendar ti-sm"></i></span> !--}}
+            <div class="input-group datetimepicker end-datetimepicker" id="datetimepickerEnd">
+              <input type="text" id="expires_at" name="expires_at" class="form-control flatpickr-input active" placeholder="" value="{{($pollSettingsData->expires_at) ? date('d-m-Y H:i',strtotime($pollSettingsData->expires_at)) : ''}}" autocomplete="off" data-input="" required="" readonly="readonly">
+              <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
             </div>
         </div>
         
         <div class="mb-0">
           <label class="switch switch-success">
-            <input type="checkbox" class="switch-input" name="allow_multiple_answers[]" required="">
+            <input type="checkbox" class="switch-input" name="peer_response" @if($pollSettingsData->peer_response=='y') checked @endif >
             <span class="switch-toggle-slider">
               <span class="switch-on"></span>
               <span class="switch-off"></span>
@@ -113,7 +112,7 @@
 
 @section('scripts')
 <script>
-loadDatePicker();
+loadDateTimePicker();
 </script>
 
 @endsection
