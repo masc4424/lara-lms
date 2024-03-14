@@ -663,7 +663,8 @@ class RoutineController extends Controller
       $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->join('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
-                          ->join('adm_mst_section as s','s.section_id','adm_tran_routine_header.section_id');
+                          ->join('adm_mst_section as s','s.section_id','adm_tran_routine_header.section_id')
+                          ->join('users','users.id','adm_tran_routine_header.user_id');
 
           if($request->term_id)
           {
@@ -683,6 +684,7 @@ class RoutineController extends Controller
 
 
           $shedule_list =$shedule_list->select('adm_tran_routine_header.*','t.term_name','p.name as p_name','c.title as c_title','s.name as s_name')
+          ->selectRaw('adm_tran_routine_header.start_time as time,adm_tran_routine_header.start_date as date_from,adm_tran_routine_header.end_date as date_to,users.full_name as teacher,CASE WHEN DATE_FORMAT(NOW(), "%Y-%m-%d") BETWEEN adm_tran_routine_header.start_date AND adm_tran_routine_header.end_date THEN "R" ELSE "NR" end as is_active_time')
           ->get();
 
                   
