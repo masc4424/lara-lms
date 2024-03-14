@@ -75,6 +75,31 @@
             <h6 class="mt-2 mb-4">Chose an account</h6>
             <hr class="mt-2" />
           </div>
+          @if(Auth::user()->user_type == "c")
+          <div class="row">
+            <ul class="list-group mb-3">
+              <li class="list-group-item p-4">
+                <div class="d-flex gap-3">
+                  <div class="flex-shrink-0 d-flex align-items-center">
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="row">
+                      <div class="col-md-8">
+                        <p class="me-3">
+                          <div class="form-check mt-3">
+                            <button name="default-radio-1" class="btn btn-primary switch_account me-1" type="button" value="" id="defaultRadio1" data-role="{{null}}" data-struct_id="{{null}}" data-group_id="{{null}}" >Back to Client</button>
+                          </div>
+                        </p>
+                        <div class="read-only-ratings mb-3" data-rateyo-read-only="true"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+          @endif
+
           <div class="row">
 
             @if(isset($account_role) && !empty($account_role))
