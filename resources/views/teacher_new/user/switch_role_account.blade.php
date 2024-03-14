@@ -81,9 +81,7 @@
               <?php $i = 0; ?>
               @foreach($account_role as $key => $account)
 
-              <?php //dd($key); 
-              //dd($account[0]['role_name']); 
-              ?>
+              
               <ul class="list-group mb-3">
 
                 <li class="list-group-item p-4">

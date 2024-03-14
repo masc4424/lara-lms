@@ -56,7 +56,7 @@
       </li>
       <li class="nav-item" role="presentation">
         <a class="nav-link active" 
-          href="javascript:void(0);"
+          href="javascript:void(0);" 
           aria-selected="true" 
           tabindex="-1">
           <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
@@ -75,15 +75,38 @@
             <h6 class="mt-2 mb-4">Chose an account</h6>
             <hr class="mt-2" />
           </div>
+          @if(Auth::user()->user_type == "c")
+          <div class="row">
+            <ul class="list-group mb-3">
+              <li class="list-group-item p-4">
+                <div class="d-flex gap-3">
+                  <div class="flex-shrink-0 d-flex align-items-center">
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="row">
+                      <div class="col-md-8">
+                        <p class="me-3">
+                          <div class="form-check mt-3">
+                            <button name="default-radio-1" class="btn btn-primary switch_account me-1" type="button" value="" id="defaultRadio1" data-role="{{null}}" data-struct_id="{{null}}" data-group_id="{{null}}" >Back to Client</button>
+                          </div>
+                        </p>
+                        <div class="read-only-ratings mb-3" data-rateyo-read-only="true"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+          @endif
+
           <div class="row">
 
             @if(isset($account_role) && !empty($account_role))
               <?php $i = 0; ?>
               @foreach($account_role as $key => $account)
 
-              <?php //dd($key); 
-              //dd($account[0]['role_name']); 
-              ?>
+              
               <ul class="list-group mb-3">
 
                 <li class="list-group-item p-4">
@@ -96,7 +119,7 @@
                         <div class="col-md-8">
                           <p class="me-3">
                             <div class="form-check mt-3">
-                              <input name="default-radio-1" class="form-check-input switch_account" type="radio" value="" id="defaultRadio1" data-role="{{$account[$i]['role_id']}}" data-struct_id="{{$account[$i]['academic_struct_id']}}" data-group_id="{{$account[$i]['academic_group_id']}}">
+                              
                               <a href="javascript:void(0)" class="text-body">{{$account[$i]['account_name']}}({{$account[$i]['type_name']}})</a>
                             </div>
                           </p>
@@ -104,8 +127,21 @@
                           <div class="text-muted mb-2 d-flex flex-wrap">
                             <span class="me-4"></span>
                             <span class="me-3">My Role</span><br>
-                            <?php $j = 0; ?>
+                            <?php $j = 0; $checked = ""; ?>
                             @foreach($account as $role)
+                              @if(($role['unique_role_name'] == Auth::user()->last_login_role) && $role['academic_struct_id'] == Auth::user()->last_login_auth_struct) 
+                                @php
+                                  $checked = "checked";
+                                @endphp
+
+                              @else
+                                @php
+                                  $checked = "";
+                                @endphp
+                              @endif
+                              
+                            <input name="default-radio-1" class="form-check-input switch_account me-1" type="radio" value="" id="defaultRadio1" data-role="{{$role['role_id']}}" data-struct_id="{{$account[$i]['academic_struct_id']}}" data-group_id="{{$account[$i]['academic_group_id']}}" {{$checked}} >
+
                             <span class="badge bg-label-warning me-2">{{$role['role_name']}}</span>
                              <?php $j++; ?>
                             @endforeach
@@ -114,13 +150,13 @@
                          
                           
                         </div>
-                        <div class="col-md-4">
+                        <!-- <div class="col-md-4">
                           <div class="text-md-end">
                             <button type="button" class="btn btn-sm btn-label-success mt-md-3">
                               Staff
                             </button>
                           </div>
-                        </div>
+                        </div> -->
                       </div>
                     </div>
                   </div>
