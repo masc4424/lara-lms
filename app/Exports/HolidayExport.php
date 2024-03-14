@@ -136,6 +136,14 @@ class HolidayExport implements FromCollection,WithHeadings,WithEvents
                    
                 }
 
+                $dateColumns = ['C', 'D']; // Assuming these are the columns containing dates
+
+                foreach ($dateColumns as $dateColumn) {
+                    $event->sheet->getStyle("{$dateColumn}2:{$dateColumn}{$row_count}")->getNumberFormat()->setFormatCode('dd-mm-yyyy');
+                    $event->sheet->getStyle("{$dateColumn}2:{$dateColumn}{$row_count}")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+                }
+
+
             },
         ];
     }

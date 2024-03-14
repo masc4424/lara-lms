@@ -1,12 +1,12 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
+@if(isset($course_title))
 <li class="breadcrumb-item">
   <a href="javascript:void(0);">Curriculum</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('course.index')}}">Active Course</a>
 </li>
-@if(isset($course_title))
 <li class="breadcrumb-item">
   <a href="{{route('course.content',$cid)}}">{{$course_title}}</a>
 </li>
@@ -56,12 +56,12 @@
     <div class="card-header pt-1">
       <ul class="nav nav-tabs card-header-tabs" role="tablist">
         <li class="nav-item" role="presentation">          
-          <a href="javascript:void(0)" class="nav-link active" role="tab">
-          Create
+          <a href="javascript:void(0);" class="nav-link active" role="tab">
+          Create Poll
           </a>
         </li>
         <li class="nav-item" role="presentation">
-          <a href="{{route('poll.settings',[$cid,$lid])}}" class="nav-link" role="tab">
+          <a href="javascript:void(0);" class="nav-link disabled" role="tab">
           Settings
           </a>
         </li>
@@ -99,13 +99,13 @@
                     <div class="dynamic_options_wrapper" data-question-number="1">                      
                       <div class="form-group mt-2">
                         <label class="form-label" for="name">Option <span class="option-sl">1</span> <span class="text-danger">*</span></label>
-                        <input type="text" name="questions[1][question_option][]" value="" class="form-control" placeholder="" required>
+                        <input type="text" name="questions[1][question_options][]" value="" class="form-control" placeholder="" required>
                       </div>
                     </div>
                     <div class="dynamic_options_wrapper" data-question-number="1">                      
                       <div class="form-group mt-2">
                         <label class="form-label" for="name">Option <span class="option-sl">2</span> <span class="text-danger">*</span></label>
-                        <input type="text" name="questions[1][question_option][]" value="" class="form-control" placeholder="" required>
+                        <input type="text" name="questions[1][question_options][]" value="" class="form-control" placeholder="" required>
                       </div>
                     </div>
                   </div>
@@ -129,7 +129,7 @@
   </div>
   <div class="col-12">
       <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-        Save
+        Next
       </button>
       <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
     </div>

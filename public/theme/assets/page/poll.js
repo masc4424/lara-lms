@@ -1,7 +1,8 @@
 poll = new function() {
-  this.lqn = 1;
+  this.lqn = totalQuestion;
   this.btnAddOption = '.btn_add_option';
   this.btnRemoveQuestion = '.btn-remove-question';
+  this.btnRemoveExistingQuestion = '.btn-remove-existing-question';
   this.btnRemoveQuestionOption = '.btn-remove-question-option';
   this.htmlElement = {
     questionContainer: $("#dynamic_question"),
@@ -15,7 +16,7 @@ poll = new function() {
                 <div class="card-body">\
                   <div class="col-md-12 d-flex justify-content-between">\
                     <div></div>\
-                    <button type="button" class="btn btn-label-danger badge btn-remove-question" aria-label="Close"><i class="ti ti-x ti-xs"></i> Remove Question</button>\
+                    <button type="button" class="btn btn-label-danger badge btn-remove-question" aria-label="Close"><i class="ti ti-x ti-xs"></i></button>\
                   </div>\
                   <div class="col-md-12">\
                     <div class="form-group mb-3">\
@@ -32,13 +33,13 @@ poll = new function() {
                       <div class="dynamic_options_wrapper" data-question-number="'+lqn+'">\
                         <div class="form-group mt-2">\
                           <label class="form-label" for="name">Option <span class="option-sl">1</span> <span class="text-danger">*</span></label>\
-                          <input type="text" name="questions['+lqn+'][question_option][]" value="" class="form-control" required>\
+                          <input type="text" name="questions['+lqn+'][question_options][]" value="" class="form-control" required>\
                         </div>\
                       </div>\
                       <div class="dynamic_options_wrapper" data-question-number="'+lqn+'">\
                         <div class="form-group mt-2">\
                           <label class="form-label" for="name">Option <span class="option-sl">2</span> <span class="text-danger">*</span></label>\
-                          <input type="text" name="questions['+lqn+'][question_option][]" value="" class="form-control" required>\
+                          <input type="text" name="questions['+lqn+'][question_options][]" value="" class="form-control" required>\
                         </div>\
                       </div>\
                     </div>\
@@ -65,7 +66,7 @@ poll = new function() {
               <div class="form-group mb-3 mt-2 row">\
                 <label class="form-label" for="name">Option <span class="option-sl">'+on+'</span> <span class="text-danger">*</span></label>\
                 <div class="col-sm-11 col-md-11">\
-                  <input type="text" name="questions['+qn+'][question_option][]" value="" class="form-control" required>\
+                  <input type="text" name="questions['+qn+'][question_options][]" value="" class="form-control" required>\
                 </div>\
                 <div class="col-sm-1 col-md-1 mt-1">\
                   <button type="button" class="btn btn-outline-danger badge bg-label-danger mt-0 float-end btn-remove-question-option" aria-label="Close"><i class="ti ti-x ti-xs"></i></button>\
@@ -107,6 +108,47 @@ $(document).on('click', poll.btnRemoveQuestion ,function() {
   $(this).closest('div.dynamic_question_wrapper').fadeOut('25',function(){
     $(this).remove();
   });
+});
+
+$(document).on('click', poll.btnRemoveExistingQuestion ,function() {
+  var pollContentID = $(this).data('id'),
+      action = $(this).data('action');
+  Swal.fire({
+    title: 'Are you sure you want to delete this question ?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes',
+    cancelButtonText: 'No',
+    customClass: {
+      confirmButton: 'btn btn-primary me-3',
+      cancelButton: 'btn btn-label-secondary'
+    },
+    buttonsStyling: false
+  }).then(function (result) {
+    if (result.value) {
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: action,
+        data: {id:pollContentID},
+        type: 'POST',
+        success: function(response) {
+          if(response.error) {
+            toastr.error(response.error);
+          } else {
+            toastr.success(response.success); 
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
+  // $(this).closest('div.dynamic_question_wrapper').fadeOut('25',function(){
+  //   $(this).remove();
+  // });
 });
 
 $(document).on('click', poll.btnRemoveQuestionOption ,function() {

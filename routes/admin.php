@@ -908,8 +908,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         /*//////////////////// Poll //////////////////////*/
         Route::prefix('poll')->group(function (){
-            Route::any('/create/{cid?}/{lid?}', 'PollController@create')->name('poll.create');
-            Route::any('/settings/{cid?}/{lid?}', 'PollController@settings')->name('poll.settings');
+            Route::any('/create/{cid?}/{sid?}', 'PollController@create')->name('poll.create');
+            Route::any('/update/{pid}/{cid?}/{sid?}', 'PollController@update')->name('poll.update');
+            Route::any('/settings/{pid}/{cid?}/{sid?}', 'PollController@settings')->name('poll.settings');
+            Route::post('/delete', 'PollController@delete')->name('poll.delete');
+            Route::post('/delete-content', 'PollController@delete_content')->name('poll.delete_content');
             Route::any('/pollquestion', 'PollController@pollquestion')->name('poll.pollquestion');
             Route::any('/pollquestiondetails', 'PollController@pollquestionDetails')->name('poll.pollquestiondetails');
         });
