@@ -13,21 +13,26 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'routine_header_id', name: 'routine_header_id', width: '15%'},
-        {data: 'term_name', name: 'term_name', width: '25%'},
-        {data: 'p_name', name: 'p_name', width: '20%'},
+        {data: 'routine_header_id', name: 'routine_header_id', width: '5%'},
+        {data: 'term_name', name: 'term_name', width: '10%'},
+        {data: 'p_name', name: 'p_name', width: '10%'},
         {data: 'c_title', name: 'c_title', width: '20%'},
-        {data: 'is_active', name: 'is_active', width: '20%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
-      ],
+
+        {data: 'time', name: 'time', width: '10%'},
+        {data: 'date_from', name: 'date_from', width: '10%'},
+        {data: 'date_to', name: 'date_to', width: '10%'},
+        {data: 'teacher', name: 'teacher', width: '15%'},
+
+        {data: 'is_active_time', name: 'is_active_time', width: '10%'},
+           ],
       columnDefs: [
         {
-          targets: 4,
+          targets: 8,
           render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
+            var $status_number = full['is_active_time'];
             var $status = {
-              'y': { title: 'Active', class: ' bg-label-success' },
-              'n': { title: 'Inactive', class: ' bg-label-danger' },
+              'R': { title: 'Running', class: ' bg-label-success' },
+              'NR': { title: 'Not Responding', class: ' bg-label-danger' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;
@@ -38,7 +43,7 @@ $(function () {
           }
         },
         { 
-          targets: 5, 
+          targets: 8, 
           orderable:  false
         }
       ],
