@@ -1188,13 +1188,25 @@ class UserController extends Controller
         $user = User::where('id', $id)->first();
         $struct_id = $request->struct_id;
         $group_id = $request->group_id;
-        $role_id = $request->role_id;
-        $role_name = RoleModel::select('name')->where('id', $role_id)->first();
-        $input = array(
-          'last_login_auth_struct' => $struct_id,
-          'last_login_role' => $role_name->name,
-        );
+        
+        
+        if($user_type == "c" && $struct_id == null && $request->role_id == null){
+          $role_id = Auth::user()->role;
+          $role_name = RoleModel::select('name')->where('id', $role_id)->first();
+          $input = array(
+            'last_login_auth_struct' => null,
+            'last_login_role' => $role_name->name,
+          );
+        } else {
+          $role_id = $request->role_id;
+          $role_name = RoleModel::select('name')->where('id', $role_id)->first();
+          $input = array(
+            'last_login_auth_struct' => $struct_id,
+            'last_login_role' => $role_name->name,
+          );
+        }
         $isUpdate = $user->update($input);
+
         if($isUpdate)
         {
           DB::commit();
