@@ -113,8 +113,14 @@
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Program') }}</th>
           <th>{{ __('adminstaticword.Course') }}</th>
+        
+          <th>{{ __('adminstaticword.Time')}}</th>
+          <th>{{ __('adminstaticword.Date_from')}}</th>
+          <th>{{ __('adminstaticword.Date_to')}}</th>
+          <th>{{ __('adminstaticword.Teacher')}}</th>
+
           <th>{{ __('adminstaticword.Status') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          
         </tr>
       </thead>
     </table>

@@ -188,10 +188,11 @@ $(function () {
         type: 'POST',
         success: function(response) {//alert(response);
           $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.errors) {
+          if(response.error) {
             Swal.fire({
               title: 'Warning',
-              html:  ajaxError(response.errors),
+              text:  response.error,
+              //html:  ajaxError(response.errors),
               icon: 'warning',
               customClass: {
                 confirmButton: 'btn btn-primary'
@@ -209,7 +210,10 @@ $(function () {
               },
               buttonsStyling: false
             }).then(function() {
-              window.location = response.redirect;
+              if(response.success)
+              {
+                window.location = response.redirect;
+              }
             });
           }
         },
