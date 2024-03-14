@@ -8,6 +8,7 @@ return [
     'Scheduled' => ':module Scheduled',
     'Published' => ':module Published',
     'Assigned' => ':module Assigned',
+    'Successfully' => ':module Successfully',
 
     'AddedSuccessfully' => 'You have successfully added :title',
     'AssignedSuccessfully'    => 'You have successfully assigned :nos student(s)',

@@ -383,45 +383,61 @@ class BulkImportContoller extends Controller
     
 
     Excel::import(new Bulkimport, request()->file('formFile'));
+
+
+    $blankrecodeDeleted = BulkImportDetailsModel::where(function($con){
+    $con->whereNull('c1')
+    ->orWhere('c1',' ')
+    ->where('c1','');
+    })->delete();
+
+    
     $validation_exicution = DB::select('call bulkUploadFromValidation(0,'.$header_id.')');
 
+    $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $header_id)->first();
+    if(is_null($details_data)){
 
+
+      return response()->json([
+              'error' => "Your Excel file did not upload successfully. Please review the file to ensure compatibility with our system. It's possible that the data format or content within the Excel file is not supported"
+            ]);
+    }
     
     
     if($slug == 'staff')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
     }
     elseif($slug == 'teacher')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Teacher Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Teacher Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
     }
     elseif($slug == 'student')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
     }
 
     elseif($slug == 'program')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Program Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Program Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
     }
     elseif($slug == 'course_master' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Master Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Master Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
     }
 
     elseif($slug == 'active_course' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Active Course Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Active Course Data']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
     }
 
     elseif($slug == 'holiday' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Holiday']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Holiday']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
     }
     elseif($slug == 'question' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question']),'redirect'=>route('teacher.bulkimport.showimportfiles',$slug)]);
     }
         
   }
