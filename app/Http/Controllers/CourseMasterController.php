@@ -157,7 +157,7 @@ class CourseMasterController extends Controller
 
 
       } else {
-          if(!permissionCheck(['course-mst.index'])){
+          if(!permissionCheck(['course-mst.index','All Permission'])){
             return redirect()->back()->withErrors(trans('flash.NoPermission'));
           }
           return view(view_admin.'.course_master.index');
