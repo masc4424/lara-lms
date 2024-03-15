@@ -13,6 +13,10 @@ use App\Course;
 
 Route::any('/test/{question_id?}','TermsController@test')->name('terms.test');
 
+Route::get('microsoft-login','Auth\AuthController@microsoftSignin')->name('microsoftSignin');
+Route::get('callback','Auth\AuthController@callback')->name('callback');
+
+
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
     Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
