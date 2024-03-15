@@ -55,7 +55,7 @@ class LibraryController extends Controller
   public function index(Request $request)
   {
 
-    if(!permissionCheck(['library'])){
+    if(!permissionCheck(['library','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     $this->data['all_data'] = LibraryModel::getInfo();

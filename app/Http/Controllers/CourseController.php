@@ -191,7 +191,7 @@ class CourseController extends Controller
       }        
       } else {
         
-          if(!permissionCheck(['course.index']))
+          if(!permissionCheck(['course.index','All Permission']))
           {
             return redirect()->back()->withErrors(trans('flash.NoPermission'));
           }

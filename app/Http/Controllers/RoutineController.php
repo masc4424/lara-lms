@@ -33,7 +33,7 @@ class RoutineController extends Controller
    */
   public function index(Request $request)
   {
-    if(!permissionCheck(['routine'])){
+    if(!permissionCheck(['routine','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
 
@@ -601,7 +601,7 @@ class RoutineController extends Controller
   public function routeSchedule(Request $request)
   {
 
-    if(!permissionCheck(['routine_schedule'])){
+    if(!permissionCheck(['routine_schedule','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
 
