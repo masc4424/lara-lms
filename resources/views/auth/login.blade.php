@@ -134,8 +134,8 @@ $met = App\Setting::first();
 
               <div class="mb-4 mt-4">
 
-                <a href="{{route('microsoftSignin')}}" class="btn btn-label-twitter waves-effect">
-                  <i class="tf-icons fa-brands fa-microsoft fs-5 me-2"></i> Login With Microsoft
+                <a href="{{route('microsoftSignin')}}" class="btn btn-danger w-100 btn-label-twitter waves-effect">
+                  <i class="tf-icons fa-brands fa-microsoft fs-5 me-2 "></i> Login With Microsoft
                 </a>
 
               </div>
