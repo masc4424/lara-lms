@@ -54,6 +54,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             return back();
         });
 
+
+        /*Common*/
+
+        Route::any('switch-role-account','UserController@switchRoleAccount')->name('user.switchRoleAccount');
+
        
         /*Access Module*/
         Route::prefix('access_module')->group(function (){
@@ -120,7 +125,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('my-security','UserController@my_security')->name('user.my_security');
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
-        Route::any('switch-role-account','UserController@switchRoleAccount')->name('user.switchRoleAccount');
+      
 
         Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');

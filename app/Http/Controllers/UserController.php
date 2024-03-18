@@ -59,10 +59,13 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('user.index')))
+
+
+      if(!permissionCheck(['user.index','All Permission']))
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+
     
       if ($request->ajax()) {
         try {
@@ -70,11 +73,17 @@ class UserController extends Controller
           $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
                         //->join('adm_trn_employee_details as ed','ed.user_id','users.id')
                         ->join('roles as r','r.id','mhr.role_id')
+                        ->join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
+
                         ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                         ->where('users.is_deleted','n')
                         ->where('users.client_id',Auth::User()->client_id)
                         ->where('users.user_type','!=','c')
                         ->where('users.user_type','!=','s');
+          if(Auth::User()->access_to_academic_struct_id)
+          {
+            $users = $users->whereIn('asur.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+          }              
           if($request->mobile_no)
           {
             $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
@@ -126,7 +135,7 @@ class UserController extends Controller
             return null;
           }     
       } else {
-        if(!(Gate::check('All Permission') || Gate::check('user.index')))
+        if(!permissionCheck(['user.index','All Permission']))
         {
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
@@ -134,6 +143,8 @@ class UserController extends Controller
         $this->data['route_list'] = route('user.index');
 
         if(permissionCheck(['user.create','All Permission'])){
+
+          
           $this->data['route_create'] = route('user.create');
         } else {
           $this->data['route_create'] = null;
@@ -309,7 +320,16 @@ class UserController extends Controller
         $this->data['is_student'] = false;
         $this->data['required_role'] = true;
 
-        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();        
+        if(Auth::user()->academic_group_id)
+        {
+           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+        else
+        {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+       
+
         $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
         $this->data['ajaxUrlAccountRole'] = "";
         return view(view_admin.'.user.form',$this->data);
@@ -706,7 +726,8 @@ class UserController extends Controller
      */
     public function change_status(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('user.edit')))
+
+      if(!permissionCheck(['user.update_status','All Permission']))
       {
         return response()->json(['error' => trans('flash.NoPermission')]);
       }
@@ -743,7 +764,9 @@ class UserController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!(Gate::check('All Permission') || Gate::check('user.delete')))
+
+      
+      if(!permissionCheck(['user.delete','All Permission']))
       {
         return response()->json(['error' => trans('flash.NoPermission')]);
       }
@@ -770,7 +793,7 @@ class UserController extends Controller
 
     public function delete_all(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('user.delete')))
+      if(!permissionCheck(['user.delete','All Permission']))
       {
         return response()->json(['error' => trans('flash.NoPermission')]);
       }
@@ -1199,17 +1222,41 @@ class UserController extends Controller
           );
         } else {
           $role_id = $request->role_id;
+
+
           $role_name = RoleModel::select('name')->where('id', $role_id)->first();
           $input = array(
             'last_login_auth_struct' => $struct_id,
             'last_login_role' => $role_name->name,
           );
+
+          /*check role nature*/
+          if(RoleModel::where('id',$request->role_id)->where('student_specific','y')->count())
+          {
+            $input['user_type'] = 's';
+          }
+          else if(RoleModel::where('id',$request->role_id)->where('is_teacher_spacific','y')->count())
+          {
+            $input['user_type'] = 't';
+          }
+          else
+          {
+             $input['user_type'] = 'op';
+          }
+
+
+
         }
         $isUpdate = $user->update($input);
 
         if($isUpdate)
         {
           DB::commit();
+
+          DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');
+
+
+
           return response()->json(['success' => trans('flash.Updated',['module'=> "Account & Role"]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
         }
         else

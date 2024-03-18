@@ -415,8 +415,13 @@ class AcademicStructureController extends Controller
   */
   public function level_list(Request $request, $id) 
   {
+
+
     if($request->ajax()) {
+
+     
       $academic_level = AcademicStructModel::get_structures(Auth::user()->client_id,$id);
+
       if(isset($request->datatable) && $request->datatable) {
         return DataTables::of($academic_level)
         ->addIndexColumn()
