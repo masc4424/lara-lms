@@ -10,6 +10,7 @@ use Artisan;
 use App\User;
 use Illuminate\Support\MessageBag;
 use Spatie\Activitylog\Contracts\Activity;
+use Illuminate\Validation\ValidationException;
 use App\Setting;
 
 
@@ -56,10 +57,8 @@ class LoginController extends Controller
                     return redirect('password/reset'); 
 
                 }
-                
             }
             else{
-                
                 Auth::logout();
                 return redirect()->route('login')->with('delete','You are deactivated !'); 
             }
@@ -69,6 +68,7 @@ class LoginController extends Controller
         {
             Auth::logout();
             return redirect()->route('login');  
+            
         }
 
        
