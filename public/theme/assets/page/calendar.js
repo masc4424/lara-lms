@@ -172,12 +172,17 @@ $( document ).ready(function() {
       // btnSubmit.classList.remove('btn-add-event');
       // btnDeleteEvent.classList.remove('d-none');
       eventTitleHtml.innerHTML = eventToUpdate.title;
-      eventType.innerHTML = eventToUpdate.extendedProps.routine_type=='on' ? '<small class="badge bg-label-success">Online Class</small>' : '<small class="badge bg-label-secondary">Offline Class</small>';
+      var routineCategory = eventToUpdate.extendedProps.routine_categories=='exam' ? 'Exam' : 'Class';
+      eventType.innerHTML = eventToUpdate.extendedProps.routine_type=='on' ? '<small class="badge bg-label-success">Online '+routineCategory+'</small>' : '<small class="badge bg-label-secondary">Offline '+routineCategory+'</small>';
       btnJoin.innerHTML = '';
       let startDiff = moment().diff(eventToUpdate.start, 'minutes');
       let endDiff = moment().diff(eventToUpdate.end, 'minutes');
       if(eventToUpdate.extendedProps.routine_type=='on' && startDiff>=0 && endDiff<=0) {
-        var joinLink = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
+        if(eventToUpdate.extendedProps.routine_categories=='exam') {
+          var joinLink = APP_URL+"/pre-processing-exam/join-online-exam/"+eventToUpdate.id;
+        } else {
+          var joinLink = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
+        } 
         btnJoin.innerHTML = '<a href="'+joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2">Join</a>';
       }
       eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' '+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')
@@ -366,10 +371,6 @@ $( document ).ready(function() {
       },
       eventDidMount: function (info) {
         var eventElement = info.el;
-        var joinBtn = document.createElement('a');
-            joinBtn.setAttribute('href', APP_URL+"/routine/mark-attendance/"+info.event.id); //info.event.id
-            joinBtn.classList.add('btn', 'btn-xs', 'btn-primary','waves-effect', 'waves-light');
-            joinBtn.append('join');
         while(eventElement.childNodes.length>0)
         {
           if(eventElement.classList.contains('fc-event-main-frame'))
@@ -381,12 +382,6 @@ $( document ).ready(function() {
               instructorInfo.append(info.event.extendedProps.instructor_name);
               eventElement.childNodes[1].append(instructorInfo);
             }
-            
-
-            // var joinBtnInfo = document.createElement('div');
-            //     joinBtnInfo.classList.add('fc-event-join');
-            //     joinBtnInfo.append(joinBtn);
-            // eventElement.append(joinBtnInfo);
           }
           eventElement = eventElement.childNodes[0];
         }
@@ -591,7 +586,7 @@ $( document ).ready(function() {
     // Reset event form inputs values
     // ------------------------------------------------
     function resetValues() {
-      eventEndDate.value = '';
+      // eventEndDate.value = '';
       eventUrl.value = '';
       eventStartDate.value = '';
       eventTitle.value = '';
