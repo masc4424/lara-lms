@@ -2,6 +2,7 @@
 
 namespace App;
 use DB;
+use Auth;
 
 use Illuminate\Database\Eloquent\Model;
 
@@ -41,6 +42,12 @@ class AcademicStructModel extends Model
         {
             $sql_obj .= "AND ag.`academic_group_id` = '".$group_id."' ";
         }
+
+        if(Auth::user()->access_to_academic_struct_id)
+        {
+             $sql_obj .= "AND as1.`academic_struct_id` in (".Auth::user()->access_to_academic_struct_id.") ";
+        }
+
 
         $sql_obj .= "ORDER BY struct_name, as1.parent_academic_struct_id";
 

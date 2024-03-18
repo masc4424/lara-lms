@@ -55,10 +55,14 @@ class AdminTeacherController extends Controller
 
     public function index(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('adminteacher.index')))
+  
+
+      if(!permissionCheck(['adminteacher.index','All Permission']))
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+
+
 
       if ($request->ajax()) {
 
@@ -70,9 +74,17 @@ class AdminTeacherController extends Controller
 
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
                       ->join('roles as r','r.id','mhr.role_id')
+
+                      ->join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
+
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.user_type','t')->where('users.client_id',Auth::User()->client_id)
                       ->where('users.is_deleted','n');
+
+                      if(Auth::User()->access_to_academic_struct_id)
+                      {
+                        $users = $users->whereIn('asur.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+                      }    
 
                       if($request->mobile_no)
                       {
@@ -135,7 +147,8 @@ class AdminTeacherController extends Controller
 
 
       } else {
-        if(!(Gate::check('All Permission') || Gate::check('user.index')))
+     
+        if(!permissionCheck(['adminteacher.index','All Permission']))
         {
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
@@ -299,8 +312,20 @@ class AdminTeacherController extends Controller
          $this->data['route_list'] = route('adminteacher.index');
          $this->data['is_student'] = false;
          $this->data['required_role'] = false;
-         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-         $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+         //$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+
+        if(Auth::user()->academic_group_id)
+        {
+           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+        else
+        {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+       
+
+        $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
          return view(view_admin.'.user.form',$this->data);
        }
        //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
@@ -322,7 +347,8 @@ class AdminTeacherController extends Controller
      */
     public function edit(Request $request, $id)
     {
-      if(!(Gate::check('All Permission') || Gate::check('adminteacher.edit')))
+      
+      if(!permissionCheck(['adminteacher.edit','All Permission']))
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
@@ -488,10 +514,8 @@ class AdminTeacherController extends Controller
      */
     public function profile(Request $request, $id)
     {
-      if(!(Gate::check('All Permission') || Gate::check('adminteacher.edit')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+    
+
       if($request->isMethod('post')) {
         $user = User::where('id', $id)->first();
         $data = [
@@ -683,9 +707,10 @@ class AdminTeacherController extends Controller
      */
     public function change_status(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('adminteacher.edit')))
+     
+      if(!permissionCheck(['adminteacher.edit','All Permission']))
       {
-        return response()->json(['error' => trans('flash.NoPermission')]);
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       if($request->ajax()) {
         $validator = Validator::make($request->all(), [
@@ -726,9 +751,10 @@ class AdminTeacherController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!(Gate::check('All Permission') || Gate::check('adminteacher.delete')))
+      
+      if(!permissionCheck(['adminteacher.delete','All Permission']))
       {
-        return response()->json(['error' => trans('flash.NoPermission')]);
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       DB::beginTransaction();
       try {
@@ -801,7 +827,7 @@ class AdminTeacherController extends Controller
     //   }
     // }
 
-    public function assignNewRole(Request $request, $id)
+  public function assignNewRole(Request $request, $id)
 	{
 		
 		if($request->isMethod('post')) { 
@@ -849,7 +875,8 @@ class AdminTeacherController extends Controller
 	}
 
 
-  public function assignedRoleAjax(Request $request, $id){
+  public function assignedRoleAjax(Request $request, $id)
+  {
     if ($request->ajax()) {
         try {
           sleep(1);
