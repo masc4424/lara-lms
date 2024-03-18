@@ -100,7 +100,7 @@ class TermsController extends Controller
 
 
 		} else {
-				if(!permissionCheck(['term_list']))
+				if(!permissionCheck(['term_list','All Permission']))
 				{
 						return redirect()->back()->withErrors(trans('flash.NoPermission'));
 				}

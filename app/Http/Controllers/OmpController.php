@@ -40,7 +40,7 @@ class OmpController extends Controller
   public function index(Request $request)
   {
 
-    if(!permissionCheck(['omp.index']))
+    if(!permissionCheck(['omp.index','All Permission']))
     {
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }

@@ -11,8 +11,8 @@ $(function () {
 
   // Change Status
   $(document).on('click', '.change-status', function() {
-    var id = $(this).data('id'),
-        status = $(this).data('inverse-status'),
+    var id = $(this).attr('data-id'),
+        status = $(this).attr('data-inverse-status'),
         ajaxUpdateStatusUrl = $(this).data('action');
     if(id && status)
     {

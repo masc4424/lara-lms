@@ -89,7 +89,7 @@ $(function () {
     var dt_ajax_table_role = '.datatables-ajax-a';
 
   if (dt_ajax_table_role.length>0) {
-    var config = {
+    var config_role = {
       searching: false,
       paging: false,
       ordering: false,
@@ -104,7 +104,7 @@ $(function () {
       columnDefs: [
       ],
     };
-    loadDT(dt_ajax_table_role, config);
+    loadDT(dt_ajax_table_role, config_role);
   }
 
   //====== END Account Role=========//
@@ -356,7 +356,7 @@ $(function () {
         success: function(response) {
           console.log(response);
           $('.modal[data-id="commonModal"]').modal('hide');
-          loadDT(dt_ajax_table_role, config);
+          loadDT(dt_ajax_table_role, config_role);
           if(response.status == "true"){
             Swal.fire({
               title: "Roles & Account",
@@ -574,7 +574,7 @@ $(function () {
             if(response.error) {
               toastr.error(response.error);
             } else {
-              loadDT(dt_ajax_table_role, config);
+              loadDT(dt_ajax_table_role, config_role);
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,

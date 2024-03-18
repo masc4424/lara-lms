@@ -13,6 +13,10 @@ use App\Course;
 
 Route::any('/test/{question_id?}','TermsController@test')->name('terms.test');
 
+Route::get('microsoft-login','Auth\AuthController@microsoftSignin')->name('microsoftSignin');
+Route::get('callback','Auth\AuthController@callback')->name('callback');
+
+
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
     Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
@@ -49,6 +53,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Alert::success('Cache has been cleared !')->persistent('Close')->autoclose(6000);
             return back();
         });
+
+
+        /*Common*/
+
+        Route::any('switch-role-account','UserController@switchRoleAccount')->name('user.switchRoleAccount');
 
        
         /*Access Module*/
@@ -116,7 +125,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('my-security','UserController@my_security')->name('user.my_security');
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
-        Route::any('switch-role-account','UserController@switchRoleAccount')->name('user.switchRoleAccount');
+      
 
         Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');

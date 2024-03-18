@@ -77,6 +77,16 @@ $met = App\Setting::first();
 							</div>
 							@endif
 
+              @if(Session::has('error'))
+                 @if(Session::has('errorDetail'))
+                <div class="alert alert-danger align-items-center text-center" role="alert">
+                  {{Session::get('errorDetail')}}
+                </div>
+                @php Session::forget('errorDetail'); @endphp
+                @endif
+                @php Session::forget('error'); @endphp
+              @endif
+
               <form id="formAuthentication" class="mb-3" action="{{ route('login') }}" method="POST">
                 @csrf
                 <div class="mb-3">
@@ -121,6 +131,16 @@ $met = App\Setting::first();
                   <button class="btn btn-primary d-grid w-100" type="submit">{{__('adminstaticword.Login')}}</button>
                 </div>
               </form>
+
+              <div class="mb-4 mt-4">
+
+                <a href="{{route('microsoftSignin')}}" class="btn btn-danger w-100 btn-label-twitter waves-effect">
+                  <i class="tf-icons fa-brands fa-microsoft fs-5 me-2 "></i> Login With Microsoft
+                </a>
+
+              </div>
+
+
 
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mb-3">
                 <div class="text-light">

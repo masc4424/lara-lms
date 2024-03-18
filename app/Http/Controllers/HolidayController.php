@@ -34,7 +34,7 @@ class HolidayController extends Controller
   public function index(Request $request)
   {
 
-    if(!permissionCheck(['holiday.index'])){
+    if(!permissionCheck(['holiday.index','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     

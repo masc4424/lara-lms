@@ -66,7 +66,7 @@ class QuestionController extends Controller
     public function index(Request $request)
     {
 
-      if(!permissionCheck(['question.index','question.create','question.store'])){
+      if(!permissionCheck(['question.index','question.create','question.store','All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
 
@@ -232,7 +232,7 @@ class QuestionController extends Controller
     public function Create(Request $request)
     {
 
-      if(!permissionCheck(['question.index','question.create','question.store'])){
+      if(!permissionCheck(['question.index','question.create','question.store','All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
 
