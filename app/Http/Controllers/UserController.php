@@ -59,10 +59,13 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('user.index')))
+
+
+      if(!permissionCheck(['user.index','All Permission']))
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+
     
       if ($request->ajax()) {
         try {
@@ -70,11 +73,17 @@ class UserController extends Controller
           $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
                         //->join('adm_trn_employee_details as ed','ed.user_id','users.id')
                         ->join('roles as r','r.id','mhr.role_id')
+                        ->join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
+
                         ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                         ->where('users.is_deleted','n')
                         ->where('users.client_id',Auth::User()->client_id)
                         ->where('users.user_type','!=','c')
                         ->where('users.user_type','!=','s');
+          if(Auth::User()->access_to_academic_struct_id)
+          {
+            $users = $users->whereIn('asur.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+          }              
           if($request->mobile_no)
           {
             $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
@@ -126,7 +135,7 @@ class UserController extends Controller
             return null;
           }     
       } else {
-        if(!(Gate::check('All Permission') || Gate::check('user.index')))
+        if(!permissionCheck(['user.index','All Permission']))
         {
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
@@ -134,6 +143,8 @@ class UserController extends Controller
         $this->data['route_list'] = route('user.index');
 
         if(permissionCheck(['user.create','All Permission'])){
+
+          
           $this->data['route_create'] = route('user.create');
         } else {
           $this->data['route_create'] = null;
@@ -309,7 +320,16 @@ class UserController extends Controller
         $this->data['is_student'] = false;
         $this->data['required_role'] = true;
 
-        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();        
+        if(Auth::user()->academic_group_id)
+        {
+           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+        else
+        {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+       
+
         $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
         $this->data['ajaxUrlAccountRole'] = "";
         return view(view_admin.'.user.form',$this->data);
@@ -706,7 +726,8 @@ class UserController extends Controller
      */
     public function change_status(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('user.edit')))
+
+      if(!permissionCheck(['user.update_status','All Permission']))
       {
         return response()->json(['error' => trans('flash.NoPermission')]);
       }
@@ -743,7 +764,9 @@ class UserController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!(Gate::check('All Permission') || Gate::check('user.delete')))
+
+      
+      if(!permissionCheck(['user.delete','All Permission']))
       {
         return response()->json(['error' => trans('flash.NoPermission')]);
       }
@@ -770,7 +793,7 @@ class UserController extends Controller
 
     public function delete_all(Request $request)
     {
-      if(!(Gate::check('All Permission') || Gate::check('user.delete')))
+      if(!permissionCheck(['user.delete','All Permission']))
       {
         return response()->json(['error' => trans('flash.NoPermission')]);
       }
@@ -1025,52 +1048,52 @@ class UserController extends Controller
   }
 
   public function assignNewRole(Request $request, $id)
-	{
-		
-		if($request->isMethod('post')) { 
-			$rule  =  array(
-				'academic_struct_id' => 'required',
-				'role_id' => 'required'
-			);
-			$validator = Validator::make($request->all(),$rule);
-			if($validator->fails()) {
-				return \Response::json(['errors'=>$validator->errors()]);
-			} else {
-				DB::beginTransaction();
-				try {
-					$duplicateCheck = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id,'role_id' => $request->role_id,'user_id' => $id])->count();
+  {
+    
+    if($request->isMethod('post')) { 
+      $rule  =  array(
+        'academic_struct_id' => 'required',
+        'role_id' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $duplicateCheck = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id,'role_id' => $request->role_id,'user_id' => $id])->count();
           if($duplicateCheck){
             return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected user already assigned to this user."]);
           } else {
             $input = array(
-              'academic_group_id' 	=> $request->academic_group_id,
-              'academic_struct_id' 	=> $request->academic_struct_id,
-              'user_id' 	          => $id,
-              'role_id' 	          => $request->role_id,
-              'client_id'						=> Auth::User()->client_id,
-              'created_by'					=> Auth::User()->id	
-					  );
+              'academic_group_id'   => $request->academic_group_id,
+              'academic_struct_id'  => $request->academic_struct_id,
+              'user_id'             => $id,
+              'role_id'             => $request->role_id,
+              'client_id'           => Auth::User()->client_id,
+              'created_by'          => Auth::User()->id 
+            );
             $data = AcademicStructureUserRoleModel::create($input);
             $data->save();
             DB::commit();
           }
-					
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.AddedSuccessfully')]);
-				}
-				catch(Exception $e) {
-					DB::rollback(); 
-					return back();
-				}
-			}
-		} else {
+          
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.AddedSuccessfully')]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
       $this->data['user_id'] = $id;
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-			$formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
       $this->data['ajaxUrlAccountRole'] = "";
-			return \Response::json(['html'=>$formHtml, 'action'=>route('user.assignNewRole',$id)]);
-		}
-	}
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.assignNewRole',$id)]);
+    }
+  }
 
 
   public function assignedRoleAjax(Request $request, $id){
@@ -1109,18 +1132,18 @@ class UserController extends Controller
   }
 
   public function assignedRoleUpdate(Request $request, $id, $user_id)
-	{
-		if($request->isMethod('post')) {
-			$rule  =  array(
-				'academic_struct_id' => 'required',
-				'role_id' => 'required'
-			);
-			$validator = Validator::make($request->all(),$rule);
-			if($validator->fails()) {
-				return \Response::json(['errors'=>$validator->errors()]);
-			} else {
-				DB::beginTransaction();
-				try {
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'academic_struct_id' => 'required',
+        'role_id' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
           $duplicateCheck = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id,'role_id' => $request->role_id,'user_id' => $user_id])->where('academic_structure_user_role_id','!=', $id)->count();
 
           if($duplicateCheck){
@@ -1128,37 +1151,37 @@ class UserController extends Controller
           } else {
             $data = AcademicStructureUserRoleModel::findOrFail($id);
             $input = array(
-                'academic_group_id' 	=> $request->academic_group_id,
-                'academic_struct_id' 	=> $request->academic_struct_id,
-                'role_id' 	          => $request->role_id,
-                'updated_by'					=> Auth::User()->id	
+                'academic_group_id'   => $request->academic_group_id,
+                'academic_struct_id'  => $request->academic_struct_id,
+                'role_id'             => $request->role_id,
+                'updated_by'          => Auth::User()->id 
               );
               
             $data->update($input);
             DB::commit();
           }
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.UpdatedSuccessfully')]);
-				}
-				catch(Exception $e) {
-					DB::rollback(); 
-					return back();
-				}
-			}
-		} else {
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.UpdatedSuccessfully')]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
       $this->data['user_id'] = $user_id;
       $this->data['row'] = AcademicStructureUserRoleModel::findOrFail($id);
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::User()->client_id, $this->data['row']->academic_group_id);
       
       //dd($this->data['role']);
-			$formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
-			return \Response::json(['html'=>$formHtml, 'action'=>route('user.assignedRoleUpdate',[$id,$user_id])]);
+      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.assignedRoleUpdate',[$id,$user_id])]);
 
 
 
-		}
-	}
+    }
+  }
 
 
   public function deleteRole(Request $request, $id)
@@ -1199,17 +1222,41 @@ class UserController extends Controller
           );
         } else {
           $role_id = $request->role_id;
+
+
           $role_name = RoleModel::select('name')->where('id', $role_id)->first();
           $input = array(
             'last_login_auth_struct' => $struct_id,
             'last_login_role' => $role_name->name,
           );
+
+          /*check role nature*/
+          if(RoleModel::where('id',$request->role_id)->where('student_specific','y')->count())
+          {
+            $input['user_type'] = 's';
+          }
+          else if(RoleModel::where('id',$request->role_id)->where('is_teacher_spacific','y')->count())
+          {
+            $input['user_type'] = 't';
+          }
+          else
+          {
+             $input['user_type'] = 'op';
+          }
+
+
+
         }
         $isUpdate = $user->update($input);
 
         if($isUpdate)
         {
           DB::commit();
+
+          DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');
+
+
+
           return response()->json(['success' => trans('flash.Updated',['module'=> "Account & Role"]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
         }
         else
