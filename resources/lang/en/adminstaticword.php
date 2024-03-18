@@ -1035,8 +1035,9 @@ return [
     'Accounts' => 'Accounts',
     'account_switch' => "Switch role and acoount",
     'Date_from'=>'Date From',
-    'Date_to'=>'Date To'
-    
+    'Date_to'=>'Date To',
+    'Management'=>'Management',
+    'Event'=>'Event'
     
      
      

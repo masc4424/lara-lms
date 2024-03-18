@@ -927,6 +927,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/pollquestiondetails', 'PollController@pollquestionDetails')->name('poll.pollquestiondetails');
         });
         /*//////////////////// Poll //////////////////////*/
+
+        /*//////////////////// Email Management //////////////////////*/
+        Route::prefix('email-management')->group(function (){
+            Route::any('/', 'EmailManagementController@index')->name('emailmanagement.index');
+        });
+        /*//////////////////// Poll //////////////////////*/
         
 
         require_once('admin_main.php');

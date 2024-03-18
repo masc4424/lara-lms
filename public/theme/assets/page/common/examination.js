@@ -16,6 +16,7 @@ onlineExam = new function() {
   this.qtnTotal = $(".exam_question_container").length,
   this.lastVisitedQuestion = [],
   this.btnSaveSection = '.btn-save-section',
+  this.interval = '';
   this.sectionalInterval = '';
 
   this.htmlElement = {
@@ -121,7 +122,7 @@ onlineExam = new function() {
           }
         );
       }, delay);
-      setInterval(function() {
+      onlineExam.interval = setInterval(function() {
         --seconds;
         if(seconds < 0) {
           minutes = --minutes;
@@ -129,7 +130,7 @@ onlineExam = new function() {
         } else {
           minutes = minutes;
         }
-        if (minutes < 0) clearInterval(interval);
+        if (minutes < 0) clearInterval(onlineExam.interval);
         seconds = (seconds < 0) ? 59 : seconds;
         seconds = (seconds < 10) ? '0' + seconds : seconds;
         //minutes = (minutes < 10) ?  minutes : minutes;
@@ -149,10 +150,10 @@ onlineExam = new function() {
     setTimeout(function(){ 
       onlineExam.changeGroup();
     }, delay);
-    this.sectionalInterval = setInterval(function() {
+    onlineExam.sectionalInterval = setInterval(function() {
       --seconds;
       minutes = (seconds < 0) ? --minutes : minutes;
-      if (minutes < 0) clearInterval(sectionalInterval);
+      if (minutes < 0) clearInterval(onlineExam.sectionalInterval);
       seconds = (seconds < 0) ? 59 : seconds;
       seconds = (seconds < 10) ? '0' + seconds : seconds;
       //minutes = (minutes < 10) ?  minutes : minutes;
@@ -214,7 +215,7 @@ onlineExam = new function() {
         $('.nav-tabs a[href="#subject-group-'+this.qtnCurrentGroup+'"]').tab('show');
         var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").attr('data-question-id');
         onlineExam.switchQuestion(gqf);
-        clearInterval(this.sectionalInterval);
+        clearInterval(onlineExam.sectionalInterval);
         onlineExam.startSectionalTimer();
       } else {
         onlineExam.saveAnswer().then(
@@ -490,6 +491,8 @@ onlineExam = new function() {
     if(this.examPaused=='y')
     {
       var examId = this.examId;
+      clearInterval(onlineExam.interval);
+      
       Swal.fire({
         title: 'Time Paused!',
         text: "You can resume or leave from examination",
