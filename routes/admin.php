@@ -13,6 +13,10 @@ use App\Course;
 
 Route::any('/test/{question_id?}','TermsController@test')->name('terms.test');
 
+Route::get('microsoft-login','Auth\AuthController@microsoftSignin')->name('microsoftSignin');
+Route::get('callback','Auth\AuthController@callback')->name('callback');
+
+
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
     Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
@@ -49,6 +53,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Alert::success('Cache has been cleared !')->persistent('Close')->autoclose(6000);
             return back();
         });
+
+
+        /*Common*/
+
+        Route::any('switch-role-account','UserController@switchRoleAccount')->name('user.switchRoleAccount');
 
        
         /*Access Module*/
@@ -116,7 +125,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('my-security','UserController@my_security')->name('user.my_security');
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
-        Route::any('switch-role-account','UserController@switchRoleAccount')->name('user.switchRoleAccount');
+      
 
         Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');
@@ -912,9 +921,16 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/update/{pid}/{cid?}/{sid?}', 'PollController@update')->name('poll.update');
             Route::any('/settings/{pid}/{cid?}/{sid?}', 'PollController@settings')->name('poll.settings');
             Route::post('/delete', 'PollController@delete')->name('poll.delete');
-            Route::post('/delete-content', 'PollController@delete_content')->name('poll.delete_content');
+            Route::post('/delete-question', 'PollController@delete_question')->name('poll.delete_question');
+            Route::post('/delete-question-option', 'PollController@delete_question_option')->name('poll.delete_question_option');
             Route::any('/pollquestion', 'PollController@pollquestion')->name('poll.pollquestion');
             Route::any('/pollquestiondetails', 'PollController@pollquestionDetails')->name('poll.pollquestiondetails');
+        });
+        /*//////////////////// Poll //////////////////////*/
+
+        /*//////////////////// Email Management //////////////////////*/
+        Route::prefix('email-management')->group(function (){
+            Route::any('/', 'EmailManagementController@index')->name('emailmanagement.index');
         });
         /*//////////////////// Poll //////////////////////*/
         

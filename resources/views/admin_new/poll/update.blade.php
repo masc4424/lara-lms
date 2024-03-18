@@ -84,13 +84,14 @@
             @if($key>0)
             <div class="col-md-12 d-flex justify-content-between">
               <div></div>
-              <button type="button" class="btn btn-label-danger badge btn-remove-existing-question" data-id="{{$question->poll_content_id}}" data-action="{{route('poll.delete_content')}}" aria-label="Close"><i class="ti ti-x ti-xs"></i></button>
+              <button type="button" class="btn btn-label-danger badge btn-remove-existing-question" data-id="{{$question->poll_content_id}}" data-action="{{route('poll.delete_question')}}" aria-label="Close"><i class="ti ti-x ti-xs"></i></button>
             </div>
             @endif
             <div class="col-md-12">
               <div class="form-group mb-3">
                 <label class="form-label" for="name">Question <span class="text-danger">*</span></label>
                 <input type="hidden" name="questions[{{$key+1}}][content_id]" value="{{$question->poll_content_id}}">
+                <input type="hidden" name="questions[{{$key+1}}][question_id]" value="{{$question->content_ref_id}}">
                 <input type="text" name="questions[{{$key+1}}][title]" value="{{$question->question_txt}}" class="form-control" placeholder="Enter Question" required>
               </div>
                 <div class="card-header align-items-center px-0">
@@ -105,6 +106,20 @@
                 <div class="dynamic_options">
                   @for($i=1;$i<=$question->maxoption;$i++)
                   @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; @endphp
+                  @if($i>2)
+                  <div class="dynamic_options_wrapper" data-question-number="{{$key+1}}">                      
+                    <div class="form-group mb-3 mt-2 row">
+                      <label class="form-label" for="name">Option <span class="option-sl">{{$i}}</span> <span class="text-danger">*</span></label>
+                      <input type="hidden" name="questions[{{$key+1}}][question_options_id][]" value="{{$question->$option_id}}">
+                      <div class="col-sm-11 col-md-11">
+                        <input type="text" name="questions[{{$key+1}}][question_options][]" value="{{$question->$option_value}}" class="form-control" placeholder="" required>
+                      </div>
+                      <div class="col-sm-1 col-md-1 mt-1">
+                        <button type="button" class="btn btn-outline-danger badge bg-label-danger mt-0 float-end btn-remove-existing-question-option" data-id="{{$question->$option_id}}" data-action="{{route('poll.delete_question_option')}}" aria-label="Close"><i class="ti ti-x ti-xs"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                  @else
                   <div class="dynamic_options_wrapper" data-question-number="{{$key+1}}">                      
                     <div class="form-group mt-2">
                       <label class="form-label" for="name">Option <span class="option-sl">{{$i}}</span> <span class="text-danger">*</span></label>
@@ -112,6 +127,7 @@
                       <input type="text" name="questions[{{$key+1}}][question_options][]" value="{{$question->$option_value}}" class="form-control" placeholder="" required>
                     </div>
                   </div>
+                  @endif
                   @endfor
                 </div>
             </div>
@@ -135,7 +151,7 @@
   </div>
   <div class="col-12">
       <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-        Save
+        Update
       </button>
       <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
     </div>

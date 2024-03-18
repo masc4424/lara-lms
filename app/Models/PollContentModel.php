@@ -24,7 +24,7 @@ class PollContentModel extends Model
             ) AS temp";
 		$get_max_option = DB::select($sql)[0]->max_option;
     if(!$get_max_option) $get_max_option = 0;
-		$sub_sql = 'SELECT pc.poll_content_id,pc.ref_nature as question_type,atq.question_txt,'.$get_max_option.' as maxoption ';
+		$sub_sql = 'SELECT pc.poll_content_id,pc.content_ref_id,pc.ref_nature as question_type,atq.question_txt,COUNT(tqo.question_id) as maxoption ';
     $option_number ='option_';
 		$option_id ='option_id_';
 		for($i=1; $i<=$get_max_option; $i++) 

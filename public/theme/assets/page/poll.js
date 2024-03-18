@@ -4,6 +4,7 @@ poll = new function() {
   this.btnRemoveQuestion = '.btn-remove-question';
   this.btnRemoveExistingQuestion = '.btn-remove-existing-question';
   this.btnRemoveQuestionOption = '.btn-remove-question-option';
+  this.btnRemoveExistingQuestionOption = '.btn-remove-existing-question-option';
   this.htmlElement = {
     questionContainer: $("#dynamic_question"),
     btnAddQuestion: $("#addQuestion"),
@@ -110,11 +111,12 @@ $(document).on('click', poll.btnRemoveQuestion ,function() {
   });
 });
 
-$(document).on('click', poll.btnRemoveExistingQuestion ,function() {
+$(document).on('click', poll.btnRemoveExistingQuestion, function() {
+  var thisObj = $(this);
   var pollContentID = $(this).data('id'),
       action = $(this).data('action');
   Swal.fire({
-    title: 'Are you sure you want to delete this question ?',
+    title: 'Are you sure you want to delete existing question ?',
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Yes',
@@ -137,6 +139,54 @@ $(document).on('click', poll.btnRemoveExistingQuestion ,function() {
           if(response.error) {
             toastr.error(response.error);
           } else {
+            thisObj.closest('div.dynamic_question_wrapper').fadeOut('25',function(){
+              $(this).remove();
+            });
+            toastr.success(response.success); 
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
+  // $(this).closest('div.dynamic_question_wrapper').fadeOut('25',function(){
+  //   $(this).remove();
+  // });
+});
+
+$(document).on('click', poll.btnRemoveExistingQuestionOption, function() {
+  var thisObj = $(this);
+  var optionID = $(this).data('id'),
+      action = $(this).data('action');
+  Swal.fire({
+    title: 'Are you sure you want to delete existing question option?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes',
+    cancelButtonText: 'No',
+    customClass: {
+      confirmButton: 'btn btn-primary me-3',
+      cancelButton: 'btn btn-label-secondary'
+    },
+    buttonsStyling: false
+  }).then(function (result) {
+    if (result.value) {
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: action,
+        data: {id:optionID},
+        type: 'POST',
+        success: function(response) {
+          if(response.error) {
+            toastr.error(response.error);
+          } else {
+            thisObj.closest('div.dynamic_options_wrapper').fadeOut('25',function(){
+              $(this).remove();
+            });
             toastr.success(response.success); 
           }
         },

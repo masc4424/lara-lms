@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Auth;
+use Session;
+
 use App\Course;
 use App\QuestionModel;
 use App\QuestionOptionModel;
@@ -47,14 +49,16 @@ class PollController extends Controller
       }
       if(!empty($slug[2]) && !empty($slug[3]))
       {
-        $this->addContent($slug[2],$slug[3],$insertPollSettingsData['name'],$poll_settings_id);
+        $this->addCourseContent($slug[2],$slug[3],$insertPollSettingsData['name'],$poll_settings_id);
         Session::flash('success',trans('flash.Added',['module'=>'Poll']));
         Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$insertPollSettingsData['name']]));
-        return redirect()->route('course.content',$slug[2]);
+        return redirect()->route('poll.settings',[$poll_settings_id,$slug[2],$slug[3]]);
       }
       else
       {
-        return redirect()->route('poll.update',$poll_settings_id);
+        Session::flash('success',trans('flash.Added',['module'=>'Poll']));
+        Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$insertPollSettingsData['name']]));
+        return redirect()->route('poll.settings',[$poll_settings_id]);
       }
     }
     else
@@ -84,9 +88,21 @@ class PollController extends Controller
       $sequence_number = 1;
       foreach($request->questions as $question)
       {
-        if(isset($question['content_id']) && $question['content_id'])
+        if(!empty($question['content_id']) && !empty($question['question_id']))
         {
-
+          $question_id = $this->updatePollQuestion($question, $question['question_id']);
+          $updatePollContentData = [
+            'content_ref'             =>  'q',
+            'content_ref_id'          =>  $question_id,
+            'ref_nature'              =>  (isset($question['allow_multiple_answers']) ? 'msq' : 'mcq'),
+            'parent_id'               =>  $parent_id,
+            'sequence_number'         =>  $sequence_number,
+            'poll_settings_id'        =>  $poll_settings_id,
+            'created_by'              =>  Auth::User()->id,
+            'client_id'               =>  Auth::User()->client_id
+          ];
+          $sequence_number++;
+          PollContentModel::where('poll_content_id',$question['content_id'])->update($updatePollContentData);
         }
         else
         {
@@ -105,11 +121,13 @@ class PollController extends Controller
           PollContentModel::insertGetId($insertPollContentData);
         } 
       }
-      if(!empty($slug[2]) && !empty($slug[3]))
+      if(!empty($slug[3]) && !empty($slug[4]))
       {
-        $this->addContent($slug[2],$slug[3],$insertPollSettingsData['name'],$poll_settings_id);
+        $this->updateCourseContent($slug[3],$slug[4],$updatePollSettingsData['name'],$poll_settings_id);
+        Session::flash('success',trans('flash.Updated',['module'=>'Poll']));
+        Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$updatePollSettingsData['name']]));
+        return redirect()->route('poll.update',[$poll_settings_id,$slug[3],$slug[4]]);
       }
-      return redirect()->route('poll.create',[$slug[2],$slug[3]]);
     }
     else
     {
@@ -127,17 +145,36 @@ class PollController extends Controller
   public function settings(Request $request)
   {
     $slug = $request->segments();
-    $this->data['pid'] = $slug[2];
+    $this->data['pid'] = $poll_settings_id = $slug[2];
     $this->data['cid'] = isset($slug[3]) && !empty($slug[3]) ? $slug[3] : NULL;
     $this->data['lid'] = isset($slug[4]) && !empty($slug[4]) ? $slug[4] : NULL;
-    if($this->data['cid']) {
-      $this->data['course_title'] = Course::find($this->data['cid'])->title;
+    $pollSettingsData = PollSettingsModel::where('poll_settings_id',$poll_settings_id)->first();
+    if($request->isMethod('post')) {    
+      $input_data = [
+        'publish_on'              =>  date('Y-m-d H:i:s',strtotime($request->publish_on)),
+        'expires_at'              =>  date('Y-m-d H:i:s',strtotime($request->expires_at)),
+        'peer_response'           =>  isset($request->peer_response) ? 'y' : 'n',
+        'client_id'               =>  Auth::User()->client_id,
+        'updated_by'              =>  Auth::User()->id,
+      ];
+      PollSettingsModel::where('poll_settings_id',$poll_settings_id)->update($input_data);
+      if(!empty($slug[3]) && !empty($slug[4]))
+      {
+        Session::flash('success',trans('flash.Updated',['module'=>'Poll Settings']));
+        Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$pollSettingsData->name]));
+        return redirect()->route('poll.settings',[$poll_settings_id,$slug[3],$slug[4]]);
+      }
+    } else {
+      if($this->data['cid']) {
+        $this->data['course_title'] = Course::find($this->data['cid'])->title;
+      }
+      $this->data['pollSettingsData'] = $pollSettingsData;
+      $this->data['title'] = 'Poll Settings';
+      return view(view_admin.'.poll.settings', $this->data);
     }
-    $this->data['title'] = 'Poll Settings';
-    return view(view_admin.'.poll.settings', $this->data);
   }
 
-  public function delete_content(Request $request)
+  public function delete_question(Request $request)
   {
     if(!empty($request->id)) {
       $pollContent = PollContentModel::find($request->id);
@@ -148,38 +185,103 @@ class PollController extends Controller
         QuestionModel::where('question_id',$questionId)->delete();
       }
       $pollContent->delete();
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Poll Question deleted successfully'])]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Poll Question'])]);
     }
-    
   }
+
+  public function delete_question_option(Request $request)
+  {
+    if(!empty($request->id)) {
+      QuestionOptionModel::where('question_option_id',$request->id)->delete();
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Poll Question Option'])]);
+    }
+  }
+
+  public function pollquestion()
+  {
+      $this->data['title'] = 'Poll Question';
+      // $this->data['custom_js'] = 'course_settings.js';
+      // $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
+      return view(view_admin.'.poll.pollquestion', $this->data);
+  }
+
+  public function pollquestionDetails()
+  {
+      $this->data['title'] = 'Poll Question';
+      // $this->data['custom_js'] = 'course_settings.js';
+      // $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
+      return view(view_admin.'.poll.pollquestiondetails', $this->data);
+  }
+
 
   protected function addPollQuestion($question)
   {
-    $insertQuestionData = [
+    $insertQuestiondata = [
       'question_type_id'        =>  11,
       'question_type_label_id'  =>  427,
       'question_txt'            =>  trim($question['title']),
       'client_id'               =>  Auth::User()->client_id,
       'created_by'              =>  Auth::User()->id,
     ];
-    $questionId = QuestionModel::insertGetId($insertQuestionData);
+    $questionId = QuestionModel::insertGetId($insertQuestiondata);
     $option_sequence = 1;
-    foreach($question['question_options'] as $question_option)
+    foreach($question['question_options'] as $key => $question_option)
     {
-      $insertQuestionOptionData = [
-        'question_id'     =>  $questionId,
-        'option_sequence' =>  $option_sequence,
-        'option_value'    =>  $question_option,
-        'is_correct'      =>  'off',
-        'created_by'      =>  Auth::User()->id
-      ];
-      QuestionOptionModel::insert($insertQuestionOptionData);
+      $this->addPollQuestionOption($questionId, $question_option, $option_sequence);
       $option_sequence++;
     }
     return $questionId;
   }
 
-  protected function addContent($couese_id,$course_structure_id,$media_title,$media_content)
+  protected function updatePollQuestion($question, $questionId)
+  {
+    $updateQuestiondata = [
+      'question_type_id'        =>  11,
+      'question_type_label_id'  =>  427,
+      'question_txt'            =>  trim($question['title']),
+      'client_id'               =>  Auth::User()->client_id,
+      'updated_by'              =>  Auth::User()->id,
+    ];
+    QuestionModel::where('question_id',$questionId)->update($updateQuestiondata);
+    $option_sequence = 1;
+    foreach($question['question_options'] as $key => $question_option)
+    {
+      if(isset($question['question_options_id'][$key]) && $question['question_options_id'][$key]) {
+        $this->updatePollQuestionOption($questionId, $question_option, $option_sequence, $question['question_options_id'][$key]);
+      } else {
+        $this->addPollQuestionOption($questionId, $question_option, $option_sequence);
+      }
+      $option_sequence++;
+    }
+    return $questionId;
+  }
+
+  protected function addPollQuestionOption($questionId, $question_option, $option_sequence)
+  {
+    $insertQuestionOptionData = [
+      'question_id'     =>  $questionId,
+      'option_sequence' =>  $option_sequence,
+      'option_value'    =>  $question_option,
+      'is_correct'      =>  'off',
+      'created_by'      =>  Auth::User()->id
+    ];
+    QuestionOptionModel::insert($insertQuestionOptionData);
+  }
+
+  protected function updatePollQuestionOption($questionId, $question_option, $option_sequence, $question_option_id)
+  {
+    $updateQuestionOptionData = [
+      'question_id'     =>  $questionId,
+      'option_sequence' =>  $option_sequence,
+      'option_value'    =>  $question_option,
+      'is_correct'      =>  'off',
+      'update_by'      =>  Auth::User()->id
+    ];
+    QuestionOptionModel::where('question_option_id',$question_option_id)->update($updateQuestionOptionData);
+    return true;
+  }
+
+  protected function addCourseContent($couese_id,$course_structure_id,$media_title,$media_content)
   {
     $media_type = MediaTypeModel::whereCode('poll')->first();
     $course = Course::find($couese_id);
@@ -199,19 +301,18 @@ class PollController extends Controller
     CourseStructureContentSessionModel::insertGetId($input_content_session);
   }
 
-    public function pollquestion()
+  protected function updateCourseContent($couese_id,$course_structure_id,$media_title,$media_content)
+  {
+    $media_type = MediaTypeModel::whereCode('poll')->first();
+    $course = Course::find($couese_id);
+    $course_content = CourseContentModel::where('media_type_id',$media_type->media_type_id)->where('media_content',$media_content)->first();
+    if(isset($course_content->course_content_id))
     {
-        $this->data['title'] = 'Poll Question';
-       // $this->data['custom_js'] = 'course_settings.js';
-       // $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
-        return view(view_admin.'.poll.pollquestion', $this->data);
+      $input_content = [
+        'media_title' => $media_title,
+        'created_by' => Auth::user()->id
+      ];
+      $course_content->update($input_content);
     }
-
-    public function pollquestionDetails()
-    {
-        $this->data['title'] = 'Poll Question';
-       // $this->data['custom_js'] = 'course_settings.js';
-       // $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
-        return view(view_admin.'.poll.pollquestiondetails', $this->data);
-    }
+  }
 }
