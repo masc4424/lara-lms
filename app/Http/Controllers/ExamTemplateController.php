@@ -60,7 +60,7 @@ class ExamTemplateController extends Controller
   public function index(Request $request)
   {
 
-    if(!permissionCheck(['exam_template'])){
+    if(!permissionCheck(['exam_template','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     

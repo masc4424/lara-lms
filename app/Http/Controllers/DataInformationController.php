@@ -43,7 +43,7 @@ class DataInformationController extends Controller
 
     $this->data[]=[];
 
-    if(!permissionCheck(['step_of_lms_list']))
+    if(!permissionCheck(['step_of_lms_list','All Permission']))
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }

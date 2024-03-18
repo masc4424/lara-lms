@@ -36,7 +36,7 @@ class AnnouncementsContoller extends Controller
   */
   public function index(Request $request)
   {
-    if(!permissionCheck(['announcement_list'])){
+    if(!permissionCheck(['announcement_list','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     if ($request->ajax()) {

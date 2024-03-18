@@ -44,7 +44,8 @@
         "league/flysystem-aws-s3-v3": "~1.0",
         "maatwebsite/excel": "*",
         "macsidigital/laravel-zoom": "*",
-        "microsoft/microsoft-graph": "^2.3",
+        
+        "microsoft/microsoft-graph": "1.72",
         "mollie/laravel-mollie": "^2.0",
         "niklasravnsborg/laravel-pdf": "^4.1",
         "nwidart/laravel-modules": "8.2",

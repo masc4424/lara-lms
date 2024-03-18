@@ -48,10 +48,12 @@ class AcademicStructureController extends Controller
           if($academic_level){
             foreach($academic_level as $k=>$level){//dd($level);
 
+              $groupName = AcademicGroupModel::where('academic_group_id',$level->academic_group_id)->pluck('name')->first();
+
               if($level->parent_academic_struct_id!=0){
-                $subpath = $this->getLevelPath($level->parent_academic_struct_id,'');//dd($subpath);
+                $subpath = '/'.$groupName.$this->getLevelPath($level->parent_academic_struct_id,'');//dd($subpath);
               }else{
-                $groupName = AcademicGroupModel::where('academic_group_id',$level->academic_group_id)->pluck('name')->first();
+                
                 $subpath = '/'.$groupName;
               }
               
@@ -413,8 +415,13 @@ class AcademicStructureController extends Controller
   */
   public function level_list(Request $request, $id) 
   {
+
+
     if($request->ajax()) {
+
+     
       $academic_level = AcademicStructModel::get_structures(Auth::user()->client_id,$id);
+
       if(isset($request->datatable) && $request->datatable) {
         return DataTables::of($academic_level)
         ->addIndexColumn()
