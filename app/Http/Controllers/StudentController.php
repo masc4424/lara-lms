@@ -342,6 +342,7 @@ class StudentController extends Controller
         $this->data['route_list'] = route('student.index');
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
+        $this->data['is_edit'] = "n";
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.student.adduser',$this->data);
       }
@@ -572,16 +573,18 @@ class StudentController extends Controller
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
-          $insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
+          //$insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
           //$role_array = $request->input('role');
+          /*Assign role*/
+          /*
           ModelHasRolesModel::where('model_id',$insertId)->delete();
           if($request->input('role'))
-          {    
-            /*Assign role*/
+          {
             ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
           }
+          */
 
           if($request->file('user_img')) {
             $file = $request->file('user_img');
@@ -692,6 +695,7 @@ class StudentController extends Controller
         $this->data['route_list'] = route('student.index');
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
+        $this->data['is_edit'] = "y";
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.student.edit',$this->data);
       }

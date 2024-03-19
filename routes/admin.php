@@ -14,7 +14,7 @@ use App\Course;
 Route::any('/test/{question_id?}','TermsController@test')->name('terms.test');
 
 Route::get('microsoft-login','Auth\AuthController@microsoftSignin')->name('microsoftSignin');
-Route::get('callback','Auth\AuthController@callback')->name('callback');
+Route::get('mscallback','Auth\AuthController@callback')->name('callback');
 
 
 Route::prefix('dashboard')->group(function (){
