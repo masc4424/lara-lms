@@ -133,11 +133,9 @@ $met = App\Setting::first();
               </form>
 
               <div class="mb-4 mt-4">
-
-                <a href="{{route('microsoftSignin')}}" class="btn btn-danger w-100 btn-label-twitter waves-effect">
-                  <i class="tf-icons fa-brands fa-microsoft fs-5 me-2 "></i> Login With Microsoft
+                <a href="{{route('microsoftSignin')}}" class="btn btn-outline-dark w-100  waves-effect">
+                  <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Sign in with Microsoft 
                 </a>
-
               </div>
 
 
