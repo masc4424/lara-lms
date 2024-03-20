@@ -273,66 +273,63 @@ class HomeController extends BaseController
 			$termId = $request->termId;
 			
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
-			$limit = $request->has('limit') ? $request->get('limit') : 20;			
-
-			$courses = DB::table('adm_tran_course_student as course_students')->select(        
-					'courses.*',
-					DB::raw('p.name AS program_name'),				
-					DB::raw('COUNT(course_contents.course_content_id) AS total_content'),
-					DB::raw('COUNT(course_contents.course_content_id) * 100 AS total_percentage'),
-					DB::raw('COUNT(course_student_performances.course_student_performance_id) AS contain_read_count'),
-					DB::raw('SUM(course_student_performances.performance_percentage) AS total_red_performance'),
-					DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage'),
-					DB::raw('group_concat(DISTINCT u.user_img) as instructor_images'),
-					DB::raw('group_concat(DISTINCT u.id) as teacher_ids'),
-					DB::raw('GROUP_CONCAT(DISTINCT CONCAT(u.fname," ",u.lname)) AS teacher_names')
-				)
-				->join('users','course_students.user_id','users.id')
-				->join('courses', 'course_students.course_id', '=', 'courses.id')
-				->join('adm_mst_program as p', 'p.program_id', '=', 'courses.program_id')
-				->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
-				->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
-					$join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
-						->whereNotNull('course_structure_content_sessions.course_content_id');
+			$limit = $request->has('limit') ? $request->get('limit') : 20;
+			
+			$courses = DB::table(DB::raw('(SELECT
+				`courses`.*,
+				`course_students`.`user_id` AS user_id,
+				p.name AS program_name,
+				COUNT(course_contents.course_content_id) AS total_content,
+				COUNT(course_contents.course_content_id) * 100 AS total_percentage,
+				COUNT(course_student_performances.course_student_performance_id) AS content_read_count,
+				SUM(course_student_performances.performance_percentage) AS total_read_performance,
+				(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_read_performance_percentage,
+				GROUP_CONCAT(DISTINCT u.user_img) AS instructor_images,
+				GROUP_CONCAT(DISTINCT u.id) AS teacher_ids,
+				GROUP_CONCAT(DISTINCT CONCAT(u.fname, " ", u.lname)) AS teacher_name,
+				MAX(course_student_performances.updated_at) AS last_updated_at
+				FROM
+						`adm_tran_course_student` AS `course_students`
+				INNER JOIN `users` ON `course_students`.`user_id` = `users`.`id`
+				INNER JOIN `courses` ON `course_students`.`course_id` = `courses`.`id`
+				INNER JOIN `adm_mst_program` AS `p` ON `p`.`program_id` = `courses`.`program_id`
+				INNER JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = `courses`.`id`
+				LEFT JOIN `adm_tran_course_structure_content_session` AS `course_structure_content_sessions` ON `course_structure_content_sessions`.`course_structure_id` = `course_structures`.`course_structure_id` AND `course_structure_content_sessions`.`course_content_id` IS NOT NULL
+				LEFT JOIN `adm_tran_course_content` AS `course_contents` ON `course_contents`.`course_content_id` = `course_structure_content_sessions`.`course_content_id`
+				LEFT JOIN `adm_tran_course_student_performance` AS `course_student_performances` ON `course_student_performances`.`course_structure_content_session_id` = `course_structure_content_sessions`.`course_structure_content_session_id` AND `course_students`.`user_id` = 36 AND `course_student_performances`.`student_id` = `course_students`.`user_id`
+				LEFT JOIN `adm_trn_course_user` AS `cu` ON `cu`.`course_id` = `courses`.`id`
+				LEFT JOIN `users` AS `u` ON `cu`.`user_id` = `u`.`id`
+				WHERE
+						`course_contents`.`course_content_id` IS NOT NULL AND `courses`.`is_active` = "y" AND `course_students`.`user_id` = 36 AND `courses`.`client_id` = 46
+				GROUP BY
+						`course_students`.`course_student_id`
+				) AS t1'))
+				->leftJoin('adm_tran_course_student_performance as csp', function($join) {
+						$join->on('csp.student_id', '=', 't1.user_id')
+								->on('csp.updated_at', '=', 't1.last_updated_at')
+								->whereNotNull('csp.updated_at');
 				})
-				->leftJoin('adm_tran_course_content as course_contents', 'course_contents.course_content_id', '=', 'course_structure_content_sessions.course_content_id')
-				->leftJoin('adm_tran_course_student_performance as course_student_performances', function ($join) use ($userId) {
-					$join->on('course_student_performances.course_structure_content_session_id', '=', 'course_structure_content_sessions.course_structure_content_session_id')
-						->where('course_students.user_id', '=', $userId)
-						->on('course_student_performances.student_id', '=', 'course_students.user_id');
-				})
-
-				// -----For instructor----- // 
-				->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-				->leftJoin('users as u','cu.user_id','u.id')
-				// -----For instructor----- // 
-
-				->whereNotNull('course_contents.course_content_id')
-				->where('courses.is_active', '=', 'y')
-				->where('course_students.user_id', '=', $userId);
-				$courses->where('courses.client_id', '=' , Auth::User()->client_id);
+				->leftJoin('adm_tran_course_structure_content_session as cscs', 'cscs.course_structure_content_session_id', '=', 'csp.course_structure_content_session_id')
+				->leftJoin('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'cscs.course_content_id')
+				->where('t1.user_id', 36)
+				->select('t1.*', 'cc.media_title as last_viewed_content');
 
 				/*if($termId) {
 				    $courses = $courses->where('courses.term_id',$termId);
 				}
 				if($programId) {
 				    $courses = $courses->where('courses.program_id',$programId);
-				}*/				
-						
-				$courses = $courses->groupBy('course_students.course_student_id');
-				$total_record = $courses->get();
-				$total_record = $total_record->count();
-
+				}*/
+				$total_record = $courses->count();
 				$courses = $courses->limit($limit)->offset(($page - 1) * $limit);
 				$courses = $courses->get();
-
 				$this->data = array();
 				$this->data['numberOfPages'] =  ceil($total_record/$limit);
 				if($courses && !empty($courses)){
 					foreach($courses as $val){						
 						$teacherDetails= [];
 						$instructor_images = explode(',',$val->instructor_images);
-						$teacher_names = explode(',',$val->teacher_names);
+						$teacher_names = explode(',',$val->teacher_name);
 						$teacher_ids = explode(',',$val->teacher_ids); $i = 0;
 						foreach($teacher_ids as $tid){
 							$teacherDetails[$i]['name'] = $teacher_names[$i];
@@ -367,10 +364,11 @@ class HomeController extends BaseController
 								"course_title" => $val->title,
 								"program_name" => $val->program_name,
 								"total_content" => $val->total_content,
+								"last_viewed_content" => $val->last_viewed_content,
 								"total_percentage" => $val->total_percentage,
-								"contain_read_count" => $val->contain_read_count,
-								"total_red_performance" => $val->total_red_performance,
-								"total_red_performance_percentage" => $val->total_red_performance_percentage,
+								"content_read_count" => $val->content_read_count,
+								"total_read_performance" => $val->total_read_performance,
+								"total_read_performance_percentage" => $val->total_read_performance_percentage,
 								"preview_image" => $preview_image,
 								"teacherDetails" => $teacherDetails
 								

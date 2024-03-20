@@ -16,6 +16,7 @@ class ReportModel extends Model
                                 c.start_time,c.end_at,c.name,
                                 if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
                                 if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
+                                if(ec.exam_template_type='st', SUM(cd.duration_in_minutes), IFNULL(c.duration,TIMESTAMPDIFF(minute, c.start_time, c.end_at))) as total_duration,
                                 ec.duration,sum(cd.pass_marks) as pass_marks,sum(cd.total_marks) as total_marks,sum(cd.max_attempt_question) as max_attempt_question,sum(cd.total_number_question) as total_number_question 
                                 FROM
                                 adm_tran_examination AS c
@@ -59,8 +60,10 @@ class ReportModel extends Model
                                                 if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
                                                 sum(if(rd.answer_status='c',1,0)) as get_correct,sum(if(rd.answer_status='p',1,0)) as get_pertial_correct,
                                                 sum(if(rd.answer_status in('c','p','i'),1,0)) as attempted,ecd.max_attempt_question as total_question,
-                                                sum(if(rd.answer_status='i',1,0))  as get_incorrect,ecd.pass_marks,rd.examination_configuration_details_id,rd.examination_id
+                                                sum(if(rd.answer_status='i',1,0))  as get_incorrect,ecd.pass_marks,rd.examination_configuration_details_id,rd.examination_id,
+                                                TIMESTAMPDIFF(minute, aes.start_time, aes.end_at) as my_duration
                                                 FROM `adm_tran_result_details` AS rd
+                                                JOIN adm_tran_assign_exam_student as aes on aes.examination_id = rd.examination_id
                                                 JOIN adm_mst_examination_configuration_details AS ecd ON ecd.examination_configuration_details_id = rd.examination_configuration_details_id
                                                 JOIN adm_mst_examination_configuration ec ON ec.examination_configuration_id = ecd.examination_configuration_id
                                                 JOIN adm_tran_examination_question AS eq ON eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id

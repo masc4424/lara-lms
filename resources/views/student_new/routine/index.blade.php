@@ -104,6 +104,15 @@
               checked />
             <label class="form-check-label" for="select-classes">Offline Class</label>
           </div>
+          <div class="form-check form-check-success mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-onlineclasses"
+              data-value="on_exam"
+              checked />
+            <label class="form-check-label" for="select-classes">Examination</label>
+          </div>
         </div>
       </div>
     </div>
