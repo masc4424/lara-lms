@@ -116,6 +116,7 @@
               </div>
             </div>
             @if($is_student == false)
+            @if(isset($is_edit) && $is_edit == "n")
             <div class="col-md-4 mb-2">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}<span class="text-danger">*</span></label>
               <div class="form-group">
@@ -142,6 +143,9 @@
               </div>
             </div>
             @endif
+            @endif
+
+            @if(isset($is_edit) && $is_edit != "y")
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.SelectRole') }} @if($required_role) <span class="text-danger">*</span> @endif</label>
@@ -156,6 +160,7 @@
                 </select>
               </div>
             </div>
+            @endif
 
             @if($is_student)
             @if(!empty($program_students->program_id))

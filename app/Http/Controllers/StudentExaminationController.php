@@ -1148,6 +1148,11 @@ class StudentExaminationController extends Controller
         {
             return view('front.question_paper_template.admin_full_result_ind',$this->data);
         }
+        else if($type == 'excel')
+        {
+           
+            return view('front.question_paper_template.admin_full_result_excel',$this->data);
+        }
         else
         {
             return view('front.question_paper_template.admin_full_result',$this->data);
