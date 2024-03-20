@@ -61,6 +61,8 @@ class ReportController extends BaseController
 					}
 					$this->data = [
 						'resultStatus' => !empty($reportData['myRank']) && ($reportData['myRank']->pass_marks < $reportData['myRank']->get_marks) ? 'Pass' : 'Fail',
+						'totalDuration' => !empty($reportData['examInfo']) ? (string)(int)$reportData['examInfo']->total_duration : "0",
+						'myDuration' => !empty($reportData['myRank']) ? (string)(int)$reportData['myRank']->my_duration : "0",
 						'myRank' => !empty($reportData['myRank']) ? $reportData['myRank']->student_rank : "0",
 						'myScore' => !empty($reportData['myRank']) ? $reportData['myRank']->get_marks : "0",
 						'highestScore' => !empty($reportData['highestRank']) ? $reportData['highestRank']->get_marks : "0",

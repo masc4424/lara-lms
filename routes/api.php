@@ -29,6 +29,7 @@ Route::prefix('arivoo')->group(function (){
 
 		/* Profile */
 		Route::post('updateProfileDetails','Api\UserController@updateProfileDetails');
+		Route::post('updateProfileImage','Api\UserController@updateProfileImage');
 		Route::post('changePassword','Api\UserController@changePassword');
 		
 		/* Home */
