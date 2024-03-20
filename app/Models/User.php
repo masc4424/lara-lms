@@ -1,0 +1,282 @@
+<?php
+namespace App\Models;
+
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Spatie\Permission\Traits\HasRoles;
+use Laravel\Passport\HasApiTokens;
+use Illuminate\Support\Str;
+use Modules\Wallet\Models\Wallet;
+use Modules\Wallet\Models\Affiliate;
+use Spatie\Translatable\HasTranslations;
+
+
+
+
+class User extends Authenticatable implements MustVerifyEmail
+{
+    use Notifiable, HasApiTokens,HasTranslations,HasRoles;
+
+    
+    public $translatable = ['title', 'short_detail', 'requirement'];
+
+    protected $table = 'users';
+    protected $appends = ['short_name'];
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'fname', 'mname', 'email', 'password', 'lname','full_name', 'dob', 'doa', 'mobile', 'address', 'city_id',
+        'state_id', 'country_id', 'gender_id', 'pin_code', 'status', 'verified', 'role', 'married_status','user_img', 
+        'detail', 'braintree_id', 'fb_url', 'twitter_url', 'youtube_url', 'linkedin_url', 'email_verified_at', 'code', 
+        'google_id', 'facebook_id', 'amazon_id', 'gitlab_id', 'linkedin_id', 'twitter_id', 'jwt_token', 'zoom_email', 
+        'referred_by', 'affiliate_id', 'google2fa_secret', 'google2fa_enable','client_id','user_type','raddress',
+        'rcountry_id','rstate_id','rcity_id','rpin_code','username','last_login_auth_struct','last_login_role','academic_group_id','academic_struct_id','availability','id'
+    ];
+
+    
+
+    /**
+     * The attributes that should be hidden for arrays.
+     *
+     * @var array
+     */
+
+    protected $guard_name = "web";
+
+    protected $hidden = [
+        'password', 'remember_token', 'google2fa_secret',
+    ];
+
+    public function getFullNameAttribute() // notice that the attribute name is in CamelCase.
+    {
+        $fullname = $this->fname;
+        if($this->mname) {
+            $fullname .= ' '.$this->mname; 
+        }
+        $fullname .= ' '.$this->lname;
+        return $fullname;
+    }
+    
+    public function getShortNameAttribute() // notice that the attribute name is in CamelCase.
+    {
+        $shortname = substr($this->fname, 0, 1);
+        return strtoupper($shortname)    ;
+    }
+
+    public static function createReferCode()
+    {
+        
+        $seed = str_split('abcdefghijklmnopqrstuvwxyz'
+            . 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+            . '0123456789!$&'); 
+        shuffle($seed); 
+        $rand = '';
+        $affiliate = Affiliate::first();
+        $ref_id = $affiliate->ref_length;
+        foreach (array_rand($seed , $ref_id) as $k) {
+            $rand .= $seed[$k];
+        }
+        return Str::upper($rand);
+    }
+
+    public static function getAllotedPapers($user_id)
+    {
+        $result = User::join('adm_tran_assign_exam_teacher as aet','aet.teacher_id','users.id')
+                    ->join('adm_tran_assign_exam_teacher_student as aets','aets.assign_exam_teacher__id','aet.assign_exam_teacher_id')
+                    ->where('users.id',$user_id)->count();
+        return $result;            
+    }
+
+    public static function getCompletePapers($user_id)
+    {
+        $result = User::join('adm_tran_assign_exam_teacher as aet','aet.teacher_id','users.id')
+            ->join('adm_tran_assign_exam_teacher_student as aets','aets.assign_exam_teacher__id','aet.assign_exam_teacher_id')
+            ->where('users.id',$user_id)
+            ->where('aets.paper_checking_status','c')
+            ->count();
+        return $result;
+
+    }
+    public static function getNotCompletePapers($user_id)
+    {
+        $result = User::join('adm_tran_assign_exam_teacher as aet','aet.teacher_id','users.id')
+            ->join('adm_tran_assign_exam_teacher_student as aets','aets.assign_exam_teacher__id','aet.assign_exam_teacher_id')
+            ->where('users.id',$user_id)
+            ->where('aets.paper_checking_status','!=','c')
+            ->count();
+        return $result;
+
+    }
+
+    public static function getStudent($client_id)
+    {
+        $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                        ->join('roles as r','r.id','mhr.role_id')
+                        ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                        ->where('users.role',2)->where('users.client_id',$client_id)
+                        ->where('users.is_deleted','n')
+                        ->select('users.*')
+                        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                        ->groupBy('users.id')
+                        ->get();
+        return $result;
+
+    }
+
+    public static function getTeacher($client_id)
+    {
+        $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                      ->join('roles as r','r.id','mhr.role_id')
+                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                      ->where('users.user_type','t')->where('users.client_id',$client_id)
+                      ->where('users.is_deleted','n')
+                      ->select('users.*')
+                      //->selectRaw("r.name as role_name")
+                      ->groupBy('users.id')
+                        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                      ->get();
+        return $result;
+    }
+
+
+    public static function getUser($client_id)
+    {
+        $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+        ->join('adm_trn_employee_details as ed','ed.user_id','users.id')
+            ->join('roles as r','r.id','mhr.role_id')
+            ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+            ->where('users.is_deleted','n')
+            ->where('users.client_id',$client_id)
+            ->where('users.user_type','!=','c')
+            ->where('users.user_type','!=','s')
+            ->groupBy('users.id')
+            ->select('users.*','ed.employee_id')
+            ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+            ->get();
+        return $result;
+
+    }
+
+    public static function getClientUser($client_id)
+    {
+        $result = User::join('roles','roles.name','users.client_id')->where('roles.name',$client_id)->select('users.*')->first();
+        return $result;
+    }
+
+
+    public function country()
+    {
+      return $this->belongsTo('App\Allcountry','country_id', 'id');
+    }
+
+    public function state()
+    {
+      return $this->belongsTo('App\Allstate','state_id','id');
+    }   
+
+    public function city()
+    {
+        return $this->belongsTo('App\Allcity','city_id','id');
+    }                                                                                               
+    public function courses()
+    {
+        return $this->hasMany('App\Course','user_id');
+
+    }     
+    public function answer()
+    {
+        return $this->hasMany('App\Question','user_id');
+    }   
+
+    public function announsment()
+    {
+        return $this->hasMany('App\Announcement','user_id');
+    }  
+
+    public function review()
+    {
+        return $this->hasMany('App\ReviewRating','user_id');
+    } 
+
+    public function reportreview()
+    {
+        return $this->hasMany('App\ReportReview','user_id');
+    }  
+
+    public function viewprocess()
+    {
+        return $this->hasMany('App\ViewProcess','user_id');
+    }   
+
+    public function wishlist()
+    {
+        return $this->hasMany('App\Wishlist','user_id');
+    }  
+
+    public function blogs()
+    {
+        return $this->hasMany('App\Blog','user_id');
+    }
+
+    public function relatedcourse()
+    {
+        return $this->hasMany('App\RelatedCourse','user_id');
+    }
+
+    public function courseclass()
+    {
+        return $this->hasMany('App\CourseClass','user_id');
+    } 
+
+    public function orders()
+    {
+        return $this->hasMany('App\Order','user_id');
+    } 
+
+    public function pending()
+    {
+        return $this->hasMany('App\PendingPayout','user_id');
+    }
+    
+    public function liveclass()
+    {
+        return $this->hasMany('App\LiveCourse','user_id');
+    } 
+
+    public function completed()
+    {
+        return $this->hasMany('App\CompletedPayout','user_id');
+    }  
+
+    public function bundle()
+    {
+        return $this->hasMany('App\BundleCourse','user_id');
+    } 
+
+    public function plans()
+    {
+        return $this->hasMany('App\PlanSubscribe','user_id');
+    }
+
+    public function routeNotificationForOneSignal()
+    {
+        return ['include_external_user_ids' => [$this->id.""]];
+    }
+
+
+    public function wallet()
+    {
+        return $this->hasOne(Wallet::class, 'user_id', 'id');
+    }
+
+    
+
+
+     
+}
+
