@@ -284,6 +284,7 @@ class StudentController extends Controller
               'user_id'     => $data->id,
               'term_id'=>$trans_id,
               'roll_no'=>$request->roll_no,
+              
               'client_id'   => Auth::User()->client_id,
               'is_active'   => 'y',
               'created_by'  => Auth::User()->id
