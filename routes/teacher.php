@@ -64,6 +64,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				Route::any('/data/{id}/{sid}/{cid?}','CourseController@content_data')->name('teacher.course.content_data');
 				Route::any('view/{id}/{content_session_id}','CourseController@view_content')->name('teacher.course.view_content');
 				Route::any('delete/{id}/{content_session_id}','CourseController@delete_content')->name('teacher.course.delete_content');
+				Route::post('/change-content-status','CourseController@change_content_status')->name('teacher.course.content_change_status');
+				Route::post('/change-structure-status','CourseController@change_structure_status')->name('teacher.course.structure_change_status');
 		});
 
 		// Route::prefix('students')->group(function (){
