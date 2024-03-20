@@ -281,6 +281,8 @@ class UserController extends Controller
             $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
             $academic_stc_user_role->save();
 
+            DB::select('call parent_to_child_account_structure('.$insertId.')');
+
             
             $setting = Setting::first();
             if($setting->w_email_enable == 1){
@@ -332,6 +334,7 @@ class UserController extends Controller
 
         $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
         $this->data['ajaxUrlAccountRole'] = "";
+        $this->data['is_edit'] = "n";
         return view(view_admin.'.user.form',$this->data);
       }
       //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
@@ -357,7 +360,7 @@ class UserController extends Controller
           // ],
           'email'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
-          'role'=> ($user->user_type == 'op') ? 'required' : '',
+          //'role'=> ($user->user_type == 'op') ? 'required' : '',
           'dob'=>'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
@@ -389,11 +392,11 @@ class UserController extends Controller
           $insertData['rpin_code'] = $request->rpin_code;
           $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
-          $insertData['role']=null;
           
+          /*$insertData['role']=null;
           $insertData['last_login_auth_struct'] = $request->academic_struct_id;
           $insertData['academic_struct_id'] = $request->academic_struct_id;
-          $insertData['academic_group_id'] = $request->academic_group_id;
+          $insertData['academic_group_id'] = $request->academic_group_id;*/
 
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
@@ -416,10 +419,9 @@ class UserController extends Controller
           ModelHasRolesModel::where('model_id',$id)->delete();
           //$role_array = $request->input('role');
 
-      
+          /*Assign role*/
           if($request->input('role'))
           {
-            /*Assign role*/
             ModelHasRolesModel::insert(['role_id'=>$request->input('role'),'model_type'=>'App\User','model_id'=>$insertId]);
           }
           
@@ -451,7 +453,7 @@ class UserController extends Controller
           {
             
             /*Insert into academic_structure_user_role*/
-            $deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
+            /*$deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
             
             $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
             $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
@@ -461,7 +463,7 @@ class UserController extends Controller
             $academic_stc_user_role_data['updated_by'] = Auth::user()->id;
 
             $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
-            $academic_stc_user_role->save();
+            $academic_stc_user_role->save();*/
            
 
             DB::commit();
@@ -512,7 +514,7 @@ class UserController extends Controller
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
         $this->data['ajaxUrlAccountRole'] = "";
-        //dd($this->data['academic_structure']);
+        $this->data['is_edit'] = "y";
         $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.user.edit',$this->data);
