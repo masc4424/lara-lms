@@ -27,7 +27,7 @@ $( document ).ready(function() {
       calendarsColor = {
         on_classes: 'warning',
         off_classes: 'primary',
-        //Holiday: 'success',
+        on_exam: 'success',
       },
       offcanvasTitle = document.querySelector('.offcanvas-title'),
       btnToggleSidebar = document.querySelector('.btn-toggle-sidebar'),

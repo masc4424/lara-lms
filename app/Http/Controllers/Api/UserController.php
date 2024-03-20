@@ -64,6 +64,65 @@ class UserController extends BaseController
 		} 
 	}
 
+	public function updateProfileImage(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$user = User::whereId(Auth::user()->id)->first();
+			if($request->file('profile_image')) {
+				$file = $request->file('profile_image');
+				// File extension
+				$extension = $file->getClientOriginalExtension();
+				// File Name
+				$filename = time().'.'.$extension;
+				// File upload location
+				$location = AWS_PATH.'/profile_img/';
+				// Upload file
+				$file->move($location,$filename);
+				// Remove if file exist
+				if(!empty($user->user_img)){
+					if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+						unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+					}
+				}
+				//Update DB Data
+				$updateData = array(
+					'user_img' => $filename,
+					'updated_by' => Auth::user()->id
+				);
+				//Update Query
+				if($user){
+					$user->update($updateData);
+					$user->save();
+					return $this->sendResponse('','', 'array');
+				}
+			} else {
+				if(!empty($user->user_img)){
+					if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+						unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+					}
+				}
+				//Update DB Data
+				$updateData = array(
+					'user_img' => NULL,
+					'updated_by' => Auth::user()->id
+				);
+				//Update Query
+				if($user){
+					$user->update($updateData);
+					$user->save();
+					return $this->sendResponse('','', 'array');
+				}
+			}
+		}   
+		catch(Exception $e) {
+			return $this->sendError('Forbidden', 403);
+		} 
+	}
+
 	public function changePassword(Request $request)
 	{
 		if(!$this->validateClient($this->client))

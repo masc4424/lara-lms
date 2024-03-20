@@ -77,7 +77,10 @@ body {
 					@else
 					<a href="{{ route('myexams.show') }}">
 					@endif
-					<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
+					<img src="{{ asset('images/logo/rice_education.png') }}" class="img-fluid" alt="logo">
+					<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo"> &nbsp;
+
+					
 					</a>
 				</div>
 				<div class="my-1"><strong>{{$examination_info->name}}</strong></div>
