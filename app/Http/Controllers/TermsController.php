@@ -59,6 +59,7 @@ class TermsController extends Controller
 												<div class="dropdown-menu dropdown-menu-end m-0">';
 
 										if(permissionCheck(['terms.update','All Permission'])){
+
 											$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
 										
 
@@ -82,7 +83,7 @@ class TermsController extends Controller
 							}
 
 							
-							//return $btn;
+							return $btn;
 						})
 						->rawColumns(['action','term_name'])
 						->make(true);
@@ -104,7 +105,17 @@ class TermsController extends Controller
 				{
 						return redirect()->back()->withErrors(trans('flash.NoPermission'));
 				}
-				$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+				//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+				if(Auth::user()->academic_group_id)
+        {
+           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+        else
+        {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+
 				return view(view_admin.'.terms.index', $this->data);
 		}      
 	}
@@ -157,7 +168,18 @@ class TermsController extends Controller
 				}
 			}
 		} else {
-			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+			//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+
+			  if(Auth::user()->academic_group_id)
+        {
+           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+        else
+        {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+
 			$formHtml = view(view_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
 		}
@@ -210,7 +232,19 @@ class TermsController extends Controller
 			}
 		} else {
 			$this->data['row'] = Terms::findOrFail($id);
-			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+			//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+
+			 if(Auth::user()->academic_group_id)
+        {
+           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+        else
+        {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+
+
 			$this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
 			$formHtml = view(view_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);

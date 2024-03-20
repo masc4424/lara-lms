@@ -115,34 +115,58 @@
                 </div>
               </div>
             </div>
-            @if($is_student == false)
+            
             @if(isset($is_edit) && $is_edit == "n")
-            <div class="col-md-4 mb-2">
-              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}<span class="text-danger">*</span></label>
-              <div class="form-group">
-                <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}">
-                  <option value="">Select a {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }} </option>
-                  @foreach($academic_structure_group as $group)
-                  <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
-                  @endforeach
-                </select>
-              </div>
+
+              @if($is_student == false)
+
+                <div class="col-md-4 mb-2">
+                  <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}<span class="text-danger">*</span></label>
+                  <div class="form-group">
+                    <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}">
+                      <option value="">Select a {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }} </option>
+                      @foreach($academic_structure_group as $group)
+                      <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
+                      @endforeach
+                    </select>
+                  </div>
+                </div>
+
+              @else
+                @if(Auth::user()->user_type == "c")
+                <div class="col-md-4 mb-2">
+                  <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}<span class="text-danger">*</span></label>
+                  <div class="form-group">
+                    <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}">
+                      <option value="">Select a {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }} </option>
+                      @foreach($academic_structure_group as $group)
+                      <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
+                      @endforeach
+                    </select>
+                  </div>
+                </div>
+                @endif
+
+              @endif
+
+
+              <div class="col-md-4 mb-2">
+                <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
+                <div class="form-group">
+                  <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
+                    
+                    <option value="">Select a level</option>
+                    
+                    @if(isset($academic_structure) && !empty($academic_structure))
+                      @foreach($academic_structure as $strc)
+                      <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                      @endforeach
+                    @endif
+                   
+                  </select>
+                </div>
             </div>
-            <div class="col-md-4 mb-2">
-              <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
-              <div class="form-group">
-                <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
-                  
-                  <option value="">Select a level</option>
-                  @if(isset($row) && $row->academic_struct_id)
-                  @foreach($academic_structure as $strc)
-                  <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
-                  @endforeach
-                  @endif
-                </select>
-              </div>
-            </div>
-            @endif
+            
             @endif
 
             @if(isset($is_edit) && $is_edit != "y")

@@ -39,6 +39,8 @@ use App\ModelHasRolesModel;
 use App\Batch;
 use App\BatchAllowedUsers;
 use App\StudentSessionModel;
+use App\AcademicStructModel;
+use App\AcademicGroupModel;
 use App\SessionModel;
 use Carbon\Carbon;
 
@@ -265,9 +267,6 @@ class StudentController extends Controller
             DB::table('adm_user_generate_id')->where('is_active','y')->update(['last_student_id'=>$lastStudentId->last_student_id+1]);
             DB::table('adm_student')->insert(['system_generte_id'=>$system_generte_id,'user_id'=>$data->id]);
 
-
-
-
             $insertId = $data->id;
             //$role_array = $request->input('role');            
             /*Assign role*/
@@ -284,7 +283,7 @@ class StudentController extends Controller
               'user_id'     => $data->id,
               'term_id'=>$trans_id,
               'roll_no'=>$request->roll_no,
-              
+              'academic_struct_id'=> $request->academic_struct_id,
               'client_id'   => Auth::User()->client_id,
               'is_active'   => 'y',
               'created_by'  => Auth::User()->id
@@ -344,6 +343,13 @@ class StudentController extends Controller
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "n";
+
+        if(Auth::user()->user_type == "c"){
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        } else {
+          $academic_struct_id = explode(',', Auth::user()->access_to_academic_struct_id);
+          $this->data['academic_structure'] = AcademicStructModel::whereIn('academic_struct_id', $academic_struct_id)->where('is_active','y')->get();
+        }
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.student.adduser',$this->data);
       }
