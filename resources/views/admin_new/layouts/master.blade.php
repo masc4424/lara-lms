@@ -518,6 +518,11 @@ $client_info = App\ClientModel::getPerInfo();
                       </li>
                     </ul>
                   </li>
+                  <li>
+                    <a class="dropdown-item" href="{{route('chat')}}">
+                      <i class="menu-icon tf-icons ti ti-messages"></i>
+                    </a>
+                  <li>
                   <!--/ User -->
                 </ul>
               </div>
