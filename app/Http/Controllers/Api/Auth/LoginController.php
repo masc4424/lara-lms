@@ -12,7 +12,7 @@ use Laravel\Passport\Client;
 use Laravel\Passport\HasApiTokens;
 use Laravel\Passport\Token;
 use Laravel\Passport\RefreshToken;
-use App\Mail\WelcomeUser;
+use App\Mail\ForgetPassword;
 use App\User;
 use App\Setting;
 use Validator;
@@ -115,18 +115,11 @@ class LoginController extends BaseController
 						$code =  str_random(5);
 					} while (in_array($code, $uni_col));            
 					try{
-						$config = Setting::findOrFail(1);
-						$logo = url('images/logo/'.$config->logo);
-						$email = env('MAIL_FROM_ADDRESS');
-						$company = $config->project_title;
-						Mail::send('forgotemail', 
-							[
-								'code' => $code, 
-								'logo' => $logo, 
-								'company'=>$company
-							], function($message) use ($user, $email) {
-								$message->from($email)->to($user->email)->subject('Reset Password Code');
-						});
+						$mail_data = [
+							'fname' => $user->fname,
+							'code'	=> $code
+						];
+						Mail::to($user->email)->send(new ForgetPassword($mail_data));
 						$user->code = $code;
 						$user->save();
 						return $this->sendResponse('','', 'array');
