@@ -6,7 +6,7 @@ public/index.php
 public/.htaccess
 lms_media/
 public/lms_media/
-public/theme/assets/vendor/libs/ckeditor/plugins/ckeditor_wiris/
-vendor/
+public/theme/assets/vendor/
+/vendor/
 .github/workflows/main.yml
 .github/workflows/main.yml/
