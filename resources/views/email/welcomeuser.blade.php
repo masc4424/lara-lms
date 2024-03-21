@@ -15,5 +15,5 @@ Click Here
 @endcomponent
 
 Thanks,<br>
-config('app.signature')
+{{ config('app.signature') }}
 @endcomponent
