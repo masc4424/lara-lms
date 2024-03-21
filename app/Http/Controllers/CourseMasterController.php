@@ -225,7 +225,14 @@ class CourseMasterController extends Controller
           }
         }
       } else {
-        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        if(Auth::user()->academic_group_id)
+        {
+           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+        else
+        {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
         $formHtml = view(view_admin.'.course_master.form_popup', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.create')]);
@@ -294,7 +301,15 @@ class CourseMasterController extends Controller
 
         $this->data['per_info'] = MstCourse::find($id);
 
-        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        if(Auth::user()->academic_group_id)
+        {
+           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+        else
+        {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        }
+        
         if($this->data['academic_structure_group'])
         {
           $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['per_info']->academic_group_id);
