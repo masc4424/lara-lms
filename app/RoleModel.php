@@ -19,7 +19,7 @@ class RoleModel extends Model
 
 	protected $fillable = ['name', 'detail', 'guard_name', 'student_specific', 'is_teacher_spacific', 'client_role_id', 'client_id', 'created_by', 'updated_by'];
 
-	public static function getClientRole($client_id,$user_id=null,$student_spacific=null,$teacher_spacific=null)
+	public static function getClientRole($client_id,$user_id=null,$student_spacific=null,$teacher_spacific=null, $teacher_and_staff_spe = null)
 	{
 		//$result = RoleModel::join('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id');
 		
@@ -63,7 +63,14 @@ class RoleModel extends Model
 		}
 		else
 		{
-			$result = $result->where('roles.student_specific','n')->where('roles.is_teacher_spacific','n');
+			if($teacher_and_staff_spe == 'y'){
+				$result = $result->where('roles.student_specific','n');
+			} else {
+				$result = $result->where('roles.student_specific','n')->where('roles.is_teacher_spacific','n');
+			}
+			
+
+
 		}
 		
 
