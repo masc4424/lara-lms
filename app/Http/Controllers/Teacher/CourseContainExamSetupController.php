@@ -2593,11 +2593,8 @@ class CourseContainExamSetupController extends Controller
 
 				if($request->input('marks'))
 				{
-
 				  $questions = $questions->where('tqt.marks',$request->input('marks'));
 				}
-
-
 
 				if($request->input('question_difficulty_id'))
 				{
@@ -2606,11 +2603,8 @@ class CourseContainExamSetupController extends Controller
 
 				if($cid)
 				{
-
 				  $questions = $questions->where('tqt.courses_id',$cid);
 				}
-
-
 
 				if($request->input('question_type_id'))
 				{
@@ -2666,7 +2660,7 @@ class CourseContainExamSetupController extends Controller
 
         $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get(); 
 
-	      
+	      //dd($programs);
 
 	      return DataTables::of($programs)
 	        

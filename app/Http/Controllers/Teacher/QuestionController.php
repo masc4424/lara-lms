@@ -350,6 +350,7 @@ class QuestionController extends Controller
           'question_txt'=>trim($request->question_txt),
           'question_hint_txt'=>trim($request->question_hint),
           'created_by'=>Auth::User()->id,
+          'client_id'=>Auth::User()->client_id,
           'paragraph_contain_id' => $paragraph_contain_id
         ];
         $request->question_type_id = $question_type_id;
