@@ -765,7 +765,7 @@ $(document).on('click',onlineExam.btnSaveSection,function() {
 //Alert when submitted section are clicked
 $(document).on('click','.submitted-section',function() { 
   Swal.fire({
-    title: 'Warning!',text: "This section has been submitted already.",icon: 'warning',showCancelButton: false,confirmButtonText: 'Yes'
+    title: 'Warning!',text: "This section has been submitted already.",icon: 'warning',showCancelButton: false,confirmButtonText: 'Ok'
   })
 });
 
@@ -775,7 +775,7 @@ $(document).on('click','.not-submitted-section',function() {
   if(qtnGroup != onlineExam.qtnCurrentGroup)
   {
     Swal.fire({
-      title: 'Warning!',text: "You cannot go this section without submitting "+onlineExam.qtnCurrentGroupName,icon: 'warning',showCancelButton: false,confirmButtonText: 'Yes'
+      title: 'Warning!',text: "You cannot go this section without submitting "+onlineExam.qtnCurrentGroupName,icon: 'warning',showCancelButton: false,confirmButtonText: 'Ok'
     })
   }
 });
