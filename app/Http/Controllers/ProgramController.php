@@ -383,19 +383,31 @@ class ProgramController extends Controller
 
         $this->data['disable']=0;
 
-        $this->data['term_list'] = Terms::
+        $terms= Terms::
         leftJoin('courses as c',function($join) use($program_id){
           $join->on('c.term_id','adm_trn_term.term_id')
           ->where('c.program_id',$program_id);
         })
         ->select('adm_trn_term.*')
-        ->where('adm_trn_term.client_id',Auth::User()->client_id)
-        ->whereNull('c.term_id')
+        ->where('adm_trn_term.client_id',Auth::User()->client_id);
+          if(Auth::User()->access_to_academic_struct_id)
+          {
+            $terms = $terms->whereIn('adm_trn_term.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+          }
+
+         $this->data['term_list'] = $terms->whereNull('c.term_id')
         ->get();
 
         // dd($this->data['term_list']);
 
-        $this->data['course_list'] = MstCourse::where('adm_mst_courses.client_id',Auth::User()->client_id)->get();
+        $terms= MstCourse::where('adm_mst_courses.client_id',Auth::User()->client_id);
+        if(Auth::User()->access_to_academic_struct_id)
+          {
+            $terms = $terms->whereIn('adm_mst_courses.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+          }
+
+
+         $this->data['course_list'] = $terms->get();
         //dd($this->data['course_list']);
 
        
