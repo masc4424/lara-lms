@@ -35,6 +35,13 @@ class TermsController extends Controller
 
 					$terms = Terms::where('client_id', '=' , Auth::User()->client_id);
 
+					if(Auth::User()->access_to_academic_struct_id)
+          {
+            $terms = $terms->whereIn('academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+          }
+
+
+			
 					if($request->term_name)
 		      {
 		        $terms =$terms->where('term_name','like','%'.$request->term_name.'%');
