@@ -1089,9 +1089,9 @@ class UserController extends Controller
       }
     } else {
       $this->data['user_id'] = $id;
-      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,null,'y');
+			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+			$formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
       $this->data['ajaxUrlAccountRole'] = "";
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.assignNewRole',$id)]);
     }
@@ -1172,8 +1172,8 @@ class UserController extends Controller
     } else {
       $this->data['user_id'] = $user_id;
       $this->data['row'] = AcademicStructureUserRoleModel::findOrFail($id);
-      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,null,'y');
+			$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::User()->client_id, $this->data['row']->academic_group_id);
       
       //dd($this->data['role']);
