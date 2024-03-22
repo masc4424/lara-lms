@@ -23,6 +23,9 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('validateOtp', 'Api\Auth\LoginController@verifyApi');
 	Route::post('resetPassword', 'Api\Auth\LoginController@resetApi');
 
+	/* App Version */
+	Route::get('getAppVersion','Api\Auth\LoginController@getAppVersion');
+
 	Route::group(['middleware' => ['oauth:api']], function (){
 		/* Spash Screen */
 		Route::get('validateAuthToken','Api\HomeController@validateAuthToken');

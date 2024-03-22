@@ -72,6 +72,7 @@ class MessagesController extends Controller
             'favorite' => $favorite,
             'fetch' => $fetch ?? null,
             'user_avatar' => $userAvatar ?? '',
+            'full_name' => $fetch->full_name,
         ]);
     }
 
