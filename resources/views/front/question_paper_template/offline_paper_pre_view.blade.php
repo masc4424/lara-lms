@@ -133,6 +133,8 @@ hr.top-divider {
 				@endphp
 				
 					<h5 class="question-number text-center text-info">{!! $examination_question_groups_val->group_name !!}</h5>
+
+					@if(isset($sl_no[$key]))
 					
 					@foreach($sl_no[$key] as $key1=>$question_new_val)
 
@@ -304,6 +306,9 @@ hr.top-divider {
 						@endforeach
 
 					@endforeach
+
+
+					@endif
 				
 				@endforeach
 				
