@@ -192,8 +192,10 @@
             @endif
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.rollNo') }}  <span class="text-danger">*</span></label>
-                <input required type="text" id="roll_no" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="roll_no" maxlength="16" @if(!empty($program_students->roll_no)) value="{{$program_students->roll_no}}" @else value="{{old('roll_no')}}" @endif />
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.rollNo') }}  
+                  <!-- <span class="text-danger">*</span> -->
+                </label>
+                <input  type="text" id="roll_no" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="roll_no" maxlength="16" @if(!empty($program_students->roll_no)) value="{{$program_students->roll_no}}" @else value="{{old('roll_no')}}" @endif />
               </div>
             </div>
             @if(empty($program_students->program_id))
