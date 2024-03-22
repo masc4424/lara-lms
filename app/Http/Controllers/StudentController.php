@@ -179,13 +179,13 @@ class StudentController extends Controller
     public function create(Request $request)
     {
       if($request->isMethod('post')) {
-
+        //dd($request);
         $data = [
           'fname' => 'required',
           'lname' => 'required',
           'email'=> 'required|email|unique:users',
           //'email'=> ['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
-          'roll_no'=>'required|unique:adm_tran_program_student',
+          //'roll_no'=>'required|unique:adm_tran_program_student',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
         ];
@@ -537,10 +537,10 @@ class StudentController extends Controller
           'fname' => 'required',
           'lname' => 'required',
           'email'=>'required',
-          'roll_no'=> [ 
-            'required',
-            Rule::unique('adm_tran_program_student')->ignore($id, 'user_id')
-          ],
+          // 'roll_no'=> [ 
+          //   'required',
+          //   Rule::unique('adm_tran_program_student')->ignore($id, 'user_id')
+          // ],
           'program_id'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
