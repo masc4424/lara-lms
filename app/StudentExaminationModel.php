@@ -576,7 +576,6 @@ class StudentExaminationModel extends Model
 
 
 
-
 		if(!$get_max_option)
 		{
 			$get_max_option = 0;
@@ -685,7 +684,7 @@ class StudentExaminationModel extends Model
 
 		";
 
-
+		//dd($details_sql);
 
 		$examination_questions = DB::select($details_sql);
 
