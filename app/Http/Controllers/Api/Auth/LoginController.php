@@ -154,19 +154,26 @@ class LoginController extends BaseController
 		}
 		else 
 		{
-			$user = User::whereEmail($request->emailId)->whereCode($request->otp)->first();
-			if(!$user)
+			if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 			{
-				return $this->sendError('User not found', 401);
+				$user = User::whereEmail($request->emailId)->whereCode($request->otp)->first();
+				if(!$user)
+				{
+					return $this->sendError('User not found', 401);
+				}
+				else
+				{
+					$token = md5(str_random(5));
+					$user->code = null;
+					$user->token = $token;
+					$user->save();
+					$this->data['token'] = $token;
+					return $this->sendResponse($this->data,'', 'array');
+				}
 			}
 			else
 			{
-				$token = md5(str_random(5));
-				$user->code = null;
-				$user->token = $token;
-				$user->save();
-				$this->data['token'] = $token;
-				return $this->sendResponse($this->data,'', 'array');
+				return $this->sendError('Invalid Client ID or Secret', 401);
 			}
 		}		
 	}
@@ -186,15 +193,61 @@ class LoginController extends BaseController
 		}
 		else 
 		{
-			$user = User::whereEmail($request->emailId)->whereToken($request->token)->first();
-			if($user){
-				$user->update(['password' => Hash::make($request->password)]);
-				$user->token = NULL;
-				$user->save();
-				return $this->sendResponse('','', 'array');
+			if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
+			{
+				$user = User::whereEmail($request->emailId)->whereToken($request->token)->first();
+				if($user)
+				{
+					$user->update(['password' => Hash::make($request->password)]);
+					$user->token = NULL;
+					$user->save();
+					return $this->sendResponse('','', 'array');
+				}
+				else 
+				{          
+					return $this->sendError('User not found', 401);
+				}
 			}
-			else{          
-				return $this->sendError('User not found', 401);
+			else
+			{
+				return $this->sendError('Invalid Client ID or Secret', 401);
+			}
+		}
+	}
+
+	public function getAppVersion(Request $request)
+	{ 
+		$validator = Validator::make($request->all(), [
+			'client_id' => 'required',
+			'client_secret' => 'required',
+		]);
+		if($validator->fails()) 
+		{
+			return $this->sendError('Invalid Input', 403);
+		}
+		else 
+		{
+			if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
+			{
+				$this->data['appVertionDetails'] = [
+					'android' => [
+						'versionName' => $this->client->android_version_name,
+						'versionCode' => $this->client->android_version_code,
+						'isForceUpdate' => $this->client->android_force_update,
+						'isForceLogout' => $this->client->android_force_logout,
+					],
+					'ios' => [
+						'versionName' => $this->client->ios_version_name,
+						'versionCode' => $this->client->ios_version_code,
+						'isForceUpdate' => $this->client->ios_force_update,
+						'isForceLogout' => $this->client->ios_force_logout,
+					]
+				];
+				return $this->sendResponse($this->data,'', 'array');
+			}
+			else
+			{
+				return $this->sendError('Invalid Client ID or Secret', 401);
 			}
 		}
 	}
