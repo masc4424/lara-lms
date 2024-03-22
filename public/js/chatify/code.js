@@ -406,6 +406,12 @@ function IDinfo(id) {
             "background-image",
             'url("' + data.awspath_show + data.user_avatar + '")'
           );
+
+          $(".messenger-infoView")
+          .find(".info-name").text(data.full_name);
+          $(".m-header-messaging")
+          .find(".user-name").text(data.full_name);
+
         }
         else
         {
@@ -416,6 +422,12 @@ function IDinfo(id) {
           $(".m-header-messaging")
           .find(".header-avatar")
           .html('<div class="avatar-wrapper"><div class="me-2"><span class="avatar-initial rounded-circle bg-label-success">' + data.firstchar + '</span></div></div>');
+
+          $(".messenger-infoView")
+          .find(".info-name").text(data.full_name);
+          
+          $(".m-header-messaging")
+          .find(".user-name").text(data.full_name);
         }
         
         // Show shared and actions
@@ -1316,6 +1328,11 @@ $(document).ready(function () {
     const userID = $(this).attr("data-contact");
     routerPush(document.title, `${url}/${userID}`);
     updateSelectedContact(userID);
+
+    $(".messenger-tab").hide();
+    $('.messenger-tab[data-view="users"]').show();
+
+
   });
 
   // show info side button
@@ -1464,12 +1481,12 @@ $(document).ready(function () {
     $(".messenger-tab").hide();
     $('.messenger-tab[data-view="search"]').show();
   });
-  $(".messenger-search").on("blur", function () {
-    setTimeout(function () {
-      $(".messenger-tab").hide();
-      $('.messenger-tab[data-view="users"]').show();
-    }, 200);
-  });
+  // $(".messenger-search").on("blur", function () {
+  //   setTimeout(function () {
+  //     $(".messenger-tab").hide();
+  //     $('.messenger-tab[data-view="users"]').show();
+  //   }, 200);
+  // });
   // Search action on keyup
   const debouncedSearch = debounce(function () {
     const value = $(".messenger-search").val();
