@@ -400,8 +400,14 @@ function IDinfo(id) {
         if((data.user_avatar != ''))
         {
           $(".messenger-infoView")
+          .find(".avatar").html('');
+          $(".messenger-infoView")
           .find(".avatar")
           .css("background-image", 'url("' + data.awspath_show + data.user_avatar + '")');
+
+          $(".m-header-messaging")
+          .find(".header-avatar").html('');
+          
           $(".header-avatar").css(
             "background-image",
             'url("' + data.awspath_show + data.user_avatar + '")'
