@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 
 use DB;
+use App\Setting;
+use App\ClientModel;
 use App\Models\Api\RoutineModel;
 use App\Models\Api\ExaminationModel;
 
@@ -31,19 +33,13 @@ class HomeController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$this->data['appVertionDetails'] = [
-				'android' => [
-					'versionName' => $this->client->android_version_name,
-					'versionCode' => $this->client->android_version_code,
-					'isForceUpdate' => $this->client->android_force_update,
-					'isForceLogout' => $this->client->android_force_logout,
-				],
-				'ios' => [
-					'versionName' => $this->client->ios_version_name,
-					'versionCode' => $this->client->ios_version_code,
-					'isForceUpdate' => $this->client->ios_force_update,
-					'isForceLogout' => $this->client->ios_force_logout,
-				]
+			$defaultSettings = Setting::find(1);
+			$clientInfo = ClientModel::getPerInfo();
+			$this->data = [
+				'projectTitle' => $defaultSettings->project_title,
+				'copyRightText' => $defaultSettings->cpy_txt,
+				'clientLogo' => (!empty($clientInfo->logo_2)) ? URL::to('').AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
+				'defaultLogo' => (!empty($defaultSettings->logo) && file_exists(public_path().'/images/logo/'.$defaultSettings->logo)) ? URL::to('').'/images/logo/'.$defaultSettings->logo : NULL
 			];
 			return $this->sendResponse($this->data,'', 'array');
 		}
@@ -258,7 +254,6 @@ class HomeController extends BaseController
 			return $this->sendError('Forbidden', 403);
 		}
 	}
-
 
 	public function courseList(Request $request)
 	{
