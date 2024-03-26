@@ -8,6 +8,7 @@
 <style>
 
 
+
 /*!
  * Bootstrap v4.0.0 (https://getbootstrap.com)
  * Copyright 2011-2018 The Bootstrap Authors
@@ -221,7 +222,7 @@ samp {
 }
 
 pre {
-	margin-top: 0;
+	margin-top: 1 rem;
 	margin-bottom: 1rem;
 	overflow: auto;
 	-ms-overflow-style: scrollbar
@@ -244,13 +245,7 @@ table {
 	border-collapse: collapse
 }
 
-caption {
-	padding-top: .75rem;
-	padding-bottom: .75rem;
-	color: #6c757d;
-	text-align: left;
-	caption-side: bottom
-}
+
 
 th {
 	text-align: inherit
@@ -623,7 +618,8 @@ pre code {
 
 @media (min-width:1200px) {
 	.container {
-		max-width: 1140px
+		/* max-width: 1140px */
+		max-width : 100%;
 	}
 }
 
@@ -7012,45 +7008,34 @@ button.bg-dark:hover {
 }
 
 @media print {
-	.d-print-none {
-		display: none !important
+
+	
+
+	@page:left {
+	  margin-right: 5px;
 	}
 
-	.d-print-inline {
-		display: inline !important
+	@page:right {
+	  margin-left: 5px;
 	}
 
-	.d-print-inline-block {
-		display: inline-block !important
+	h5{
+		  margin-top: 30px;
 	}
 
-	.d-print-block {
-		display: block !important
+	.print:last-child {
+	     page-break-after: auto;
 	}
 
-	.d-print-table {
-		display: table !important
+	#printPageButton {
+	    display: none;
 	}
 
-	.d-print-table-row {
-		display: table-row !important
-	}
+	.print-button {
+      display: none;
+    }
 
-	.d-print-table-cell {
-		display: table-cell !important
-	}
 
-	.d-print-flex {
-		display: -webkit-box !important;
-		display: -ms-flexbox !important;
-		display: flex !important
-	}
-
-	.d-print-inline-flex {
-		display: -webkit-inline-box !important;
-		display: -ms-inline-flexbox !important;
-		display: inline-flex !important
-	}
 }
 
 .embed-responsive {
@@ -9915,17 +9900,19 @@ a.text-dark:hover {
 		page-break-after: avoid
 	}
 
-	@page {
-		size: a3
-	}
-
+	
 	body {
-		min-width: 992px !important
+		min-width: 100% !important
 	}
 
 	.container {
-		min-width: 992px !important
+		min-width: 100% !important
 	}
+
+	table{
+		width: 95% !important;
+	}
+
 
 	.navbar {
 		display: none
@@ -10037,6 +10024,21 @@ span.answer.ml-2 {
     vertical-align: top;
 }
 
+.table_coustom {
+    display: flex;
+    margin-top: 6px;
+}
+
+.question-container p{
+	margin:0 !important; font-size: 20px !important; font-weight: bold;
+}
+
+.question-container tr td b {
+	    margin-top: 7px;
+        display: block;
+}
+
+
 </style>
 
 
@@ -10130,28 +10132,65 @@ span.answer.ml-2 {
 
 
 
-							<div class="q-wrapper">
-								<div class="lft-col">
+							<div class="q-wrapper" style="display: flex;">
+								<div class="lft-col" style="flex: 1;">
+
+									@php
+
+
+									if(count($question_details[$key][$key1][$key2]) == 35)
+									{
+										$div_val = 18;
+									}
+									else
+									{
+										$div_val = 8;
+									}
+
+
+
+
+									@endphp
+
+
+
+
 
 										@foreach($question_details[$key][$key1][$key2] as $key3=>$question)
-											@if($key3%2==0)
+											@if($key3 < $div_val)
+
+											@php
+
+											$paper_question_sl_no =$paper_question_sl_no+1;
+
+											@endphp
+
+
+
 												
-											<div class="question-container" @if($off_line_question_lebel_id_val['contain']) style="margin-left:20px" @endif>
+											<div class="question-container" >
 
 												@include('front.question_paper_template.questions_off_line_word_amit', [$question]) 	
-												<p>&nbsp;&nbsp;</p>
+												
 											</div>
 											@endif
 										@endforeach
 
 								</div>
-								<div class="rht-col">
+								<div class="rht-col" style="flex: 1;">
 										@foreach($question_details[$key][$key1][$key2] as $key3=>$question)
-												@if($key3%2!=0)
-												<div class="question-container" @if($off_line_question_lebel_id_val['contain']) style="margin-left:20px" @endif>
+												@if($key3 >= $div_val)
+
+											@php
+
+											$paper_question_sl_no =$paper_question_sl_no+1;
+
+											@endphp
+
+												<div class="question-container">
 
 													@include('front.question_paper_template.questions_off_line_word_amit', [$question]) 	
-													<p>&nbsp;&nbsp;</p>
+													
 												</div>
 												@endif
 										@endforeach
@@ -10167,7 +10206,7 @@ span.answer.ml-2 {
 		</div>
 	</div>
 	</div>
-	<button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
+	<button class="btn btn-primary mt-3 waves-effect waves-light float-right print-button" id="print_button">
 		Print Question
 	</button>
 </div>

@@ -575,7 +575,7 @@ class StudentExaminationController extends Controller
         return view('front.exam_result_satyajit',$this->data); 
     }
 
-    public function questionPaperTemplate(Request $request,$examination_id,$type)
+    public function questionPaperTemplate(Request $request,$examination_id,$type,$question_set=null)
     {
 
 
@@ -597,6 +597,9 @@ class StudentExaminationController extends Controller
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 
 
+
+
+
            
             $section_details = array();
             $sl_no=array();
@@ -614,8 +617,17 @@ class StudentExaminationController extends Controller
                     if(isset($examination_question_groups_val->examination_configuration_details_id))
                     {
                         $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
-                     
-                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+
+
+                        if($examination_id == 204)
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line_saffal($examination_info->examination_id,$examination_configuration_details_id,$question_set);
+                        }
+                        else
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+                        }
+                        
 
                         //dd($ecd_question);
                         foreach($ecd_question as $key1=>$row_val)
@@ -674,6 +686,8 @@ class StudentExaminationController extends Controller
             $this->data['sl_no']=$sl_no;
             $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
             $this->data['question_details'] = $question_details;
+            //dd($this->data['sl_no']);
+            $this->data['paper_question_sl_no']=0;
             
             if($examination_id == 204){
                 return view('front.question_paper_template.offline_paper_amit',$this->data);
