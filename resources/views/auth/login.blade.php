@@ -47,110 +47,167 @@ $met = App\Setting::first();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/page-auth.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
 
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/slick.css")}}' />
+
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.js")}}'></script>
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
+
+    
+
   </head>
 
   <body>
     <!-- Content -->
 
-    <div class="container-xxl">
-      <div class="authentication-wrapper authentication-basic container-p-y">
-        <div class="authentication-inner py-4">
-          <!-- Login -->
-          <div class="card">
-            <div class="card-body">
-              <!-- Logo -->
-              <div class="justify-content-center mb-4 text-center">
-                <a href="{{ route('admin.index') }}" class="gap-2">
-                  <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
-                  <p class="text-lms fw-bold ms-1 mt-2">Learning Management System</p>
-                </a>
-              </div>
-              <!-- /Logo -->
-							@if($errors->has('email'))
-              <div class="alert alert-danger align-items-center text-center" role="alert">
-								{{$errors->first('email')}}
-							</div>
-							@endif
+    <!-- <div class="container-xxl"> -->
+      <div class="authentication-wrapper authentication-cover authentication-bg">
+        <div class="authentication-inner row">
+          <!-- /Left Text -->
+          <div class="d-none d-lg-flex col-lg-6 p-0 left-bg-img">
+            <div class="auth-cover-bg d-flex justify-content-center login-text-title">
+              <!-- <img src="/images/logo/Typo_animation Login_Screen.png"> -->
 
-              @if(Session::has('error'))
-                 @if(Session::has('errorDetail'))
-                <div class="alert alert-danger align-items-center text-center" role="alert">
-                  {{Session::get('errorDetail')}}
-                </div>
-                @php Session::forget('errorDetail'); @endphp
-                @endif
-                @php Session::forget('error'); @endphp
-              @endif
 
-              <form id="formAuthentication" class="mb-3" action="{{ route('login') }}" method="POST">
-                @csrf
-                <div class="mb-3">
-                  <label for="email" class="form-label">{{ __('frontstaticword.Email') }}</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    value="{{old('email')}}"
-                    maxlength="65"
-                    autofocus />
-                </div>
-                <div class="mb-3 form-password-toggle">
-                    <label class="form-label" for="password">{{ __('frontstaticword.Password') }}</label>
-                  <div class="input-group input-group-merge">
-                    <input
-                      type="password"
-                      id="password"
-                      class="form-control"
-                      name="password"
-                      placeholder="Enter your password"
-                      maxlength="13"
-                      aria-describedby="password" />
-                    <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                <div class="myslider mt-5">
+                  <div class="item a">
+                    <img src="{{ url('/images/logo/Learn.png') }}">
+                  </div>
+                  <div class="item b">
+                    <img src="{{ url('/images/logo/Elevate.png') }}">
+                  </div>
+                  <div class="item c">                    
+                    <img src="{{ url('/images/logo/Succeed.png') }}">
                   </div>
                 </div>
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="remember-me" />
-                            <label class="form-check-label" for="remember-me"> Remember Me </label>
-                        </div>
-                            
-                        <a href="{{ route('password.request') }}">
-                            <small>Forgot Password ?</small>
-                        </a>
-                    </div>  
-                </div>
-                <div class="mb-4 mt-4">
-                  <button class="btn btn-primary d-grid w-100" type="submit">{{__('adminstaticword.Login')}}</button>
-                </div>
-              </form>
 
-              <div class="mb-4 mt-4">
-                <a href="{{route('microsoftSignin')}}" class="btn btn-outline-dark w-100  waves-effect">
-                  <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Sign in with Microsoft 
-                </a>
+
+
+            </div>
+          </div>
+        <!-- /Left Text -->
+          <!-- Login -->
+          <div class="d-flex col-12 col-lg-6 p-4 p-sm-5">
+            <div class="w-px-500 mx-auto">
+
+               <!-- /Login card -->
+              <div class="card">
+                <div class="card-body">
+                  <!-- Logo -->
+                  <div class="justify-content-center mb-4 text-center">
+                    <a href="{{ route('admin.index') }}" class="gap-2">
+                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
+                      <p class="text-lms fw-bold ms-1 mt-2">{{ $project_title }}</p>
+                    </a>
+                  </div>
+                  <!-- /Logo -->
+    							@if($errors->has('email'))
+                  <div class="alert alert-danger align-items-center text-center" role="alert">
+    								{{$errors->first('email')}}
+    							</div>
+    							@endif
+
+                  @if(Session::has('error'))
+                     @if(Session::has('errorDetail'))
+                    <div class="alert alert-danger align-items-center text-center" role="alert">
+                      {{Session::get('errorDetail')}}
+                    </div>
+                    @php Session::forget('errorDetail'); @endphp
+                    @endif
+                    @php Session::forget('error'); @endphp
+                  @endif
+
+                  <form id="formAuthentication" class="mb-3" action="{{ route('login') }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                      <label for="email" class="form-label">{{ __('frontstaticword.Email') }}</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        value="{{old('email')}}"
+                        maxlength="65"
+                        autofocus />
+                    </div>
+                    <div class="mb-3 form-password-toggle">
+                        <label class="form-label" for="password">{{ __('frontstaticword.Password') }}</label>
+                      <div class="input-group input-group-merge">
+                        <input
+                          type="password"
+                          id="password"
+                          class="form-control"
+                          name="password"
+                          placeholder="Enter your password"
+                          maxlength="13"
+                          aria-describedby="password" />
+                        <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="remember-me" />
+                                <label class="form-check-label" for="remember-me"> Remember Me </label>
+                            </div>
+                                
+                            <a class="forgot-pass" href="{{ route('password.request') }}">
+                                <small>Forgot Password ?</small>
+                            </a>
+                        </div>  
+                    </div>
+                    <div class="mb-4 mt-4">
+                      <button class="btn btn-primary d-grid w-100" type="submit">{{__('adminstaticword.Login')}}</button>
+                    </div>
+                  </form>
+
+                  <div class="mb-2 mt-2">
+                    <a href="{{route('microsoftSignin')}}" class="btn btn-outline-dark w-100  waves-effect">
+                      <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Sign in with Microsoft 
+                    </a>
+                  </div>
+
+
+
+                  <!-- <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mb-3">
+                    <div class="text-light">
+                        {{ $gsetting->cpy_txt }}
+                    </div>
+                    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+                        <a href="javascript:void(0);" class="text-light text-decoration-underline">
+                            Terms of Service
+                        </a> 
+                        <a href="javascript:void(0);" class="text-light text-decoration-underline">
+                            Privacy Policy
+                        </a> 
+                    </div>
+                  </div> -->
+
+
+                </div>
+              </div>
+              <!-- /Login card -->
+
+              <div class="d-flex mt-4 justify-content-center log-app-icon">
+                <img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" />
+                <img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/>
               </div>
 
-
-
-              <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mb-3">
-                <div class="text-light">
-                    {{ $gsetting->cpy_txt }}
+              <div class="d-flex mt-3">
+                <div class="col-4 a-lms-logo">
+                  <img src="{{ url('/images/logo/Frame_15.png') }}" />
                 </div>
-                <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-                    <a href="javascript:void(0);" class="text-light text-decoration-underline">
-                        Terms of Service
-                    </a> 
-                    <a href="javascript:void(0);" class="text-light text-decoration-underline">
-                        Privacy Policy
-                    </a> 
+                <div class="col-1 border-righti-left"></div>
+                <div class="col-7">
+                  <small>By logging in, you agree to arivoo's <a href="javascript:void(0);" class="text-light text-decoration-underline">
+                            Terms of Use
+                        </a> &
+                        <a href="javascript:void(0);" class="text-light text-decoration-underline">
+                            Privacy Policy
+                        </a></small>
                 </div>
               </div>
             </div>
@@ -158,7 +215,7 @@ $met = App\Setting::first();
           <!-- /Register -->
         </div>
       </div>
-    </div>
+    <!-- </div> -->
 
     <!-- / Content -->
 
@@ -187,5 +244,19 @@ $met = App\Setting::first();
 
     <!-- Page JS -->
     <script src='{{asset(theme."assets/js/pages-auth.js?v=".time())}}'></script>
+
+    <script src='{{asset(theme."assets/vendor/js/slick.min.js")}}'></script>
+
+
+    <script type="text/javascript">
+      $('.myslider').slick({
+        slidesToScroll: 1,
+        arrows: false,
+        dots: false,
+        vertical: true,
+        verticalSwiping: true,
+        autoplay:true    
+      });
+    </script>
   </body>
 </html>
