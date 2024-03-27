@@ -239,24 +239,14 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-auto-focus/index.min.js")}}'></script>
 
+
+    <script src='{{asset(theme."assets/js/slick.min.js")}}'></script>
+
     <!-- Main JS -->
     <script src='{{asset(theme."assets/js/main.js")}}'></script>
 
     <!-- Page JS -->
     <script src='{{asset(theme."assets/js/pages-auth.js?v=".time())}}'></script>
 
-    <script src='{{asset(theme."assets/vendor/js/slick.min.js")}}'></script>
-
-
-    <script type="text/javascript">
-      $('.myslider').slick({
-        slidesToScroll: 1,
-        arrows: false,
-        dots: false,
-        vertical: true,
-        verticalSwiping: true,
-        autoplay:true    
-      });
-    </script>
   </body>
 </html>
