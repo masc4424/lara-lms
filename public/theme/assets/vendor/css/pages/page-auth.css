@@ -49,10 +49,10 @@
   max-width: 557px;
   position: relative;
 }
-body {
+/*body {
   background-image: url("/images/logo/background.png");
   background-color: #5E3FB8;
-}
+}*/
 @media (max-width: 575.98px) {
   .authentication-wrapper.authentication-basic .authentication-inner:before {
     display: none;
@@ -96,4 +96,42 @@ body {
 }
 .dark-style .auth-cover-bg-color {
   background-color: #25293c;
+}
+
+
+
+.left-bg-img {
+    background: #3a2185 url(/images/logo/Login_screen_background_image_1.png);
+    background-size: 100%;
+    background-repeat: no-repeat;
+    background-position: bottom;
+}
+.card {
+    box-shadow: 0 0.25rem 1.125rem rgb(75 70 92 / 53%);
+}
+.waves-effect {
+    font-family: Segoe UI;
+    border-radius: 0;
+}
+.myslider.slick-vertical .slick-slide {
+  text-align: center;
+}
+.myslider .slick-slide img {
+  display: inline-block;
+}
+.log-app-icon img 
+{
+  width: 110px;
+}
+.a-lms-logo img {
+    width: 93px;
+}
+.border-righti-left {
+    border-left: 1px solid #45404036;
+}
+.myslider {
+  max-height: 70px;
+}
+.forgot-pass small {
+    color: #05b2dcc2;
 }
