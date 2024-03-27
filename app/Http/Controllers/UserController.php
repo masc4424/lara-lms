@@ -956,7 +956,8 @@ class UserController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Teacher');
         $this->data['route_list'] = route('user.my_profile');
         $this->data['parent_title'] = __('adminstaticword.Teacher');
-
+        $this->data['ajaxUrlAccountRole'] = "";
+        
         return view(view_teacher.'.user.my_profile',$this->data);
       } else {
 

@@ -4,7 +4,7 @@
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
 
-  if (dt_ajax_table.length>0) {
+  if ($(dt_ajax_table).length>0) {
     var config = {
       url: ajaxUrlAccountRole,
       language: {
@@ -88,7 +88,7 @@ $(function () {
 
     var dt_ajax_table_role = '.datatables-ajax-a';
 
-  if (dt_ajax_table_role.length>0) {
+  if ($(dt_ajax_table_role).length>0) {
     var config_role = {
       searching: false,
       paging: false,

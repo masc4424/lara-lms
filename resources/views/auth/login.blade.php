@@ -47,7 +47,7 @@ $met = App\Setting::first();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/page-auth.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
 
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/slick.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/css/slick.css")}}' />
 
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.js")}}'></script>
