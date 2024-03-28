@@ -47,6 +47,8 @@ $met = App\Setting::first();
     <!-- Page -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/page-auth.css")}}' />
 
+    <link rel="stylesheet" href='{{asset(theme."assets/css/slick.css")}}' />
+
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.js")}}'></script>
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
@@ -57,65 +59,116 @@ $met = App\Setting::first();
   <body>
     <!-- Content -->
 
-    <div class="container-xxl">
-      <div class="authentication-wrapper authentication-basic container-p-y">
-        <div class="authentication-inner py-4">
-          <!-- Login -->
-          <div class="card">
-            <div class="card-body">
-              <!-- Logo -->
-              <div class="justify-content-center text-center">
-                <a href="{{ route('admin.index') }}" class="gap-2">
-                  <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
-                  <div class="text-lms fw-bold mt-2">Learning Management System</div>
-                </a>
-              </div>
-							<h5 class="mb-3 pt-2 text-center">{{ __('frontstaticword.ForgotPassword') }} 🔒</h5>
-							<!-- <p class="mb-4 text-center">Enter your email and we'll send you instructions to reset your password</p> -->
-              @if (session('status'))
-              <div class="alert alert-success align-items-center text-center" role="alert">
-                {{ session('status') }}
-              </div>
-              @endif
-              <!-- /Logo -->
-							@if($errors->first('email'))
-              <div class="alert alert-danger align-items-center text-center" role="alert">
-								{{$errors->first('email')}}
-							</div>
-							@endif
+    <!-- <div class="container-xxl"> -->
+      <div class="authentication-wrapper authentication-cover authentication-bg">
+        <div class="authentication-inner row card-body-center">
 
-              @if(!session('status'))
-              <form id="formAuthentication" class="mb-3" action="{{ route('password.email') }}" method="POST">
-                @csrf
-                <div class="mb-3">
-                  <label for="email" class="form-label">{{ __('frontstaticword.Email') }}</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    value="{{old('email')}}"
-                    maxlength="65"
-                    autofocus />
+          <!-- /Left Text -->
+          <div class="d-none d-lg-flex col-lg-6 p-0 left-bg-img">
+            <div class="auth-cover-bg d-flex justify-content-center login-text-title">
+              <!-- <img src="/images/logo/Typo_animation Login_Screen.png"> -->
+
+
+                <div class="myslider mt-5">
+                  <div class="item a">
+                    <img src="{{ url('/images/logo/Learn.png') }}">
+                  </div>
+                  <div class="item b">
+                    <img src="{{ url('/images/logo/Elevate.png') }}">
+                  </div>
+                  <div class="item c">                    
+                    <img src="{{ url('/images/logo/Succeed.png') }}">
+                  </div>
                 </div>
-                <div class="mb-4 mt-4">
-                  <button class="btn btn-primary d-grid w-100" type="submit">{{ __('frontstaticword.SendPasswordResetLink') }}</button>
+
+
+
+            </div>
+          </div>
+        <!-- /Left Text -->
+          <div class="d-flex col-12 col-lg-6 p-4  pb-sm-2 p-sm-5">
+            <div class="w-px-500 mx-auto">
+              <!-- Login -->
+              <div class="card">
+                <div class="card-body">
+                  <!-- Logo -->
+                  <div class="justify-content-center text-center">
+                    <a href="{{ route('admin.index') }}" class="gap-2">
+                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
+                      <div class="text-lms fw-bold mt-2">{{ $project_title }}</div>
+                    </a>
+                  </div>
+    							<h5 class="mb-3 pt-2 text-center">{{ __('frontstaticword.ForgotPassword') }} 🔒</h5>
+    							<!-- <p class="mb-4 text-center">Enter your email and we'll send you instructions to reset your password</p> -->
+                  @if (session('status'))
+                  <div class="alert alert-success align-items-center text-center" role="alert">
+                    {{ session('status') }}
+                  </div>
+                  @endif
+                  <!-- /Logo -->
+    							@if($errors->first('email'))
+                  <div class="alert alert-danger align-items-center text-center" role="alert">
+    								{{$errors->first('email')}}
+    							</div>
+    							@endif
+
+                  @if(!session('status'))
+                  <form id="formAuthentication" class="mb-3" action="{{ route('password.email') }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                      <label for="email" class="form-label">{{ __('frontstaticword.Email') }}</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        value="{{old('email')}}"
+                        maxlength="65"
+                        autofocus />
+                    </div>
+                    <div class="mb-4 mt-4">
+                      <button class="btn btn-primary d-grid w-100" type="submit">{{ __('frontstaticword.SendPasswordResetLink') }}</button>
+                    </div>
+                  </form>
+                  @endif
+    							<div class="text-center">
+    								<a href="{{ route('admin.index') }}">
+    									<i class="ti ti-chevron-left scaleX-n1-rtl"></i>
+    									Back to login
+    								</a>
+    							</div>
                 </div>
-              </form>
-              @endif
-							<div class="text-center">
-								<a href="{{ route('admin.index') }}">
-									<i class="ti ti-chevron-left scaleX-n1-rtl"></i>
-									Back to login
-								</a>
-							</div>
+              </div>
+
+
+              <div class="d-flex mt-5 justify-content-center log-app-icon">
+                <img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" />
+                <img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/>
+              </div>
+
+              <div class="d-flex mt-5">
+                <div class="col-4 a-lms-logo">
+                  <img src="{{ url('/images/logo/Frame_15.png') }}" />
+                </div>
+                <div class="col-1 border-righti-left"></div>
+                <div class="col-7">
+                  <small>By logging in, you agree to arivoo's <a href="javascript:void(0);" class="text-light text-decoration-underline">
+                            Terms of Use
+                        </a> &
+                        <a href="javascript:void(0);" class="text-light text-decoration-underline">
+                            Privacy Policy
+                        </a></small>
+                </div>
+              </div>
+
+
             </div>
           </div>
           <!-- /Register -->
         </div>
       </div>
-    </div>
+    <!-- </div> -->
 
     <!-- / Content -->
 
@@ -138,6 +191,8 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/bundle/popular.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-auto-focus/index.min.js")}}'></script>
+
+    <script src='{{asset(theme."assets/js/slick.min.js")}}'></script>
 
     <!-- Main JS -->
     <script src='{{asset(theme."assets/js/main.js")}}'></script>
