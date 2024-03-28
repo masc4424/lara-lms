@@ -55,7 +55,12 @@ $met = App\Setting::first();
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
 
-    
+    <style type="text/css">
+      .slick-track
+      {
+        height: 50px !important;
+      }
+    </style>
 
   </head>
 
@@ -64,7 +69,7 @@ $met = App\Setting::first();
 
     <!-- <div class="container-xxl"> -->
       <div class="authentication-wrapper authentication-cover authentication-bg">
-        <div class="authentication-inner row">
+        <div class="authentication-inner row card-body-center">
           <!-- /Left Text -->
           <div class="d-none d-lg-flex col-lg-6 p-0 left-bg-img">
             <div class="auth-cover-bg d-flex justify-content-center login-text-title">
@@ -89,7 +94,7 @@ $met = App\Setting::first();
           </div>
         <!-- /Left Text -->
           <!-- Login -->
-          <div class="d-flex col-12 col-lg-6 p-4 p-sm-5">
+          <div class="d-flex col-12 col-lg-6 p-4 pb-sm-2 p-sm-5">
             <div class="w-px-500 mx-auto">
 
                <!-- /Login card -->
@@ -191,12 +196,12 @@ $met = App\Setting::first();
               </div>
               <!-- /Login card -->
 
-              <div class="d-flex mt-4 justify-content-center log-app-icon">
+              <div class="d-flex mt-5 justify-content-center log-app-icon">
                 <img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" />
                 <img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/>
               </div>
 
-              <div class="d-flex mt-3">
+              <div class="d-flex mt-5">
                 <div class="col-4 a-lms-logo">
                   <img src="{{ url('/images/logo/Frame_15.png') }}" />
                 </div>
@@ -210,6 +215,8 @@ $met = App\Setting::first();
                         </a></small>
                 </div>
               </div>
+
+
             </div>
           </div>
           <!-- /Register -->

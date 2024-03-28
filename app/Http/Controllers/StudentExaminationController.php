@@ -838,7 +838,19 @@ class StudentExaminationController extends Controller
                     {
                         $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
                      
-                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+                       
+
+
+                        if($examination_id == 204)
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line_saffal($examination_info->examination_id,$examination_configuration_details_id,$question_set);
+                        }
+                        else
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+                        }
+                        
+
 
                         //dd($ecd_question);
                         foreach($ecd_question as $key1=>$row_val)
@@ -900,7 +912,17 @@ class StudentExaminationController extends Controller
 
             //return view('front.question_paper_template.offline_paper_word',$this->data);
 
-            return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
+
+              $this->data['paper_question_sl_no']=0;
+            
+            if($examination_id == 204){
+                return view('front.question_paper_template.offline_paper_word_satyajit_test_net',$this->data);
+            } else {
+                return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
+            }
+
+
+            
             
         }
 
