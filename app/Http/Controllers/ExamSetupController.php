@@ -72,11 +72,12 @@ class ExamSetupController extends Controller
 
     if ($request->ajax()) {
 
-
+      
       $current_datetime = date('Y-m-d H:i:s');
       $examType = $request->exam_type;
-      $examinations = ExaminationModel::leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
-      ->leftJoin('users','users.id','aet.teacher_id')
+      $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+                                      ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('users','users.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
@@ -132,10 +133,10 @@ class ExamSetupController extends Controller
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
-    // dd($examinations);
+    //dd($examinations);
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -199,15 +200,38 @@ class ExamSetupController extends Controller
                       <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
 
 
+                      if($row->is_nat_exam_format == "y"){
+                        
+                        // PDF //
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
 
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
+                        // DOC // 
 
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2 </a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
 
+                      }
+                      else
+                      {
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
 
-
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
+                      }
 
                     }
                     else if($row->off_line_examination_paper_status == 'wp')
@@ -283,16 +307,39 @@ class ExamSetupController extends Controller
                   }
                   else
                   {
-                      $btn .=   '<div class="dropdown-divider"></div>
+                  
+                      if($row->is_nat_exam_format == "y"){
+                        
+                        // PDF //
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
+
+                        // DOC // 
+
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
+
+                      } else {
+                        $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
 
-                      $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';  
-                  }
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
+                      }
 
-                  	
-
-                                       
+                  }               
 
    
                     $btn .=   '<div class="dropdown-divider"></div>

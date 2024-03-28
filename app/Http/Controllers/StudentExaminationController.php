@@ -583,23 +583,14 @@ class StudentExaminationController extends Controller
         if($type == 'off')
         {
 
-
+            
             $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
             ->where('examination_id',$examination_id)
-            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
 
-
-
-
-
-
+            
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
-
-
-
-
-
            
             $section_details = array();
             $sl_no=array();
@@ -619,7 +610,7 @@ class StudentExaminationController extends Controller
                         $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
 
 
-                        if($examination_id == 204)
+                        if($this->data['examination_info']->is_nat_exam_format == "y")
                         {
                             $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line_saffal($examination_info->examination_id,$examination_configuration_details_id,$question_set);
                         }
@@ -689,7 +680,7 @@ class StudentExaminationController extends Controller
             //dd($this->data['sl_no']);
             $this->data['paper_question_sl_no']=0;
             
-            if($examination_id == 204){
+            if($this->data['examination_info']->is_nat_exam_format == "y"){
                 return view('front.question_paper_template.offline_paper_amit',$this->data);
             } else {
                 return view('front.question_paper_template.offline_paper',$this->data);
@@ -704,7 +695,7 @@ class StudentExaminationController extends Controller
             $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
             ->where('examination_id',$examination_id)
-            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
 
 
 
@@ -792,7 +783,7 @@ class StudentExaminationController extends Controller
             $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
             $this->data['question_details'] = $question_details;
 
-            if($examination_id == 204){
+            if($this->data['examination_info']->is_nat_exam_format == "y"){
                 return view('front.question_paper_template.offline_paper_word_amit',$this->data);
             } else {
                 return view('front.question_paper_template.offline_paper_word',$this->data);
@@ -810,7 +801,7 @@ class StudentExaminationController extends Controller
             $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
             ->where('examination_id',$examination_id)
-            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
 
 
 
@@ -841,7 +832,7 @@ class StudentExaminationController extends Controller
                        
 
 
-                        if($examination_id == 204)
+                        if($this->data['examination_info']->is_nat_exam_format == "y")
                         {
                             $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line_saffal($examination_info->examination_id,$examination_configuration_details_id,$question_set);
                         }
@@ -915,7 +906,7 @@ class StudentExaminationController extends Controller
 
               $this->data['paper_question_sl_no']=0;
             
-            if($examination_id == 204){
+            if($this->data['examination_info']->is_nat_exam_format == "y"){
                 return view('front.question_paper_template.offline_paper_word_satyajit_test_net',$this->data);
             } else {
                 return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
@@ -933,7 +924,7 @@ class StudentExaminationController extends Controller
             $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
             ->where('examination_id',$examination_id)
-            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
 
             //dd( $this->data['examination_info']);
 
@@ -1030,7 +1021,7 @@ class StudentExaminationController extends Controller
             $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
             $this->data['question_details'] = $question_details;
 
-            if($examination_id == 204){
+            if($this->data['examination_info']->is_nat_exam_format == "y"){
                 return view('front.question_paper_template.offline_paper_pre_view_amit',$this->data);
             } else {
                 return view('front.question_paper_template.offline_paper_pre_view',$this->data);
@@ -1043,7 +1034,7 @@ class StudentExaminationController extends Controller
             $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
             ->where('examination_id',$examination_id)
-            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
 
          
 
