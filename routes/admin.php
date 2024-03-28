@@ -30,7 +30,7 @@ Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
 
 
-Route::any('/question-paper/{id}/{type}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
+Route::any('/question-paper/{id}/{type}/{question_set?}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
 
 Route::any('/question-paper_sl/{off_line_question_sl_id}','StudentExaminationController@questionPaperTemplateSlEdit')->name('myexams.questionPaperTemplateSlEdit');
 Route::any('/question-paper_label/{off_line_question_lebel_id}','StudentExaminationController@questionPaperTemplateLabelEdit')->name('myexams.questionPaperTemplateLabelEdit');
