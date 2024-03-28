@@ -61,7 +61,7 @@ $met = App\Setting::first();
 
     <!-- <div class="container-xxl"> -->
       <div class="authentication-wrapper authentication-cover authentication-bg">
-        <div class="authentication-inner row card-body-center">
+        <div class="authentication-inner row">
 
           <!-- /Left Text -->
           <div class="d-none d-lg-flex col-lg-6 p-0 left-bg-img">
@@ -86,8 +86,8 @@ $met = App\Setting::first();
             </div>
           </div>
         <!-- /Left Text -->
-          <div class="d-flex col-12 col-lg-6 p-4  pb-sm-2 p-sm-5">
-            <div class="w-px-500 mx-auto">
+          <div class="d-flex col-12 col-lg-6 p-4  pb-sm-2 p-sm-5 align-self-center">
+            <div class="w-px-500 mx-auto pt-5">
               <!-- Login -->
               <div class="card">
                 <div class="card-body">
