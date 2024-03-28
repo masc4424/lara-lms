@@ -38,7 +38,7 @@ class HomeController extends BaseController
 			$this->data = [
 				'projectTitle' => $defaultSettings->project_title,
 				'copyRightText' => $defaultSettings->cpy_txt,
-				'clientLogo' => (!empty($clientInfo->logo_2)) ? URL::to('').AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
+				'clientLogo' => (!empty($clientInfo->logo_2) && file_exists(AWS_PATH.'/client_logo/'.$clientInfo->logo_2)) ? URL::to('').AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
 				'defaultLogo' => (!empty($defaultSettings->logo) && file_exists(public_path().'/images/logo/'.$defaultSettings->logo)) ? URL::to('').'/images/logo/'.$defaultSettings->logo : NULL
 			];
 			return $this->sendResponse($this->data,'', 'array');

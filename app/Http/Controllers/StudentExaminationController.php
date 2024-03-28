@@ -575,7 +575,7 @@ class StudentExaminationController extends Controller
         return view('front.exam_result_satyajit',$this->data); 
     }
 
-    public function questionPaperTemplate(Request $request,$examination_id,$type)
+    public function questionPaperTemplate(Request $request,$examination_id,$type,$question_set=null)
     {
 
 
@@ -597,6 +597,9 @@ class StudentExaminationController extends Controller
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 
 
+
+
+
            
             $section_details = array();
             $sl_no=array();
@@ -614,8 +617,17 @@ class StudentExaminationController extends Controller
                     if(isset($examination_question_groups_val->examination_configuration_details_id))
                     {
                         $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
-                     
-                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+
+
+                        if($examination_id == 204)
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line_saffal($examination_info->examination_id,$examination_configuration_details_id,$question_set);
+                        }
+                        else
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+                        }
+                        
 
                         //dd($ecd_question);
                         foreach($ecd_question as $key1=>$row_val)
@@ -674,8 +686,15 @@ class StudentExaminationController extends Controller
             $this->data['sl_no']=$sl_no;
             $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
             $this->data['question_details'] = $question_details;
-
-            return view('front.question_paper_template.offline_paper',$this->data);
+            //dd($this->data['sl_no']);
+            $this->data['paper_question_sl_no']=0;
+            
+            if($examination_id == 204){
+                return view('front.question_paper_template.offline_paper_amit',$this->data);
+            } else {
+                return view('front.question_paper_template.offline_paper',$this->data);
+            }
+            
             
         }
         else if($type == 'doc')
@@ -773,7 +792,11 @@ class StudentExaminationController extends Controller
             $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
             $this->data['question_details'] = $question_details;
 
-            return view('front.question_paper_template.offline_paper_word',$this->data);
+            if($examination_id == 204){
+                return view('front.question_paper_template.offline_paper_word_amit',$this->data);
+            } else {
+                return view('front.question_paper_template.offline_paper_word',$this->data);
+            }
 
             //return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
             
@@ -815,7 +838,19 @@ class StudentExaminationController extends Controller
                     {
                         $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
                      
-                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+                       
+
+
+                        if($examination_id == 204)
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line_saffal($examination_info->examination_id,$examination_configuration_details_id,$question_set);
+                        }
+                        else
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+                        }
+                        
+
 
                         //dd($ecd_question);
                         foreach($ecd_question as $key1=>$row_val)
@@ -877,7 +912,17 @@ class StudentExaminationController extends Controller
 
             //return view('front.question_paper_template.offline_paper_word',$this->data);
 
-            return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
+
+              $this->data['paper_question_sl_no']=0;
+            
+            if($examination_id == 204){
+                return view('front.question_paper_template.offline_paper_word_satyajit_test_net',$this->data);
+            } else {
+                return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
+            }
+
+
+            
             
         }
 
@@ -911,13 +956,18 @@ class StudentExaminationController extends Controller
             if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
             {
 
+
                 foreach($examination_question_groups as $key => $examination_question_groups_val)
                 {
-                    
+                
+
                     $section_details[$key]= $examination_question_groups_val;
 
                     if(isset($examination_question_groups_val->examination_configuration_details_id))
                     {
+
+
+
                         $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
 
                         //dd($examination_info->examination_id,$examination_configuration_details_id);
@@ -929,7 +979,7 @@ class StudentExaminationController extends Controller
                         {
 
 
-                            //dd($row_val);
+                           
                             
                             $sl_no[$key][$row_val->off_line_question_sl_id] = [
                             'sl_no'=>$row_val->sl_no,
@@ -975,10 +1025,16 @@ class StudentExaminationController extends Controller
 
             $this->data['section_details']=$section_details;
             $this->data['sl_no']=$sl_no;
+
+            //dd($this->data['sl_no']);
             $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
             $this->data['question_details'] = $question_details;
 
-            return view('front.question_paper_template.offline_paper_pre_view',$this->data);
+            if($examination_id == 204){
+                return view('front.question_paper_template.offline_paper_pre_view_amit',$this->data);
+            } else {
+                return view('front.question_paper_template.offline_paper_pre_view',$this->data);
+            }
             
         }
 
