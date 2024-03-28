@@ -10047,6 +10047,8 @@ span.answer.ml-2 {
 <body>
 	
 
+
+
 <div class="container">
 	<div id="exportContent">
 
@@ -10066,137 +10068,34 @@ span.answer.ml-2 {
 						@if($question_new_val['question_sl_txt'])
 					
 
-						<table width="100%">
-							<tr>
-								
-								<td width="80%" style="vertical-align:top; text-align:left">
-									<strong>{!! $question_new_val['question_sl_txt'] !!}</strong>
-								</td>
-								<td width="20%" style="vertical-align:top; text-align:right">
-									<span>{!! $question_new_val['marks_division'] !!}</span>
-									
-								</td>
-							</tr>
-						</table>
+					
 
 						@endif
 						
 
 						@foreach($off_line_question_lebel_id[$key][$key1] as $key2=>$off_line_question_lebel_id_val)
 
-							@if($off_line_question_lebel_id_val['add_on_opt'])
+					
 
-
-							<b><center><p>{{$off_line_question_lebel_id_val['add_on_opt']}}</p></center></b>
-							@endif
-
-							@if($off_line_question_lebel_id_val['lebel_txt'])
+							
 
 
 
 
-								<table width="100%">
-									<tr>
-										
-										<td width="80%" style="vertical-align:top; text-align:left">
-											<strong>{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</strong></span>
-										</td>
-										<td width="20%" style="vertical-align:top; text-align:right">
-											<span>{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}</span>
+							@foreach($question_details[$key][$key1][$key2] as $key3=>$question)
+
+							@php
+
+							$paper_question_sl_no =$paper_question_sl_no+1;
+
+							@endphp
 											
-										</td>
-									</tr>
-								</table>
+							<div class="question-container" @if($off_line_question_lebel_id_val['contain']) style="margin-left:20px" @endif>
 
-
-						   @endif
-
-							@if($off_line_question_lebel_id_val['contain'])
-						
-
-							<table width="100%">
-								<tr>
-									
-									<td width="10%" style="vertical-align:top; text-align:left">
-										
-									</td>
-									<td width="80%" style="vertical-align:top; text-align:left">
-										<span>{!! $off_line_question_lebel_id_val['contain'] !!}</span>
-										
-									</td>
-								</tr>
-							</table>
-
-
-							@endif
-
-
-
-							<div class="q-wrapper" style="display: flex;">
-								<div class="lft-col" style="flex: 1;">
-
-									@php
-
-
-									if(count($question_details[$key][$key1][$key2]) == 35)
-									{
-										$div_val = 18;
-									}
-									else
-									{
-										$div_val = 8;
-									}
-
-
-
-
-									@endphp
-
-
-
-
-
-										@foreach($question_details[$key][$key1][$key2] as $key3=>$question)
-											@if($key3 < $div_val)
-
-											@php
-
-											$paper_question_sl_no =$paper_question_sl_no+1;
-
-											@endphp
-
-
-
-												
-											<div class="question-container" >
-
-												@include('front.question_paper_template.questions_off_line_word_amit', [$question]) 	
-												
-											</div>
-											@endif
-										@endforeach
-
-								</div>
-								<div class="rht-col" style="flex: 1;">
-										@foreach($question_details[$key][$key1][$key2] as $key3=>$question)
-												@if($key3 >= $div_val)
-
-											@php
-
-											$paper_question_sl_no =$paper_question_sl_no+1;
-
-											@endphp
-
-												<div class="question-container">
-
-													@include('front.question_paper_template.questions_off_line_word_amit', [$question]) 	
-													
-												</div>
-												@endif
-										@endforeach
-								</div>
-
+								@include('front.question_paper_template.questions_off_line_word_amit', [$question])  	
+								<p>&nbsp;&nbsp;</p>
 							</div>
+							@endforeach
 						@endforeach
 					@endforeach
 				
@@ -10206,10 +10105,12 @@ span.answer.ml-2 {
 		</div>
 	</div>
 	</div>
-	<button class="btn btn-primary mt-3 waves-effect waves-light float-right print-button" id="print_button">
+	<button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
 		Print Question
 	</button>
 </div>
+
+
     <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
 <script type="text/javascript">
 

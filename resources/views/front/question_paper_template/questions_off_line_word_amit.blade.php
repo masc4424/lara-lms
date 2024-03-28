@@ -4,23 +4,11 @@ use App\common\Utils;
 
 @endphp
 
-<table width="100%">
-	<tr>
-		<td width="5%" style="vertical-align:top; text-align:left">
-			<b>{{$paper_question_sl_no}}.</b>
-		</td>
-		<td width="95%" style="vertical-align:top; text-align:left; padding-left:10px;">
-			{!!   $question->question_txt !!}
-		</td>
+
+<b>{{$paper_question_sl_no}}.</b> {!!   $question->question_txt !!}
 		
-	</tr>
-</table>
 <br>
-<table width="100%">
-	<tr>
-		<td width="5%" style="vertical-align:top; text-align:left">
-		</td>
-		<td width="95%" style="vertical-align:top; text-align:left">
+
 
 
 
@@ -32,7 +20,7 @@ use App\common\Utils;
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
 			@if($question->$option_id)
 				
-				<span class="answer {{strpos($question->$option_value, '<table') !== false ?  'table_coustom' : 'ml-2'}} ">{{$i}}) @if(strpos($question->$option_value, "<table") !== false)  &nbsp;&nbsp;&nbsp @endif {!! Utils::lastRemovePTag(str_replace(["<p>","</p>"],["",""], 
+				<span class=" {{strpos($question->$option_value, '<table') !== false ?  'table_coustom' : 'ml-2'}} ">{{$i}}) @if(strpos($question->$option_value, "<table") !== false)  &nbsp;&nbsp;&nbsp @endif {!! Utils::lastRemovePTag(str_replace(["<p>","</p>"],["",""], 
                       $question->$option_value )) !!} </span>
 
 				
@@ -43,6 +31,3 @@ use App\common\Utils;
 	@break
 	
 @endswitch
-</td>
-	</tr>
-</table>

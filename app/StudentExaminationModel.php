@@ -796,6 +796,7 @@ class StudentExaminationModel extends Model
 		pc.paragraph_contain_id = atq.paragraph_contain_id
 
 		WHERE e.examination_id = $examination_id and ecd.examination_configuration_details_id = $examination_configuration_details_id
+
 		GROUP BY
 		ateq.question_id
 		/*
@@ -807,12 +808,15 @@ class StudentExaminationModel extends Model
 		,legth_off_line_question_sl
 		,off_line_question_sl ASC
 		*/
+
 		ORDER BY
 		ecd.examination_configuration_details_id,
 
 		sl_no,
 		lebel_order_no,
-		CASE WHEN ateq.position_order is null then ateq.examination_question_id else ateq.position_order END ASC;
+		CASE WHEN ateq.position_order is null then ateq.examination_question_id else ateq.position_order END ASC 
+		-- limit 1
+		;
 
 		";
 
