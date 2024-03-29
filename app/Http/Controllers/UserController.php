@@ -1206,6 +1206,9 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
     $user_type = Auth::user()->user_type;
+
+    $suppot_user_type = Auth::user()->suppot_user_type;
+
     $client_id = Auth::user()->client_id;
     if($request->isMethod('post')) 
     {
@@ -1224,14 +1227,26 @@ class UserController extends Controller
             'last_login_role' => $role_name->name,
           );
         } else {
+
+          
+
           $role_id = $request->role_id;
 
 
           $role_name = RoleModel::select('name')->where('id', $role_id)->first();
+
           $input = array(
             'last_login_auth_struct' => $struct_id,
-            'last_login_role' => $role_name->name,
+            'last_login_role' => $role_name ? $role_name->name : Auth::user()->client_id,
           );
+
+          if($user_type == "c" || $suppot_user_type == "c")
+          {
+
+
+            $input['suppot_user_type']="c";
+          }
+
 
           /*check role nature*/
           if(RoleModel::where('id',$request->role_id)->where('student_specific','y')->count())
@@ -1244,17 +1259,24 @@ class UserController extends Controller
           }
           else
           {
-             $input['user_type'] = 'op';
+
+            
+            $input['user_type'] = 'op';
+           
+          
           }
 
 
 
         }
+        //print_r($input);
+        //die;
         $isUpdate = $user->update($input);
 
         if($isUpdate)
         {
           DB::commit();
+         
 
           DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');
 
@@ -1273,7 +1295,7 @@ class UserController extends Controller
         return back();
       }
     } else {
-          if($user_type == "c"){
+          if($user_type == "c" || $suppot_user_type == "c"){
              $sql = 'SELECT
                   t1.*,
                   `cr`.`role_name`,
