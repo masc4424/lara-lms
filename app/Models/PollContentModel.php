@@ -35,7 +35,7 @@ class PollContentModel extends Model
 
 		$details_sql = $sub_sql.' '." FROM `adm_mst_poll_content` AS pc 
                                   JOIN `adm_tran_question` AS atq on pc.content_ref_id = atq.question_id 
-                                  LEFT JOIN `adm_tran_question_option` as tqo on pc.content_ref_id = tqo.question_id 
+                                  LEFT JOIN `adm_tran_question_option` as tqo on pc.content_ref_id = tqo.question_id
                                   WHERE pc.poll_settings_id=".$poll_settings_id."
                                   GROUP BY pc.content_ref_id 
                                   ORDER BY pc.sequence_number asc";
