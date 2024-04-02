@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.Email').' '. __('adminstaticword.Management'))
+@section('title', __('adminstaticword.Manual').' '. __('adminstaticword.Notifications'))
 @section('body')
 
 @if(Session::has('success'))
@@ -36,15 +36,23 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
       <div class="col-md-4">
-       <h5 class="card-header">Automated Notifications</h5>
+       <h5 class="card-header">{{ __('adminstaticword.Manual') }} {{ __('adminstaticword.Notifications') }}</h5>
       </div>
       <div class="create-button2">
         
-      {{--  @if(permissionCheck(['holiday_create'])) --}}
-        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('holiday.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Holiday') }}">
-          <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Add').' '.__('adminstaticword.Event') }}
+        <a href="javascript:void(0);" class="btn bg-label-primary waves-effect waves-light form-open" data-action="" data-title="{{ __('adminstaticword.Add').' '.__('adminstaticword.Email') }}">
+          <i class="ti ti-mail-opened me-1"></i>{{ __('adminstaticword.Add').' '.__('adminstaticword.Email') }}
         </a>
-      {{--  @endif --}}
+
+        <a href="javascript:void(0);" class="btn bg-label-primary waves-effect waves-light form-open" data-action="#" data-title="{{ __('adminstaticword.Add').' '.__('adminstaticword.Sms') }}">
+          <i class="ti ti-message-2 me-1"></i>{{ __('adminstaticword.Add').' '.__('adminstaticword.Sms') }}
+        </a>
+
+        <a href="javascript:void(0);" class="btn bg-label-primary waves-effect waves-light form-open" data-action="" data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.PushNotification') }}">
+          <i class="ti ti-speakerphone me-1"></i>
+          {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Announcement') }}
+        </a>
+
 
       </div>
     </div>
@@ -100,15 +108,17 @@
     <table class="datatables-ajax1 table">
       <thead>
         <tr>
-          <th>{{ __('adminstaticword.Event') }}</th>
-          <th>{{ __('adminstaticword.Subject') }}</th>          
-          <th>{{ __('adminstaticword.Type') }}</th>
+          <th>{{ __('adminstaticword.Title') }}</th>
+          <th>{{ __('adminstaticword.Type') }}</th>          
+          <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.On') }}</th>
+          <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.Seen') }} {{ __('adminstaticword.By') }}</th>
           <th>{{ __('adminstaticword.Action') }}</th>        
         </tr>
       </thead>
       <body>
         <tr>
-          <td>test</td><td>test</td><td>test</td><td>test</td>
+          <td>test</td><td>test</td><td>test</td><td>test</td><td>test</td><td>test</td>
         </tr>
       </body>
     </table>
@@ -131,7 +141,7 @@
 @section('scripts')
 <script>
 var page = "{{__('adminstaticword.Email').' '. __('adminstaticword.Management')}}",
-    ajaxUrl = "{{route('emailmanagement.index')}}",
+    ajaxUrl = "{{route('emailmanagement.list_automated_notification')}}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/email_management.js?v=".time())}}'></script>

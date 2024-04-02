@@ -930,7 +930,21 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         /*//////////////////// Email Management //////////////////////*/
         Route::prefix('email-management')->group(function (){
-            Route::any('/', 'EmailManagementController@index')->name('emailmanagement.index');
+            Route::any('/', 'EmailManagementController@list_automated_notification')->name('emailmanagement.list_automated_notification');
+            Route::any('/add_automated_notification', 'EmailManagementController@add_automated_notification')->name('emailmanagement.add_automated_notification');
+            Route::any('/add_sms_notification', 'EmailManagementController@add_sms_notification')->name('emailmanagement.add_sms_notification');
+            Route::any('/add_push_notification', 'EmailManagementController@add_push_notification')->name('emailmanagement.add_push_notification');
+
+            Route::any('/list_manual_notification', 'EmailManagementController@list_manual_notification')->name('emailmanagement.list_manual_notification');
+            Route::any('/add_email_manual_notification', 'EmailManagementController@add_email_manual_notification')->name('emailmanagement.add_email_manual_notification');
+
+            Route::any('/specific_users', 'EmailManagementController@specific_users')->name('emailmanagement.specific_users');
+
+            Route::any('/add_sms_manual_notification', 'EmailManagementController@add_sms_manual_notification')->name('emailmanagement.add_sms_manual_notification');
+
+            Route::any('/add_announcement_manual_notification', 'EmailManagementController@add_announcement_manual_notification')->name('emailmanagement.add_announcement_manual_notification');
+
+            Route::any('/specific_users_filter_dd', 'EmailManagementController@specific_users_filter_dd')->name('emailmanagement.specific_users_filter_dd');
         });
         /*//////////////////// Poll //////////////////////*/
         
