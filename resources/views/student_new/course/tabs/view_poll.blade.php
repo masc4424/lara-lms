@@ -21,18 +21,40 @@
                   <p class="mt-4">Select any one of the following-  </p>
                   <div class="w-100">
                     @for($i=1;$i<=$question->maxoption;$i++)
-                    @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; @endphp
+                    @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $option_checked = 'option_checked_'.$i; $option_total = 'option_total_'.$i; @endphp
                     <div class="plan-statistics mt-3">
                       <div class="d-flex justify-content-between">
                         <div class="form-check">
-                          <input class="form-check-input answer-option" type="radio" value="{{$question->$option_id}}" name="answer_option[{{$question->poll_content_id}}]" id="pollAns{{$question->$option_id}}">
+                          <input class="form-check-input answer-option" type="radio" value="{{$question->$option_id}}" name="answer_option[{{$question->poll_content_id}}]" id="pollAns{{$question->$option_id}}" @if($question->$option_checked) checked="checked" @endif>
                           <label class="form-check-label" for="pollAns{{$question->$option_id}}"> {{$question->$option_value}} </label>
                         </div>
-                        <h6 class="mb-2">0</h6>
+                        <h6 class="mb-1">
+                          <div class="d-flex align-items-center avatar-group">
+                            <div class="avatar">
+                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
+                            </div>
+                            <div class="avatar">
+                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
+                            </div>
+                            <div class="avatar">
+                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
+                            </div>
+                            <div class="avatar">
+                              <span class="avatar-initial rounded-circle pull-up" data-bs-toggle="tooltip1" data-bs-placement="bottom" data-bs-original-title="3 more">{{($question->$option_total) ? $question->$option_total : 0}}</span>
+                            </div>
+                          </div>
+                        </h6>
                       </div>
-                      <div class="progress mt-1">
-                        <div class="progress-bar w-75" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
-                      </div>              
+                      @if($total_students_by_course>0 && $question->$option_total)
+                        @php $votePercentage = round(($question->$option_total*100)/$total_students_by_course); @endphp
+                        <div class="progress">
+                          <div class="progress-bar" role="progressbar" aria-valuenow="{{$votePercentage}}" aria-valuemin="0" aria-valuemax="100" style="width:{{$votePercentage}}%"></div>
+                        </div>
+                      @else
+                        <div class="progress">
+                          <div class="progress-bar w-0" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                      @endif              
                     </div>
                     @endfor
                   </div>
@@ -41,18 +63,40 @@
                   <p class="mt-4">Select one or more options- </p>
                   <div class="w-100">
                     @for($i=1;$i<=$question->maxoption;$i++)
-                    @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; @endphp
+                    @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $option_checked = 'option_checked_'.$i; $option_total = 'option_total_'.$i; @endphp
                     <div class="plan-statistics mt-3">
                       <div class="d-flex justify-content-between">
                         <div class="form-check">
-                          <input class="form-check-input answer-option" type="checkbox" value="{{$question->$option_id}}" name="answer_option[{{$question->poll_content_id}}][]" id="pollAns{{$question->$option_id}}">
+                          <input class="form-check-input answer-option" type="checkbox" value="{{$question->$option_id}}" name="answer_option[{{$question->poll_content_id}}][]" id="pollAns{{$question->$option_id}}" @if($question->$option_checked) checked="checked" @endif>
                           <label class="form-check-label" for="pollAns{{$question->$option_id}}"> {{$question->$option_value}} </label>
                         </div>
-                        <h6 class="mb-2">0</h6>
+                        <h6 class="mb-1">
+                          <div class="d-flex align-items-center avatar-group">
+                            <!-- <div class="avatar">
+                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
+                            </div>
+                            <div class="avatar">
+                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
+                            </div>
+                            <div class="avatar">
+                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
+                            </div> -->
+                            <div class="avatar">
+                              <span class="avatar-initial rounded-circle pull-up" data-bs-toggle="tooltip1" data-bs-placement="bottom" data-bs-original-title="3 more">{{($question->$option_total) ? $question->$option_total : 0}}</span>
+                            </div>
+                          </div>
+                        </h6>
                       </div>
-                      <div class="progress mt-1">
-                        <div class="progress-bar w-75" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
-                      </div>              
+                      @if($total_students_by_course>0 && $question->$option_total)
+                        @php $votePercentage = round(($question->$option_total*100)/$total_students_by_course); @endphp
+                        <div class="progress">
+                          <div class="progress-bar" role="progressbar" aria-valuenow="{{$votePercentage}}" aria-valuemin="0" aria-valuemax="100" style="width:{{$votePercentage}}%"></div>
+                        </div>
+                      @else
+                        <div class="progress">
+                          <div class="progress-bar w-0" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                      @endif              
                     </div>
                     @endfor
                   </div>

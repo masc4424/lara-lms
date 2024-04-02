@@ -36,6 +36,10 @@ body {
     max-width: 1250px;
 }
 
+.table td p {
+	margin-bottom:0px !important;
+}
+
 @media print {
     .pagebreak {
         clear: both;
@@ -101,7 +105,7 @@ body {
 					<tbody>
 						@foreach($value1['result_details'] as $key=>$value)
 						<tr>
-							<td @if($key%2!=0) style="background-color:#d5fffe !important;" @endif>{{$value->group_name ? $value->group_name : $value->configuration_name}}</td>
+							<td @if($key%2!=0) style="background-color:#d5fffe !important;" @endif>{!!$value->group_name ? $value->group_name : $value->configuration_name!!}</td>
 							<td @if($key%2!=0) style="background-color:#d5fffe !important;" @endif><b>{{$value->get_marks}}/</b>{{$value->total_marks}}</td>
 							<td @if($key%2!=0) style="background-color:#d5fffe !important;" @endif><b>{{$value->get_correct}}/</b>{{$value->total_question}}</td>
 							<td @if($key%2!=0) style="background-color:#d5fffe !important;" @endif><b>{{$value->get_incorrect}}/</b>{{$value->total_question}}</td>

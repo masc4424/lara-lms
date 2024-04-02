@@ -305,7 +305,7 @@
 
                         <div class="col-xl-12 col-md-12 col-12 mt-3 mb-4">    
                           <div class="float-end">
-                            <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.add_feedback',[$per_info->assign_exam_teacher_student_id,$value->question_id])}}" data-title="{!! $value->question_txt !!}">ADD A FEEDBACK</button>
+                            <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.add_feedback',[$per_info->assign_exam_teacher_student_id,$value->question_id])}}" data-title="">ADD A FEEDBACK</button>
                             <button type="button" class="btn btn-warning waves-effect waves-light">VIEW RUBRIC</button>
                           </div>
                           <div class="clearfix"></div>

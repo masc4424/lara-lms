@@ -15,6 +15,7 @@ use App\CourseStructureModel;
 use App\CourseStructureContentSessionModel;
 use App\CourseStudentPerformanceModel;
 use App\MediaTypeModel;
+use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 
@@ -307,6 +308,8 @@ class CourseContentController extends Controller
 
   public function view_content(Request $request, $id, $cid)
   {
+    $userId = Auth::user()->id;
+    $clientId = Auth::user()->client_id;
     $course_structure_content_session_id = $cid;
     $get_media_title = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                         ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
@@ -376,11 +379,12 @@ class CourseContentController extends Controller
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($this->data['row']->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 's');
     if($get_media_title->code == 'poll')
     {
+      $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();
       $pollSettings = PollSettingsModel::where('poll_settings_id',$course_structure_content_session->media_content)->first();
-      $this->data['pollQuestions'] = PollContentModel::getPollQuestions($course_structure_content_session->media_content);
+      $this->data['pollQuestions'] = PollContentModel::getPollVoting($course_structure_content_session->media_content,$userId);
+      //dd($this->data['pollQuestions']);
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
       $this->data['custom_js'] = 'poll_response.js';
-      //dd($this->data['pollQuestions']);
       $this->data['tab_content'] = view(view_student.'.course.tabs.view_poll', $this->data)->render();
     }
     else
