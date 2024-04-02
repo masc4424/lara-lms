@@ -181,6 +181,15 @@ input::-ms-reveal, input::-ms-clear {
   border:1px solid #cccc;
 }
 
+.poll-question {
+  display: none;
+}
+
+.poll-question.active {
+  display: block;
+}
+
+
 
 @media print {
   #hidden-print-div 

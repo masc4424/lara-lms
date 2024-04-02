@@ -15,8 +15,9 @@ use App\CourseStructureModel;
 use App\CourseStructureContentSessionModel;
 use App\CourseStudentPerformanceModel;
 use App\MediaTypeModel;
-
-
+use App\CourseStudentModel;
+use App\Models\PollSettingsModel;
+use App\Models\PollContentModel;
 
 
 class CourseContentController extends Controller
@@ -307,95 +308,90 @@ class CourseContentController extends Controller
 
   public function view_content(Request $request, $id, $cid)
   {
-      $course_structure_content_session_id = $cid;
-
-      $get_media_title = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                          ->where('course_structure_content_session_id', '=' ,$course_structure_content_session_id)
-                          ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
-
-                          // echo "<pre>";
-                          // print_r($get_media_title);
-                          // echo "</pre>";
-
-                          //dd($get_media_title);
-
-    
-
-    
-    
-    //dd('123');
+    $userId = Auth::user()->id;
+    $clientId = Auth::user()->client_id;
+    $course_structure_content_session_id = $cid;
+    $get_media_title = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                        ->where('course_structure_content_session_id', '=' ,$course_structure_content_session_id)
+                        ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
     //Add Performance Data to CourseStudentPerformance Table
     CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
-    
+    if($get_media_title->code == 'link')
+    {
+      $this->data['row'] = Course::find($id);
+      $this->data['id']=$id;
+      $this->data['media_content_url'] = $get_media_title->media_content;
+      $this->data['title'] = __('adminstaticword.Contents');
+      return view(view_student.'.course.form_viewlink', $this->data);
+    }
+    else if($get_media_title->code == 'quiz' || $get_media_title->code == 'assignment'){
+      return redirect()->route('myexams.preprocessing',['exam',$get_media_title->media_path]);
+    }
+    else
+    {
+      //View Content
+      $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+      ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+      ->where('course_structure_content_session_id', '=' ,$cid)
+      ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
 
-      //dd($id, $cid);
-
-      if($get_media_title->code == 'link')
-      {
-        $this->data['row'] = Course::find($id);
-        $this->data['id']=$id;
-        $this->data['media_content_url'] = $get_media_title->media_content;
-        $this->data['title'] = __('adminstaticword.Contents');
-    
-        return view(view_student.'.course.form_viewlink', $this->data);
+      $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
+      
+      $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+      ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+      ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+      ->where('adm_tran_course_structure.course_id', '=' ,$id)
+      ->get(
+        [
+          'adm_tran_course_structure_content_session.course_structure_content_session_id',
+          'adm_tran_course_structure_content_session.course_structure_id',
+          'adm_tran_course_content.media_type_id',
+          'adm_tran_course_content.media_title',
+          'adm_mst_media_type.icon'
+        ]);
+      $parent_course_structure_id = $structure->parent_course_structure_id;
+      $structure_hierarchy[] = $structure->course_structure_id;
+      while($parent_course_structure_id>0) {
+        $temp_structure = CourseStructureModel::find($parent_course_structure_id);
+        $parent_course_structure_id = $temp_structure->parent_course_structure_id;
+        $structure_hierarchy[] = $temp_structure->course_structure_id;
       }
-      else if($get_media_title->code == 'Quiz' || $get_media_title->code == 'Assignment'){
-        
-        return redirect()->route('myexams.preprocessing',['exam',$get_media_title->media_path]);
-
-      }
-      else
-      {
-        //View Content
-        $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-        ->where('course_structure_content_session_id', '=' ,$cid)
-        ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
-
-        $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
-        $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
-        ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-        ->where('adm_tran_course_structure.course_id', '=' ,$id)
-        ->get(
-          [
-            'adm_tran_course_structure_content_session.course_structure_content_session_id',
-            'adm_tran_course_structure_content_session.course_structure_id',
-            'adm_tran_course_content.media_type_id',
-            'adm_tran_course_content.media_title',
-            'adm_mst_media_type.icon'
-          ]);
-        $parent_course_structure_id = $structure->parent_course_structure_id;
-        $structure_hierarchy[] = $structure->course_structure_id;
-        while($parent_course_structure_id>0) {
-          $temp_structure = CourseStructureModel::find($parent_course_structure_id);
-          $parent_course_structure_id = $temp_structure->parent_course_structure_id;
-          $structure_hierarchy[] = $temp_structure->course_structure_id;
-        }
-        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
-        ->where('course_id', '=' ,$id)
-        ->get(
-              [
-                'adm_tran_course_structure.course_structure_id',
-                'adm_tran_course_structure.course_template_id',
-                'adm_tran_course_template.parent_course_template_id',
-                'adm_tran_course_structure.course_id',
-                'adm_tran_course_structure.parent_course_structure_id',
-                'adm_tran_course_structure.title',
-                'adm_tran_course_structure.is_active',
-                'adm_tran_course_template.is_leaf_node',
-              ]
-            );
+      $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
+      ->where('course_id', '=' ,$id)
+      ->get(
+        [
+          'adm_tran_course_structure.course_structure_id',
+          'adm_tran_course_structure.course_template_id',
+          'adm_tran_course_template.parent_course_template_id',
+          'adm_tran_course_structure.course_id',
+          'adm_tran_course_structure.parent_course_structure_id',
+          'adm_tran_course_structure.title',
+          'adm_tran_course_structure.is_active',
+          'adm_tran_course_template.is_leaf_node',
+        ]
+      );
     }    
     $this->data['row'] = Course::find($id);
     $this->data['title'] = __('adminstaticword.Contents');
     $this->data['course'] = Course::find($structure->course_id);
     $this->data['course_structure_content_session'] = $course_structure_content_session;
-    $this->data['custom_js'] = 'course_contents1.js';
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($this->data['row']->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 's');
-    $this->data['tab_content'] = view(view_student.'.course.tabs.view_content', $this->data)->render();
+    if($get_media_title->code == 'poll')
+    {
+      $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();
+      $pollSettings = PollSettingsModel::where('poll_settings_id',$course_structure_content_session->media_content)->first();
+      $this->data['pollQuestions'] = PollContentModel::getPollVoting($course_structure_content_session->media_content,$userId);
+      //dd($this->data['pollQuestions']);
+      $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
+      $this->data['custom_js'] = 'poll_response.js';
+      $this->data['tab_content'] = view(view_student.'.course.tabs.view_poll', $this->data)->render();
+    }
+    else
+    {
+      $this->data['custom_js'] = 'course_contents1.js';
+      $this->data['tab_content'] = view(view_student.'.course.tabs.view_content', $this->data)->render();
+    }
     return view(view_student.'.course.form', $this->data);
   }
-
 }

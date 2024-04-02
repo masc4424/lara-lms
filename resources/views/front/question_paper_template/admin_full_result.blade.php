@@ -38,6 +38,10 @@ body {
     max-width: 1250px;
 }
 
+.table td p {
+	margin-bottom:0px !important;
+}
+
 </style>
 
 
@@ -68,7 +72,10 @@ body {
 					@else
 					<a href="{{ route('myexams.show') }}">
 					@endif
+					<img src="{{ asset('images/logo/rice_education.png') }}" class="img-fluid" alt="logo"> &nbsp;
+
 					<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
+					
 					</a>
 				</div>
 				<div class="my-1"><strong>{{$examination_info->name}}</strong></div>
@@ -134,7 +141,7 @@ body {
 					      <tbody>
 		              @foreach($value1['result_details'] as $key=>$value)
 		              <tr>
-		              <td>{{$value->group_name ? $value->group_name : $value->configuration_name}}</td>
+		              <td>{!!$value->group_name ? $value->group_name : $value->configuration_name!!}</td>
 		              <td><b>{{$value->get_marks}}/</b>{{$value->total_marks}}</td>
 		              <td><b>{{$value->get_correct}}/</b>{{$value->total_question}}</td>
 		              <td><b>{{$value->get_incorrect}}/</b>{{$value->total_question}}</td>

@@ -35,19 +35,14 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-      <div class="col-md-2">
-        <!-- <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-          <option value="">Sort By</option>
-          <option value="id_desc">Relevance</option>
-          <option value="date_asc">Date (Old to Recent)</option>
-          <option value="date_desc">Date (Recent to Old)</option>
-        </select> -->
+      <div class="col-md-4">
+       <h5 class="card-header">Automated Notifications</h5>
       </div>
       <div class="create-button2">
         
       {{--  @if(permissionCheck(['holiday_create'])) --}}
         <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('holiday.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Holiday') }}">
-          <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Add').' '.__('adminstaticword.Email') }}
+          <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Add').' '.__('adminstaticword.Event') }}
         </a>
       {{--  @endif --}}
 
@@ -55,13 +50,8 @@
     </div>
   </div>
 </div>
-
+{{--
 <div class="row g-2 mb-2">
-  <!-- <div class="col-md-2 mb-2">
-    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
-    </button>
-  </div> -->
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
@@ -104,20 +94,23 @@
     </div>
   </div>
 </div>
-
+--}}
 <div class="card">
   <div class="card-datatable table-responsive">
-    <table class="datatables-ajax table">
+    <table class="datatables-ajax1 table">
       <thead>
         <tr>
-          <th></th>
-          <th>{{ __('adminstaticword.Subject') }}</th>
           <th>{{ __('adminstaticword.Event') }}</th>
-          <th>{{ __('adminstaticword.Email') }} {{ __('adminstaticword.Form') }}</th>
-          <th>{{ __('adminstaticword.Action') }}</th>
-        
+          <th>{{ __('adminstaticword.Subject') }}</th>          
+          <th>{{ __('adminstaticword.Type') }}</th>
+          <th>{{ __('adminstaticword.Action') }}</th>        
         </tr>
       </thead>
+      <body>
+        <tr>
+          <td>test</td><td>test</td><td>test</td><td>test</td>
+        </tr>
+      </body>
     </table>
   </div>
 </div>
