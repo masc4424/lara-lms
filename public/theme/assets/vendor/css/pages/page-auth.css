@@ -141,3 +141,14 @@
 {
   align-items:center;
 }
+
+.myslider
+{
+  display: flex;
+  width: 353px;
+  height: 66px;
+  padding-top: 7px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}

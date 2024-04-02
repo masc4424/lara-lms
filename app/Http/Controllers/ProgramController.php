@@ -29,6 +29,7 @@ class ProgramController extends Controller
   public function index(Request $request)
   {
 
+
     if(!permissionCheck(['course.program.index', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -201,15 +202,18 @@ class ProgramController extends Controller
     public function assignCourseList(Request $request,$program_id)
     {
 
-     if ($request->ajax()) {
+
+
+      if ($request->ajax()) {
 
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
                  
 
-                     ->leftJoin('adm_trn_term as t','courses.term_id','t.term_id')
+                    ->leftJoin('adm_trn_term as t','courses.term_id','t.term_id')
 
-
-                    ->where('courses.program_id',$program_id);
+                    ->where('courses.program_id',$program_id)
+                    ->whereIn('courses.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+                
 
 
 
@@ -271,7 +275,6 @@ class ProgramController extends Controller
         return view(view_admin.'.course_program.assign_course_list',$this->data);
 
       }
-
 
     }
 

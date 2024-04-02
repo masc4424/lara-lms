@@ -55,12 +55,7 @@ $met = App\Setting::first();
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
 
-    <style type="text/css">
-      .slick-track
-      {
-        height: 50px !important;
-      }
-    </style>
+    
 
   </head>
 
@@ -69,7 +64,7 @@ $met = App\Setting::first();
 
     <!-- <div class="container-xxl"> -->
       <div class="authentication-wrapper authentication-cover authentication-bg">
-        <div class="authentication-inner row card-body-center">
+        <div class="authentication-inner row">
           <!-- /Left Text -->
           <div class="d-none d-lg-flex col-lg-6 p-0 left-bg-img">
             <div class="auth-cover-bg d-flex justify-content-center login-text-title">
@@ -94,7 +89,7 @@ $met = App\Setting::first();
           </div>
         <!-- /Left Text -->
           <!-- Login -->
-          <div class="d-flex col-12 col-lg-6 p-4 pb-sm-2 p-sm-5">
+          <div class="d-flex col-12 col-lg-6 p-4 pb-sm-2 p-sm-5 align-self-center">
             <div class="w-px-500 mx-auto">
 
                <!-- /Login card -->

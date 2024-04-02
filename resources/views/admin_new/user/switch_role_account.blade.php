@@ -75,7 +75,7 @@
             <h6 class="mt-2 mb-4">Chose an account</h6>
             <hr class="mt-2" />
           </div>
-          @if(Auth::user()->user_type == "c")
+          @if(Auth::user()->user_type == "c" || Auth::user()->suppot_user_type == "c")
           <div class="row">
             <ul class="list-group mb-3">
               <li class="list-group-item p-4">
