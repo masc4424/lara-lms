@@ -38,6 +38,7 @@ use Carbon\Carbon;
 @endif
 
 <div class="row">
+  {{--<a href="{{route('user.viewAsStudent')}}" class="mb-4">Student View</a> --}}
   <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12">
     <div class="row g-3">
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">

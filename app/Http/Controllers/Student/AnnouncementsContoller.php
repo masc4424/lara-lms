@@ -59,7 +59,7 @@ class AnnouncementsContoller extends Controller
     $pages = $pages->get();*/
 
 
-    $userId = Auth::User()->id;
+    $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
     $currentDate = now();
 
     $pages = AnnouncementModel::leftJoin('adm_mst_section as s','s.section_id','adm_tran_announcements.section_id')
