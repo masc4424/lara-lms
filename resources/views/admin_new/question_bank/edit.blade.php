@@ -117,7 +117,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                   <div class="form-check d-flex align-items-center mb-3">
                     <div class="col-md-12">
                       <label for="select2Basic" class="form-label">Question Type</label>
-                      <select name="" id="" class="form-select form-select-lg" required disabled>
+                      <select class="form-select form-select-lg" required disabled>
                         <option value="none" > 
                         Select a type of question
                         </option>
@@ -369,6 +369,7 @@ $('#question_body').on('click','#rem_qua',function(){
 /* Add dynamic option */
 $('#question_body').on('click','#add_qua',function(){
   var question_type_id = $('#question_type_id').val();
+  var question_type_label_id = $('#question_type_label_id').val();
   var i = parseInt($('#i').val()) + 1;
   $('#i').val(i);
   $("#rem_qua").prop("disabled",false);
@@ -379,7 +380,7 @@ $('#question_body').on('click','#add_qua',function(){
     },
     type:"GET",
     url: urlLike,
-    data: {i:i,question_type:question_type_id},
+    data: {i:i,question_type:question_type_id,question_type_label_id:question_type_label_id},
     success:function(data){   
       $('#dynamic_table tbody').append(data);
     },

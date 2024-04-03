@@ -1037,7 +1037,8 @@ return [
     'Date_from'=>'Date From',
     'Date_to'=>'Date To',
     'Management'=>'Management',
-    'Event'=>'Event'
+    'Event'=>'Event',
+    'word_numeric'=>'Is Numeric or Single Word'
     
      
      
