@@ -1038,6 +1038,7 @@ return [
     'Date_to'=>'Date To',
     'Management'=>'Management',
     'Event'=>'Event',
+    'word_numeric'=>'Is Numeric or Single Word',
     'Created'=>'Created',
     'By'=>'By',
     'Sms'=>'SMS',
@@ -1058,6 +1059,7 @@ return [
     'Sub' => 'Sub',
     'Degree_Type' => 'Degree Type',
     'Specialization' => 'Specialization'
+
 
     
      

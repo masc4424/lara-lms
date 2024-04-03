@@ -76,6 +76,36 @@
 var page = "{{__('adminstaticword.Assign').' '.__('adminstaticword.Active').' '.__('adminstaticword.course')}}",
     ajaxUrl = "{{route('courseprogram.assign_course_list',$programs_details->program_id)}}",
     ajaxUpdateStatusUrl = "";
+
+
+    $(document).on('change','#term_id',function(){
+      var term_id = $('#term_id').val();
+      var program_id = {{$programs_details->program_id}};
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: "{{route('ajax.new_assign_course_by_programterm')}}",
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+
+
+
+      
+    })
    
 </script>
 <script src='{{asset(theme."assets/page/assign_course_listjs.js?v=".time())}}'></script>

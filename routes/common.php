@@ -448,6 +448,10 @@ Route::any('/program_term_course', 'AjaxController@programTearmCourse')->name('a
 Route::any('/courseSection', 'AjaxController@courseSection')->name('ajax.courseSection');
 
 Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm')->name('ajax.course_by_programterm');
+
+Route::get('/get-new-assign-course-by-program-term','AjaxController@getNewAssignCourseByProgramTerm')->name('ajax.new_assign_course_by_programterm');
+
+
 Route::get('/get-course-by-program-term-user','AjaxController@getCourseByProgramTermUser')->name('ajax.course_by_programterm_user');
 Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('ajax.exam_by_course');
 

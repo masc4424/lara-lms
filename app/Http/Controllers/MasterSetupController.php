@@ -125,6 +125,7 @@ class MasterSetupController extends Controller
           {
             $input['question_type_id']=5;
             $input['menual_order']=11;
+            $input['is_numeric_or_single_word'] = $request->is_numeric_or_single_word;
 
           }
           $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
