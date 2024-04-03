@@ -1037,7 +1037,26 @@ return [
     'Date_from'=>'Date From',
     'Date_to'=>'Date To',
     'Management'=>'Management',
-    'Event'=>'Event'
+    'Event'=>'Event',
+    'Created'=>'Created',
+    'By'=>'By',
+    'Sms'=>'SMS',
+    'Push'=>'Push',
+    'Notification'=>'Notification',
+    'HTML'=>'HTML',
+    'text'=>'text',
+    'SelectUsers' => 'Select Users',
+    'Senders' => "Sender's",
+    'Provider' => 'Provider',
+    'Summary' => 'Summary',
+    'Manual' => 'Manual',
+    'Notifications' => 'Notifications',
+    'Announcement' => 'Announcement',
+    'On' => 'On',
+    'Seen' => 'Seen',
+    'Filter' => 'Filter',
+    'Sub' => 'Sub'
+
     
      
      

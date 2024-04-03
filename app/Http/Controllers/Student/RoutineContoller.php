@@ -32,12 +32,13 @@ class RoutineContoller extends Controller
 
     public function index()
     {
+      $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       $this->data['courses'] = DB::table('adm_tran_course_student as course_students')
                         ->join('courses', 'course_students.course_id', '=', 'courses.id')
                         ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
                         ->where('courses.is_active', '=', 'y')
-                        ->where('course_students.user_id', '=', Auth::User()->id)
+                        ->where('course_students.user_id', '=', $userId)
                         ->where('courses.client_id', '=' , Auth::User()->client_id)
                         ->groupBy('course_students.course_student_id')
                         ->get(['courses.id', 'courses.course_code', 'courses.title']);
@@ -46,6 +47,7 @@ class RoutineContoller extends Controller
 
     public function fetch_events(Request $request)
     {
+      $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
       $class_event = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                             ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
@@ -78,7 +80,7 @@ class RoutineContoller extends Controller
 
     $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
 
-    $class_event =  $class_event->where('cs.user_id',Auth::User()->id);
+    $class_event =  $class_event->where('cs.user_id',$userId);
 
 
       $class_event =  $class_event->selectRaw("
@@ -131,7 +133,7 @@ class RoutineContoller extends Controller
 
     $exam_event =  $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
-    $exam_event =  $exam_event->where('adm_tran_assign_exam_student.student_id',Auth::User()->id);
+    $exam_event =  $exam_event->where('adm_tran_assign_exam_student.student_id',$userId);
 
     $exam_event = $exam_event->where('adm_tran_examination.exam_type', 'e')
     ->groupBy('adm_tran_examination.examination_id')
