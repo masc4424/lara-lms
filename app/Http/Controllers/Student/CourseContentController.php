@@ -24,7 +24,7 @@ class CourseContentController extends Controller
 
   public function content(Request $request, $id)
   {
-    
+    $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
     if ($request->ajax()) {
       $course = Course::find($id);
       $course_template_id = $request->input('template_id');
@@ -40,9 +40,9 @@ class CourseContentController extends Controller
       {
         $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                                                       ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                      ->leftJoin('adm_tran_course_student_performance',function($join) {
+                                                      ->leftJoin('adm_tran_course_student_performance',function($join) use($userId) {
                                                         $join->on('adm_tran_course_student_performance.course_structure_content_session_id','adm_tran_course_structure_content_session.course_structure_content_session_id')
-                                                        ->where('student_id', Auth::User()->id);
+                                                        ->where('student_id', $userId);
                                                       })
                                                       ->where('course_structure_id', '=' ,$course_structure_id)
                                                       ->where('term_id', '=', $course->term_id)
@@ -210,7 +210,7 @@ class CourseContentController extends Controller
 
 
 
-            $per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
+            $per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.$userId.')');
 
 
             if(!empty($per_formance))

@@ -1398,4 +1398,13 @@ class UserController extends Controller
     }
   }
 
+  public function viewAsStudent(Request $request){
+    $userDetails = Auth::user();
+    /* View as a student operation  */
+
+    /* =========================== */
+    return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    
+  }
+
 }

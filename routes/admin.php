@@ -55,9 +55,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
 
+        /* View as student */
+        Route::any('view-as-student','UserController@viewAsStudent')->name('user.viewAsStudent');
+
         /*Common*/
 
         Route::any('switch-role-account','UserController@switchRoleAccount')->name('user.switchRoleAccount');
+        
 
        
         /*Access Module*/
