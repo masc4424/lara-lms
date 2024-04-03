@@ -1038,7 +1038,27 @@ return [
     'Date_to'=>'Date To',
     'Management'=>'Management',
     'Event'=>'Event',
-    'word_numeric'=>'Is Numeric or Single Word'
+    'word_numeric'=>'Is Numeric or Single Word',
+    'Created'=>'Created',
+    'By'=>'By',
+    'Sms'=>'SMS',
+    'Push'=>'Push',
+    'Notification'=>'Notification',
+    'HTML'=>'HTML',
+    'text'=>'text',
+    'SelectUsers' => 'Select Users',
+    'Senders' => "Sender's",
+    'Provider' => 'Provider',
+    'Summary' => 'Summary',
+    'Manual' => 'Manual',
+    'Notifications' => 'Notifications',
+    'Announcement' => 'Announcement',
+    'On' => 'On',
+    'Seen' => 'Seen',
+    'Filter' => 'Filter',
+    'Sub' => 'Sub'
+
+
     
      
      
