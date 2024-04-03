@@ -151,7 +151,7 @@
 		          <label class="form-label" for="form-repeater-1-1">Marks :</label>
 		         
 
-		          <input type="number" step="1" name="marks[{{$course_difficulty_key+1}}]" id="marks_{{$course_difficulty_key+1}}" value="{{$course_difficulty_value->marks}}" class="form-control" placeholder="Enter marks here">
+		          <input type="number" step=".1" name="marks[{{$course_difficulty_key+1}}]" id="marks_{{$course_difficulty_key+1}}" value="{{$course_difficulty_value->marks}}" class="form-control" placeholder="Enter marks here">
 		         
 				</div>
 

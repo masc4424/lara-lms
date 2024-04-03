@@ -1152,6 +1152,35 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
+    public function getNewAssignCourseByProgramTerm(Request $request)
+    {
+
+
+        $program_id = $request->program_term_id;
+        $term_id = $request->term_id;
+     
+        if($program_id || $term_id)
+        {
+            $course = Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
+                                            ->join('users as u','cs.user_id','u.id');
+            if($program_id && $term_id) {
+                $course = $course->where('courses.program_id', $program_id);
+                $course = $course->where('courses.term_id', $term_id);
+            }
+            else if($program_id && !$term_id) {
+                $course = $course->where('courses.program_id', $program_id);
+            }
+            else {
+                $course = $course->where('courses.term_id', $term_id);
+            }
+            $course = $course->where('courses.client_id', Auth::User()->client_id)
+                                            ->where('courses.is_active', 'y')
+                                            ->where('cs.user_id', Auth::User()->id)
+                                            ->pluck('courses.title','courses.id')->all();
+        }
+        return response()->json($course);
+    }
+
     public function getCourseByProgramTermUser(Request $request)
     {
         $program_id = $request['program_id'];
