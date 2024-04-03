@@ -709,13 +709,14 @@ $('.previous').on('click',function(){
     $('#download_template').attr('disabled',true);
     var urlLike = "{{route('ajax.getQuestionEditTemplate',$question_header->question_id )}}";
     var question_type_id = $('#question_type_id').val();
+    var question_type_label_id = $('#question_type_label_id').val();
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },
       type:"GET",
       url: urlLike,
-      data: {question_type_id: question_type_id},
+      data: {question_type_id: question_type_id,question_type_label_id:question_type_label_id},
       success:function(data){   
         $('#question_body').append(data);
         $('#today_add_qustion').hide();

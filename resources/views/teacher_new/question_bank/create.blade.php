@@ -343,7 +343,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
       },
       type:"GET",
       url: urlLike,
-      data: {i:i,question_type:question_type_id},
+      data: {i:i,question_type:question_type_id,question_type_label_id:question_type_id},
       success:function(data){   
         $('#dynamic_table tbody').append(data);
       },

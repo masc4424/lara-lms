@@ -7,6 +7,7 @@ $have_grace_time = $exam_info ? $exam_info->have_grace_time : 'off';
 
 $grace_time = $have_grace_time == 'off' ? 'off' : ($exam_info ? $exam_info->grace_time : 'off');
 $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
+$exam_method = $exam_method;
 @endphp
 
 <div class="card mt-3 py-2 px-2 online_off_line">
@@ -258,7 +259,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 		<div class="card-body">
 			<div class="col-12">
 					<label class="form-label" for="total_number_question">Section Name<span class="text-danger">*</span></label>
-					<textarea id="group_name_{{$i}}" class="form-control text-editor" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" name="group_name[{{$i}}]" required="">{{ $group_name !='' ? $group_name  : 'Section 0'.($i+1)}}</textarea>
+					<textarea id="group_name_{{$i}}" class="form-control <?=$exam_method == 'on' ? '' : 'text-editor'?>" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" name="group_name[{{$i}}]" required="">{{ $group_name !='' ? $group_name  : 'Section 0'.($i+1)}}</textarea>
 				<hr class="mt-3" />
 			</div>
 			<div class="row px-1">

@@ -1041,13 +1041,13 @@ class ExamSetupController extends Controller
 
   public function examConfiguationAjax(Request $request)
   {
-
     $this->data = array(
       'examination_name' => $request->examination_name,
       'exam_config_type' => $request->exam_config_type,
       'exam_template_type' => $request->exam_template_type,
       'schedule_type'=>$request->schedule_type,
       'number_of_section' => $request->number_of_section?$request->number_of_section:2,
+      'exam_method' => $request->exam_method,
     );
   	$this->data['examination_configuration_details'] = NULL;
   	$this->data['exam_info'] = NULL;
