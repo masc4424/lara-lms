@@ -34,6 +34,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
   <form action="{{ route('teacher.question.store') }}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
     {{ csrf_field() }}
     <input type="hidden" name="question_type_id" id="question_type_id" value="{{$question_header->question_type_id}}">
+    <input type="hidden" name="question_type_label_id" id="question_type_label_id" value="{{$question_header->question_type_label_id}}">
 
      <div class="row">
       <div class="col-12">
@@ -360,6 +361,7 @@ $('#question_body').on('click','#rem_qua',function(){
 /* Add dynamic option */
 $('#question_body').on('click','#add_qua',function(){
   var question_type_id = $('#question_type_id').val();
+  var question_type_label_id = $('#question_type_label_id').val();
   var i = parseInt($('#i').val()) + 1;
   $('#i').val(i);
   $("#rem_qua").prop("disabled",false);
@@ -370,7 +372,7 @@ $('#question_body').on('click','#add_qua',function(){
     },
     type:"GET",
     url: urlLike,
-    data: {i:i,question_type:question_type_id},
+    data: {i:i,question_type:question_type_id,question_type_label_id:question_type_label_id},
     success:function(data){   
       $('#dynamic_table tbody').append(data);
     },
@@ -647,13 +649,14 @@ $('.previous').on('click',function(){
     $('#download_template').attr('disabled',true);
     var urlLike = "{{route('ajax.getQuestionEditTemplate',$question_header->question_id )}}";
     var question_type_id = $('#question_type_id').val();
+    var question_type_label_id = $('#question_type_label_id').val();
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },
       type:"GET",
       url: urlLike,
-      data: {question_type_id: question_type_id},
+      data: {question_type_id: question_type_id,question_type_label_id:question_type_label_id},
       success:function(data){   
         $('#question_body').append(data);
         $('#today_add_qustion').hide();

@@ -47,12 +47,14 @@ class AjaxController extends Controller
 
         $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
         $new_qua = '';
-        
+        //dd($question_type);
         $this->data['question_header'] = NULL;
         $this->data['question_array'] = NULL;
         $this->data['question_type_details'] = QuestionTypeModel::where('question_type_id', $question_type)->select('hint_text')->first();
 
         $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
+
+        $this->data['question_type_level'] = QuestionTypeModel::where('question_type_label_id', $request->input('question_type_id'))->select('is_numeric_or_single_word')->first();
 
         //dd($this->data['question_difficulty_option']);
 
@@ -136,8 +138,10 @@ class AjaxController extends Controller
     /* Edit Question */
     public function getQuestionEditTemplate(Request $request, $question_id)
     {
-        $question_type = QuestionTypeModel::where('question_type_id',$request->input('question_type_id'))->first()->question_type_id;
+        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
 
+
+        $this->data['question_type_level'] = QuestionTypeModel::where('question_type_label_id', $request->input('question_type_label_id'))->select('is_numeric_or_single_word')->first();
 
         $question_header = QuestionModel::getInfo($question_id);
 
@@ -361,8 +365,11 @@ class AjaxController extends Controller
     public function getQuestionRowTemplate(Request $request)
     {
         $i = $request->input('i');
-        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type'))->first()->question_type_id;
+        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
         $new_qua = '';
+
+        $question_type_level = QuestionTypeModel::where('question_type_label_id', $request->input('question_type_label_id'))->select('is_numeric_or_single_word')->first();
+
         switch($question_type)
         {
             /* MCQ */
@@ -406,7 +413,13 @@ class AjaxController extends Controller
             case(5):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+
+                if($question_type_level->is_numeric_or_single_word == 'n'){
+                    $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                } else {
+                    $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                }
+                
                 $new_qua .='</tr>';
             break;
 

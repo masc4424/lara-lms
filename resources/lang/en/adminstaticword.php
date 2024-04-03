@@ -1038,6 +1038,7 @@ return [
     'Date_to'=>'Date To',
     'Management'=>'Management',
     'Event'=>'Event',
+    'word_numeric'=>'Is Numeric or Single Word',
     'Created'=>'Created',
     'By'=>'By',
     'Sms'=>'SMS',
@@ -1056,6 +1057,7 @@ return [
     'Seen' => 'Seen',
     'Filter' => 'Filter',
     'Sub' => 'Sub'
+
 
     
      

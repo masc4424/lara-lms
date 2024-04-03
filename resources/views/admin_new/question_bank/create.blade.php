@@ -361,7 +361,7 @@ $('#question_body').on('click','#add_qua',function(){
     },
     type:"GET",
     url: urlLike,
-    data: {i:i,question_type:question_type_id},
+    data: {i:i,question_type:question_type_id,question_type_label_id:question_type_id},
     success:function(data){   
       $('#dynamic_table tbody').append(data);
     },

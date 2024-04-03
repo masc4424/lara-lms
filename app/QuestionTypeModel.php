@@ -11,7 +11,7 @@ class QuestionTypeModel extends Model
 
     protected $table = 'adm_mst_question_type_label'; 
     protected $primaryKey = 'question_type_label_id';
-    protected $fillable = ['name','question_type_id','menual_order','description', 'client_id', 'is_active', 'created_by', 'updated_by'];
+    protected $fillable = ['name','question_type_id','menual_order','description', 'client_id', 'is_active', 'created_by', 'updated_by','is_numeric_or_single_word'];
 
     public Static function getSelectOption()
     {

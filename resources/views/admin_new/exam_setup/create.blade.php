@@ -219,6 +219,8 @@ $('.online_off_line_exam').on('change',function(){
 	{
 		$('.online_off_line').show();
 	}
+
+	getConfigurationData();
 	
 });
 
@@ -239,7 +241,7 @@ function offlinehideShow()
 	{
 		$('.online_off_line').show();
 	}
-
+	
 }
 </script>
 <script src='{{asset(theme."assets/page/exam_configuration.js?v=".time())}}'></script>

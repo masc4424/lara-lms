@@ -247,6 +247,8 @@ $('.online_off_line_exam').on('change',function(){
 	{
 		$('.online_off_line').show();
 	}
+
+	getConfigurationData();
 	
 });
 
