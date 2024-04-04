@@ -99,11 +99,10 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}</th>
-          <th>{{ __('adminstaticword.Start') }} {{ __('adminstaticword.Date') }}</th>
-          <th>{{ __('adminstaticword.End') }} {{ __('adminstaticword.Date') }}</th>
+          <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.On') }}</th>
           <th>{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.Term') }}</th>
-          <th>{{ __('adminstaticword.Degree_Type') }}</th>
+          <th>{{ __('adminstaticword.Degree') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

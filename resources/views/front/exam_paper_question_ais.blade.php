@@ -9,13 +9,15 @@
 		<div class="question">{!! $question->question_txt !!}</div>
 	</div>
 	<div class="col-md-2 col-sm-3 text-md-right">
-		{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-question-marks btn-answered">+{{$question->weightage}}</button> &nbsp;<button type="button" class="btn btn-question-number-block btn-question-marks btn-danger"> 
-			@php
-				$negative_m = ($question->weightage*$nagative_marks)/100;
-			@endphp
-			@if($negative_m != 0) - @endif 
-			{{ number_format($negative_m, 2, '.', ',') }}
-			</button>
+		{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-question-marks btn-answered">+{{$question->weightage}}</button> &nbsp;
+		@php
+			$negative_m = ($question->weightage*$nagative_marks)/100;
+		@endphp
+		@if($negative_m != 0)
+		<button type="button" class="btn btn-question-number-block btn-question-marks btn-danger">  
+			- {{ number_format($negative_m, 2, '.', ',') }}
+		</button>
+		@endif
 	</div>
 </div>
 <div class="card-text">

@@ -13,14 +13,13 @@ $(function () {
       },
       columns: [
         {data: 'examination_schedule_id', width: '5%'},
-        {data: 'schedule_title', name: 'schedule_title', width: '25%'},
-        {data: 'start_date', name: 'start_date', width: '25%'},
-        {data: 'end_date', name: 'end_date', width: '25%'},
-        {data: 'publish_date', name: 'publish_date', width: '25%'},
-        {data: 'term_id', name: 'term_id', width: '25%'},
-        {data: 'degree_type_id', name: 'degree_type_id', width: '20%'},
-        {data: 'is_active', name: 'is_active', width: '20%'},
-        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'schedule_title', name: 'schedule_title', width: '15%'},
+        {data: 'start_date', name: 'start_date', width: '15%'},
+        {data: 'publish_date', name: 'publish_date', width: '15%'},
+        {data: 'term_id', name: 'term_id', width: '10%'},
+        {data: 'degree_type_id', name: 'degree_type_id', width: '10%'},
+        {data: 'is_active', name: 'is_active', width: '10%'},
+        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
@@ -36,7 +35,7 @@ $(function () {
           }
         },
         {
-          targets: 7,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -52,7 +51,7 @@ $(function () {
           }
         },
         { 
-          targets: 8, 
+          targets: 7, 
           orderable:  false,
         }
       ],

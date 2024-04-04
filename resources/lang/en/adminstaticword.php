@@ -1057,6 +1057,7 @@ return [
     'Seen' => 'Seen',
     'Filter' => 'Filter',
     'Sub' => 'Sub',
+    'Degree' => 'Degree',
     'Degree_Type' => 'Degree Type',
     'Specialization' => 'Specialization',
 
