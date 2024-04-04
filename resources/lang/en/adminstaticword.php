@@ -1062,6 +1062,10 @@ return [
     'Sub' => 'Sub',
     'Degree_Type' => 'Degree Type',
     'Specialization' => 'Specialization',
+    'Degree' => 'Degree',
+    'Term' => 'Term',
+    'start_date' => 'Start Date',
+    'end_date' => 'End Date',
 
 
     

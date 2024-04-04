@@ -15,8 +15,12 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'examination_id', width: '5%'},
-        {data: 'exam_name', name: 'exam_name', width: '20%'},
+        {data: 'examination_schedule_id', width: '5%'},
+        {data: 'schedule_title', name: 'schedule_title', width: '20%'},
+        {data: 'degree', name: 'degree', width: '20%'},
+        {data: 'term_name', name: 'term_name', width: '20%'},
+        {data: 'start_date', name: 'start_date', width: '20%'},
+        {data: 'end_date', name: 'end_date', width: '20%'},
         
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
