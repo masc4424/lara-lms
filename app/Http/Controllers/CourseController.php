@@ -83,11 +83,6 @@ class CourseController extends Controller
 
     public function index(Request $request)
     { 
-      if(!(Gate::check('All Permission') || Gate::check('course_management')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
-
       if ($request->ajax()) {
 
         try

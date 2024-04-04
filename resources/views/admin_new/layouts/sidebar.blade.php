@@ -238,7 +238,7 @@
 
   <!-- User -->
   @if(permissionCheck(['question.index','library','exam_template','exam_setup','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam_setup'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -267,6 +267,12 @@
         </a>
       </li>
       @endif
+
+      <li class="menu-item {{ Nav::hasSegment('exam-schedule') }}">
+        <a href="{{route('exam_schedule')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Schedule') }}">{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Schedule') }}</div>
+        </a>
+      </li>
 
       @if(permissionCheck(['exam_setup','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">

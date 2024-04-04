@@ -1058,7 +1058,7 @@ return [
     'Filter' => 'Filter',
     'Sub' => 'Sub',
     'Degree_Type' => 'Degree Type',
-    'Specialization' => 'Specialization'
+    'Specialization' => 'Specialization',
 
 
     

@@ -60,6 +60,9 @@ use App\SectionModel;
 use App\CourseUser;
 use App\CoursePageModel;
 use App\MediaTypeModel;
+use App\CourseStudentModel;
+use App\Models\PollSettingsModel;
+use App\Models\PollContentModel;
 use DataTables;
 use Validator;
 
@@ -693,6 +696,8 @@ class CourseController extends Controller
 
   public function view_content(Request $request, $id, $cid)
   {
+    $userId = Auth::user()->id;
+    $clientId = Auth::user()->client_id;
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                           ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                           ->where('course_structure_content_session_id', '=' ,$cid)
@@ -730,7 +735,7 @@ class CourseController extends Controller
               ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
               ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
               ->where('adm_tran_course_structure.course_id', '=' ,$id)
-              ->where('term_id', '=', 1)->get(
+              ->where('term_id', '=', $this->data['row']->term_id)->get(
                 [
                   'adm_tran_course_structure_content_session.course_structure_content_session_id',
                   'adm_tran_course_structure_content_session.course_structure_id',
@@ -739,7 +744,21 @@ class CourseController extends Controller
                   'adm_mst_media_type.icon'
                 ]);
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($this->data['row']->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 't');
-    $this->data['tab_content'] = view(view_teacher.'.course.tabs.view_content', $this->data)->render();
+    if($course_structure_content_session->code == 'poll')
+    {
+      $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();
+      $pollSettings = PollSettingsModel::where('poll_settings_id',$course_structure_content_session->media_content)->first();
+      $this->data['pollQuestions'] = PollContentModel::getPollVoting($course_structure_content_session->media_content,$userId);
+      //dd($this->data['pollQuestions']);
+      $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
+      $this->data['custom_js'] = 'poll_response.js';
+      $this->data['tab_content'] = view(view_teacher.'.course.tabs.view_poll', $this->data)->render();
+    }
+    else
+    {
+      $this->data['custom_js'] = 'course_contents1.js';
+      $this->data['tab_content'] = view(view_teacher.'.course.tabs.view_content', $this->data)->render();
+    }
     return view(view_teacher.'.course.form', $this->data);
   }
 
