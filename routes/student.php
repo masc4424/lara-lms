@@ -75,6 +75,9 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
       Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
 
+
+      Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
+
       
 
      
