@@ -1064,9 +1064,18 @@ return [
     'Degree' => 'Degree',
     'Degree_Type' => 'Degree Type',
     'Specialization' => 'Specialization',
-    'Create' => 'Create'
-
-
+    'Create' => 'Create',
+    'exam_attendance_upload' => 'Sub',
+    'ShowFilesexam_attendance_upload'=> 'Exam Attendance Upload',
+    'Set' => 'Set',
+    'ShowFilesexam_application'=> 'Exam Application',
+    'ShowFilessection_wise_marks_entry'=> 'Section wise Marks Entry',
+    'ShowFilesoverall_marks_entry'=> 'Overall Marks Entry',
+    'ShowFilesquestion_wise_marks_entry'=> 'Question wise Marks Entry',
+    'Degree' => 'Degree',
+    'Term' => 'Term',
+    'start_date' => 'Start Date',
+    'end_date' => 'End Date',
     
      
      

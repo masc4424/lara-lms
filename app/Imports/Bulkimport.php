@@ -266,6 +266,71 @@ class Bulkimport implements ToModel,WithHeadingRow
 
 
         }
+        else if($per_info->module_name == 'exam_attendance_upload')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['student_roll_number']),
+            'c2' => trim($row['student_mail_id']),
+            'c3' => trim($row['student_name']),
+            'c4' => trim($row['absent_status']),
+            
+            ]);
+
+        }
+        else if($per_info->module_name == 'question_wise_marks_entry')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['student_roll_number']),
+            'c2' => trim($row['student_mail_id']),
+            'c3' => trim($row['student_name']),
+            'c4' => trim($row['marks']),
+            
+            ]);
+
+        }
+        else if($per_info->module_name == 'overall_marks_entry')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['student_roll_number']),
+            'c2' => trim($row['student_mail_id']),
+            'c3' => trim($row['student_name']),
+            'c4' => trim($row['marks']),
+            
+            ]);
+
+        }
+        else if($per_info->module_name == 'section_wise_marks_entry')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['student_roll_number']),
+            'c2' => trim($row['student_mail_id']),
+            'c3' => trim($row['student_name']),
+            'c4' => trim($row['marks']),
+            
+            ]);
+
+        }
+        else if($per_info->module_name == 'exam_application')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['student_roll_number']),
+            'c2' => trim($row['student_mail_id']),
+            'c3' => trim($row['student_name']),
+            'c4' => trim($row['marks']),
+            
+            ]);
+
+        }
 
         
 
