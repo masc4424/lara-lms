@@ -12,22 +12,9 @@ use Carbon;
 use Session;
 use DB;
 use Auth;
-use App\Course;
-use App\CourseTemplateModel;
-use App\CourseStructureModel;
-use App\CourseStructureContentSessionModel;
-use App\QuestionPaperQuestionModel;
-use App\ExaminationModel;
-use App\ExaminationConfigurationDetailsModel;
-use App\AssignExamStudentModel;
-use App\StudentExaminationModel;
-use App\ExaminationResultModel;
-use App\ExaminationResultDetailsModel;
-use App\ExaminationQuestionModel;
-Use App\StudentExaminationOptionModel;
-Use App\StudentExaminationMatchingOptionModel;
 use DataTables;
 use App\ProgramModel;
+use App\Models\ExamScheduleModel;
 
 
 use App\Terms;
@@ -42,103 +29,52 @@ class ExamEnrolmentController extends Controller
      */
     public function index(Request $request)
     {
+        
         $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
-        $exams = DB::table('adm_tran_examination as e')
-        ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
-        ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
-        ->join('users as u','aes.student_id','u.id')
-        //->where('ed.course_id', $id)
-        ->where('e.client_id', Auth::User()->client_id)
-        ->where('e.is_active', 'y');
-        if(Auth::User()->user_type == 's')
-        {
-            $exams =  $exams->where('aes.student_id', $userId);
-        } 
-        $data['exams'] =  $exams->pluck('e.name','e.examination_id')->all();
+        $data = array();
         if ($request->ajax()) 
-        {            
-            $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
-            $current_datetime = strtotime(date('Y-m-d H:i:s')); $search_param = array();
-            if(isset($request->examination_id) && !empty($request->examination_id)) {
-                $search_param['examination_id'] = $request->examination_id;
-            } 
-            if(isset($request->exam_type) && !empty($request->exam_type)) {
-                $search_param['exam_type'] = $request->exam_type;
-            } 
-            if(isset($request->exam_status) && !empty($request->exam_status)) {
-                $search_param['exam_status'] = $request->exam_status;
-            }        
-            $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param);
-            
-            //dd($student_exams);
+        { 
+            $scheduleData = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id');
+            $scheduleData = $scheduleData->join('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id');
+            $scheduleData = $scheduleData->select('adm_tran_examination_schedule.*', 'term.term_name', 'dt.name as degree')->where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)->get();
+            //dd($scheduleData);
 
-            return DataTables::of($student_exams)
+            return DataTables::of($scheduleData)
                 ->addIndexColumn()
 
-                ->addColumn('exam_type', function($row){
-                    $exam_type = 'N/A';
-                    if($row->exam_type == 'e'){
-                        $exam_type = 'Examination';
-                    } else if($row->exam_type == 'q'){
-                        $exam_type = 'Quiz';
-                    } else if($row->exam_type == 'a'){
-                        $exam_type = 'Assignment';
-                    }
-                    
-
-                    return $exam_type;
+                ->addColumn('start_date', function($row){               
+                    $start_date = date('d-m-Y', strtotime($row->start_date));
+                    return $start_date;
                 })
-                ->addColumn('schedule', function($row){
-                    $schedule = '<span style="font-size: 13px;">'.date('d M Y h:iA', strtotime($row->start_time)) ."<br>". date('d M Y h:iA', strtotime($row->end_at)).'</span>';                    
-
-                    return $schedule;
-                })
-                ->addColumn('duration', function($row){               
-                    $duration = number_format($row->duration).' Min';
-                    return $duration;
-                })
-                ->addColumn('total_marks', function($row){               
-                    $total_marks = number_format($row->total_marks);
-                    return $total_marks;
+                ->addColumn('end_date', function($row){               
+                    $end_date = date('d-m-Y', strtotime($row->end_date));
+                    return $end_date;
                 })
 
                 ->addColumn('action', function($row){
                     $action = 'N/A';
-                    if($row->exam_scheduled_status == 'yet_to_start'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
-                    }
-                    else if($row->exam_scheduled_status == 'resume_exam'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume Exam</button></div></form>';
-                    }
-                    else if($row->exam_scheduled_status == 'expired'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light btn-sm">Expired</button></div></form>';
-                    }
-                    else if($row->exam_scheduled_status == 'upcoming'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-info waves-effect waves-light btn-sm">Upcoming</button></div></form>';
-                    }
-                    else if($row->exam_scheduled_status == 'completed'){
-                        if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
-                            $action = '<div class="text-right mt-0 ">
-                            <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
-                            </div>';
-                        } else {
-                            $action = '<div class="text-right mt-0 ">
-                                <button type="button" class="btn btn-warning waves-effect waves-light btn-sm">Not yet published</button>
-                            </div>';
-                        }
-                    } else {
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
-                    }
+                    
+                        $action = '<a class="btn btn-primary" href="'.Route('examenrolment.examEnrolmentForm', ['id' => $row->examination_schedule_id]).'">
+                            Enrolment Form
+                        </a>';
+
+
 
                     return $action;
                 })
 
                 
-                ->rawColumns(['action','exam_type','schedule'])
+                ->rawColumns(['action','start_date','end_date'])
                 ->make(true);
         } else {            
             return view(view_student.'.exam_enrolment.index',$data);
         }
+    }
+
+
+    public function examEnrolmentForm(Request $request, $id){
+        $data = [];
+        return view(view_student.'.exam_enrolment.create',$data);
     }
 
     

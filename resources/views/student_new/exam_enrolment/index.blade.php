@@ -94,7 +94,11 @@
       <thead>
         <tr>
           <th></th>
-          <th>{{ __('adminstaticword.Examination_ENROLMENT') }}</th>
+          <th>{{ __('adminstaticword.Examination_SCHEDULE') }}</th>
+          <th>{{ __('adminstaticword.Degree') }}</th>
+          <th>{{ __('adminstaticword.Term') }}</th>
+          <th>{{ __('adminstaticword.start_date') }}</th>
+          <th>{{ __('adminstaticword.end_date') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

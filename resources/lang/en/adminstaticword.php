@@ -1070,7 +1070,10 @@ return [
     'ShowFilessection_wise_marks_entry'=> 'Section wise Marks Entry',
     'ShowFilesoverall_marks_entry'=> 'Overall Marks Entry',
     'ShowFilesquestion_wise_marks_entry'=> 'Question wise Marks Entry',
-
+    'Degree' => 'Degree',
+    'Term' => 'Term',
+    'start_date' => 'Start Date',
+    'end_date' => 'End Date',
     
      
      
