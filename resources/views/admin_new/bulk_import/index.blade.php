@@ -198,6 +198,53 @@
           </td>
           <td><b>Examination</b></td>
         </tr>
+
+        <tr>
+          <td><div class="ms-4">Exam Enrollment</div></td>
+          <td class="text-center">
+
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','exam_application')}}" data-title="Bulk Import - Exam Application"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','exam_application')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+
+            <a href="{{route('bulkimport.blukImportConfiguration','exam_application')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+            @endif
+          </td>
+          <td><b>Examination</b></td>
+        </tr>
+
+        <tr>
+          <td><div class="ms-4">Exam Attendance Upload</div></td>
+          <td class="text-center">
+
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','exam_attendance_upload')}}" data-title="Bulk Import - Exam Attendance Upload"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','exam_attendance_upload')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+
+            <a href="{{route('bulkimport.blukImportConfiguration','exam_attendance_upload')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+            @endif
+          </td>
+          <td><b>Examination</b></td>
+        </tr>
+        
         <tr>
           <td><div class="ms-4">Holiday</div></td>
           <td class="text-center">
@@ -220,6 +267,74 @@
           </td>
           <td><b>Routine</b></td>
         </tr>
+        
+        <tr>
+          <td><div class="ms-4">Question wise Marks Entry</div></td>
+          <td class="text-center">
+
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','question_wise_marks_entry')}}" data-title="Bulk Import - Question wise Marks Entry"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','question_wise_marks_entry')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+
+            <a href="{{route('bulkimport.blukImportConfiguration','question_wise_marks_entry')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+            @endif
+          </td>
+          <td><b>Tab one Marks Entry</b></td>
+        </tr>
+        <tr>
+          <td><div class="ms-4">Overall Marks Entry</div></td>
+          <td class="text-center">
+
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','overall_marks_entry')}}" data-title="Bulk Import - Overall Marks Entry"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','overall_marks_entry')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+
+            <a href="{{route('bulkimport.blukImportConfiguration','overall_marks_entry')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+            @endif
+          </td>
+          <td><b>Tab one Marks Entry</b></td>
+        </tr>
+        <tr>
+          <td><div class="ms-4">Section wise Marks Entry</div></td>
+          <td class="text-center">
+
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','section_wise_marks_entry')}}" data-title="Bulk Import - Section wise Marks Entry"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','section_wise_marks_entry')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+
+            <a href="{{route('bulkimport.blukImportConfiguration','section_wise_marks_entry')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+            @endif
+          </td>
+          <td><b>Tab one Marks Entry</b></td>
+        </tr>
+        
       </tbody>
     </table>
   </div>

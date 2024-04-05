@@ -1055,7 +1055,14 @@ return [
     'On' => 'On',
     'Seen' => 'Seen',
     'Filter' => 'Filter',
-    'Sub' => 'Sub'
+    'Sub' => 'Sub',
+    'exam_attendance_upload' => 'Sub',
+    'ShowFilesexam_attendance_upload'=> 'Exam Attendance Upload',
+    'Set' => 'Set',
+    'ShowFilesexam_application'=> 'Exam Application',
+    'ShowFilessection_wise_marks_entry'=> 'Section wise Marks Entry',
+    'ShowFilesoverall_marks_entry'=> 'Overall Marks Entry',
+    'ShowFilesquestion_wise_marks_entry'=> 'Question wise Marks Entry',
 
     
      

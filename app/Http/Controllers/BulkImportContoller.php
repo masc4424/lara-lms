@@ -40,6 +40,11 @@ use App\Exports\activeCourseExport;
 use App\Exports\HolidayExport;
 use App\Exports\QuestionyExport;
 
+use App\Exports\ExamAttendanceUploadExport;
+use App\Exports\QuestionwiseMarksEntryExport;
+use App\Exports\SectionwiseMarksEntryExport;
+use App\Exports\ExamApplicationExport;
+
 use Maatwebsite\Excel\Facades\Excel;
 
 use App\BulkImportDetailsModel;
@@ -186,6 +191,51 @@ class BulkImportContoller extends Controller
       $formHtml = view(view_admin.'.bulk_import.import-question', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question')]);
     }
+    elseif($slug == 'exam_attendance_upload')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'exam_attendance_upload';
+
+      $formHtml = view(view_admin.'.bulk_import.import-exam_attendance_upload', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','exam_attendance_upload')]);
+    }
+    elseif($slug == 'question_wise_marks_entry')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'question_wise_marks_entry';
+
+      $formHtml = view(view_admin.'.bulk_import.import-question_wise_marks_entry', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question_wise_marks_entry')]);
+    }
+    elseif($slug == 'overall_marks_entry')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'overall_marks_entry';
+
+      $formHtml = view(view_admin.'.bulk_import.import-overall_marks_entry', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','overall_marks_entry')]);
+    }
+    elseif($slug == 'section_wise_marks_entry')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'section_wise_marks_entry';
+
+      $formHtml = view(view_admin.'.bulk_import.import-section_wise_marks_entry', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','section_wise_marks_entry')]);
+    }
+    elseif($slug == 'exam_application')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'exam_application';
+
+      $formHtml = view(view_admin.'.bulk_import.import-exam_application', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','exam_application')]);
+    }
   }
 
   public function showimportfiles(Request $request, $slug)
@@ -316,7 +366,7 @@ class BulkImportContoller extends Controller
       {
       
 
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload')
         {
           $rs = DB::table('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
@@ -377,6 +427,10 @@ class BulkImportContoller extends Controller
               $btn.= '<a href="'.route('bulkimport.bulkEdit_question', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'holiday')
+            {
+              $btn.= '<a href="'.route('bulkimport.bulkEdit_holiday', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            else if($row->slug == 'exam_attendance_upload')
             {
               $btn.= '<a href="'.route('bulkimport.bulkEdit_holiday', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
@@ -497,6 +551,10 @@ class BulkImportContoller extends Controller
       else if($slug== 'question')
       {
         return view(view_admin.'.bulk_import.showuploadedData_question',$this->data);
+      }
+      else if($slug== 'exam_attendance_upload')
+      {
+        return view(view_admin.'.bulk_import.showuploadedData_exam_attendance_upload',$this->data);
       } 
       else
       {
@@ -705,6 +763,22 @@ class BulkImportContoller extends Controller
     elseif($slug == 'question' )
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+    elseif($slug == 'exam_attendance_upload' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Exam Attendance Upload']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+    elseif($slug == 'question_wise_marks_entry' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question wise Marks Entry']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+    elseif($slug == 'overall_marks_entry' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Overall Marks Entry']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+    elseif($slug == 'exam_application' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Exam Application']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
 
     
@@ -1104,6 +1178,51 @@ class BulkImportContoller extends Controller
             'c5' => 'Is Multiple Days'
           );
       }
+      elseif($slug == 'exam_attendance_upload')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Absent status'
+          );
+      }
+      elseif($slug == 'question_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'overall_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'section_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'exam_application')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
       
 
       
@@ -1232,6 +1351,51 @@ class BulkImportContoller extends Controller
             'c3' => 'Starts Date',
             'c4' => 'End Date',
             'c5' => 'Is Multiple Days'
+          );
+      }
+      elseif($slug == 'exam_attendance_upload')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Absent status'
+          );
+      }
+      elseif($slug == 'question_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'overall_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'section_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'exam_application')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
           );
       }
       
@@ -1464,6 +1628,30 @@ class BulkImportContoller extends Controller
         $file_name="question_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new QuestionyExport($role), $file_name);
+      }
+      else if($slug=='exam_attendance_upload')
+      {
+        $file_name="exam_attendance_upload_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new ExamAttendanceUploadExport($role), $file_name);
+      }
+      else if($slug=='question_wise_marks_entry')
+      {
+        $file_name="question_wise_marks_entry_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new QuestionwiseMarksEntryExport($role), $file_name);
+      }
+      else if($slug=='section_wise_marks_entry')
+      {
+        $file_name="section_wise_marks_entry_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new SectionwiseMarksEntryExport($role), $file_name);
+      }
+      else if($slug=='exam_application')
+      {
+        $file_name="exam_application_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new ExamApplicationExport($role), $file_name);
       }
   }
 

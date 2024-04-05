@@ -946,7 +946,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/specific_users_filter_dd', 'EmailManagementController@specific_users_filter_dd')->name('emailmanagement.specific_users_filter_dd');
         });
-        /*//////////////////// Poll //////////////////////*/
+        /*//////////////////// Email Management //////////////////////*/
         
 
         require_once('admin_main.php');
