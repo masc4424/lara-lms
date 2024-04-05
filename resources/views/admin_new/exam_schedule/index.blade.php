@@ -27,7 +27,7 @@
       <h5 class="card-header">{{__('adminstaticword.Exam')}} {{__('adminstaticword.Schedule')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         @if(!permissionCheck(['exam.schedule.create','All Permission']))
-        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" 
+        <a href="{{route('exam_schedule.create')}}" class="btn btn-primary waves-effect waves-light form-open" 
           data-bs-toggle="popover"
           data-bs-placement="bottom"
           data-bs-content="Click here to add {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }} in this organization"

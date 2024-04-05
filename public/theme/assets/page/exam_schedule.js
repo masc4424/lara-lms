@@ -14,10 +14,10 @@ $(function () {
       columns: [
         {data: 'examination_schedule_id', width: '5%'},
         {data: 'schedule_title', name: 'schedule_title', width: '15%'},
-        {data: 'start_date', name: 'start_date', width: '15%'},
+        {data: 'schedule_on', name: 'schedule_on', width: '15%'},
         {data: 'publish_date', name: 'publish_date', width: '15%'},
-        {data: 'term_id', name: 'term_id', width: '10%'},
-        {data: 'degree_type_id', name: 'degree_type_id', width: '10%'},
+        {data: 'term_name', name: 'term_name', width: '10%'},
+        {data: 'degree', name: 'degree', width: '10%'},
         {data: 'is_active', name: 'is_active', width: '10%'},
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
