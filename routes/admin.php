@@ -956,7 +956,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('exam-schedule')->group(function (){
             Route::any('/', 'ExamScheduleController@index')->name('exam_schedule');
             Route::any('/create', 'ExamScheduleController@create')->name('exam_schedule.create');
-            Route::any('/update/{sid}', 'ExamScheduleController@update')->name('exam_schedule.update');
+            Route::any('/details/{sid}', 'ExamScheduleController@details')->name('exam_schedule.details');
             Route::any('/delete', 'ExamScheduleController@delete')->name('exam_schedule.delete');
             Route::post('/change-status','ExamScheduleController@change_status')->name('exam_schedule.change_status');
         });

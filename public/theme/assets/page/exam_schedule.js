@@ -5,7 +5,7 @@ $(function () {
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
   
-  if (dt_ajax_table.length) {
+  if ($(dt_ajax_table).length>0) {
     var config = {
       url: ajaxUrl,
       language: {
@@ -116,6 +116,7 @@ $(function () {
 
   loadSelect2();
   loadPophover();
+  loadDatePicker();
   
   // validation
   $.validator.setDefaults({
@@ -251,66 +252,6 @@ $(function () {
   });
 });
 
-// get courses by term
-$(function () {
-  $(document).on('change', '.term', function() {
-    var termId = $(this).attr('id');
-    var termValue = $(this).val();
-    if(termValue)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"get",
-        url: "/course-mgt/get-courses/"+termValue,
-        dataType : "json",
-        success:function(data){ 
-          $('.course[data-ref-id="'+termId+'"]').select2({
-            data: data
-          });
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          console.log(XMLHttpRequest);
-        }
-      });
-    }
-    else
-    {
-      $('.course[data-ref-id="'+termId+'"]').empty();
-    }
-    
-  })
-});
-
-// validation
-$(function () {
-  $.validator.setDefaults({
-    submitHandler: function () {
-      return true
-    }
-  });
-  $('#validation-form').validate({
-    rules: {
-      name: {
-        required: true,
-      },
-    },
-    messages: {
-      name: {
-        required: "Please enter program title",
-      },
-    },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
-    }
-  });
+$('input[name="is_modified_schedule"]').on("change",function(){
+  "n"==$(this).val()?$('#modified_schedule_id').val("").change().attr("disabled",!0).attr("required",!1):$('#modified_schedule_id').attr("disabled",!1).attr("required",!0)
 });

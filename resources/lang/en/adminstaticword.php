@@ -757,6 +757,7 @@ return [
     'Fixed'=>'Fixed',
     'Is'=>'Is',
     'Schedule'=>'Schedule',
+    'Reschedule'=>'Reschedule',
     'Teachers'=>'Teachers',
     'Assigned'=>'Assigned',
     'Student'=>'Student',
@@ -1063,6 +1064,7 @@ return [
     'Degree' => 'Degree',
     'Degree_Type' => 'Degree Type',
     'Specialization' => 'Specialization',
+    'Create' => 'Create'
 
 
     

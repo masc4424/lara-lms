@@ -14,14 +14,8 @@ use DataTables;
 
 use App\ProgramModel;
 use App\Course;
-use App\ProgramCourseModel;
 use App\Terms;
-use App\MstCourse;
-use App\courseStudentTempModel;
-use App\AcademicGroupModel;
-use App\AcademicStructModel;
 use App\DegreeTypeModel;
-use App\SpecializationModel;
 use App\Models\ExamScheduleModel;
 
 class ExamScheduleController extends Controller
@@ -72,7 +66,7 @@ class ExamScheduleController extends Controller
                             $btn.= '</div>
                           </div>';
                 if(!permissionCheck(['course.schedule.update','All Permission'])){
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('exam_schedule.update',$row->examination_schedule_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('exam_schedule.details',$row->examination_schedule_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
                 return $btn;
               })
@@ -96,59 +90,35 @@ class ExamScheduleController extends Controller
    * @return json response
    */
 
-   public function create(Request $request)
+  public function create(Request $request)
+  {
+    if($request->isMethod('post')) {
+      return redirect()->route('exam_schedule.details',1);
+    } else {
+      $this->data['title'] = __('adminstaticword.Schedule');
+      $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      return view(view_admin.'.exam_schedule.create',$this->data);
+    }
+  }
+
+  /**
+   * Schedule Details
+   * 
+   * @param  \Illuminate\Http\Request  $request
+   * @return json response
+   */
+
+   public function details(Request $request, $sid)
    {
      if($request->isMethod('post')) {
-       $rule  =  array(
-         'name' => 'required',
-         'academic_group_id' => 'required',
-         'academic_struct_id' => 'required'
-       );
-       $validator = Validator::make($request->all(),$rule);
-       if($validator->fails()) {
-         return back()->withErrors($validator)->withInput();
-       } else {
-         DB::beginTransaction();
-         try {
-           $setting = Setting::first();
-           $input = array(
-             'name'        => $request->name,
-             'description' => ($request->description ? $request->description : NULL),
-             'academic_group_id' => $request->academic_group_id,
-             'academic_struct_id' => $request->academic_struct_id,
-             'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
-             'client_id'   => Auth::User()->client_id,
-             'is_active'   => 'y',
-             'created_by'  => Auth::User()->id
-           );
-           if($setting->number_of_specialization_course)
-           {
-             for($i=1; $i<=$setting->number_of_specialization_course;$i++)
-             {
-               $specialization_id = 'specialization_id_'.$i;
-               $input[$specialization_id] = ($request->$specialization_id ? $request->$specialization_id : NULL);
-             }
-           }
-           $data = ProgramModel::create($input);
-           $data->save();
-           DB::commit();
-           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
-         }
-         catch(Exception $e) {
-           DB::rollback(); 
-           return back();
-         }
-       }
      } else {
-       $this->data['title'] = __('adminstaticword.Schedule');
-       if(Auth::user()->academic_group_id) {
-           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-       } else {
-         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-       }
+       $this->data['title'] = __('adminstaticword.Schedule').' '.__('adminstaticword.Details');
+       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
        $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-       return view(view_admin.'.exam_schedule.create',$this->data);
+       $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+       return view(view_admin.'.exam_schedule.details',$this->data);
      }
    }
 
