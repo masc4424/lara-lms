@@ -49,8 +49,21 @@
 								<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.Title')}}</label>
 								<input type="text" name="name" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}" required >
 							</div>
-					
 
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group mb-3">
+										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}}</label>
+										<input type="text" name="number_of_set" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" required >
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group mb-3">
+										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.suffle_set')}}</label>
+										<input type="text" name="number_of_suffle_set" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" required >
+									</div>
+								</div>
+							</div>
 
 							<div class="row">		
 				
