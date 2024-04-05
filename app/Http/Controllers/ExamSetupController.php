@@ -52,6 +52,7 @@ use App\OfflineQuestionSerial;
 use App\Terms;
 use App\ProgramModel;
 use App\RemarkSearchKeyModel;
+use App\Models\ExamScheduleModel;
 
 
 class ExamSetupController extends Controller
@@ -591,6 +592,9 @@ class ExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
 
+          'number_of_set'=>$request->input('number_of_set'),
+          'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
+
 
     			'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
@@ -725,6 +729,8 @@ class ExamSetupController extends Controller
   		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
   	}
   	$this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+    $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
+    dd($this->data['schedule_list']);
   	return view(view_admin.'.exam_setup.create',$this->data);
   }
 
@@ -830,6 +836,10 @@ class ExamSetupController extends Controller
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
           //'created_by'=>Auth::User()->id
+
+          'number_of_set'=>$request->input('number_of_set'),
+          'number_of_suffle_set'=>$request->input('number_of_suffle_set')
+
         ];
 
 

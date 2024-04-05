@@ -180,6 +180,8 @@ class ExamTemplateController extends Controller
           //'duration'=>$request->input('duration'),
 
           'description'=>$request->input('description'),
+          'number_of_set'=>$request->input('number_of_set'),
+          'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
 
 
           'client_id'=>Auth::User()->client_id,
@@ -333,6 +335,8 @@ class ExamTemplateController extends Controller
           //'duration'=>$request->input('duration'),
 
           'description'=>$request->input('description'),
+          'number_of_set'=>$request->input('number_of_set'),
+          'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
 
           'client_id'=>Auth::user()->client_id,
           'created_by'=>Auth::User()->id

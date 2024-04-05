@@ -797,6 +797,7 @@ return [
     'sectional_timed' => 'Sectional & Timed',
     'sectional_nontimed' => 'Sectional Non-timed',
     'schedule_type' => 'Schedule Type',
+    'schedule' => 'Schedule',
     'timer_doesnot_pause' => 'Timer doesn’t pause',
     'timer_pauses' => 'Timer pauses',
     'no_timer' => 'No timer',
@@ -1074,6 +1075,9 @@ return [
     'Term' => 'Term',
     'start_date' => 'Start Date',
     'end_date' => 'End Date',
+    'number_of_set' => 'Number Of Set',
+    'suffle' => 'Suffle',
+    'suffle_set' => 'Number Of Suffle Set',
     
      
      

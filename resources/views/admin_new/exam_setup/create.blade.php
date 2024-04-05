@@ -96,6 +96,25 @@
 							</div>
 
 
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group mb-3">
+										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}}<span class="text-danger">*</span></label>
+										<input type="text" name="number_of_set" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" required >
+									</div>
+								</div>
+
+								<div class="col-md-6">
+									<div class="form-group mb-3">
+										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.suffle_set')}}<span class="text-danger">*</span></label>
+										<input type="text" name="number_of_suffle_set" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" required >
+									</div>
+								</div>
+							</div>
+
+
+
+
 							<div class="col-md-12">
 								<div class="form-group mb-3">
 									<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
@@ -115,6 +134,20 @@
 									</div>
 								</div>
 							</div>
+
+							<div class="col-md-12">
+								<div class="form-group mb-2">
+									<label class="form-label" for="examination_name_id">{{ __('adminstaticword.schedule') }}  <span class="text-danger"></span></label>
+									<select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule') }}">
+										<option value="">Select {{ __('adminstaticword.schedule') }}</option>
+										@foreach($exam_name as $name)
+										<option value="{{$name->examination_name_id }}">{{$name->name}}</option>
+										@endforeach
+									</select>
+								</div>
+							</div>
+
+							
 
 							<div class="col-md-12">
 								<div class="form-group mb-2">
