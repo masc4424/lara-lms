@@ -60,73 +60,73 @@
 		<div class="bs-stepper-content">
 			<div class="row">
 
-				<div class="col-md-6 col-xs-12">
+				<div class="col-md-12 col-xs-12">
 					<div class="row row-bordered g-0">
-                      <div class="col-md p-4">
-                        <small class="text-light fw-medium d-block">Compulsory Subject</small>
+                      	<div class="col-md p-4">
+                        	<small class="text-light fw-medium d-block">Compulsory Subject</small>
 
-                        <div class="form-check form-check-primary mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckPrimary" checked>
-                          <label class="form-check-label" for="customCheckPrimary">Compulsory Subject - 1</label>
-                        </div>
-						<div class="form-check form-check-primary mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckPrimary2" >
-                          <label class="form-check-label" for="customCheckPrimary2">Compulsory Subject - 2</label>
-                        </div>
-						<div class="form-check form-check-primary mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckPrimary3" checked>
-                          <label class="form-check-label" for="customCheckPrimary3">Compulsory Subject - 3</label>
-                        </div>
-						<div class="form-check form-check-primary mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckPrimary4" checked>
-                          <label class="form-check-label" for="customCheckPrimary4">Compulsory Subject - 4</label>
-                        </div>
-						<div class="form-check form-check-primary mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckPrimary5" >
-                          <label class="form-check-label" for="customCheckPrimary5">Compulsory Subject - 5</label>
-                        </div>
-						<div class="form-check form-check-primary mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckPrimary6" checked>
-                          <label class="form-check-label" for="customCheckPrimary6">Compulsory Subject - 6</label>
-                        </div>
-						<div class="form-check form-check-primary mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckPrimary7" checked>
-                          <label class="form-check-label" for="customCheckPrimary7">Compulsory Subject - 7</label>
-                        </div>
+							<div class="form-check form-check-primary mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckPrimary" checked>
+							<label class="form-check-label" for="customCheckPrimary">Compulsory Subject - 1</label>
+							</div>
+							<div class="form-check form-check-primary mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckPrimary2" >
+							<label class="form-check-label" for="customCheckPrimary2">Compulsory Subject - 2</label>
+							</div>
+							<div class="form-check form-check-primary mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckPrimary3" checked>
+							<label class="form-check-label" for="customCheckPrimary3">Compulsory Subject - 3</label>
+							</div>
+							<div class="form-check form-check-primary mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckPrimary4" checked>
+							<label class="form-check-label" for="customCheckPrimary4">Compulsory Subject - 4</label>
+							</div>
+							<div class="form-check form-check-primary mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckPrimary5" >
+							<label class="form-check-label" for="customCheckPrimary5">Compulsory Subject - 5</label>
+							</div>
+							<div class="form-check form-check-primary mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckPrimary6" checked>
+							<label class="form-check-label" for="customCheckPrimary6">Compulsory Subject - 6</label>
+							</div>
+							<div class="form-check form-check-primary mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckPrimary7" checked>
+							<label class="form-check-label" for="customCheckPrimary7">Compulsory Subject - 7</label>
+							</div>
 
-                      </div>
-                      <div class="col-md p-4">
-                        <small class="text-light fw-medium d-block">Optional Subject</small>
-                        <div class="form-check form-check-warning mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckSecondary" checked>
-                          <label class="form-check-label" for="customCheckSecondary">Optional Subject - 1</label>
-                        </div>
+                      	</div>
+                      	<div class="col-md p-4">
+							<small class="text-light fw-medium d-block">Optional Subject</small>
+							<div class="form-check form-check-warning mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckSecondary" checked>
+							<label class="form-check-label" for="customCheckSecondary">Optional Subject - 1</label>
+							</div>
 
-						<div class="form-check form-check-warning mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckSecondary2" >
-                          <label class="form-check-label" for="customCheckSecondary2">Optional Subject - 2</label>
-                        </div>
-						<div class="form-check form-check-warning mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckSecondary3" >
-                          <label class="form-check-label" for="customCheckSecondary3">Optional Subject - 3</label>
-                        </div>
-						<div class="form-check form-check-warning mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckSecondary4" checked>
-                          <label class="form-check-label" for="customCheckSecondary4">Optional Subject - 4</label>
-                        </div>
-						<div class="form-check form-check-warning mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckSecondary5" >
-                          <label class="form-check-label" for="customCheckSecondary5">Optional Subject - 5</label>
-                        </div>
-						<div class="form-check form-check-warning mt-3">
-                          <input class="form-check-input" type="checkbox" value="" id="customCheckSecondary7" >
-                          <label class="form-check-label" for="customCheckSecondary7">Optional Subject - 6</label>
-                        </div>
-                      </div>
+							<div class="form-check form-check-warning mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckSecondary2" >
+							<label class="form-check-label" for="customCheckSecondary2">Optional Subject - 2</label>
+							</div>
+							<div class="form-check form-check-warning mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckSecondary3" >
+							<label class="form-check-label" for="customCheckSecondary3">Optional Subject - 3</label>
+							</div>
+							<div class="form-check form-check-warning mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckSecondary4" checked>
+							<label class="form-check-label" for="customCheckSecondary4">Optional Subject - 4</label>
+							</div>
+							<div class="form-check form-check-warning mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckSecondary5" >
+							<label class="form-check-label" for="customCheckSecondary5">Optional Subject - 5</label>
+							</div>
+							<div class="form-check form-check-warning mt-3">
+							<input class="form-check-input" type="checkbox" value="" id="customCheckSecondary7" >
+							<label class="form-check-label" for="customCheckSecondary7">Optional Subject - 6</label>
+							</div>
+                      	</div>
                     </div>
 				</div>
 
-				<div class="col-md-6 col-xs-12">
+				<!-- <div class="col-md-6 col-xs-12">
 					<input type="hidden" name="exam_type" value="">
 					<div class="card card-hover-border-gray mb-3">
 						<div class="card-body">
@@ -167,7 +167,7 @@
 							
 						</div>
 					</div>
-				</div>
+				</div> -->
 				
 			</div>
 		</div>
