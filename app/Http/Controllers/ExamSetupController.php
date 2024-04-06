@@ -730,7 +730,7 @@ class ExamSetupController extends Controller
   	}
   	$this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
-    dd($this->data['schedule_list']);
+    //dd($this->data['schedule_list']);
   	return view(view_admin.'.exam_setup.create',$this->data);
   }
 
