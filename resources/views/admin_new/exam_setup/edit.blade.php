@@ -140,16 +140,32 @@
 							</div>
 						</div>
 
-						<div class="col-md-12">
-							<div class="form-group mb-2">
-								<label class="form-label" for="examination_name_id">{{ __('adminstaticword.schedule') }}  <span class="text-danger"></span></label>
-								<select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule') }}">
-									<option value="">Select {{ __('adminstaticword.schedule') }} </option>
-									@foreach($exam_name as $name)
-									<option value="{{$name->examination_name_id }}" {{$per_info->examination_name_id == $name->examination_name_id  ? 'selected' : ''}}>{{$name->name}}</option>
-									@endforeach
-								</select>
+						<div class="row">
+
+							<div class="col-md-12">
+								<div class="form-group mb-2">
+									<label class="form-label" for="examination_schedule_id">{{ __('adminstaticword.schedule') }}  <span class="text-danger"></span></label>
+									<select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule') }}">
+										<option value="">Select {{ __('adminstaticword.schedule') }} </option>
+										@foreach($schedule_list as $name)
+										<option value="{{$name->examination_schedule_id }}" {{$per_info->examination_schedule_id == $name->examination_schedule_id  ? 'selected' : ''}}>{{$name->schedule_title}}</option>
+										@endforeach
+									</select>
+								</div>
 							</div>
+
+							<div class="col-md-12">
+								<div class="form-group mb-2">
+									<label class="form-label" for="examination_schedule_id">{{ __('adminstaticword.schedule') }}  <span class="text-danger"></span></label>
+									<select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule') }}">
+										<option value="">Select {{ __('adminstaticword.schedule') }} </option>
+										@foreach($schedule_list as $name)
+										<option value="{{$name->examination_schedule_id }}" {{$per_info->examination_schedule_id == $name->examination_schedule_id  ? 'selected' : ''}}>{{$name->schedule_title}}</option>
+										@endforeach
+									</select>
+								</div>
+							</div>
+
 						</div>
 
 

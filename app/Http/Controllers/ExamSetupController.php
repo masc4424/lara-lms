@@ -770,6 +770,7 @@ class ExamSetupController extends Controller
     else
     {
       $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+      $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
       return view(view_admin.'.exam_setup.template',$this->data);
     }
   }
@@ -1002,6 +1003,7 @@ class ExamSetupController extends Controller
       $this->data['exam_type_text'] = __('adminstaticword.Assignment');
     }
     $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+    $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
     return view(view_admin.'.exam_setup.edit',$this->data);
   }
 
