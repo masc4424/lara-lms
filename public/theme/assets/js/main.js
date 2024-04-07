@@ -506,7 +506,9 @@ if (document.getElementById('layout-menu')) {
         url: ajaxUrl,
         dataType: "json",
         success:function(data){
-          var html = "<option value=''>Select a level</option>";
+
+          console.log(data);
+          var html = "<option value=''>Select a Schedule details</option>";
           $.each(data, function(index, itemData) {
             html+= "<option value='"+itemData.examination_schedule_details_id+"'>"+itemData.title+"</option>"
           })
