@@ -36,6 +36,8 @@ use App\SectionModel;
 use App\CourseStructureContentSessionModel;
 
 use App\ProgramModel;
+use App\Models\ExamScheduleModel;
+use App\Models\ExamScheduleDetailsModel;
 
 
 class AjaxController extends Controller
@@ -1526,6 +1528,13 @@ class AjaxController extends Controller
         $program = Course::join('adm_mst_program as p','courses.program_id','p.program_id')->where('courses.term_id', $term_id)->where('p.is_active','y');
         $program = $program->pluck('p.name','p.program_id')->all();
         return response()->json($program);
+    }
+
+    public function getScheduleDetailsCourseBySchedule(Request $request, $schedule_id)
+    {
+        $schedule_details = ExamScheduleDetailsModel::join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id')->where('adm_tran_examination_schedule_details.examination_schedule_id', $schedule_id)->where('adm_tran_examination_schedule_details.is_active','y');
+        $schedule_details = $schedule_details->select('c.title','adm_tran_examination_schedule_details.examination_schedule_details_id')->get();
+        return response()->json($schedule_details);
     }
     
 } 

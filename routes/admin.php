@@ -61,7 +61,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /*Common*/
 
         Route::any('switch-role-account','UserController@switchRoleAccount')->name('user.switchRoleAccount');
-        
+
+        Route::any('get-schedule-details-course-by-schedule/{id}','AjaxController@getScheduleDetailsCourseBySchedule')->name('schedule.getScheduleDetailsCourseBySchedule');
+
 
        
         /*Access Module*/
