@@ -103,8 +103,9 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Title') }}</th>
-          <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.Department') }}</th>
           <th>{{ __('adminstaticword.Terms') }}</th>
+          <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

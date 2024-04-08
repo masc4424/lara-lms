@@ -43,6 +43,7 @@ class ProgramController extends Controller
       {
         $programs = ProgramModel::leftJoin('courses as c','c.program_id','adm_mst_program.program_id')
                                 ->leftJoin('adm_trn_term as t','t.term_id','c.term_id')
+                                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_program.academic_struct_id')
                                 ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id);
                                 if($request->name)
                                 {
@@ -52,7 +53,7 @@ class ProgramController extends Controller
                                 {
                                   $programs = $programs->where('adm_mst_program.is_active',$request->status);
                                 }
-                                $programs = $programs->select(['adm_mst_program.program_id','adm_mst_program.name', 'adm_mst_program.is_active',  DB::raw("group_concat(DISTINCT CONCAT(t.term_name)) as terms")])
+                                $programs = $programs->select(['adm_mst_program.program_id','adm_mst_program.name', 'as.name as department', 'adm_mst_program.is_active',  DB::raw("group_concat(DISTINCT CONCAT(t.term_name)) as terms")])
                                 ->groupBy('adm_mst_program.program_id');
         return DataTables::of($programs)
               ->addIndexColumn()

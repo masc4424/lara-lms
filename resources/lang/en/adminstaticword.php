@@ -1080,6 +1080,7 @@ return [
     'number_of_set' => 'Number Of Set',
     'suffle' => 'Suffle',
     'suffle_set' => 'Number Of Suffle Set',
+    'Department' => 'Department'
     
      
      
