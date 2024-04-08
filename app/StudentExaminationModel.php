@@ -108,6 +108,7 @@ class StudentExaminationModel extends Model
 
 	public Static  function init_student_exam($student_id,$examination_id)
 	{
+		
 		DB::statement("INSERT INTO adm_tran_student_examination(
 			assign_exam_student_id,
 			student_id,

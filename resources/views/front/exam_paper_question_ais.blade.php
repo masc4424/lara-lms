@@ -4,11 +4,11 @@
 		<h5 class="question-heading text-uppercase">Passage : </h5>{!! $question->contain !!}
 	</div>
 	@endif
-	<div class="question_number col-md-10 col-sm-9">
+	<div class="question_number col-md-9 col-sm-9">
 		<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$question->sequence_number}}</h5>
 		<div class="question">{!! $question->question_txt !!}</div>
 	</div>
-	<div class="col-md-2 col-sm-3 text-md-right">
+	<div class="col-md-3 col-sm-3 text-md-right">
 		{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-question-marks btn-answered">+{{$question->weightage}}</button> &nbsp;
 		@php
 			$negative_m = ($question->weightage*$nagative_marks)/100;

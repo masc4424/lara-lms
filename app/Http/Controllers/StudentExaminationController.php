@@ -1186,9 +1186,23 @@ class StudentExaminationController extends Controller
         ->where('examination_id',$examination_id)
         ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
 
+
+
+        $this->data['configeration_details_info'] =ExaminationConfigurationDetailsModel::where('examination_configuration_id',$examination_info->exam_configuration_id)->get();
+
+
+
+
+        $basic_export_array = [0,1,2,3,4,5];
+       
+        //dd($this->data['export_table_array']);
+
+
         $this->data['result_details'] = ExaminationModel::getAdminResult($examination_id);
 
+        //dd($this->data['result_details'][0]['result_details']);
 
+        
 
 
         if($type == 'ind')
@@ -1199,6 +1213,21 @@ class StudentExaminationController extends Controller
         {
            
             return view('front.question_paper_template.admin_full_result_excel',$this->data);
+        }
+        else if($type == 'excel_section')
+        {
+            $ins_val = 5;
+
+            foreach($this->data['configeration_details_info'] as $key=>$value)
+            {
+                $basic_export_array[] = ++$ins_val;
+            }
+
+            
+
+            $this->data['export_table_array'] = json_encode($basic_export_array);
+           
+            return view('front.question_paper_template.admin_full_result_excel_section',$this->data);
         }
         else
         {
