@@ -45,7 +45,7 @@
 
 <div class="row">
   <div class="col-12">
-    <form id="validation-form-3" class="g-3" method="post" enctype="multipart/form-data">
+    <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
       {{ csrf_field() }}
       <div class="card mt-2">
         <!-- <h5 class="card-header">FormValidation</h5> -->
@@ -56,16 +56,27 @@
           </div>
           <div class="row">
             <div class="col-md-4">
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Examination') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}<span class="text-danger">*</span></label>
-                <input type="text" id="schedule_title" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}" name="schedule_title" maxlength="128"/>
+                <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }}" >
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}</option>
+                  @foreach($schedule_names as $value)
+                  <option value="{{$value->name}}">{{$value->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+                <input type="text" id="schedule_title" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}" name="schedule_title" />
               </div>
             </div>
             <div class="col-md-4">
               <label for="start_date" class="form-label">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.StartsOn') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
                 <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-                  <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->start_date)) : ''}}" autocomplete="off" data-input>
+                  <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
               </div>
@@ -74,7 +85,7 @@
               <label for="end_date" class="form-label">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.EndsOn') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
                 <div class="input-group datepicker end-datepicker" id="datepickerEnd">
-                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->end_date)) : ''}}" autocomplete="off" data-input>
+                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
               </div>
@@ -115,14 +126,23 @@
             <div class="col-md-12">
               <label class="form-label" for="detail">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Details') }}</label>
               <div class="form-group mb-3">
-                <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="content">{{isset($row) ? $row->content : ''}}</textarea>
+                <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="schedule_dec"></textarea>
               </div>
             </div>
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
-                <label for="announcement_file" class="form-label">Upload {{ __('adminstaticword.Schedule') }} File</label>
+                <label for="schedule_pdf" class="form-label">Upload {{ __('adminstaticword.Schedule') }} File</label>
                 <div class="input-group">
-                  <input type="file" class="form-control" id="inputGroupFile04" name="announcement_file" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
+                  <input type="file" class="form-control" id="schedule_pdf" name="schedule_pdf" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label for="publish_date" class="form-label">{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }}</label>
+              <div class="form-group mb-3">
+                <div class="input-group datepicker" id="datepickerStart">
+                  <input type="text" id="publish_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
+                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
               </div>
             </div>
@@ -153,6 +173,9 @@
               <div class="form-group mb-3">
                 <select id="modified_schedule_id" name="modified_schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }}" disabled>
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }}</option>
+                  @foreach($schedules as $value)
+                  <option value="{{$value->examination_schedule_id}}">{{$value->schedule_title}}</option>
+                  @endforeach
                 </select>
               </div>
             </div>
@@ -168,8 +191,6 @@
     </form>
   </div>
 </div>
-
-
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/exam_schedule.js?v=".time())}}'></script>

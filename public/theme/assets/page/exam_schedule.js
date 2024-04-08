@@ -121,75 +121,42 @@ $(function () {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
-      var data = $(form).serialize();
-      $.ajax({
-        url: $(form).attr('action'),
-        data: data,
-        type: 'POST',
-        success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.errors) {
-            Swal.fire({
-              title: 'Warning',
-              html:  ajaxError(response.errors),
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          } else {
-            loadDT(dt_ajax_table, config);
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
+      return true;
     }
   });
   $('#validation-form').validate({
     rules: {
-      title: {
+      examination_name_id: {
         required: true,
       },
-      course_code: {
+      schedule_title: {
         required: true,
       },
-      academic_group_id: {
+      start_date: {
         required: true,
       },
-      academic_struct_id: {
+      end_date: {
         required: true,
       },
-      course_template_header_id: {
+      term_id: {
         required: true,
-      }
+      },
     },
     messages: {
-      title: {
-        required: "Please enter a title for the course",
+      examination_name_id: {
+        required: "Please choose examination name",
       },
-      course_code: {
-        required: "Please enter course code",
+      schedule_title: {
+        required: "Please enter schedule title",
       },
-      academic_group_id: {
-        required: "Select atleast one group",
+      start_date: {
+        required: "Please choose a start date",
       },
-      academic_struct_id: {
-        required: "Select atleast one level",
+      end_date: {
+        required: "Please choose a end date",
       },
-      course_template_header_id: {
-        required: "Choose one template",
+      term_id: {
+        required: "Select a term",
       }
     },
     errorElement: 'span',

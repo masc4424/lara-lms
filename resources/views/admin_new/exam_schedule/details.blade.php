@@ -49,24 +49,32 @@
         <div class="info-container">
           <ul class="list-unstyled">
             <li class="mb-2">
+              <span class="fw-medium me-1">{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Name') }}:</span>
+              <span>{{$exam_schedule->examination_name}}</span>
+            </li>
+            <li class="mb-2">
               <span class="fw-medium me-1">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}:</span>
-              <span>Bsc. Mid semester</span>
+              <span>{{$exam_schedule->schedule_title}}</span>
             </li>
             <li class="mb-2 pt-1">
               <span class="fw-medium me-1">{{ __('adminstaticword.StartsOn') }}:</span>
-              <span>10-Apr-2024</span>
+              <span>{{date('d-M-Y',strtotime($exam_schedule->start_date))}}</span>
             </li>
             <li class="mb-2 pt-1">
               <span class="fw-medium me-1">{{ __('adminstaticword.EndsOn') }}:</span>
-              <span>20-Apr-2024</span>
+              <span>{{date('d-M-Y',strtotime($exam_schedule->end_date))}}</span>
             </li>
             <li class="mb-2 pt-1">
               <span class="fw-medium me-1">Term:</span>
-              <span>2024</span>
+              <span>{{$exam_schedule->term_name}}</span>
             </li>
             <li class="mb-2 pt-1">
               <span class="fw-medium me-1">Published On:</span>
+              @if($exam_schedule->publish_date)
+              <span>{{date('d-M-Y',strtotime($exam_schedule->publish_date))}}</span>
+              @else
               <span class="badge bg-label-danger">Not Published</span>
+              @endif
             </li>
             <li class="mb-2 pt-1">
               <span class="fw-medium me-1">Status:</span>

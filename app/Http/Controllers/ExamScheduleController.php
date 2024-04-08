@@ -11,11 +11,13 @@ use Auth;
 use Session;
 use DB;
 use DataTables;
+use Carbon\Carbon;
 
 use App\ProgramModel;
 use App\Course;
 use App\Terms;
 use App\DegreeTypeModel;
+use App\ExaminationNameModel;
 use App\Models\ExamScheduleModel;
 
 class ExamScheduleController extends Controller
@@ -34,7 +36,7 @@ class ExamScheduleController extends Controller
       try
       {
         $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
-                                           ->join('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
+                                           ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
                                            ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
                                            ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree');
         return DataTables::of($exam_schedules)
@@ -87,16 +89,73 @@ class ExamScheduleController extends Controller
    * Schedule Create
    * 
    * @param  \Illuminate\Http\Request  $request
-   * @return json response
+   * @return NULL
    */
 
   public function create(Request $request)
   {
     if($request->isMethod('post')) {
-      return redirect()->route('exam_schedule.details',1);
+      $validator = Validator::make($request->all(), [
+        'schedule_title' => 'required',
+        'start_date' => 'required',
+        'end_date' => 'required',
+        'term_id' => 'required'
+      ]);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      } else {
+        //dd(Auth::user()->toArray());
+        DB::beginTransaction();
+        try {
+          $input = [
+            'examination_name_id' => $request->examination_name_id,
+            'schedule_title' => $request->schedule_title,
+            'start_date' => Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
+            'end_date' => Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d'),
+            'term_id' => $request->term_id,
+            'degree_type_id' => (($request->degree_type_id) ? $request->degree_type_id : NULL),
+            'program_id' => (($request->program_id) ? $request->program_id : NULL),
+            'schedule_dec' => (($request->schedule_dec) ? $request->schedule_dec : NULL),
+            'publish_date' => (($request->publish_date) ? Carbon::createFromFormat('d-m-Y',$request->publish_date)->format('Y-m-d') : NULL),
+            'is_modified_schedule' => $request->is_modified_schedule,
+            'modified_schedule_id' => ((isset($request->modified_schedule_id) && $request->is_modified_schedule == 'y') ? $request->modified_schedule_id : NULL),
+            'client_id' => Auth::user()->client_id,
+            'created_by' => Auth::user()->id
+          ];
+          $ExamScheduleId = ExamScheduleModel::insertGetId($input);
+          if($request->file('schedule_pdf')) {
+            $file = $request->file('schedule_pdf');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/exam_schedules/';
+            // Upload file
+            $file->move($location,$filename);
+            //Update DB Data
+            $update_data = array(
+              'schedule_pdf' => $filename,
+              'updated_by' => Auth::user()->id
+            );
+            //Update Query
+            ExamScheduleModel::where('examination_schedule_id',$ExamScheduleId)->update($update_data);
+          }
+          DB::commit();
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Schedule')]));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$request->schedule_title]));
+          return redirect()->route('exam_schedule.details',$ExamScheduleId);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
     } else {
       $this->data['title'] = __('adminstaticword.Schedule');
       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['schedules'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       return view(view_admin.'.exam_schedule.create',$this->data);
@@ -114,11 +173,15 @@ class ExamScheduleController extends Controller
    {
      if($request->isMethod('post')) {
      } else {
-       $this->data['title'] = __('adminstaticword.Schedule').' '.__('adminstaticword.Details');
-       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-       $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-       return view(view_admin.'.exam_schedule.details',$this->data);
+      $this->data['title'] = __('adminstaticword.Schedule').' '.__('adminstaticword.Details');
+      $this->data['exam_schedule'] = ExamScheduleModel::join('adm_mst_examination_name as exam_name', 'exam_name.examination_name_id', 'adm_tran_examination_schedule.examination_name_id')
+                                        ->join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
+                                        ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
+                                        ->where('adm_tran_examination_schedule.client_id', Auth::User()->client_id)
+                                        ->where('adm_tran_examination_schedule.examination_schedule_id', $sid)
+                                        ->select('adm_tran_examination_schedule.*','exam_name.name as examination_name','term.term_name', 'dt.name as degree')
+                                        ->first();
+      return view(view_admin.'.exam_schedule.details',$this->data);
      }
    }
 
