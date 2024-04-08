@@ -102,8 +102,29 @@ class OnlineExaminationController extends Controller
       'updated_by' => $student_id
     );
     AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
+
+
     StudentExaminationModel::init_student_exam($student_id,$examination_id);
     return redirect()->route('myexams.start');
+  }
+
+
+  public function init_student_exam_all_student($examination_id)
+  {
+
+    $student_list = AssignExamStudentModel::where('examination_id', $examination_id)->get();
+  
+
+    foreach($student_list as $key=>$value)
+    {
+
+      StudentExaminationModel::init_student_exam($value->student_id,$value->examination_id);
+    }
+
+    
+    
+    return redirect()->route($this->route_exam);
+
   }
 
   public function start_exam()
