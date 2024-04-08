@@ -53,6 +53,7 @@ use App\Terms;
 use App\ProgramModel;
 use App\RemarkSearchKeyModel;
 use App\Models\ExamScheduleModel;
+use App\Models\ExamScheduleDetailsModel;
 
 
 class ExamSetupController extends Controller
@@ -562,15 +563,10 @@ class ExamSetupController extends Controller
       try {
 
     		//Set exam configuration data
-
-        //dd($request->input('publish_time'));
-        
+        //dd($request->input('publish_time'));        
         //dd($publish_time);
 
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
-
-
-
 
     		$examConfigurationData = [
     			'examination_name_id'=>$request->input('examination_name_id'),
@@ -594,6 +590,9 @@ class ExamSetupController extends Controller
 
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
+          'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
+          'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
+
 
 
     			'client_id'=>Auth::User()->client_id,
@@ -602,13 +601,10 @@ class ExamSetupController extends Controller
         //Insert exam configuration data and return insert id
 
 
-        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
-
-      
+        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);      
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
-
 
     		//Set exam data
     		$examData = [
@@ -626,7 +622,6 @@ class ExamSetupController extends Controller
           'result_publish_type'=>$request->input('result_publish_type'),
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
-
           
 
     			'client_id'=>Auth::User()->client_id,
@@ -639,9 +634,7 @@ class ExamSetupController extends Controller
 
 
     		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
-    		$examConfigurationDetailsId = [];
-
-       
+    		$examConfigurationDetailsId = [];      
 
 
     		for($i=0;$i<$totalSection;$i++)
@@ -684,6 +677,12 @@ class ExamSetupController extends Controller
     		}
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
+
+          // ===================== Call SP to generate multi paper set ================= // (1,2,3,4)
+
+          // ===================== Call SP to generate multi paper set =================
+
+          
           DB::commit();
           if($request->ajax())
           {
@@ -711,7 +710,7 @@ class ExamSetupController extends Controller
       }
       catch(\Throwable  $e){
 
-      	dd($e); 
+      	//dd($e); 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
@@ -779,7 +778,7 @@ class ExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set')->find($examination_id);
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
@@ -839,7 +838,9 @@ class ExamSetupController extends Controller
           //'created_by'=>Auth::User()->id
 
           'number_of_set'=>$request->input('number_of_set'),
-          'number_of_suffle_set'=>$request->input('number_of_suffle_set')
+          'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
+          'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
+          'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
 
         ];
 
@@ -937,6 +938,10 @@ class ExamSetupController extends Controller
         if($examConfigurationId || $examId || $ch)
         {
 
+          // ===================== Call SP to generate multi paper set ================= // (1,2,3,4)
+
+          // ===================== Call SP to generate multi paper set =================
+
           DB::commit();
          	if($request->ajax())
           {
@@ -973,20 +978,11 @@ class ExamSetupController extends Controller
     }
 
 
-    
-
-
     $this->data['number_of_section'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->count();
 
     $this->data['section_details'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->get();
 
-
-
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
-
-
-
-   
 
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
@@ -1004,6 +1000,9 @@ class ExamSetupController extends Controller
     }
     $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
+
+    $this->data['schedule_details'] = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($this->data['per_info']->examination_schedule_id);
+    //dd($this->data['schedule_details']);
     return view(view_admin.'.exam_setup.edit',$this->data);
   }
 

@@ -10,5 +10,12 @@ class ExamScheduleDetailsModel extends Model
 {
   protected $table = 'adm_tran_examination_schedule_details';
 
+  public static function getScheduleDetailsCourseBySchedule($schedule_id){
+      $schedule_details = ExamScheduleDetailsModel::join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id')->where('adm_tran_examination_schedule_details.examination_schedule_id', $schedule_id)->where('adm_tran_examination_schedule_details.is_active','y');
+        $schedule_details = $schedule_details->select('c.title','adm_tran_examination_schedule_details.examination_schedule_details_id')->get();
+        return $schedule_details;
+  }
+  
+
 
 }

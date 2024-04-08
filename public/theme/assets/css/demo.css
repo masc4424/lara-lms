@@ -208,3 +208,9 @@ input::-ms-reveal, input::-ms-clear {
 li.section-group p {
   margin-bottom: 0px;
 }
+
+.btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
+  color: #ffffff !important;
+  background-color: #7367f0 !important;
+  border-color: #7367f0 !important;
+}
