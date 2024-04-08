@@ -104,7 +104,7 @@ class ExamScheduleController extends Controller
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       } else {
-        //dd(Auth::user()->toArray());
+        dd($request->all());
         DB::beginTransaction();
         try {
           $input = [
@@ -181,6 +181,63 @@ class ExamScheduleController extends Controller
                                         ->where('adm_tran_examination_schedule.examination_schedule_id', $sid)
                                         ->select('adm_tran_examination_schedule.*','exam_name.name as examination_name','term.term_name', 'dt.name as degree')
                                         ->first();
+      $exam_schedule_details = DB::table('adm_tran_examination_schedule_details as esd')
+                                 ->join('courses as c','c.id','esd.courses_id')
+                                 ->join('adm_mst_program as p','p.program_id','c.program_id')
+                                 ->join('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id')
+                                 ->where('esd.examination_schedule_id',$sid)
+                                 ->select('dt.degree_type_id','dt.name as degree_type','p.program_id','p.name as program_name','c.title as course_name','esd.*')
+                                 ->get();     
+      $this->data['exam_schedule_details'] = [
+        [
+          'degree_type_id' => '1',
+          'degree_type_name' => 'Bengali(H)',
+          'programs' => [
+            [
+              'program_id' => '1',
+              'program_name' => 'BSC Hons',
+              'courses' => [
+                [
+                  'course_id' => '1',
+                  'course_name' => 'Bengali',
+                  'is_elective' => 'n'
+                ],
+                [
+                  'course_id' => '1',
+                  'course_name' => 'English',
+                  'is_elective' => 'y'
+                ],
+                [
+                  'course_id' => '1',
+                  'course_name' => 'Political Science',
+                  'is_elective' => 'y'
+                ]
+              ]
+            ],
+            [
+              'program_id' => '2',
+              'program_name' => 'BSC Pass',
+              'courses' => [
+                [
+                  'course_id' => '1',
+                  'course_name' => 'Bengali',
+                  'is_elective' => 'y'
+                ],
+                [
+                  'course_id' => '1',
+                  'course_name' => 'English',
+                  'is_elective' => 'y'
+                ],
+                [
+                  'course_id' => '1',
+                  'course_name' => 'Political Science',
+                  'is_elective' => 'y'
+                ]
+              ]
+            ]
+          ],
+        ]
+      ];
       return view(view_admin.'.exam_schedule.details',$this->data);
      }
    }

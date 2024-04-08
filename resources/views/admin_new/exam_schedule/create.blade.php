@@ -61,7 +61,7 @@
                 <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }}" >
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}</option>
                   @foreach($schedule_names as $value)
-                  <option value="{{$value->name}}">{{$value->name}}</option>
+                  <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
