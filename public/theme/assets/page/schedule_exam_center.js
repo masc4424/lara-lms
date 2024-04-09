@@ -71,6 +71,7 @@ $(function () {
     loadDT(dt_ajax_table, config);
     loadSelect2();
   }
+  
 
 
   $(document).on('click', '#search', function() {

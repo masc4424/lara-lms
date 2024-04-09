@@ -164,41 +164,30 @@ class ScheduleExamSetupController extends Controller
       $current_datetime = date('Y-m-d H:i:s');
       $examType = $request->exam_type;
       $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
-                                      ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('users','users.id','aet.teacher_id')
-                                      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
-                                        $join->on('aes1.examination_id','adm_tran_examination.examination_id')
-                                        ->on('users.id','aes1.student_id')
-                                        //->where('users.user_type','s')
-                                        ->whereNotNull('aes1.start_time');
-                                      })
-                                      ->leftJoin('adm_tran_question as q',function($join){
-                                        $join->on('q.question_id','eq.question_id')
-                                        ->where('q.question_type_id',6);
-                                      })
-                                      ->groupBy('adm_tran_examination.examination_id')
-                                      ->where('adm_tran_examination.exam_type',$examType)
-                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id)
-                                      ->where('ec.examination_schedule_details_id',$examination_schedule_details_id);
-
-                                     
-                                     
-                                      
-
-                                    
+          ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+          ->leftJoin('users','users.id','aet.teacher_id')
+          ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+          ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+          ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
+            $join->on('aes1.examination_id','adm_tran_examination.examination_id')
+            ->on('users.id','aes1.student_id')
+            //->where('users.user_type','s')
+            ->whereNotNull('aes1.start_time');
+          })
+          ->leftJoin('adm_tran_question as q',function($join){
+            $join->on('q.question_id','eq.question_id')
+            ->where('q.question_type_id',6);
+          })
+          ->join('adm_mst_question_paper_set as qpc', 'qpc.question_paper_set_id','adm_tran_examination.set_name_id')
+          ->groupBy('adm_tran_examination.examination_id')
+          ->where('adm_tran_examination.exam_type',$examType)
+          ->where('adm_tran_examination.client_id',Auth::User()->client_id)
+          ->where('ec.examination_schedule_details_id',$examination_schedule_details_id);      
 
 
-
-                                     
-
-                                 
-
-
-                                      $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
-                                      ->get();
+          $examinations = $examinations->select('adm_tran_examination.*','qpc.name as set_name')
+          ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+          ->get();
 
   
         return DataTables::of($examinations)
@@ -328,13 +317,13 @@ class ScheduleExamSetupController extends Controller
 
                   if($row->off_line_examination_paper_status == 'i')
                   {
-                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    // $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
                   else
                   {
                     if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
                     {
-                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                      // $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
                   }
 
@@ -421,14 +410,14 @@ class ScheduleExamSetupController extends Controller
                   }
                   if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                   {
-                    $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
+                    // $btn .=   '<div class="dropdown-divider"></div>
+                    //           <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
                   }
                   $btn .=   '</div>
                           </div>';
                   if($row->total_student_give_exam == 0)
                   {
-                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    // $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
                   return $btn;
 
@@ -439,6 +428,7 @@ class ScheduleExamSetupController extends Controller
               ->rawColumns(['assign_student','schedule_exam','assign_teacher','action'])
               ->make(true);
     } else {
+      $this->data['examination_schedule_details_id'] = $examination_schedule_details_id;
       $this->data['order'] =  0;
       $this->data['dt_ajax_url'] = route('exam_setup.getAjax');
       $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Exam').'</a></div>';
@@ -449,7 +439,7 @@ class ScheduleExamSetupController extends Controller
       $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
 
       $this->data['courses'] = Course::getClientCourse();
-      return view(view_admin.'.exam_setup.index',$this->data);
+      return view(view_admin.'.schedule_exam.schedule_exam_list',$this->data);
     }
 
   }

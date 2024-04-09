@@ -94,6 +94,10 @@ class ExamSetupController extends Controller
                                       })
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
+
+                                      ->where('ec.examination_schedule_id',null)
+                                      ->where('ec.examination_schedule_details_id',null)
+
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
                                       if(Auth::User()->user_type != 'c' && Auth::User()->role != 75)
