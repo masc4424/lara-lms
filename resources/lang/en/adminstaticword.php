@@ -1070,7 +1070,22 @@ return [
     'ShowFilessection_wise_marks_entry'=> 'Section wise Marks Entry',
     'ShowFilesoverall_marks_entry'=> 'Overall Marks Entry',
     'ShowFilesquestion_wise_marks_entry'=> 'Question wise Marks Entry',
-
+    'Venue'=> 'Venue',
+    'Capacity'=> 'Capacity',    
+    'District'=> 'District',
+    'Pin' => 'Pin',
+    'Selection' => 'Selection',
+    'Foil' => 'Foil',
+    'Generate' => 'Generate',
+    'Admit' => 'Admit',
+    'Card' => 'Card',
+    'Dispatch' => 'Dispatch',
+    'Print' => 'Print',
+    'Individual' => 'Individual',
+    'Registration' => 'Registration',
+    'Person' => 'Person',
+    'Numeric' => 'Numeric',
+    'Altenative' => 'Altenative',
     
      
      
