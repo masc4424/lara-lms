@@ -69,328 +69,85 @@ class ScheduleExamSetupController extends Controller
 	public function index(Request $request)
 	{
 
-   
-
     if ($request->ajax()) {
-
-      
       $current_datetime = date('Y-m-d H:i:s');
-      $examType = $request->exam_type;
-      $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
-          ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
-          ->leftJoin('users','users.id','aet.teacher_id')
-          ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
-          ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
-          ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
-            $join->on('aes1.examination_id','adm_tran_examination.examination_id')
-            ->on('users.id','aes1.student_id')
-            //->where('users.user_type','s')
-            ->whereNotNull('aes1.start_time');
-          })
-          ->leftJoin('adm_tran_question as q',function($join){
-            $join->on('q.question_id','eq.question_id')
-            ->where('q.question_type_id',6);
-          })
-          ->groupBy('adm_tran_examination.examination_id')
-          ->where('adm_tran_examination.exam_type',$examType)
-          ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
-          if(Auth::User()->user_type != 'c' && Auth::User()->role != 75)
-          {
-            $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
-          }
+      $exam_schedule = ExamScheduleDetailsModel::join('adm_tran_examination_schedule AS es', 'adm_tran_examination_schedule_details.examination_schedule_id', 'es.examination_schedule_id');
+      $exam_schedule = $exam_schedule->join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id');
+      $exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
+      $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
+      $exam_schedule = $exam_schedule->join('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
 
-          if($request->exam_name)
-          {
-            $examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
-            ->whereNotNull('adm_tran_examination.name');
-          }
+      $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','p.name as program_name','dt.name as degree_type','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id');
 
+      $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]);
+      
+     //dd($exam_schedule);
 
+    return DataTables::of($exam_schedule)
+      ->addIndexColumn()
+      ->addColumn('add_exam', function($row){
 
-          if($request->status){
-            if($request->status == 'on') {
+        $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+        if($row->is_examination_paper_generate == 'on') {
+          $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+        }
+        return $btn;
+      })
 
-              $examinations = $examinations->where('adm_tran_examination.examination_step_complete','on');
-            } else {
-              $examinations = $examinations->where('adm_tran_examination.examination_step_complete','off');
-            }
-          }
+      ->addColumn('schedule_on', function($row){
+          $btn = '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
+          return $btn;
+        })
 
-          if($request->sort_by){
-            if($request->sort_by == 'date_asc') {
-              $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
-            } else if($request->sort_by == 'date_dsc') {
-              $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
-            } else {
-              $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
-            }
-          }
-          else
-          {
-            $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
-            $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
-          }
+      ->addColumn('status', function($row){
+        $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+        return $btn;
 
+      })
 
-          $examinations = $examinations->select('adm_tran_examination.*')
-          ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
-          ->get();
-
-        //dd($examinations);
-
-        return DataTables::of($examinations)
-              ->addIndexColumn()
-              ->addColumn('assign_student', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
-                if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
-                }
-                return $btn;
-              })
-              ->addColumn('schedule_exam', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
-                if($row->total_student) {
-                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
-                }
-                return $btn;
-              })
-              ->addColumn('assign_teacher', function($row){
-
-              	$btn = '';
-              	if($row->des_question)
-              	{
-
-									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
-									if($row->total_student && $row->start_time && $row->end_at) {
-									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
-									}
-
-
-              	}
-          
-                return $btn;
-              })
-              ->addColumn('action', function($row){
-
-                if($row->exam_method == 'off')
-                {
-
+      ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
-                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                  <div class="dropdown-menu dropdown-menu-end m-0">
-                  ';
-
-                  if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
-                  {
-
-                    if($row->off_line_examination_paper_status == 'c')
-                    {
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
-
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'rp']).'" class="text-primary dropdown-item">Select for Print Varification </a>'; 
-                    }
-                    else if($row->off_line_examination_paper_status == 'rp')
-                    {
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'wp']).'" class="text-primary dropdown-item">Complete To Print Varification</a>'; 
-
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
-
-
-                      if($row->is_nat_exam_format == "y"){
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">';
                         
-                        // PDF //
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
-
-                        // DOC // 
-
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2 </a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
-
-                      }
-                      else
-                      {
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
-
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
-                      }
-
-                    }
-                    else if($row->off_line_examination_paper_status == 'wp')
-                    {
-
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'p']).'" class="text-primary dropdown-item">Print Complete</a>'; 
-
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
-                    }
-
-                  }
-                  else
-                  {
-                     $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">View Question Paper</a>';
-                  }
-
-                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
-                  {
-                    $btn .=   '<div class="dropdown-divider"></div>
-                    <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
-                    '.csrf_field().'
-                    <button type="submit" class="dropdown-item text-danger">Delete</button>
-                    </form>';
-                  }
-
-                   $btn .=   '</div>
-                          </div>';
-
-                  if($row->off_line_examination_paper_status == 'i')
-                  {
-                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                  }
-                  else
-                  {
-                    if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
-                    {
-                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                    }
-                  }
-
-                  return $btn;
-                }
-                else
-                {
-
-
-
-                	$btn = '<div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                              <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
-                                '.csrf_field().'
-                                <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
-                              </form>';
-
-                  if($row->assigned_start_time && $row->assigned_end_time==NULL)
-                  {
-                    $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
-                  }
-
-                  if($row->exam_method == 'on')
-                  {
-
-                    $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
-
-                    $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
-
-                  }
-                  else
-                  {
-                  
-                      if($row->is_nat_exam_format == "y"){
                         
-                        // PDF //
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
+                        $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_details_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                        <div class="dropdown-divider"></div>';
+                        
+                        
+                          $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_details_id.'" data-title="'.$row->name.'" action="'.route("exam_schedule.delete",$row->examination_schedule_details_id).'" method="post">
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>';
+                      $btn.= '</div>
+                    </div>';
+          
+            $btn.= '<a href="'.route('schedule_exam_setup.create',[$row->examination_schedule_details_id,'exam']).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-plus"></i></a>';
+            
+          return $btn;
+        })
+      
+      
+      ->rawColumns(['add_exam','schedule_on','status','action'])
+      ->make(true);
 
-                        // DOC // 
-
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
-
-                      } else {
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
-
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
-                      }
-
-                  }               
-
-   
-                    $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
-                  
-
-
-                           
-                  if(5 == 6)
-                  {
-                    $btn .=   '<div class="dropdown-divider"></div>
-                                <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
-                                  '.csrf_field().'
-                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>';
-                  }
-                  if($row->result_publish_type=='ba' && $row->result_process_status!='c')
-                  {
-                    $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
-                  }
-                  $btn .=   '</div>
-                          </div>';
-                  if($row->total_student_give_exam == 0)
-                  {
-                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                  }
-                  return $btn;
-
-                }
-
-
-              })
-              ->rawColumns(['assign_student','schedule_exam','assign_teacher','action'])
-              ->make(true);
       } else {
         $this->data['order'] =  0;
-        $this->data['dt_ajax_url'] = route('exam_setup.getAjax');
-        $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Exam').'</a></div>';
-        $this->data['create_quiz_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','quiz').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Quiz').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Quiz').'</a></div>';
-        $this->data['create_assignment_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','assignment').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Assignment').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Assignment').'</a></div>';
+        $this->data['dt_ajax_url'] = route('schedule_exam_setup.getAjax');        
+
         $this->data['count_details'] = ExaminationModel::where('status','on')->select('exam_type',DB::raw('count(exam_type) as count_details'))->groupBy('exam_type')->orderByRaw( "FIELD(exam_type,'e','q','a')")->get();
+
         $this->data['exam_schedule_ajax_url'] = route('exam_setup.schedule_exam');
         $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
 
         $this->data['courses'] = Course::getClientCourse();
+
         return view(view_admin.'.schedule_exam.index',$this->data);
+
       }
 		
-	}
+	  }
 
 	public function getAjax(Request $request)
 	{
