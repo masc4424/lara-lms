@@ -427,7 +427,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /* Schedule Exam */
 
 
-        Route::prefix('schedule-exam')->group(function (){
+        Route::prefix('schedule-exam-setup')->group(function (){
             Route::get('/','ScheduleExamSetupController@index')->name('schedule_exam_setup');
             Route::get('/getAjax','ScheduleExamSetupController@getAjax')->name('schedule_exam_setup.getAjax');
 
