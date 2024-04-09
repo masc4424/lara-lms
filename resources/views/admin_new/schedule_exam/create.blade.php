@@ -31,7 +31,7 @@
     </div>
   </div>
 </div>
-<form id="validation-form" method="post" action="{{ route('exam_setup.create',$exam_type) }}">
+<form id="validation-form" method="post" action="{{ route('schedule_exam_setup.create',[$schedule_details_perinfo->examination_schedule_details_id,$exam_type]) }}">
 	{{csrf_field()}} 	
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
@@ -99,14 +99,14 @@
 							<div class="row">
 								<div class="col-md-6">
 									<div class="form-group mb-3">
-										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}}<span class="text-danger">*</span></label>
+										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}}</label>
 										<input type="text" name="number_of_set" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" required >
 									</div>
 								</div>
 
 								<div class="col-md-6">
 									<div class="form-group mb-3">
-										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.suffle_set')}}<span class="text-danger">*</span></label>
+										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.suffle_set')}}</label>
 										<input type="text" name="number_of_suffle_set" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" required >
 									</div>
 								</div>
@@ -140,22 +140,25 @@
 								<div class="col-md-6">
 									<div class="form-group mb-2">
 										<label class="form-label" for="examination_schedule_id">{{ __('adminstaticword.schedule') }}  <span class="text-danger"></span></label>
-										<select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule') }}">
-											<option value="">Select {{ __('adminstaticword.schedule') }}</option>
-											@foreach($schedule_list as $name)
-											<option value="{{$name->examination_schedule_id }}">{{$name->schedule_title}}</option>
-											@endforeach
-										</select>
+
+										<input type="hidden" name="examination_schedule_id" id="examination_schedule_id" value="{{$schedule_details_perinfo->examination_schedule_id}}" >
+
+										<input type="text" name="" value="{{$schedule_details_perinfo->schedule_title}}"  class="form-control" disabled >
+
+
+
 									</div>
 								</div>
 
 								<div class="col-md-6">
 									<div class="form-group mb-2">
 										<label class="form-label" for="examination_schedule_details_id">{{ __('adminstaticword.schedule') }} Details  <span class="text-danger"></span></label>
-										<select id="examination_schedule_details_id" name="examination_schedule_details_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule') }}">
-											<option value="">Select {{ __('adminstaticword.schedule') }} Details</option>
-											
-										</select>
+
+										<input type="hidden" name="examination_schedule_details_id" id="examination_schedule_details_id" value="{{$schedule_details_perinfo->examination_schedule_details_id}}" >
+
+										<input type="text" name="" value="{{$schedule_details_perinfo->title}}"  class="form-control" disabled >
+
+
 									</div>
 								</div>
 
@@ -166,12 +169,11 @@
 							<div class="col-md-12">
 								<div class="form-group mb-2">
 									<label class="form-label" for="examination_name_id">{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
-									<select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
-										<option value="">Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}</option>
-										@foreach($exam_name as $name)
-										<option value="{{$name->examination_name_id }}">{{$name->name}}</option>
-										@endforeach
-									</select>
+
+									<input type="hidden" name="examination_name_id" id="examination_name_id" value="{{$schedule_details_perinfo->examination_name_id}}" >
+
+									<input type="text" name="" value="{{$schedule_details_perinfo->name}}"  class="form-control" disabled >
+
 								</div>
 							</div>
 
@@ -292,5 +294,5 @@ function offlinehideShow()
 	
 }
 </script>
-<script src='{{asset(theme."assets/page/exam_configuration.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/schedule_exam_configuration.js?v=".time())}}'></script>
 @endsection  

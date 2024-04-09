@@ -524,12 +524,23 @@ class ScheduleExamSetupController extends Controller
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
+
+
+    $this->data['schedule_details_id'] = $request->schedule_details_id;
+
+    $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
+    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
+    ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
+    ->where('examination_schedule_details_id',$request->schedule_details_id)
+    ->first();
+
+
     if($request->ajax()) {
 
 
 
       $validator = Validator::make($request->all(), [
-        'course_id' => 'required',
+        //'course_id' => 'required',
         'exam_template_type' => 'required',
         'name' => 'required',
         'schedule_type' => 'required',
@@ -564,6 +575,7 @@ class ScheduleExamSetupController extends Controller
         //dd($request->input('publish_time'));        
         //dd($publish_time);
 
+
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
     		$examConfigurationData = [
@@ -597,14 +609,20 @@ class ScheduleExamSetupController extends Controller
           'created_by'=>Auth::User()->id
     		];
         //Insert exam configuration data and return insert id
+     
+          $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+      
 
 
-        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);      
+
+              
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
 
     		//Set exam data
+
+
     		$examData = [
           'examination_name_id'=>$request->input('examination_name_id'),
           'publish_time'=>$request->input('publish_time') ? $request->input('publish_time') : null,
@@ -628,7 +646,18 @@ class ScheduleExamSetupController extends Controller
 
 
     		//Insert exam data and return insert id
-    		$examId = ExaminationModel::insertGetId($examData);
+    		//$examId = ExaminationModel::insertGetId($examData);
+
+
+
+        for($i=1;$i<= $request->input('number_of_set');$i++ )
+        {
+          $examData['set_name_id']=$i;
+          $examId = ExaminationModel::insertGetId($examData);
+
+
+        }
+
 
 
     		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
@@ -652,7 +681,8 @@ class ScheduleExamSetupController extends Controller
     			$examConfigurationDetailsData = [
     				'examination_configuration_id'=>$examConfigurationId,
     				'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-    				'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+
+    				'course_id'=>$this->data['schedule_details_perinfo']->id,
     				'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
 
     				
@@ -675,30 +705,8 @@ class ScheduleExamSetupController extends Controller
     		}
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
-
-          // ===================== Call SP to generate multi paper set ================= // (1,2,3,4)
-
-          // ===================== Call SP to generate multi paper set =================
-
-          
           DB::commit();
-          if($request->ajax())
-          {
-            if($request->input('exam_method') == 'off')
-            {
-              return \Response::json(['redirect_url' => Route('myexams.questionPaperTemplate',[$examId,'preview']), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
-            }
-            else
-            {
-              return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examId), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
-            }
-       
-          }
-          else
-          {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('exam_setup.assignQuestionSelection',$examId));
-          }
+          return \Response::json(['redirect_url' => Route('schedule_exam_setup.schedule_details_wise_paper',[$this->data['schedule_details_perinfo']->examination_schedule_details_id]), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
         }
         else
         {
@@ -708,7 +716,7 @@ class ScheduleExamSetupController extends Controller
       }
       catch(\Throwable  $e){
 
-      	//dd($e); 
+      	dd($e); 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
@@ -717,26 +725,8 @@ class ScheduleExamSetupController extends Controller
     }
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
-    $this->data['schedule_details_id'] = $request->schedule_details_id;
-
-    $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::find($request->schedule_details_id);
-
-    dd($this->data['schedule_details_perinfo']);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-    dd( $this->data['schedule_details_perinfo']);
     $this->data['exam_type'] = $request->type;
 
   	$this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
@@ -746,7 +736,7 @@ class ScheduleExamSetupController extends Controller
   	} else if($request->type == 'assignment') {
   		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
   	}
-  	$this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+  	$this->data['exam_config_ajax_url'] = route('schedule_exam_setup.examConfiguationAjax');
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
     //dd($this->data['schedule_list']);
   	return view(view_admin.'.schedule_exam.create',$this->data);
@@ -1117,7 +1107,7 @@ class ScheduleExamSetupController extends Controller
 
     if($request->exam_config_type && $request->exam_template_type)
     {
-      $returnHTML = view(view_admin.'.exam_setup.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+      $returnHTML = view(view_admin.'.schedule_exam.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
       return response()->json(array('success' => true, 'html'=>$returnHTML) );
     }
   	else
