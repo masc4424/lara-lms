@@ -421,6 +421,7 @@ class AcademicStructureController extends Controller
 
      
       $academic_level = AcademicStructModel::get_structures(Auth::user()->client_id,$id);
+      
 
       if(isset($request->datatable) && $request->datatable) {
         return DataTables::of($academic_level)
