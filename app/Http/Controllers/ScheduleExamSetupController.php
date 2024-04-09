@@ -56,6 +56,7 @@ use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 
 
+
 class ScheduleExamSetupController extends Controller
 {
   
@@ -520,7 +521,6 @@ class ScheduleExamSetupController extends Controller
   {
 
 
-
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
@@ -717,8 +717,28 @@ class ScheduleExamSetupController extends Controller
     }
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
-    $this->data['schedule_id'] = $request->schedule_id;
+    $this->data['schedule_details_id'] = $request->schedule_details_id;
+
+    $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::find($request->schedule_details_id);
+
+    dd($this->data['schedule_details_perinfo']);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    dd( $this->data['schedule_details_perinfo']);
     $this->data['exam_type'] = $request->type;
+
   	$this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
   	$this->data['exam_type_text'] = __('adminstaticword.Exam');
   	if($request->type == 'quiz') {
@@ -729,7 +749,7 @@ class ScheduleExamSetupController extends Controller
   	$this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
     //dd($this->data['schedule_list']);
-  	return view(view_admin.'.exam_setup.create',$this->data);
+  	return view(view_admin.'.schedule_exam.create',$this->data);
   }
 
 
