@@ -45,7 +45,8 @@
 </div>
 @endif
 
-<form id="validation-form" class="row g-2" method="post" action="">
+<form id="validation-form" class="row g-2" method="post" action="{{ route('exam_venue.assign_exam_venue_update',$id) }}">
+  {{ csrf_field() }}
   <div class="col-3">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
       <h5 class="card-header title">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Venue')}}</h5>
@@ -57,14 +58,14 @@
      
     </div>
   </div>
-  {{ csrf_field() }}
+  
   <div class="col-3">
     <div class="card">
       <div class="card-body">
         <div class="col-md-12">
           <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{__('adminstaticword.Schedule')}} {{ __('adminstaticword.name') }} : </label>
-            Test Schedule name
+            {{$schedule->schedule_title}}
           </div>
         </div>
 
@@ -79,15 +80,21 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Select Paper <span class="text-danger">*</span></label>
-                <select id="select_paper" name="select_paper" class="form-select select21 copy-same country-state-city">
-                  <option value="">Select</option>
+                <select id="select_paper" name="select_paper" class="form-select select2" multiple>
+                  
+                  @if(isset($paper))
+                  @foreach ($paper as $s)
+                  <option value="{{ $s->examination_schedule_details_id}}">{{ $s->title}}</option>
+                  @endforeach
+                  @endif
+
                 </select>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group mt-2">
                 <div class="form-check form-check-inline mt-4">
-                  <input class="form-check-input selectModule" type="checkbox" id="course" value="1" checked>
+                  <input class="form-check-input selectModule" type="checkbox" id="for_all_course" value="y" >
                   <label class="form-check-label" for="copy_element">For All Courses</label>
                 </div>
               </div>
@@ -131,7 +138,18 @@
 var page = "Vanue",
     ajaxUrl = "{{route('exam_venue.assign_exam_venue',$id)}}",
     ajaxUpdateStatusUrl = "";
-   
+
+$(document).ready(function() {
+  $('#for_all_course').change(function() {
+    if(this.checked) {
+      // If checkbox is checked, disable select dropdown
+      $('#select_paper').prop('disabled', true);
+    } else {
+      // If checkbox is unchecked, enable select dropdown
+      $('#select_paper').prop('disabled', false);
+    }
+  });
+});
 </script>
 
 <script src='{{asset(theme."assets/page/exam_assign_venue.js?v=".time())}}'></script>

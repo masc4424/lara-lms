@@ -908,19 +908,20 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
 
         });
+        Route::prefix('exam_venue')->group(function (){
+
+            Route::any('/', 'ExamVenueController@index')->name('exam_venue.index');
+            Route::any('/assign_exam_venue/{id}', 'ExamVenueController@assign_exam_venue')->name('exam_venue.assign_exam_venue');
+            Route::any('/assign_exam_venue_update/{id}', 'ExamVenueController@assign_exam_venue_update')->name('exam_venue.assign_exam_venue_update');
+
+        });
         Route::prefix('student_venue')->group(function (){
 
             Route::any('/', 'StudentVenueController@index')->name('student_venue.index');
             Route::any('/assign_student/{id}', 'StudentVenueController@assign_student')->name('student_venue.assign_student');
             Route::any('/view_assign_student_details/{id}', 'StudentVenueController@view_assign_student_details')->name('student_venue.view_assign_student_details');
 
-        });
-        Route::prefix('exam_venue')->group(function (){
-
-            Route::any('/', 'ExamVenueController@index')->name('exam_venue.index');
-            Route::any('/assign_exam_venue/{id}', 'ExamVenueController@assign_exam_venue')->name('exam_venue.assign_exam_venue');
-
-        });
+        });        
         Route::prefix('venue_foil')->group(function (){
 
             Route::any('/', 'VenueFoilController@index')->name('venue_foil.index');

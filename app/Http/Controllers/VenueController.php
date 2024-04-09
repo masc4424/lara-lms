@@ -33,7 +33,7 @@ use App\State;
 use App\City;
 use App\Country;
 
-use App\VenueModel;
+use App\Models\VenueModel;
 
 class VenueController extends Controller
 {

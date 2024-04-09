@@ -11,12 +11,12 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'examination_schedule_details_id', width: '25%'},
-        {data: 'exam_name', name: 'exam_name', width: '25%'},
-        {data: 'schedule_title', name: 'schedule_title', width: '25%'},
-        {data: 'course_name', name: 'course_name', width: '25%'},
-        {data: 'venue_name', name: 'venue_name', width: '25%'},
-        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'examination_schedule_details_id', width: '2%'},
+        {data: 'exam_name', name: 'exam_name', width: '18%'},
+        {data: 'schedule_title', name: 'schedule_title', width: '20%'},
+        {data: 'course_name', name: 'course_name', width: '20%'},
+        {data: 'venue_name', name: 'venue_name', width: '30%'},
+        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {

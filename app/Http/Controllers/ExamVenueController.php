@@ -33,7 +33,10 @@ use App\State;
 use App\City;
 use App\Country;
 
-use App\VenueModel;
+use App\Models\VenueModel;
+use App\Models\ExamScheduleDetailsModel;
+use App\Models\ExamScheduleVenueModel;
+
 
 class ExamVenueController extends Controller
 {
@@ -66,14 +69,8 @@ class ExamVenueController extends Controller
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="'.route("exam_venue.assign_exam_venue",$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."Edit Venue".'</a>
-                          <div class="dropdown-divider"></div>
-
-                              <a href="#" class="dropdown-item change-status">Edit</a>
-
-                              <div class="dropdown-divider"></div>
-
-                              <a href="#" class="dropdown-item change-status">Delete</a>                        
+                          <a href="'.route("exam_venue.assign_exam_venue",$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."View Venue".'</a>
+                                                
 
                         </div>
                       </div>';
@@ -130,11 +127,75 @@ class ExamVenueController extends Controller
       } 
       else
       {
+        $this->data['schedule'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule as ates', 'ates.examination_schedule_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_id')
+        ->where('adm_tran_examination_schedule_details.examination_schedule_details_id',$id)
+        ->select('ates.schedule_title')
+        ->first();
+
+        $this->data['paper'] = ExamScheduleDetailsModel::query()
+        ->select('adm_tran_examination_schedule_details.*', 'c.title')
+        ->join('courses as c', 'c.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+        ->where('adm_tran_examination_schedule_details.examination_schedule_id', $id)
+        ->get();
+
+
+
         $this->data['id'] = $id;
         $this->data['venue'] = VenueModel::all();
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Venue');
         return view(view_admin.'.exam_venue.assign_exam_venue', $this->data);
       }
+  }
+
+  public function assign_exam_venue_update(Request $request,$id)
+  {
+    if($request->isMethod('post')) {
+        $data = [
+          'venue_id' => 'required',
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+
+        if($validator->fails()) {
+           return back()->withErrors($validator)->withInput();
+        }
+        else
+        {
+          DB::beginTransaction();
+          try {
+
+           // $request = $request->all();
+
+            $examination_schedule_details_id = $id;
+            $venueIds = $request->input('venue_id');
+
+            foreach ($venueIds as $venueId) {
+              $examScheduleVenue = new ExamScheduleVenueModel();
+
+              $examScheduleVenue->examination_schedule_details_id = $examination_schedule_details_id;
+              $examScheduleVenue->venue_id = $venueId;
+
+              $examScheduleVenue->save();
+            }
+
+            
+            
+            DB::commit();
+
+        
+
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Venue')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>'Venue']));
+            return redirect()->route('exam_venue.index');
+           
+                
+        
+          }
+          catch(Exception $e) {
+            DB::rollback(); 
+            return back();
+          }
+        }
+    }
   }
   
   
