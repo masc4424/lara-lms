@@ -277,10 +277,18 @@
       @if(permissionCheck(['exam_setup','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
         <a href="{{route('exam_setup')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">Online/Offline  {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
         </a>
       </li>
       @endif
+
+      
+      <li class="menu-item {{ Nav::hasSegment('schedule_exam_setup') }}">
+        <a href="{{route('schedule_exam_setup')}}" class="menu-link">
+          <div data-i18n="Schedule {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">Schedule {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+        </a>
+      </li>
+
 
     </ul>
   </li>
