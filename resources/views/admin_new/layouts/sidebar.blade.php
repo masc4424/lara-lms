@@ -315,7 +315,7 @@
       @endif
 
       
-      <li class="menu-item {{ Nav::hasSegment('schedule_exam_setup') }}">
+      <li class="menu-item {{ Nav::hasSegment('schedule-exam-setup') }}">
         <a href="{{route('schedule_exam_setup')}}" class="menu-link">
           <div data-i18n="Schedule {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">Schedule {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
         </a>
