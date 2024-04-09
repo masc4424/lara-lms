@@ -899,6 +899,46 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
         /*************************** Exam Schedule ****************************/
+
+        /*************************** Venue Start ****************************/
+        Route::prefix('venue')->group(function (){
+
+            Route::any('/', 'VenueController@index')->name('venue.index');
+            Route::any('/add_venue', 'VenueController@add_venue')->name('venue.add_venue');
+            Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
+
+        });
+        Route::prefix('student_venue')->group(function (){
+
+            Route::any('/', 'StudentVenueController@index')->name('student_venue.index');
+            Route::any('/assign_student/{id}', 'StudentVenueController@assign_student')->name('student_venue.assign_student');
+            Route::any('/view_assign_student_details/{id}', 'StudentVenueController@view_assign_student_details')->name('student_venue.view_assign_student_details');
+
+        });
+        Route::prefix('exam_venue')->group(function (){
+
+            Route::any('/', 'ExamVenueController@index')->name('exam_venue.index');
+            Route::any('/assign_exam_venue/{id}', 'ExamVenueController@assign_exam_venue')->name('exam_venue.assign_exam_venue');
+
+        });
+        Route::prefix('venue_foil')->group(function (){
+
+            Route::any('/', 'VenueFoilController@index')->name('venue_foil.index');
+            Route::any('/add_venue_foil', 'VenueFoilController@add_venue_foil')->name('venue_foil.add_venue_foil');
+            Route::any('/venue_foil_assign_student/{id}', 'VenueFoilController@venue_foil_assign_student')->name('venue_foil.venue_foil_assign_student');
+
+        });
+        Route::prefix('generate_admit_card')->group(function (){
+
+            Route::any('/', 'VenueGenerateAdmitController@index')->name('generate_admit_card.index');
+            Route::any('/generate_admit_card_individual_print/{id}', 'VenueGenerateAdmitController@generate_admit_card_individual_print')->name('venue.generate_admit_card_individual_print');
+            Route::any('/admit_card_print/{id}', 'VenueGenerateAdmitController@admit_card_print')->name('venue.admit_card_print');
+
+        });
+            
+        
+        
+        /*************************** Venue End ****************************/
         
 
         require_once('admin_main.php');

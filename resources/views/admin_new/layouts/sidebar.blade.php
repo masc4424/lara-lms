@@ -238,7 +238,7 @@
 
   <!-- User -->
   @if(permissionCheck(['question.index','library','exam_template','exam_setup','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -267,6 +267,38 @@
         </a>
       </li>
       @endif
+
+
+      <li class="menu-item {{ Nav::hasSegment('venue') }}">
+        <a href="{{route('venue.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Venue') }} </div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::hasSegment('exam_venue') }}">
+        <a href="{{route('exam_venue.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }} </div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::hasSegment('student_venue') }}">
+        <a href="{{route('student_venue.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Venue') }} </div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::hasSegment('venue_foil') }}">
+        <a href="{{route('venue_foil.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }} </div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::hasSegment('generate_admit_card') }}">
+        <a href="{{route('generate_admit_card.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}">{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</div>
+        </a>
+      </li>
+
+
+
+
+
 
       <li class="menu-item {{ Nav::hasSegment('exam-schedule') }}">
         <a href="{{route('exam_schedule')}}" class="menu-link">
