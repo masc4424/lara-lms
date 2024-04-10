@@ -154,9 +154,7 @@
 										<label class="form-label" for="examination_schedule_details_id">{{ __('adminstaticword.schedule') }} Details  <span class="text-danger"></span></label>
 										<select id="examination_schedule_details_id" name="examination_schedule_details_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule') }}">
 											<option value="">Select {{ __('adminstaticword.schedule') }} Details</option>
-											@foreach($schedule_list as $name)
-											<option value="{{$name->examination_schedule_id }}">{{$name->schedule_title}}</option>
-											@endforeach
+											
 										</select>
 									</div>
 								</div>

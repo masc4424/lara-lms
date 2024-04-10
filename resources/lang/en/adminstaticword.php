@@ -53,6 +53,7 @@ return [
     'ComingSoon' => 'Coming Soon',
     'id' => 'ID',
     'Terms' => 'Terms',
+    'Term' => 'Term',
     'Terms&Condition' => 'Terms & Condition ',
     'PrivacyPolicy' => 'Privacy Policy',
     'BankDetails' => 'Bank Details',
@@ -1029,6 +1030,8 @@ return [
     'active_course'=>'Active Course',
     'course_master'=>'Course Master',
     'program'=> 'Program',
+    'Course'=> 'Course',
+    'Degree_type'=> 'Degree Type',
     'student'=> 'Student',
     'teacher'=> 'Teacher',
     'staff'=> 'Staff',
@@ -1080,7 +1083,24 @@ return [
     'number_of_set' => 'Number Of Set',
     'suffle' => 'Suffle',
     'suffle_set' => 'Number Of Suffle Set',
-    'Department' => 'Department'
+    'Department' => 'Department',
+    'Venue'=> 'Venue',
+    'Capacity'=> 'Capacity',    
+    'District'=> 'District',
+    'Pin' => 'Pin',
+    'Selection' => 'Selection',
+    'Foil' => 'Foil',
+    'Generate' => 'Generate',
+    'Admit' => 'Admit',
+    'Card' => 'Card',
+    'Dispatch' => 'Dispatch',
+    'Print' => 'Print',
+    'Individual' => 'Individual',
+    'Registration' => 'Registration',
+    'Person' => 'Person',
+    'Numeric' => 'Numeric',
+    'Altenative' => 'Altenative',
+    
     
      
      
