@@ -101,7 +101,7 @@
                 </select>
               </div>
             </div>
-            <div class="col-md-4">
+            <!-- <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Degree_Type') }} </label>
               <div class="form-group mb-3">
                 <select id="degree_type_id" name="degree_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Degree_Type') }}" >
@@ -111,15 +111,23 @@
                   @endforeach
                 </select>
               </div>
-            </div>
+            </div> -->
             <div class="col-md-4">
-              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }} </label>
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span> </label>
               <div class="form-group mb-3">
-                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" >
+                <select id="program_id" name="program_id" class="form-select filter_data select2" data-next-id="academic_struct_id" data-next-url="{{route('ajax.getAcademicStructureByProgram')}}" data-next-value="" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" >
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
                   @foreach($programs as $value)
                   <option value="{{$value->program_id}}">{{$value->name}}</option>
                   @endforeach
+                </select>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Department') }} </label>
+              <div class="form-group mb-3">
+                <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Department') }}" >
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Department') }}</option>
                 </select>
               </div>
             </div>

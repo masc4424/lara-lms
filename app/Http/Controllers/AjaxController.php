@@ -34,7 +34,7 @@ use App\CourseStructureModel;
 use App\QuestionCategoriesModel;
 use App\SectionModel;
 use App\CourseStructureContentSessionModel;
-
+use App\AcademicStructModel;
 use App\ProgramModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
@@ -1535,6 +1535,23 @@ class AjaxController extends Controller
         $schedule_details = ExamScheduleDetailsModel::join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id')->where('adm_tran_examination_schedule_details.examination_schedule_id', $schedule_id)->where('adm_tran_examination_schedule_details.is_active','y');
         $schedule_details = $schedule_details->select('c.title','adm_tran_examination_schedule_details.examination_schedule_details_id')->get();
         return response()->json($schedule_details);
+    }
+
+    public function getAcademicStructureByProgram(Request $request)
+    {
+        $return_array = [];
+        $program_id = $request['id'];
+        $program = ProgramModel::where('program_id', $program_id)->first();
+        if($program->academic_group_id && $program->academic_struct_id)
+        {
+            $academic_struct = AcademicStructModel::where('academic_struct_id',$program->academic_struct_id)->first();
+            $academic_structures = AcademicStructModel::get_structures(Auth::user()->client_id,$program->academic_group_id,$academic_struct->depth);
+            foreach($academic_structures as $academic_structure)
+            {
+                $return_array[$academic_structure->academic_struct_id] = $academic_structure->struct_name;
+            }
+        }
+        return response()->json($return_array); 
     }
     
 } 

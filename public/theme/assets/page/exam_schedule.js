@@ -141,6 +141,9 @@ $(function () {
       term_id: {
         required: true,
       },
+      program_id: {
+        required: true,
+      },
     },
     messages: {
       examination_name_id: {
@@ -157,6 +160,9 @@ $(function () {
       },
       term_id: {
         required: "Select a term",
+      },
+      program_id: {
+        required: "Select a program",
       }
     },
     errorElement: 'span',

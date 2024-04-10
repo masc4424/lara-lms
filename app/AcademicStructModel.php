@@ -12,7 +12,7 @@ class AcademicStructModel extends Model
     protected $fillable = ['academic_group_id','academic_type_id','parent_academic_struct_id','depth','client_id','code', 'name','details', 'is_active', 'created_by','updated_by'];
     protected $primaryKey = 'academic_struct_id';
     
-    public Static function get_structures($client_id,$group_id=NULL)
+    public Static function get_structures($client_id,$group_id=NULL,$depth=1)
     {
         $maximum_depth = AcademicStructModel::where('client_id',$client_id)->max('depth');
 
@@ -41,6 +41,11 @@ class AcademicStructModel extends Model
         if($group_id)
         {
             $sql_obj .= "AND ag.`academic_group_id` = '".$group_id."' ";
+        }
+
+        if($depth)
+        {
+            $sql_obj .= "AND as1.`depth` > '".$depth."' ";
         }
 
         if(Auth::user()->access_to_academic_struct_id)

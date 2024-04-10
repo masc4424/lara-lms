@@ -467,6 +467,8 @@ Route::any('/search-content/{id}','AjaxController@content_search')->name('ajax.c
 Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name('ajax.getCourseListByTerm');
 Route::get('/getSectionListByCourse','AjaxController@getSectionListByCourse')->name('ajax.getSectionListByCourse');
 Route::get('/getProgramListByTerm','AjaxController@getProgramListByTerm')->name('ajax.getProgramListByTerm');
+Route::get('/getAcademicStructureByProgram','AjaxController@getAcademicStructureByProgram')->name('ajax.getAcademicStructureByProgram');
+
 
 Route::middleware(['is_active', 'auth'])->group(function () {
 

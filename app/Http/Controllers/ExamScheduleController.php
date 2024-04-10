@@ -17,6 +17,7 @@ use App\ProgramModel;
 use App\Course;
 use App\Terms;
 use App\DegreeTypeModel;
+use App\AcademicStructModel;
 use App\ExaminationNameModel;
 use App\Models\ExamScheduleModel;
 
@@ -68,7 +69,7 @@ class ExamScheduleController extends Controller
                             $btn.= '</div>
                           </div>';
                 if(!permissionCheck(['course.schedule.update','All Permission'])){
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('exam_schedule.details',$row->examination_schedule_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="'.route('exam_schedule.details',$row->examination_schedule_id).'" class="btn btn-sm btn-icon item-edit" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
                 return $btn;
               })
@@ -104,9 +105,16 @@ class ExamScheduleController extends Controller
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       } else {
-        dd($request->all());
         DB::beginTransaction();
         try {
+          $academic_group_id = NULL;
+          $academic_struct_id = NULL;
+          if($request->academic_struct_id)
+          {
+            $academic_struct = AcademicStructModel::where('academic_struct_id',$request->academic_struct_id)->first();
+            $academic_group_id = $academic_struct->academic_group_id;
+            $academic_struct_id = $request->academic_struct_id;
+          }
           $input = [
             'examination_name_id' => $request->examination_name_id,
             'schedule_title' => $request->schedule_title,
@@ -119,10 +127,13 @@ class ExamScheduleController extends Controller
             'publish_date' => (($request->publish_date) ? Carbon::createFromFormat('d-m-Y',$request->publish_date)->format('Y-m-d') : NULL),
             'is_modified_schedule' => $request->is_modified_schedule,
             'modified_schedule_id' => ((isset($request->modified_schedule_id) && $request->is_modified_schedule == 'y') ? $request->modified_schedule_id : NULL),
+            'academic_group_id' => $academic_group_id,
+            'academic_struct_id' => $academic_struct_id,
             'client_id' => Auth::user()->client_id,
             'created_by' => Auth::user()->id
           ];
           $ExamScheduleId = ExamScheduleModel::insertGetId($input);
+          $createExamSheduleDetails = DB::select('call createExamSheduleDetails('.$ExamScheduleId.')');
           if($request->file('schedule_pdf')) {
             $file = $request->file('schedule_pdf');
             // File extension
@@ -182,12 +193,14 @@ class ExamScheduleController extends Controller
                                         ->select('adm_tran_examination_schedule.*','exam_name.name as examination_name','term.term_name', 'dt.name as degree')
                                         ->first();
       $exam_schedule_details = DB::table('adm_tran_examination_schedule_details as esd')
+                                 ->join('adm_tran_academic_struct')
                                  ->join('courses as c','c.id','esd.courses_id')
                                  ->join('adm_mst_program as p','p.program_id','c.program_id')
-                                 ->join('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id')
                                  ->where('esd.examination_schedule_id',$sid)
-                                 ->select('dt.degree_type_id','dt.name as degree_type','p.program_id','p.name as program_name','c.title as course_name','esd.*')
-                                 ->get();     
+                                 ->select('p.program_id','p.name as program_name','c.title as course_name','esd.*')
+                                 ->get();
+      //dd($exam_schedule_details->toArray());
+           
       $this->data['exam_schedule_details'] = [
         [
           'degree_type_id' => '1',
