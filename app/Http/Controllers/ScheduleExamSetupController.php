@@ -768,16 +768,16 @@ class ScheduleExamSetupController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup'));
+          return redirect(Route('schedule_exam_setup'));
         }
       }
       catch(\Throwable  $e){
 
-      	dd($e); 
+     
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup'));
+        return redirect(Route('schedule_exam_setup'));
       }
     }
     $this->data['title']="Create new question paper";
@@ -857,6 +857,7 @@ class ScheduleExamSetupController extends Controller
 
 
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set')->find($examination_id);
+
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
@@ -956,7 +957,7 @@ class ScheduleExamSetupController extends Controller
         ];
       
         //Insert exam data and return insert id
-        $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_id)->update($examData);
+        $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_schedule_details_id)->update($examData);
 
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
@@ -1013,6 +1014,8 @@ class ScheduleExamSetupController extends Controller
             $ch = 1;
           }
         }
+
+       
         if($examConfigurationId || $examId || $ch)
         {
 
@@ -1020,38 +1023,26 @@ class ScheduleExamSetupController extends Controller
 
           // ===================== Call SP to generate multi paper set =================
 
-          DB::commit();
+          
          	if($request->ajax())
           {
 
-            if($request->input('exam_method') == 'off')
-            {
-              return \Response::json(['redirect_url' => Route('myexams.questionPaperTemplate',[$examination_id,'preview']), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
-            }
-            else
-            {
-              return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examination_id), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
-            }
-
+           return \Response::json(['redirect_url' => Route('schedule_exam_setup.schedule_details_wise_paper',[$this->data['per_info']->examination_schedule_details_id]), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);
           	
           }
-          else
-          {
-            Session::flash('success',trans('flash.UpdatedSuccessfully'));
-            return redirect(Route('exam_setup.assignQuestionSelection',$examination_id));
-          }
+        
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup'));
+          return redirect(Route('schedule_exam_setup'));
         }
       }
       catch(\Throwable  $e){ 
-
+ 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup'));
+        return redirect(Route('schedule_exam_setup'));
       }
     }
 
@@ -1076,12 +1067,15 @@ class ScheduleExamSetupController extends Controller
     } else if($this->data['per_info']->exam_type == 'a') {
       $this->data['exam_type_text'] = __('adminstaticword.Assignment');
     }
-    $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
-    $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
+    $this->data['exam_config_ajax_url'] = route('schedule_exam_setup.examConfiguationAjax');
 
-    $this->data['schedule_details'] = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($this->data['per_info']->examination_schedule_id);
+    $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
+    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
+    ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
+    ->where('examination_schedule_details_id',$this->data['per_info']->examination_schedule_details_id)
+    ->first();
     //dd($this->data['schedule_details']);
-    return view(view_admin.'.exam_setup.edit',$this->data);
+    return view(view_admin.'.schedule_exam.edit',$this->data);
   }
 
   public function delete(Request $request,$examination_id)
