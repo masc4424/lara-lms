@@ -1,6 +1,6 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('student_venue.index'))
-@section('parent_title', __('adminstaticword.Student'). ' ' . __('adminstaticword.Venue'))
+
+
 @section('title', $title)
 @section('stylesheets')
 <style>
@@ -45,127 +45,139 @@
 </div>
 @endif
 
-<form id="validation-form" class="row g-2" method="post" action="">
+
   <div class="col-3">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header title">{{__('adminstaticword.Add')}} {{__('adminstaticword.Students')}}</h5>
+      <h5 class="card-header title">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Students')}}</h5>
     </div>
   </div>
-  <div class="col-9">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header"></h5>
-     
-    </div>
-  </div>
-  {{ csrf_field() }}
-  <div class="col-3">
+  <div class="col-12 mb-4">
     <div class="card">
-      <div class="card-body">
-        <div class="col-md-12">
-          <div class="form-group mb-3">
-            <label class="form-label" for="formValidationName">{{__('adminstaticword.Venue')}} {{ __('adminstaticword.name') }} : </label>
-            Test v name
-          </div>
-        </div>
-        <div class="col-md-12">
-          <div class="form-group mb-3">
-            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Code') }} : </label>
-            Test v name
-          </div>
-        </div>
-        <div class="col-md-12">
-          <div class="form-group mb-3">
-            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Capacity') }} : </label>
-            Test v name
-          </div>
-        </div>
-        <div class="col-md-12">
-          <div class="form-group mb-3">
-            <label class="form-label" for="formValidationName">{{ __('adminstaticword.District') }} : </label>
-            Test v name
-          </div>
-        </div>
-        <div class="col-md-12">
-          <div class="form-group mb-3">
-            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pin') }} {{ __('adminstaticword.Code') }} : </label>
-            Test v name
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col-9">
-    <div class="card">
-      <div class="card-body">
-        <div class="row">
-          <div class="mb-1 col-lg-12 col-xl-12 col-12 mb-0">
-            <div class="card-datatable table-responsive">
-              <table class="datatables-ajax table">
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>{{ __('adminstaticword.Name') }}</th>
+        <div class="card-header">
+          <div class="row">
+            <div class="col-6">
+              <div class="mb-3">
 
-                    <th>{{ __('adminstaticword.District') }}</th>
+                <label class="form-label" for="basic-default-fullname">Schedule Name</label>
+                 <select id="examination_schedule" class="form-select select2" id="basic-default-country" required>
+                  <option value="0">Select Schedule</option>
+                    @foreach($schedule_list as $schedule)
+                    <option value="{{$schedule->examination_schedule_id }}">{{$schedule->schedule_title}}</option>
+                    @endforeach
+                </select>
+              </div>
 
-                    <th>{{ __('adminstaticword.Pin') }} {{ __('adminstaticword.Code') }}</th>
-                  </tr>
-                </thead>
-                <body>
-                  <tr>
-                    <td>
-                      <input type="checkbox" class="form-check-input" id="formValidationCheckbox" name="formValidationCheckbox">
-                    </td>
-                    <td>test name</td>
-                    <td>test districe</td>
-                    <td>1234567</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <input type="checkbox" class="form-check-input" id="formValidationCheckbox" name="formValidationCheckbox">
-                    </td>
-                    <td>test name</td>
-                    <td>test districe</td>
-                    <td>1234567</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <input type="checkbox" class="form-check-input" id="formValidationCheckbox" name="formValidationCheckbox">
-                    </td>
-                    <td>test name</td>
-                    <td>test districe</td>
-                    <td>1234567</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <input type="checkbox" class="form-check-input" id="formValidationCheckbox" name="formValidationCheckbox">
-                    </td>
-                    <td>test name</td>
-                    <td>test districe</td>
-                    <td>1234567</td>
-                  </tr>
-                </body>
-              </table>
+            </div>
+            <div class="col-6">
+
+              <div class="mb-3">
+                <label class="form-label" for="basic-default-country">Venue</label>
+                <select class="form-select select2" id="search_venue_id" required>
+                  <option value="">Select Venue</option>
+                </select>
+              </div>
             </div>
           </div>
+
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
         </div>
-      </div>
     </div>
   </div>
-  <div class="col-12">
-    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-      Save
-    </button>
-    <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
-  </div>
-</form>
+ 
+  <div id="search_value"></div>
+
+
+    
+
 
 @endsection
 
 @section('scripts')
 <script>
+var page = "Student Vanue",
+    ajaxUrl = "{{route('student_venue.get_search_student')}}";
+    ajaxUpdateStatusUrl = "";
+$(document).on('change', '#examination_schedule', function() {
+    var examination_schedule_id = $(this).val(),
+        ajaxFormUrl = "{{route('student_venue.get_venue_by_schedule')}}";
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      data: {examination_schedule_id:examination_schedule_id},
+      beforeSend:function(){
+      },
+      success:function(data){
+        if(data.status == 'true') {
 
+          $('#search_venue_id').html('<option value="" selected>Select Venue</option>');
+        $.each(data.result, function(i, v){
+            $('#search_venue_id').append('<option value="'+v.venue_id+'">'+v.venue_name+'</option>');
+          });
+
+        } else {
+          $('#search_venue_id').html('<option value="" selected>Select Venue</option>');
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+});
+
+$(document).on('click', '#search', function() {
+    var examination_schedule = $('#examination_schedule').val(),
+        search_venue_id = $('#search_venue_id').val(),
+        ajaxFormUrl = "{{route('student_venue.get_search_student')}}";
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "html",
+      data: {examination_schedule:examination_schedule,search_venue_id:search_venue_id},
+      beforeSend:function(){
+      },
+      success:function(data){
+
+
+       $('#search_value').html(data);
+
+       setTimeout(function() {alert("12356");
+  loadDT(dt_ajax_table, config);
+}, 2000);
+
+       
+
+
+        // if(data.status == 'true') {
+
+        //   $('#search_venue_id').html('<option value="" selected>Select Venue</option>');
+        // $.each(data.result, function(i, v){
+        //     $('#search_venue_id').append('<option value="'+v.venue_id+'">'+v.venue_name+'</option>');
+        //   });
+
+        // } else {
+        //   $('#search_venue_id').html('<option value="" selected>Select Venue</option>');
+        // }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+});
 </script>
 
-<script src='{{asset(theme."assets/page/venue.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/assign_student_venue.js?v=".time())}}'></script>
 @endsection
