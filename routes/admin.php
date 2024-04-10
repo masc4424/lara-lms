@@ -432,6 +432,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::get('/getAjax','ScheduleExamSetupController@getAjax')->name('schedule_exam_setup.getAjax');
 
             Route::any('/create/{schedule_details_id}/{type}','ScheduleExamSetupController@create')->name('schedule_exam_setup.create');
+            Route::any('/edit/{schedule_details_id}/{type}','ScheduleExamSetupController@create')->name('schedule_exam_setup.edit');
 
             Route::get('/exam-configuration','ScheduleExamSetupController@examConfiguationAjax')->name('schedule_exam_setup.examConfiguationAjax');
 
