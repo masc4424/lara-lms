@@ -68,7 +68,7 @@ class ScheduleExamSetupController extends Controller
 
 	public function index(Request $request)
 	{
-
+    
     if ($request->ajax()) {
       $current_datetime = date('Y-m-d H:i:s');
 
@@ -76,11 +76,13 @@ class ScheduleExamSetupController extends Controller
       $exam_schedule = $exam_schedule->join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id');
       $exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
-      $exam_schedule = $exam_schedule->join('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
+      $exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
+      
+      //$exam_schedule = $exam_schedule->join('adm_tran_examination_schedule_details as t','t.term_id','c.term_id');
 
       $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','p.name as program_name','dt.name as degree_type','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id');
 
-      $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]);
+      $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]); //->get();
       
      //dd($exam_schedule);
 
@@ -300,7 +302,7 @@ class ScheduleExamSetupController extends Controller
                   else
                   {
                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">View Question Paper</a>';
+                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
                   }
 
                   if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
