@@ -125,7 +125,7 @@ class ScheduleExamSetupController extends Controller
                       $btn.= '</div>
                     </div>';
             if($row->exam_id > 0){
-              $btn.= '<a href="'.route('schedule_exam_setup.edit',[$row->examination_schedule_details_id,'exam']).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('schedule_exam_setup.schedule_details_wise_paper',[$row->examination_schedule_details_id]).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
             } else {
               $btn.= '<a href="'.route('schedule_exam_setup.create',[$row->examination_schedule_details_id,'exam']).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-plus"></i></a>';
             }
@@ -156,15 +156,13 @@ class ScheduleExamSetupController extends Controller
 
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {
-
-
-
     if(!permissionCheck(['exam_setup','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
 
+    $this->data['exam_data'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->where('ec.examination_schedule_details_id', $examination_schedule_details_id)->first('adm_tran_examination.examination_id');
+   
     if ($request->ajax()) {
-
       
       $current_datetime = date('Y-m-d H:i:s');
       $examType = $request->exam_type;
