@@ -433,6 +433,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/create/{schedule_details_id}/{type}','ScheduleExamSetupController@create')->name('schedule_exam_setup.create');
 
+            Route::any('/template','ScheduleExamSetupController@template')->name('schedule_exam_setup.template');
+
             Route::get('/exam-configuration','ScheduleExamSetupController@examConfiguationAjax')->name('schedule_exam_setup.examConfiguationAjax');
 
             Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');

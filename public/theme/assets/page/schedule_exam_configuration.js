@@ -211,10 +211,15 @@ $('#select_template').on('change',function(){
 	if(select_template)
 	{
 		var select_template = $('#select_template').val(),
+		examination_schedule_details_id  = $('#examination_schedule_details_id').val(),
 		examination_name_id = $('#examination_name_id').val(),
 		url = route_template;
 		if(select_template != '')
 		url += "&select_template="+select_template;
+
+		if(examination_schedule_details_id != '')
+		url += "&examination_schedule_details_id="+examination_schedule_details_id;
+
 		if(examination_name_id != '')
 		url += "&examination_name_id="+examination_name_id;
 		url += "&is_edit="+is_edit;

@@ -800,9 +800,21 @@ class ScheduleExamSetupController extends Controller
   public function template(Request $request)
   {
 
-
-
     $select_template = $request->select_template;
+
+
+    $this->data['schedule_details_id'] = $request->schedule_details_id;
+    //dd($request->examination_schedule_details_id);
+
+    $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
+    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
+    ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
+    ->where('examination_schedule_details_id',$request->examination_schedule_details_id)
+    ->first();
+
+    //dd($this->data['schedule_details_perinfo']);
+
+
 
     $this->data['examination_name_id'] = $request->examination_name_id;
 
@@ -831,9 +843,9 @@ class ScheduleExamSetupController extends Controller
     }
     else
     {
-      $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+      $this->data['exam_config_ajax_url'] = route('schedule_exam_setup.examConfiguationAjax');
       $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
-      return view(view_admin.'.exam_setup.template',$this->data);
+      return view(view_admin.'.schedule_exam.template',$this->data);
     }
   }
  

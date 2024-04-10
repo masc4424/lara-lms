@@ -254,7 +254,7 @@
 @endsection
 @section('scripts')
 <script type="text/javascript">
-var route_template = "{{route('exam_setup.template')}}?";
+var route_template = "{{route('schedule_exam_setup.template')}}?";
 var route_exam_config = '{!! $exam_config_ajax_url !!}';
 
 $('.online_off_line_exam').on('change',function(){
