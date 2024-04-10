@@ -121,6 +121,7 @@ class VenueController extends Controller
             $data->pincode = $request['pin'];
             $data->address_1 = $request['address'];
             $data->is_active = $request['is_active'];
+            $data->created_by = Auth::User()->id;
             $data->save();
 
 
@@ -187,6 +188,7 @@ class VenueController extends Controller
           $insertData['pincode'] = $request->pin;
           $insertData['address_1'] = $request->address;
           $insertData['is_active'] = $request->is_active;
+          $insertData['updated_by'] = Auth::User()->id;
 
           /*$insertData['c11'] = $request->c11;
           $insertData['c12'] = $request->c12;

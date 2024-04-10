@@ -11,14 +11,14 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'course_template_header_id', width: '5%'},
-        {data: 'name', name: 'name', width: '20%'},
-        {data: 'name', name: 'name', width: '20%'},
-        {data: 'name', name: 'name', width: '20%'},
-        {data: 'name', name: 'name', width: '20%'},
-        {data: 'name', name: 'name', width: '20%'},
-        {data: 'name', name: 'name', width: '20%'},
-        {data: 'name', name: 'name', width: '20%'},
+        {data: 'examination_schedule_details_id', width: '5%'},
+        {data: 'schedule_title', name: 'schedule_title', width: '20%'},
+        {data: 'venue_name', name: 'venue_name', width: '20%'},
+        {data: 'code', name: 'code', width: '20%'},
+        {data: 'total_capacity', name: 'total_capacity', width: '20%'},
+        {data: 'district_id', name: 'district_id', width: '20%'},
+        {data: 'pincode', name: 'pincode', width: '20%'},
+        {data: 'venue_name', name: 'venue_name', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -28,7 +28,7 @@ $(function () {
           orderable: false,
           visible:false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="examination_schedule_details_id[]" value="'+full.examination_schedule_details_id+'">';
           },
           checkboxes: {
             selectRow: false,

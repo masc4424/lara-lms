@@ -173,6 +173,7 @@ class ExamVenueController extends Controller
 
               $examScheduleVenue->examination_schedule_details_id = $examination_schedule_details_id;
               $examScheduleVenue->venue_id = $venueId;
+              $examScheduleVenue->created_by = Auth::User()->id;
 
               $examScheduleVenue->save();
             }

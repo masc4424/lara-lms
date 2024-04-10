@@ -917,9 +917,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
         Route::prefix('student_venue')->group(function (){
 
-            Route::any('/', 'StudentVenueController@index')->name('student_venue.index');
-            Route::any('/assign_student/{id}', 'StudentVenueController@assign_student')->name('student_venue.assign_student');
+            //Route::any('/', 'StudentVenueController@index')->name('student_venue.index');
+            //Route::any('/assign_student/{id}', 'StudentVenueController@assign_student')->name('student_venue.assign_student');
+            Route::any('/', 'StudentVenueController@assign_student')->name('student_venue.index');
             Route::any('/view_assign_student_details/{id}', 'StudentVenueController@view_assign_student_details')->name('student_venue.view_assign_student_details');
+
+            Route::any('/get_venue_by_schedule', 'StudentVenueController@get_venue_by_schedule')->name('student_venue.get_venue_by_schedule');
+            Route::any('/get_search_student', 'StudentVenueController@get_search_student')->name('student_venue.get_search_student');
 
         });        
         Route::prefix('venue_foil')->group(function (){
