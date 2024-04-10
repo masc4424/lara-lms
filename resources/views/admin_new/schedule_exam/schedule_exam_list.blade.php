@@ -42,7 +42,7 @@
 						</div>
 
 						@if(permissionCheck(['exam_setup.exam.create']))
-						<a href="{{route('schedule_exam_setup.create', [$examination_schedule_details_id,'exam'])}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
+						<a href="{{route('schedule_exam_setup.edit', [$examination_schedule_details_id,'exam'])}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
 							<i class="ti ti-pencil me-1"></i> {{ __("adminstaticword.Schedule") }} {{ __("adminstaticword.Examination") }} Configuration
 						</a>
 						@endif
