@@ -1100,6 +1100,8 @@ return [
     'Person' => 'Person',
     'Numeric' => 'Numeric',
     'Altenative' => 'Altenative',
+    'Selective_exam_paper' => "Selective Exam Paper",
+    'Approver_status' => "Approver Status"
     
     
      
