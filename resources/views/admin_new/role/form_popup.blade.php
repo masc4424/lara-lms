@@ -33,4 +33,17 @@
     </label>
   </div>
 
+  <div class="col-md-12">
+    <div class="form-group mb-3">
+      <label class="form-label" for="detail">Dependency Role</label>  
+      <select id="dependency_role" name="dependency_role" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group" >
+        <option value="">Select a Role</option>
+        @foreach($role_list as $val)
+        <option value="{{$val->id}}" >{{$val->role_name}}</option>
+        @endforeach
+   
+      </select>
+    </div>
+  </div>
+
 </div>
