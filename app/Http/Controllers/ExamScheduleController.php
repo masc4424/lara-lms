@@ -193,64 +193,36 @@ class ExamScheduleController extends Controller
                                         ->select('adm_tran_examination_schedule.*','exam_name.name as examination_name','term.term_name', 'dt.name as degree')
                                         ->first();
       $exam_schedule_details = DB::table('adm_tran_examination_schedule_details as esd')
-                                 ->join('adm_tran_academic_struct')
+                                 ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
+                                 ->leftJoin('adm_tran_academic_struct as astr','astr.academic_struct_id','es.academic_struct_id')
                                  ->join('courses as c','c.id','esd.courses_id')
                                  ->join('adm_mst_program as p','p.program_id','c.program_id')
                                  ->where('esd.examination_schedule_id',$sid)
-                                 ->select('p.program_id','p.name as program_name','c.title as course_name','esd.*')
+                                 ->select('p.program_id','p.name as program_name','astr.academic_struct_id','astr.name as struct_name','c.title as course_name','esd.*')
                                  ->get();
-      //dd($exam_schedule_details->toArray());
-           
-      $this->data['exam_schedule_details'] = [
-        [
-          'degree_type_id' => '1',
-          'degree_type_name' => 'Bengali(H)',
-          'programs' => [
-            [
-              'program_id' => '1',
-              'program_name' => 'BSC Hons',
-              'courses' => [
-                [
-                  'course_id' => '1',
-                  'course_name' => 'Bengali',
-                  'is_elective' => 'n'
-                ],
-                [
-                  'course_id' => '1',
-                  'course_name' => 'English',
-                  'is_elective' => 'y'
-                ],
-                [
-                  'course_id' => '1',
-                  'course_name' => 'Political Science',
-                  'is_elective' => 'y'
-                ]
-              ]
-            ],
-            [
-              'program_id' => '2',
-              'program_name' => 'BSC Pass',
-              'courses' => [
-                [
-                  'course_id' => '1',
-                  'course_name' => 'Bengali',
-                  'is_elective' => 'y'
-                ],
-                [
-                  'course_id' => '1',
-                  'course_name' => 'English',
-                  'is_elective' => 'y'
-                ],
-                [
-                  'course_id' => '1',
-                  'course_name' => 'Political Science',
-                  'is_elective' => 'y'
-                ]
-              ]
-            ]
-          ],
-        ]
-      ];
+      $academic_structures = $exam_schedule_details->pluck('struct_name','academic_struct_id')->toArray();
+      $academic_structures = array_unique($academic_structures);
+      $exam_schedule_details_arr = [];
+      foreach($academic_structures as $key1 => $value1)
+      {
+        $courses = [];
+        foreach($exam_schedule_details as $key2 => $value2)
+        {
+          if($key1 == $value2->academic_struct_id)
+          {
+            $courses[] = [
+              'course_id' => $value2->courses_id,
+              'course_name' => $value2->course_name
+            ];
+          }
+        }
+        $exam_schedule_details_arr[] = [
+          'academic_struct_id' => $key1,
+          'structure_name' => $value1,
+          'courses' => $courses
+        ];
+      }
+      $this->data['exam_schedule_details'] = $exam_schedule_details_arr;
       return view(view_admin.'.exam_schedule.details',$this->data);
      }
    }

@@ -94,11 +94,6 @@
           <div class="col-12">
             <div class="d-flex justify-content-between">
               <h6>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Details') }}</h6>
-              <div>
-                <a href="javascript:void(0);" class="btn btn-primary btn-sm waves-effect waves-light form-open" data-action="" data-title="New Chapter">
-                  <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Degree_Type') }}
-                </a>
-              </div>
             </div>
             <hr class="mt-2" />
           </div>
@@ -107,54 +102,26 @@
             <div class="card accordion-item border">
               <h2 class="accordion-header d-flex align-items-center">
                 <i class="ti ti-school-off ti-sm ms-2"></i>
-                <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse48" aria-expanded="false" data-id="courseStructure48" data-course-id="175" data-template-id="38" data-struct-id="48" data-structure-name="asdad"> BSC Math(Hons) </button>
-                <button type="button" class="btn btn-label-primary btn-sm me-1 form-open w-20" data-action="http://arivoo-local.adamastech.in/course-mgt/contents/structure/175" data-template-id="39" data-parent-structure="48" data-parent-template-id="38" data-course-structure="" data-type="" data-title="New Chapter">
-                  <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Program') }} 
-                </button>
-                <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2 change-status" data-id="48" data-action="http://arivoo-local.adamastech.in/course-mgt/contents/change-structure-status" data-inverse-status="y" data-parent-structure="48" data-parent-template-id="38">
+                <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse{{$exam_schedule_detail['academic_struct_id']}}" aria-expanded="false">{{$exam_schedule_detail['structure_name']}}</button>
+                <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
                   <i class="ti ti-trash"></i>
                 </button>
               </h2>
-              <div id="collapse48" class="accordion-collapse collapse" style="">
+              <div id="collapse{{$exam_schedule_detail['academic_struct_id']}}" class="accordion-collapse collapse" style="">
                 <div class="accordion-body px-2">
-                  <div class="accordion mt-2 " id="courseStructure48">
+                  @foreach($exam_schedule_detail['courses'] as $course)
+                  <div class="accordion mt-2 accordion-without-arrow">
                     <div class="card accordion-item border">
                       <h2 class="accordion-header d-flex align-items-center">
                         <i class="ti ti-stack-2 ti-sm ms-3"></i>
-                        <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse49" aria-expanded="true" data-id="courseStructure49" data-course-id="175" data-template-id="39" data-struct-id="49" data-structure-name="asdasdd"> Program 1 </button>
-                        <button type="button" class="btn btn-label-primary btn-sm me-1 form-open w-20" data-action="http://arivoo-local.adamastech.in/course-mgt/contents/structure/175" data-template-id="39" data-parent-structure="48" data-parent-template-id="38" data-course-structure="" data-type="" data-title="New Chapter">
-                          <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Course') }} 
-                        </button>
-                        <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2 change-status" data-id="49" data-action="http://arivoo-local.adamastech.in/course-mgt/contents/change-structure-status" data-inverse-status="y" data-parent-structure="49" data-parent-template-id="39">
+                        <button type="button" class="accordion-button px-2 collapsed" data-bs-toggle="collapse" data-bs-target="#collapse49" aria-expanded="true">{{$course['course_name']}}</button>
+                        <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2 change-status">
                           <i class="ti ti-trash"></i>
                         </button>
                       </h2>
-                      <div id="collapse49" class="accordion-collapse collapse">
-                        <div class="accordion-body">
-                          <div class="accordion mt-3 accordion-without-arrow" id="courseStructure49"></div>
-                        </div>
-                      </div>
                     </div>
                   </div>
-                  <div class="accordion mt-2 " id="courseStructure48">
-                    <div class="card accordion-item border">
-                      <h2 class="accordion-header d-flex align-items-center">
-                        <i class="ti ti-stack-2 ti-sm ms-3"></i>
-                        <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse50" aria-expanded="true" data-id="courseStructure49" data-course-id="175" data-template-id="39" data-struct-id="49" data-structure-name="asdasdd"> Program 2 </button>
-                        <button type="button" class="btn btn-label-primary btn-sm me-1 form-open w-20" data-action="http://arivoo-local.adamastech.in/course-mgt/contents/structure/175" data-template-id="39" data-parent-structure="48" data-parent-template-id="38" data-course-structure="" data-type="" data-title="New Chapter">
-                          <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Course') }} 
-                        </button>
-                        <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2 change-status" data-id="49" data-action="http://arivoo-local.adamastech.in/course-mgt/contents/change-structure-status" data-inverse-status="y" data-parent-structure="49" data-parent-template-id="39">
-                          <i class="ti ti-trash"></i>
-                        </button>
-                      </h2>
-                      <div id="collapse50" class="accordion-collapse collapse">
-                        <div class="accordion-body">
-                          <div class="accordion mt-3 accordion-without-arrow" id="courseStructure49"></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  @endforeach
                 </div>
               </div>
             </div>
