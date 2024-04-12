@@ -1552,6 +1552,28 @@ class AjaxController extends Controller
         }
         return response()->json($return_array); 
     }
+
+    public function examScheduleDetailsByexamSchedule(Request $request)
+    {
+        $schedule_id = $request['id'];
+        $schedule_details = DB::table('adm_tran_examination_schedule_details as esd')
+                              ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
+                              ->join('courses as c','c.id','esd.courses_id')
+                              ->where('esd.examination_schedule_id',$schedule_id);
+        $schedule_details = $schedule_details->pluck('c.title as course_name','esd.examination_schedule_details_id')->all();
+        return response()->json($schedule_details);
+    }
+
+    public function examScheduleVenueByexamScheduleDetails(Request $request)
+    {
+        $schedule_details_id = $request['id'];
+        $schedule_venue = DB::table('adm_tran_exam_schedule_venue as esv')
+                              ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','esv.examination_schedule_details_id')
+                              ->join('adm_tran_venue as v','v.venue_id','esv.venue_id')
+                              ->where('esv.examination_schedule_details_id',$schedule_details_id);
+        $schedule_venue = $schedule_venue->pluck('v.name as venue_name','esv.exam_schedule_venue_id')->all();
+        return response()->json($schedule_venue);
+    }
     
 } 
 

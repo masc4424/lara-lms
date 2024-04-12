@@ -468,7 +468,8 @@ Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name
 Route::get('/getSectionListByCourse','AjaxController@getSectionListByCourse')->name('ajax.getSectionListByCourse');
 Route::get('/getProgramListByTerm','AjaxController@getProgramListByTerm')->name('ajax.getProgramListByTerm');
 Route::get('/getAcademicStructureByProgram','AjaxController@getAcademicStructureByProgram')->name('ajax.getAcademicStructureByProgram');
-
+Route::get('/examScheduleDetailsByexamSchedule','AjaxController@examScheduleDetailsByexamSchedule')->name('ajax.examScheduleDetailsByexamSchedule');
+Route::get('/examScheduleVenueByexamScheduleDetails','AjaxController@examScheduleVenueByexamScheduleDetails')->name('ajax.examScheduleVenueByexamScheduleDetails');
 
 Route::middleware(['is_active', 'auth'])->group(function () {
 

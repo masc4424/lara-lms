@@ -297,6 +297,11 @@
         </a>
         <ul class="menu-sub">
 
+          <li class="menu-item {{ Nav::hasSegment('exam-schedule') }}">
+            <a href="{{route('exam_schedule')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Schedule') }}">{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Schedule') }}</div>
+            </a>
+          </li>
 
           <li class="menu-item {{ Nav::hasSegment('venue') }}">
             <a href="{{route('venue.index')}}" class="menu-link">
@@ -322,21 +327,15 @@
             </a>
           </li>
 
-          <li class="menu-item {{ Nav::hasSegment('generate_admit_card') }}">
-            <a href="{{route('generate_admit_card.index')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}">{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</div>
-            </a>
-          </li>
-
-          <li class="menu-item {{ Nav::hasSegment('exam-schedule') }}">
-            <a href="{{route('exam_schedule')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Schedule') }}">{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Schedule') }}</div>
-            </a>
-          </li>
-
           <li class="menu-item {{ Nav::hasSegment('schedule-exam-setup') }}">
             <a href="{{route('schedule_exam_setup')}}" class="menu-link">
               <div data-i18n="Schedule {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">Schedule {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+            </a>
+          </li>
+
+          <li class="menu-item {{ Nav::hasSegment('generate_admit_card') }}">
+            <a href="{{route('generate_admit_card.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}">{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</div>
             </a>
           </li>
 

@@ -277,4 +277,47 @@ $(function () {
 
 });
 
+$(document).on('click', '#search', function() {
+  var esd = $('#examination_schedule_details').val(),
+      esv = $('#examination_schedule_venue').val();
+  $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"get",
+    url: ajaxSearchUrl,
+    dataType : "html",
+    data: {examination_schedule_details:esd,examination_schedule_venue:esv},
+    beforeSend:function(){
+    },
+    success:function(data){
+
+
+     $('#search_value').html(data);
+
+     setTimeout(function() {alert("12356");
+loadDT(dt_ajax_table, config);
+}, 2000);
+
+     
+
+
+      // if(data.status == 'true') {
+
+      //   $('#search_venue_id').html('<option value="" selected>Select Venue</option>');
+      // $.each(data.result, function(i, v){
+      //     $('#search_venue_id').append('<option value="'+v.venue_id+'">'+v.venue_name+'</option>');
+      //   });
+
+      // } else {
+      //   $('#search_venue_id').html('<option value="" selected>Select Venue</option>');
+      // }
+
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });   
+});
+
 loadSelect2();
