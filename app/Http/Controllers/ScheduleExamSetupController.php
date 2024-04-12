@@ -4318,5 +4318,11 @@ class ScheduleExamSetupController extends Controller
   }
 
 
+
+  public function set_schedule_exam_paper(Request $request,  $exam_id){
+    // 
+  }
+
+
 }
 
