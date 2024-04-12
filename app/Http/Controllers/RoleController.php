@@ -252,6 +252,7 @@ class RoleController extends Controller
               [
                 'name' => $spatie_unique_name, 
                 'detail' => $request->detail, 
+                'dependent_role_id'=>$request->dependency_role,
                 'guard_name'=>'web',
                 'system_create'=>'n',
                 'client_id'=>Auth::User()->client_id,
@@ -284,7 +285,23 @@ class RoleController extends Controller
       }
 
     } else {
-      $formHtml = view(view_admin.'.role.form_popup')->render();
+
+    $client_id = Auth::User()->client_id;
+
+    $this->data['role_list'] = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
+    ->where(function($join) use($client_id){
+    $join->where('roles.client_id', '=' , Auth::User()->client_id);
+
+    })
+    ->where('roles.name','!=',$client_id)
+    ->select('roles.id','roles.is_active','roles.system_create')
+    ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
+    ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
+    ->get();
+
+
+
+      $formHtml = view(view_admin.'.role.form_popup',$this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('role.create')]);
     }
   }
@@ -318,6 +335,7 @@ class RoleController extends Controller
         $is_update = RoleModel::where('id',$data->id)->update(
           [
             'detail' => $request->detail,
+            'dependent_role_id'=>$request->dependency_role,
             'student_specific'=>$request->is_student_specific ? $request->is_student_specific : 'n' ,
             'is_teacher_spacific'=>$request->is_teacher_spacific ?  $request->is_teacher_spacific : 'n'
           ]
@@ -357,6 +375,23 @@ class RoleController extends Controller
     $this->data['client_role'] = $UserRole = Auth::User()->role;
     $this->data['package_model'] = ModuleModel::getModel($UserRole);
     //dd($this->data['package_model']);
+
+
+
+    $client_id = Auth::User()->client_id;
+
+    $this->data['role_list'] = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
+    ->where(function($join) use($client_id){
+    $join->where('roles.client_id', '=' , Auth::User()->client_id);
+
+    })
+    ->where('roles.name','!=',$client_id)
+    ->select('roles.id','roles.is_active','roles.system_create')
+    ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
+    ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
+    ->get();
+
+
 
  
     return view(view_admin.'.role.form', $this->data);

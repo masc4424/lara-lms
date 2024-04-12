@@ -122,15 +122,22 @@
 							</div>
 						</div>
 
-
-
-
-						<div class="col-md-12">
-							<div class="form-group mb-3">
-								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
-								<input type="text" name="total_marks" value="" class="form-control" placeholder="">
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group mb-3">
+									<label class="form-label" for="name">Number Of Selective Exam Paper<span class="text-danger">*</span></label>
+									<input type="number" name="number_of_selective_exam_paper" id="number_of_selective_exam_paper" value="" class="form-control" placeholder="1" step="=2">
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group mb-3">
+									<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
+									<input type="number" name="total_marks" value="" class="form-control" placeholder="" step="=2">
+								</div>
 							</div>
 						</div>
+
+
 
 						<div class="col-md-12">
 							<div class="form-group mb-3">
