@@ -1100,6 +1100,8 @@ return [
     'Person' => 'Person',
     'Numeric' => 'Numeric',
     'Altenative' => 'Altenative',
+    'Sheet'=>'Sheet',
+    'Entry'=>'Entry',
     
     
      
