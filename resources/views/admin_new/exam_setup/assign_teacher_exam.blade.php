@@ -18,7 +18,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
-      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Teachers')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.User')}}</h5>
     </div>
   </div>
 </div>
@@ -39,7 +39,7 @@
                 data-table="1"
                 aria-controls="navs-justified-home"
                 aria-selected="true">
-                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.Teachers')}}
+                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.User')}}
               </button>
             </li>
 
@@ -53,7 +53,7 @@
                 data-table="2"
                 aria-controls="navs-justified-profile"
                 aria-selected="false">
-                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Teachers') }}
+                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.User') }}
               </button>
             </li>
           </ul>
@@ -167,6 +167,19 @@
                           <option value="">Section</option>
                         </select>
                       </div>
+
+                      <div class="col-md-2">
+                        <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="Role" style="width:100%">
+                          <option value="">Role</option>
+                          @if($role_list)
+                            @foreach($role_list as $role)
+                            <option value="{{$role->id}}">{{$role->role_name}}</option>
+                            @endforeach
+                          @endif
+                         
+                        </select>
+                      </div>
+
                     </div>
                   </div>
                 </div>
@@ -184,12 +197,30 @@
                   </table>
                 </div>
 
-                <div class="mt-2 mb-3 float-end">
-                  <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
-                    Clear All
-                  </a>
-                  <button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect">Assign</button>
+                <div class="row mt-3">
+                  <div class="col-md-4">
+                    <select id="role_id" name="role_id" class="form-select select2 mt-2" data-allow-clear="true" data-placeholder="Select Role" style="width:100%">
+                      <option value="">Select Role</option>
+                      @if($role_list)
+                        @foreach($role_list as $role)
+                        <option value="{{$role->id}}">{{$role->role_name}}</option>
+                        @endforeach
+                      @endif
+                    </select>
+                  </div>
+                
+
+
+                  <div class="col-md-8 text-end">
+                    <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
+                      Clear All
+                    </a>
+                    <button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect">Assign</button>
+                  </div>
+
                 </div>
+
+
             </div>
             {{-- End Next tab !--}}
           </div>

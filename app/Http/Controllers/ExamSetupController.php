@@ -54,6 +54,7 @@ use App\ProgramModel;
 use App\RemarkSearchKeyModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
+use App\ClientRoleModel;
 
 
 class ExamSetupController extends Controller
@@ -1675,6 +1676,8 @@ class ExamSetupController extends Controller
 
     $this->data['dt_ajax_url'] = route('exam_setup.getSssignTeacherExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
+
+    $this->data['role_list'] = ClientRoleModel::getCLientRole();
     //$this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
    
 
