@@ -205,6 +205,7 @@ class ScheduleExamSetupController extends Controller
       if($loginrole->show_partial_data == 'y')
       {
         $examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
+        $examinations = $examinations->where('aet.role_id',$loginrole->id);
       } 
       if($loginrole->dependent_role_id)
       {
