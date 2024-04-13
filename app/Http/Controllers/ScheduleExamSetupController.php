@@ -199,7 +199,18 @@ class ScheduleExamSetupController extends Controller
           ->groupBy('adm_tran_examination.examination_id')
           ->where('adm_tran_examination.exam_type',$examType)
           ->where('adm_tran_examination.client_id',Auth::User()->client_id)
-          ->where('ec.examination_schedule_details_id',$examination_schedule_details_id);      
+          ->where('ec.examination_schedule_details_id',$examination_schedule_details_id);
+
+      $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+      if($loginrole->show_partial_data == 'y')
+      {
+        $examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
+      } 
+      if($loginrole->dependent_role_id)
+      {
+        $examinations = $examinations->where('adm_tran_examination.approver_status','y');
+        $examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
+      }    
 
 
           $examinations = $examinations->select('adm_tran_examination.*','qpc.name as set_name')
