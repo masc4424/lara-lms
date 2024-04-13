@@ -291,12 +291,12 @@ $(document).on('click', '#search', function() {
     beforeSend:function(){
     },
     success:function(data){
+      loadDT(dt_ajax_table, config);
 
-
-     $('#search_value').html(data);
+     
 
      setTimeout(function() {alert("12356");
-loadDT(dt_ajax_table, config);
+
 }, 2000);
 
      
