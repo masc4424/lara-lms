@@ -199,7 +199,7 @@
 
                 <div class="row mt-3">
                   <div class="col-md-4">
-                    <select id="role_id" name="role_id" class="form-select select2 mt-2" data-allow-clear="true" data-placeholder="Select Role" style="width:100%">
+                    <select id="role_id" name="role_id" class="form-select select2 mt-2" data-allow-clear="true" data-placeholder="Select Role" style="width:100%" required>
                       <option value="">Select Role</option>
                       @if($role_list)
                         @foreach($role_list as $role)

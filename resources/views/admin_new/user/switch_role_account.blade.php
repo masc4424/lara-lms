@@ -140,7 +140,9 @@
                                 @endphp
                               @endif
                               
-                            <input name="default-radio-1" class="form-check-input switch_account me-1" type="radio" value="" id="defaultRadio1" data-role="{{$role['role_id']}}" data-struct_id="{{$account[$i]['academic_struct_id']}}" data-group_id="{{$account[$i]['academic_group_id']}}" {{$checked}} >
+                            {{--<input name="default-radio-1" class="form-check-input switch_account me-1" type="radio" value="" id="defaultRadio1" data-role="{{$role['role_id']}}" data-struct_id="{{$account[$i]['academic_struct_id']}}" data-group_id="{{$account[$i]['academic_group_id']}}" {{$checked}} >--}}
+
+                            <input name="default-radio-1" class="form-check-input switch_account me-1" type="radio" value="" id="defaultRadio1" data-role="{{$role['role_id']}}" data-struct_id="{{$account[$j]['academic_struct_id']}}" data-group_id="{{$account[$j]['academic_group_id']}}" {{$checked}} >
 
                             <span class="badge bg-label-warning me-2">{{$role['role_name']}}</span>
                              <?php $j++; ?>
@@ -163,7 +165,7 @@
                 </li>
 
               </ul>
-              <?php $i++; ?>
+              <?php //$i++; ?>
               @endforeach
             @endif
 

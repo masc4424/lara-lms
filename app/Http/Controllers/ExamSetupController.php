@@ -55,6 +55,7 @@ use App\RemarkSearchKeyModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\ClientRoleModel;
+use App\RoleModel;
 
 
 class ExamSetupController extends Controller
@@ -1544,102 +1545,112 @@ class ExamSetupController extends Controller
 
     if($request->isMethod('post')) {
 
-      if($request->input('submit') == 'delete')
-      {
-        $validator = Validator::make($request->all(), [
-    
-        'assign_exam_student_id'=>'required'
-      ]);
-      }
-      else
-      {
-        $validator = Validator::make($request->all(), [
-        
-        'teacher_id' => 'required',
-        
-      ]);
-
-      }
-
-      if ($validator->fails()) {
-
-        if($request->ajax())
+        if($request->input('submit') == 'delete')
         {
-          return response()->json([
-
-            'error' => $validator->errors()->all()
-
-          ]);
+          $validator = Validator::make($request->all(), [
+      
+          'assign_exam_student_id'=>'required'
+        ]);
         }
         else
         {
-      
-          return redirect()
-          ->back()
-          ->withErrors($validator)
-          ->withInput();
+          $validator = Validator::make($request->all(), [
+          
+          'teacher_id' => 'required',
+          
+        ]);
+
         }
-      }
+
+        if ($validator->fails()) {
+
+          if($request->ajax())
+          {
+            return response()->json([
+
+              'error' => $validator->errors()->all()
+
+            ]);
+          }
+          else
+          {
+        
+            return redirect()
+            ->back()
+            ->withErrors($validator)
+            ->withInput();
+          }
+        }
 
       
      
-      try {
+        //try {
 
 
-        $saveData = array();
-        $insertId = 0;
-        $is_delete = 0;
-        $is_insert = 0;
+          $saveData = array();
+          $insertId = 0;
+          $is_delete = 0;
+          $is_insert = 0;
 
         
-        $teacher_array = $request->input('teacher_id');
-        $assign_exam_student_id_array = $request->input('assign_exam_student_id');
-        DB::beginTransaction();
-        $saveData = array();
+          $teacher_array = $request->input('teacher_id');
+          $role_id = $request->input('role_id');
+          $assign_exam_student_id_array = $request->input('assign_exam_student_id');
+          DB::beginTransaction();
+          $saveData = array();
+        
 
+          if($request->input('submit') == 'delete')
+          {
 
-        if($request->input('submit') == 'delete')
-        {
+              foreach ($assign_exam_student_id_array as $key => $value) {
 
-          foreach ($assign_exam_student_id_array as $key => $value) {
+              $deleteData = [
+              'examination_id'=>$examination_id,
+              
+              'assign_exam_student_id'=>$value,
+              
+              ];
+              $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
+            }
 
-          $deleteData = [
-          'examination_id'=>$examination_id,
-          
-          'assign_exam_student_id'=>$value,
-          
-          ];
-          $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
-        }
-
-             
-
-        }
+          }
         else
         {
 
           foreach ($teacher_array as $key => $value) {
 
+            $getAuthStructureByCourse = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'ec.examination_schedule_details_id')
+            ->join('courses','courses.id','esd.courses_id')
+            ->where('adm_tran_examination.examination_id',$examination_id)
+            ->first('courses.academic_struct_id','courses.academic_group_id');
+
+            //dd($getAuthStructureByCourse);
+            $param['academic_struct_id'] = $getAuthStructureByCourse->academic_struct_id;
+            $param['academic_group_id'] = $getAuthStructureByCourse->academic_group_id;
+            $param['role_id'] = $role_id;
+            $param['user_id'] = $value;
+            $checkUserRoleOrAssign = RoleModel::checkUserRoleOrAssign($param);
+
             $saveData[] = [
             'examination_id'=>$examination_id,
             
             'teacher_id'=>$value,
+            'role_id'=>$role_id,
             'client_id'=>Auth::User()->client_id,
             'created_by'=>Auth::User()->id
             ];
-          }    
 
-     
+          }
 
+          //dd($saveData);
+          
           if(!empty($saveData))
           {
-            $insertId = AssignExamTeacherModel::insert($saveData); 
+            $insertId = AssignExamTeacherModel::insert($saveData);
           }
         }
-
-        
-
-
 
         if($insertId||$is_delete)
         {
@@ -1665,13 +1676,13 @@ class ExamSetupController extends Controller
           return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
         }
 
-      }
-      catch(\Throwable  $e){ 
-        DB::rollback(); 
+      // }
+      // catch(\Throwable  $e){ 
+      //   DB::rollback(); 
 
-        Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
-      }
+      //   Session::flash('error',trans('flash.AddErorr'));
+      //   return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+      // }
     }
 
     $this->data['dt_ajax_url'] = route('exam_setup.getSssignTeacherExamAjax',$examination_id);
