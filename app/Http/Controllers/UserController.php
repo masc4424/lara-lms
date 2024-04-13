@@ -659,6 +659,7 @@ class UserController extends Controller
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
         $this->data['account_role_url'] = route('user.assignNewRole', $id);
+        //dd($this->data['account_role_url']);
         return view(view_admin.'.user.profile',$this->data);
       }
     }
