@@ -54,6 +54,7 @@ use App\ProgramModel;
 use App\RemarkSearchKeyModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
+use App\RoleModel;
 
 
 
@@ -82,9 +83,22 @@ class ScheduleExamSetupController extends Controller
 
       $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','p.name as program_name','dt.name as degree_type','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id');
 
-      $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]); //->get();
+      $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]); 
+
+      $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+      if($loginrole->show_partial_data == 'y')
+      {
+        $exam_schedule = $exam_schedule->join('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');
+
+        $exam_schedule = $exam_schedule->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id');
+
+        $exam_schedule = $exam_schedule->where('aet.teacher_id',Auth::user()->id);
+
+      }
+
+      $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
       
-     //dd($exam_schedule);
+    
 
     return DataTables::of($exam_schedule)
       ->addIndexColumn()
@@ -185,7 +199,19 @@ class ScheduleExamSetupController extends Controller
           ->groupBy('adm_tran_examination.examination_id')
           ->where('adm_tran_examination.exam_type',$examType)
           ->where('adm_tran_examination.client_id',Auth::User()->client_id)
-          ->where('ec.examination_schedule_details_id',$examination_schedule_details_id);      
+          ->where('ec.examination_schedule_details_id',$examination_schedule_details_id);
+
+      $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+      if($loginrole->show_partial_data == 'y')
+      {
+        $examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
+        $examinations = $examinations->where('aet.role_id',$loginrole->id);
+      } 
+      if($loginrole->dependent_role_id)
+      {
+        $examinations = $examinations->where('adm_tran_examination.approver_status','y');
+        $examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
+      }    
 
 
           $examinations = $examinations->select('adm_tran_examination.*','qpc.name as set_name')
@@ -212,17 +238,9 @@ class ScheduleExamSetupController extends Controller
               ->addColumn('assign_teacher', function($row){
 
                 $btn = '';
-                if($row->des_question)
-                {
 
-                  //$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+                $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
                 
-                  $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
-                  
-
-
-                }
-          
                 return $btn;
               })
               ->addColumn('action', function($row){
