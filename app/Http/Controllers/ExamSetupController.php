@@ -1584,7 +1584,7 @@ class ExamSetupController extends Controller
 
       
      
-        //try {
+        try {
 
 
           $saveData = array();
@@ -1666,23 +1666,26 @@ class ExamSetupController extends Controller
           else
           {
           Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('exam_setup',$examination_id));
+          //return redirect(Route('exam_setup',$examination_id));
+          return redirect()->back();
           }
         }
      
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+          //return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+          return redirect()->back();
         }
 
-      // }
-      // catch(\Throwable  $e){ 
-      //   DB::rollback(); 
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
 
-      //   Session::flash('error',trans('flash.AddErorr'));
-      //   return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
-      // }
+        Session::flash('error',trans('flash.AddErorr'));
+        //return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+        return redirect()->back();
+      }
     }
 
     $this->data['dt_ajax_url'] = route('exam_setup.getSssignTeacherExamAjax',$examination_id);
@@ -4248,9 +4251,26 @@ class ExamSetupController extends Controller
     
   }
 
-  public function changeOfflinePaperStatus(Request $request,$examination_id,$status)
+  public function changeOfflinePaperStatus(Request $request,$examination_id,$status,$approve_status = null)
   {
-    ExaminationModel::where('examination_id',$examination_id)->update(['off_line_examination_paper_status'=>$status]);
+    $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+    //dd($loginrole);
+    $next_action_role = RoleModel::where('dependent_role_id',$loginrole->id)->first();
+
+    $data_set['off_line_examination_paper_status'] = $status;
+    $data_set['approver_id'] = $loginrole->id;
+    $data_set['approver_status'] =$approve_status;
+
+    if($approve_status != null && $approve_status == "fp"){
+      $data_set['examination_step_complete'] = 'on';
+      $data_set['is_examination_paper_generate'] = 'on';
+    }
+
+    if($approve_status == 'n'){
+      $data_set['approver_id'] = null;
+    } 
+
+    ExaminationModel::where('examination_id',$examination_id)->update($data_set);
     Session::flash('success',"Your modefication complete");
     return redirect(Route('exam_setup'));
   }

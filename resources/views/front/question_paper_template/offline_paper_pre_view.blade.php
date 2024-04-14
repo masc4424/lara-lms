@@ -322,13 +322,56 @@ hr.top-divider {
 
 
 	<div class="p-1">
-		@if($examination_info->off_line_examination_paper_status == 'i')
+		
+
+		@if($next_action_role)
+
+			@if($loginrole->dependent_role_id != null)
+
+				@if($loginrole->id != $examination_info->approver_id)
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Complete & Send to {{$next_action_role->detail}} </a>
+
+				
+
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate to {{$next_action_role->detail}} </a>
+
+				@endif
+
+			@else
+
+				@if($loginrole->id != $examination_info->approver_id)
+					<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Complete & Send to {{$next_action_role->detail}} </a>
+				@endif
+
+			@endif
+
+		@else
+
+			@if($loginrole->id != $examination_info->approver_id)
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y','fp'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Reviewd & Approved </a>
+			
+
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate </a>
+
+			@endif
+
+
+		@endif
+
+
+
+		
+		
+		
+		
+		
+		{{-- @if($examination_info->off_line_examination_paper_status == 'i')
 		<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Complete & Send to Admin</a>
 		@else
 
 			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate to teacher </a>
 
-		@endif	
+		@endif	--}}
 
 		<div class="float-end">	
 
