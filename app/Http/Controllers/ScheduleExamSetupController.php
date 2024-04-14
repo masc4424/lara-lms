@@ -209,7 +209,7 @@ class ScheduleExamSetupController extends Controller
       } 
       if($loginrole->dependent_role_id)
       {
-        $examinations = $examinations->where('adm_tran_examination.approver_status','y');
+       $examinations = $examinations->where('adm_tran_examination.approver_status','y');
         $examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
       }    
 
@@ -322,8 +322,12 @@ class ScheduleExamSetupController extends Controller
                   {
                      $btn .=   '<div class="dropdown-divider"></div>
                       <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("schedule_exam_setup.set_schedule_exam_paper",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">Set Schedule Exam Paper</a>';
+
+                      if($row->is_examination_paper_generate != 'on') {
+                        $leble_msg = $row->is_scheduled_selective_exam_paper == 'n' ? "Set Schedule Exam Paper" : "Remove Schedule Exam Paper";
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("schedule_exam_setup.set_schedule_exam_paper",[$row->examination_id,$row->is_scheduled_selective_exam_paper]).'" class="text-primary dropdown-item">'.$leble_msg .'</a>';
+                      }
 
                       
                   }
@@ -678,7 +682,7 @@ class ScheduleExamSetupController extends Controller
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
 
-          'examination_schedule_id'=>!empty($request->input('number_of_selective_exam_paper'))  && $request->input('number_of_selective_exam_paper') !=0 ? $request->input('number_of_selective_exam_paper') : 1,
+          'examination_schedule_id'=>!empty($request->input('number_of_selective_exam_paper'))  && $request->input('number_of_selective_exam_paper') != 0 ? $request->input('number_of_selective_exam_paper') : 1,
 
           'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
           'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
@@ -4328,17 +4332,50 @@ class ScheduleExamSetupController extends Controller
     
   }
 
-  public function changeOfflinePaperStatus(Request $request,$examination_id,$status)
+  public function changeOfflinePaperStatus(Request $request,$examination_id,$status,$approve_status = null)
   {
-    ExaminationModel::where('examination_id',$examination_id)->update(['off_line_examination_paper_status'=>$status]);
+
+    $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+    dd($loginrole);
+    $next_action_role = RoleModel::where('dependent_role_id',$this->data['loginrole']->id)->first();
+
+    $data_set['off_line_examination_paper_status'] = $status;
+    $data_set['approver_id'] = $loginrole->id;
+
+    if($approve_status == 'n'){
+      $data_set['approver_id'] = null;
+    } 
+
+    ExaminationModel::where('examination_id',$examination_id)->update($data_set);
     Session::flash('success',"Your modefication complete");
     return redirect(Route('exam_setup'));
   }
 
 
 
-  public function set_schedule_exam_paper(Request $request,  $exam_id){
-    // 
+  public function set_schedule_exam_paper(Request $request,  $exam_id, $status){
+    $sql = ExaminationConfigurationModel::join('adm_tran_examination as e','e.exam_configuration_id','adm_mst_examination_configuration.examination_configuration_id');
+    $sql->select('adm_mst_examination_configuration.number_of_selective_exam_paper','exam_configuration_id');
+    $sql = $sql->where('e.examination_id', $exam_id);
+    $result = $sql->first();
+
+    $tot_selected = ExaminationModel::where(['exam_configuration_id' => $result->exam_configuration_id, 'is_scheduled_selective_exam_paper' => 'y'])->count();
+    if($status == 'n'){
+      //dd($result->number_of_selective_exam_paper);
+      if($tot_selected >= $result->number_of_selective_exam_paper){
+        Session::flash('error','Maximum selected scheduled paper would be '. $result->number_of_selective_exam_paper);
+      } else {
+        ExaminationModel::where(['examination_id' => $exam_id])->update(['is_scheduled_selective_exam_paper' => 'y']);
+        Session::flash('success','Scheduled exam paper has been selected');
+      }
+      
+    } else {
+      ExaminationModel::where(['examination_id' => $exam_id])->update(['is_scheduled_selective_exam_paper' => 'n']);
+      Session::flash('success','Scheduled exam paper has been removed');
+    }
+
+    return redirect()->back();
+
   }
 
 

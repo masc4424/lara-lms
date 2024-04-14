@@ -8,23 +8,44 @@
 @section('title', __('adminstaticword.Examination').' '.__('adminstaticword.Centre'))
 @section('body')
 
-@if(Session::has('success'))
-<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
-  <span class="alert-icon alert-icon-lg text-success me-2">
-    <i class="ti ti-check ti-sm"></i>
-  </span>
-  <div class="d-flex flex-column ps-1">
-    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
-    @if(Session::has('success_details'))
-    <p class="mb-0 text-black-50">
-      {{Session::get('success_details')}}
-    </p>
-    @php Session::forget('success_details'); @endphp
-    @endif
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
+@if(Session::has('success') || Session::has('error'))
+	@if(Session::has('success'))
+		<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+		<span class="alert-icon alert-icon-lg text-success me-2">
+
+			<i class="ti ti-check ti-sm"></i>
+			</span>
+			<div class="d-flex flex-column ps-1">
+				<h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+				@if(Session::has('success_details'))
+				<p class="mb-0 text-black-50">
+				{{Session::get('success_details')}}
+				</p>
+				@php Session::forget('success_details'); @endphp
+				@endif
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+	@else
+		<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
+		<span class="alert-icon alert-icon-lg text-danger me-2">
+
+			<i class="ti ti-check ti-sm"></i>
+			</span>
+			<div class="d-flex flex-column ps-1">
+				<h5 class="alert-heading mb-2">{{Session::get('error')}}</h5>
+				@if(Session::has('error_details'))
+				<p class="mb-0 text-black-50">
+				{{Session::get('error_details')}}
+				</p>
+				@php Session::forget('error_details'); @endphp
+				@endif
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+	@endif
+	
+    
 </div>
-@php Session::forget('success'); @endphp
+@php Session::forget('success');  Session::forget('error'); @endphp
 @endif
 
 
@@ -42,9 +63,7 @@
 						</div>
 
 						@if(permissionCheck(['exam_setup.exam.create']))
-						<a href="" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
-							<i class="ti ti-user me-1"></i> Assign Student
-						</a>
+						
 
 						<a href="{{route('schedule_exam_setup.edit', [$exam_data->examination_id,'exam'])}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
 							<i class="ti ti-pencil me-1"></i> {{ __("adminstaticword.Schedule") }} {{ __("adminstaticword.Examination") }} Configuration

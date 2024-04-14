@@ -338,7 +338,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/create/{type}','ExamSetupController@create')->name('exam_setup.create');
 
 
-            Route::any('/change_offline_paper_status/{exam_id}/{status}','ExamSetupController@changeOfflinePaperStatus')->name('exam_setup.change_offline_paper_status');
+            Route::any('/change_offline_paper_status/{exam_id}/{status}/{approve_status}/{final_approval?}','ExamSetupController@changeOfflinePaperStatus')->name('exam_setup.change_offline_paper_status');
 
             Route::any('/template','ExamSetupController@template')->name('exam_setup.template');
             
@@ -440,9 +440,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');
 
-            Route::get('/set_schedule_exam_paper/{exam_id}','ScheduleExamSetupController@set_schedule_exam_paper')->name('schedule_exam_setup.set_schedule_exam_paper');
+           
 
-            Route::any('/set_schedule_exam_paper/{exam_id}','ScheduleExamSetupController@set_schedule_exam_paper')->name('schedule_exam_setup.set_schedule_exam_paper');
+            Route::any('/set_schedule_exam_paper/{exam_id}/{status}','ScheduleExamSetupController@set_schedule_exam_paper')->name('schedule_exam_setup.set_schedule_exam_paper');
 
 
 
