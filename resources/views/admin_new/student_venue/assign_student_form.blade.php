@@ -93,55 +93,117 @@
       </div>
     </div>
   </div>
- 
-  <div id="search_value"></div>
+  
+  <div class="row search-data">
+    <div class="col">
+      <div class="card mb-3">
+        <div class="card-header pt-2">
+          <ul class="nav nav-tabs nav-fill" role="tablist">
+            <li class="nav-item">
+              <button
+                class="nav-link active"
+                data-bs-toggle="tab"
+                data-bs-target="#form-tabs-personal"
+                data-type="unallocated"
+                role="tab"
+                aria-selected="true">
+                Unallocated Student
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#form-tabs-account"
+                data-type="allocated"
+                role="tab"
+                aria-selected="false">
+                Allocated Student
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="tab-content">
+          <div class="tab-pane fade active show" id="form-tabs-personal" role="tabpanel">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="mb-1 col-lg-12 col-xl-12 col-12 mb-0">
+                      <div class="card-datatable table-responsive">
+                        <table class="datatables-ajax-unallocated table" data-ajax-url="{{route('student_venue.unallocatedStudents')}}" data-page="Unallocated Student">
+                          <thead>
+                            <tr>
+                              <th></th>
+                              <th>Registration No.</th>
+                              <th>{{ __('adminstaticword.Name') }}</th>
+                              <th>{{ __('adminstaticword.District') }}</th>
+                              <th>{{ __('adminstaticword.Pin') }} {{ __('adminstaticword.Code') }}</th>
+                            </tr>
+                          </thead>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-check mt-4">
+                        <input type="checkbox" class="form-check-input" />
+                        <span class="form-check-label">Auto unallocation student in same venue for other paper.</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+                Remove Student
+              </button>
+              <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="form-tabs-account" role="tabpanel">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="mb-1 col-lg-12 col-xl-12 col-12 mb-0">
+                      <div class="card-datatable table-responsive">
+                        <table class="datatables-ajax-allocated table" data-ajax-url="{{route('student_venue.unallocatedStudents')}}" data-page="Unallocated Student">
+                          <thead>
+                            <tr>
+                              <th></th>
+                              <th>Registration No.</th>
+                              <th>{{ __('adminstaticword.Name') }}</th>
+                              <th>{{ __('adminstaticword.District') }}</th>
+                              <th>{{ __('adminstaticword.Pin') }} {{ __('adminstaticword.Code') }}</th>
+                            </tr>
+                          </thead>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-check mt-4">
+                        <input type="checkbox" class="form-check-input" />
+                        <span class="form-check-label">Auto allocation student in same venue for other paper.</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-
-    
-
-
+            <div class="col-12">
+              <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+                Save
+              </button>
+              <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+            </div>
+          </div>     
+        </div>
+      </div>
+    </div>
+  </div>
 @endsection
-
 @section('scripts')
-<script>
-var page = "Student Vanue",
-    ajaxUrl = "{{route('student_venue.get_search_student')}}";
-    ajaxUpdateStatusUrl = "";
-    ajaxSearchUrl = "{{route('student_venue.get_search_student')}}";
-// $(document).on('change', '#examination_schedule', function() {
-//     var examination_schedule_id = $(this).val(),
-//         ajaxFormUrl = "{{route('student_venue.get_venue_by_schedule')}}";
-//     $.ajax({
-//       headers: {
-//       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-//       },
-//       type:"get",
-//       url: ajaxFormUrl,
-//       dataType : "json",
-//       data: {examination_schedule_id:examination_schedule_id},
-//       beforeSend:function(){
-//       },
-//       success:function(data){
-//         if(data.status == 'true') {
-
-//           $('#search_venue_id').html('<option value="" selected>Select Venue</option>');
-//         $.each(data.result, function(i, v){
-//             $('#search_venue_id').append('<option value="'+v.venue_id+'">'+v.venue_name+'</option>');
-//           });
-
-//         } else {
-//           $('#search_venue_id').html('<option value="" selected>Select Venue</option>');
-//         }
-
-//       },
-//       error: function(XMLHttpRequest, textStatus, errorThrown) {
-//         toastr.error("Something went wrong! Please try again");
-//       }
-//     });   
-// });
-
-
-</script>
-
 <script src='{{asset(theme."assets/page/assign_student_venue.js?v=".time())}}'></script>
 @endsection

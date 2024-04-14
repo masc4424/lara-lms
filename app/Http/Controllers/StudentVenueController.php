@@ -191,66 +191,42 @@ class StudentVenueController extends Controller
     }
   }
 
-  public function get_search_student(Request $request)
+  public function unallocatedStudents(Request $request)
+  {
+    if ($request->ajax()) {
+      try
+      {       
+          $result = DB::table('adm_tran_examination_schedule_application as esa')
+                      ->join('adm_tran_examination_schedule_applicnt_course as esac','esa.examination_schedule_application_id','esac.examination_schedule_application_id')
+                      ->join('adm_tran_exam_schedule_student as ess', function($join) {
+                        $join->on('esa.examination_schedule_id', '=', 'ess.examination_schedule_id');
+                        $join->on('esa.registration_no', '=', 'ess.registration_no');
+                      })
+                      ->join('adm_tran_examination_schedule_details as esd', function($join) {
+                        $join->on('esd.courses_id', '=', 'esac.courses_id');
+                        $join->where('esd.examination_schedule_details_id', '=', '1');
+                      })
+                      ->leftJoin('adm_mst_venue_selection as vs', function($join) {
+                        $join->on('vs.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id');
+                        $join->on('vs.registration_no', '=', 'esa.registration_no');
+                      })
+                      ->where('esa.examination_schedule_id','=','1')
+                      ->whereNull('vs.venue_selection_id')
+                      ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode']);
+          return DataTables::of($result)
+          ->addIndexColumn()
+          ->make(true);
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    }
+  }
+
+  public function allocatedStudents(Request $request)
   {
 
-      // if($request->ajax())
-      // {
-      //   try
-      //   {
-      //     sleep(1);
-          
-      //       $result = DB::table('adm_tran_examination_schedule_details as esd')
-      //               ->join('adm_tran_examination_schedule_application as esa', 'esd.examination_schedule_id', '=', 'esa.examination_schedule_id')
-      //               ->join('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
-      //                   $join->on('esac.courses_id', '=', 'esd.courses_id')
-      //                       ->on('esa.examination_schedule_application_id', '=', 'esac.examination_schedule_application_id');
-      //               })
-      //               ->select('esa.*')
-      //               ->where('esd.examination_schedule_details_id', '=', 1)
-      //               ->get();
-      //       return DataTables::of($result)
-      //       ->addIndexColumn()
-      //       ->addColumn('action', function($row){
-      //         $btn = '<div class="d-inline-block">
-      //                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-
-      //                   <div class="dropdown-menu dropdown-menu-end m-0">
-      //                     <a href="" class="dropdown-item change-status" data-action=>'."Assign Student".'</a>
-
-      //                     <div class="dropdown-divider"></div>
-
-      //                    <a href="" class="dropdown-item change-status">'."View Details".'</a>
-
-                          
-
-      //                   </div>
-      //                 </div>';
-      //       //  $btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-      //         return $btn;
-      //       })
-      //       ->rawColumns(['action'])
-      //       ->make(true);
-
-      //   }
-      //   catch(Exception $e)
-      //   {
-      //     return null;
-      //   }
-        
-      // }
-
-    // $venues_result = DB::table('adm_tran_examination_schedule_details AS esd')
-    // ->select('esv.venue_id', 'v.code', 'v.name as venue_name')
-    // ->join('adm_tran_exam_schedule_venue AS esv', 'esv.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-    // ->join('adm_tran_venue AS v', 'v.venue_id', '=', 'esv.venue_id')
-    // ->where('esd.examination_schedule_id', $request->examination_schedule_id)
-    // ->groupBy('v.venue_id')
-    // ->get();
-
-        $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
-        //$this->data['action'] = route('coursetemplate.edit', $id);
-        return view(view_admin.'.student_venue.get_search_student', $this->data);
   }
 
   public function view_assign_student_details(Request $request, $id)
