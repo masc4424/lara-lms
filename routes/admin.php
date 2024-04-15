@@ -951,8 +951,22 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/', 'VenueGenerateAdmitController@index')->name('generate_admit_card.index');
             Route::any('/generate_admit_card_individual_print/{id}', 'VenueGenerateAdmitController@generate_admit_card_individual_print')->name('venue.generate_admit_card_individual_print');
-            Route::any('/admit_card_print/{id}', 'VenueGenerateAdmitController@admit_card_print')->name('venue.admit_card_print');
+           // Route::any('/admit_card_print/{id}', 'VenueGenerateAdmitController@admit_card_print')->name('venue.admit_card_print');
 
+        });
+
+        Route::prefix('admit_card_print')->group(function (){
+            Route::any('/', 'VenueAdmitCardPrintController@index')->name('admit_card_print.index');
+            
+            Route::any('/get_venue_by_schedule_details_id', 'VenueAdmitCardPrintController@get_venue_by_schedule_details_id')->name('admit_card_print.get_venue_by_schedule_details_id');
+            Route::any('/get_foil_by_venue_id', 'VenueAdmitCardPrintController@get_foil_by_venue_id')->name('admit_card_print.get_foil_by_venue_id');
+
+
+            Route::any('/block_wise_admin_card_print', 'VenueAdmitCardPrintController@block_wise_admin_card_print')->name('admit_card_print.block_wise_admin_card_print');
+
+            Route::any('/individual_admin_card_print/{id}', 'VenueAdmitCardPrintController@individual_admin_card_print')->name('admit_card_print.individual_admin_card_print');
+
+            Route::any('/all_card_print', 'VenueAdmitCardPrintController@all_card_print')->name('admit_card_print.all_card_print');
         });
             
         
