@@ -123,7 +123,7 @@
                           <table class="table">
                             <thead>
                               <tr>
-                                <th>Teacher Name</th>
+                                <th>User Name</th>
                                 <th>No. OF STUDENT</th>
                                 <th>Action</th>
                               </tr>
