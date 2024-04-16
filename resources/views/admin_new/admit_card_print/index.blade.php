@@ -103,7 +103,7 @@
             <a href="" class="btn btn-label-primary waves-effect">
               Reset
             </a>
-            <button type="submit" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Submit</button>
+            <button type="submit" name="print" id="print" class="btn btn-primary waves-effect waves-light m-1">Print</button>
           </div>
         </div>
       </div>

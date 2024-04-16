@@ -1105,7 +1105,9 @@ return [
     'Approver_status' => "Approver Status",
 
     'Sheet'=>'Sheet',
-    'Entry'=>'Entry'
+    'Entry'=>'Entry',
+    'Number'=>'Number',
+    'Of'=>'Of'
     
     
      

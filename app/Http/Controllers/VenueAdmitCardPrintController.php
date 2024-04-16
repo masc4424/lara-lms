@@ -82,7 +82,7 @@ class VenueAdmitCardPrintController extends Controller
       } 
       else
       {
-        $this->data['schedule_list'] = ExamScheduleModel::all();
+        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
         $this->data['title'] = __('adminstaticword.Print').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
         return view(view_admin.'.admit_card_print.index', $this->data);

@@ -64,25 +64,25 @@
         <div class="col-md-12">
           <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{__('adminstaticword.Schedule')}} {{ __('adminstaticword.name') }} : </label>
-            Test v name
+            {{ $section_details->schedule_title }}
           </div>
         </div>
         <div class="col-md-12">
           <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{__('adminstaticword.Venue')}} {{ __('adminstaticword.name') }} : </label>
-            Test v name
+            {{ $section_details->venue_name }}
           </div>
         </div>
         <div class="col-md-12">
           <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Code') }} : </label>
-            Test v name
+            {{ $section_details->code }}
           </div>
         </div>
         <div class="col-md-12">
           <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Capacity') }} : </label>
-            Test v name
+            {{ $section_details->total_capacity }}
           </div>
         </div>
       </div>
@@ -100,45 +100,13 @@
                     <th></th>
                     <th>{{ __('adminstaticword.Name') }}</th>
 
-                    <th>{{ __('adminstaticword.District') }}</th>
+                    <th>{{ __('adminstaticword.Registration') }} {{ __('adminstaticword.No') }}</th>
 
                     <th>{{ __('adminstaticword.Pin') }} {{ __('adminstaticword.Code') }}</th>
+                    
                   </tr>
                 </thead>
-                <body>
-                  <tr>
-                    <td>
-                      <input type="checkbox" class="form-check-input" id="formValidationCheckbox" name="formValidationCheckbox">
-                    </td>
-                    <td>test name</td>
-                    <td>test districe</td>
-                    <td>1234567</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <input type="checkbox" class="form-check-input" id="formValidationCheckbox" name="formValidationCheckbox">
-                    </td>
-                    <td>test name</td>
-                    <td>test districe</td>
-                    <td>1234567</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <input type="checkbox" class="form-check-input" id="formValidationCheckbox" name="formValidationCheckbox">
-                    </td>
-                    <td>test name</td>
-                    <td>test districe</td>
-                    <td>1234567</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <input type="checkbox" class="form-check-input" id="formValidationCheckbox" name="formValidationCheckbox">
-                    </td>
-                    <td>test name</td>
-                    <td>test districe</td>
-                    <td>1234567</td>
-                  </tr>
-                </body>
+                
               </table>
             </div>
           </div>
@@ -146,20 +114,23 @@
       </div>
     </div>
   </div>
-  <div class="col-12">
+{{--  <div class="col-12">
     <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
       Save
     </button>
     <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
-  </div>
+  </div> !--}}
 </form>
 
 @endsection
 
 @section('scripts')
 <script>
-
+var page = "Students",
+    ajaxUrl = "{{route('venue_foil.venue_foil_assign_student',$id)}}";
+   // ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
+   
 </script>
 
-<script src='{{asset(theme."assets/page/venue.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/venue_foil_assign_student.js?v=".time())}}'></script>
 @endsection
