@@ -40,16 +40,6 @@ class VenueFoilController extends Controller
 {
   public function index(Request $request)
   {
-    $costom_condition = '';
-    if($request->input('schedule_id'))
-    {
-      $costom_condition .= ' AND schedule_id='.$request->input('schedule_id');
-    }
-
-    if($request->input('number_of_student'))
-    {
-      $costom_condition .= ' AND number_of_student='.$request->input('number_of_student');
-    }
     
     $this->data['schedule_list'] = DB::table('adm_tran_exam_schedule_foil as esf')
     ->select('esf.exam_schedule_foil_id','frqp.registration_no', 'tv.name as venue_name', 'es.schedule_title as schedule_name', 'esf.foil_no','es.examination_schedule_id','c.title as course_name',
@@ -59,10 +49,16 @@ class VenueFoilController extends Controller
     ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
     ->join('courses as c','c.id','esd.courses_id')
-    ->where('esf.created_by', Auth::user()->client_id)
+    //->where('esf.created_by', Auth::user()->client_id)
+    ->groupBy('es.examination_schedule_id')
+    ->groupBy('esd.examination_schedule_details_id')
+    ->groupBy('tv.venue_id')
     ->groupBy('esf.foil_no')
     ->get();
 
+
+
+    $this->data['schedule'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
     $this->data['title'] = __('adminstaticword.Venue').' '.__('adminstaticword.Foil');
     return view(view_admin.'.venue_foil.index', $this->data);
@@ -72,13 +68,28 @@ class VenueFoilController extends Controller
   {
       if($request->isMethod('post'))
       {
-        dd('Add Section');
-      } 
-      else
-      {
-        $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Venue').' '.__('adminstaticword.Foil');
-        $this->data['route_list'] = route('venue_foil.index');
-        return view(view_admin.'.venue_foil.add_venue_foil', $this->data);
+        if($request->input('schedule_id'))
+        {
+          $schedule_id = $request->input('schedule_id');
+        }
+        else
+        {
+          $schedule_id = '';
+        }
+
+        if($request->input('number_of_student'))
+        {
+          $number_of_student = $request->input('number_of_student');
+        }
+        else
+        {
+          $number_of_student = '';
+        }
+        //echo $schedule_id.','.$number_of_student;dd();
+        $per_formance = DB::select('call FoilNoGenerate('.$schedule_id.','.$number_of_student.')');
+        // Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
+        //     Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
+            return redirect()->route('venue_foil.index');
       }
   }
   public function venue_foil_assign_student(Request $request, $id)
@@ -153,7 +164,7 @@ class VenueFoilController extends Controller
       $this->data['title'] = __('adminstaticword.Generate').' '.__('adminstaticword.Foil').' '.__('adminstaticword.No');
 
       $formHtml = view(view_admin.'.venue_foil.form', $this->data)->render();
-      return \Response::json(['html'=>$formHtml, 'action'=>route('venue_foil.index')]);
+      return \Response::json(['html'=>$formHtml, 'action'=>route('venue_foil.add_venue_foil')]);
    
   }
 

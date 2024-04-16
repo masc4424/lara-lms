@@ -49,7 +49,7 @@
       <i class="ti ti-eye me-1"></i>Show Report
     </button>
   </div> -->
-  {{--<div class="accordion mt-2" id="accordionExample">
+  <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
         <button
@@ -69,14 +69,15 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-6 mb-4">
+           {{-- <div class="col-md-6 mb-4">
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
-            </div>
+            </div> !--}}
             <div class="col-md-6 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
-                <option value="">Status</option>
-                <option value="y">Active</option>
-                <option value="n">Inactive</option>
+              <select id="schedule_id" name="schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }}" required>
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }}</option>
+                @foreach($schedule as $val)
+                <option value="{{$val->examination_schedule_id}}">{{$val->schedule_title}}</option>
+                @endforeach
               </select>
             </div>
           </div>
@@ -89,7 +90,7 @@
         </div>
       </div>
     </div>
-  </div> --}}
+  </div>
 </div>
 
 
