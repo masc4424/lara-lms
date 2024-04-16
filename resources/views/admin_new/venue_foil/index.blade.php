@@ -25,17 +25,18 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Venue')}} {{__('adminstaticword.Foil')}}</h5>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+      
         @if(!permissionCheck(['exam.schedule.create','All Permission']))
-        <a href="{{route('venue_foil.add_venue_foil')}}" class="btn btn-primary waves-effect waves-light form-open" 
-          data-bs-toggle="popover"
-          data-bs-placement="bottom"
-          data-bs-content="Click here to add {{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}"
-          data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}">
-          <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}
+
+
+        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('venue_foil.generate_foil_no')}}" data-title="{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}">
+        <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}
         </a>
+
+
+       
         @endif
-      </div>
+      
     </div>
   </div>
 </div>
@@ -97,44 +98,43 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
           <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
+
+          <th>{{ __('adminstaticword.Paper') }}</th>
+
           <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}</th>
           
-          <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Code') }}</th>
+          <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}</th>
 
-          <th>{{ __('adminstaticword.Capacity') }}</th>
-
-          <th>{{ __('adminstaticword.District') }}</th>
-
-          <th>{{ __('adminstaticword.Pin') }} {{ __('adminstaticword.Code') }}</th>
-
-          <th>{{ __('adminstaticword.No') }}. {{ __('adminstaticword.Student') }}</th>
+          <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.No') }}</th>
 
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
-      <body>
-        <tr>
-          <td></td>
-          <td>Test 1</td>
-          <td>Test 1</td>
-          <td>Test 1</td>
-          <td>Test 1</td>
-          <td>Test 1</td>
-          <td>Test 1</td>
-          <td>Test 1</td>
-          <td>
-                      <div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+      <tbody>
 
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="{{route('venue_foil.venue_foil_assign_student',1)}}" class="dropdown-item change-status" data-action=>Assign Student</a>
-                        </div>
-                      </div>
+        @foreach($schedule_list as $key=>$value)
+        <tr>
+          <td>{{$value->schedule_name}}</td>
+          <td>{{$value->course_name}}</td>
+          <td>{{$value->venue_name}}</td>
+          <td>{{$value->foil_no}}</td>
+          <td>{{$value->count_foil_no}}</td>
+          <td>
+            <div class="d-inline-block">
+              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+
+              <div class="dropdown-menu dropdown-menu-end m-0">
+                <a href="{{route('venue_foil.venue_foil_assign_student',$value->exam_schedule_foil_id)}}" class="dropdown-item change-status">View</a>                
+
+              </div>
+            </div>
           </td>
+          
         </tr>
-      </body>
+       @endforeach 
+       
+      </tbody>
     </table>
   </div>
 </div>
@@ -144,9 +144,41 @@
 
 @section('scripts')
 <script>
-//var page = "Vanue",
-   // ajaxUrl = "{{route('venue_foil.index')}}";
-   
+
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
 </script>
 <script src='{{asset(theme."assets/page/venue_foil.js?v=".time())}}'></script>
 @endsection

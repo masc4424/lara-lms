@@ -946,6 +946,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/add_venue_foil', 'VenueFoilController@add_venue_foil')->name('venue_foil.add_venue_foil');
             Route::any('/venue_foil_assign_student/{id}', 'VenueFoilController@venue_foil_assign_student')->name('venue_foil.venue_foil_assign_student');
 
+
+            Route::any('/generate_foil_no','VenueFoilController@generate_foil_no')->name('venue_foil.generate_foil_no');
+
+
         });
         Route::prefix('generate_admit_card')->group(function (){
 
