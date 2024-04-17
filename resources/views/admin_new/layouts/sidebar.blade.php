@@ -134,6 +134,22 @@
   @endif
 
 
+  <li class="menu-item {{ Nav::hasSegment('university-program') }}">
+    <a href="{{route('universityprogram.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-stack-2"></i>
+      <div data-i18n="{{ __('adminstaticword.UniversityPrograms') }}">{{ __('adminstaticword.UniversityPrograms') }}</div>
+    </a>
+  </li>
+
+  <li class="menu-item {{ Nav::hasSegment('department') }}">
+    <a href="{{route('department.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-stack-2"></i>
+      <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
+    </a>
+  </li>
+
+
+
   @if(permissionCheck(['term_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('terms') }}">
     <a href="{{route('terms.index')}}" class="menu-link">

@@ -68,6 +68,8 @@ use App\MstCourse;
 use App\ProgramModel;
 use App\Terms;
 
+use App\CourseTypeModel;
+
 
 class CourseController extends Controller
 {
@@ -449,7 +451,10 @@ class CourseController extends Controller
 
                 'viva_marks' => $course_mst_info->viva_marks,
 
-                'have_internal_marks' =>$course_mst_info->have_internal_marks
+                'have_internal_marks' =>$course_mst_info->have_internal_marks,
+                'internal_marks'=>$course_mst_info->internal_marks,
+
+                'course_type_id' =>$course_mst_info->course_type_id,
 
 
 
@@ -799,6 +804,8 @@ class CourseController extends Controller
             $input['practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on')?$request->input('practical_marks'):null;
             $input['viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on')?$request->input('viva_marks'):null;
             $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
+
+            $input['course_type_id'] = $request->input('course_type_id');
             
             $data = Course::findOrFail($id);
             // Start Preview limages//
@@ -844,6 +851,9 @@ class CourseController extends Controller
         $this->data['row'] = $cor;
 
         //dd($this->data['row']);
+
+        $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);

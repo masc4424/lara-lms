@@ -10,6 +10,24 @@
      
     </div>
   </div>
+
+
+  <div class="col mb-3">
+    <div class="form-group">
+      <label for="course_code" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
+        <div class="form-group">
+          <select id="course_type_id" name="course_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
+            <option value="">Select a Course Type</option>
+            
+            @foreach($course_type_list as $course_type)
+              <option value="{{$course_type->course_type_id}}" {{$per_info->course_type_id == $course_type->course_type_id ? 'selected="selected"' : ''}} >{{$course_type->name}} </option>
+            @endforeach
+        
+          </select>
+        </div>
+    </div>
+  </div>
+
 </div>
 
 <div class="row">
@@ -41,7 +59,7 @@
       <div class="card m-1">
         <div class="card-body px-2 py-2">
           <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-            <label class="form-label" for="have_theory_marks">Have Theory Marks? <span class="text-danger">*</span></label>
+            <label class="form-label" for="have_theory_marks">Have {{ __('adminstaticword.Theory') }} Marks? <span class="text-danger">*</span></label>
             <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
               <input type="radio" class="btn-check" name="have_theory_marks" id="have_theory_marks1" value="on" {{ $per_info->have_theory_marks == "y" ? "checked" : '' }}>
               <label class="btn btn-outline-primary btn-sm waves-effect" for="have_theory_marks1">Yes</label>

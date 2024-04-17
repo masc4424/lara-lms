@@ -93,15 +93,28 @@
           <div class="col-md-12">
             <div class="form-group mb-3">
               <label class="form-label" for="detail">Dependency Role</label>  
-      <select id="dependency_role" name="dependency_role" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group" disabled="disabled">
-        <option value="">Select a Role</option>
-        @foreach($role_list as $val)
-        <option value="{{$val->id}}" {{$getPerInfo->dependent_role_id == $val->id ? 'selected' : ''}}>{{$val->role_name}}</option>
-        @endforeach
-   
-      </select>
+              <select id="dependency_role" name="dependency_role" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group" disabled="disabled">
+                <option value="">Select a Role</option>
+                @foreach($role_list as $val)
+                <option value="{{$val->id}}" {{$getPerInfo->dependent_role_id == $val->id ? 'selected' : ''}}>{{$val->role_name}}</option>
+                @endforeach
+           
+              </select>
             </div>
           </div>
+
+          <div class="col-md-12">
+            <div class="form-group mb-3">
+              <label class="form-label" for="detail">Data Access</label>  
+              <select id="show_partial_data" name="show_partial_data" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group" disabled="disabled">
+                <option value="y" {{$getPerInfo->show_partial_data == 'y' ? 'selected' : ''}}>Partial</option>
+                <option value="n" {{$getPerInfo->show_partial_data == 'n' ? 'selected' : ''}}>Full</option>
+               
+           
+              </select>
+            </div>
+          </div>
+
 
 
 

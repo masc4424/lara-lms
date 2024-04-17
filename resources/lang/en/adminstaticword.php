@@ -851,8 +851,8 @@ return [
     'Templates' => 'Templates',
     'For' => 'For',
     'Hiearchy' => 'Hiearchy',
-    'Program' => 'Program',
-    'Programs' => 'Programs',
+    'Program' => 'Semester',   //Program Change to department
+    'Programs' => 'Semester',   //Program Change to department
     'Students'=>'Students',
     'Choose' => 'Choose',
     'Document' => 'Document',
@@ -1107,7 +1107,13 @@ return [
     'Sheet'=>'Sheet',
     'Entry'=>'Entry',
     'Number'=>'Number',
-    'Of'=>'Of'
+    'Of'=>'Of',
+    'Auth'=>'Auth',
+    'Dependency'=>'Dependency',
+    'Access'=>'Access',
+    'UniversityPrograms'=>'Programs',
+    'Department'=>'Department',
+    'Theory'=>'External',
     
     
      
