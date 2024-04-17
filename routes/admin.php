@@ -445,7 +445,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/set_schedule_exam_paper/{exam_id}/{status}','ScheduleExamSetupController@set_schedule_exam_paper')->name('schedule_exam_setup.set_schedule_exam_paper');
 
 
+            Route::get('/attendance','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.attendance');
+            Route::get('/student-attendance/{foil_id}','ScheduleExamAttendanceController@studentAttendance')->name('schedule_exam_setup.studentAttendance');
+            Route::any('/mark-student-attendance/{foil_id}','ScheduleExamAttendanceController@markStudentAttendance')->name('schedule_exam_setup.markStudentAttendance');
 
+            Route::any('/mark-all-student-attendance','ScheduleExamAttendanceController@markAllStudentAttendance')->name('schedule_exam_setup.markAllStudentAttendance');
 
         });
 

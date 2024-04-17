@@ -1,0 +1,264 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Course;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use DB;
+use Image;
+use Auth;
+use Redirect;
+use Session;
+use Cookie;
+use Validator;
+use DataTables;
+use App\Setting;
+
+use App\common\Utils;
+
+use App\User;
+
+use App\ExaminationModel;
+
+use App\Models\ExamScheduleDetailsModel;
+use App\RoleModel;
+use App\Models\ExamScheduleFoilModel;
+use App\AssignExamStudentModel;
+use App\Models\FoilRegistrationQuestionPapperModel;
+
+
+
+class ScheduleExamAttendanceController extends Controller
+{
+  
+	/*
+	* Display a listing of the resource.
+	*
+	* @return \Illuminate\Http\Response
+	*/
+
+	public function index(Request $request)
+	{
+    
+    if ($request->ajax()) {
+      $current_datetime = date('Y-m-d H:i:s');
+      $sql = 'SELECT
+    adm_tran_exam_schedule_foil.exam_schedule_foil_id
+    ,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student
+    ,count(aes.assign_exam_student_id) as present_student
+    ,v.name as venue_name
+    ,c.title as course_name
+    ,adm_tran_exam_schedule_foil.foil_no
+    ,es.schedule_title
+    
+    FROM
+        `adm_tran_exam_schedule_foil`
+        
+    JOIN `adm_tran_examination_schedule_details` AS `esd`
+    ON
+        `esd`.`examination_schedule_details_id` = `adm_tran_exam_schedule_foil`.`examination_schedule_details_id`
+    JOIN `adm_tran_examination_schedule` AS `es`
+    ON
+        `es`.`examination_schedule_id` = `esd`.`examination_schedule_id`
+
+    JOIN `adm_tran_foil_registration_question_papper` AS `frqp`
+    ON
+        `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
+        
+        JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
+        
+    LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
+
+    join courses as c on c.id = esd.courses_id 
+    join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 
+
+    WHERE
+        `es`.`client_id` = '.Auth::user()->client_id.'
+        GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id;';
+
+    $result =  DB::select($sql);
+      
+
+    
+    //dd($result);
+    return DataTables::of($result)
+      ->addIndexColumn()
+
+      ->addColumn('action', function($row){
+              $btn = '<a href="'.route('schedule_exam_setup.studentAttendance',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
+          return $btn;
+        })
+
+        ->addColumn('student', function($row){
+              $btn = $row->total_foil_student.'/'.$row->present_student;
+          return $btn;
+        })
+      
+      
+      ->rawColumns(['action'])
+      ->make(true);
+
+      } else {
+        $this->data['order'] =  0;
+
+        return view(view_admin.'.schedule_exam_attendance.index',$this->data);
+
+      }
+		
+	  }
+
+
+
+  public function studentAttendance(Request $request, $foil_id)
+	{
+    if ($request->ajax()) {
+      $current_datetime = date('Y-m-d H:i:s');
+      $sql = 'SELECT
+      adm_tran_exam_schedule_foil.exam_schedule_foil_id
+      
+      ,v.name as venue_name
+      ,c.title as course_name
+      ,adm_tran_exam_schedule_foil.foil_no
+      ,es.schedule_title
+      ,ess.full_name
+      ,ess.phone_no
+      ,ess.registration_no
+      ,ess.exam_schedule_student_id
+      ,aes.attendence_status
+      ,frqp.foil_registration_question_papper_id
+    FROM
+        `adm_tran_exam_schedule_foil`
+        
+    JOIN `adm_tran_examination_schedule_details` AS `esd`
+    ON
+        `esd`.`examination_schedule_details_id` = `adm_tran_exam_schedule_foil`.`examination_schedule_details_id`
+    JOIN `adm_tran_examination_schedule` AS `es`
+    ON
+        `es`.`examination_schedule_id` = `esd`.`examination_schedule_id`
+
+    JOIN `adm_tran_foil_registration_question_papper` AS `frqp`
+    ON
+        `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
+        
+        JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
+        
+    LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+
+    join courses as c on c.id = esd.courses_id 
+    join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 
+
+    WHERE
+        `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND (aes.attendence_status = "i" or aes.attendence_status is null)
+        ;';
+
+    $result =  DB::select($sql);
+      
+    $exam_paper = ExamScheduleFoilModel::getExamPaperByFoil($foil_id);
+    $select = '<select class="form-select exam_paper" data-allow-clear="true" data-placeholder="Select Select Exam Paper">
+    <option value="">Select Paper</option>';
+    foreach($exam_paper as $paper){
+      $select .= '<option value='.$paper->examination_id.'  >'.$paper->exam_name. ' ' .$paper->set.'</option>';
+    }
+
+    $select .= '</select>';
+
+
+    
+
+    
+    //dd($result);
+    return DataTables::of($result)
+      ->addIndexColumn()
+
+      ->addColumn('action', function($row){        
+          $btn = '<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                  <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation'.$row->foil_registration_question_papper_id.'" value="p" data-examfoil="'.$row->foil_registration_question_papper_id.'" data-foil="'.$row->exam_schedule_foil_id.'">
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation'.$row->foil_registration_question_papper_id.'">Present</label>
+                  <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation1'.$row->foil_registration_question_papper_id.'" value="a" data-examfoil="'.$row->foil_registration_question_papper_id.'" data-foil="'.$row->exam_schedule_foil_id.'">
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation1'.$row->foil_registration_question_papper_id.'">Absent</label>
+                </div>';
+          return $btn;
+        })
+
+        ->addColumn('exam_paper', function($row) use($select){
+            $btn = $select;
+          return $btn;
+        })
+      
+      
+      ->rawColumns(['action','exam_paper'])
+      ->make(true);
+
+      } else {
+        $this->data['order'] =  0;
+        $exam_paper = ExamScheduleFoilModel::getExamPaperByFoil($foil_id);
+        $this->data['exam_paper'] =$exam_paper;
+        $this->data['foil_id'] =$foil_id;
+        $this->data['attendanceMarkUrl'] = route('schedule_exam_setup.markAllStudentAttendance');
+        return view(view_admin.'.schedule_exam_attendance.student_Attendance_mark',$this->data);
+
+      }
+		
+	  }
+
+
+    public function markAllStudentAttendance(Request $request){
+
+      if($request->isMethod('post')) {      
+        $data['foil_registration_question_papper_id'] = $request->input('foil_registration_question_papper_id');
+        $exam_schedule_foil_id= $request->input('exam_schedule_foil_id');
+        $data['examination_id'] = $request->input('examination_id');
+        $data['attendence_status'] = $request->input('attendence_status');
+        $data['client_id'] = Auth::user()->client_id;
+        $data['created_by'] = Auth::user()->id;
+
+        $scheduleDetails = ExamScheduleFoilModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->first('examination_schedule_details_id');
+        $data['examination_schedule_details_id'] = $scheduleDetails->examination_schedule_details_id;
+
+        try{
+            DB::beginTransaction();
+
+            $insert = AssignExamStudentModel::insertGetId($data);
+            if($insert){
+              $update = FoilRegistrationQuestionPapperModel::where('foil_registration_question_papper_id', $data['foil_registration_question_papper_id'])->update(['examination_id' => $data['examination_id'],'updated_by' => Auth::user()->id]);
+            }
+            
+            if($insert && $update){
+              DB::commit();
+              if($request->ajax())
+              {
+                if($data['attendence_status'] == "p"){
+                  return response()->json(['success' => "Present marked successfully."]);
+                } else {
+                  return response()->json(['success' => "Absent marked successfully."]);
+                }
+                
+              }
+              else
+              {
+                return response()->json(['errors' => "Some error occurred. Please try again!"]);
+              }
+            }
+            else
+            {
+              return response()->json(['errors' => "Some error occurred. Please try again!"]);
+            }
+
+          }
+          catch(\Throwable  $e){ 
+            DB::rollback();
+            return response()->json(['errors' => "Some error occurred. Please try again!"]);
+          }
+      }
+
+
+    }
+
+
+
+
+
+
+}
+
