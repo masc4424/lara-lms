@@ -1114,6 +1114,8 @@ return [
     'UniversityPrograms'=>'Programs',
     'Department'=>'Department',
     'Theory'=>'External',
+    'Present'=>'Present',
+    'Absent'=>'Absent',
     
     
      
