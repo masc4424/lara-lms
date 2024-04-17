@@ -121,7 +121,7 @@
 								<th>{{ __('adminstaticword.schedule') }} </th>
 								<th>{{ __('adminstaticword.Course') }}</th>
 								<th>{{ __('adminstaticword.Venue') }}</th>
-								<th>{{ __('adminstaticword.Foil') }}</th>
+								<th>{{ __('adminstaticword.Foil') }} No.</th>
 								<th>{{ __('adminstaticword.student') }}</th>
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>

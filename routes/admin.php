@@ -438,18 +438,19 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::get('/exam-configuration','ScheduleExamSetupController@examConfiguationAjax')->name('schedule_exam_setup.examConfiguationAjax');
 
-            Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');
-
-           
+            Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');           
 
             Route::any('/set_schedule_exam_paper/{exam_id}/{status}','ScheduleExamSetupController@set_schedule_exam_paper')->name('schedule_exam_setup.set_schedule_exam_paper');
 
-
             Route::get('/attendance','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.attendance');
             Route::get('/student-attendance/{foil_id}','ScheduleExamAttendanceController@studentAttendance')->name('schedule_exam_setup.studentAttendance');
-            Route::any('/mark-student-attendance/{foil_id}','ScheduleExamAttendanceController@markStudentAttendance')->name('schedule_exam_setup.markStudentAttendance');
 
             Route::any('/mark-all-student-attendance','ScheduleExamAttendanceController@markAllStudentAttendance')->name('schedule_exam_setup.markAllStudentAttendance');
+
+
+            Route::get('/exam-foil-list','ScheduleExamAnswersheetController@index')->name('schedule_exam_setup.examFoilList');
+            Route::get('/present-student/{foil_id}','ScheduleExamAnswersheetController@presentStudent')->name('schedule_exam_setup.presentStudent');
+            Route::any('/upload-student-answersheet','ScheduleExamAnswersheetController@uploadStudentAnswersheet')->name('schedule_exam_setup.uploadStudentAnswersheet');
 
         });
 

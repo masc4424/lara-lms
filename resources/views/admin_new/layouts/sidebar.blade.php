@@ -396,7 +396,7 @@
           </li>
 
           <li class="menu-item {{ Nav::hasSegment('generate_admit_card') }}">
-            <a href="#" class="menu-link">
+            <a href="{{route('schedule_exam_setup.examFoilList')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Answer') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Answer') }} {{ __('adminstaticword.Sheet') }}</div>
             </a>
           </li>
