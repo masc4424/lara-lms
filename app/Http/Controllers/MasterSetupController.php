@@ -47,10 +47,12 @@ class MasterSetupController extends Controller
         $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
         $model_name = $master_setup->model_name;
         $primary_key = app("App\\".$model_name)->getKeyName();
+
         if($header_code=='omp'){
           $examinations = app("App\\".$model_name)::get();
+
         } else {
-          if($header_code == "examination" && permissionCheck(['master_setup_examination','All Permission']) || $header_code == "question_difficulty" && permissionCheck(['master_setup_question_difficulty','All Permission']) || $header_code == "question_categories" && permissionCheck(['master_setup_question_categories','All Permission']) || $header_code == "gender" && permissionCheck(['master_setup_gender','All Permission']) || $header_code == "section" && permissionCheck(['master_setup_section','All Permission']) || $header_code == "question_type" && permissionCheck(['master_setup_question_type','All Permission']) || $header_code == "holiday_type" && permissionCheck(['master_setup_holiday_type','All Permission']) || $header_code == "degree_type" && permissionCheck(['master_setup_degree_type','All Permission']) || $header_code == "specialization" && permissionCheck(['master_setup_specialization','All Permission'])){
+          if($header_code == "examination" && permissionCheck(['master_setup_examination','All Permission']) || $header_code == "question_difficulty" && permissionCheck(['master_setup_question_difficulty','All Permission']) || $header_code == "question_categories" && permissionCheck(['master_setup_question_categories','All Permission']) || $header_code == "gender" && permissionCheck(['master_setup_gender','All Permission']) || $header_code == "section" && permissionCheck(['master_setup_section','All Permission']) || $header_code == "question_type" && permissionCheck(['master_setup_question_type','All Permission']) || $header_code == "holiday_type" && permissionCheck(['master_setup_holiday_type','All Permission']) || $header_code == "degree_type" && permissionCheck(['master_setup_degree_type','All Permission']) || $header_code == "specialization" && permissionCheck(['master_setup_specialization','All Permission']) || $header_code == "course_type" && permissionCheck(['master_setup_gender','All Permission'])){
             $examinations = app("App\\".$model_name)::where('client_id',Auth::user()->client_id);
           } else {
             $examinations = [];
@@ -83,8 +85,11 @@ class MasterSetupController extends Controller
           ->rawColumns(['action'])
           ->make(true);
       } else {
+
+
       
         $this->data['headers'] = DB::table('master_setup_header')->where('is_active','y')->get();
+
         return view(view_admin.'.master_setup.index',$this->data);
       }
 

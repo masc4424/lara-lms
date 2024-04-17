@@ -45,13 +45,18 @@ class RoleController extends Controller
     $client_id = Auth::User()->client_id;
     if ($request->ajax()) {
       $programs = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
+                          ->leftJoin('roles as r', function($join){
+                            $join->on('r.id','roles.dependent_role_id');
+                          
+                          })
+                          ->leftJoin('adm_trn_client_role as cr_','cr_.client_role_id','r.client_role_id')
                           ->where(function($join) use($client_id){
                             $join->where('roles.client_id', '=' , Auth::User()->client_id);
                             
                           })
                           ->where('roles.name','!=',$client_id)
                           ->select('roles.id','roles.is_active','roles.system_create')
-                          ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
+                          ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name,if(roles.student_specific='y','Student',if(roles.is_teacher_spacific='y','Teacher','Administrator')) as auth,cr_.role_name as dependency,if(r.show_partial_data='y','Partial','Full') as access_information")
                           ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
                           ->get();
       return DataTables::of($programs)
@@ -257,6 +262,7 @@ class RoleController extends Controller
                 'system_create'=>'n',
                 'client_id'=>Auth::User()->client_id,
                 'client_role_id'=>$insertId,
+                'show_partial_data'=>$request->show_partial_data,
                 'student_specific'=>!empty($request->is_student_specific) ? $request->is_student_specific : 'n',
                 'is_teacher_spacific'=>!empty($request->is_teacher_specific) ? $request->is_teacher_specific : 'n'
               ]);
@@ -336,6 +342,7 @@ class RoleController extends Controller
           [
             'detail' => $request->detail,
             'dependent_role_id'=>$request->dependency_role,
+            'show_partial_data'=>$request->show_partial_data,
             'student_specific'=>$request->is_student_specific ? $request->is_student_specific : 'n' ,
             'is_teacher_spacific'=>$request->is_teacher_spacific ?  $request->is_teacher_spacific : 'n'
           ]

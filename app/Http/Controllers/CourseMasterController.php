@@ -65,6 +65,7 @@ use App\CourseStudentModel;
 
 use App\Course;
 use App\MstCourse;
+use App\CourseTypeModel;
 
 
 class CourseMasterController extends Controller
@@ -219,6 +220,8 @@ class CourseMasterController extends Controller
             $input['viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on')?$request->input('viva_marks'):null;
             $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
 
+            $input['course_type_id'] = $request->input('course_type_id');
+
             $data = MstCourse::create($input);
             $data->save();
             DB::commit();
@@ -239,6 +242,10 @@ class CourseMasterController extends Controller
         {
           $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         }
+        $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
+
+
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
         $formHtml = view(view_admin.'.course_master.form_popup', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.create')]);
@@ -301,6 +308,8 @@ class CourseMasterController extends Controller
             $input['viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on')?$request->input('viva_marks'):null;
             $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
 
+            $input['course_type_id'] = $request->input('course_type_id');
+
             
             $MstCourse->update($input);
             DB::commit();
@@ -332,6 +341,9 @@ class CourseMasterController extends Controller
         {
           $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['per_info']->academic_group_id);
         }
+
+        $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
 
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
         $formHtml = view(view_admin.'.course_master.form_popup_edit', $this->data)->render();

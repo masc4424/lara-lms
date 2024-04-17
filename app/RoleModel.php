@@ -17,7 +17,7 @@ class RoleModel extends Model
 
 	//public $translatable = ['name'];
 
-	protected $fillable = ['name', 'detail', 'guard_name', 'student_specific', 'is_teacher_spacific', 'client_role_id', 'client_id', 'created_by', 'updated_by','dependent_role_id'];
+	protected $fillable = ['name', 'detail', 'guard_name', 'student_specific', 'is_teacher_spacific', 'client_role_id', 'client_id', 'created_by', 'updated_by','dependent_role_id','show_partial_data'];
 
 	public static function getClientRole($client_id,$user_id=null,$student_spacific=null,$teacher_spacific=null, $teacher_and_staff_spe = null)
 	{

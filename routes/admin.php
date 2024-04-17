@@ -489,6 +489,25 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
         });
 
+
+        /* University Program Management */
+        Route::prefix('university-program')->group(function (){
+            Route::any('/','UniversityProgramController@index')->name('universityprogram.index');
+            Route::any('/create','UniversityProgramController@create')->name('universityprogram.create');
+            Route::any('/update/{id}','UniversityProgramController@update')->name('universityprogram.update');
+
+        });
+
+        /* Department Management */
+        Route::prefix('department')->group(function (){
+            Route::any('/','DepartmentController@index')->name('department.index');
+            Route::any('/create','DepartmentController@create')->name('department.create');
+            Route::any('/update/{id}','DepartmentController@update')->name('department.update');
+
+        });
+
+
+
          /* Term Management */
          Route::prefix('terms')->group(function (){
             Route::any('/','TermsController@index')->name('terms.index');
