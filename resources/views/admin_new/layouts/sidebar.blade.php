@@ -388,6 +388,12 @@
         <ul class="menu-sub">
 
 
+          
+          <li class="menu-item {{ Nav::hasSegment('generate_admit_card') }}">
+            <a href=" {{route('schedule_exam_setup.attendance')}} " class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Entry') }} </div>
+            </a>
+          </li>
 
           <li class="menu-item {{ Nav::hasSegment('generate_admit_card') }}">
             <a href="#" class="menu-link">

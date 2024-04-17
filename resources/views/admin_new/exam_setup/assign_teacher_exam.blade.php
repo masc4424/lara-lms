@@ -261,7 +261,7 @@
                   </div>
 
                 </div>
-
+              </form>
 
             </div>
             {{-- End Next tab !--}}
