@@ -365,7 +365,11 @@
                   <div data-i18n="{{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }} {{ __('adminstaticword.Print') }}">{{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }} {{ __('adminstaticword.Print') }}</div>
                 </a>
               </li>
-              
+              <li class="menu-item {{ Nav::hasSegment('attendance_sheet_print') }}">
+                <a href="{{route('attendance_sheet_print.index')}}" class="menu-link">
+                  <div data-i18n="{{ __('adminstaticword.Attendance') }} {{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Print') }}">{{ __('adminstaticword.Attendance') }} {{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Print') }}</div>
+                </a>
+              </li>
             </ul>
           </li>
       

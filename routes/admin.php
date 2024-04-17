@@ -991,6 +991,19 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/all_card_print', 'VenueAdmitCardPrintController@all_card_print')->name('admit_card_print.all_card_print');
         });
+
+        Route::prefix('attendance_sheet_print')->group(function (){
+
+            Route::any('/', 'VenuePrintAttendanceSheetController@index')->name('attendance_sheet_print.index');
+
+            Route::get('/student-attendance/{foil_id}','VenuePrintAttendanceSheetController@studentAttendance')->name('attendance_sheet_print.studentAttendance');
+
+            Route::any('/markAllStudentAttendance','VenuePrintAttendanceSheetController@markAllStudentAttendance')->name('attendance_sheet_print.markAllStudentAttendance');
+
+            Route::any('/print/{id}','VenuePrintAttendanceSheetController@print')->name('attendance_sheet_print.print');
+            
+
+        });
             
         
         
