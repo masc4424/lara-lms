@@ -101,6 +101,57 @@ class UniversityProgramController extends Controller
     }
   }
 
+  public function programList(Request $request,  $department_id = null)
+  {
+
+
+    if(!permissionCheck(['course.program.index', 'All Permission'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
+    if ($request->ajax()) {
+      try
+      {
+        $programs = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->where(['adm_mst_university_program.client_id' => Auth::User()->client_id, 'adm_mst_university_program.academic_struct_id' => $department_id]);
+        if($request->name)
+        {
+          $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
+        }
+        if($request->status!='')
+        {
+          $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
+        }
+        $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active']);
+        return DataTables::of($programs)
+              ->addIndexColumn()
+              ->addColumn('name', function($row){
+                $name = '<a href="'.route('department.courseList',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
+                return $name;
+              })
+              ->addColumn('action', function($row){
+                  
+                if(permissionCheck(['course.program.update','All Permission'])){
+                  $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-sm btn-icon " data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
+                }
+
+
+                  return $btn;
+              })
+              ->rawColumns(['action','name'])
+              ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+      $this->data['department_id'] = $department_id;
+      return view(view_admin.'.department.program_list', $this->data);
+    }
+  }
+
+
   /**
    * Program Create
    * 
