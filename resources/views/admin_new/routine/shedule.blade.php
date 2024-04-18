@@ -111,7 +111,7 @@
         <tr>
           <th>{{ __('adminstaticword.SlNo') }}</th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
-          <th>{{ __('adminstaticword.Program') }}</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Course') }}</th>
         
           <th>{{ __('adminstaticword.Time')}}</th>

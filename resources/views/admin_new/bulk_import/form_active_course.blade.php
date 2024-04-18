@@ -71,7 +71,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
 
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
 
                 <select id="c2" name="c2" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" >
                   <option value="">Select a Program</option>

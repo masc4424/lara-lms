@@ -79,7 +79,7 @@ class ClientController extends Controller
                               <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->client_id.'" data-action="'.route('client.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                               <div class="dropdown-divider"></div>';
 
-                              // $btn.= '<a href="'.route('client.assignStudent',$row->client_id).'" class="dropdown-item change-status"  data-action="'.route('client.assignStudent',$row->client_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
+                              // $btn.= '<a href="'.route('client.assignStudent',$row->client_id).'" class="dropdown-item change-status"  data-action="'.route('client.assignStudent',$row->client_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'">Assign Student</a>
                               // <div class="dropdown-divider"></div>';
                               
                               $btn.= '<form class="form-delete" id="form_delete_'.$row->client_id.'" data-title="'.$row->name.'" action="'.route("client.delete",$row->client_id).'" method="post">

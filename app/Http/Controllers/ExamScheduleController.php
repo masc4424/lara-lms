@@ -69,7 +69,7 @@ class ExamScheduleController extends Controller
                             $btn.= '</div>
                           </div>';
                 if(!permissionCheck(['course.schedule.update','All Permission'])){
-                  $btn.= '<a href="'.route('exam_schedule.details',$row->examination_schedule_id).'" class="btn btn-sm btn-icon item-edit" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="'.route('exam_schedule.details',$row->examination_schedule_id).'" class="btn btn-sm btn-icon item-edit" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
                 return $btn;
               })
@@ -248,7 +248,7 @@ class ExamScheduleController extends Controller
               $data->is_active = $request->status;
               $data->save();
               DB::commit();
-              $status_change = ['module'=>__('adminstaticword.Program'),'title'=>$data->name];
+              $status_change = ['module'=>__('adminstaticword.Semester'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
           }   
           catch(Exception $e) {   

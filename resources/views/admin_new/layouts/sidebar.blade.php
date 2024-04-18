@@ -128,16 +128,16 @@
   <li class="menu-item {{ Nav::hasSegment('course-program') }}">
     <a href="{{route('courseprogram.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-stack-2"></i>
-      <div data-i18n="{{ __('adminstaticword.Programs') }}">{{ __('adminstaticword.Programs') }}</div>
+      <div data-i18n="{{ __('adminstaticword.Semester') }}">{{ __('adminstaticword.Semester') }}</div>
     </a>
   </li>
   @endif
 
 
-  <li class="menu-item {{ Nav::hasSegment('university-program') }}">
+  <li class="menu-item {{ Nav::hasSegment('university_program') }}">
     <a href="{{route('universityprogram.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-stack-2"></i>
-      <div data-i18n="{{ __('adminstaticword.UniversityPrograms') }}">{{ __('adminstaticword.UniversityPrograms') }}</div>
+      <div data-i18n="{{ __('adminstaticword.Program') }}">{{ __('adminstaticword.Program') }}</div>
     </a>
   </li>
 

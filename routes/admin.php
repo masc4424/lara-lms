@@ -491,10 +491,24 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
         /* University Program Management */
-        Route::prefix('university-program')->group(function (){
+        Route::prefix('university_program')->group(function (){
             Route::any('/','UniversityProgramController@index')->name('universityprogram.index');
             Route::any('/create','UniversityProgramController@create')->name('universityprogram.create');
             Route::any('/update/{id}','UniversityProgramController@update')->name('universityprogram.update');
+
+
+
+            Route::any('/assign_course_list/{id}','UniversityProgramController@assignCourseList')->name('universityprogram.assign_course_list');
+            Route::any('/assign_course/{id}','UniversityProgramController@assignCourse')->name('universityprogram.assign_course');
+            Route::any('/assign_course_update/{term_id}/{program_id}','UniversityProgramController@assignCourseupdate')->name('universityprogram.assign_course_update');
+
+
+            Route::post('/delete/{id}','UniversityProgramController@delete')->name('universityprogram.delete');
+            Route::post('/change-status','UniversityProgramController@change_status')->name('universityprogram.change_status');
+
+
+            Route::any('/assign-student/{id}','UniversityProgramController@assignStudent')->name('universityprogram.assignStudent');
+            Route::any('/term-assign-student','UniversityProgramController@assignStudentIntoTerm')->name('universityprogram.assignStudentIntoTerm');
 
         });
 

@@ -32,7 +32,7 @@
               <div class="row custom-option">
                 <div class="col-md-12">
                   <div class="form-group mb-3">
-                    <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}<span class="text-danger">*</span></label>
+                    <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }}<span class="text-danger">*</span></label>
                     <div class="select2-primary">
                     <select class="form-select select2" data-placeholder="Select" required multiple>
                       <option value="">Select Program</option>

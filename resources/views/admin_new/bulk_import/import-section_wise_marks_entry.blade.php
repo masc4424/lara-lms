@@ -13,10 +13,10 @@
           </div>
 
           <div class="col-md-6 mb-2">
-            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}<span class="text-danger">*</span> </label>
+            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }}<span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}" >
-                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
+              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}" >
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
                 
               </select>
             </div>

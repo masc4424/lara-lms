@@ -1680,7 +1680,7 @@ class BulkImportContoller extends Controller
           if($isUpdate)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Program')]));
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Semester')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
             return redirect()->route('bulkimport.showimportdata', ['program', $user->bulk_import_header_id]);
@@ -1714,7 +1714,7 @@ class BulkImportContoller extends Controller
         ->first();
 
         $this->data['title'] = $this->data['row']->c1;
-        $this->data['parent_title'] = __('adminstaticword.Program');
+        $this->data['parent_title'] = __('adminstaticword.Semester');
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;

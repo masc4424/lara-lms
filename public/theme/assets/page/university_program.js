@@ -12,10 +12,10 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'program_id', width: '5%'},
+        {data: 'university_program_id', width: '5%'},
         {data: 'name', name: 'name', width: '25%'},
         {data: 'department', name: 'department', width: '25%'},
-        {data: 'terms', name: 'terms', width: '30%'},
+       
         {data: 'is_active', name: 'is_active', width: '20%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -33,7 +33,7 @@ $(function () {
           }
         },
         {
-          targets: 4,
+          targets: 3,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -49,7 +49,7 @@ $(function () {
           }
         },
         { 
-          targets: 3 , 
+          targets: 2 , 
           orderable:  false,
         }
       ],

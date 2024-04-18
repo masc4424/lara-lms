@@ -3,7 +3,7 @@
 
 <div class="row g-2">
   <div class="col mb-0">
-    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
+    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
     <div class="form-group mb-2">
       <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a program">
         <option value="">Select a Program</option>
