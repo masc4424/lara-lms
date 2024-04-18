@@ -51,12 +51,12 @@
 
 
 							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-							<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Program')}} :</label>
+							<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Semester')}} :</label>
 
 
 							<select class="form-select program_term_id select2" name="program_term_id[{{$course_difficulty_key+1}}]" id="program_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}">
 
-							<option value="" selected >Select a {{ __('adminstaticword.Program')}}</option>
+							<option value="" selected >Select a {{ __('adminstaticword.Semester')}}</option>
 
 							@foreach($program_list as $key => $value)
 							<option value="{{$value->program_id.'###'.$value->term_id }}" @if($course_difficulty_value->program_id == $value->program_id) selected @endif>{{$value->name}} - {{$value->t_name}}</option>

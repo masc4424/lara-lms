@@ -181,8 +181,8 @@
 
         <tr>
           <td>{{$sl += 1}}.</td>
-          <td>{{__('adminstaticword.Programs')}}</td>
-          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Programs')}}</td>
+          <td>{{__('adminstaticword.Semester')}}</td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Semester')}}</td>
           <td>
             @if($program)
             <span class="badge  bg-label-success">Data added</span>

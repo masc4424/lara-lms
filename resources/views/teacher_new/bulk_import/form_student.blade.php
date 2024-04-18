@@ -104,7 +104,7 @@
          
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}  <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }}  <span class="text-danger">*</span></label>
                 <select id="c8" name="c8" class="form-select select2" data-allow-clear="true" data-placeholder="Select" required>
                   <option value="">Select</option>
                   @php $selected_program = isset($row->c8) ? $row->c8 : old('program'); @endphp

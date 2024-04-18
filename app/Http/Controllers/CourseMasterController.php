@@ -328,6 +328,7 @@ class CourseMasterController extends Controller
 
         $this->data['per_info'] = MstCourse::find($id);
 
+ 
         if(Auth::user()->academic_group_id)
         {
            $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
@@ -335,11 +336,14 @@ class CourseMasterController extends Controller
         else
         {
           $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
         }
         
         if($this->data['academic_structure_group'])
         {
           $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['per_info']->academic_group_id);
+
+         
         }
 
         $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();

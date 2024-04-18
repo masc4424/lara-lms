@@ -61,7 +61,7 @@
               </div>
 
               <div class="col-md-6">
-                <label for="city_id">{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Programs') }}: </label>
+                <label for="city_id">{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Semester') }}: </label>
                 <select id="program_id" class="form-control js-example-basic-single" name="program_id[]" multiple>
                   @foreach ($programs as $program)
                     <option value="{{ $program->program_id }}" >{{ $program->name }}</option>

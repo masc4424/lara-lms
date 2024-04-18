@@ -42,8 +42,8 @@
 
 
       @if(permissionCheck(['course.assign_active_course']))
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.assign_active_course',$term_info->term_id)}}" data-title="{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Program') }} -> {{ __('adminstaticword.Course') }}">
-        <i class="ti ti-plus me-1"></i>{{__('adminstaticword.Assign')}} {{ __("adminstaticword.Program") }}
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.assign_active_course',$term_info->term_id)}}" data-title="{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Semester') }} -> {{ __('adminstaticword.Course') }}">
+        <i class="ti ti-plus me-1"></i>{{__('adminstaticword.Assign')}} {{ __("adminstaticword.Semester") }}
       </a>
       @endif
       
@@ -59,7 +59,7 @@
         <tr>
           <th>{{ __('adminstaticword.SlNo') }}</th>
       
-          <th>{{ __('adminstaticword.Program') }}</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Courses') }}</th>
   
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>

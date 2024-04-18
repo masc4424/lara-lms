@@ -7,7 +7,7 @@
       <input type="text" id="name" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Title') }}" name="name" @if(!empty($row->name)) value="{{$row->name}}" @endif />
     </div>
   </div>
-  {{--
+
   <div class="col-md-6">
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Degree_Type') }} </label>
@@ -22,7 +22,6 @@
     </div>
   </div>
 
-!--}}
 </div>
 
 <div class="row">

@@ -102,7 +102,7 @@
 
 
               <div class="col-md-4">
-                <label for="city_id">{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Programs') }}:  <sup class="redstar">*</sup></label>
+                <label for="city_id">{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Semester') }}:  <sup class="redstar">*</sup></label>
                 <select id="program_id" class="form-control js-example-basic-single" name="program_id" required>
                   
                   <option value=""> 

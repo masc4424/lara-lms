@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.Programs'))
+@section('title', __('adminstaticword.Semester'))
 @section('body')
 
 @if(Session::has('success'))
@@ -24,20 +24,20 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Programs')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.Semester')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         @if(permissionCheck(['course.program.create','All Permission']))
           <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" 
             data-bs-toggle="popover"
             data-bs-placement="bottom"
-            data-bs-content="Click here to add {{ __('adminstaticword.Program') }} in this organization"
-            data-action="{{route('courseprogram.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
-            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Program") }}
+            data-bs-content="Click here to add {{ __('adminstaticword.Semester') }} in this organization"
+            data-action="{{route('courseprogram.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
+            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Semester") }}
           </a>
         @endif
 
         @if(permissionCheck(['bulkimport','All Permission']))
-          <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','program')}}" data-title='Bulk Import - {{ __("adminstaticword.Program") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
+          <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','program')}}" data-title='Bulk Import - {{ __("adminstaticword.Semester") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
         @endif
       </div>
     </div>
@@ -97,12 +97,12 @@
 
 
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('courseprogram.index')}}" data-page="{{__('adminstaticword.Program')}}">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('courseprogram.index')}}" data-page="{{__('adminstaticword.Semester')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>
           <th></th>
-          <th>{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Title') }}</th>
+          <th>{{ __('adminstaticword.Semester') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Account') }}</th>
           <th>{{ __('adminstaticword.Terms') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>

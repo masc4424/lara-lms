@@ -1,5 +1,5 @@
 @extends('admin/layouts.master')
-@section('title', __('adminstaticword.Program').' - Admin')
+@section('title', __('adminstaticword.Semester').' - Admin')
 @section('body')
 <style>
 .dataTables_filter label {
@@ -9,11 +9,11 @@
 
 <section class="content-header">
   <h1>
-    {{ __('adminstaticword.Program') }}
+    {{ __('adminstaticword.Semester') }}
   </h1>
   <ol class="breadcrumb">
     <li><a href="{{Route('admin.index')}}"><i class="fa fa-home"></i>{{ __('adminstaticword.Home') }}</a></li>
-    <li class="active">{{ __('adminstaticword.Program') }}</li>
+    <li class="active">{{ __('adminstaticword.Semester') }}</li>
   </ol>
 </section>
 
@@ -23,13 +23,13 @@
     <div class="col-md-12">
       <div class="box box-primary">
         <div class="box-header with-border">
-          <h3 class="box-title">List of all {{ __('adminstaticword.Program') }}</h3>
+          <h3 class="box-title">List of all {{ __('adminstaticword.Semester') }}</h3>
         </div>
         <!-- /.box-header -->
         <div class="box-body">
           <div class="table-responsive">
             <div class="form-group input-group">
-              <input class="form-control master-search" placeholder="{{ __('adminstaticword.Search') }} {{ __('adminstaticword.Program') }} By {{ __('adminstaticword.Name') }}">
+              <input class="form-control master-search" placeholder="{{ __('adminstaticword.Search') }} {{ __('adminstaticword.Semester') }} By {{ __('adminstaticword.Name') }}">
               <span class="input-group-btn">
                 <button type="button" class="btn btn-primary master_search_btn"><i class="fa fa-search"></i></button>
               </span>
@@ -64,7 +64,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-id="#program_create_modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title" id="myModalLabel">{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Program') }} </h4>
+        <h4 class="modal-title" id="myModalLabel">{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Semester') }} </h4>
         <div class="alert-danger print-error-msg" style="display:none"></div>
       </div>
       <div class="box box-primary">
@@ -132,7 +132,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-id="#program_update_modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title" id="myModalLabel">{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.Program') }}</h4>
+        <h4 class="modal-title" id="myModalLabel">{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.Semester') }}</h4>
         <div class="alert-danger print-error-msg" style="display:none"></div>
       </div>
       <div class="box box-primary">
@@ -198,7 +198,7 @@ async function initDataTable()
       searchDelay: 3000,
       destroy:true,
       language: {
-        emptyTable: "<p><i class='fa fa-list-alt fa-2x'></i></p> <p>No {{ __('adminstaticword.Program') }} Created Yet !</p><center><a data-toggle='modal' data-target='"+tableId+"_create_modal' href'#' class='btn btn-primary'><i class='fa fa-plus'></i> &nbsp; {{ __('adminstaticword.Add') }} {{ __('adminstaticword.New') }}</a></center>"
+        emptyTable: "<p><i class='fa fa-list-alt fa-2x'></i></p> <p>No {{ __('adminstaticword.Semester') }} Created Yet !</p><center><a data-toggle='modal' data-target='"+tableId+"_create_modal' href'#' class='btn btn-primary'><i class='fa fa-plus'></i> &nbsp; {{ __('adminstaticword.Add') }} {{ __('adminstaticword.New') }}</a></center>"
       },
       columnDefs: [
         { 

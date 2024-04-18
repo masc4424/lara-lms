@@ -1,6 +1,6 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_url', route('courseprogram.index'))
-@section('parent_title', __('adminstaticword.Programs'))
+@section('parent_title', __('adminstaticword.Semester'))
 @section('title', $title)
 @section('body')
 
@@ -31,7 +31,7 @@
         <!-- <h5 class="card-header">FormValidation</h5> -->
         <div class="card-body">
             <div class="col-12">
-              <h6>{{__('adminstaticword.Program')}} {{__('adminstaticword.details')}}</h6>
+              <h6>{{__('adminstaticword.Semester')}} {{__('adminstaticword.details')}}</h6>
               <hr class="mt-0" />
             </div>
 
@@ -106,7 +106,7 @@
 @endsection
 
 @section('scripts')
-<script>var page = "{{__('adminstaticword.Program')}}";</script>
+<script>var page = "{{__('adminstaticword.Semester')}}";</script>
 <script src='{{asset(theme."assets/vendor/libs/jquery-repeater/jquery-repeater.js")}}'></script>
 <script src='{{asset(theme."assets/page/program.js?v=".time())}}'></script>
 @endsection

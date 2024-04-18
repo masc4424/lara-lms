@@ -218,7 +218,7 @@
 
 @section('scripts')
 <script>
-var page = "{{__('adminstaticword.Program')}}",
+var page = "{{__('adminstaticword.Semester')}}",
     //ajaxUrl = "{{route('courseprogram.index')}}",
     ajaxUrl = "{!! $dt_ajax_url !!}",
     ajaxUrl2 = "{!! $dt_ajax_url_new !!}",

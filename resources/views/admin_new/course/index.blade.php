@@ -130,7 +130,7 @@
           <th></th>
           <th>{{ __("adminstaticword.Course") }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __("adminstaticword.Course") }} {{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Programs') }}</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Instructors') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
