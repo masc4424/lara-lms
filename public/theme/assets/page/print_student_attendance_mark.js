@@ -32,6 +32,7 @@ $(function () {
           targets: 0,
           searchable: false,
           orderable: false,
+          visible:false,
           render: function (data, type, full, meta) {
            // return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.examination_id+'">';
              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="foil_registration_question_papper_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
