@@ -520,8 +520,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /* Department Management */
         Route::prefix('department')->group(function (){
             Route::any('/','DepartmentController@index')->name('department.index');
-            Route::any('/create','DepartmentController@create')->name('department.create');
-            Route::any('/update/{id}','DepartmentController@update')->name('department.update');
+            Route::any('/program/{department_id}','UniversityProgramController@programList')->name('department.programList');
+            Route::any('/course/{program_id}','DepartmentController@courseList')->name('department.courseList');
 
         });
 

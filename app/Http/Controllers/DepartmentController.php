@@ -41,51 +41,18 @@ class DepartmentController extends Controller
     if ($request->ajax()) {
       try
       {
-        $programs = ProgramModel::leftJoin('courses as c','c.program_id','adm_mst_program.program_id')
-                                ->leftJoin('adm_trn_term as t','t.term_id','c.term_id')
-                                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_program.academic_struct_id')
-                                ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id);
-                                if($request->name)
-                                {
-                                  $programs = $programs->where('adm_mst_program.name','like','%'.$request->name.'%');
-                                }
-                                if($request->status!='')
-                                {
-                                  $programs = $programs->where('adm_mst_program.is_active',$request->status);
-                                }
-                                $programs = $programs->select(['adm_mst_program.program_id','adm_mst_program.name', 'as.name as department', 'adm_mst_program.is_active',  DB::raw("group_concat(DISTINCT CONCAT(t.term_name)) as terms")])
-                                ->groupBy('adm_mst_program.program_id');
-        return DataTables::of($programs)
+        $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+        //dd($department);
+        return DataTables::of($department)
               ->addIndexColumn()
               ->addColumn('name', function($row){
-                $name = '<a href="'.route('courseprogram.assign_course_list',$row->program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
+                $name = '<a href="'.route('department.programList',$row->department_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->department_name.'</a>';
                 return $name;
               })
               ->addColumn('action', function($row){
-                  $btn = '<div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">';
-                              
-                              if(permissionCheck(['course.program.update','All Permission'])){
-                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-action="'.route('courseprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                              <div class="dropdown-divider"></div>';
-                              }
-
-                              $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'">Assign Student</a>
-                              <div class="dropdown-divider"></div>';
-                              
-                              if(permissionCheck(['course.program.delete','All Permission'])){
-                                $btn.= '<form class="form-delete" id="form_delete_'.$row->program_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->program_id).'" method="post">
-                                '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>';
-                              }
-
-
-                            $btn.= '</div>
-                          </div>';
+                  
                 if(permissionCheck(['course.program.update','All Permission'])){
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn = '<a href="'.route('department.programList',$row->department_id).'" class="btn btn-sm btn-icon"  data-title=" '. __('adminstaticword.Department').'"><i class="text-primary ti ti-eye"></i></a>';
                 }
 
 
@@ -100,8 +67,48 @@ class DepartmentController extends Controller
         return null;
       }        
     } else {
-      return view(view_admin.'.course_program.index');
+      return view(view_admin.'.department.index');
     }
+  }
+
+  public function courseList(Request $request, $program_id = null){
+    try{
+        $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
+        if(empty($term)){
+          $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
+        }
+        $sql = 'SELECT
+                up.*
+                ,upc.university_program_course_id
+                ,upc.mst_courses_id
+                ,c.title as course_name
+                ,p.name as sem_name
+            FROM
+                adm_mst_university_program AS up
+                JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
+                JOIN courses as c ON c.mst_courses_id = upc.mst_courses_id AND c.term_id = '.$term->term_id.'
+                JOIN adm_mst_program as p ON p.program_id = c.program_id
+                
+            WHERE
+                upc.is_active = "y" AND up.university_program_id = '.$program_id.'
+            ORDER BY up.university_program_id,c.program_id;';
+
+        $result = DB::select($sql);
+        $result_set = [];
+        if(!empty($result)){
+          foreach($result as $key => $val){
+            $result_set[$val->sem_name][] = $val->course_name;
+          }
+        } 
+
+        $this->data['course_list'] = $result_set;
+      }
+      catch(Exception $e)
+      {
+        return null;
+      } 
+      return view(view_admin.'.department.course_list', $this->data);
+
   }
 
   /**
