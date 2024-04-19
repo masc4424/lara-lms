@@ -112,10 +112,16 @@ $client_info = App\ClientModel::getPerInfo();
   height: auto;
 }
   .layout-demo-placeholder-new {
-    width: 900px;
+    width: 700px;
 }
 .card {
     box-shadow: 0 0.25rem 1.125rem rgb(75 70 92 / 98%) !important;
+}
+.layout-wrapper, .layout-container {
+    width: 100%;
+    display: block !important;
+    flex: 1 1 auto;
+    align-items: stretch;
 }
 </style>
 
@@ -125,12 +131,12 @@ $client_info = App\ClientModel::getPerInfo();
 
   <body>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar layout-without-menu">
+    <div class="layout-wrapper1 layout-content-navbar layout-without-menu">
       <div class="layout-container">
         
 
         <!-- Layout container -->
-        <div class="layout-page">
+        <div class="layout-page1">
           <!-- Navbar -->
 
 

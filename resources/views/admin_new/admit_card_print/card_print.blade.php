@@ -19,7 +19,7 @@
     <div class="col-md-6">
       <div class="app-academy-md-5 card-body d-flex  flex-column ">
        <div class="flex-grow-1 mt-3 mt-sm-1">
-          <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start mx-5 flex-md-row flex-column gap-4">
+          <div class="">
             <div class="user-profile-info">
               <h4 class="text-center">Adamas Tech School</h4>
 
