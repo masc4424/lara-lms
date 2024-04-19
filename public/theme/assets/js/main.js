@@ -413,7 +413,7 @@ if (document.getElementById('layout-menu')) {
   
   $(document).on('input', '.only-text', function() {
     var value = $(this).val();
-    var onlyTextValue = value.replace(/[0-9`~!@#$%^&*()_|+\-=?;:'",.<>\{\}\[\]\\\/]/gi, '');
+    var onlyTextValue = value.replace(/[0-9`~!@#$%^&*()_|+\-=?;:'",<>\{\}\[\]\\\/]/gi, '');
     $(this).val(onlyTextValue);
   });
   

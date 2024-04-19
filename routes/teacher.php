@@ -113,7 +113,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/get-courses/{term_id}','CourseController@getcoursesbyterm')->name('teacher.coursesbyterm');
 	});
 
-	Route::get('/examination','ExaminationContoller@index')->name('teacher.examination.index');
+	Route::prefix('examination')->group(function (){
+		Route::get('/','ExaminationContoller@index')->name('teacher.examination.index');
+		Route::get('/evaluation','ExaminationEvaluationController@index')->name('teacher.examination.evaluation');
+		Route::get('/evaluation-details/{id}','ExaminationEvaluationController@evaluation_details')->name('teacher.examination.evaluation_details');
+		Route::get('/evaluation-marking/{id}','ExaminationEvaluationController@evaluation_marking')->name('teacher.examination.evaluation_marking');
+	});
 
 	Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
 

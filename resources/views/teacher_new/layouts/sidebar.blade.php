@@ -16,13 +16,9 @@
   </li>
   @endif
 
- 
-
-
-
   @if(permissionCheck(['question.index','exam_management','All Permission']))
   <!-- User -->
-  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','exam_setup'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -44,6 +40,12 @@
         </a>
       </li>
     @endif
+    <li class="menu-item {{ Nav::isRoute('teacher.examination.evaluation') }} {{ Nav::isRoute('teacher.examination.evaluation_details') }}">
+        <a href="{{route('teacher.examination.evaluation')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
+          <div data-i18n="{{ __('adminstaticword.Evaluation') }}">{{ __('adminstaticword.Evaluation') }}</div>
+        </a>
+      </li>
     </ul>
   </li>
   @endif

@@ -195,27 +195,30 @@ class StudentVenueController extends Controller
   {
     if ($request->ajax()) {
       try
-      {       
-          $result = DB::table('adm_tran_examination_schedule_application as esa')
-                      ->join('adm_tran_examination_schedule_applicnt_course as esac','esa.examination_schedule_application_id','esac.examination_schedule_application_id')
-                      ->join('adm_tran_exam_schedule_student as ess', function($join) {
-                        $join->on('esa.examination_schedule_id', '=', 'ess.examination_schedule_id');
-                        $join->on('esa.registration_no', '=', 'ess.registration_no');
-                      })
-                      ->join('adm_tran_examination_schedule_details as esd', function($join) {
-                        $join->on('esd.courses_id', '=', 'esac.courses_id');
-                        $join->where('esd.examination_schedule_details_id', '=', '1');
-                      })
-                      ->leftJoin('adm_mst_venue_selection as vs', function($join) {
-                        $join->on('vs.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id');
-                        $join->on('vs.registration_no', '=', 'esa.registration_no');
-                      })
-                      ->where('esa.examination_schedule_id','=','1')
-                      ->whereNull('vs.venue_selection_id')
-                      ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode']);
-          return DataTables::of($result)
-          ->addIndexColumn()
-          ->make(true);
+      { 
+        $examination_schedule_id = $request->es;
+        $examination_schedule_details_id =  $request->esd;
+        $examination_schedule_venue_id =  $request->esv;  
+        $result = DB::table('adm_tran_examination_schedule_application as esa')
+                    ->join('adm_tran_examination_schedule_applicnt_course as esac','esa.examination_schedule_application_id','esac.examination_schedule_application_id')
+                    ->join('adm_tran_exam_schedule_student as ess', function($join) {
+                      $join->on('esa.examination_schedule_id', '=', 'ess.examination_schedule_id');
+                      $join->on('esa.registration_no', '=', 'ess.registration_no');
+                    })
+                    ->join('adm_tran_examination_schedule_details as esd', function($join) use($examination_schedule_details_id) {
+                      $join->on('esd.courses_id', '=', 'esac.courses_id');
+                      $join->where('esd.examination_schedule_details_id', '=', $examination_schedule_details_id);
+                    })
+                    ->leftJoin('adm_mst_venue_selection as vs', function($join) {
+                      $join->on('vs.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id');
+                      $join->on('vs.registration_no', '=', 'esa.registration_no');
+                    })
+                    ->where('esa.examination_schedule_id','=', $examination_schedule_id)
+                    ->whereNull('vs.venue_selection_id')
+                    ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode']);
+        return DataTables::of($result)
+        ->addIndexColumn()
+        ->make(true);
       }
       catch(Exception $e)
       {

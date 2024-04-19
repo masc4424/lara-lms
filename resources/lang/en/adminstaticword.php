@@ -1107,7 +1107,8 @@ return [
     'Sheet'=>'Sheet',
     'Entry'=>'Entry',
     'Number'=>'Number',
-    'Of'=>'Of'
+    'Of'=>'Of',
+    'Evaluation' => 'Evaluation'
     
     
      
