@@ -1116,13 +1116,11 @@ return [
   
     'Department'=>'Department',
     'Theory'=>'External',
-
     'Present'=>'Present',
     'Absent'=>'Absent',
-
     'Semester'=>'Semester',
-
-
+    'Award' =>'Award',
+    "course" => "Course",
     
     
      

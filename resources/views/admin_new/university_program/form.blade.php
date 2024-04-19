@@ -1,10 +1,18 @@
 
 
 <div class="row">
+
   <div class="col-md-6">
     <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Title') }}  <span class="text-danger">*</span></label>
-      <input type="text" id="name" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Title') }}" name="name" @if(!empty($row->name)) value="{{$row->name}}" @endif />
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Award') }} <span class="text-danger">*</span></label>
+      <div class="form-group">
+        <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Award') }}" required>
+          <option value="">Select {{ __('adminstaticword.Award') }}</option>
+          @foreach($award as $value)
+          <option value="{{$value->award_id}}" {{(isset($row) && ($value->award_id==$row->award_id)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+          @endforeach
+        </select>
+      </div>
     </div>
   </div>
 
@@ -22,6 +30,15 @@
     </div>
   </div>
 
+</div>
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="form-group mb-3">
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Title') }}  <span class="text-danger">*</span></label>
+      <input type="text" id="name" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Title') }}" name="name" @if(!empty($row->name)) value="{{$row->name}}" @endif />
+    </div>
+  </div>
 </div>
 
 <div class="row">
