@@ -370,6 +370,11 @@
                   <div data-i18n="{{ __('adminstaticword.Attendance') }} {{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Print') }}">{{ __('adminstaticword.Attendance') }} {{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Print') }}</div>
                 </a>
               </li>
+              <li class="menu-item {{ Nav::hasSegment('question_paper_print') }}">
+                <a href="{{route('question_paper_print.schedule_details_wise_paper_list')}}" class="menu-link">
+                  <div data-i18n="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Print') }}">{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Print') }}</div>
+                </a>
+              </li>
             </ul>
           </li>
       
