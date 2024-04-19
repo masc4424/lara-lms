@@ -1,16 +1,22 @@
+
+
 <div class="row">
+
   <div class="col mb-3">
     <div class="form-group">
-
-      <div class="form-check mt-3">
-        <input class="form-check-input" name="is_elective_course" type="checkbox" value="y" id="is_elective_course">
-        <label class="form-check-label" for="is_elective_course"> This is an elective Course </label>
-      </div>
-
-     
+      <label for="course_code" class="form-label">{{ __('adminstaticword.Award') }} </label>
+        <div class="form-group">
+          <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
+            <option value="">Select Course of Award</option>
+            
+            @foreach($award_list as $award)
+              <option value="{{$award->award_id}}" >{{$award->name}}</option>
+            @endforeach
+        
+          </select>
+        </div>
     </div>
   </div>
-
 
   <div class="col mb-3">
     <div class="form-group">
@@ -27,6 +33,21 @@
         </div>
     </div>
   </div>
+
+  <div class="col mb-3">
+    <div class="form-group">
+
+      <div class="form-check mt-3">
+        <input class="form-check-input" name="is_elective_course" type="checkbox" value="y" id="is_elective_course">
+        <label class="form-check-label" for="is_elective_course"> This is an elective Course </label>
+      </div>
+
+     
+    </div>
+  </div>
+
+
+ 
 
 </div>
 

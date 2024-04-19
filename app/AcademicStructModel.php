@@ -45,19 +45,16 @@ class AcademicStructModel extends Model
 
         if($depth)
         {
-            $sql_obj .= "AND as1.`depth` > '".$depth."' ";
+            $sql_obj .= "AND as1.`depth` >= '".$depth."' ";
         }
 
-        if(Auth::user()->access_to_academic_struct_id)
-        {
-             $sql_obj .= "AND as1.`academic_struct_id` in (".Auth::user()->access_to_academic_struct_id.") ";
-        }
+    
 
 
         $sql_obj .= "ORDER BY struct_name, as1.parent_academic_struct_id";
 
 
-        dd($sql_obj);
+        
 
         return  DB::select($sql_obj);
         

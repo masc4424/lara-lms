@@ -1121,6 +1121,7 @@ return [
     'Absent'=>'Absent',
 
     'Semester'=>'Semester',
+    'Award'=>'Award',
 
 
     
