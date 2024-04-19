@@ -24,21 +24,17 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Semester')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.Department')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         @if(permissionCheck(['course.program.create','All Permission']))
-          <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" 
-            data-bs-toggle="popover"
-            data-bs-placement="bottom"
-            data-bs-content="Click here to add {{ __('adminstaticword.Semester') }} in this organization"
-            data-action="{{route('courseprogram.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
-            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Semester") }}
+          <a href="{{route('academic_structure.group.index')}}" class="btn btn-primary waves-effect waves-light" 
+           
+           data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Department') }}">
+            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Department") }}
           </a>
         @endif
 
-        @if(permissionCheck(['bulkimport','All Permission']))
-          <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','program')}}" data-title='Bulk Import - {{ __("adminstaticword.Semester") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
-        @endif
+       
       </div>
     </div>
   </div>

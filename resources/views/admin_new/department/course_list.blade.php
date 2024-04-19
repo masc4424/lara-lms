@@ -26,6 +26,12 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Courses')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+
+         <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
+           
+          data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
+            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.course') }} {{ __("adminstaticword.Assign") }}
+          </a>
               
       </div>
     </div>
@@ -51,35 +57,39 @@
         <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse" data-bs-parent="#accordionStyle<?=$i?>" style="">
           <div class="accordion-body">
 
-            @foreach($value as $course)
-              <div class="demo-inline-spacing mt-3">
-                <div class="list-group">
-                  <a href="javascript:void(0);" class="list-group-item list-group-item-action d-flex justify-content-between">
-                    <div class="li-wrapper d-flex justify-content-start align-items-center">
-                      <div class="avatar avatar-sm me-3">
-                        <span class="avatar-initial rounded-circle bg-label-success">{{$j}}</span>
-                      </div>
-                      <div class="list-content">
-                        <h6 class="mb-1">{{$course}}</h6>
-                        <!-- <small class="text-muted">Donec id elit non mi porta.</small> -->
-                      </div>
+          @foreach($value as $course)
+            <div class="demo-inline-spacing mt-3">
+              <div class="list-group">
+                <a href="javascript:void(0);" class="list-group-item list-group-item-action d-flex justify-content-between">
+                  <div class="li-wrapper d-flex justify-content-start align-items-center">
+                    <div class="avatar avatar-sm me-3">
+                      <span class="avatar-initial rounded-circle bg-label-success">{{$j}}</span>
                     </div>
-                    <!-- <small>3 days ago</small> -->
-                  </a>
-                </div>
+                    <div class="list-content">
+                      <h6 class="mb-1">{{$course}}</h6>
+                      <!-- <small class="text-muted">Donec id elit non mi porta.</small> -->
+                    </div>
+                  </div>
+                  <!-- <small>3 days ago</small> -->
+                </a>
               </div>
-              <?php $j++ ?>
-            @endforeach
+            </div>
+            <?php $j++ ?>
+          @endforeach
               
 
           </div>
         </div>
       </div>
-
-
     </div>
     <?php $i++; ?>
     @endforeach
+
+    @else
+    <div class="accordion mt-3 accordion-bordered">      
+      Curses are not added yet!
+    </div>
+
     @endif
 
   </div>
