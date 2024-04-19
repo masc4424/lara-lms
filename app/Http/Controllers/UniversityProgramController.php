@@ -54,6 +54,8 @@ class UniversityProgramController extends Controller
                                   $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
                                 }
                                 $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name']);
+
+                  //dd($programs->get());
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -71,6 +73,9 @@ class UniversityProgramController extends Controller
                               }
 
                               $btn.= '<a href="'.route('universityprogram.assignStudent',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.assignStudent',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'">Assign Student</a>
+                              <div class="dropdown-divider"></div>';
+
+                              $btn.= '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Course').'">View Course</a>
                               <div class="dropdown-divider"></div>';
                               
                               if(permissionCheck(['course.program.delete','All Permission'])){
@@ -303,6 +308,42 @@ class UniversityProgramController extends Controller
 
 
     }
+  }
+
+
+  
+  public function courseList(Request $request, $program_id = null){
+    try{
+        $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
+        if(empty($term)){
+          $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
+        }
+        $sql = 'SELECT
+                up.*
+                ,mc.mst_courses_id
+                ,mc.title
+                ,mc.name as course_name
+                ,upc.university_program_course_id
+            FROM
+                `adm_mst_university_program` as up
+                JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
+                JOIN adm_mst_courses as mc on upc.mst_courses_id = mc.mst_courses_id
+            WHERE
+                up.university_program_id ='.$program_id.';';
+
+        $result = DB::select($sql);
+
+        //dd($result);
+
+        $this->data['course_list'] = $result;
+        $this->data['program_id'] = $program_id;
+      }
+      catch(Exception $e)
+      {
+        return null;
+      } 
+      return view(view_admin.'.university_program.course_list', $this->data);
+
   }
 
 
