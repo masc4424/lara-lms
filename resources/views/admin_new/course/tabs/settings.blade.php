@@ -28,12 +28,30 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-md-6">
+          <div class="col-md-12">
             <div class="form-group mb-2">
               <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
               <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{isset($row) ? $row->title : ''}}">
             </div>
           </div>
+        </div>
+
+         <div class="row">
+
+            <div class="col-md-6">
+              <div class="form-group mb-2">
+                <label for="title" class="form-label">{{ __('adminstaticword.Award') }} </label>
+                  <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
+                    <option value="">Select {{ __('adminstaticword.Award') }} </option>
+                    
+                    @foreach($award_list as $award)
+                      <option value="{{$award->award_id}}" {{$row->award_id == $award->award_id ? 'selected="selected"' : ''}} >{{$award->name}}
+                    @endforeach
+                
+                  </select>
+              </div>
+            </div>
+
 
           <div class="col-md-6">
             <div class="form-group mb-2">

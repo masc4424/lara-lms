@@ -69,6 +69,7 @@ use App\ProgramModel;
 use App\Terms;
 
 use App\CourseTypeModel;
+use App\AwardModel;
 
 
 class CourseController extends Controller
@@ -456,11 +457,15 @@ class CourseController extends Controller
 
                 'course_type_id' =>$course_mst_info->course_type_id,
 
+                'award_id' =>$course_mst_info->award_id,
+
 
 
 
               );
             }
+
+
 
 
             if(!empty($saveData))
@@ -613,6 +618,13 @@ class CourseController extends Controller
                   'duration_type'=>$course_mst_info->duration_type,
 
                   'created_by'=>Auth::User()->id,
+
+
+                  'course_type_id' =>$course_mst_info->course_type_id,
+
+                  'award_id' =>$course_mst_info->award_id,
+
+
 
                 );
               }
@@ -806,6 +818,8 @@ class CourseController extends Controller
             $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
 
             $input['course_type_id'] = $request->input('course_type_id');
+
+            $input['award_id'] = $request->input('award_id');
             
             $data = Course::findOrFail($id);
             // Start Preview limages//
@@ -853,6 +867,8 @@ class CourseController extends Controller
         //dd($this->data['row']);
 
         $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
+        $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
 
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();

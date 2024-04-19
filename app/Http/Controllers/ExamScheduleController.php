@@ -115,6 +115,10 @@ class ExamScheduleController extends Controller
             $academic_group_id = $academic_struct->academic_group_id;
             $academic_struct_id = $request->academic_struct_id;
           }
+          else
+          {
+             $academic_struct_id = NULL; 
+          }
           $input = [
             'examination_name_id' => $request->examination_name_id,
             'schedule_title' => $request->schedule_title,
