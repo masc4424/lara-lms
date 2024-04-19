@@ -14,14 +14,21 @@ $(function () {
       },
       columns: [
         {data: 'full_name', name: 'full_name'},
-        {data: 'is_result_publish', name: 'is_result_publish'},
+        {data: 'exam_paper', name: 'exam_paper'},
+        {data: 'is_marked', name: 'is_marked'},
         {data: 'action', name: 'action',orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
           targets: 1,
           render: function (data, type, full, meta) {
-            var $status_number = full['is_result_publish'];
+            return (full.exam_paper+'|'+full.paper_set)
+          }
+        },
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_marked'];
             var $status = {
               'y': { title: 'Marked', class: ' bg-label-success' },
               'n': { title: 'Unmarked', class: ' bg-label-danger' },
@@ -35,7 +42,7 @@ $(function () {
           }
         },
         { 
-          targets: 2, 
+          targets: 3, 
           orderable:  false,
         }
       ],

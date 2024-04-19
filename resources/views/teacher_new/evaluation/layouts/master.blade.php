@@ -105,16 +105,16 @@ $client_info = App\ClientModel::getPerInfo();
             </div>
             <div class="navbar-nav-center d-flex align-items-center">
               <div class="border-end">
-                <div class="me-1 ms-1 fw-bold">Midterm</div>
+                <div class="me-2 ms-2 fw-bold">@yield('examination_name')</div>
               </div>
               <div class="border-end">
-                <div class="me-1 ms-1 fw-bold">Semester 2024-2025 Summer</div>
+                <div class="me-2 ms-2 fw-bold">@yield('schedule_name')</div>
               </div>
               <div class="border-end">
-                <div class="me-1 ms-1 fw-bold">Chemistry</div>
+                <div class="me-2 ms-2 fw-bold">@yield('course_name')</div>
               </div>
               <div>
-                <div class="me-1 ms-1 fw-bold">Set II</div>
+                <div class="me-2 ms-2 fw-bold">@yield('question_paper_set')</div>
               </div>
             </div>
             <div class="d-flex align-items-center" id="navbar-collapse">
@@ -127,15 +127,15 @@ $client_info = App\ClientModel::getPerInfo();
                     </div>
                     <div class="flex-shrink-0 ms-3 me-3">
                       <div class="avatar">
-                        @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
+                        @if(View::getSections()['student_img'] != null && View::getSections()['student_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.View::getSections()['student_img']))
                         <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                         @else
-                        <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                        <img src="{{ Avatar::create(View::getSections()['student_name'])->toBase64() }}" alt class="rounded-circle" />
                         @endif
                       </div>
                     </div>
                     <div class="flex-grow-1 align-content-around">
-                      <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
+                      <span class="fw-medium d-block">@yield('student_name')</span>
                     </div>
                   </div>
                 </li>

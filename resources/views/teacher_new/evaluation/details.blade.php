@@ -37,6 +37,7 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Student') }}</th>
+          <th>Exam Paper</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

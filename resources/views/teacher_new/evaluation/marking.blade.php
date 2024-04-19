@@ -1,5 +1,11 @@
 @extends(view_teacher.'/evaluation/layouts.master')
 @section('title', __('adminstaticword.Examination') .' '.__('adminstaticword.Center'))
+@section('examination_name', $examination_details->examination_name)
+@section('schedule_name', $examination_details->schedule_title)
+@section('course_name', $examination_details->course_name)
+@section('question_paper_set', $examination_details->question_paper_set)
+@section('student_name', $examination_details->student_name)
+@section('student_img', $examination_details->student_img)
 @section('stylesheets')
 <style>
 .accordion:not(.accordion-bordered) > .card:not(:last-of-type) {
@@ -51,12 +57,12 @@
         <div class="d-flex justify-content-between mb-4">
           <div>
             Marks
-            <span class="badge bg-label-info bg-glow"><span id="studentMarks">4.25</span> / <span id="totalMarks">90</span></span>
+            <span class="badge bg-label-info bg-glow"><span id="studentMarks">0</span> / {{(int)$examination_details->total_marks}}</span>
           </div>
           <div class="d-flex align-items-start card-widget-2 border-end">
             <div class="pe-3">
               Checked
-              <span class="badge bg-label-info bg-glow">1 / 16</span>
+              <span class="badge bg-label-info bg-glow"><span id="questionChecked">0</span> / {{$examination_details->total_question}}</span>
             </div>
           </div>
           <div>
