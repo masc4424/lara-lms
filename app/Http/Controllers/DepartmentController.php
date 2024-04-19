@@ -23,6 +23,8 @@ use App\AcademicStructModel;
 use App\DegreeTypeModel;
 use App\SpecializationModel;
 use App\Setting;
+use App\Models\UniversityProgramCourseModel;
+
 
 class DepartmentController extends Controller
 {
@@ -120,31 +122,23 @@ class DepartmentController extends Controller
           $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
         }
         $sql = 'SELECT
-                up.*
-                ,upc.university_program_course_id
-                ,upc.mst_courses_id
-                ,c.title as course_name
-                ,p.name as sem_name
-                ,p.program_id as sem_id
-            FROM
-                adm_mst_university_program AS up
-                JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
-                JOIN courses as c ON c.mst_courses_id = upc.mst_courses_id AND c.term_id = '.$term->term_id.'
-                JOIN adm_mst_program as p ON p.program_id = c.program_id
-                
-            WHERE
-                upc.is_active = "y" 
-            ORDER BY up.university_program_id,c.program_id;';
+          mc.*
+          ,mc.mst_courses_id
+          ,mc.title
+          ,mc.name as course_name
+          
+      
+      FROM
+          `adm_mst_courses` as mc
+          LEFT JOIN  adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_id ='.$program_id.'
+          LEFT JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id and up.university_program_id ='.$program_id.'
+      WHERE
+          upc.mst_courses_id is null AND mc.client_id = '.Auth::user()->client_id.'';
 
         $result = DB::select($sql);
-        $result_set = [];
-        if(!empty($result)){
-          foreach($result as $key => $val){
-            $result_set[$val->sem_name][] = $val->course_name;
-          }
-        } 
-
-        $this->data['course_list'] = $result_set;
+        
+        //dd($result);
+        $this->data['course_list'] = $result;
         $this->data['program_id'] = $program_id;
       }
       catch(Exception $e)
@@ -297,6 +291,46 @@ class DepartmentController extends Controller
 
 
     }
+  }
+
+
+  public function assignCourseToProgram(Request $request){
+    $university_program_id = $request->input('university_program_id');
+    $mst_courses_id = $request->input('mst_courses_id');
+    $data_set = [];
+    DB::beginTransaction();
+    try {
+        if(!empty($mst_courses_id)){
+          foreach($mst_courses_id as $id){
+            $data_set[] = [
+              'mst_courses_id' => $id,
+              'university_program_id' => $university_program_id,
+              'client_id' => Auth::user()->client_id
+            ];
+          }
+        } else {
+          Session::flash('error','Please select course');
+        }
+
+      if(!empty($data_set)){
+        $result = UniversityProgramCourseModel::insert($data_set);
+        if($result){
+          DB::commit();
+          Session::flash('success','Course has been asssigned successfully');
+        } else {
+          Session::flash('error','Some error occurred. Please try again');
+        }
+      } else {
+        Session::flash('error','Some error occurred. Please try again');
+      }
+
+    }
+    catch(Exception $e) {
+      DB::rollback(); 
+      return back();
+    }
+
+    return redirect()->back();
   }
 
 

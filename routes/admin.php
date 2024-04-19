@@ -501,6 +501,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/create','UniversityProgramController@create')->name('universityprogram.create');
             Route::any('/update/{id}','UniversityProgramController@update')->name('universityprogram.update');
 
+            Route::any('/course/{program_id}','UniversityProgramController@courseList')->name('universityprogram.courseList');
 
 
             Route::any('/assign_course_list/{id}','UniversityProgramController@assignCourseList')->name('universityprogram.assign_course_list');
@@ -523,6 +524,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/program/{department_id}','UniversityProgramController@programList')->name('department.programList');
             Route::any('/course/{program_id}','DepartmentController@courseList')->name('department.courseList');
             Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('department.AssignNewCourse');
+            Route::any('/course/assign-Course/assign-Course-program','DepartmentController@assignCourseToProgram')->name('universityprogram.assignCourseToProgram');
 
         });
 
