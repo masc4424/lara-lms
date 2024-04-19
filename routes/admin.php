@@ -522,6 +522,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/','DepartmentController@index')->name('department.index');
             Route::any('/program/{department_id}','UniversityProgramController@programList')->name('department.programList');
             Route::any('/course/{program_id}','DepartmentController@courseList')->name('department.courseList');
+            Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('department.AssignNewCourse');
 
         });
 

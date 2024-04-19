@@ -102,12 +102,56 @@ class DepartmentController extends Controller
         } 
 
         $this->data['course_list'] = $result_set;
+        $this->data['program_id'] = $program_id;
       }
       catch(Exception $e)
       {
         return null;
       } 
       return view(view_admin.'.department.course_list', $this->data);
+
+  }
+
+
+  public function AssignNewCourse(Request $request, $program_id = null){
+    try{
+        $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
+        if(empty($term)){
+          $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
+        }
+        $sql = 'SELECT
+                up.*
+                ,upc.university_program_course_id
+                ,upc.mst_courses_id
+                ,c.title as course_name
+                ,p.name as sem_name
+                ,p.program_id as sem_id
+            FROM
+                adm_mst_university_program AS up
+                JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
+                JOIN courses as c ON c.mst_courses_id = upc.mst_courses_id AND c.term_id = '.$term->term_id.'
+                JOIN adm_mst_program as p ON p.program_id = c.program_id
+                
+            WHERE
+                upc.is_active = "y" 
+            ORDER BY up.university_program_id,c.program_id;';
+
+        $result = DB::select($sql);
+        $result_set = [];
+        if(!empty($result)){
+          foreach($result as $key => $val){
+            $result_set[$val->sem_name][] = $val->course_name;
+          }
+        } 
+
+        $this->data['course_list'] = $result_set;
+        $this->data['program_id'] = $program_id;
+      }
+      catch(Exception $e)
+      {
+        return null;
+      } 
+      return view(view_admin.'.department.assign_new_course', $this->data);
 
   }
 

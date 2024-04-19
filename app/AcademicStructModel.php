@@ -54,7 +54,7 @@ class AcademicStructModel extends Model
         $sql_obj .= "ORDER BY struct_name, as1.parent_academic_struct_id";
 
 
-        
+        //dd($sql_obj);
 
         return  DB::select($sql_obj);
         
