@@ -65,6 +65,8 @@ use App\CourseStudentModel;
 
 use App\Course;
 use App\MstCourse;
+use App\CourseTypeModel;
+use App\AwardModel;
 
 
 class CourseMasterController extends Controller
@@ -219,6 +221,10 @@ class CourseMasterController extends Controller
             $input['viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on')?$request->input('viva_marks'):null;
             $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
 
+            $input['course_type_id'] = $request->input('course_type_id');
+
+            $input['award_id'] = $request->input('award_id');
+
             $data = MstCourse::create($input);
             $data->save();
             DB::commit();
@@ -239,6 +245,12 @@ class CourseMasterController extends Controller
         {
           $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         }
+        $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
+        $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
+
+
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
         $formHtml = view(view_admin.'.course_master.form_popup', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.create')]);
@@ -301,6 +313,10 @@ class CourseMasterController extends Controller
             $input['viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on')?$request->input('viva_marks'):null;
             $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
 
+            $input['course_type_id'] = $request->input('course_type_id');
+
+            $input['award_id'] = $request->input('award_id');
+
             
             $MstCourse->update($input);
             DB::commit();
@@ -319,6 +335,7 @@ class CourseMasterController extends Controller
 
         $this->data['per_info'] = MstCourse::find($id);
 
+ 
         if(Auth::user()->academic_group_id)
         {
            $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
@@ -326,12 +343,20 @@ class CourseMasterController extends Controller
         else
         {
           $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
         }
         
         if($this->data['academic_structure_group'])
         {
           $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['per_info']->academic_group_id);
+
+         
         }
+
+        $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
+        $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
 
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
         $formHtml = view(view_admin.'.course_master.form_popup_edit', $this->data)->render();

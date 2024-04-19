@@ -2,7 +2,7 @@
 @section('title', __('adminstaticword.Individual').' '.__('adminstaticword.Print'))
 @section('body')
 
-
+<div class="layout-demo-placeholder-new mt-4" id="print_div">
 
 <div class="card mt-4">
   <div class=" row light-style">
@@ -66,6 +66,11 @@
   </div>
 </div>
                
-
+</div>
+<div class="layout-demo-info">
+ <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
+  Print Admit Card
+</button>
+</div>
 
 @endsection

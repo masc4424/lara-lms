@@ -15,6 +15,11 @@ $(function () {
       columns: [
         {data: 'id', width: '5%'},
         {data: 'role_name', name: 'role_name', width: '50%'},
+
+        {data: 'auth', name: 'auth', width: '50%'},
+        {data: 'dependency', name: 'dependency', width: '50%'},
+        {data: 'access_information', name: 'access_information', width: '50%'},
+
         {data: 'is_active', name: 'is_active', width: '25%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -43,7 +48,7 @@ $(function () {
           }
         },
         {
-          targets: 2,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {

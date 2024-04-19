@@ -51,7 +51,7 @@
                 <th>#</th>
                 <th>{{ __('adminstaticword.Holiday') }} {{ __('adminstaticword.Name') }}</th>
                 <th>{{ __('adminstaticword.Date') }}</th>
-                <th>{{ __('adminstaticword.Programs') }}</th>
+                <th>{{ __('adminstaticword.Semester') }}</th>
                 <th class="text-center">{{ __('adminstaticword.Action') }}</th>
               </tr>
             </thead>
@@ -190,7 +190,7 @@
                         <div class="row">
                           <div class="col-md-12">
                             <div class="form-group">
-                              <div class="create-btn mt-8"><a href="javascript:void(0);" class="open-program">Choose Specific {{ __('adminstaticword.Programs') }}</a></div>
+                              <div class="create-btn mt-8"><a href="javascript:void(0);" class="open-program">Choose Specific {{ __('adminstaticword.Semester') }}</a></div>
                             </div>
                           </div>
                           <div class="col-md-12">
@@ -233,7 +233,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-id="#holiday_create_modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title" id="myModalLabel">Choose Specific {{ __('adminstaticword.Programs') }}</h4>
+        <h4 class="modal-title" id="myModalLabel">Choose Specific {{ __('adminstaticword.Semester') }}</h4>
         <div class="alert-danger print-error-msg" style="display:none"></div>
       </div>
       <div class="box box-primary">

@@ -1,16 +1,141 @@
 BEGIN
+select @var_is_auto_add_other_unallocated_paper:=is_auto_add_other_unallocated_paper,@var_oparation_value := oparation_value from adm_tran_venu_selection_temp WHERE transaction_id = var_transaction_id LIMIT 1;
 
-INSERT INTO `adm_tran_examination_schedule_application`( `examination_schedule_id`, `registration_no`, `is_mig_student`, `client_id`,  `created_by`) 
+-- SELECT @var_is_auto_add_other_unallocated_paper,@var_oparation_value; 
+
+CASE(@var_is_auto_add_other_unallocated_paper)
+
+WHEN 'y' THEN
+CASE(@var_oparation_value)
+
+WHEN 'a' THEN
+
+INSERT INTO `adm_mst_venue_selection`(`examination_schedule_id`, `examination_schedule_details_id`, `venue_id`, `registration_no`, `client_id`,`created_by`)
 
 SELECT
-    ess.`examination_schedule_id`, ess.`registration_no`, 'y' as `is_mig_student`, ess.created_by as `client_id`,  ess.`created_by`
+t4.`examination_schedule_id`
+,t4.`examination_schedule_details_id`
+,t4.`venue_id`
+,t4.`registration_no`
+,t4.`client_id`
+,t4.`created_by`
+from
+(
+SELECT t2.* 
+,t3.exam_schedule_venue_id
+,t3.venue_id    
+
 FROM
-    `adm_tran_exam_schedule_student` as ess
-    LEFT JOIN adm_tran_examination_schedule_application as esa on esa.examination_schedule_id =ess.examination_schedule_id AND esa.registration_no = ess.registration_no
+(
+SELECT t1.*
+,esac_1.examination_schedule_applicnt_course_id
+,esac_1.courses_id
+,esd.examination_schedule_details_id 
+
+FROM
+(
+SELECT
+        esa.examination_schedule_application_id
+        ,esa.examination_schedule_id
+        ,esa.registration_no
+        ,esa.client_id
+        ,esa.client_id as created_by
+FROM
+    `adm_tran_venu_selection_temp` as vst
+    JOIN adm_tran_examination_schedule_applicnt_course as esac on esac.examination_schedule_applicnt_course_id = vst.examination_schedule_applicnt_course_id
+    JOIN adm_tran_examination_schedule_application as esa on esa.examination_schedule_application_id = esac.examination_schedule_application_id 
 WHERE
-    ess.examination_schedule_id=var_examination_schedule_id
-    and esa.examination_schedule_application_id is null;
+    vst.`transaction_id` = var_transaction_id) as t1
+    JOIN  adm_tran_examination_schedule_applicnt_course as esac_1 on t1.examination_schedule_application_id = esac_1.examination_schedule_application_id
+    JOIN adm_tran_examination_schedule_details as esd on esd.courses_id = esac_1.courses_id and esd.examination_schedule_id=t1.examination_schedule_id and esd.examination_schedule_id = t1.examination_schedule_id and esd.shedule_nature_id = 1
     
+    ORDER by t1.examination_schedule_application_id ) as t2 
+    JOIN
+    (
+        SELECT
+    esv_.exam_schedule_venue_id
+    ,esv_.examination_schedule_details_id
+    ,esv_.venue_id
+   
+    
+FROM
+    `adm_tran_venu_selection_temp` as vst
+    JOIN adm_tran_exam_schedule_venue as esv on esv.exam_schedule_venue_id = vst.exam_schedule_venue_id
+    JOIN adm_tran_exam_schedule_venue as esv_ on esv.venue_id = esv_.venue_id 
+    JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_details_id =esv_.examination_schedule_details_id 
+    
+WHERE
+    vst.`transaction_id` = var_transaction_id GROUP by esv_.exam_schedule_venue_id) as t3 on t3.examination_schedule_details_id =t2.examination_schedule_details_id) as t4
+    LEFT JOIN adm_mst_venue_selection as vs on vs.registration_no = t4.registration_no and vs.examination_schedule_details_id = t4.examination_schedule_details_id
+    where vs.venue_selection_id is null;
 
 
+    
+else  
+
+
+        SELECT
+        vs.*
+        from
+        (
+        SELECT t2.* 
+        ,t3.exam_schedule_venue_id
+        ,t3.venue_id    
+
+        FROM
+        (
+        SELECT t1.*
+        ,esac_1.examination_schedule_applicnt_course_id
+        ,esac_1.courses_id
+        ,esd.examination_schedule_details_id 
+
+        FROM
+        (
+        SELECT
+                esa.examination_schedule_application_id
+                ,esa.examination_schedule_id
+                ,esa.registration_no
+                ,esa.client_id
+                ,esa.client_id as created_by
+        FROM
+            `adm_tran_venu_selection_temp` as vst
+            JOIN adm_tran_examination_schedule_applicnt_course as esac on esac.examination_schedule_applicnt_course_id = vst.examination_schedule_applicnt_course_id
+            JOIN adm_tran_examination_schedule_application as esa on esa.examination_schedule_application_id = esac.examination_schedule_application_id 
+        WHERE
+            vst.`transaction_id` = var_transaction_id) as t1
+            JOIN  adm_tran_examination_schedule_applicnt_course as esac_1 on t1.examination_schedule_application_id = esac_1.examination_schedule_application_id
+            JOIN adm_tran_examination_schedule_details as esd on esd.courses_id = esac_1.courses_id and esd.examination_schedule_id=t1.examination_schedule_id and esd.examination_schedule_id = t1.examination_schedule_id and esd.shedule_nature_id = 1
+            
+            ORDER by t1.examination_schedule_application_id ) as t2 
+            JOIN
+            (
+                SELECT
+            esv_.exam_schedule_venue_id
+            ,esv_.examination_schedule_details_id
+            ,esv_.venue_id
+           
+            
+        FROM
+            `adm_tran_venu_selection_temp` as vst
+            JOIN adm_tran_exam_schedule_venue as esv on esv.exam_schedule_venue_id = vst.exam_schedule_venue_id
+            JOIN adm_tran_exam_schedule_venue as esv_ on esv.venue_id = esv_.venue_id 
+            JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_details_id =esv_.examination_schedule_details_id 
+            
+        WHERE
+            vst.`transaction_id` = var_transaction_id GROUP by esv_.exam_schedule_venue_id) as t3 on t3.examination_schedule_details_id =t2.examination_schedule_details_id) as t4
+            JOIN adm_mst_venue_selection as vs on vs.registration_no = t4.registration_no and vs.examination_schedule_details_id = t4.examination_schedule_details_id
+            ;
+end CASE;
+ELSE
+CASE(@var_oparation_value)
+WHEN 'a' THEN
+SELECT "Indivitual data story";
+ELSE
+SELECT "Indivitual data remove";
+end CASE;
+end CASE;
+
+    
+    
+    
 END

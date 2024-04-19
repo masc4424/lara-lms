@@ -438,14 +438,19 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::get('/exam-configuration','ScheduleExamSetupController@examConfiguationAjax')->name('schedule_exam_setup.examConfiguationAjax');
 
-            Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');
-
-           
+            Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');           
 
             Route::any('/set_schedule_exam_paper/{exam_id}/{status}','ScheduleExamSetupController@set_schedule_exam_paper')->name('schedule_exam_setup.set_schedule_exam_paper');
 
+            Route::get('/attendance','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.attendance');
+            Route::get('/student-attendance/{foil_id}','ScheduleExamAttendanceController@studentAttendance')->name('schedule_exam_setup.studentAttendance');
+
+            Route::any('/mark-all-student-attendance','ScheduleExamAttendanceController@markAllStudentAttendance')->name('schedule_exam_setup.markAllStudentAttendance');
 
 
+            Route::get('/exam-foil-list','ScheduleExamAnswersheetController@index')->name('schedule_exam_setup.examFoilList');
+            Route::get('/present-student/{foil_id}','ScheduleExamAnswersheetController@presentStudent')->name('schedule_exam_setup.presentStudent');
+            Route::any('/upload-student-answersheet','ScheduleExamAnswersheetController@uploadStudentAnswersheet')->name('schedule_exam_setup.uploadStudentAnswersheet');
 
         });
 
@@ -488,6 +493,39 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/assign-student/{id}','ProgramController@assignStudent')->name('courseprogram.assignStudent');
             Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
         });
+
+
+        /* University Program Management */
+        Route::prefix('university_program')->group(function (){
+            Route::any('/','UniversityProgramController@index')->name('universityprogram.index');
+            Route::any('/create','UniversityProgramController@create')->name('universityprogram.create');
+            Route::any('/update/{id}','UniversityProgramController@update')->name('universityprogram.update');
+
+
+
+            Route::any('/assign_course_list/{id}','UniversityProgramController@assignCourseList')->name('universityprogram.assign_course_list');
+            Route::any('/assign_course/{id}','UniversityProgramController@assignCourse')->name('universityprogram.assign_course');
+            Route::any('/assign_course_update/{term_id}/{program_id}','UniversityProgramController@assignCourseupdate')->name('universityprogram.assign_course_update');
+
+
+            Route::post('/delete/{id}','UniversityProgramController@delete')->name('universityprogram.delete');
+            Route::post('/change-status','UniversityProgramController@change_status')->name('universityprogram.change_status');
+
+
+            Route::any('/assign-student/{id}','UniversityProgramController@assignStudent')->name('universityprogram.assignStudent');
+            Route::any('/term-assign-student','UniversityProgramController@assignStudentIntoTerm')->name('universityprogram.assignStudentIntoTerm');
+
+        });
+
+        /* Department Management */
+        Route::prefix('department')->group(function (){
+            Route::any('/','DepartmentController@index')->name('department.index');
+            Route::any('/program/{department_id}','UniversityProgramController@programList')->name('department.programList');
+            Route::any('/course/{program_id}','DepartmentController@courseList')->name('department.courseList');
+
+        });
+
+
 
          /* Term Management */
          Route::prefix('terms')->group(function (){
@@ -967,6 +1005,19 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/individual_admin_card_print/{id}', 'VenueAdmitCardPrintController@individual_admin_card_print')->name('admit_card_print.individual_admin_card_print');
 
             Route::any('/all_card_print', 'VenueAdmitCardPrintController@all_card_print')->name('admit_card_print.all_card_print');
+        });
+
+        Route::prefix('attendance_sheet_print')->group(function (){
+
+            Route::any('/', 'VenuePrintAttendanceSheetController@index')->name('attendance_sheet_print.index');
+
+            Route::get('/student-attendance/{foil_id}','VenuePrintAttendanceSheetController@studentAttendance')->name('attendance_sheet_print.studentAttendance');
+
+            Route::any('/markAllStudentAttendance','VenuePrintAttendanceSheetController@markAllStudentAttendance')->name('attendance_sheet_print.markAllStudentAttendance');
+
+            Route::any('/print/{id}','VenuePrintAttendanceSheetController@print')->name('attendance_sheet_print.print');
+            
+
         });
             
         

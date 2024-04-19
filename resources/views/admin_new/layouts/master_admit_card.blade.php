@@ -143,17 +143,12 @@ $client_info = App\ClientModel::getPerInfo();
 
               <!-- Layout Demo -->
               <div class="layout-demo-wrapper">
-                <div class="layout-demo-placeholder-new mt-4" id="print_div">
+                
 
               <!-- Main content -->
                 @yield('body')
 
-                 </div>
-                <div class="layout-demo-info">
-                 <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
-                  Print Admit Card
-                </button>
-                </div>
+                 
               </div>
               <!--/ Layout Demo -->
               
