@@ -21,6 +21,9 @@ use App\AcademicStructModel;
 use App\ExaminationNameModel;
 use App\Models\ExamScheduleModel;
 
+use App\AwardModel;
+use App\UniversityProgramModel;
+
 class ExamScheduleController extends Controller
 {
   /**
@@ -127,6 +130,12 @@ class ExamScheduleController extends Controller
             'term_id' => $request->term_id,
             'degree_type_id' => (($request->degree_type_id) ? $request->degree_type_id : NULL),
             'program_id' => (($request->program_id) ? $request->program_id : NULL),
+            'award_id' => (($request->award_id) ? $request->award_id : NULL),
+
+            'award_id' => (($request->award_id) ? $request->award_id : NULL),
+
+            'university_program_id'=>$request->university_program_id,
+
             'schedule_dec' => (($request->schedule_dec) ? $request->schedule_dec : NULL),
             'publish_date' => (($request->publish_date) ? Carbon::createFromFormat('d-m-Y',$request->publish_date)->format('Y-m-d') : NULL),
             'is_modified_schedule' => $request->is_modified_schedule,
@@ -171,8 +180,17 @@ class ExamScheduleController extends Controller
       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['schedules'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      $this->data['award_list'] = AwardModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+
+      $this->data['university_program_list'] = UniversityProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+
       return view(view_admin.'.exam_schedule.create',$this->data);
     }
   }
@@ -196,37 +214,21 @@ class ExamScheduleController extends Controller
                                         ->where('adm_tran_examination_schedule.examination_schedule_id', $sid)
                                         ->select('adm_tran_examination_schedule.*','exam_name.name as examination_name','term.term_name', 'dt.name as degree')
                                         ->first();
-      $exam_schedule_details = DB::table('adm_tran_examination_schedule_details as esd')
-                                 ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
-                                 ->leftJoin('adm_tran_academic_struct as astr','astr.academic_struct_id','es.academic_struct_id')
-                                 ->join('courses as c','c.id','esd.courses_id')
-                                 ->join('adm_mst_program as p','p.program_id','c.program_id')
-                                 ->where('esd.examination_schedule_id',$sid)
-                                 ->select('p.program_id','p.name as program_name','astr.academic_struct_id','astr.name as struct_name','c.title as course_name','esd.*')
-                                 ->get();
-      $academic_structures = $exam_schedule_details->pluck('struct_name','academic_struct_id')->toArray();
-      $academic_structures = array_unique($academic_structures);
-      $exam_schedule_details_arr = [];
-      foreach($academic_structures as $key1 => $value1)
-      {
-        $courses = [];
-        foreach($exam_schedule_details as $key2 => $value2)
-        {
-          if($key1 == $value2->academic_struct_id)
-          {
-            $courses[] = [
-              'course_id' => $value2->courses_id,
-              'course_name' => $value2->course_name
-            ];
-          }
-        }
-        $exam_schedule_details_arr[] = [
-          'academic_struct_id' => $key1,
-          'structure_name' => $value1,
-          'courses' => $courses
-        ];
-      }
-      $this->data['exam_schedule_details'] = $exam_schedule_details_arr;
+
+
+      /* ==== Satyajit ==== */
+
+    $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid);
+    $final_result = array();
+
+    foreach($schedule_details_result as $key=>$value)
+    {
+      //dd($value);
+      $final_result[$value->dept_name][$value->program_name][$value->semester][]=$value;
+    }
+    //dd($final_result);
+    $this->data['final_result']=$final_result;
+
       return view(view_admin.'.exam_schedule.details',$this->data);
      }
    }

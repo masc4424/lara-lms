@@ -16,4 +16,27 @@ class ExamScheduleModel extends Model
   }
 
 
+  public static function getSheduleDetailsList($schedule_id)
+  {
+      $result = ExamScheduleModel::select(
+        'courses.title as title',
+        'adm_mst_university_program.university_program_id as u_program_id',
+        'adm_mst_university_program.name as program_name',
+        'adm_tran_academic_struct.name as dept_name',
+        'adm_mst_program.name as semester',
+        'adm_tran_examination_schedule.*'
+    )
+    ->join('adm_tran_examination_schedule_details', 'adm_tran_examination_schedule_details.examination_schedule_id', '=', 'adm_tran_examination_schedule.examination_schedule_id')
+    ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+    ->join('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
+    ->join('adm_mst_university_program_course', 'adm_mst_university_program_course.mst_courses_id', '=', 'courses.mst_courses_id')
+    ->join('adm_mst_university_program', 'adm_mst_university_program.university_program_id', '=', 'adm_mst_university_program_course.university_program_id')
+    ->join('adm_tran_academic_struct', 'adm_tran_academic_struct.academic_struct_id', '=', 'adm_mst_university_program.academic_struct_id')
+    ->where('adm_tran_examination_schedule.examination_schedule_id', $schedule_id)
+    ->get();
+
+    return $result;
+  }
+
+
 }

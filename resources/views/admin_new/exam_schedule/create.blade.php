@@ -101,17 +101,7 @@
                 </select>
               </div>
             </div>
-            <!-- <div class="col-md-4">
-              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Degree_Type') }} </label>
-              <div class="form-group mb-3">
-                <select id="degree_type_id" name="degree_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Degree_Type') }}" >
-                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Degree_Type') }}</option>
-                  @foreach($degree_types as $value)
-                  <option value="{{$value->degree_type_id}}">{{$value->name}}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div> -->
+
             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span> </label>
               <div class="form-group mb-3">
@@ -123,11 +113,42 @@
                 </select>
               </div>
             </div>
+
+
             <div class="col-md-4">
-              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Department') }} </label>
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Award') }} </label>
               <div class="form-group mb-3">
-                <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Department') }}" >
-                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Department') }}</option>
+                <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}" >
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}</option>
+                  @foreach($award_list as $award)
+                  <option value="{{$award->award_id}}">{{$award->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+            <!-- <div class="col-md-4">
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Degree_Type') }} </label>
+              <div class="form-group mb-3">
+                <select id="degree_type_id" name="degree_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Degree_Type') }}" >
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Degree_Type') }}</option>
+                  @foreach($degree_types as $value)
+                  <option value="{{$value->degree_type_id}}">{{$value->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div> -->
+        
+            <div class="col-md-4">
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }} </label>
+              <div class="form-group mb-3">
+                <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" >
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
+
+                  @foreach($university_program_list as $value)
+                  <option value="{{$value->university_program_id}}">{{$value->name}}</option>
+                  @endforeach
+
                 </select>
               </div>
             </div>
