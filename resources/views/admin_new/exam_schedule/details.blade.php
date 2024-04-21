@@ -97,6 +97,8 @@
             </div>
             <hr class="mt-2" />
           </div>
+
+          {{-- 
           <div class="accordion">
             @foreach($exam_schedule_details as $exam_schedule_detail)
             <div class="card accordion-item border">
@@ -127,14 +129,110 @@
             </div>
             @endforeach
           </div>
+          !--}}
+
+
+
+          <div class="accordion">
+            @foreach($final_result as $key=>$dept_name)
+            <div class="card accordion-item border">
+              <h2 class="accordion-header d-flex align-items-center">
+                <i class="ti ti-school-off ti-sm ms-2"></i>
+                <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace(' ','',$key)}}" aria-expanded="false">{{$key}}</button>
+                <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                  <i class="ti ti-trash"></i>
+                </button>
+              </h2>
+              <div id="collapse_{{str_replace(' ','',$key)}}" class="accordion-collapse collapse" style="">
+
+                <div class="accordion-body px-2">
+
+                  @foreach($dept_name as $key1=>$progam_name)
+                  <div class="card accordion-item border">
+                    <h2 class="accordion-header d-flex align-items-center">
+                      <i class="ti ti-school-off ti-sm ms-2"></i>
+                      <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%'],['','','/','%'],$key1)}}" aria-expanded="true">{{$key1}}</button>
+                      <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                        <i class="ti ti-trash"></i>
+                      </button>
+                    </h2>
+                    <div id="collapse_{{str_replace([' ','.','/','%'],['','','','%'],$key1)}}" class="accordion-collapse collapse" style="">
+
+                      <div class="accordion-body px-2">
+
+                        <div class="col-12">
+
+                          @foreach($progam_name as $key2=>$semester)
+
+                          <div class="col-md-6">
+
+
+
+                             <div class="card accordion-item border">
+                    <h2 class="accordion-header d-flex align-items-center">
+                      <i class="ti ti-school-off ti-sm ms-2"></i>
+                      <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%'],['','','/','%'],$key2)}}" aria-expanded="true">{{$key2}}</button>
+                      <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                        <i class="ti ti-trash"></i>
+                      </button>
+                    </h2>
+                    <div id="collapse_{{str_replace([' ','.','/','%'],['','','','%'],$key2)}}" class="accordion-collapse collapse" style="">
+
+                      <div class="accordion-body px-2">
+
+
+                            @foreach($semester as $key4=> $course)
+                  <div class="accordion mt-2 accordion-without-arrow">
+                    <div class="card accordion-item border">
+                      <h2 class="accordion-header d-flex align-items-center">
+                        <i class="ti ti-stack-2 ti-sm ms-3"></i>
+                        <button type="button" class="accordion-button px-2 collapsed" data-bs-toggle="collapse" data-bs-target="#collapse49" aria-expanded="true">{{$course->title}}</button>
+                        <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2 change-status">
+                          <i class="ti ti-trash"></i>
+                        </button>
+                      </h2>
+                    </div>
+                  </div>
+                  @endforeach
+
+
+
+                      </div>
+
+                    </div>
+                  </div>
+                            
+
+
+                          </div>
+
+                          
+
+                          @endforeach
+
+                        </div>
+                       
+                      </div>
+
+                    </div>
+                  </div>
+
+                  @endforeach
+
+                </div>
+
+
+
+              </div>
+            </div>
+            @endforeach
+          </div>
+
+
+
         </div>
       </div>
-      <div class="col-12">
-        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
-          Save
-        </button>
-        <a href="{{route('exam_schedule')}}" class="btn btn-label-secondary me-2 mt-3 waves-effect float-end">Cancel</a>
-      </div>
+      
     </form>
   </div>
 </div>
