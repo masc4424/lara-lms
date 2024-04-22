@@ -42,7 +42,7 @@ class StudentExaminationController extends Controller
      */
     public function index(Request $request)
     {
-
+        $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         $exams = DB::table('adm_tran_examination as e')
         ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
@@ -52,7 +52,7 @@ class StudentExaminationController extends Controller
         ->where('e.is_active', 'y');
         if(Auth::User()->user_type == 's')
         {
-            $exams =  $exams->where('aes.student_id', Auth::User()->id);
+            $exams =  $exams->where('aes.student_id', $userId);
         } 
         $data['exams'] =  $exams->pluck('e.name','e.examination_id')->all();
         // if(Auth::user()->role != '2') {
@@ -64,7 +64,7 @@ class StudentExaminationController extends Controller
 
         if ($request->ajax()) 
         {            
-            $student_id = Auth::user()->id;
+            $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
             $current_datetime = strtotime(date('Y-m-d H:i:s')); $search_param = array();
             if(isset($request->examination_id) && !empty($request->examination_id)) {
                 $search_param['examination_id'] = $request->examination_id;
@@ -158,7 +158,7 @@ class StudentExaminationController extends Controller
         if(Auth::user()->role != '2') {
             return redirect()->route('exam_setup');
         }
-        $student_id = Auth::user()->id;
+        $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         $course = Course::all();
         //dd($course->toArray());
         return view('student.my_course', compact('course'));
@@ -248,7 +248,7 @@ class StudentExaminationController extends Controller
     public function pre_processing_exam(Request $request,$slug,$id)
     {
         $current_datetime = date('Y-m-d H:i:s');
-        $student_id = Auth::user()->id;
+        $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         $student_role = Auth::user()->role;
         if(Auth::user()->user_type != 's' && Gate::check('myexams.preprocessing')) 
         {
@@ -273,7 +273,7 @@ class StudentExaminationController extends Controller
             $assign_exam_data[]=[
                 'examination_id'=>$id,
                 'student_id'=>$student_id,
-                'client_id'=>1,
+                'client_id'=>Auth::user()->client_id,
                 'created_by'=>$student_id
             ];
             AssignExamStudentModel::insert($assign_exam_data);
@@ -313,7 +313,7 @@ class StudentExaminationController extends Controller
         {
             return redirect()->route('myexams.show');
         }
-        $student_id = Auth::user()->id;
+        $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         StudentExaminationModel::init_student_exam($student_id,$exam_session['examination_id']);
         return redirect()->route('myexams.start');
     }
@@ -322,7 +322,7 @@ class StudentExaminationController extends Controller
     {
         $current_datetime = date('Y-m-d H:i:s');
         $exam_session = Session::get('exam_session');
-        $student_id = Auth::user()->id;
+        $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         $student_role = Auth::user()->role;
         $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
         $update_data = array(
@@ -346,7 +346,7 @@ class StudentExaminationController extends Controller
         if(empty($exam_session)) {
             return redirect()->route('myexams.show');
         }
-        $student_id = Auth::user()->id;
+        $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         $exam_session['exam_start_time'] = $current_datetime;
         AssignExamStudentModel::where('examination_id',$exam_session['examination_id'])->where('student_id',$student_id)->update(['start_time'=>$current_datetime]);
         Session::put('exam_session',$exam_session);
@@ -466,10 +466,10 @@ class StudentExaminationController extends Controller
     public function pause_exam(Request $request)
     {
         $exam_session = Session::get('exam_session');
-        $student_id = Auth::user()->id;
+        $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         $update_data = array(
             'is_paused' => 'y',
-            'updated_by' => Auth::user()->id
+            'updated_by' => $student_id
         );
         AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
         $current_exam = StudentExaminationModel::get_student_examination($student_id, $exam_session['examination_id'])->first();
@@ -485,7 +485,7 @@ class StudentExaminationController extends Controller
 
     public function resume_exam(Request $request,$slug,$id)
     {
-        $student_id = Auth::user()->id;
+        $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         if(Auth::user()->user_type != 's' && Gate::check('myexams.preprocessing')) {
             $current_exam = StudentExaminationModel::get_student_examination($student_id, $id)->first();
         } else {
@@ -504,6 +504,7 @@ class StudentExaminationController extends Controller
 
     protected function save_time_elapsed($exam_session)
     {
+        $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         $current_datetime = date('Y-m-d H:i:s');
         $to_time = strtotime($current_datetime);
         $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
@@ -512,7 +513,7 @@ class StudentExaminationController extends Controller
         $time_elapsed = ($time_elapsed==0) ? 1 : $time_elapsed;
         $update_data = array(
             'time_elapsed' => $time_elapsed,
-            'updated_by' => Auth::user()->id
+            'updated_by' => $userId
         );
         AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
     }
@@ -521,7 +522,7 @@ class StudentExaminationController extends Controller
     {
         $exam_session = Session::get('exam_session');
         $examination_id = $exam_session['examination_id'];
-        $student_id = Auth::user()->id;
+        $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         $validator = Validator::make($request->all(), [
             'file' => 'required|mimes:jpg,jpeg,pdf,doc|max:5120'
         ]);
@@ -623,7 +624,7 @@ class StudentExaminationController extends Controller
 
         $chartData = array();
 
-        $student_id = Auth::user()->id;
+        $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
 
         $this->data['exam_per_info'] = AssignExamStudentModel::join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_student.examination_id')
         ->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
@@ -824,7 +825,7 @@ class StudentExaminationController extends Controller
                     GROUP BY
                         rd.student_id
 
-                    ORDER BY get_marks DESC) as t1) as t2 where t2.id =".Auth::User()->id
+                    ORDER BY get_marks DESC) as t1) as t2 where t2.id =".$student_id
 
                     );
 
@@ -980,7 +981,7 @@ class StudentExaminationController extends Controller
     public function questionPaperTemplate(Request $request,$examination_id)
     {
      
-        $student_id = Auth::user()->id;
+        $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
         if(AssignExamStudentModel::where('student_id',$student_id)->exists()) {
         AssignExamStudentModel::where('student_id',$student_id)->delete();
         }
@@ -1002,7 +1003,7 @@ class StudentExaminationController extends Controller
         $assign_exam_data[]=[
         'examination_id'=>$examination_id,
         'student_id'=>$student_id,
-        'client_id'=>1,
+        'client_id'=>Auth::User()->client_id,
         'created_by'=>$student_id
         ];
         AssignExamStudentModel::insert($assign_exam_data);

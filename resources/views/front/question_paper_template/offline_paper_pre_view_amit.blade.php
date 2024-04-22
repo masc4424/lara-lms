@@ -155,7 +155,7 @@ hr.top-divider {
 								<td width="20%" style="vertical-align:top; text-align:right">
 								 <span>{!! $question_new_val['marks_division'] !!}</span>
 
-								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
 								 	<i class="fa fa-pen" aria-hidden="true" ></i>
 								 </a>
 
@@ -180,7 +180,7 @@ hr.top-divider {
 								<td width="20%" style="vertical-align:top; text-align:right">
 								 <span></span>
 
-								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
 								 	<i class="fa fa-pen" aria-hidden="true" ></i>
 								 </a>
 
@@ -220,7 +220,7 @@ hr.top-divider {
 											<span>
 												{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}
 
-												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
 												<i class="fa fa-pen" aria-hidden="true" ></i>
 												</a>
 
@@ -248,7 +248,7 @@ hr.top-divider {
 											<span>
 											
 
-												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
 												<i class="fa fa-pen" aria-hidden="true" ></i>
 												</a>
 

@@ -1,0 +1,231 @@
+@extends(view_admin.'/layouts.master')
+@section('parent_url', route('venue.index'))
+@section('parent_title', __('adminstaticword.Venue'))
+@section('title', $title)
+@section('stylesheets')
+<style>
+.switch .switch-input:checked ~ .switch-toggle-slider::after {
+    left: 3.15rem;
+}
+</style>
+@endsection
+
+
+@section('body')
+
+
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+
+{{--<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
+      <h5 class="card-header">{{$title}}</h5>
+    </div>
+  </div>
+</div>--}}
+
+<div class="row">
+  <div class="col-12">
+    <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
+      {{ csrf_field() }}
+      <div class="card">
+        @if(isset($row))
+        <div class="card-body pb-0">
+          <div class="col-12">
+            <h6>{{$title}}</h6>
+            <hr class="mt-0" />
+          </div>
+          
+        </div>
+        @endif
+        <!-- <h5 class="card-header">FormValidation</h5> -->
+        <div class="card-body">
+          @if(!isset($row))
+          <div class="col-12">
+            <h6>{{$title}}</h6>
+            <hr class="mt-0" />
+          </div>
+          @endif
+          <div class="row">
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}  <span class="text-danger">*</span></label>
+                <input type="text" id="venue_name" class="form-control" placeholder="{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}" name="venue_name" required />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Code') }}  <span class="text-danger">*</span></label>
+                <input type="text" id="code" class="form-control" placeholder="{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Code') }}" name="code" required />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Code') }} {{ __('adminstaticword.Numeric') }}  <span class="text-danger">*</span></label>
+                <input type="text" id="code_numeric" class="form-control" placeholder="{{ __('adminstaticword.Code') }} {{ __('adminstaticword.Numeric') }}" name="code_numeric" required />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}  <span class="text-danger">*</span></label>
+                <input type="text" id="total_capacity" class="form-control" placeholder="{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}" name="total_capacity" required />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Contact') }} {{ __('adminstaticword.Person') }}  <span class="text-danger">*</span></label>
+                <input type="text" id="contact_person" class="form-control" placeholder="{{ __('adminstaticword.Contact') }} {{ __('adminstaticword.Person') }}" name="contact_person" required />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Phone') }} <span class="text-danger">*</span></label>
+                <input type="text" id="phone" class="form-control" placeholder="{{ __('adminstaticword.Phone') }}" name="phone" required />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Phone') }}</label>
+                <input type="text" id="altenative_phone" class="form-control" placeholder="{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Phone') }}" name="altenative_phone" />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }} <span class="text-danger">*</span></label>
+                <input type="text" id="email" class="form-control" placeholder="{{ __('adminstaticword.Email') }} " name="email" required />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Email') }}</label>
+                <input type="text" id="alternative_email" class="form-control" placeholder="{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Email') }}" name="alternative_email" />
+              </div>
+            </div>
+
+            <hr class="mt-0" />
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }} <span class="text-danger">*</span></label>
+                <select id="country_id" name="country_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="state_id" data-copy-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @foreach ($countries as $coun)
+                  <option value="{{ $coun->country_id }}" {{(isset($row) && ($row->country_id==$coun->country_id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }} <span class="text-danger">*</span></label>
+                <select id="state_id" name="state_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="city_id" data-copy-id="#rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @if(isset($row))
+                  @foreach ($states as $s)
+                  <option value="{{ $s->state_id}}" {{(isset($row) && ($row->state_id==$s->state_id)) ? 'selected="selected"' : ''}}>{{ $s->name}}</option>
+                  @endforeach
+                  @endif
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.City') }} <span class="text-danger">*</span> </label>
+                <select id="city_id" name="city_id" class="form-select select2 copy-same" data-copy-id="#rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @if(isset($row))
+                  @foreach ($cities as $c)
+                    <option value="{{ $c->id }}" {{(isset($row) && ($row->city_id==$c->id)) ? 'selected="selected"' : ''}}>{{ $c->name }}</option>
+                  @endforeach
+                  @endif
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pin') }}<span class="text-danger">*</span></label>
+                <input type="text" id="pin" class="form-control" placeholder="{{ __('adminstaticword.Pin') }}" name="pin" required />
+              </div>
+            </div>
+
+            <div class="col-md-12">
+              <div class="form-group mb-3">
+                <label class="form-label" for="Address">{{ __('adminstaticword.Address') }} <span class="text-danger">*</span></label>
+              <textarea rows="3" class="form-control copy-same" data-copy-id="#raddress" placeholder="Please provide a address" id="address" name="address" maxlength="255" required>@if(!empty($row->address)) {{$row->address}} @endif</textarea>
+              </div>
+            </div>
+
+            
+            <label class="form-check-label">Is Active</label>
+
+            <div class="col mt-2">
+              <div class="form-check form-check-inline">
+                <input name="is_active" class="form-check-input" type="radio" value="y" checked="">
+                <label class="form-check-label" for="collapsible-address-type-home">Yes</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input name="is_active" class="form-check-input" type="radio" value="n">
+                <label class="form-check-label" for="collapsible-address-type-office">
+                  No
+                </label>
+              </div>
+            </div>
+
+          </div>            
+        </div>
+      </div>
+   
+
+      <div class="col-12">
+        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
+          @if(!empty($row)) Save Changes @else Save @endif
+        </button>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+@endsection
+
+@section('scripts')
+<script>
+
+</script>
+
+<script src='{{asset(theme."assets/page/venue.js?v=".time())}}'></script>
+@endsection

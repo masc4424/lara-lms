@@ -208,3 +208,47 @@ input::-ms-reveal, input::-ms-clear {
 li.section-group p {
   margin-bottom: 0px;
 }
+
+.btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
+  color: #ffffff !important;
+  background-color: #7367f0 !important;
+  border-color: #7367f0 !important;
+}
+
+.slider-next.slick-arrow{
+  border:0; background: #e9e7fd; border-radius:0;
+    position: absolute;
+    top: 50%;
+    display: block;
+    width: 30px;
+    height: 30px;
+    -webkit-transform: translate(0, -50%);
+    -ms-transform: translate(0, -50%);
+    transform: translate(0, -50%);
+    right:-30px; border-radius: 100%;
+}
+
+.slider-next.slick-arrow i, .slider-prev.slick-arrow i{
+  color:#7367f0;
+}
+
+.slider-next.slick-arrow.slick-disabled, .slider-prev.slick-arrow.slick-disabled{
+  background:#f1f1f2;
+}
+
+.slider-next.slick-arrow.slick-disabled i, .slider-prev.slick-arrow.slick-disabled i{
+  color:#a8aaae;
+}
+
+.slider-prev.slick-arrow{
+  border:0; background: #e9e7fd; border-radius:0;
+    position: absolute;
+    top: 50%;
+    display: block;
+    width: 30px;
+    height: 30px;
+    -webkit-transform: translate(0, -50%);
+    -ms-transform: translate(0, -50%);
+    transform: translate(0, -50%);
+    left:-25px; border-radius: 100%;
+}

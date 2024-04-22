@@ -23,6 +23,13 @@
     </a>
   </li>
 
+  <li class="menu-item {{ Nav::isRoute('examenrolment.show') }}">
+    <a href="{{route('examenrolment.show')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti ti-file" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.Examination_ENROLMENT') }}">{{ __('adminstaticword.Examination_ENROLMENT') }}</div>
+    </a>
+  </li>
+
   <li class="menu-item {{ Nav::isRoute('student.routine.index') }}">
     <a href="{{route('student.routine.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>

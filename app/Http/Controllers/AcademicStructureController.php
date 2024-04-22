@@ -24,6 +24,7 @@ class AcademicStructureController extends Controller
    * 
   */
   public function group_list(Request $request) {
+
     if(!permissionCheck(['academic_structure.index','academic_structure.group.index','academic_structure.level.index','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -31,6 +32,7 @@ class AcademicStructureController extends Controller
 
     $this->data['client_name'] = \App\ClientModel::where('client_id',Auth::user()->client_id)->pluck('name')->first();
     if ($request->ajax()) {
+
       $academic_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->get();
       $html = '';
 
@@ -51,10 +53,10 @@ class AcademicStructureController extends Controller
               $groupName = AcademicGroupModel::where('academic_group_id',$level->academic_group_id)->pluck('name')->first();
 
               if($level->parent_academic_struct_id!=0){
-                $subpath = '/'.$groupName.$this->getLevelPath($level->parent_academic_struct_id,'');//dd($subpath);
+                $subpath = $groupName.$this->getLevelPath($level->parent_academic_struct_id,'').'/';//dd($subpath);
               }else{
                 
-                $subpath = '/'.$groupName;
+                $subpath = $groupName;
               }
               
               
@@ -75,7 +77,6 @@ class AcademicStructureController extends Controller
                       </form>
                     </div>
                   </div>';
-          //$btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('academic_structure.level.update',$level->academic_struct_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.level').'"><i class="text-primary ti ti-pencil"></i></a>';
 
               $html .= '<div class="card accordion-item border" id="item_'.$level->academic_group_id.'_'.$level->academic_struct_id.'">
                           <h2 class="accordion-header d-flex align-items-center">
@@ -90,7 +91,7 @@ class AcademicStructureController extends Controller
                               data-group-id="'.$level->academic_group_id.'"                     
                               data-struct-id="'.$level->academic_struct_id.'" 
                               data-structure-name="'.$level->name.'">
-                              '.$level->name.' ('.$level_count.')<br>'.$this->data['client_name'].$subpath.'
+                              '.$level->name.' ('.$level_count.')<br>'.$subpath.'
                             </button>
                             <button type="button"
                               class="btn btn-label-primary btn-sm me-1 form-open level-button"
@@ -152,7 +153,7 @@ class AcademicStructureController extends Controller
                           data-group-id="'.$group->academic_group_id.'" 
                           data-struct-id="0"
                           data-structure-name="'.$group->name.'" >
-                          '.$group->name.' ('.$level_count.') <br> '.$this->data['client_name'].'
+                          '.$group->name.' ('.$level_count.')
                         </button>
                         <button type="button"
                           class="btn btn-label-primary btn-sm me-1 form-open"
@@ -208,8 +209,7 @@ class AcademicStructureController extends Controller
       
       $this->data['total_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->count();
       return view(view_admin.'.academic_structure.index', $this->data);
-      // $this->data['rows'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->get();
-      // return view('admin.academic_structure.group.index', $this->data);
+
     }
   }
 
@@ -421,6 +421,7 @@ class AcademicStructureController extends Controller
 
      
       $academic_level = AcademicStructModel::get_structures(Auth::user()->client_id,$id);
+      
 
       if(isset($request->datatable) && $request->datatable) {
         return DataTables::of($academic_level)

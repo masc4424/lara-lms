@@ -1,0 +1,212 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Gate;
+
+use Auth;
+use Session;
+use DB;
+use DataTables;
+
+use App\ProgramModel;
+use App\Course;
+use App\ProgramCourseModel;
+use App\Terms;
+use App\MstCourse;
+use App\courseStudentTempModel;
+use App\AcademicGroupModel;
+use App\AcademicStructModel;
+use App\DegreeTypeModel;
+use App\SpecializationModel;
+use App\Models\ExamScheduleModel;
+
+use App\CourseTemplateHeaderModel;
+use App\CourseTemplateModel;
+
+use App\User;
+
+use App\State;
+use App\City;
+use App\Country;
+
+use App\VenueModel;
+
+class VenueAdmitCardPrintController extends Controller
+{
+  public function index(Request $request)
+  {
+      if($request->ajax())
+      {
+        try
+        {
+          sleep(1);
+          
+            //$schedule = ExamScheduleModel::all();
+          $schedule = DB::table('adm_tran_examination_schedule as es')
+          ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
+          ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
+          ->groupBy('es.examination_schedule_id', 'es.schedule_title')
+          ->get();
+                  
+
+            return DataTables::of($schedule)
+            ->addIndexColumn()
+            ->addColumn('action', function($row){
+              $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                          <a href="'.route("admit_card_print.individual_admin_card_print",$row->examination_schedule_id).'" class="dropdown-item change-status" data-action=>'."Individual Print".'</a>
+
+                          <div class="dropdown-divider"></div>
+                            
+                          <a href="'.route("admit_card_print.all_card_print").'" class="dropdown-item change-status" data-action=>'."Print All".'</a>                      
+
+                        </div>
+                      </div>';
+            
+              return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }
+      } 
+      else
+      {
+        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+        $this->data['title'] = __('adminstaticword.Print').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
+        return view(view_admin.'.admit_card_print.index', $this->data);
+      }
+  }
+  public function all_card_print(Request $request)
+  { 
+   // if($request->isMethod('post')) {     
+        $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+        return view(view_admin.'.admit_card_print.card_print', $this->data);
+    //}
+  }
+  public function get_venue_by_schedule_details_id(Request $request)
+  {      
+        $venues_result = DB::table('adm_tran_exam_schedule_venue as esv')
+        ->join('adm_tran_venue as v', 'v.venue_id', '=', 'esv.venue_id')
+        ->select('v.name as venue_name', 'v.venue_id')
+        ->where('esv.examination_schedule_details_id', $request->examination_schedule_details_id)
+        ->get();
+
+        if(!empty($venues_result))
+        {
+          return \Response::json(
+            [
+              'status' => 'true',
+              'result'=>$venues_result
+            ]
+          );
+        }
+        else
+        {
+          return \Response::json(
+            [
+              'status' => 'error'
+            ]
+          );
+        }
+  }
+  public function get_foil_by_venue_id(Request $request)
+  {
+    $foil_result = DB::table('adm_tran_exam_schedule_foil')
+    ->where('examination_schedule_details_id', $request->examination_schedule_details_id)
+    ->where('venue_id', $request->foil_id)
+    ->get();
+    if(!empty($foil_result))
+    {
+      return \Response::json(
+        [
+          'status' => 'true',
+          'result'=>$foil_result
+        ]
+      );
+    }
+    else
+    {
+      return \Response::json(
+        [
+          'status' => 'error'
+        ]
+      );
+    }
+  }
+
+  public function block_wise_admin_card_print(Request $request)
+  {
+        $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+        return view(view_admin.'.admit_card_print.block_wise_admin_card_print', $this->data);
+  }
+  public function individual_admin_card_print(Request $request,$id)
+  {
+      if($request->ajax())
+      {
+        try
+        {
+          sleep(1);
+          
+            //$schedule = ExamScheduleModel::all();
+
+          $schedule = DB::table('adm_tran_exam_schedule_student as ess')
+          ->join('adm_tran_examination_schedule as es', 'ess.examination_schedule_id', '=', 'es.examination_schedule_id')
+          ->select('ess.*', 'es.schedule_title')
+          ->where('ess.examination_schedule_id', $id)
+          ->get();
+
+
+          // $schedule = DB::table('adm_tran_examination_schedule as es')
+          // ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
+          // ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
+          // ->groupBy('es.examination_schedule_id', 'es.schedule_title')
+          // ->get();
+                  
+
+            return DataTables::of($schedule)
+            ->addIndexColumn()
+            ->addColumn('action', function($row){
+              $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                          <a href="'.route("admit_card_print.individual_admin_card_print",$row->exam_schedule_student_id).'" class="dropdown-item change-status" data-action=>'."Print".'</a>                
+
+                        </div>
+                      </div>';
+            
+              return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }
+      } 
+      else
+      {
+        $this->data['schedule_details'] = ExamScheduleModel::where('examination_schedule_id', $id)->first();
+
+        $this->data['id'] = $id;
+
+        $this->data['title'] = __('adminstaticword.Print').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
+        return view(view_admin.'.admit_card_print.individual_admin_card_print', $this->data);
+      }
+  }
+  
+}

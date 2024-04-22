@@ -137,6 +137,8 @@ class TermsController extends Controller
 	public function create(Request $request)
 	{
 		
+
+
 		if($request->isMethod('post')) { 
 			
 			$rule  =  array(

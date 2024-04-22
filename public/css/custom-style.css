@@ -574,6 +574,10 @@ table .instruction-heading {
     font-size: 11px;
 }
 
+.btn-question-marks {
+    width:48px !important;
+}
+
 .btn-question-number-block.active {
     font-weight: 600;
 }

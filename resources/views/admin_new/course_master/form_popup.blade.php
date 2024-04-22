@@ -1,4 +1,39 @@
+
+
 <div class="row">
+
+  <div class="col mb-3">
+    <div class="form-group">
+      <label for="course_code" class="form-label">{{ __('adminstaticword.Award') }} </label>
+        <div class="form-group">
+          <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
+            <option value="">Select Course of Award</option>
+            
+            @foreach($award_list as $award)
+              <option value="{{$award->award_id}}" >{{$award->name}}</option>
+            @endforeach
+        
+          </select>
+        </div>
+    </div>
+  </div>
+
+  <div class="col mb-3">
+    <div class="form-group">
+      <label for="course_code" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
+        <div class="form-group">
+          <select id="course_type_id" name="course_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
+            <option value="">Select a Course Type</option>
+            
+            @foreach($course_type_list as $course_type)
+              <option value="{{$course_type->course_type_id}}" >{{$course_type->name}}</option>
+            @endforeach
+        
+          </select>
+        </div>
+    </div>
+  </div>
+
   <div class="col mb-3">
     <div class="form-group">
 
@@ -10,30 +45,12 @@
      
     </div>
   </div>
+
+
+ 
+
 </div>
 
-<div class="row">
-  <div class="col mb-3">
-    <div class="form-group">
-      <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-      <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{isset($row) ? $row->title : ''}}" maxlength="150">
-    </div>
-  </div>
-</div>
-<div class="row">
-  <div class="col mb-3">
-    <div class="form-group">
-      <label for="course_code" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }} <span class="text-danger">*</span></label>
-      <input type="text" id="course_code" name="course_code" class="form-control" placeholder="Enter course code" value="{{isset($row) ? $row->course_code : ''}}" maxlength="20">
-    </div>
-  </div>
-  <div class="col mb-3">
-    <div class="form-group">
-      <label for="course_credits" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Credits') }} <span class="text-danger">*</span></label>
-      <input type="number" step="0.01" id="course_credits" name="course_credits" class="form-control" placeholder="Enter course credits" value="{{isset($row) ? $row->course_credits : ''}}" maxlength="20" required>
-    </div>
-  </div>
-</div>
 <div class="row">
   <div class="col mb-3">
     <label for="account" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</label>
@@ -69,6 +86,112 @@
     </ul>
   </div>
 </div>
+
+<div class="row">
+  <div class="col mb-3">
+    <div class="form-group">
+      <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+      <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{isset($row) ? $row->title : ''}}" maxlength="150">
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col mb-3">
+    <div class="form-group">
+      <label for="course_code" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }} <span class="text-danger">*</span></label>
+      <input type="text" id="course_code" name="course_code" class="form-control" placeholder="Enter course code" value="{{isset($row) ? $row->course_code : ''}}" maxlength="20">
+    </div>
+  </div>
+  <div class="col mb-3">
+    <div class="form-group">
+      <label for="course_credits" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Credits') }} <span class="text-danger">*</span></label>
+      <input type="number" step="0.01" id="course_credits" name="course_credits" class="form-control" placeholder="Enter course credits" value="{{isset($row) ? $row->course_credits : ''}}" maxlength="20" required>
+    </div>
+  </div>
+</div>
+
+  <div class="row">
+    <div class="col-md-6 col-xs-12">
+      <div class="card m-1">
+        <div class="card-body px-2 py-2">
+          <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+            <label class="form-label" for="have_theory_marks">Have {{ __('adminstaticword.Theory') }} Marks? <span class="text-danger">*</span></label>
+            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+              <input type="radio" class="btn-check" name="have_theory_marks" id="have_theory_marks1" value="on">
+              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_theory_marks1">Yes</label>
+              <input type="radio" class="btn-check" name="have_theory_marks" id="have_theory_marks2" value="off" checked="">
+              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_theory_marks2">No</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group mt-2 px-1">
+        <input type="number" step="1" min="1" name="theory_marks" value="off" id="theory_marks" class="form-control" placeholder="Enter Theory Marks" disabled="disabled">
+      </div>
+    </div>
+    <div class="col-md-6 col-xs-12">
+      <div class="card m-1">
+        <div class="card- px-2 py-2">
+          <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+            <label class="form-label" for="have_practical_marks">Have Practical Marks? <span class="text-danger">*</span></label>
+            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+              <input type="radio" class="btn-check" name="have_practical_marks" id="have_practical_marks1" value="on">
+              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_practical_marks1">Yes</label>
+              <input type="radio" class="btn-check" name="have_practical_marks" id="have_practical_marks2" value="off" checked="">
+              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_practical_marks2">No</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group mt-2 px-1">
+        <input type="number" step="1" min="1" value="" name="practical_marks" id="practical_marks" class="form-control" placeholder="Enter Practical Marks" disabled="disabled">
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 col-xs-12">
+      <div class="card m-1">
+        <div class="card-body px-2 py-2">
+          <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+            <label class="form-label" for="have_viva_marks">Have Viva Marks? <span class="text-danger">*</span></label>
+            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+              <input type="radio" class="btn-check" name="have_viva_marks" id="have_viva_marks1" value="on">
+              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_viva_marks1">Yes</label>
+              <input type="radio" class="btn-check" name="have_viva_marks" id="have_viva_marks2" value="off" checked="">
+              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_viva_marks2">No</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group mt-2 px-1">
+        <input type="number" step="1" min="1" name="viva_marks" value="off" id="viva_marks" class="form-control" placeholder="Enter Practical Marks" disabled="disabled">
+      </div>
+    </div>
+    <div class="col-md-6 col-xs-12">
+      <div class="card m-1">
+        <div class="card- px-2 py-2">
+          <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+            <label class="form-label" for="have_internal_marks">Have Internal Marks? <span class="text-danger">*</span></label>
+            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+              <input type="radio" class="btn-check" name="have_internal_marks" id="have_internal_marks1" value="on">
+              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_internal_marks1">Yes</label>
+              <input type="radio" class="btn-check" name="have_internal_marks" id="have_internal_marks2" value="off" checked="">
+              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_internal_marks2">No</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group mt-2 px-1">
+        <input type="number" step="1" min="1" value="" name="internal_marks" id="internal_marks" class="form-control" placeholder="Enter Internal Marks" disabled="disabled">
+      </div>
+    </div>
+  </div>
+
+
+
+
+
 <div class="row g-2">
   <div class="col mb-0">
     <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Template') }} <span class="text-danger">*</span></label>

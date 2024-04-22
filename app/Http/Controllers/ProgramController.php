@@ -18,6 +18,11 @@ use App\ProgramCourseModel;
 use App\Terms;
 use App\MstCourse;
 use App\courseStudentTempModel;
+use App\AcademicGroupModel;
+use App\AcademicStructModel;
+use App\DegreeTypeModel;
+use App\SpecializationModel;
+use App\Setting;
 
 class ProgramController extends Controller
 {
@@ -38,6 +43,7 @@ class ProgramController extends Controller
       {
         $programs = ProgramModel::leftJoin('courses as c','c.program_id','adm_mst_program.program_id')
                                 ->leftJoin('adm_trn_term as t','t.term_id','c.term_id')
+                                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_program.academic_struct_id')
                                 ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id);
                                 if($request->name)
                                 {
@@ -47,7 +53,7 @@ class ProgramController extends Controller
                                 {
                                   $programs = $programs->where('adm_mst_program.is_active',$request->status);
                                 }
-                                $programs = $programs->select(['adm_mst_program.program_id','adm_mst_program.name', 'adm_mst_program.is_active',  DB::raw("group_concat(DISTINCT CONCAT(t.term_name)) as terms")])
+                                $programs = $programs->select(['adm_mst_program.program_id','adm_mst_program.name', 'as.name as department', 'adm_mst_program.is_active',  DB::raw("group_concat(DISTINCT CONCAT(t.term_name)) as terms")])
                                 ->groupBy('adm_mst_program.program_id');
         return DataTables::of($programs)
               ->addIndexColumn()
@@ -65,7 +71,7 @@ class ProgramController extends Controller
                               <div class="dropdown-divider"></div>';
                               }
 
-                              $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'">Assign Student</a>
+                              $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'">Assign Student</a>
                               <div class="dropdown-divider"></div>';
                               
                               if(permissionCheck(['course.program.delete','All Permission'])){
@@ -79,7 +85,7 @@ class ProgramController extends Controller
                             $btn.= '</div>
                           </div>';
                 if(permissionCheck(['course.program.update','All Permission'])){
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Program').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
 
@@ -107,10 +113,11 @@ class ProgramController extends Controller
 
   public function create(Request $request)
   {
-  
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
+        'academic_group_id' => 'required',
+        'academic_struct_id' => 'required'
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -118,17 +125,29 @@ class ProgramController extends Controller
       } else {
         DB::beginTransaction();
         try {
+          $setting = Setting::first();
           $input = array(
             'name'        => $request->name,
             'description' => ($request->description ? $request->description : NULL),
+            'academic_group_id' => $request->academic_group_id,
+            'academic_struct_id' => $request->academic_struct_id,
+            'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
             'created_by'  => Auth::User()->id
           );
+          if($setting->number_of_specialization_course)
+          {
+            for($i=1; $i<=$setting->number_of_specialization_course;$i++)
+            {
+              $specialization_id = 'specialization_id_'.$i;
+              $input[$specialization_id] = ($request->$specialization_id ? $request->$specialization_id : NULL);
+            }
+          }
           $data = ProgramModel::create($input);
           $data->save();
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -136,13 +155,23 @@ class ProgramController extends Controller
         }
       }
     } else {
+      $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Semester');
+      if(Auth::user()->academic_group_id)
+      {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      }
+      else
+      {
 
-      $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Program');
-      $this->data['row'] = array();
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+        
+      }
+      $this->data['setting'] = Setting::first();
+      $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $formHtml = view(view_admin.'.course_program.form', $this->data)->render();;
-      //dd($formHtml);
-     return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.create')]);
-
+      return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.create')]);
     }
   }
 
@@ -158,6 +187,8 @@ class ProgramController extends Controller
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
+        'academic_group_id' => 'required',
+        'academic_struct_id' => 'required'
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -165,18 +196,30 @@ class ProgramController extends Controller
       } else {
         DB::beginTransaction();
         try {
+          $setting = Setting::first();
           $data = ProgramModel::where('program_id',$id)->first();
           $input = array(
             'name'        => $request->name,
             'description' => ($request->description ? $request->description : NULL),
+            'academic_group_id' => $request->academic_group_id,
+            'academic_struct_id' => $request->academic_struct_id,
+            'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
             'updated_by'  => Auth::User()->id
           );
+          if($setting->number_of_specialization_course)
+          {
+            for($i=1; $i<=$setting->number_of_specialization_course;$i++)
+            {
+              $specialization_id = 'specialization_id_'.$i;
+              $input[$specialization_id] = ($request->$specialization_id ? $request->$specialization_id : NULL);
+            }
+          }
           $data->update($input);
           
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -184,8 +227,20 @@ class ProgramController extends Controller
         }
       }
     } else {
-      $this->data['title'] = __('adminstaticword.Update').' '.__('adminstaticword.Program');
+      $this->data['title'] = __('adminstaticword.Update').' '.__('adminstaticword.Semester');
       $this->data['row'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('program_id',$id)->first();
+      if(Auth::user()->academic_group_id)
+      {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      }
+      else
+      {
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      }
+      $this->data['setting'] = Setting::first();
+      $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
       $formHtml = view(view_admin.'.course_program.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.update',$id)]);
 
@@ -403,7 +458,9 @@ class ProgramController extends Controller
 
         // dd($this->data['term_list']);
 
+        
         $terms= MstCourse::where('adm_mst_courses.client_id',Auth::User()->client_id);
+     
         if(Auth::User()->access_to_academic_struct_id)
           {
             $terms = $terms->whereIn('adm_mst_courses.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
@@ -634,7 +691,7 @@ class ProgramController extends Controller
               $data->is_active = $request->status;
               $data->save();
               DB::commit();
-              $status_change = ['module'=>__('adminstaticword.Program'),'title'=>$data->name];
+              $status_change = ['module'=>__('adminstaticword.Semester'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
           }   
           catch(Exception $e) {   
@@ -660,7 +717,7 @@ class ProgramController extends Controller
 					$old_data = $data;
 					$data->delete();
 					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   
 			catch(Exception $e) {   
 					DB::rollback(); 

@@ -21,7 +21,7 @@
                   <p class="mt-4">Select any one of the following-  </p>
                   <div class="w-100">
                     @for($i=1;$i<=$question->maxoption;$i++)
-                    @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $option_checked = 'option_checked_'.$i; $option_total = 'option_total_'.$i; @endphp
+                    @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $option_checked = 'option_checked_'.$i; $option_total = 'option_total_'.$i; $option_user = 'option_user_'.$i; @endphp
                     <div class="plan-statistics mt-3">
                       <div class="d-flex justify-content-between">
                         <div class="form-check">
@@ -30,18 +30,37 @@
                         </div>
                         <h6 class="mb-1">
                           <div class="d-flex align-items-center avatar-group">
+                            @php
+                              $counter = 0;  
+                              $voteUsers = ($question->$option_user) ? explode(',',$question->$option_user) : [];
+                              $countVoteUsers = count($voteUsers);
+                              $moreVoteUsers = count($voteUsers)>3 ? count($voteUsers)-3 : count($voteUsers);
+                            @endphp
+                            @foreach($voteUsers as $key => $value)
+                              @php
+                              $counter++;
+                              $user = explode('-',$value);
+                              if(!empty($user[1]) && file_exists(AWS_PATH.'/profile_img/'.$user[1])) {
+                                $image_path = AWS_PATH_SHOW.'/profile_img/'.$user[1];
+                              } else {
+                                $shortname = strtoupper(substr($user[0], 0, 1));
+                                $image_path = Avatar::create($shortname)->toBase64();
+                              }
+                              @endphp
+                              <div class="avatar">
+                                <img src="{{$image_path}}" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="{{$user[0]}}">
+                              </div>
+                              @if($counter>2) @break @endif
+                            @endforeach
+                            @if($countVoteUsers>3)
                             <div class="avatar">
-                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
+                              <span class="avatar-initial rounded-circle pull-up" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="{{$moreVoteUsers}} more">+ {{$moreVoteUsers}}</span>
                             </div>
+                            @elseif($countVoteUsers==0)
                             <div class="avatar">
-                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
+                              <span class="avatar-initial rounded-circle pull-up" data-bs-toggle="tooltip1" data-bs-placement="top" data-bs-original-title="0">0</span>
                             </div>
-                            <div class="avatar">
-                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
-                            </div>
-                            <div class="avatar">
-                              <span class="avatar-initial rounded-circle pull-up" data-bs-toggle="tooltip1" data-bs-placement="bottom" data-bs-original-title="3 more">{{($question->$option_total) ? $question->$option_total : 0}}</span>
-                            </div>
+                            @endif
                           </div>
                         </h6>
                       </div>
@@ -63,7 +82,7 @@
                   <p class="mt-4">Select one or more options- </p>
                   <div class="w-100">
                     @for($i=1;$i<=$question->maxoption;$i++)
-                    @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $option_checked = 'option_checked_'.$i; $option_total = 'option_total_'.$i; @endphp
+                    @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $option_checked = 'option_checked_'.$i; $option_total = 'option_total_'.$i; $option_user = 'option_user_'.$i; @endphp
                     <div class="plan-statistics mt-3">
                       <div class="d-flex justify-content-between">
                         <div class="form-check">
@@ -72,18 +91,37 @@
                         </div>
                         <h6 class="mb-1">
                           <div class="d-flex align-items-center avatar-group">
-                            <!-- <div class="avatar">
-                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
-                            </div>
+                            @php
+                              $counter = 0;  
+                              $voteUsers = ($question->$option_user) ? explode(',',$question->$option_user) : [];
+                              $countVoteUsers = count($voteUsers);
+                              $moreVoteUsers = count($voteUsers)>3 ? count($voteUsers)-3 : count($voteUsers);
+                            @endphp
+                            @foreach($voteUsers as $key => $value)
+                              @php
+                              $counter++;
+                              $user = explode('-',$value);
+                              if(!empty($user[1]) && file_exists(AWS_PATH.'/profile_img/'.$user[1])) {
+                                $image_path = AWS_PATH_SHOW.'/profile_img/'.$user[1];
+                              } else {
+                                $shortname = strtoupper(substr($user[0], 0, 1));
+                                $image_path = Avatar::create($shortname)->toBase64();
+                              }
+                              @endphp
+                              <div class="avatar">
+                                <img src="{{$image_path}}" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="{{$user[0]}}">
+                              </div>
+                              @if($counter>2) @break @endif
+                            @endforeach
+                            @if($countVoteUsers>3)
                             <div class="avatar">
-                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
+                              <span class="avatar-initial rounded-circle pull-up" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="{{$moreVoteUsers}} more">+ {{$moreVoteUsers}}</span>
                             </div>
+                            @elseif($countVoteUsers==0)
                             <div class="avatar">
-                              <img src="/lms_media/profile_img/1698979536.png" alt="Avatar" class="rounded-circle pull-up">
-                            </div> -->
-                            <div class="avatar">
-                              <span class="avatar-initial rounded-circle pull-up" data-bs-toggle="tooltip1" data-bs-placement="bottom" data-bs-original-title="3 more">{{($question->$option_total) ? $question->$option_total : 0}}</span>
+                              <span class="avatar-initial rounded-circle pull-up" data-bs-toggle="tooltip1" data-bs-placement="top" data-bs-original-title="0">0</span>
                             </div>
+                            @endif
                           </div>
                         </h6>
                       </div>

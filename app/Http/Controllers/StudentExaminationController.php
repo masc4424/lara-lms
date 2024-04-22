@@ -32,6 +32,7 @@ Use App\OfflineQuestionSerial;
 
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
+use App\RoleModel;
 
 class StudentExaminationController extends Controller
 {
@@ -919,7 +920,7 @@ class StudentExaminationController extends Controller
 
         else if($type == 'preview')
         {
-
+            
 
             $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
@@ -1021,6 +1022,10 @@ class StudentExaminationController extends Controller
             $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
             $this->data['question_details'] = $question_details;
 
+
+            $this->data['loginrole'] = RoleModel::where('name',Auth::user()->last_login_role)->first();
+            $this->data['next_action_role'] = RoleModel::where('dependent_role_id',$this->data['loginrole']->id)->first();
+            //dd($this->data['next_action_role']);
             if($this->data['examination_info']->is_nat_exam_format == "y"){
                 return view('front.question_paper_template.offline_paper_pre_view_amit',$this->data);
             } else {
@@ -1186,9 +1191,23 @@ class StudentExaminationController extends Controller
         ->where('examination_id',$examination_id)
         ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
 
+
+
+        $this->data['configeration_details_info'] =ExaminationConfigurationDetailsModel::where('examination_configuration_id',$examination_info->exam_configuration_id)->get();
+
+
+
+
+        $basic_export_array = [0,1,2,3,4,5];
+       
+        //dd($this->data['export_table_array']);
+
+
         $this->data['result_details'] = ExaminationModel::getAdminResult($examination_id);
 
+        //dd($this->data['result_details'][0]['result_details']);
 
+        
 
 
         if($type == 'ind')
@@ -1199,6 +1218,21 @@ class StudentExaminationController extends Controller
         {
            
             return view('front.question_paper_template.admin_full_result_excel',$this->data);
+        }
+        else if($type == 'excel_section')
+        {
+            $ins_val = 5;
+
+            foreach($this->data['configeration_details_info'] as $key=>$value)
+            {
+                $basic_export_array[] = ++$ins_val;
+            }
+
+            
+
+            $this->data['export_table_array'] = json_encode($basic_export_array);
+           
+            return view('front.question_paper_template.admin_full_result_excel_section',$this->data);
         }
         else
         {
@@ -1246,7 +1280,7 @@ class StudentExaminationController extends Controller
               DB::commit();
 
 
-              return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
             }
             catch(Exception $e) {
                 dd($e);
@@ -1297,7 +1331,7 @@ class StudentExaminationController extends Controller
               DB::commit();
 
 
-              return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
             }
             catch(Exception $e) {
                 dd($e);

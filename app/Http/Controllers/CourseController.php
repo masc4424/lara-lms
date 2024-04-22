@@ -68,6 +68,9 @@ use App\MstCourse;
 use App\ProgramModel;
 use App\Terms;
 
+use App\CourseTypeModel;
+use App\AwardModel;
+
 
 class CourseController extends Controller
 {
@@ -83,11 +86,6 @@ class CourseController extends Controller
 
     public function index(Request $request)
     { 
-      if(!(Gate::check('All Permission') || Gate::check('course_management')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
-
       if ($request->ajax()) {
 
         try
@@ -442,11 +440,32 @@ class CourseController extends Controller
 
                 'created_by'=>Auth::User()->id,
 
+                'have_theory_marks' => $course_mst_info->have_theory_marks,
+
+                'theory_marks'=> $course_mst_info->theory_marks,
+
+                'have_practical_marks'=> $course_mst_info->have_practical_marks,
+
+                'practical_marks'=> $course_mst_info->practical_marks,
+
+                'have_viva_marks'=> $course_mst_info->have_viva_marks,
+
+                'viva_marks' => $course_mst_info->viva_marks,
+
+                'have_internal_marks' =>$course_mst_info->have_internal_marks,
+                'internal_marks'=>$course_mst_info->internal_marks,
+
+                'course_type_id' =>$course_mst_info->course_type_id,
+
+                'award_id' =>$course_mst_info->award_id,
+
 
 
 
               );
             }
+
+
 
 
             if(!empty($saveData))
@@ -599,6 +618,13 @@ class CourseController extends Controller
                   'duration_type'=>$course_mst_info->duration_type,
 
                   'created_by'=>Auth::User()->id,
+
+
+                  'course_type_id' =>$course_mst_info->course_type_id,
+
+                  'award_id' =>$course_mst_info->award_id,
+
+
 
                 );
               }
@@ -780,6 +806,20 @@ class CourseController extends Controller
             if(!isset($request->featured)) {
               $input['featured'] = 0;
             }
+
+            $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
+            $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
+            $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
+            $input['have_internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on') ?'y':'n';
+
+            $input['theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on')?$request->input('theory_marks'):null;
+            $input['practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on')?$request->input('practical_marks'):null;
+            $input['viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on')?$request->input('viva_marks'):null;
+            $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
+
+            $input['course_type_id'] = $request->input('course_type_id');
+
+            $input['award_id'] = $request->input('award_id');
             
             $data = Course::findOrFail($id);
             // Start Preview limages//
@@ -825,6 +865,11 @@ class CourseController extends Controller
         $this->data['row'] = $cor;
 
         //dd($this->data['row']);
+
+        $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
+        $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);

@@ -592,4 +592,5 @@ return [
   'CouponCodedisplayonfront' => 'Pantalla de código de cupón en frente',
   'Users Activity Logs' => 'Registros de actividades de los usuarios',
   'ImportantNote' => 'Nota IMPORTANTE',
+  'Award'=>'Award'
 ];

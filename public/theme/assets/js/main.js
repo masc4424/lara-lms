@@ -413,7 +413,7 @@ if (document.getElementById('layout-menu')) {
   
   $(document).on('input', '.only-text', function() {
     var value = $(this).val();
-    var onlyTextValue = value.replace(/[0-9`~!@#$%^&*()_|+\-=?;:'",.<>\{\}\[\]\\\/]/gi, '');
+    var onlyTextValue = value.replace(/[0-9`~!@#$%^&*()_|+\-=?;:'",<>\{\}\[\]\\\/]/gi, '');
     $(this).val(onlyTextValue);
   });
   
@@ -492,6 +492,37 @@ if (document.getElementById('layout-menu')) {
     }
   })
 
+
+  $(document).on('change', 'select#examination_schedule_id', function() {
+    var ScheduleDtlsSelector = $('select#examination_schedule_details_id');
+    var id =$(this).val();
+    if(id) 
+    {
+      var ajaxUrl = APP_URL+"/get-schedule-details-course-by-schedule/"+id;
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: ajaxUrl,
+        dataType: "json",
+        success:function(data){
+
+          console.log(data);
+          var html = "<option value=''>Select a Schedule details</option>";
+          $.each(data, function(index, itemData) {
+            html+= "<option value='"+itemData.examination_schedule_details_id+"'>"+itemData.title+"</option>"
+          })
+          ScheduleDtlsSelector.html(html);
+        }
+      });
+    }
+    else
+    {
+      ScheduleDtlsSelector.empty();
+    }
+  })
+
+  
   $(document).on('change', 'select#academic_struct_id', function() {
     var nextElement = $('select#'+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),

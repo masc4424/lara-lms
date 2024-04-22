@@ -12,7 +12,7 @@ class ProgramModel extends Model
 
     protected $table = 'adm_mst_program';
     protected $primaryKey = 'program_id';
-    protected $fillable = ['name','description', 'client_id', 'is_active', 'created_by', 'updated_by']; 
+    protected $fillable = ['name','description', 'client_id', 'academic_group_id', 'academic_struct_id', 'degree_type_id', 'specialization_id_1', 'specialization_id_2', 'specialization_id_3', 'specialization_id_4', 'specialization_id_5', 'specialization_id_6', 'specialization_id_7', 'is_active', 'created_by', 'updated_by']; 
 
 
     public Static function getActiveTermProgram($term_id = null)

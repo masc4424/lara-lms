@@ -56,6 +56,11 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Role') }} {{ __('adminstaticword.Name') }}</th>
+
+          <th>{{ __('adminstaticword.Auth') }}</th>
+          <th>{{ __('adminstaticword.Dependency') }}</th>
+          <th>{{ __('adminstaticword.Access') }} {{ __('adminstaticword.Information') }}</th>
+
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

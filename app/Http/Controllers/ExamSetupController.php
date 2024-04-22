@@ -52,6 +52,10 @@ use App\OfflineQuestionSerial;
 use App\Terms;
 use App\ProgramModel;
 use App\RemarkSearchKeyModel;
+use App\Models\ExamScheduleModel;
+use App\Models\ExamScheduleDetailsModel;
+use App\ClientRoleModel;
+use App\RoleModel;
 
 
 class ExamSetupController extends Controller
@@ -92,6 +96,10 @@ class ExamSetupController extends Controller
                                       })
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
+
+                                      ->where('ec.examination_schedule_id',null)
+                                      ->where('ec.examination_schedule_details_id',null)
+
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
                                       if(Auth::User()->user_type != 'c' && Auth::User()->role != 75)
@@ -561,15 +569,10 @@ class ExamSetupController extends Controller
       try {
 
     		//Set exam configuration data
-
-        //dd($request->input('publish_time'));
-        
+        //dd($request->input('publish_time'));        
         //dd($publish_time);
 
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
-
-
-
 
     		$examConfigurationData = [
     			'examination_name_id'=>$request->input('examination_name_id'),
@@ -591,6 +594,12 @@ class ExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
 
+          'number_of_set'=>$request->input('number_of_set'),
+          'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
+          'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
+          'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
+
+
 
     			'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
@@ -598,13 +607,10 @@ class ExamSetupController extends Controller
         //Insert exam configuration data and return insert id
 
 
-        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
-
-      
+        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);      
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
-
 
     		//Set exam data
     		$examData = [
@@ -622,7 +628,6 @@ class ExamSetupController extends Controller
           'result_publish_type'=>$request->input('result_publish_type'),
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
-
           
 
     			'client_id'=>Auth::User()->client_id,
@@ -635,9 +640,7 @@ class ExamSetupController extends Controller
 
 
     		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
-    		$examConfigurationDetailsId = [];
-
-       
+    		$examConfigurationDetailsId = [];      
 
 
     		for($i=0;$i<$totalSection;$i++)
@@ -680,6 +683,12 @@ class ExamSetupController extends Controller
     		}
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
+
+          // ===================== Call SP to generate multi paper set ================= // (1,2,3,4)
+
+          // ===================== Call SP to generate multi paper set =================
+
+          
           DB::commit();
           if($request->ajax())
           {
@@ -707,7 +716,7 @@ class ExamSetupController extends Controller
       }
       catch(\Throwable  $e){
 
-      	dd($e); 
+      	//dd($e); 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
@@ -725,6 +734,8 @@ class ExamSetupController extends Controller
   		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
   	}
   	$this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+    $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
+    //dd($this->data['schedule_list']);
   	return view(view_admin.'.exam_setup.create',$this->data);
   }
 
@@ -764,6 +775,7 @@ class ExamSetupController extends Controller
     else
     {
       $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+      $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
       return view(view_admin.'.exam_setup.template',$this->data);
     }
   }
@@ -772,7 +784,7 @@ class ExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set')->find($examination_id);
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
@@ -830,6 +842,12 @@ class ExamSetupController extends Controller
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
           //'created_by'=>Auth::User()->id
+
+          'number_of_set'=>$request->input('number_of_set'),
+          'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
+          'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
+          'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
+
         ];
 
 
@@ -926,6 +944,10 @@ class ExamSetupController extends Controller
         if($examConfigurationId || $examId || $ch)
         {
 
+          // ===================== Call SP to generate multi paper set ================= // (1,2,3,4)
+
+          // ===================== Call SP to generate multi paper set =================
+
           DB::commit();
          	if($request->ajax())
           {
@@ -962,20 +984,11 @@ class ExamSetupController extends Controller
     }
 
 
-    
-
-
     $this->data['number_of_section'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->count();
 
     $this->data['section_details'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->get();
 
-
-
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
-
-
-
-   
 
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
@@ -992,6 +1005,10 @@ class ExamSetupController extends Controller
       $this->data['exam_type_text'] = __('adminstaticword.Assignment');
     }
     $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+    $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
+
+    $this->data['schedule_details'] = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($this->data['per_info']->examination_schedule_id);
+    //dd($this->data['schedule_details']);
     return view(view_admin.'.exam_setup.edit',$this->data);
   }
 
@@ -1041,13 +1058,13 @@ class ExamSetupController extends Controller
 
   public function examConfiguationAjax(Request $request)
   {
-
     $this->data = array(
       'examination_name' => $request->examination_name,
       'exam_config_type' => $request->exam_config_type,
       'exam_template_type' => $request->exam_template_type,
       'schedule_type'=>$request->schedule_type,
       'number_of_section' => $request->number_of_section?$request->number_of_section:2,
+      'exam_method' => $request->exam_method,
     );
   	$this->data['examination_configuration_details'] = NULL;
   	$this->data['exam_info'] = NULL;
@@ -1528,102 +1545,112 @@ class ExamSetupController extends Controller
 
     if($request->isMethod('post')) {
 
-      if($request->input('submit') == 'delete')
-      {
-        $validator = Validator::make($request->all(), [
-    
-        'assign_exam_student_id'=>'required'
-      ]);
-      }
-      else
-      {
-        $validator = Validator::make($request->all(), [
-        
-        'teacher_id' => 'required',
-        
-      ]);
-
-      }
-
-      if ($validator->fails()) {
-
-        if($request->ajax())
+        if($request->input('submit') == 'delete')
         {
-          return response()->json([
-
-            'error' => $validator->errors()->all()
-
-          ]);
+          $validator = Validator::make($request->all(), [
+      
+          'assign_exam_student_id'=>'required'
+        ]);
         }
         else
         {
-      
-          return redirect()
-          ->back()
-          ->withErrors($validator)
-          ->withInput();
+          $validator = Validator::make($request->all(), [
+          
+          'teacher_id' => 'required',
+          
+        ]);
+
         }
-      }
+
+        if ($validator->fails()) {
+
+          if($request->ajax())
+          {
+            return response()->json([
+
+              'error' => $validator->errors()->all()
+
+            ]);
+          }
+          else
+          {
+        
+            return redirect()
+            ->back()
+            ->withErrors($validator)
+            ->withInput();
+          }
+        }
 
       
      
-      try {
+        try {
 
 
-        $saveData = array();
-        $insertId = 0;
-        $is_delete = 0;
-        $is_insert = 0;
+          $saveData = array();
+          $insertId = 0;
+          $is_delete = 0;
+          $is_insert = 0;
 
         
-        $teacher_array = $request->input('teacher_id');
-        $assign_exam_student_id_array = $request->input('assign_exam_student_id');
-        DB::beginTransaction();
-        $saveData = array();
+          $teacher_array = $request->input('teacher_id');
+          $role_id = $request->input('role_id');
+          $assign_exam_student_id_array = $request->input('assign_exam_student_id');
+          DB::beginTransaction();
+          $saveData = array();
+        
 
+          if($request->input('submit') == 'delete')
+          {
 
-        if($request->input('submit') == 'delete')
-        {
+              foreach ($assign_exam_student_id_array as $key => $value) {
 
-          foreach ($assign_exam_student_id_array as $key => $value) {
+              $deleteData = [
+              'examination_id'=>$examination_id,
+              
+              'assign_exam_student_id'=>$value,
+              
+              ];
+              $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
+            }
 
-          $deleteData = [
-          'examination_id'=>$examination_id,
-          
-          'assign_exam_student_id'=>$value,
-          
-          ];
-          $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
-        }
-
-             
-
-        }
+          }
         else
         {
 
           foreach ($teacher_array as $key => $value) {
 
+            $getAuthStructureByCourse = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'ec.examination_schedule_details_id')
+            ->join('courses','courses.id','esd.courses_id')
+            ->where('adm_tran_examination.examination_id',$examination_id)
+            ->first('courses.academic_struct_id','courses.academic_group_id');
+
+            //dd($getAuthStructureByCourse);
+            $param['academic_struct_id'] = $getAuthStructureByCourse->academic_struct_id;
+            $param['academic_group_id'] = $getAuthStructureByCourse->academic_group_id;
+            $param['role_id'] = $role_id;
+            $param['user_id'] = $value;
+            $checkUserRoleOrAssign = RoleModel::checkUserRoleOrAssign($param);
+
             $saveData[] = [
             'examination_id'=>$examination_id,
             
             'teacher_id'=>$value,
+            'role_id'=>$role_id,
             'client_id'=>Auth::User()->client_id,
             'created_by'=>Auth::User()->id
             ];
-          }    
 
-     
+          }
 
+          //dd($saveData);
+          
           if(!empty($saveData))
           {
-            $insertId = AssignExamTeacherModel::insert($saveData); 
+            $insertId = AssignExamTeacherModel::insert($saveData);
           }
         }
-
-        
-
-
 
         if($insertId||$is_delete)
         {
@@ -1639,14 +1666,16 @@ class ExamSetupController extends Controller
           else
           {
           Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('exam_setup',$examination_id));
+          //return redirect(Route('exam_setup',$examination_id));
+          return redirect()->back();
           }
         }
      
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+          //return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+          return redirect()->back();
         }
 
       }
@@ -1654,12 +1683,15 @@ class ExamSetupController extends Controller
         DB::rollback(); 
 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+        //return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+        return redirect()->back();
       }
     }
 
     $this->data['dt_ajax_url'] = route('exam_setup.getSssignTeacherExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
+
+    $this->data['role_list'] = ClientRoleModel::getCLientRole();
     //$this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
    
 
@@ -4219,9 +4251,26 @@ class ExamSetupController extends Controller
     
   }
 
-  public function changeOfflinePaperStatus(Request $request,$examination_id,$status)
+  public function changeOfflinePaperStatus(Request $request,$examination_id,$status,$approve_status = null)
   {
-    ExaminationModel::where('examination_id',$examination_id)->update(['off_line_examination_paper_status'=>$status]);
+    $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+    //dd($loginrole);
+    $next_action_role = RoleModel::where('dependent_role_id',$loginrole->id)->first();
+
+    $data_set['off_line_examination_paper_status'] = $status;
+    $data_set['approver_id'] = $loginrole->id;
+    $data_set['approver_status'] =$approve_status;
+
+    if($approve_status != null && $approve_status == "fp"){
+      $data_set['examination_step_complete'] = 'on';
+      $data_set['is_examination_paper_generate'] = 'on';
+    }
+
+    if($approve_status == 'n'){
+      $data_set['approver_id'] = null;
+    } 
+
+    ExaminationModel::where('examination_id',$examination_id)->update($data_set);
     Session::flash('success',"Your modefication complete");
     return redirect(Route('exam_setup'));
   }

@@ -155,7 +155,7 @@ hr.top-divider {
 								<td width="20%" style="vertical-align:top; text-align:right">
 								 <span>{!! $question_new_val['marks_division'] !!}</span>
 
-								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
 								 	<i class="fa fa-pen" aria-hidden="true" ></i>
 								 </a>
 
@@ -180,7 +180,7 @@ hr.top-divider {
 								<td width="20%" style="vertical-align:top; text-align:right">
 								 <span></span>
 
-								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
 								 	<i class="fa fa-pen" aria-hidden="true" ></i>
 								 </a>
 
@@ -220,7 +220,7 @@ hr.top-divider {
 											<span>
 												{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}
 
-												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
 												<i class="fa fa-pen" aria-hidden="true" ></i>
 												</a>
 
@@ -248,7 +248,7 @@ hr.top-divider {
 											<span>
 											
 
-												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}">
+												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
 												<i class="fa fa-pen" aria-hidden="true" ></i>
 												</a>
 
@@ -322,13 +322,56 @@ hr.top-divider {
 
 
 	<div class="p-1">
-		@if($examination_info->off_line_examination_paper_status == 'i')
+		
+
+		@if($next_action_role)
+
+			@if($loginrole->dependent_role_id != null)
+
+				@if($loginrole->id != $examination_info->approver_id)
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Complete & Send to {{$next_action_role->detail}} </a>
+
+				
+
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate to {{$next_action_role->detail}} </a>
+
+				@endif
+
+			@else
+
+				@if($loginrole->id != $examination_info->approver_id)
+					<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Complete & Send to {{$next_action_role->detail}} </a>
+				@endif
+
+			@endif
+
+		@else
+
+			@if($loginrole->id != $examination_info->approver_id)
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y','fp'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Reviewd & Approved </a>
+			
+
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate </a>
+
+			@endif
+
+
+		@endif
+
+
+
+		
+		
+		
+		
+		
+		{{-- @if($examination_info->off_line_examination_paper_status == 'i')
 		<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Complete & Send to Admin</a>
 		@else
 
 			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate to teacher </a>
 
-		@endif	
+		@endif	--}}
 
 		<div class="float-end">	
 

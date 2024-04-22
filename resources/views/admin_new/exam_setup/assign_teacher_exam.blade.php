@@ -15,10 +15,50 @@
 </div>
 @endif
 
+@if(Session::has('success') || Session::has('error'))
+	@if(Session::has('success'))
+		<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+		<span class="alert-icon alert-icon-lg text-success me-2">
+
+			<i class="ti ti-check ti-sm"></i>
+			</span>
+			<div class="d-flex flex-column ps-1">
+				<h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+				@if(Session::has('success_details'))
+				<p class="mb-0 text-black-50">
+				{{Session::get('success_details')}}
+				</p>
+				@php Session::forget('success_details'); @endphp
+				@endif
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+	@else
+		<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
+		<span class="alert-icon alert-icon-lg text-danger me-2">
+
+			<i class="ti ti-check ti-sm"></i>
+			</span>
+			<div class="d-flex flex-column ps-1">
+				<h5 class="alert-heading mb-2">{{Session::get('error')}}</h5>
+				@if(Session::has('error_details'))
+				<p class="mb-0 text-black-50">
+				{{Session::get('error_details')}}
+				</p>
+				@php Session::forget('error_details'); @endphp
+				@endif
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+	@endif
+	
+    
+</div>
+@php Session::forget('success');  Session::forget('error'); @endphp
+@endif
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
-      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Teachers')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.User')}}</h5>
     </div>
   </div>
 </div>
@@ -39,7 +79,7 @@
                 data-table="1"
                 aria-controls="navs-justified-home"
                 aria-selected="true">
-                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.Teachers')}}
+                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.User')}}
               </button>
             </li>
 
@@ -53,7 +93,7 @@
                 data-table="2"
                 aria-controls="navs-justified-profile"
                 aria-selected="false">
-                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Teachers') }}
+                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.User') }}
               </button>
             </li>
           </ul>
@@ -63,7 +103,8 @@
                 <div class="col-md-12 col-xl-12">
                   <div class="card shadow-none bg-transparent border mb-3">
                     <div class="card-body">
-                      <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5>
+                      
+                      {{-- <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5>
                       <div class="form-group mb-3" id="exam_config_type_container">
                         <div class="form-check form-check-inline">
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
@@ -73,7 +114,7 @@
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio2" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
                           <label class="form-check-label" for="inlineRadio2">Automatic</label>
                         </div>
-                      </div>
+                      </div> --}}
 
 
                       <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignExamTeacherStudent',$per_info->examination_id)}}">
@@ -82,7 +123,7 @@
                           <table class="table">
                             <thead>
                               <tr>
-                                <th>Teacher Name</th>
+                                <th>User Name</th>
                                 <th>No. OF STUDENT</th>
                                 <th>Action</th>
                               </tr>
@@ -93,7 +134,8 @@
                               @foreach($teacher_info as $key=>$value)
                               <tr>
                                 <td>{{$value->fname}} {{$value->lname}} : [{{$value->id}}] <br>
-                                  <small>{{$value->email}}</small>
+                                  <strong>Email:</strong> <small>{{$value->email}}</small>  <br>
+                                  <strong>Role:</strong> <small>{{$value->role_name}}</small>
                                 </td>
                                 <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75"></td>
                                 <td>
@@ -167,6 +209,19 @@
                           <option value="">Section</option>
                         </select>
                       </div>
+
+                      <div class="col-md-2">
+                        <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="Role" style="width:100%">
+                          <option value="">Role</option>
+                          @if($role_list)
+                            @foreach($role_list as $role)
+                            <option value="{{$role->id}}">{{$role->role_name}}</option>
+                            @endforeach
+                          @endif
+                         
+                        </select>
+                      </div>
+
                     </div>
                   </div>
                 </div>
@@ -184,12 +239,30 @@
                   </table>
                 </div>
 
-                <div class="mt-2 mb-3 float-end">
-                  <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
-                    Clear All
-                  </a>
-                  <button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect">Assign</button>
+                <div class="row mt-3">
+                  <div class="col-md-4">
+                    <select id="role_id" name="role_id" class="form-select select2 mt-2" data-allow-clear="true" data-placeholder="Select Role" style="width:100%" required>
+                      <option value="">Select Role</option>
+                      @if($role_list)
+                        @foreach($role_list as $role)
+                        <option value="{{$role->id}}">{{$role->role_name}}</option>
+                        @endforeach
+                      @endif
+                    </select>
+                  </div>
+                
+
+
+                  <div class="col-md-8 text-end">
+                    <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
+                      Clear All
+                    </a>
+                    <button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect">Assign</button>
+                  </div>
+
                 </div>
+              </form>
+
             </div>
             {{-- End Next tab !--}}
           </div>

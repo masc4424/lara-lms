@@ -7,7 +7,6 @@
     display: flex;
 }
 </style>
-<?php $nagative_marks = $exam_settings->negative_marks; ?>
 <section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="snt" data-paused="{{$exam_session['is_paused']}}">
 	<div class="bg-white">
 		<div class="card">
@@ -131,6 +130,7 @@
 													</div>
 													<div class="clearfix"></div>
 												</div>
+												@php $nagative_marks = $examination_question_group->ex_det_negative_marks; @endphp
 												@foreach($examination_question_group->examination_questions as $question)
 												<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}" data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}">
 													@include('front.exam_paper_question_ais', [$question, $nagative_marks])
