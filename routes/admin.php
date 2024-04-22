@@ -978,6 +978,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/get_search_student', 'StudentVenueController@get_search_student')->name('student_venue.get_search_student');
             Route::any('/unallocatedStudents', 'StudentVenueController@unallocatedStudents')->name('student_venue.unallocatedStudents');
 
+            Route::any('/allocatedStudents', 'StudentVenueController@allocatedStudents')->name('student_venue.allocatedStudents');
+
+
         });        
         Route::prefix('venue_foil')->group(function (){
 

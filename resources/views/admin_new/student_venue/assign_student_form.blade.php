@@ -125,79 +125,119 @@
         </div>
         <div class="tab-content">
           <div class="tab-pane fade active show" id="form-tabs-personal" role="tabpanel">
-            <div class="col-12">
-              <div class="card">
-                <div class="card-body">
-                  <div class="row">
-                    <div class="mb-1 col-lg-12 col-xl-12 col-12 mb-0">
-                      <div class="card-datatable table-responsive">
-                        <table class="datatables-ajax-unallocated table" data-ajax-url="{{route('student_venue.unallocatedStudents')}}" data-page="Unallocated Student">
-                          <thead>
-                            <tr>
-                              <th></th>
-                              <th>Registration No.</th>
-                              <th>{{ __('adminstaticword.Name') }}</th>
-                              <th>{{ __('adminstaticword.District') }}</th>
-                              <th>{{ __('adminstaticword.Pin') }} {{ __('adminstaticword.Code') }}</th>
-                            </tr>
-                          </thead>
-                        </table>
+
+            <form id="validation-form" method="post" action="{{route('student_venue.unallocatedStudents')}}">
+
+              {{ csrf_field() }}
+
+
+
+              <input type="hidden" id="examination_schedule_add" name="examination_schedule_id_add">
+               
+              <input type="hidden" id="examination_schedule_details_add" name="examination_schedule_details_id_add">
+               
+              <input type="hidden"  id="examination_schedule_venue_add" name="examination_schedule_venue_add">
+          
+      
+
+
+
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="mb-1 col-lg-12 col-xl-12 col-12 mb-0">
+                        <div class="card-datatable table-responsive">
+                          <table class="datatables-ajax-unallocated table" data-ajax-url="{{route('student_venue.unallocatedStudents')}}" data-page="Unallocated Student">
+                            <thead>
+                              <tr>
+                                <th></th>
+                                <th>Registration No.</th>
+                                <th>{{ __('adminstaticword.Name') }}</th>
+                                <th>{{ __('adminstaticword.District') }}</th>
+                                <th>{{ __('adminstaticword.Pin') }} {{ __('adminstaticword.Code') }}</th>
+                              </tr>
+                            </thead>
+                          </table>
+                        </div>
                       </div>
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-check mt-4">
-                        <input type="checkbox" class="form-check-input" />
-                        <span class="form-check-label">Auto unallocation student in same venue for other paper.</span>
-                      </label>
+                      <div class="mb-3">
+                        <label class="form-check mt-4">
+                          <input type="checkbox" class="form-check-input" name="is_same_value_op"/>
+                          <span class="form-check-label" >Auto allocation student in same venue for other paper.</span>
+                        </label>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="col-12">
+              <div class="col-12">
               <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-                Remove Student
+                  Save
               </button>
               <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
-            </div>
+              </div>
+
+            </form>
+
+
           </div>
           <div class="tab-pane fade" id="form-tabs-account" role="tabpanel">
-            <div class="col-12">
-              <div class="card">
-                <div class="card-body">
-                  <div class="row">
-                    <div class="mb-1 col-lg-12 col-xl-12 col-12 mb-0">
-                      <div class="card-datatable table-responsive">
-                        <table class="datatables-ajax-allocated table" data-ajax-url="{{route('student_venue.unallocatedStudents')}}" data-page="Unallocated Student">
-                          <thead>
-                            <tr>
-                              <th></th>
-                              <th>Registration No.</th>
-                              <th>{{ __('adminstaticword.Name') }}</th>
-                              <th>{{ __('adminstaticword.District') }}</th>
-                              <th>{{ __('adminstaticword.Pin') }} {{ __('adminstaticword.Code') }}</th>
-                            </tr>
-                          </thead>
-                        </table>
+
+
+            <form id="validation-form" method="post" action="{{route('student_venue.allocatedStudents')}}">
+
+
+
+              {{ csrf_field() }}
+
+              <input type="hidden" id="examination_schedule_remove" name="examination_schedule_id_remove">
+               
+              <input type="hidden" id="examination_schedule_details_remove" name="examination_schedule_details_id_remove">
+               
+              <input type="hidden"  id="examination_schedule_venue_remove" name="examination_schedule_venue_remove">
+
+
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="mb-1 col-lg-12 col-xl-12 col-12 mb-0">
+                        <div class="card-datatable table-responsive">
+                          <table class="datatables-ajax-allocated table" data-ajax-url="{{route('student_venue.allocatedStudents')}}" data-page="Unallocated Student">
+                            <thead>
+                              <tr>
+                                <th></th>
+                                <th>Registration No.</th>
+                                <th>{{ __('adminstaticword.Name') }}</th>
+                                <th>{{ __('adminstaticword.District') }}</th>
+                                <th>{{ __('adminstaticword.Pin') }} {{ __('adminstaticword.Code') }}</th>
+                              </tr>
+                            </thead>
+                          </table>
+                        </div>
                       </div>
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-check mt-4">
-                        <input type="checkbox" class="form-check-input" />
-                        <span class="form-check-label">Auto allocation student in same venue for other paper.</span>
-                      </label>
+                      <div class="mb-3">
+                        <label class="form-check mt-4">
+                          <input type="checkbox" class="form-check-input" name="is_same_value_op"/>
+                          <span class="form-check-label">Auto unallocation student in same venue for other paper.</span>
+                        </label>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div class="col-12">
-              <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-                Save
-              </button>
-              <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
-            </div>
+              <div class="col-12">
+                <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+                  Remove
+                </button>
+                <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+              </div>
+
+            </form>
+
+
           </div>     
         </div>
       </div>
