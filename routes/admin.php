@@ -1028,6 +1028,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::get('/schedule_details_wise_paper_list','QuestionPaperPrintController@scheduleDetailsWisePaperList')->name('question_paper_print.schedule_details_wise_paper_list');
 
         });
+
+        Route::prefix('student_marksheet_print')->group(function (){
+
+        Route::get('/marksheet_print/{id}','StudentMarksheetPrintController@marksheet_print')->name('student_marksheet_print.marksheet_print');
+
+        });
         
         /*************************** Venue End ****************************/
         
