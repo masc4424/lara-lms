@@ -682,7 +682,7 @@ class ScheduleExamSetupController extends Controller
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
 
-          'examination_schedule_id'=>!empty($request->input('number_of_selective_exam_paper'))  && $request->input('number_of_selective_exam_paper') != 0 ? $request->input('number_of_selective_exam_paper') : 1,
+          'number_of_selective_exam_paper'=>!empty($request->input('number_of_selective_exam_paper'))  && $request->input('number_of_selective_exam_paper') != 0 ? $request->input('number_of_selective_exam_paper') : 1,
 
           'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
           'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
@@ -946,7 +946,7 @@ class ScheduleExamSetupController extends Controller
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
 
-          'examination_schedule_id'=>!empty($request->input('number_of_selective_exam_paper'))  && $request->input('number_of_selective_exam_paper') !=0 ? $request->input('number_of_selective_exam_paper') : 1,
+          'number_of_selective_exam_paper'=>!empty($request->input('number_of_selective_exam_paper'))  && $request->input('number_of_selective_exam_paper') !=0 ? $request->input('number_of_selective_exam_paper') : 1,
 
           'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
           'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
