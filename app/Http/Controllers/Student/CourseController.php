@@ -53,7 +53,7 @@ class CourseController extends Controller
 
 
 
-    $userId = Auth::User()->id;
+    $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
 
     $courses = DB::table('adm_tran_course_student as course_students')->select(
         

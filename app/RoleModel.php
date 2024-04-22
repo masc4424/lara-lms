@@ -17,7 +17,7 @@ class RoleModel extends Model
 
 	//public $translatable = ['name'];
 
-	protected $fillable = ['name', 'detail', 'guard_name', 'student_specific', 'is_teacher_spacific', 'client_role_id', 'client_id', 'created_by', 'updated_by'];
+	protected $fillable = ['name', 'detail', 'guard_name', 'student_specific', 'is_teacher_spacific', 'client_role_id', 'client_id', 'created_by', 'updated_by','dependent_role_id','show_partial_data'];
 
 	public static function getClientRole($client_id,$user_id=null,$student_spacific=null,$teacher_spacific=null, $teacher_and_staff_spe = null)
 	{
@@ -129,9 +129,6 @@ class RoleModel extends Model
 
 	public static function deleteRole($role_id)
 	{
-
-
-
 		$sql = "delete t1.*,t2.*
 		FROM roles AS t1 
 		join adm_trn_client_role as t2 on t2.client_role_id  = t1.client_role_id
@@ -142,9 +139,18 @@ class RoleModel extends Model
 
 		return true;
 
+	}
 
-	} 
+	public static function checkUserRoleOrAssign($param = array()){
+		$result = DB::table('adm_trn_academic_structure_user_role as asur')->where(['user_id' => $param['user_id'], 'role_id' => $param['role_id'],'academic_struct_id' => $param['academic_struct_id']])->count();
 
+		//dd($result);
+		if($result < 1 ){
+			$result = DB::table('adm_trn_academic_structure_user_role')->insertGetId(['user_id' => $param['user_id'], 'role_id' => $param['role_id'],'academic_struct_id' => $param['academic_struct_id']]);
+			return true;
+		}
+		return false;
+	}
 	
 
 

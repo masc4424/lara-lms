@@ -175,7 +175,7 @@
             </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Programs') }} </label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
                 <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" disabled>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($programs as $program)

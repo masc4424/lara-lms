@@ -59,7 +59,7 @@ class AdminController extends Controller
         }
 
 
-        if( Auth::User()->user_type == 't')
+        if( Auth::User()->user_type == 't' && Auth::User()->is_student_view == 'n')
         {
 
 
@@ -172,9 +172,9 @@ class AdminController extends Controller
 
             return view(view_teacher.'.index',$this->data);
         }
-        elseif(Auth::User()->user_type == 's')
+        elseif(Auth::User()->user_type == 's' || Auth::User()->is_student_view == 'y' )
         {
-            $userId = Auth::User()->id;
+            $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
             ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
@@ -191,7 +191,7 @@ class AdminController extends Controller
             ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
             ->leftJoin('users as u','cu.user_id','u.id')
             ->where('courses.is_active','y')
-            ->where('cs.user_id',Auth::User()->id)
+            ->where('cs.user_id',$userId)
             ->groupBy('cs.course_student_id');
             $teacher_course = $teacher_course->select('courses.*',
                 \DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage'),
@@ -205,16 +205,16 @@ class AdminController extends Controller
            ->join('adm_trn_term as t','t.term_id','c.term_id')
            ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
            ->join('users as u', 'u.id', 'rh.user_id')
-           ->join('adm_tran_course_student as cs',function($join){
+           ->join('adm_tran_course_student as cs',function($join) use ($userId){
             $join->on('cs.course_id','adm_tran_routine.course_id')
             ->on('cs.section_id','adm_tran_routine.section_id')
-            ->where('cs.user_id',Auth::User()->id);
+            ->where('cs.user_id',$userId);
           
             })
 
-           ->leftJoin('adm_trn_student_attendence as sa',function($join){
+           ->leftJoin('adm_trn_student_attendence as sa',function($join) use ($userId){
             $join->on('sa.routine_id','adm_tran_routine.routine_id')
-            ->where('sa.student_id',Auth::User()->id);
+            ->where('sa.student_id',$userId);
             })
 
 
@@ -222,7 +222,7 @@ class AdminController extends Controller
             ->selectRaw("concat(u.fname,' ',u.lname) as instructor_full_name")
 
 
-            ->where('cs.user_id',Auth::User()->id)
+            ->where('cs.user_id',$userId)
 
             ->where('date',date('Y-m-d'))
            
@@ -244,7 +244,7 @@ class AdminController extends Controller
 
             ->select('e.*','ec.configuration_name')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
-            ->where('aet.student_id',Auth::User()->id)
+            ->where('aet.student_id',$userId)
            
 
             ->where('e.start_time','>=',date('Y-m-d H:m:d'))
@@ -290,9 +290,9 @@ class AdminController extends Controller
                 FROM
                 `adm_tran_routine` as r
                 JOIN courses as c on c.id=r.course_id
-                JOIN adm_tran_course_student as cs on cs.course_id = c.id and cs.user_id = ".Auth::User()->id." 
+                JOIN adm_tran_course_student as cs on cs.course_id = c.id and cs.user_id = ".$userId." 
                 LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id
-                and sa.student_id = ".Auth::User()->id."
+                and sa.student_id = ".$userId."
                 WHERE
                 NOW() >= r.`date`) as t1");
 

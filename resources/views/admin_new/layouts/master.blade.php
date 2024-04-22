@@ -107,6 +107,9 @@ $client_info = App\ClientModel::getPerInfo();
         margin: 0 100px 0 0;
         position: absolute !important;
       }
+      .menu-inner-shadow {
+    position: relative;
+}
     </style>
     <style type="text/css">
       .app-brand-logo.demo img {

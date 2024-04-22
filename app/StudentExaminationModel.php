@@ -108,6 +108,7 @@ class StudentExaminationModel extends Model
 
 	public Static  function init_student_exam($student_id,$examination_id)
 	{
+		
 		DB::statement("INSERT INTO adm_tran_student_examination(
 			assign_exam_student_id,
 			student_id,
@@ -837,7 +838,7 @@ class StudentExaminationModel extends Model
 			->whereNotNull('stud_exm.examination_configuration_details_id')
 			->groupby('stud_exm.examination_configuration_details_id')
 			->orderBy('stud_exm.sequence_number')
-			->get(['ques_grp.examination_configuration_details_id','ques_grp.group_name','ques_grp.duration_in_minutes']);
+			->get(['ques_grp.examination_configuration_details_id','ques_grp.group_name','ques_grp.duration_in_minutes','ques_grp.negative_marks as ex_det_negative_marks']);
 	}
 
 	public Static function get_examination_question_group_admin($assign_exam_student_id)

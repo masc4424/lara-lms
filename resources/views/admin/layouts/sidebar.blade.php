@@ -66,7 +66,7 @@
         @endif
 
         @if(Gate::check('course.program.index'))
-        <li class="{{ Nav::hasSegment('course-program') }}"><a href="{{route('courseprogram.index')}}" class="hvr-sweep-to-right"><i class="flaticon-interface" aria-hidden="true"></i>{{ __('adminstaticword.Program') }}</a></li>
+        <li class="{{ Nav::hasSegment('course-program') }}"><a href="{{route('courseprogram.index')}}" class="hvr-sweep-to-right"><i class="flaticon-interface" aria-hidden="true"></i>{{ __('adminstaticword.Semester') }}</a></li>
         @endif
 
 

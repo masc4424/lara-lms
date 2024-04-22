@@ -34,8 +34,10 @@ use App\CourseStructureModel;
 use App\QuestionCategoriesModel;
 use App\SectionModel;
 use App\CourseStructureContentSessionModel;
-
+use App\AcademicStructModel;
 use App\ProgramModel;
+use App\Models\ExamScheduleModel;
+use App\Models\ExamScheduleDetailsModel;
 
 
 class AjaxController extends Controller
@@ -47,12 +49,14 @@ class AjaxController extends Controller
 
         $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
         $new_qua = '';
-        
+        //dd($question_type);
         $this->data['question_header'] = NULL;
         $this->data['question_array'] = NULL;
         $this->data['question_type_details'] = QuestionTypeModel::where('question_type_id', $question_type)->select('hint_text')->first();
 
         $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
+
+        $this->data['question_type_level'] = QuestionTypeModel::where('question_type_label_id', $request->input('question_type_id'))->select('is_numeric_or_single_word')->first();
 
         //dd($this->data['question_difficulty_option']);
 
@@ -136,8 +140,10 @@ class AjaxController extends Controller
     /* Edit Question */
     public function getQuestionEditTemplate(Request $request, $question_id)
     {
-        $question_type = QuestionTypeModel::where('question_type_id',$request->input('question_type_id'))->first()->question_type_id;
+        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
 
+
+        $this->data['question_type_level'] = QuestionTypeModel::where('question_type_label_id', $request->input('question_type_label_id'))->select('is_numeric_or_single_word')->first();
 
         $question_header = QuestionModel::getInfo($question_id);
 
@@ -361,8 +367,11 @@ class AjaxController extends Controller
     public function getQuestionRowTemplate(Request $request)
     {
         $i = $request->input('i');
-        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type'))->first()->question_type_id;
+        $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
         $new_qua = '';
+
+        $question_type_level = QuestionTypeModel::where('question_type_label_id', $request->input('question_type_label_id'))->select('is_numeric_or_single_word')->first();
+
         switch($question_type)
         {
             /* MCQ */
@@ -406,7 +415,13 @@ class AjaxController extends Controller
             case(5):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+
+                if($question_type_level->is_numeric_or_single_word == 'n'){
+                    $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                } else {
+                    $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                }
+                
                 $new_qua .='</tr>';
             break;
 
@@ -1152,6 +1167,35 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
+    public function getNewAssignCourseByProgramTerm(Request $request)
+    {
+
+
+        $program_id = $request->program_term_id;
+        $term_id = $request->term_id;
+     
+        if($program_id || $term_id)
+        {
+            $course = Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
+                                            ->join('users as u','cs.user_id','u.id');
+            if($program_id && $term_id) {
+                $course = $course->where('courses.program_id', $program_id);
+                $course = $course->where('courses.term_id', $term_id);
+            }
+            else if($program_id && !$term_id) {
+                $course = $course->where('courses.program_id', $program_id);
+            }
+            else {
+                $course = $course->where('courses.term_id', $term_id);
+            }
+            $course = $course->where('courses.client_id', Auth::User()->client_id)
+                                            ->where('courses.is_active', 'y')
+                                            ->where('cs.user_id', Auth::User()->id)
+                                            ->pluck('courses.title','courses.id')->all();
+        }
+        return response()->json($course);
+    }
+
     public function getCourseByProgramTermUser(Request $request)
     {
         $program_id = $request['program_id'];
@@ -1484,6 +1528,51 @@ class AjaxController extends Controller
         $program = Course::join('adm_mst_program as p','courses.program_id','p.program_id')->where('courses.term_id', $term_id)->where('p.is_active','y');
         $program = $program->pluck('p.name','p.program_id')->all();
         return response()->json($program);
+    }
+
+    public function getScheduleDetailsCourseBySchedule(Request $request, $schedule_id)
+    {
+        $schedule_details = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($schedule_id);
+        return response()->json($schedule_details);
+    }
+
+    public function getAcademicStructureByProgram(Request $request)
+    {
+        $return_array = [];
+        $program_id = $request['id'];
+        $program = ProgramModel::where('program_id', $program_id)->first();
+        if($program->academic_group_id && $program->academic_struct_id)
+        {
+            $academic_struct = AcademicStructModel::where('academic_struct_id',$program->academic_struct_id)->first();
+            $academic_structures = AcademicStructModel::get_structures(Auth::user()->client_id,$program->academic_group_id,$academic_struct->depth);
+            foreach($academic_structures as $academic_structure)
+            {
+                $return_array[$academic_structure->academic_struct_id] = $academic_structure->struct_name;
+            }
+        }
+        return response()->json($return_array); 
+    }
+
+    public function examScheduleDetailsByexamSchedule(Request $request)
+    {
+        $schedule_id = $request['id'];
+        $schedule_details = DB::table('adm_tran_examination_schedule_details as esd')
+                              ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
+                              ->join('courses as c','c.id','esd.courses_id')
+                              ->where('esd.examination_schedule_id',$schedule_id);
+        $schedule_details = $schedule_details->pluck('c.title as course_name','esd.examination_schedule_details_id')->all();
+        return response()->json($schedule_details);
+    }
+
+    public function examScheduleVenueByexamScheduleDetails(Request $request)
+    {
+        $schedule_details_id = $request['id'];
+        $schedule_venue = DB::table('adm_tran_exam_schedule_venue as esv')
+                              ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','esv.examination_schedule_details_id')
+                              ->join('adm_tran_venue as v','v.venue_id','esv.venue_id')
+                              ->where('esv.examination_schedule_details_id',$schedule_details_id);
+        $schedule_venue = $schedule_venue->pluck('v.name as venue_name','esv.exam_schedule_venue_id')->all();
+        return response()->json($schedule_venue);
     }
     
 } 

@@ -1,5 +1,5 @@
 
-
+					
                     <div class="col-md-12">
                       <div class="form-group mb-3">
                         <label class="form-label" for="detail">{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></label>
@@ -43,7 +43,7 @@
 												<th style="width:90%">{{ __('adminstaticword.option') }} :</th>
 											</tr>
 		                                </thead>
-		                                <tbody class="table-border-bottom-0">
+		                                <tbody class="table-border-bottom-0">										
 
 											@if($question_array)
 											@php $option_number = 0; @endphp
@@ -56,7 +56,14 @@
 											<tr>
 												<td>{{$option_number}}</td>
 												<td>
+
+													@if(isset($question_type_level) && $question_type_level->is_numeric_or_single_word == 'n')
 													<textarea name="option[]" id="editor{{$i+2}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
+													@else
+													<textarea name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
+													@endif
+
+
 												</td>
 												
 											</tr>
@@ -65,7 +72,11 @@
 											<tr>
 												<td>1</td>
 												<td>
-													<textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/></textarea>
+													@if(isset($question_type_level) && $question_type_level->is_numeric_or_single_word == 'n')
+													<textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/></textarea> <!-- editor3 -->
+													@else
+													<textarea name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/></textarea>
+													@endif
 												</td>
 												
 											</tr>

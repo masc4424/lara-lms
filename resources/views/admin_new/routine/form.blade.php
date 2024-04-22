@@ -59,9 +59,9 @@
           <div class="row">
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
-                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Program') }}">
-                  <option value="">{{ __('adminstaticword.Program') }}</option>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
+                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}">
+                  <option value="">{{ __('adminstaticword.Semester') }}</option>
                   @foreach($programs as $value)
                   <option @if(old('program_id') == $value->program_id) {{ 'selected' }} @endif value="{{$value->program_id}}">{{$value->name}}</option>
                   @endforeach

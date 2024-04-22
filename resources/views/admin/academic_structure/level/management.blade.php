@@ -258,7 +258,7 @@
                           <tr>
                             <th>#</th>
                             <th>{{ __('adminstaticword.Name') }}</th>
-                            <th>{{ __('adminstaticword.Program') }}</th>
+                            <th>{{ __('adminstaticword.Semester') }}</th>
                             <th>{{__('adminstaticword.Batch')}}</th>
                             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
                           </tr>

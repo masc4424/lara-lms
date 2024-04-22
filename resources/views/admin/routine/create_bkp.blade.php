@@ -61,7 +61,7 @@
                 !--}}
                 <div class="col-md-4 col-xs-6">
                   <div class="form-group">
-                    <label>{{ __('adminstaticword.Program') }}: <span class="redstar">*</span></label>
+                    <label>{{ __('adminstaticword.Semester') }}: <span class="redstar">*</span></label>
                     <select name="program_id" id="program_id" class="form-control js-example-basic-single" required>
                       <option value="">{{ __('adminstaticword.NothingSelected') }}</option>
                       @foreach($program_list as $key=>$value)

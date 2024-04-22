@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.Email').' '. __('adminstaticword.Management'))
+@section('title', __('adminstaticword.Department'))
 @section('body')
 
 @if(Session::has('success'))
@@ -21,37 +21,33 @@
 @php Session::forget('success'); @endphp
 @endif
 
-@if ($errors->any())
-<div class="alert alert-danger">
-    <strong>Whoops!</strong> There were some problems with your input.<br><br>
-    <ul>
-        @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-</div>
-@endif
-
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-      <div class="col-md-4">
-       <h5 class="card-header">Automated Notifications</h5>
-      </div>
-      <div class="create-button2">
-        
-      {{--  @if(permissionCheck(['holiday_create'])) --}}
-        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('holiday.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Holiday') }}">
-          <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Add').' '.__('adminstaticword.Event') }}
-        </a>
-      {{--  @endif --}}
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">{{__('adminstaticword.Department')}}</h5>
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        @if(permissionCheck(['course.program.create','All Permission']))
+          <a href="{{route('academic_structure.group.index')}}" class="btn btn-primary waves-effect waves-light" 
+           
+           data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Department') }}">
+            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Department") }}
+          </a>
+        @endif
 
+       
       </div>
     </div>
   </div>
 </div>
-{{--
+
+
+
 <div class="row g-2 mb-2">
+  <!-- <div class="col-md-2 mb-2">
+    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+      <i class="ti ti-eye me-1"></i>Show Report
+    </button>
+  </div> -->
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
@@ -72,16 +68,16 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-
-          
-
-            <div class="col-md-4 mb-4">
-              <input type="text" name="name" id="name" value="" placeholder="name" class="form-control" maxlength="15">
+            <div class="col-md-6 mb-4">
+              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
-
-           
-         
-           
+            <div class="col-md-6 mb-4">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+                <option value="">Status</option>
+                <option value="y">Active</option>
+                <option value="n">Inactive</option>
+              </select>
+            </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -94,45 +90,25 @@
     </div>
   </div>
 </div>
---}}
+
+
 <div class="card">
-  <div class="card-datatable table-responsive">
-    <table class="datatables-ajax1 table">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('department.index')}}" data-page="{{__('adminstaticword.Department')}}">
+    <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th>{{ __('adminstaticword.Event') }}</th>
-          <th>{{ __('adminstaticword.Subject') }}</th>          
-          <th>{{ __('adminstaticword.Type') }}</th>
-          <th>{{ __('adminstaticword.Action') }}</th>        
+          <th></th>
+          <th>{{ __('adminstaticword.Department') }} {{ __('adminstaticword.Name') }}</th>
+          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
-      <body>
-        <tr>
-          <td>test</td><td>test</td><td>test</td><td>test</td>
-        </tr>
-      </body>
     </table>
   </div>
 </div>
 
 
-
-
-
-
-
-
-
 @endsection
 
-
-
-
 @section('scripts')
-<script>
-var page = "{{__('adminstaticword.Email').' '. __('adminstaticword.Management')}}",
-    ajaxUrl = "{{route('emailmanagement.index')}}",
-    ajaxUpdateStatusUrl = "";
-</script>
-<script src='{{asset(theme."assets/page/email_management.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/department.js?v=".time())}}'></script>
 @endsection

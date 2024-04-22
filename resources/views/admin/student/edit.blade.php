@@ -106,7 +106,7 @@ use Carbon\Carbon;
               <input type="hidden" name="hidden_program_id" value="{{$program_students->program_id}}">
 
               <div class="col-md-4">
-                <label for="program_id">{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Programs') }}: </label>
+                <label for="program_id">{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Semester') }}: </label>
                 <select id="program_id" class="form-control js-example-basic-single" name="program_id">
                   @foreach ($programs as $program)
                     <option value="{{ $program->program_id }}" {{ $program->program_id==$program_students->program_id ? 'selected' : ''}}>{{ $program->name }}</option>
