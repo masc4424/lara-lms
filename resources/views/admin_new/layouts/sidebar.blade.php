@@ -254,7 +254,7 @@
 
   <!-- User -->
   @if(permissionCheck(['question.index','library','exam_template','exam_setup','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','generate_admit_card','admit_card_print','attendance_sheet_print'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -390,7 +390,7 @@
       <!-- Post Exam -->
 
       @if(permissionCheck(['exam_template','All Permission']))
-      <li class="menu-item {{ Nav::hasSegment(['schedule-exam-setup'], 1, 'active open') }}">
+      <li class="menu-item  {{ Nav::hasSegment(['schedule-exam-setup','schedule-exam-marks','present-student-list'], 1, 'active open')  }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Post-Examination</div>
         </a>
@@ -410,8 +410,8 @@
             </a>
           </li>
 
-          <li class="menu-item ">
-            <a href="#" class="menu-link">
+          <li class="menu-item {{ Nav::hasSegment(['exam-foil','present-student-list'], 2) }}" >
+            <a href="{{route('schedule_exam_marks.examFoilList')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Result') }} {{__('adminstaticword.Entry') }}">{{ __('adminstaticword.Result') }} {{__('adminstaticword.Entry') }}</div>
             </a>
           </li>
