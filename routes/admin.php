@@ -1031,8 +1031,16 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('student_marksheet_print')->group(function (){
 
-        Route::get('/marksheet_print/{id}','StudentMarksheetPrintController@marksheet_print')->name('student_marksheet_print.marksheet_print');
+        Route::any('/marksheet_print/{id}','StudentMarksheetPrintController@marksheet_print')->name('student_marksheet_print.marksheet_print');
 
+        Route::any('/','StudentMarksheetPrintController@index')->name('student_marksheet_print.index');
+
+        Route::any('/individual_marksheet_print','StudentMarksheetPrintController@individual_marksheet_print')->name('student_marksheet_print.individual_marksheet_print');
+
+        });
+
+        Route::prefix('result_process')->group(function (){
+            Route::any('/','ResultProcessController@index')->name('result_process.index');
         });
         
         /*************************** Venue End ****************************/

@@ -1122,6 +1122,7 @@ return [
     'Semester'=>'Semester',
     'Award' =>'Award',
     "course" => "Course",
+    "Marksheet" => "Marksheet",
     
     
      
