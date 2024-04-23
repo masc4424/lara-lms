@@ -69,6 +69,7 @@ class ScheduleExamSetupController extends Controller
 
 	public function index(Request $request)
 	{
+
     
     if ($request->ajax()) {
       $current_datetime = date('Y-m-d H:i:s');
@@ -206,6 +207,9 @@ class ScheduleExamSetupController extends Controller
       {
         $examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
         $examinations = $examinations->where('aet.role_id',$loginrole->id);
+        //$examinations = $examinations->where('adm_tran_examination.approver_status','y');
+        //$examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
+
       } 
       if($loginrole->dependent_role_id)
       {
