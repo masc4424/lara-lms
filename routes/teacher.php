@@ -118,6 +118,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/evaluation','ExaminationEvaluationController@index')->name('teacher.examination.evaluation');
 		Route::get('/evaluation-details/{id}','ExaminationEvaluationController@evaluation_details')->name('teacher.examination.evaluation_details');
 		Route::any('/evaluation-marking/{id}','ExaminationEvaluationController@evaluation_marking')->name('teacher.examination.evaluation_marking');
+		Route::any('/save-evaluation','ExaminationEvaluationController@save_evaluation')->name('teacher.examination.save_evaluation');
 	});
 
 	Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');

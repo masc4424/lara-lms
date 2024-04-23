@@ -23,11 +23,29 @@
   margin: 30px auto 30px;
 }
 .slick-slider .slick-slide {
-  padding: 0 15px;
+  padding: 0 73px 0 10px;
 }
 </style>
 @endsection
 @section('body')
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
 <div class="row g-2">
   <div class="col-md-8">
     <div class="card">
@@ -117,7 +135,7 @@
                   @foreach($value->questions as $key => $question)
                   @php $bc++; @endphp
                   <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary @if($bc==1) btn-primary @endif waves-effect waves-light w-px-30 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$bc}}</button>
+                    <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary @if($bc==1) btn-primary @endif waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
                   </div>
                   @endforeach
                 </div> <!-- end slider -->
@@ -126,7 +144,7 @@
               @php $qc++; @endphp
               <div class="question-container @if($qc==1) active @endif" data-question-id="{{$question->question_id}}">
                 <div class="align-items-baseline d-flex justify-content-between">
-                  <div class="me-1 ms-1 fw-bold" style="width:30%">Q{{$qc}} :</div>
+                  <div class="me-1 ms-1 fw-bold" style="width:30%">Q {{$question->label_text}} :</div>
                   <div class="d-flex justify-content-between">
                     <div class="input-group">
                       <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
@@ -147,7 +165,8 @@
         @endforeach
       </div>
     </div>
-    <form class="" id="validation-form" method="post" action="{{route('teacher.examination.evaluation_marking')}}" enctype="multipart/form-data">
+    <form class="" id="validation-form" method="post" action="{{route('teacher.examination.save_evaluation')}}" enctype="multipart/form-data">
+      {{ csrf_field() }}
       <input type="hidden" name="assign_exam_student_id" value="{{$exam_summary->assign_exam_student_id}}">
       <input type="hidden" name="examination_id" value="{{$exam_summary->examination_id}}">
       <input type="hidden" name="exam_configuration_id" value="{{$exam_summary->exam_configuration_id}}">
@@ -158,13 +177,13 @@
             @foreach($questions as $key => $question)
             @php $qc++; @endphp
             <div class="align-items-baseline d-flex justify-content-between mb-2">
-              <div style="width:30%"><button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-30 h-px-30">{{$qc}}</button></div>
+              <div style="width:30%"><button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-75 h-px-30">{{$question->label_text}}</button></div>
               <div class="d-flex justify-content-between">
-                <input type="hidden" name="question[{{$key}}][question_id]" value="{{$question->question_id}}">
-                <input type="hidden" name="question[{{$key}}][question_type]" value="{{$question->question_type_id}}">
-                <input type="hidden" name="question[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
+                <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
+                <input type="hidden" name="questions[{{$key}}][question_type]" value="{{$question->question_type_id}}">
+                <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
                 <div class="input-group">
-                  <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="question[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                  <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
                   <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
                 </div>
                 <div class="ms-2">
@@ -180,7 +199,7 @@
       </div>
       <div class="d-flex justify-content-center mt-2">
         <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
-        <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation">Submit</button>
+        <button type="submit" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation">Submit</button>
       </div>
     </form>
   </div>

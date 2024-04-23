@@ -21,6 +21,10 @@ evaluation = new function() {
     this.totalChecked = 0;
     this.totalMarks = 0;
     this.qtnCurrent = $('.question-container.active').data('question-id');
+    if($('.btn-question').hasClass('btn-label-success'))
+    {
+      $('.btn-question[data-question-id="'+evaluation.qtnCurrent+'"]').addClass('btn-outline-primary');
+    }
     $('.btn-question').removeClass('btn-primary');
     $('.btn-question[data-question-id="'+this.qtnCurrent+'"]').removeClass('btn-outline-secondary btn-outline-primary').addClass('btn-primary');
     $('.accordion-collapse').each(function() {
@@ -47,7 +51,7 @@ evaluation = new function() {
   this.saveEvaluation = async function () {
     return new Promise(function(resolve, reject) {
       $.ajax({
-        url: APP_URL+'/save-evaluation',
+        url: $('#validation-form').attr('action'),
         headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
         type: 'POST',
         data: $("#validation-form").serialize(),
@@ -69,7 +73,7 @@ evaluation = new function() {
 $(document).ready(function() {
   evaluation.initEvaluation();
   evaluation.slider.slick({
-    slidesToShow: 7,
+    slidesToShow: 4,
     slidesToScroll: 1,
     variableWidth:true,
     speed: 400,
