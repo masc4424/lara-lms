@@ -454,6 +454,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         });
 
+        Route::prefix('schedule-exam-marks')->group(function (){
+            Route::any('/exam-foil','MarksEntryController@index')->name('schedule_exam_marks.examFoilList');
+            Route::get('/present-student-list/{foil_id}','MarksEntryController@presentStudentForMarksEntry')->name('schedule_exam_marks.presentStudentForMarksEntry');
+
+
+        });
+
 
 
 
