@@ -1,11 +1,10 @@
-@extends(view_teacher.'/evaluation/layouts.master')
+@extends('evaluation/layouts.master')
 @section('title', __('adminstaticword.Examination') .' '.__('adminstaticword.Center'))
-@section('examination_name', $examination_details->examination_name)
-@section('schedule_name', $examination_details->schedule_title)
-@section('course_name', $examination_details->course_name)
-@section('question_paper_set', $examination_details->question_paper_set)
-@section('student_name', $examination_details->student_name)
-@section('student_img', $examination_details->student_img)
+@section('examination_name', $exam_summary->examination_name)
+@section('schedule_name', $exam_summary->schedule_title)
+@section('course_name', $exam_summary->course_name)
+@section('question_paper_set', $exam_summary->question_paper_set)
+@section('student_name', $exam_summary->student_name)
 @section('stylesheets')
 <style>
 .accordion:not(.accordion-bordered) > .card:not(:last-of-type) {
@@ -39,15 +38,17 @@
         </select>
       </div>
       <div class="card-body">
+        @if($exam_summary->all_question_one_file_upload)
         <div class="border p-2">
           <iframe
-          src="{{AWS_PATH_SHOW}}/student_ans_files/S11679555436.pdf#toolbar=0&navpanes=0&scrollbar=0"
+          src="{{AWS_PATH_SHOW}}/{{$exam_summary->all_question_one_file_upload}}#toolbar=0&navpanes=0&scrollbar=0"
           frameBorder="0"
           scrolling="auto"
           height="320px"
           width="100%"> 
           </iframe>
-          </div>
+        </div>
+        @endif
       </div>
     </div>
   </div>
@@ -57,12 +58,12 @@
         <div class="d-flex justify-content-between mb-4">
           <div>
             Marks
-            <span class="badge bg-label-info bg-glow"><span id="studentMarks">0</span> / {{(int)$examination_details->total_marks}}</span>
+            <span class="badge bg-label-info bg-glow"><span id="studentMarks">{{$exam_summary->student_score}}</span> / {{(int)$exam_summary->total_marks}}</span>
           </div>
           <div class="d-flex align-items-start card-widget-2 border-end">
             <div class="pe-3">
               Checked
-              <span class="badge bg-label-info bg-glow"><span id="questionChecked">0</span> / {{$examination_details->total_question}}</span>
+              <span class="badge bg-label-info bg-glow"><span id="questionChecked">{{$exam_summary->total_checked}}</span> / {{$exam_summary->total_question}}</span>
             </div>
           </div>
           <div>
@@ -86,7 +87,7 @@
             Not Visited
           </div>
           <div>
-            <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-20 h-px-20"></button>
+            <button type="button" class="btn rounded-pill btn-icon btn-label-success waves-effect waves-light w-px-20 h-px-20"></button>
             Marked
           </div>
           <div>
@@ -98,223 +99,93 @@
     </div>
     <div class="grid-view">
       <div class="accordion accordian-marking mt-2" id="accordionExample">
-        <div class="card accordion-item border-bottom active">
+        @php $bc = 0; $qc = 0; @endphp
+        @foreach($question_groups as $key => $value)
+        <div class="card accordion-item border-bottom @if($key==0) active @endif">
           <h2 class="accordion-header" id="headingOne">
-            <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionOne" aria-expanded="true" aria-controls="accordionOne">
-              Physics
+            <button type="button" class="accordion-button @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="true" aria-controls="accordion{{$value->examination_configuration_details_id}}">
+              {!! $value->group_name !!}
             </button>
           </h2>
-          <div id="accordionOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+          <div id="accordion{{$value->examination_configuration_details_id}}" class="accordion-collapse collapse  @if($key==0) show @endif" data-bs-parent="#accordionExample">
             <div class="accordion-body">
               <div class="progress" style="height: 5px">
-                <div class="progress-bar" role="progressbar" style="width: 5%" aria-valuenow="5" aria-valuemin="0" aria-valuemax="100"></div>
+                <div class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
               </div>
               <div class="content px-4 mb-2">
                 <div class="slider">
+                  @foreach($value->questions as $key => $question)
+                  @php $bc++; @endphp
                   <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-primary waves-effect waves-light w-px-30 h-px-30">1</button>
+                    <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary @if($bc==1) btn-primary @endif waves-effect waves-light w-px-30 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$bc}}</button>
                   </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-outline-primary waves-effect waves-light w-px-30 h-px-30">2</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-30 h-px-30">3</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-outline-primary waves-effect waves-light w-px-30 h-px-30">4</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">5</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-success waves-effect waves-light w-px-30 h-px-30">6</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">7</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">8</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">9</button>
-                  </div>
+                  @endforeach
                 </div> <!-- end slider -->
               </div> <!-- end content -->
-              <div class="align-items-baseline d-flex justify-content-between">
-                <div class="me-1 ms-1 fw-bold" style="width:40%">Q1 :</div>
-                <div class="d-flex justify-content-between">
-                  <div class="input-group">
-                    <input type="text" class="form-control" placeholder="Enter Marks" aria-label="Recipient's username" aria-describedby="basic-addon13">
-                    <span class="input-group-text" id="basic-addon13">Out of 20</span>
-                  </div>
-                  <div class="ms-2">
-                    <button type="button" class="btn btn-icon btn-label-primary waves-effect">
-                      <i class="ti ti-signature"></i>
-                    </button>
-                  </div>
-                </div>  
+              @foreach($value->questions as $key => $question)
+              @php $qc++; @endphp
+              <div class="question-container @if($qc==1) active @endif" data-question-id="{{$question->question_id}}">
+                <div class="align-items-baseline d-flex justify-content-between">
+                  <div class="me-1 ms-1 fw-bold" style="width:30%">Q{{$qc}} :</div>
+                  <div class="d-flex justify-content-between">
+                    <div class="input-group">
+                      <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                      <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
+                    </div>
+                    <div class="ms-2">
+                      <button type="button" class="btn btn-icon btn-label-primary waves-effect">
+                        <i class="ti ti-signature"></i>
+                      </button>
+                    </div>
+                  </div>  
+                </div>
               </div>
-              <div class="question-text mt-4">
-                <p>Construct a quadrilateral ABCD, in which AB=4.2 cm, BC=3 cm, CD=5 cm and&nbsp;<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>&#8736;</mo></math>B=<math xmlns="http://www.w3.org/1998/Math/MathML"><mn>120</mn><mo>&#176;</mo></math>,&nbsp;<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>&#8736;</mo></math>C=&nbsp;<math xmlns="http://www.w3.org/1998/Math/MathML"><mn>45</mn><mo>&#176;</mo></math>&nbsp;with the help of ruler and compass only.</p>
-              </div>
+              @endforeach
             </div>
           </div>
         </div>
-        <div class="card accordion-item border-bottom">
-          <h2 class="accordion-header" id="headingTwo">
-            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="false" aria-controls="accordionTwo">
-              Chemistry
-            </button>
-          </h2>
-          <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-            <div class="accordion-body">
-              <div class="progress" style="height: 5px">
-                <div class="progress-bar" role="progressbar" style="width: 5%" aria-valuenow="5" aria-valuemin="0" aria-valuemax="100"></div>
-              </div>
-              <div class="content px-4 mb-2">
-                <div class="slider">
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-primary waves-effect waves-light w-px-30 h-px-30">1</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-outline-primary waves-effect waves-light w-px-30 h-px-30">2</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-30 h-px-30">3</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-outline-primary waves-effect waves-light w-px-30 h-px-30">4</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">5</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">6</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">7</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">8</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">9</button>
-                  </div>
-                </div> <!-- end slider -->
-              </div> <!-- end content -->
-              <div class="align-items-baseline d-flex justify-content-between">
-                <div class="me-1 ms-1 fw-bold" style="width:40%">Q1 :</div>
-                <div class="d-flex justify-content-between">
-                  <div class="input-group">
-                    <input type="text" class="form-control" placeholder="Enter Marks" aria-label="Recipient's username" aria-describedby="basic-addon13">
-                    <span class="input-group-text" id="basic-addon13">Out of 20</span>
-                  </div>
-                  <div class="ms-2">
-                    <button type="button" class="btn btn-icon btn-label-primary waves-effect">
-                      <i class="ti ti-signature"></i>
-                    </button>
-                  </div>
-                </div>  
-              </div>
-              <div class="question-text mt-4">
-                <p>Construct a quadrilateral ABCD, in which AB=4.2 cm, BC=3 cm, CD=5 cm and&nbsp;<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>&#8736;</mo></math>B=<math xmlns="http://www.w3.org/1998/Math/MathML"><mn>120</mn><mo>&#176;</mo></math>,&nbsp;<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>&#8736;</mo></math>C=&nbsp;<math xmlns="http://www.w3.org/1998/Math/MathML"><mn>45</mn><mo>&#176;</mo></math>&nbsp;with the help of ruler and compass only.</p>
-              </div>
+        @endforeach
+      </div>
+    </div>
+    <form class="" id="validation-form" method="post" action="{{route('teacher.examination.evaluation_marking')}}" enctype="multipart/form-data">
+      <input type="hidden" name="assign_exam_student_id" value="{{$exam_summary->assign_exam_student_id}}">
+      <input type="hidden" name="examination_id" value="{{$exam_summary->examination_id}}">
+      <input type="hidden" name="exam_configuration_id" value="{{$exam_summary->exam_configuration_id}}">
+      <div class="list-view d-none">
+        <div class="card">
+          <div class="card-body" style="overflow-y: auto; height: 300px">
+            @php $qc = 0; @endphp
+            @foreach($questions as $key => $question)
+            @php $qc++; @endphp
+            <div class="align-items-baseline d-flex justify-content-between mb-2">
+              <div style="width:30%"><button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-30 h-px-30">{{$qc}}</button></div>
+              <div class="d-flex justify-content-between">
+                <input type="hidden" name="question[{{$key}}][question_id]" value="{{$question->question_id}}">
+                <input type="hidden" name="question[{{$key}}][question_type]" value="{{$question->question_type_id}}">
+                <input type="hidden" name="question[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
+                <div class="input-group">
+                  <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="question[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                  <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
+                </div>
+                <div class="ms-2">
+                  <button type="button" class="btn btn-icon btn-label-primary waves-effect">
+                    <i class="ti ti-signature"></i>
+                  </button>
+                </div>
+              </div>  
             </div>
-          </div>
-        </div>
-        <div class="card accordion-item border-bottom">
-          <h2 class="accordion-header" id="headingThree">
-            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
-              Maths
-            </button>
-          </h2>
-          <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-            <div class="accordion-body">
-              <div class="progress" style="height: 5px">
-                <div class="progress-bar" role="progressbar" style="width: 5%" aria-valuenow="5" aria-valuemin="0" aria-valuemax="100"></div>
-              </div>
-              <div class="content px-4 mb-2">
-                <div class="slider">
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-primary waves-effect waves-light w-px-30 h-px-30">1</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-outline-primary waves-effect waves-light w-px-30 h-px-30">2</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-30 h-px-30">3</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-outline-primary waves-effect waves-light w-px-30 h-px-30">4</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">5</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">6</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">7</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">8</button>
-                  </div>
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light w-px-30 h-px-30">9</button>
-                  </div>
-                </div> <!-- end slider -->
-              </div> <!-- end content -->
-              <div class="align-items-baseline d-flex justify-content-between">
-                <div class="me-1 ms-1 fw-bold" style="width:40%">Q1 :</div>
-                <div class="d-flex justify-content-between">
-                  <div class="input-group">
-                    <input type="text" class="form-control" placeholder="Enter Marks" aria-label="Recipient's username" aria-describedby="basic-addon13">
-                    <span class="input-group-text" id="basic-addon13">Out of 20</span>
-                  </div>
-                  <div class="ms-2">
-                    <button type="button" class="btn btn-icon btn-label-primary waves-effect">
-                      <i class="ti ti-signature"></i>
-                    </button>
-                  </div>
-                </div>  
-              </div>
-              <div class="question-text mt-4">
-                <p>Construct a quadrilateral ABCD, in which AB=4.2 cm, BC=3 cm, CD=5 cm and&nbsp;<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>&#8736;</mo></math>B=<math xmlns="http://www.w3.org/1998/Math/MathML"><mn>120</mn><mo>&#176;</mo></math>,&nbsp;<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>&#8736;</mo></math>C=&nbsp;<math xmlns="http://www.w3.org/1998/Math/MathML"><mn>45</mn><mo>&#176;</mo></math>&nbsp;with the help of ruler and compass only.</p>
-              </div>
-            </div>
+            @endforeach
           </div>
         </div>
       </div>
-    </div>
-    <div class="list-view d-none">
-      <div class="card">
-        <div class="card-body">
-          @for($i=1;$i<10;$i++)
-          <div class="align-items-baseline d-flex justify-content-between mb-2">
-            <div style="width:40%"><button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-30 h-px-30">{{$i}}</button></div>
-            <div class="d-flex justify-content-between">
-              <div class="input-group">
-                <input type="text" class="form-control" placeholder="Enter Marks" aria-label="Recipient's username" aria-describedby="basic-addon13">
-                <span class="input-group-text" id="basic-addon13">Out of 20</span>
-              </div>
-              <div class="ms-2">
-                <button type="button" class="btn btn-icon btn-label-primary waves-effect">
-                  <i class="ti ti-signature"></i>
-                </button>
-              </div>
-            </div>  
-          </div>
-          @endfor
-        </div>
+      <div class="d-flex justify-content-center mt-2">
+        <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
+        <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation">Submit</button>
       </div>
-    </div>
-    <div class="d-flex justify-content-center mt-2">
-      <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect">Save</button>
-      <button type="submit" class="btn btn-primary w-50 waves-effect waves-light">Submit</button>
-    </div>
+    </form>
   </div>
 </div>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/teacher/examination_evaluation_details.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/evaluation.js?v=".time())}}'></script>
 @endsection

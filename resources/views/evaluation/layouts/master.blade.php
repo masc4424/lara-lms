@@ -37,6 +37,8 @@ $client_info = App\ClientModel::getPerInfo();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/node-waves/node-waves.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/slick/slick.css")}}' />
 
@@ -127,11 +129,7 @@ $client_info = App\ClientModel::getPerInfo();
                     </div>
                     <div class="flex-shrink-0 ms-3 me-3">
                       <div class="avatar">
-                        @if(View::getSections()['student_img'] != null && View::getSections()['student_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.View::getSections()['student_img']))
-                        <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
-                        @else
                         <img src="{{ Avatar::create(View::getSections()['student_name'])->toBase64() }}" alt class="rounded-circle" />
-                        @endif
                       </div>
                     </div>
                     <div class="flex-grow-1 align-content-around">
@@ -234,6 +232,11 @@ $client_info = App\ClientModel::getPerInfo();
     <!-- Vendors JS -->
     <script src='{{asset(theme."assets/vendor/libs/select2/select2.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/slick/slick.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/jquery-validation/jquery.validate.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/moment/moment.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
