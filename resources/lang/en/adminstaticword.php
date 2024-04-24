@@ -1122,6 +1122,9 @@ return [
     'Semester'=>'Semester',
     'Award' =>'Award',
     "course" => "Course",
+    "Error_msg" => "Some error occurred! Please try again",
+    "update_success_msg" => "Record has been updated successfully",
+    "add_success_msg" => "Record has been added successfully",
     
     
      
