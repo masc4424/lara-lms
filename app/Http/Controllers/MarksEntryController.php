@@ -208,24 +208,12 @@ class MarksEntryController extends Controller
 
     public function scheduleExamMarksEntry(Request $request){
         $marks = $request->input('marks');
-
-        //dd($marks);
         try{
             DB::beginTransaction();
             if(isset($marks) && !empty($marks)){
                 foreach($marks as $tab_key => $value){
-                    //dd($tab_key);
                     foreach($value as $key => $val){
-                        //dd($key);
                         foreach($val as $st_key => $res){
-                           // dd($st_key);
-                            //$update_data['tab2_id'] = $tab_key;
-                            // $update_data['marks_type'] = $key;
-                            // $update_data['marks'] = $val;
-                            // $update_data['ready_for_result'] = 'y';
-                            // $update_data['updated_by'] = Auth::user()->id;
-
-                            //dd($update_data);
                             $update = TabTwoModel::where(['examination_schedule_details_id' => $tab_key, 'registration_no' => $key, 'marks_type' => $st_key])->update(['marks'=> $res, 'ready_for_result' => 'y', 'updated_by' => Auth::user()->id]);
                         }
                         

@@ -63,7 +63,6 @@ class ExaminationMarkingController extends Controller
             'ess.full_name AS student_name'
         )
         ->first();
-
         $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
         ->select(
           'ecd.examination_configuration_details_id',
@@ -74,7 +73,7 @@ class ExaminationMarkingController extends Controller
         ->join('adm_tran_examination', 'adm_tran_examination.exam_configuration_id', '=', 'adm_mst_examination_configuration.examination_configuration_id')
         ->where('adm_tran_examination.examination_id', $exam_summary->examination_id)
         ->get();
-
+        
         $questions = DB::table('adm_tran_examination_question as eq')
         ->select(
           'eq.examination_question_id',
