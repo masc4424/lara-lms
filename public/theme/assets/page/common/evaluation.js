@@ -132,7 +132,9 @@ $('.accordion-collapse').on('shown.bs.collapse', function(e) {
 
 $('.save-evaluation').on('click', function() {
   evaluation.saveEvaluation().then(
-    function(value) {}
+    function(value) {
+      Swal.fire({title: 'Success!', text: 'You have successfully evaluated marks', className: "swal-back", icon: 'success', confirmButtonText: 'Ok', showConfirmButton: true, showCancelButton: false})
+    }
   );
 })
 

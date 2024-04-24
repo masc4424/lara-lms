@@ -130,6 +130,8 @@ class ExaminationMarkingController extends Controller
     $assign_exam_student_id = $request->assign_exam_student_id;
     $examination_id = $request->examination_id;
     $exam_configuration_id = $request->exam_configuration_id;
+    $examination_schedule_details_id = $request->examination_schedule_details_id;
+    $registration_no = $request->registration_no;
     try {
       foreach($request->questions as $question)
       {
@@ -160,10 +162,40 @@ class ExaminationMarkingController extends Controller
           }
         }
       }
-      $data['success'] = 1;
-      $data['message'] = 'Successfully Answered';
-      if ($request->ajax()) 
+      $total_marks = DB::table('adm_tran_result_details')
+                       ->select(DB::raw('SUM(weightage) AS total_marks'))
+                       ->where('assign_exam_student_id',$assign_exam_student_id)->first('total_marks')->total_marks;
+      if($total_marks)
       {
+        $result_final_object = DB::table('adm_tran_tab2')
+                                 ->where('examination_schedule_details_id',$examination_schedule_details_id)
+                                 ->where('registration_no',$registration_no);
+        $insert_tab2_inputs = [
+          'examination_schedule_details_id' => $examination_schedule_details_id,
+          'registration_no' => $registration_no,
+          'marks_type' => 't',
+          'marks' => $total_marks,
+          'client_id' => Auth::User()->client_id,
+          'created_by' => $teacherId
+        ];
+        $update_tab2_inputs = [
+          'marks' => $total_marks,
+          'updated_by' => $teacherId
+        ];
+        if($result_final_object->exists())
+        {
+          $result_final_object->update($update_tab2_inputs);
+        }
+        else
+        {
+          DB::table('adm_tran_tab2')->insert($insert_tab2_inputs);
+        }
+      }        
+      
+      if($request->ajax()) 
+      {
+        $data['success'] = 1;
+        $data['message'] = 'Marks Updated Successfully';
       }
       else
       {

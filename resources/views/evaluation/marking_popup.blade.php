@@ -35,6 +35,8 @@
     <input type="hidden" name="assign_exam_student_id" value="{{$exam_summary->assign_exam_student_id}}">
     <input type="hidden" name="examination_id" value="{{$exam_summary->examination_id}}">
     <input type="hidden" name="exam_configuration_id" value="{{$exam_summary->exam_configuration_id}}">
+    <input type="hidden" name="registration_no" value="{{$exam_summary->registration_no}}">
+    <input type="hidden" name="examination_schedule_details_id" value="{{$exam_summary->examination_schedule_details_id}}">
     <div class="modal-view">
       @php $qc = 0; @endphp
         @foreach($questions as $key => $question)
