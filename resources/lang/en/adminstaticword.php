@@ -1123,6 +1123,11 @@ return [
     'Award' =>'Award',
     "course" => "Course",
     "Marksheet" => "Marksheet",
+
+    "Theory" => "Theory",
+    "Enternal" => "Enternal",
+    "Practical" => "Practical",
+    "Viva" => "Viva",
     
     
      

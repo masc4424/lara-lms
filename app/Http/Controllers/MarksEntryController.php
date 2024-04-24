@@ -120,6 +120,7 @@ class MarksEntryController extends Controller
       ,v.name as venue_name
       ,c.title as course_name
       ,adm_tran_exam_schedule_foil.foil_no
+      ,adm_tran_exam_schedule_foil.foil_number
       ,es.schedule_title
       ,ess.full_name
       ,ess.phone_no
@@ -167,7 +168,7 @@ class MarksEntryController extends Controller
           ;';
 
       $result =  DB::select($sql);
-
+      //dd($result);
       $this->data['present_student'] =  $result;
       $this->data['order'] =  0;
       $this->data['foil_id'] =$foil_id;
