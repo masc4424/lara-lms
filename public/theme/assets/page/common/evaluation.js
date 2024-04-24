@@ -21,12 +21,8 @@ evaluation = new function() {
     this.totalChecked = 0;
     this.totalMarks = 0;
     this.qtnCurrent = $('.question-container.active').data('question-id');
-    if($('.btn-question').hasClass('btn-label-success'))
-    {
-      $('.btn-question[data-question-id="'+evaluation.qtnCurrent+'"]').addClass('btn-outline-primary');
-    }
     $('.btn-question').removeClass('btn-primary');
-    $('.btn-question[data-question-id="'+this.qtnCurrent+'"]').removeClass('btn-outline-secondary btn-outline-primary').addClass('btn-primary');
+    $('.btn-question[data-question-id="'+this.qtnCurrent+'"]').removeClass('btn-outline-primary').addClass('btn-primary');
     $('.accordion-collapse').each(function() {
       var tc = 0;
       var tq = $(this).find('.student-marks').length;
@@ -44,8 +40,8 @@ evaluation = new function() {
         evaluation.totalChecked++; 
       }
     })
-    $('#studentMarks').html(evaluation.totalMarks.toFixed(2));
-    $('#questionChecked').html(evaluation.totalChecked);
+    $('.studentMarks').html(evaluation.totalMarks.toFixed(2));
+    $('.questionChecked').html(evaluation.totalChecked);
   }
 
   this.saveEvaluation = async function () {
@@ -62,9 +58,6 @@ evaluation = new function() {
         error: function(xhr) { //if error occured
           Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
         },
-        complete: function() {
-          
-        }
       })
     })
   }
@@ -93,7 +86,7 @@ $('input[name="view_type"]').on('change', function() {
   }
 })
 
-$('.btn-question').on('click', function() {
+$(document).on('click', '.btn-question', function () {
   if(!$('.btn-question[data-question-id="'+evaluation.qtnCurrent+'"]').hasClass('btn-label-success'))
   {
     $('.btn-question[data-question-id="'+evaluation.qtnCurrent+'"]').addClass('btn-outline-primary');
@@ -104,7 +97,7 @@ $('.btn-question').on('click', function() {
   evaluation.checkVisitedQuestion();
 })
 
-$('.student-marks').on('keyup', function() {
+$(document).on('keyup', '.student-marks', function () {
   var qid = $(this).data('question-id');
   var qm = $(this).val();
   if(qm) {
@@ -116,13 +109,15 @@ $('.student-marks').on('keyup', function() {
       $('.btn-question[data-question-id="'+qid+'"]').addClass('btn-outline-primary');
     }
   }
-  if($(this).parents('.grid-view').length>0)
-  {
+  if($(this).parents('.grid-view').length>0) {
     $('.list-view').find('.student-marks[data-question-id="'+qid+'"]').val(qm);
     evaluation.checkVisitedQuestion();
   }
-  else
-  {
+  else if($(this).parents('.list-view').length>0) {
+    $('.grid-view').find('.student-marks[data-question-id="'+qid+'"]').val(qm);
+    evaluation.checkVisitedQuestion();
+  } else {
+    $('.list-view').find('.student-marks[data-question-id="'+qid+'"]').val(qm);
     $('.grid-view').find('.student-marks[data-question-id="'+qid+'"]').val(qm);
     evaluation.checkVisitedQuestion();
   }
@@ -138,5 +133,44 @@ $('.accordion-collapse').on('shown.bs.collapse', function(e) {
 $('.save-evaluation').on('click', function() {
   evaluation.saveEvaluation().then(
     function(value) {}
+  );
+})
+
+$('.submit-evaluation').on('click', function() {
+  var title = $(this).data('title'),
+      ajaxFormUrl = $(this).data('action');
+  evaluation.saveEvaluation().then(
+    function(value) {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"get",
+        url: ajaxFormUrl,
+        dataType : "json",
+        beforeSend:function(){ 
+          $('.modal[data-id="commonModal"] .modal-title').html(title);
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+          $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+          $('.modal[data-id="commonModal"]').modal('show');
+        },
+        success:function(data){
+          if(data.error) {
+            toastr.error(data.error);
+            $('.modal[data-id="commonModal"]').modal('hide');
+          } else {
+            $('.modal[data-id="commonModal"] form').attr('action',data.action)
+            $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+            $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+            $('.modal[data-id="commonModal"]').modal('show');
+            evaluation.checkVisitedQuestion();
+          }
+  
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
   );
 })

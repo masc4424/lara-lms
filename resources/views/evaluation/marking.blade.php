@@ -76,12 +76,12 @@
         <div class="d-flex justify-content-between mb-4">
           <div>
             Marks
-            <span class="badge bg-label-info bg-glow"><span id="studentMarks">{{$exam_summary->student_score}}</span> / {{(int)$exam_summary->total_marks}}</span>
+            <span class="badge bg-label-info bg-glow"><span class="studentMarks">{{$exam_summary->student_score}}</span> / {{(int)$exam_summary->total_marks}}</span>
           </div>
           <div class="d-flex align-items-start card-widget-2 border-end">
             <div class="pe-3">
               Checked
-              <span class="badge bg-label-info bg-glow"><span id="questionChecked">{{$exam_summary->total_checked}}</span> / {{$exam_summary->total_question}}</span>
+              <span class="badge bg-label-info bg-glow"><span class="questionChecked">{{$exam_summary->total_checked}}</span> / {{$exam_summary->total_question}}</span>
             </div>
           </div>
           <div>
@@ -165,7 +165,7 @@
         @endforeach
       </div>
     </div>
-    <form class="" id="validation-form" method="post" action="{{route('teacher.examination.save_evaluation')}}" enctype="multipart/form-data">
+    <form class="" id="validation-form" method="post" action="{{route('examination.save_evaluation')}}" enctype="multipart/form-data">
       {{ csrf_field() }}
       <input type="hidden" name="assign_exam_student_id" value="{{$exam_summary->assign_exam_student_id}}">
       <input type="hidden" name="examination_id" value="{{$exam_summary->examination_id}}">
@@ -177,7 +177,9 @@
             @foreach($questions as $key => $question)
             @php $qc++; @endphp
             <div class="align-items-baseline d-flex justify-content-between mb-2">
-              <div style="width:30%"><button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-75 h-px-30">{{$question->label_text}}</button></div>
+              <div style="width:30%">
+              <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
+              </div>
               <div class="d-flex justify-content-between">
                 <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
                 <input type="hidden" name="questions[{{$key}}][question_type]" value="{{$question->question_type_id}}">
@@ -199,7 +201,7 @@
       </div>
       <div class="d-flex justify-content-center mt-2">
         <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
-        <button type="submit" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation">Submit</button>
+        <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Submit</button>
       </div>
     </form>
   </div>
