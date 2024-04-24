@@ -117,7 +117,8 @@
 				</div>
 			</div>
 
-			<form>
+			<form name="MarksFrm" id="MarksFrm" method="post" enctype="multipart/form-data" action="{{route('schedule_exam_marks.scheduleExamMarksEntry')}}">
+			<input type="hidden" name="_token" value="{{ csrf_token() }}" />
 				<div class="card">
 					
 					<h5 class="card-header">{{ __('adminstaticword.Student') }}</h5>
@@ -151,6 +152,7 @@
 								@if($present_student)
 								@php $i = 1; @endphp
 								@foreach($present_student as $student)	
+								<input type="hidden" name="tab2_id[]" value="{{$student->tab2_id}}" >
 								<tr>
 									<th scope="row">{{$i}}</th>
 									<td>{{$student->registration_no}}</td>
@@ -159,8 +161,8 @@
 									@if($student->have_theory_marks == 'y')
 									<td>
 										<div class="input-group">
-											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon13" maxlength="" name="theory_marks[]">
-											<span class="input-group-text" id="basic-addon13">{{$student->theory_marks}}</span>
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][t]" value="{{$student->theory_marks}}">
+											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->theory_marks_max}}</span>
 										</div>
 									</td>
 									@endif
@@ -168,8 +170,8 @@
 									@if($student->have_practical_marks == 'y')
 									<td>
 										<div class="input-group">
-											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon13" maxlength="" name="practical_marks[]">
-											<span class="input-group-text" id="basic-addon13">{{$student->practical_marks}}</span>
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][p]" value="{{$student->practical_marks}}">
+											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->practical_marks_max}}</span>
 										</div>
 									</td>
 									@endif
@@ -177,8 +179,8 @@
 									@if($student->have_viva_marks == 'y')
 									<td>
 										<div class="input-group">
-											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon13" maxlength="" name="viva_marks[]">
-											<span class="input-group-text" id="basic-addon13">{{$student->viva_marks}}</span>
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][v]" value="{{$student->viva_marks}}">
+											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->viva_marks_max}}</span>
 										</div>
 									</td>
 									@endif
@@ -186,8 +188,8 @@
 									@if($student->have_internal_marks == 'y')
 									<td>
 										<div class="input-group">
-											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon13" maxlength="" name="internal_marks[]">
-											<span class="input-group-text" id="basic-addon13">{{$student->internal_marks}}</span>
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][i]" value="{{$student->internal_marks}}">
+											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->internal_marks_max}}</span>
 										</div>
 									</td>
 									@endif
@@ -201,7 +203,7 @@
 						</div>
 
 						<div class="float-end mt-3 mb-3 m-lg-3">
-                          <a href="" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
+                          <a href="" class="btn btn-outline-primary waves-effect">Reset</a>&nbsp;
                           <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect waves-light" title="">Save</button>
                         </div>
 
