@@ -27,6 +27,7 @@ use App\RoleModel;
 use App\Models\ExamScheduleFoilModel;
 use App\AssignExamStudentModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
+use App\TabTwoModel;
 
 
 
@@ -114,58 +115,85 @@ class MarksEntryController extends Controller
   public function presentStudentForMarksEntry(Request $request, $foil_id)
 	{
       $current_datetime = date('Y-m-d H:i:s');
-      $sql = 'SELECT
-      adm_tran_exam_schedule_foil.exam_schedule_foil_id
-      
-      ,v.name as venue_name
-      ,c.title as course_name
-      ,adm_tran_exam_schedule_foil.foil_no
-      ,adm_tran_exam_schedule_foil.foil_number
-      ,es.schedule_title
-      ,ess.full_name
-      ,ess.phone_no
-      ,ess.registration_no
-      ,ess.exam_schedule_student_id
-      ,aes.attendence_status
-      ,frqp.foil_registration_question_papper_id
-      ,aes.assign_exam_student_id
-      ,e.name as exam_paper
-      ,qps.name as paper_set
-      ,aes.all_question_one_file_upload
-      ,c.have_theory_marks
-      ,c.theory_marks
-      ,c.have_practical_marks
-      ,c.practical_marks
-      ,c.have_viva_marks
-      ,c.viva_marks
-      ,c.have_internal_marks
-      ,c.internal_marks
-      FROM
-          `adm_tran_exam_schedule_foil`
-          
-      JOIN `adm_tran_examination_schedule_details` AS `esd`
-      ON
-          `esd`.`examination_schedule_details_id` = `adm_tran_exam_schedule_foil`.`examination_schedule_details_id`
-      JOIN `adm_tran_examination_schedule` AS `es`
-      ON
-          `es`.`examination_schedule_id` = `esd`.`examination_schedule_id`
+      $sql = 'SELECT t1.*, t2.* FROM  (
 
-      JOIN `adm_tran_foil_registration_question_papper` AS `frqp`
-      ON
-          `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
-          
-          JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
-          
-      JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+    SELECT
+        adm_tran_exam_schedule_foil.exam_schedule_foil_id,
+        v.name AS venue_name,
+        c.title AS course_name,
+        adm_tran_exam_schedule_foil.foil_no,
+        adm_tran_exam_schedule_foil.foil_number,
+        es.schedule_title,
+        ess.full_name,
+        ess.phone_no,
+        ess.registration_no,
+        ess.exam_schedule_student_id,
+        aes.attendence_status,
+        frqp.foil_registration_question_papper_id,
+        aes.assign_exam_student_id,
+        e.name AS exam_paper,
+        qps.name AS paper_set,
+        aes.all_question_one_file_upload,
+        c.id as course_id,
+        c.have_theory_marks,
+        c.theory_marks AS theory_marks_max,
+        c.have_practical_marks,
+        c.practical_marks AS practical_marks_max,
+        c.have_viva_marks,
+        c.viva_marks AS viva_marks_max,
+        c.have_internal_marks,
+        c.internal_marks AS internal_marks_max,
+        esd.examination_schedule_details_id
+        
+    FROM
+        `adm_tran_exam_schedule_foil`
+    JOIN `adm_tran_examination_schedule_details` AS `esd`
+    ON
+        `esd`.`examination_schedule_details_id` = `adm_tran_exam_schedule_foil`.`examination_schedule_details_id`
+    JOIN `adm_tran_examination_schedule` AS `es`
+    ON
+        `es`.`examination_schedule_id` = `esd`.`examination_schedule_id`
+    JOIN `adm_tran_foil_registration_question_papper` AS `frqp`
+    ON
+        `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
+    JOIN adm_tran_exam_schedule_student AS ess
+    ON
+        ess.registration_no = frqp.registration_no AND es.examination_schedule_id = ess.examination_schedule_id
+    JOIN adm_tran_assign_exam_student AS aes
+    ON
+        aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+    JOIN courses AS c
+    ON
+        c.id = esd.courses_id
+    JOIN adm_tran_venue AS v
+    ON
+        v.venue_id = adm_tran_exam_schedule_foil.venue_id
+    JOIN adm_tran_examination AS e
+    ON
+        e.examination_id = aes.examination_id
+    JOIN adm_mst_question_paper_set AS qps
+    ON
+        e.set_name_id = qps.question_paper_set_id
+    WHERE
+        es.client_id = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND aes.attendence_status = "p"
+    ) AS t1 
+    
+    JOIN (
 
-      join courses as c on c.id = esd.courses_id 
-      join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
-      join adm_tran_examination as e on e.examination_id = aes.examination_id
-      join adm_mst_question_paper_set as qps on e.set_name_id = qps.question_paper_set_id
-
-      WHERE
-          `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND (aes.attendence_status = "p" )
-          ;';
+    SELECT
+        examination_schedule_details_id,
+        registration_no,
+        tab2_id,
+        MAX(IF(marks_type = "t", marks, NULL)) AS theory_marks,
+        MAX(IF(marks_type = "p", marks, NULL)) AS practical_marks,
+        MAX(IF(marks_type = "i", marks, NULL)) AS internal_marks,
+        MAX(IF(marks_type = "v", marks, NULL)) AS viva_marks
+    FROM
+        adm_tran_tab2
+    GROUP BY
+    registration_no,
+    examination_schedule_details_id
+     ) as t2 ON t1.examination_schedule_details_id = t2.examination_schedule_details_id AND t1.registration_no = t2.registration_no;';
 
       $result =  DB::select($sql);
       //dd($result);
@@ -178,55 +206,44 @@ class MarksEntryController extends Controller
 	  }
 
 
-    public function uploadStudentAnswersheet(Request $request){
-      
-      if($request->isMethod('post')) {      
-        $assign_exam_student_id = $request->assign_exam_student_id;
-        $user_id = Auth::user()->id;
-        $validator = Validator::make($request->all(), [
-            'file' => 'required|mimes:jpg,jpeg,pdf,doc|max:5120'
-        ]);
-        if ($validator->fails()) {
-            Session::flash('error','Please upload jpg, jpeg, pdf, doc|max size:5120kb file only');
-        } else {
-          if($request->file('file')) {
-              $all_question_one_file_upload = AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->first(['all_question_one_file_upload'])->all_question_one_file_upload;
-              $file = $request->file('file');
-              // File extension
-              $extension = $file->getClientOriginalExtension();
-              // File Name
-              $filename = 'S'.$user_id.time().'.'.$extension;
-              // File upload location
-              $location = AWS_PATH.'/'.AWS_PATH_FOLDER.'/';
-              // Upload file
-              $file->move($location,$filename);
-              // Remove if file exist
-              if(!empty($all_question_one_file_upload)){
-                  if(file_exists(AWS_PATH.'/'.$all_question_one_file_upload)){
-                      unlink(AWS_PATH.'/'.$all_question_one_file_upload);
-                  }
-              }
-              //Update DB Data
-              $update_data = array(
-                  'all_question_one_file_upload' => AWS_PATH_FOLDER.'/'.$filename,
-                  'updated_by' => $user_id
-              );
-              //Update Query
-              AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update($update_data);
-              // Response
-              Session::flash('success','File has been uploaded successfully');
-          } else {
-              // $data['success'] = 2;
-              // $data['message'] = 'File not uploaded.'; 
-              Session::flash('error','File has not been uploaded successfully');
-          }
+    public function scheduleExamMarksEntry(Request $request){
+        $marks = $request->input('marks');
+
+        //dd($marks);
+        try{
+            DB::beginTransaction();
+            if(isset($marks) && !empty($marks)){
+                foreach($marks as $tab_key => $value){
+                    //dd($tab_key);
+                    foreach($value as $key => $val){
+                        //dd($key);
+                        foreach($val as $st_key => $res){
+                           // dd($st_key);
+                            //$update_data['tab2_id'] = $tab_key;
+                            // $update_data['marks_type'] = $key;
+                            // $update_data['marks'] = $val;
+                            // $update_data['ready_for_result'] = 'y';
+                            // $update_data['updated_by'] = Auth::user()->id;
+
+                            //dd($update_data);
+                            $update = TabTwoModel::where(['examination_schedule_details_id' => $tab_key, 'registration_no' => $key, 'marks_type' => $st_key])->update(['marks'=> $res, 'ready_for_result' => 'y', 'updated_by' => Auth::user()->id]);
+                        }
+                        
+                    }
+                }
+                DB::commit();
+                Session::flash('success', __('adminstaticword.update_success_msg'));
+            } else {
+                Session::flash('error', __('adminstaticword.Error_msg'));
+            }
+
         }
+        catch(\Throwable  $e){ 
+            DB::rollback();
+            Session::flash('error', __('adminstaticword.Error_msg'));
+        }
+
         return redirect()->back();
-
-        
-      }
-
-
     }
 
 
