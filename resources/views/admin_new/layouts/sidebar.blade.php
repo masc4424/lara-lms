@@ -430,6 +430,12 @@
           </li>
 
           <li class="menu-item ">
+            <a href="{{route('schedule_result_template.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Result') }} {{__('adminstaticword.Template') }}">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Result') }} {{__('adminstaticword.Template') }}</div>
+            </a>
+          </li>
+
+          <li class="menu-item ">
             <a href="#" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Result') }} {{__('adminstaticword.Process') }}">{{ __('adminstaticword.Result') }} {{__('adminstaticword.Process') }}</div>
             </a>
