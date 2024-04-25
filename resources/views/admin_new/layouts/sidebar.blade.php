@@ -416,6 +416,13 @@
             </a>
           </li>
 
+          <li class="menu-item {{ Nav::hasSegment(['exam-foil','present-student-list'], 2) }}" >
+            <a href="{{route('manual_result_entry.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Manual') }} {{__('adminstaticword.Result') }} {{__('adminstaticword.Entry') }}">{{ __('adminstaticword.Manual') }} {{__('adminstaticword.Result') }} {{__('adminstaticword.Entry') }}</div>
+            </a>
+          </li>
+
+
           <li class="menu-item ">
             <a href="#" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Result') }} {{__('adminstaticword.Templates') }}">{{ __('adminstaticword.Result') }} {{__('adminstaticword.Templates') }}</div>

@@ -110,6 +110,22 @@ class ManualResultEntryController extends Controller
         }
         return $btn;
       })
+      ->addColumn('theory', function($row){
+          $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 't']).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
+          return $btn;
+        })
+      ->addColumn('internal', function($row){
+          $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'i']).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
+          return $btn;
+        })
+      ->addColumn('practical', function($row){
+          $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'p']).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
+          return $btn;
+        })
+      ->addColumn('viva', function($row){
+          $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'v']).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
+          return $btn;
+        })
       ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -135,7 +151,7 @@ class ManualResultEntryController extends Controller
         })
       
       
-      ->rawColumns(['action'])
+      ->rawColumns(['action','theory','internal','practical','viva'])
       ->make(true);
 
       } else {
@@ -154,6 +170,82 @@ class ManualResultEntryController extends Controller
       }
 		
 	  } 
+
+
+  public function manual_entry(Request $request, $examination_schedule_details_id, $type)
+  {
+      $current_datetime = date('Y-m-d H:i:s');
+      $sql = 'SELECT t1.*, t2.* FROM  (
+ 
+    SELECT
+     
+       
+        es.schedule_title,
+        ess.full_name,
+        ess.phone_no,
+        ess.registration_no,
+        ess.exam_schedule_student_id,
+        c.id as course_id,
+        c.have_theory_marks,
+        c.theory_marks AS theory_marks_max,
+        c.have_practical_marks,
+        c.practical_marks AS practical_marks_max,
+        c.have_viva_marks,
+        c.viva_marks AS viva_marks_max,
+        c.have_internal_marks,
+        c.internal_marks AS internal_marks_max,
+        esd.examination_schedule_details_id
+       
+    FROM
+         `adm_tran_examination_schedule_details` as esd
+    JOIN `adm_tran_examination_schedule` AS `es`
+    ON
+        `es`.`examination_schedule_id` = `esd`.`examination_schedule_id`
+    JOIN `adm_tran_exam_schedule_student` AS `ess`
+    ON
+        `ess`.`examination_schedule_id` = es.examination_schedule_id
+        and (esd.courses_id = ess.sub_1 OR esd.courses_id = ess.sub_2 OR esd.courses_id = ess.sub_3 OR
+             esd.courses_id = ess.sub_4 OR esd.courses_id = ess.sub_5 OR esd.courses_id = ess.sub_6 OR
+             esd.courses_id = ess.sub_7 OR esd.courses_id = ess.sub_8 OR esd.courses_id = ess.sub_9 OR
+             esd.courses_id = ess.sub_10)
+ 
+    JOIN courses AS c
+    ON
+        c.id = esd.courses_id
+
+
+    WHERE
+        es.client_id = '.Auth::user()->client_id.' AND esd.examination_schedule_details_id='.$examination_schedule_details_id.'
+    ) AS t1
+   
+    JOIN (
+ 
+    SELECT
+        examination_schedule_details_id,
+        registration_no,
+        others_type_marks_id,
+    
+        MAX(IF(marks_type = "'.$type.'", marks, NULL)) AS practical_marks
+    FROM
+        adm_tran_others_type_marks
+        WHERE examination_schedule_details_id = '.$examination_schedule_details_id.' and marks_type="'.$type.'"
+    GROUP BY
+    registration_no,
+    examination_schedule_details_id
+    ) as t2 ON t1.examination_schedule_details_id = t2.examination_schedule_details_id AND t1.registration_no = t2.registration_no;';
+
+      $result =  DB::select($sql);
+      // dd($result);
+
+      $this->data['type'] =  $type;
+
+      $this->data['present_student'] =  $result;
+      $this->data['order'] =  0;
+     // $this->data['foil_id'] =$foil_id;
+      $this->data['upload_ans_sheet_url'] = route('schedule_exam_setup.uploadStudentAnswersheet');
+      return view(view_admin.'.manual_result_entry.type_with_student',$this->data);
+    
+  }
 
 }
 
