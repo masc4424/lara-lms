@@ -117,7 +117,10 @@
 				</div>
 			</div>
 
-			<form>
+			<form name="MarksFrm" id="MarksFrm" method="post" action="{{route('manual_result_entry.scheduleExamOthersMarksEntry')}}" enctype="multipart/form-data">
+				<input type="hidden" name="_token" value="{{ csrf_token() }}" />
+				<input type="hidden" name="marks_type" value="{{$type}}" />
+				<input type="hidden" name="examination_schedule_details_id" value="{{$examination_schedule_details_id}}" />
 				<div class="card">
 					
 					<h5 class="card-header">{{ __('adminstaticword.Student') }}</h5>
@@ -159,8 +162,8 @@
 									@if($type == 't')
 									<td>
 										<div class="input-group">
-											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon13" maxlength="" name="theory_marks[]">
-											<span class="input-group-text" id="basic-addon13">{{$student->theory_marks}}</span>
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon1{{$i}}" name="marks[{{$student->registration_no}}]" value="{{$student->marks}}">
+											<span class="input-group-text" id="basic-addon1{{$i}}">{{$student->theory_marks_max}}</span>
 										</div>
 									</td>
 									@endif
@@ -168,8 +171,8 @@
 									@if($type == 'p')
 									<td>
 										<div class="input-group">
-											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon13" maxlength="" name="practical_marks[]">
-											<span class="input-group-text" id="basic-addon13">{{$student->practical_marks}}</span>
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon2{{$i}}" name="marks[{{$student->registration_no}}]" value="{{$student->marks}}">
+											<span class="input-group-text" id="basic-addon2{{$i}}">{{$student->practical_marks_max}}</span>
 										</div>
 									</td>
 									@endif
@@ -177,8 +180,8 @@
 									@if($type == 'v')
 									<td>
 										<div class="input-group">
-											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon13" maxlength="" name="viva_marks[]">
-											<span class="input-group-text" id="basic-addon13">{{$student->viva_marks}}</span>
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon3{{$i}}" name="marks[{{$student->registration_no}}]" value="{{$student->marks}}">
+											<span class="input-group-text" id="basic-addon3{{$i}}">{{$student->viva_marks_max}}</span>
 										</div>
 									</td>
 									@endif
@@ -186,8 +189,8 @@
 									@if($type == 'i')
 									<td>
 										<div class="input-group">
-											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon13" maxlength="" name="internal_marks[]">
-											<span class="input-group-text" id="basic-addon13">{{$student->internal_marks}}</span>
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon4{{$i}}" name="marks[{{$student->registration_no}}]" value="{{$student->marks}}">
+											<span class="input-group-text" id="basic-addon4{{$i}}">{{$student->internal_marks_max}}</span>
 										</div>
 									</td>
 									@endif
@@ -199,11 +202,12 @@
 								</tbody>
 							</table>
 						</div>
-
-						<div class="float-end mt-3 mb-3 m-lg-3">
-                          <a href="" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
-                          <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect waves-light" title="">Save</button>
-                        </div>
+						@if($present_student)
+							<div class="float-end mt-3 mb-3 m-lg-3">
+							<a href="" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
+							<button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect waves-light" title="">Save</button>
+							</div>
+						@endif
 
 				</div>
 			</form>

@@ -1058,6 +1058,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::get('/','ManualResultEntryController@index')->name('manual_result_entry.index');
 
             Route::get('/manual_entry/{examination_schedule_details_id}/{type}','ManualResultEntryController@manual_entry')->name('manual_result_entry.manual_entry');
+
+            Route::any('/scheduleExamOthersMarksEntry','ManualResultEntryController@scheduleExamOthersMarksEntry')->name('manual_result_entry.scheduleExamOthersMarksEntry');
         });
         
         /*************************** Venue End ****************************/

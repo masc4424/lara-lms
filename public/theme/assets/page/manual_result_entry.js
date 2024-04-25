@@ -20,11 +20,10 @@ $(function () {
         {data: 'term_name', name: 'term_name', width: '10%'},
         {data: 'course_title', name: 'course_title', width: '18%'},
         {data: 'program_name', name: 'program_name', width: '18%'},
-        {data: 'degree_type', name: 'degree_type', width: '8%'},
-        {data: 'theory', name: 'theory', width: '8%'},
-        {data: 'internal', name: 'internal', width: '8%'},
-        {data: 'practical', name: 'practical', width: '8%'},
-        {data: 'viva', name: 'viva', width: '8%'}
+        {data: 'theory', name: 'theory', width: '4%'},
+        {data: 'internal', name: 'internal', width: '4%'},
+        {data: 'practical', name: 'practical', width: '4%'},
+        {data: 'viva', name: 'viva', width: '4%'}
       ],
       columnDefs: [
 
