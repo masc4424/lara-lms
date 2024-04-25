@@ -119,10 +119,9 @@
 								<th>{{ __('adminstaticword.Semester') }}</th>
 								<th>{{ __('adminstaticword.Degree_type') }}</th>
 								<th>{{ __('adminstaticword.Theory') }}</th>
-								<th>{{ __('adminstaticword.Enternal') }}</th>
+								<th>{{ __('adminstaticword.Internal') }}</th>
 								<th>{{ __('adminstaticword.Practical') }}</th>
 								<th>{{ __('adminstaticword.Viva') }}</th>
-								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>
 					</table>

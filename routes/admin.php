@@ -1063,6 +1063,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('result_process')->group(function (){
             Route::any('/','ResultProcessController@index')->name('result_process.index');
         });
+
+        Route::prefix('manual_result_entry')->group(function (){
+            Route::get('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+
+            Route::get('/manual_entry/{examination_schedule_details_id}/{type}','ManualResultEntryController@manual_entry')->name('manual_result_entry.manual_entry');
+        });
         
         /*************************** Venue End ****************************/
         

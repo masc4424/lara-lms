@@ -21,11 +21,10 @@ $(function () {
         {data: 'course_title', name: 'course_title', width: '18%'},
         {data: 'program_name', name: 'program_name', width: '18%'},
         {data: 'degree_type', name: 'degree_type', width: '8%'},
-        {data: 'degree_type', name: 'degree_type', width: '8%'},
-        {data: 'degree_type', name: 'degree_type', width: '8%'},
-        {data: 'degree_type', name: 'degree_type', width: '8%'},
-        {data: 'degree_type', name: 'degree_type', width: '8%'},
-        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'theory', name: 'theory', width: '8%'},
+        {data: 'internal', name: 'internal', width: '8%'},
+        {data: 'practical', name: 'practical', width: '8%'},
+        {data: 'viva', name: 'viva', width: '8%'}
       ],
       columnDefs: [
 
@@ -35,7 +34,7 @@ $(function () {
           orderable: false,
           visible:false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.examination_id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="examination_schedule_details_id[]" value="'+full.examination_schedule_details_id+'">';
           },
           checkboxes: {
             selectRow: true,
@@ -43,7 +42,7 @@ $(function () {
           }
         },
         { 
-          targets: 6, 
+          targets: 5, 
           orderable:  false
         }
       ],
