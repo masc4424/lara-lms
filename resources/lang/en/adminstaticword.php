@@ -1125,7 +1125,7 @@ return [
     "Marksheet" => "Marksheet",
 
     "Theory" => "Theory",
-    "Enternal" => "Enternal",
+    "Internal" => "Internal",
     "Practical" => "Practical",
     "Viva" => "Viva",
     "Error_msg" => "Some error occurred! Please try again",
