@@ -117,7 +117,6 @@
 								<th>{{ __('adminstaticword.Term') }} </th>
 								<th>{{ __('adminstaticword.Course') }}</th>
 								<th>{{ __('adminstaticword.Semester') }}</th>
-								<th>{{ __('adminstaticword.Degree_type') }}</th>
 								<th>{{ __('adminstaticword.Theory') }}</th>
 								<th>{{ __('adminstaticword.Internal') }}</th>
 								<th>{{ __('adminstaticword.Practical') }}</th>
