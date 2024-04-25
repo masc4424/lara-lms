@@ -1071,6 +1071,16 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/scheduleExamOthersMarksEntry','ManualResultEntryController@scheduleExamOthersMarksEntry')->name('manual_result_entry.scheduleExamOthersMarksEntry');
         });
+
+        Route::prefix('result')->group(function (){
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+        });
         
         /*************************** Venue End ****************************/
         
