@@ -14,8 +14,10 @@ class ResultFormateMarksDivisionController extends Controller
 	public function index(Request $request)
 	{
 		try {
+			$hid = $request->hid;
 			$results = ResultFormateMarksDivision::join('adm_mst_result_formate_header as rfh','rfh.result_formate_header_id','adm_mst_result_formate_marks_divition.result_formate_header_id')
 																					 ->where('adm_mst_result_formate_marks_divition.client_id', '=' , Auth::User()->client_id)
+																					 ->where('adm_mst_result_formate_marks_divition.result_formate_header_id', '=' , $hid)
 																					 ->select('adm_mst_result_formate_marks_divition.*','rfh.name as title');
 			return DataTables::of($results)
 				->addIndexColumn()

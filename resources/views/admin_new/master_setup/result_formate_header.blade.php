@@ -55,7 +55,7 @@
 </div>
 
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('result_formate_marks_division.index')}}" data-page="{{__('adminstaticword.marks_division')}}">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('result_formate_marks_division.index')}}" data-page="{{__('adminstaticword.marks_division')}}" data-hid="{{$master_setup_details->result_formate_header_id}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>

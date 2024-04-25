@@ -5,9 +5,11 @@ $(function () {
   // Ajax Sourced Server-side
   if ($(dt_ajax_table).length) {
     var page = $('.card-datatable').data('page'),
-        ajaxUrl = $('.card-datatable').data('ajax-url');
+        ajaxUrl = $('.card-datatable').data('ajax-url'),
+        hid = $('.card-datatable').data('hid');
     var config = {
       url: ajaxUrl,
+      data:{hid:hid},
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
@@ -187,7 +189,7 @@ $(function () {
     $(".edit-mode").removeClass('d-none');
     $(".title").html('Edit '+page);
   });
-  
+
   // validation
   $.validator.setDefaults({
     submitHandler: function (form) {
