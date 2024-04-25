@@ -1,5 +1,5 @@
 BEGIN
-select @var_is_auto_add_other_unallocated_paper:=is_auto_add_other_unallocated_paper,@var_oparation_value := oparation_value from adm_tran_venu_selection_temp WHERE transaction_id = var_transaction_id LIMIT 1;
+select @var_is_auto_add_other_unallocated_paper:=is_auto_add_other_unallocated_paper,@var_oparation_value := oparation_value from adm_tran_venu_selection_temp WHERE transaction_id = 1644906625 LIMIT 1;
 
 -- SELECT @var_is_auto_add_other_unallocated_paper,@var_oparation_value; 
 
@@ -45,7 +45,7 @@ FROM
     JOIN adm_tran_examination_schedule_applicnt_course as esac on esac.examination_schedule_applicnt_course_id = vst.examination_schedule_applicnt_course_id
     JOIN adm_tran_examination_schedule_application as esa on esa.examination_schedule_application_id = esac.examination_schedule_application_id 
 WHERE
-    vst.`transaction_id` = var_transaction_id) as t1
+    vst.`transaction_id` = 1644906625) as t1
     JOIN  adm_tran_examination_schedule_applicnt_course as esac_1 on t1.examination_schedule_application_id = esac_1.examination_schedule_application_id
     JOIN adm_tran_examination_schedule_details as esd on esd.courses_id = esac_1.courses_id and esd.examination_schedule_id=t1.examination_schedule_id and esd.examination_schedule_id = t1.examination_schedule_id and esd.shedule_nature_id = 1
     
@@ -65,7 +65,7 @@ FROM
     JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_details_id =esv_.examination_schedule_details_id 
     
 WHERE
-    vst.`transaction_id` = var_transaction_id GROUP by esv_.exam_schedule_venue_id) as t3 on t3.examination_schedule_details_id =t2.examination_schedule_details_id) as t4
+    vst.`transaction_id` = 1644906625 GROUP by esv_.exam_schedule_venue_id) as t3 on t3.examination_schedule_details_id =t2.examination_schedule_details_id) as t4
     LEFT JOIN adm_mst_venue_selection as vs on vs.registration_no = t4.registration_no and vs.examination_schedule_details_id = t4.examination_schedule_details_id
     where vs.venue_selection_id is null;
 
@@ -102,7 +102,7 @@ else
             JOIN adm_tran_examination_schedule_applicnt_course as esac on esac.examination_schedule_applicnt_course_id = vst.examination_schedule_applicnt_course_id
             JOIN adm_tran_examination_schedule_application as esa on esa.examination_schedule_application_id = esac.examination_schedule_application_id 
         WHERE
-            vst.`transaction_id` = var_transaction_id) as t1
+            vst.`transaction_id` = 1644906625) as t1
             JOIN  adm_tran_examination_schedule_applicnt_course as esac_1 on t1.examination_schedule_application_id = esac_1.examination_schedule_application_id
             JOIN adm_tran_examination_schedule_details as esd on esd.courses_id = esac_1.courses_id and esd.examination_schedule_id=t1.examination_schedule_id and esd.examination_schedule_id = t1.examination_schedule_id and esd.shedule_nature_id = 1
             
@@ -122,7 +122,7 @@ else
             JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_details_id =esv_.examination_schedule_details_id 
             
         WHERE
-            vst.`transaction_id` = var_transaction_id GROUP by esv_.exam_schedule_venue_id) as t3 on t3.examination_schedule_details_id =t2.examination_schedule_details_id) as t4
+            vst.`transaction_id` = 1644906625 GROUP by esv_.exam_schedule_venue_id) as t3 on t3.examination_schedule_details_id =t2.examination_schedule_details_id) as t4
             JOIN adm_mst_venue_selection as vs on vs.registration_no = t4.registration_no and vs.examination_schedule_details_id = t4.examination_schedule_details_id
             ;
 end CASE;
@@ -170,7 +170,7 @@ FROM
     JOIN adm_tran_examination_schedule_applicnt_course as esac on esac.examination_schedule_applicnt_course_id = vst.examination_schedule_applicnt_course_id
     JOIN adm_tran_examination_schedule_application as esa on esa.examination_schedule_application_id = esac.examination_schedule_application_id 
 WHERE
-    vst.`transaction_id` = var_transaction_id) as t1
+    vst.`transaction_id` = 1644906625) as t1
     
     JOIN adm_tran_examination_schedule_details as esd on esd.courses_id = t1.courses_id and esd.examination_schedule_id=t1.examination_schedule_id and esd.examination_schedule_id = t1.examination_schedule_id and esd.shedule_nature_id = 1
     
@@ -194,7 +194,7 @@ FROM
     JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_details_id =esv_.examination_schedule_details_id 
     
 WHERE
-    vst.`transaction_id` = var_transaction_id
+    vst.`transaction_id` = 1644906625
         
         
     GROUP by esv_.exam_schedule_venue_id) as t3 on t3.examination_schedule_details_id =t2.examination_schedule_details_id) as t4
@@ -238,7 +238,7 @@ FROM
     JOIN adm_tran_examination_schedule_applicnt_course as esac on esac.examination_schedule_applicnt_course_id = vst.examination_schedule_applicnt_course_id
     JOIN adm_tran_examination_schedule_application as esa on esa.examination_schedule_application_id = esac.examination_schedule_application_id 
 WHERE
-    vst.`transaction_id` = var_transaction_id) as t1
+    vst.`transaction_id` = 1644906625) as t1
     
     JOIN adm_tran_examination_schedule_details as esd on esd.courses_id = t1.courses_id and esd.examination_schedule_id=t1.examination_schedule_id and esd.examination_schedule_id = t1.examination_schedule_id and esd.shedule_nature_id = 1
     
@@ -262,7 +262,7 @@ FROM
     JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_details_id =esv_.examination_schedule_details_id 
     
 WHERE
-    vst.`transaction_id` = var_transaction_id
+    vst.`transaction_id` = 1644906625
         
         
     GROUP by esv_.exam_schedule_venue_id) as t3 on t3.examination_schedule_details_id =t2.examination_schedule_details_id) as t4
