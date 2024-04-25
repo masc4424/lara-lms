@@ -252,3 +252,11 @@ li.section-group p {
     transform: translate(0, -50%);
     left:-25px; border-radius: 100%;
 }
+
+.grid-view .question-container {
+  display: none;
+}
+
+.grid-view .question-container.active {
+  display: block;
+}

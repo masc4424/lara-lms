@@ -63,22 +63,4 @@ $(function () {
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
   loadSelect2();
-  slider.slick({
-    slidesToShow: 7,
-    slidesToScroll: 1,
-    variableWidth:true,
-    speed: 400,
-    prevArrow: '<button class="slider-prev slick-arrow"><i class="fa-solid fa-chevron-left"></i></button>',
-    nextArrow: '<button class="slider-next slick-arrow" type="button"><i class="fa-solid fa-chevron-right"></i></button>',
-    infinite:false
-  });
-  $('input[name="view_type"]').on('change', function() {
-    if($(this).is(':checked')) {
-      $('.grid-view').addClass('d-none');
-      $('.list-view').removeClass('d-none');
-    } else {
-      $('.list-view').addClass('d-none');
-      $('.grid-view').removeClass('d-none');
-    }
-  })
 });

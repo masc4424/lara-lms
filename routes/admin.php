@@ -221,7 +221,17 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/create','MasterSetupController@create')->name('master_setup.create');
             Route::any('/edit/{id}','MasterSetupController@update')->name('master_setup.update');
             Route::any('/delete/{id}','MasterSetupController@delete')->name('master_setup.delete');
+            Route::any('/details/{hid}/{id}','MasterSetupController@details')->name('master_setup.details');
             Route::post('/change-status','MasterSetupController@change_status')->name('master_setup.change_status');
+        });
+
+        /*==== Result Formate Header ===*/
+        Route::prefix('result-formate-marks-division')->group(function (){
+            Route::any('/','ResultFormateMarksDivisionController@index')->name('result_formate_marks_division.index');
+            Route::any('/create/{hid}','ResultFormateMarksDivisionController@create')->name('result_formate_marks_division.create');
+            Route::any('/edit/{id}','ResultFormateMarksDivisionController@update')->name('result_formate_marks_division.update');
+            Route::any('/delete/{id}','ResultFormateMarksDivisionController@delete')->name('result_formate_marks_division.delete');
+            Route::post('/change-status','ResultFormateMarksDivisionController@change_status')->name('result_formate_marks_division.change_status');
         });
 
 
@@ -457,6 +467,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('schedule-exam-marks')->group(function (){
             Route::any('/exam-foil','MarksEntryController@index')->name('schedule_exam_marks.examFoilList');
             Route::get('/present-student-list/{foil_id}','MarksEntryController@presentStudentForMarksEntry')->name('schedule_exam_marks.presentStudentForMarksEntry');
+            Route::any('/schedule-exam-marks-entry','MarksEntryController@scheduleExamMarksEntry')->name('schedule_exam_marks.scheduleExamMarksEntry');
 
 
         });
@@ -1041,8 +1052,34 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('student_marksheet_print')->group(function (){
 
-        Route::get('/marksheet_print/{id}','StudentMarksheetPrintController@marksheet_print')->name('student_marksheet_print.marksheet_print');
+        Route::any('/marksheet_print/{id}','StudentMarksheetPrintController@marksheet_print')->name('student_marksheet_print.marksheet_print');
 
+        Route::any('/','StudentMarksheetPrintController@index')->name('student_marksheet_print.index');
+
+        Route::any('/individual_marksheet_print','StudentMarksheetPrintController@individual_marksheet_print')->name('student_marksheet_print.individual_marksheet_print');
+
+        });
+
+        Route::prefix('result_process')->group(function (){
+            Route::any('/','ResultProcessController@index')->name('result_process.index');
+        });
+
+        Route::prefix('manual_result_entry')->group(function (){
+            Route::get('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+
+            Route::get('/manual_entry/{examination_schedule_details_id}/{type}','ManualResultEntryController@manual_entry')->name('manual_result_entry.manual_entry');
+
+            Route::any('/scheduleExamOthersMarksEntry','ManualResultEntryController@scheduleExamOthersMarksEntry')->name('manual_result_entry.scheduleExamOthersMarksEntry');
+        });
+
+        Route::prefix('result')->group(function (){
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
         });
         
         /*************************** Venue End ****************************/

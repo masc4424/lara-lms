@@ -63,121 +63,157 @@
 			</div>
 
 
-			{{--<div class="row g-2 mb-2">
-				<!-- <div class="col-md-2 mb-2">
-				<button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-					<i class="ti ti-eye me-1"></i>Show Report
-				</button>
-				</div> -->
+			<div class="row g-2 mb-2">
 				<div class="accordion mt-2" id="accordionExample">
-				<div class="card accordion-item">
-					<h2 class="accordion-header" id="headingTwo">
-					<button
-						type="button"
-						class="accordion-button collapsed"
-						data-bs-toggle="collapse"
-						data-bs-target="#accordionTwo"
-						aria-expanded="true"
-						aria-controls="accordionTwo">
-						Advance Search
-					</button>
-					</h2>
-					<div
-					id="accordionTwo"
-					class="accordion-collapse collapse"
-					aria-labelledby="headingTwo"
-					data-bs-parent="#accordionExample">
-					<div class="accordion-body">
-						<div class="row justify-content-center1">
-
-						
-							<div class="col-md-3">
-								<select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-									<option value="">Sort By</option>
-									<option value="id_desc">Relevance</option>
-									<option value="date_asc">Date (Old to Recent)</option>
-									<option value="date_desc">Date (Recent to Old)</option>
-								</select>
+					<div class="card accordion-item">
+						<h2 class="accordion-header" id="headingTwo">
+						<button
+							type="button"
+							class="accordion-button collapsed"
+							data-bs-toggle="collapse"
+							data-bs-target="#accordionTwo"
+							aria-expanded="true"
+							aria-controls="accordionTwo">
+							{{ __('adminstaticword.view') }} Details
+						</button>
+						</h2>
+						<div
+						id="accordionTwo"
+						class="accordion-collapse collapse"
+						aria-labelledby="headingTwo"
+						data-bs-parent="#accordionExample">
+							<div class="accordion-body">
+								<div class="row justify-content-center1">
+									@if(isset($present_student) && !empty($present_student))						
+									<div class="demo-inline-spacing mt-3">
+										<ul class="list-group">
+										<li class="list-group-item d-flex align-items-center">
+											<i class="menu-icon fa-regular fa-clock"></i>
+											<strong>Schedule:</strong> &nbsp;{{$present_student[0]->schedule_title}}
+										</li>
+										<li class="list-group-item d-flex align-items-center">
+											<i class="menu-icon fa-regular fa-file"></i>
+											<strong>Course:</strong> &nbsp;{{$present_student[0]->course_name}}
+										</li>
+										<li class="list-group-item d-flex align-items-center">
+											<i class="menu-icon fa-solid fa-envelope"></i>
+											<strong>Foil No.:</strong> &nbsp;{{$present_student[0]->foil_number}}
+										</li>
+										<li class="list-group-item d-flex align-items-center">
+											<i class="menu-icon fa-solid fa-book"></i>
+											<strong>Exam Paper:</strong> &nbsp;{{$present_student[0]->exam_paper}}
+										</li>
+										<li class="list-group-item d-flex align-items-center">
+											<i class="menu-icon fa-solid fa-location-dot"></i>
+											<strong>Venue:</strong> &nbsp;{{$present_student[0]->venue_name}}
+										</li>
+										</ul>
+									</div>
+									@endif
 								</div>
-
-								<div class="col-md-3">
-								<select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Status" style="width:100%">
-								
-									<option value="">All Status</option>
-									<option value="on">Generate</option>
-									<option value="off">In Progress</option>
-								</select>
-								</div>
-
-					
-
-						<div class="col-md-3 mb-3">
-							<input type="text" name="exam_name" id="exam_name" value="" placeholder="Examination Name" class="form-control">
-						</div>
-
-							
-						
-					
-						
-						</div>
-						<div class="justify-content-center mt-3 text-center">
-						<a href="" class="btn btn-label-primary waves-effect">
-							Reset
-						</a>
-						<button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+							</div>
 						</div>
 					</div>
-					</div>
 				</div>
-				</div>
-			</div> --}}
-
-
-			<div class="card">
-				
-				<div class="card">
-                <h5 class="card-header">{{ __('adminstaticword.Student') }}</h5>
-                <div class="table-responsive text-nowrap">
-                  <table class="table">
-                    <thead>
-                      <tr class="text-nowrap">
-                        <th>Sl.No</th>
-                        <th>{{ __('adminstaticword.schedule') }} </th>
-						<th>{{ __('adminstaticword.Course') }}</th>
-						<th>Reg.No</th>										
-						<th>Exam Paper</th>
-						<th>Theory Marks</th>
-						<th>Practical Marks</th>
-						<th>Viva Marks</th>
-						<th>Internal Marks</th>
-						<th >{{ __('adminstaticword.Action') }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-					@if($present_student)
-					@php $i = 1; @endphp
-					@foreach($present_student as $student)	
-                      <tr>
-                        <th scope="row">{{$i}}</th>
-                        <td>{{$student->schedule_title}}</td>
-                        <td>{{$student->course_name}}</td>
-                        <td>{{$student->registration_no}}</td>
-                        <td>{{$student->exam_paper}} | {{$student->paper_set}}</td>
-						<td>{{$student->registration_no}}</td>
-						<td>{{$student->registration_no}}</td>
-						<td>{{$student->registration_no}}</td>
-						<td>{{$student->registration_no}}</td>
-                        <td><button type="button" class="btn btn-primary">Add</button></td>
-                      </tr>
-
-					  @endforeach
-					  @endif
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
 			</div>
+
+			<form name="MarksFrm" id="MarksFrm" method="post" enctype="multipart/form-data" action="{{route('schedule_exam_marks.scheduleExamMarksEntry')}}">
+			<input type="hidden" name="_token" value="{{ csrf_token() }}" />
+				<div class="card">
+					
+					<h5 class="card-header">{{ __('adminstaticword.Student') }}</h5>
+						<div class="table-responsive text-nowrap">
+							<table class="table">
+								<thead>
+								<tr class="text-nowrap">
+									<th>Sl.No</th>
+									<th>Reg.No</th>										
+									<th>Exam Paper</th>
+
+									@if($present_student)
+										@if($present_student[0]->have_theory_marks == 'y')
+										<th>Theory Marks</th>
+										@endif
+										@if($present_student[0]->have_practical_marks == 'y')
+										<th>Practical Marks</th>
+										@endif
+										@if($present_student[0]->have_viva_marks == 'y')
+										<th>Viva Marks</th>
+										@endif
+										@if($present_student[0]->have_internal_marks == 'y')
+										<th>Internal Marks</th>
+										@endif
+									@endif
+
+
+								</tr>
+								</thead>
+								<tbody>
+								@if($present_student)
+								@php $i = 1; @endphp
+								@foreach($present_student as $student)	
+								<input type="hidden" name="tab2_id[]" value="{{$student->tab2_id}}" >
+								<tr>
+									<th scope="row">{{$i}}</th>
+									<td>{{$student->registration_no}}</td>
+									<td>{{$student->paper_set}}</td>
+
+									@if($student->have_theory_marks == 'y')
+									<td>
+										<div class="input-group">
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][t]" value="{{$student->theory_marks}}">
+											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->theory_marks_max}}</span>
+											<span class="input-group-text" id="basic-addont{{$student->tab2_id}}"><a href="{{route('examination.evaluation_marking', $student->assign_exam_student_id)}}"><i class="fa-solid fa-arrow-right"></i></a></span>
+										</div>
+									</td>
+									@endif
+
+									@if($student->have_practical_marks == 'y')
+									<td>
+										<div class="input-group">
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][p]" value="{{$student->practical_marks}}">
+											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->practical_marks_max}}</span>
+											<span class="input-group-text" id="basic-addonp{{$student->tab2_id}}"><a href="{{route('examination.evaluation_marking', $student->assign_exam_student_id)}}"><i class="fa-solid fa-arrow-right"></i></a></span>
+										</div>
+									</td>
+									@endif
+									
+									@if($student->have_viva_marks == 'y')
+									<td>
+										<div class="input-group">
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][v]" value="{{$student->viva_marks}}">
+											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->viva_marks_max}}</span>
+											<span class="input-group-text" id="basic-addonv{{$student->tab2_id}}"><a href="{{route('examination.evaluation_marking', $student->assign_exam_student_id)}}"><i class="fa-solid fa-arrow-right"></i></a></span>
+										</div>
+									</td>
+									@endif
+
+									@if($student->have_internal_marks == 'y')
+									<td>
+										<div class="input-group">
+											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][i]" value="{{$student->internal_marks}}">
+											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->internal_marks_max}}</span>
+											<span class="input-group-text" id="basic-addoni{{$student->tab2_id}}"><a href="{{route('examination.evaluation_marking', $student->assign_exam_student_id)}}"><i class="fa-solid fa-arrow-right"></i></a></span>
+										</div>
+									</td>
+									@endif
+
+								</tr>
+								@php $i++; @endphp
+								@endforeach
+								@endif
+								</tbody>
+							</table>
+						</div>
+						@if($present_student)
+						<div class="float-end mt-3 mb-3 m-lg-3">
+                          <a href="" class="btn btn-outline-primary waves-effect">Reset</a>&nbsp;
+                          <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect waves-light" title="">Save</button>
+                        </div>
+						@endif
+
+				</div>
+			</form>
 
 
 			

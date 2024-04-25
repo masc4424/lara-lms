@@ -12,6 +12,7 @@ use DataTables;
 use Avatar;
 use App\ExaminationModel;
 use App\StudentExaminationModel;
+use App\ExaminationConfigurationDetailsModel;
 
 class ExaminationEvaluationController extends Controller
 {
@@ -134,7 +135,7 @@ class ExaminationEvaluationController extends Controller
                         </div>';
         })
         ->addColumn('action', function($row){
-          return ' <a href="'.route("teacher.examination.evaluation_marking",$row->assign_exam_student_id).'" target="_blank">
+          return ' <a href="'.route("examination.evaluation_marking",$row->assign_exam_student_id).'" target="_blank">
                     <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
                   </a>'; 
         })
@@ -145,51 +146,5 @@ class ExaminationEvaluationController extends Controller
       $this->data['examination_details'] = ExaminationModel::where('examination_id',$foilId)->first();
       return view(view_teacher.'.evaluation.details',$this->data);
     } 
-  }
-  public function evaluation_marking(Request $request, $id)
-  {
-    if(!permissionCheck(['exam_management','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
-    $teacherId = Auth::User()->id;
-    $assignExamStudentId = $id;
-    $examination_details =  DB::table('adm_tran_assign_exam_student as aes')
-                  ->join('users as u', 'u.id', '=', 'aes.student_id')
-                  ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
-                  ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'aes.examination_id')
-                  ->join('adm_mst_examination_configuration as ec', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
-                  ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-                  ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ec.examination_schedule_id')
-                  ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'ec.examination_schedule_details_id')
-                  ->join('courses as c', 'c.id', '=', 'esd.courses_id')
-                  ->join('adm_mst_question_paper_set as qps', 'qps.question_paper_set_id', '=', 'e.set_name_id')
-                  ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
-                  ->join('adm_tran_assign_exam_teacher as et', function($join) use ($teacherId) {
-                    $join->on('et.examination_id', '=', 'e.examination_id');
-                      //->where('et.teacher_id', '=', $teacherId);
-                  })
-                  ->where('aes.assign_exam_student_id', $assignExamStudentId)
-                  ->select([
-                    'aes.assign_exam_student_id',
-                    'aes.all_question_one_file_upload',
-                    'aes.is_result_publish',
-                    'aes.student_id',
-                    'ec.exam_template_type',
-                    'en.name as examination_name',
-                    'es.schedule_title',
-                    'c.title as course_name',
-                    'qps.name as question_paper_set',
-                    'u.full_name as student_name',
-                    'u.user_img as student_img',
-                    DB::raw('if(ecd.question_marks,ecd.question_marks*ecd.max_attempt_question,sum(COALESCE(eq.weightage))) as total_marks'),
-                    'ecd.max_attempt_question as total_question'
-                  ])
-                  ->first();
-                  //dd($examination_details);
-    $examination_question_groups = StudentExaminationModel::get_examination_question_group(12);
-    $examination_questions = StudentExaminationModel::prepare_examination_questions($examination_details->student_id,$assignExamStudentId);
-    $this->data['examination_details'] = $examination_details;
-    $this->data['examination_id'] = $assignExamStudentId;
-    return view(view_teacher.'.evaluation.marking',$this->data);
   }
 }
