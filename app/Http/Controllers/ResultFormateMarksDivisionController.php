@@ -87,7 +87,7 @@ class ResultFormateMarksDivisionController extends Controller
 		} else {
 			$this->data = [];
 			$formHtml = view(view_admin.'.result_formate_marks_division.form', $this->data)->render();
-			return \Response::json(['html'=>$formHtml, 'action'=>route('result_formate_marks_division.create', $hid)]);
+			return \Response::json(['html'=>$formHtml, 'action'=>route('result_formate_marks_division.create',$hid)]);
 		}
 	}
 
