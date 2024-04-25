@@ -221,7 +221,17 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/create','MasterSetupController@create')->name('master_setup.create');
             Route::any('/edit/{id}','MasterSetupController@update')->name('master_setup.update');
             Route::any('/delete/{id}','MasterSetupController@delete')->name('master_setup.delete');
+            Route::any('/details/{hid}/{id}','MasterSetupController@details')->name('master_setup.details');
             Route::post('/change-status','MasterSetupController@change_status')->name('master_setup.change_status');
+        });
+
+        /*==== Result Formate Header ===*/
+        Route::prefix('result-formate-marks-division')->group(function (){
+            Route::any('/','ResultFormateMarksDivisionController@index')->name('result_formate_marks_division.index');
+            Route::any('/create/{$hid}','ResultFormateMarksDivisionController@create')->name('result_formate_marks_division.create');
+            Route::any('/edit/{id}','ResultFormateMarksDivisionController@update')->name('result_formate_marks_division.update');
+            Route::any('/delete/{id}','ResultFormateMarksDivisionController@delete')->name('result_formate_marks_division.delete');
+            Route::post('/change-status','ResultFormateMarksDivisionController@change_status')->name('result_formate_marks_division.change_status');
         });
 
 

@@ -22,7 +22,7 @@
 @endif
 <div class="row">
 <div class="nav-align-left mb-4">
-  <ul class="nav nav-pills me-4" role="tablist" style="width:20%">
+  <ul class="nav nav-pills me-2" role="tablist" style="width:20%">
     @foreach($headers as $key => $header)
       @if($header->code == "examination" && permissionCheck(['master_setup_examination','All Permission']) || $header->code == "question_difficulty" && permissionCheck(['master_setup_question_difficulty','All Permission']) || $header->code == "question_categories" && permissionCheck(['master_setup_question_categories','All Permission']) || $header->code == "gender" && permissionCheck(['master_setup_gender','All Permission']) || $header->code == "section" && permissionCheck(['master_setup_section','All Permission']) || $header->code == "question_type" && permissionCheck(['master_setup_question_type','All Permission']) || $header->code == "holiday_type" && !permissionCheck(['master_setup_holiday_type','All Permission']) || $header->code == "degree_type" && permissionCheck(['master_setup_degree_type','All Permission']) || $header->code == "specialization" && permissionCheck(['master_setup_specialization','All Permission']) || $header->code == "course_type" && 
       permissionCheck(['master_setup_specialization','All Permission']) || $header->code == "award" && 

@@ -1131,7 +1131,9 @@ return [
     "Error_msg" => "Some error occurred! Please try again",
     "update_success_msg" => "Record has been updated successfully",
     "add_success_msg" => "Record has been added successfully",
-    
+    "marks_division" => "Marks Division",
+    "marks_from" => "Marks From",
+    "marks_to" => "Marks To",
     
      
      

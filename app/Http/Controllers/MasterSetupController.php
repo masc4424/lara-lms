@@ -60,18 +60,19 @@ class MasterSetupController extends Controller
           } else {
             $examinations = [];
           }
-          
         }
-        
 
         //$examinations = [''];
           return DataTables::of($examinations)
           ->addIndexColumn()
-          ->addColumn('action', function($row) use($primary_key, $master_setup,$header_code){
+          ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code){
             $btn = '<div class="d-inline-block">
               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-              <div class="dropdown-menu dropdown-menu-end m-0">
-                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+              <div class="dropdown-menu dropdown-menu-end m-0">';
+              if($master_setup->has_details=='y') {
+                $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
+              }
+              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
                 if($header_code!='omp'){
                   $btn .='<div class="dropdown-divider"></div>
                 <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
@@ -205,6 +206,24 @@ class MasterSetupController extends Controller
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
 		}
 	}
+
+  /**
+   * Master Setup Details
+   * 
+   * @param  \Illuminate\Http\Request  $request
+   * @return json response
+  */
+
+  public function details(Request $request, $hid, $id)
+  {
+    $master_setup = DB::table('master_setup_header')->where('id',$hid)->first();
+    $model_name = $master_setup->model_name;
+    $primary_key = app("App\\".$model_name)->getKeyName();
+    $master_setup_details = app("App\\".$model_name)::where($primary_key,$id)->first();
+    $this->data['master_setup'] = $master_setup;
+    $this->data['master_setup_details'] = $master_setup_details;
+    return view(view_admin.'.master_setup.'.$master_setup->code, $this->data);
+  }
 
   /**
    * Change Status : Active / Inactive
