@@ -1069,6 +1069,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('result_process')->group(function (){
             Route::any('/','ResultProcessController@index')->name('result_process.index');
+            Route::any('/process','ResultProcessController@process')->name('result_process.process');
         });
 
         Route::prefix('manual_result_entry')->group(function (){
@@ -1088,8 +1089,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/','ScheduleResultTemplateController@index')->name('schedule_result_template.index');
             Route::any('/update','ScheduleResultTemplateController@update')->name('schedule_result_template.update');
         });
-        
-        /*************************** Venue End ****************************/
+
+        Route::prefix('result-template')->group(function (){
+            Route::any('/template','ResultTemplateController@index')->name('result_template');
+            Route::any('/create','ResultTemplateController@create')->name('result_template.create');
+            Route::post('/change-status','UserController@change_status')->name('result_template.change_status');
+        });
         
 
         require_once('admin_main.php');
