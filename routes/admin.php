@@ -1065,6 +1065,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::any('/individual_marksheet_print','StudentMarksheetPrintController@individual_marksheet_print')->name('student_marksheet_print.individual_marksheet_print');
 
+
+        Route::any('/program_list_by_schedule/{id}','StudentMarksheetPrintController@program_list_by_schedule')->name('student_marksheet_print.program_list_by_schedule');
+
+
         });
 
         Route::prefix('result_process')->group(function (){

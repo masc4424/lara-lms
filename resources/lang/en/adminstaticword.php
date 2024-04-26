@@ -1135,7 +1135,8 @@ return [
     "marks_from" => "Marks From",
     "marks_to" => "Marks To",
     "Processed"=>"Processed",
-    "Matrix"=>"Matrix"
+    "Matrix"=>"Matrix",
+    "wise"=>"wise"
     
      
      
