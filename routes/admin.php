@@ -710,6 +710,20 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('routine.join_online_class');
         });
 
+
+        Route::prefix('exam-routine')->group(function (){
+            Route::any('/', 'ExamRoutineController@index')->name('exam_routine.index');
+        });
+
+
+        Route::prefix('sheet-matrix')->group(function (){
+            Route::any('/', 'SheetMatrixController@index')->name('sheet_matrix.index');
+            Route::any('/create', 'SheetMatrixController@create')->name('sheet_matrix.create');
+            Route::any('/edit', 'SheetMatrixController@edit')->name('sheet_matrix.edit');
+            Route::any('/statusChange', 'SheetMatrixController@statusChange')->name('sheet_matrix.statusChange');
+            Route::any('/delete', 'SheetMatrixController@delete')->name('sheet_matrix.delete');
+        });
+
         /* OMP Setup*/
         Route::prefix('omp')->group(function (){
             Route::any('/', 'OmpController@index')->name('omp.index');
@@ -1069,7 +1083,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('result_process')->group(function (){
             Route::any('/','ResultProcessController@index')->name('result_process.index');
-            Route::any('/process','ResultProcessController@process')->name('result_process.process');
+            Route::any('/process/{var_examination_schedule_id}','ResultProcessController@process')->name('result_process.process');
         });
 
         Route::prefix('manual_result_entry')->group(function (){
@@ -1093,6 +1107,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('result-template')->group(function (){
             Route::any('/template','ResultTemplateController@index')->name('result_template');
             Route::any('/create','ResultTemplateController@create')->name('result_template.create');
+            Route::any('/edit/{id}','ResultTemplateController@edit')->name('result_template.edit');
             Route::post('/change-status','UserController@change_status')->name('result_template.change_status');
         });
         

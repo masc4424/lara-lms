@@ -254,7 +254,7 @@
 
   <!-- User -->
   @if(permissionCheck(['question.index','library','exam_template','exam_setup','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -306,7 +306,7 @@
 
 
       @if(permissionCheck(['exam_template','All Permission']))
-      <li class="menu-item {{ Nav::hasSegment(['exam-schedule','venue','exam_venue','student_venue','venue_foil','schedule-exam-setup','generate_admit_card','admit_card_print','attendance_sheet_print','schedule-exam-setup','schedule_details_wise_paper_list','student_marksheet_print'], 1, 'active open') }}">
+      <li class="menu-item {{ Nav::hasSegment(['exam-schedule','venue','exam_venue','student_venue','venue_foil','schedule-exam-setup','generate_admit_card','admit_card_print','attendance_sheet_print','schedule-exam-setup','schedule_details_wise_paper_list','student_marksheet_print','exam-routine','sheet-matrix'], 1, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Pre-Examination</div>
         </a>
@@ -355,14 +355,14 @@
             </a>
           </li>
 
-          <li class="menu-item {{ Nav::hasSegment('examinations_routine') }}">
-            <a href="#" class="menu-link">
+          <li class="menu-item {{ Nav::hasSegment('exam-routine') }}">
+            <a href="{{route('exam_routine.index')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Routine') }}</div>
             </a>
           </li>
 
-          <li class="menu-item {{ Nav::hasSegment('sheet_matrix') }}">
-            <a href="#" class="menu-link">
+          <li class="menu-item {{ Nav::hasSegment('sheet-matrix') }}">
+            <a href="{{route('sheet_matrix.index')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Matrix') }}">{{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Matrix') }}</div>
             </a>
           </li>
@@ -404,7 +404,7 @@
       <!-- Post Exam -->
 
       @if(permissionCheck(['exam_template','All Permission']))
-      <li class="menu-item  {{ Nav::hasSegment(['schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process'], 1, 'active open')  }}">
+      <li class="menu-item  {{ Nav::hasSegment(['schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','result-template'], 1, 'active open')  }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Post-Examination</div>
         </a>
@@ -437,7 +437,7 @@
           </li>
 
 
-          <li class="menu-item ">
+          <li class="menu-item {{ Nav::hasSegment(['result-template'], 1) }}">
             <a href="{{route('result_template')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Result') }} {{__('adminstaticword.Templates') }}">{{ __('adminstaticword.Result') }} {{__('adminstaticword.Templates') }}</div>
             </a>
