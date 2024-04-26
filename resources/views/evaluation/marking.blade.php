@@ -25,6 +25,23 @@
 .slick-slider .slick-slide {
   padding: 0 73px 0 10px;
 }
+#pdf-canvas, #drawing-canvas {
+    position: absolute;
+    left: 0;
+    top: 50px;
+    /* border: 1px solid black; */
+}
+#pdf-canvas, #drawing-canvas {
+    left: 0;
+    top: 50px;
+    /* border: 1px solid black; */
+}
+#tools {
+    top: 0;
+    right: 0;
+    background: white;
+    padding: 10px;
+}
 </style>
 @endsection
 @section('body')
@@ -49,15 +66,28 @@
 <div class="row g-2">
   <div class="col-md-8">
     <div class="card">
-      <div class="card-header w-px-300">
-        <select id="sort_by" name="sort_by" class="form-select select2 announcement_search">
-          <option value="sr" selected>Student Response</option>
-          <option value="as">Answer Script</option>
-        </select>
+      <div class="card-header  d-flex justify-content-between">
+        <div class="card-title">
+          <select id="sort_by" name="sort_by" class="form-select select2 announcement_search">
+            <option value="sr" selected>Student Response</option>
+            <option value="as">Answer Script</option>
+          </select>
+        </div>
+        <div class="dropdown">
+          <div id="tools" class="d-flex">
+            <div class="btn-group" role="group" aria-label="Basic example">
+              <button type="button" class="btn btn-primary btn-sm waves-effect waves-light" onclick="setDrawMode()">Draw</button>
+              <button type="button" class="btn btn-secondary btn-sm waves-effect waves-light" onclick="setTextMode()">Text</button>
+            </div>
+            <input type="color" class="form-control w-px-75 h-px-30 ms-3" id="colorPicker" onchange="changeColor(this.value)" value="#000000">
+          </div>
+        </div>
       </div>
       <div class="card-body">
+        <canvas id="pdf-canvas" style="width:100%; height:auto; margin-top:60px"></canvas>
+        <canvas id="drawing-canvas"></canvas>
         @if($exam_summary->all_question_one_file_upload)
-        <div class="border p-2">
+        <!-- <div class="border p-2">
           <iframe
           src="{{AWS_PATH_SHOW}}/{{$exam_summary->all_question_one_file_upload}}#toolbar=0&navpanes=0&scrollbar=0"
           frameBorder="0"
@@ -65,7 +95,7 @@
           height="320px"
           width="100%"> 
           </iframe>
-        </div>
+        </div> -->
         @endif
       </div>
     </div>
@@ -210,5 +240,10 @@
 </div>
 @endsection
 @section('scripts')
+<script>
+  var pdfURL = '{{AWS_PATH_SHOW}}/student_ans_files/S1681706529481.pdf';
+</script>
+<script src='{{asset(theme."assets/page/common/fabric.min.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/app.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/evaluation.js?v=".time())}}'></script>
 @endsection
