@@ -82,7 +82,7 @@ var page = "{{ $title }}",
     ajaxUrl = "{{ $route_list }}",
     ajaxUpdateStatusUrl = "",
     ajaxUrlAccountRole = "";
-
+    initCkeditor('description',285);
 
 
 </script>
