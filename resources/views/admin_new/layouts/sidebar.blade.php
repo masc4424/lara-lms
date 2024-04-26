@@ -424,7 +424,7 @@
 
 
           <li class="menu-item ">
-            <a href="#" class="menu-link">
+            <a href="{{route('result_template')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Result') }} {{__('adminstaticword.Templates') }}">{{ __('adminstaticword.Result') }} {{__('adminstaticword.Templates') }}</div>
             </a>
           </li>

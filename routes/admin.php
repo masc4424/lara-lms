@@ -1062,14 +1062,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/scheduleExamOthersMarksEntry','ManualResultEntryController@scheduleExamOthersMarksEntry')->name('manual_result_entry.scheduleExamOthersMarksEntry');
         });
 
-        Route::prefix('result')->group(function (){
-            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
-            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
-            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
-            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
-            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
-            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
-            Route::any('/','ManualResultEntryController@index')->name('manual_result_entry.index');
+        Route::prefix('result-template')->group(function (){
+            Route::any('/template','ResultTemplateController@index')->name('result_template');
+            Route::any('/create','ResultTemplateController@create')->name('result_template.create');
+            Route::post('/change-status','UserController@change_status')->name('result_template.change_status');
         });
         
         /*************************** Venue End ****************************/
