@@ -32,15 +32,15 @@
         <div class="card-body">
           
           <div class="row">
-            <div class="col-md-4">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Template') }}  <span class="text-danger">*</span></label>
                 <input type="text" id="name" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Template') }}" name="name"  />
               </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Template') }}  <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Template') }} {{ __('adminstaticword.Formate') }} <span class="text-danger">*</span></label>
                 <select id="result_formate_header_id" name="result_formate_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select" required>
                   <option value="">Select</option>
                   @foreach($template_header as  $val)
@@ -52,7 +52,7 @@
 
           </div>
 
-          <div class="col-md-8">
+          <div class="col-md-12">
             <div class="form-group mb-3">
               <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
               <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="description" id="description" maxlength="150"></textarea>

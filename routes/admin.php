@@ -1093,6 +1093,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('result-template')->group(function (){
             Route::any('/template','ResultTemplateController@index')->name('result_template');
             Route::any('/create','ResultTemplateController@create')->name('result_template.create');
+            Route::any('/edit/{id}','ResultTemplateController@edit')->name('result_template.edit');
             Route::post('/change-status','UserController@change_status')->name('result_template.change_status');
         });
         
