@@ -42,7 +42,7 @@ class ScheduleResultTemplateController extends Controller
 				return DataTables::of($results)
 					->addIndexColumn()
 					->addColumn('action', function($row){
-							$btn = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("result_formate_marks_division.update",$row->examination_schedule_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.marks_division').' ('.$row->schedule_title.')"><i class="text-primary ti ti-pencil"></i></a>';
+							$btn = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("schedule_result_template.update",[$row->examination_schedule_id,$row->university_program_id,$row->program_id]).'" data-title="'.__('adminstaticword.Result').' '.__('adminstaticword.Template').'"><i class="text-primary ti ti-link"></i></a>';
 						return $btn;
 					})
 					->rawColumns(['action'])
@@ -60,64 +60,17 @@ class ScheduleResultTemplateController extends Controller
 	}
 
 	/**
-   * Result Formate Marks Division Create
-   * @param  \Illuminate\Http\Request  $request
-   * @return json response
-  */
-	public function create(Request $request, $hid)
-	{
-		if($request->isMethod('post')) {
-			$rule  =  array(
-				'marks_from' => 'required',
-				'marks_to' => 'required',
-				'name' => 'required',
-			);
-			$validator = Validator::make($request->all(),$rule);
-			if($validator->fails()) {
-				return \Response::json(['errors'=>$validator->errors()]);
-			} else {
-				DB::beginTransaction();
-				try {
-					$input = array(
-						'result_formate_header_id'	=> $hid,
-						'marks_from'  							=> $request->marks_from,
-						'marks_to' 									=> $request->marks_to,
-						'name' 											=> $request->name,
-						'credit' 										=> $request->credit,
-						'updated_by'								=> Auth::User()->id,
-						'client_id'									=> Auth::User()->client_id
-					);
-					$data = ResultFormateMarksDivision::create($input);
-					$data->save();
-					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.marks_division')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.marks_division')])]);
-				}
-				catch(Exception $e) {
-					DB::rollback(); 
-					return back();
-				}
-			}
-		} else {
-			$this->data = [];
-			$formHtml = view(view_admin.'.result_formate_marks_division.form', $this->data)->render();
-			return \Response::json(['html'=>$formHtml, 'action'=>route('result_formate_marks_division.create',$hid)]);
-		}
-	}
-
-	/**
    * Term Update
    * 
    * @param  \Illuminate\Http\Request  $request
    * @return json response
    */
 
-	public function update(Request $request, $id)
+	public function update(Request $request, $esid, $upid, $pid)
 	{
 		if($request->isMethod('post')) {
 			$rule  =  array(
-				'marks_from' => 'required',
-				'marks_to' => 'required',
-				'name' => 'required',
+				'result_template_id' => 'required'
 			);
 			$validator = Validator::make($request->all(),$rule);
 			if($validator->fails()) {
@@ -125,17 +78,32 @@ class ScheduleResultTemplateController extends Controller
 			} else {
 				DB::beginTransaction();
 				try {
-					$input = array(
-						'marks_from'  => $request->marks_from,
-						'marks_to' 		=> $request->marks_to,
-						'name' 				=> $request->name,
-						'credit' 			=> $request->credit,
+					$schedule_result_template_object = DB::table('adm_schedule_result_template')
+																				->where('examination_schedule_id', $esid)
+																				->where('university_program_id', $upid)
+																				->where('program_id',$pid);
+					$unpdate_inputs = [
+						'result_template_id' => $request->result_template_id,
+						'updated_by' => Auth::User()->id
+					];
+					$insert_inputs = array(
+						'examination_schedule_id'  => $esid,
+						'university_program_id' 		=> $upid,
+						'program_id' 				=> $pid,
+						'result_template_id' => $request->result_template_id,
 						'client_id'		=> Auth::User()->client_id,
-						'updated_by'	=> Auth::User()->id,
+						'created_by'	=> Auth::User()->id,
 					);
-					ResultFormateMarksDivision::where('result_formate_marks_divition_id',$id)->update($input);
+					if($schedule_result_template_object->exists())
+					{
+						$schedule_result_template_object->update($unpdate_inputs);
+					}
+					else
+					{
+						DB::table('adm_schedule_result_template')->insert($insert_inputs);
+					}
 					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.marks_division')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.marks_division')])]);
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=> 'Schedule Result Template']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=> 'Template'])]);
 				}
 				catch(Exception $e) {
 					DB::rollback(); 
@@ -143,63 +111,17 @@ class ScheduleResultTemplateController extends Controller
 				}
 			}
 		} else {
-			$this->data['row'] = ResultFormateMarksDivision::findOrFail($id);
-			$formHtml = view(view_admin.'.result_formate_marks_division.form', $this->data)->render();
-			return \Response::json(['html'=>$formHtml, 'action'=>route('result_formate_marks_division.update',$id)]);
+			$schedule_result_template = DB::table('adm_schedule_result_template')
+																		->where('examination_schedule_id', $esid)
+																		->where('university_program_id', $upid)
+																		->where('program_id',$pid)
+																		->first();
+			$this->data['row'] = $schedule_result_template;
+			$this->data['result_templates'] = DB::table('adm_result_template')
+																					->where('client_id', Auth::User()->client_id)
+																					->get(['result_template_id','name']);
+			$formHtml = view(view_admin.'.schedule_result_template.form', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('schedule_result_template.update',[$esid, $upid, $pid])]);
 		}
-	}
-
-	/**
-   * Change Status : Active / Inactive
-   * @param Request
-   * @return JSON [success]
-   */
-  public function change_status(Request $request)
-  {
-    if($request->ajax()) {
-      $validator = Validator::make($request->all(), [
-          'id' => 'required',
-          'status' => 'required',
-      ]);
-      if($validator->fails()) {
-          return response()->json(['error' => trans('flash.UpdateError')]);
-      } else {
-          DB::beginTransaction();
-          try {
-              $data = ResultFormateMarksDivision::findOrFail($request->id);
-              $data->is_active = $request->status;
-              $data->save();
-              DB::commit();
-							$status_change = ['module'=>__('adminstaticword.marks_division'),'title'=>$data->name];
-              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
-          }   
-          catch(Exception $e) {   
-              DB::rollback(); 
-              return back();
-          }
-      }
-    }
-  }
-
-	/**
-   * Delete
-   * @param Request
-   * @return JSON [success]
-   */
-  public function delete(Request $request, $id)
-  {
-    if($request->ajax()) {
-      DB::beginTransaction();
-			try {
-					$data = ResultFormateMarksDivision::findOrFail($id);
-					$data->delete();
-					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.marks_division')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'Marks'])]);
-			}   
-			catch(Exception $e) {   
-					DB::rollback(); 
-					return back();
-			}
-    }
 	}
 }

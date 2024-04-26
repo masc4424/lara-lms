@@ -1084,7 +1084,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('schedule-result-template')->group(function (){
             Route::any('/','ScheduleResultTemplateController@index')->name('schedule_result_template.index');
-            Route::any('/update','ScheduleResultTemplateController@update')->name('schedule_result_template.update');
+            Route::any('/update/{esid}/{upid}/{pid}','ScheduleResultTemplateController@update')->name('schedule_result_template.update');
         });
         
         /*************************** Venue End ****************************/
