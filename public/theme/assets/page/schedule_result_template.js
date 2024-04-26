@@ -13,7 +13,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'schedule_title', name: 'schedule_title', width: '20%', visible:false},
+        {data: 'schedule_title', name: 'schedule_title', width: '20%'},
         {data: 'university_program_name', name: 'university_program_name', width: '20%'},
         {data: 'program_name', name: 'program_name', width: '20%'},
         {data: 'result_template_name', name: 'result_template_name', width: '20%'},
