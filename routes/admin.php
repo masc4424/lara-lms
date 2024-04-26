@@ -718,10 +718,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('sheet-matrix')->group(function (){
             Route::any('/', 'SheetMatrixController@index')->name('sheet_matrix.index');
-            Route::any('/create', 'SheetMatrixController@create')->name('sheet_matrix.create');
-            Route::any('/edit', 'SheetMatrixController@edit')->name('sheet_matrix.edit');
-            Route::any('/statusChange', 'SheetMatrixController@statusChange')->name('sheet_matrix.statusChange');
-            Route::any('/delete', 'SheetMatrixController@delete')->name('sheet_matrix.delete');
+            Route::any('/create/{id}', 'SheetMatrixController@create')->name('sheet_matrix.create');
+            Route::any('/view-sheet-matrix/{id}','SheetMatrixController@sheetMatrixView')->name('sheet_matrix.view');
         });
 
         /* OMP Setup*/
@@ -1078,6 +1076,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('/','StudentMarksheetPrintController@index')->name('student_marksheet_print.index');
 
         Route::any('/individual_marksheet_print','StudentMarksheetPrintController@individual_marksheet_print')->name('student_marksheet_print.individual_marksheet_print');
+
+
+        Route::any('/program_list_by_schedule/{id}','StudentMarksheetPrintController@program_list_by_schedule')->name('student_marksheet_print.program_list_by_schedule');
+
 
         });
 
