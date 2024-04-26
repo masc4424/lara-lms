@@ -390,7 +390,7 @@
       <!-- Post Exam -->
 
       @if(permissionCheck(['exam_template','All Permission']))
-      <li class="menu-item  {{ Nav::hasSegment(['schedule-exam-setup','schedule-exam-marks','present-student-list'], 1, 'active open')  }}">
+      <li class="menu-item  {{ Nav::hasSegment(['schedule-exam-setup','schedule-exam-marks','present-student-list','student_marksheet_print'], 1, 'active open')  }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Post-Examination</div>
         </a>
@@ -429,17 +429,25 @@
             </a>
           </li>
 
-          <li class="menu-item ">
-            <a href="#" class="menu-link">
+          <li class="menu-item {{ Nav::hasSegment(['result_process'], 1) }}">
+            <a href="{{route('result_process.index')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Result') }} {{__('adminstaticword.Process') }}">{{ __('adminstaticword.Result') }} {{__('adminstaticword.Process') }}</div>
             </a>
           </li>
 
-          <li class="menu-item ">
+          <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1) }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
               <div data-i18n="Exam">Print</div>
             </a>
             <ul class="menu-sub">
+
+
+              <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1) }}" >
+                <a href="{{route('student_marksheet_print.index')}}" class="menu-link">
+                  <div data-i18n="{{ __('adminstaticword.Marks') }}">{{ __('adminstaticword.Marks') }} </div>
+                </a>
+              </li>
+
                 
             </ul>
           </li>  
