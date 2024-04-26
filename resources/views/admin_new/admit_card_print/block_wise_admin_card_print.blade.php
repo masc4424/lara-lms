@@ -6,7 +6,7 @@
 
 <div class="card mt-4">
   <div class=" row light-style">
-    <div class="col-md-3 text-center">
+    <div class="col-md-3 col-xs-3 col-sm-3 text-center">
       <div class="card-body p-0 pt-4">
         <div class="user-profile-header mt-4 mb-4">
           <div class="flex-shrink-0 mt-4 mx-sm-0 mx-auto ">
@@ -16,10 +16,10 @@
                     
       </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-md-6 col-xs-6 col-sm-6">
       <div class="app-academy-md-5 card-body d-flex  flex-column ">
        <div class="flex-grow-1 mt-3 mt-sm-1">
-          <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start mx-5 flex-md-row flex-column gap-4">
+          <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start  flex-md-row flex-column gap-4">
             <div class="user-profile-info">
               <h4 class="text-center">Adamas Tech School</h4>
 
@@ -34,11 +34,11 @@
         
       </div>
     </div>
-    <div class="col-md-3"></div>
+    <div class="col-md-3 col-xs-3 col-sm-3"></div>
   </div>
 
   <div class=" row">
-    <div class="col-md-8">
+    <div class="col-md-8  col-xs-8 col-sm-8">
       <table class="table ms-4">
               <tbody>
               <tr>
@@ -59,7 +59,8 @@
               </tbody>
             </table>
     </div>
-    <div class="col-md-4"><div class="flex-shrink-0 mt-n2 mx-sm-0 mx-auto ms-sm-4">
+    <div class="col-md-4  col-xs-4 col-sm-4">
+      <div class="flex-shrink-0 mt-n2 mx-sm-0 mx-auto ms-sm-4">
                         <img src="{{ asset('images/logo/Login_screen_background_image_1.png') }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" data-app-light-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" data-app-dark-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" style="width:150px;">
                       </div></div>
 
