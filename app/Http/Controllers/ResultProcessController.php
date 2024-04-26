@@ -100,9 +100,9 @@ class ResultProcessController extends Controller
 
         DB::select('call schedulTotalMarksCal('.$var_examination_schedule_id.')');
 
-        Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
+        Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Result').''.__('adminstaticword.Process')]));
         Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
-        return redirect()->route('user.index');
+        return redirect()->route('result_process.process');
 
 
 
