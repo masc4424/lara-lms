@@ -60,8 +60,34 @@ use App\RoleModel;
 class ResultProcessController extends Controller
 {
   public function index(Request $request)
-  {
-    $this->data['title'] = __('adminstaticword.Result').' '.__('adminstaticword.Templates');
-    return view(view_admin.'.result_process.index',$this->data);      
-  } 
+  { 
+    if($request->ajax())
+    {
+      $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
+                                           ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
+                                           ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
+                                           ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
+                                           ->selectRaw('4 as prcess_student,2 as in_process_student,1 as process_for_faild,10 as total_student');
+
+      //$result =  DB::select($sql);
+        //dd($result);
+        return DataTables::of($exam_schedules)
+        ->addIndexColumn()
+        ->addColumn('action', function($row){
+              $btn = '<a href="'.route('student_marksheet_print.marksheet_print',[$row->examination_schedule_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance">Process</a>';
+          return $btn;
+        })
+        ->rawColumns(['action'])
+        ->make(true);
+      }
+      else
+      {
+        $this->data['schedule_list'] = ExamScheduleModel::all();
+        $this->data['order'] =  0;
+        return view(view_admin.'.result_process.index',$this->data);
+      }
+  }
+
+  
+
 }
