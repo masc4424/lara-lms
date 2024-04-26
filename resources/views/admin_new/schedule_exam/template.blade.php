@@ -291,7 +291,7 @@ var route_exam_config = '{!! $exam_config_ajax_url !!}';
 $('.online_off_line_exam').on('change',function(){
 
 	var online_off_line_exam = $(this).val();
-
+	/*
 	if(online_off_line_exam == 'off')
 	{
 		$('.online_off_line').hide();
@@ -300,7 +300,7 @@ $('.online_off_line_exam').on('change',function(){
 	{
 		$('.online_off_line').show();
 	}
-
+	*/
 	getConfigurationData();
 	
 });
@@ -313,7 +313,7 @@ function offlinehideShow()
 
 	console.log(online_off_line_exam);
 
-
+/*
 	if(online_off_line_exam == 'off')
 	{
 		$('.online_off_line').hide();
@@ -322,6 +322,7 @@ function offlinehideShow()
 	{
 		$('.online_off_line').show();
 	}
+	*
 
 }
 
