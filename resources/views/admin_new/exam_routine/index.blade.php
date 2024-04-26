@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.Routine'))
+@section('title', __('adminstaticword.Examination').' '. __('adminstaticword.Routine'))
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
 @endsection
@@ -39,8 +39,8 @@
 <div class="row g-2">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Program">
-        <option value="">Program</option>
+      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Examination Shedule">
+        <option value="">Examination Shedule</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}">{{$program->name}}</option>
         @endforeach
@@ -49,9 +49,9 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course">
+      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Program">
 
-        <option value="">Course</option>
+        <option value="">Program</option>
 
         @foreach($courses as $key=>$value)
 
@@ -63,8 +63,8 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="section" name="section" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Section" >
-        <option value="">Section</option>
+      <select id="section" name="section" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Department" >
+        <option value="">Department</option>
 
         @foreach($sections as $key=>$value)
         
@@ -77,14 +77,26 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Teacher">
-        <option value="">Teacher</option>
+      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Semester">
+        <option value="">Semester</option>
         @foreach($teachers as $teacher)
         <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>
         @endforeach
       </select>
     </div>
   </div>
+
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Venue">
+        <option value="">Venue</option>
+        @foreach($teachers as $teacher)
+        <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+
 </div>
 
 <div class="card app-calendar-wrapper">
@@ -95,7 +107,7 @@
         <div class="d-grid">
 
           @if(permissionCheck(['routine.create']))
-          <a class="btn btn-primary btn-toggle-sidebar" href="{{route('routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
+          <a class="btn btn-primary btn-toggle-sidebar" href="{{route('exam_routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Auto')}} {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
           @endif
           
           <!-- <button class="btn btn-primary btn-toggle-sidebar" data-bs-toggle="offcanvas" data-bs-target="#addEventSidebar" aria-controls="addEventSidebar">
@@ -104,57 +116,7 @@
           </button> -->
         </div>
       </div>
-      <div class="p-3">
-        <!-- inline calendar (flatpicker) -->
-        <div class="inline-calendar"></div>
-
-        <hr class="container-m-nx mb-4 mt-3" />
-
-        <!-- Filter -->
-        <div class="mb-3 ms-3">
-          <small class="text-small text-muted text-uppercase align-middle">Filter</small>
-        </div>
-
-        <div class="form-check mb-2 ms-3">
-          <input
-            class="form-check-input select-all"
-            type="checkbox"
-            id="selectAll"
-            data-value="all"
-            checked />
-          <label class="form-check-label" for="selectAll">View All</label>
-        </div>
-
-        <div class="app-calendar-events-filter ms-3">
-          <div class="form-check form-check-warning mb-2">
-            <input
-              class="form-check-input input-filter"
-              type="checkbox"
-              id="select-onlineclasses"
-              data-value="on_classes"
-              checked />
-            <label class="form-check-label" for="select-classes">Online Class</label>
-          </div>
-          <div class="form-check mb-2">
-            <input
-              class="form-check-input input-filter"
-              type="checkbox"
-              id="select-offlineclasses"
-              data-value="off_classes"
-              checked />
-            <label class="form-check-label" for="select-classes">Offline Class</label>
-          </div>
-          <div class="form-check form-check-success mb-2">
-            <input
-              class="form-check-input input-filter"
-              type="checkbox"
-              id="select-onlineclasses"
-              data-value="on_exam"
-              checked />
-            <label class="form-check-label" for="select-classes">Examination</label>
-          </div>
-        </div>
-      </div>
+    
     </div>
     <!-- /Calendar Sidebar -->
 
@@ -499,5 +461,5 @@ let events = [];
 //   }
 // ]
 </script>
-<script src='{{asset(theme."assets/page/calendar.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/exam_calendar.js?v=".time())}}'></script>
 @endsection

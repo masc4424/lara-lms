@@ -713,6 +713,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('exam-routine')->group(function (){
             Route::any('/', 'ExamRoutineController@index')->name('exam_routine.index');
+            Route::any('/create', 'ExamRoutineController@create')->name('exam_routine.create');
+            Route::any('/fetch-events', 'RoutineController@fetch_events')->name('exam_routine.fetch_events');
         });
 
 

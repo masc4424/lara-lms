@@ -277,7 +277,7 @@ $('.online_off_line_exam').on('change',function(){
 
 	var online_off_line_exam = $(this).val();
 
-	console.log(online_off_line_exam);
+	/*console.log(online_off_line_exam);
 
 	if(online_off_line_exam == 'off')
 	{
@@ -286,7 +286,7 @@ $('.online_off_line_exam').on('change',function(){
 	else
 	{
 		$('.online_off_line').show();
-	}
+	}*/
 
 	getConfigurationData();
 	
@@ -298,7 +298,7 @@ function offlinehideShow()
 
 	var online_off_line_exam = $('input[name="exam_method"]:checked').val();
 
-	console.log(123);
+	/*console.log(123);
 
 
 	if(online_off_line_exam == 'off')
@@ -308,7 +308,7 @@ function offlinehideShow()
 	else
 	{
 		$('.online_off_line').show();
-	}
+	}*/
 
 }
 
