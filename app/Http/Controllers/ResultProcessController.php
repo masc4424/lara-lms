@@ -74,7 +74,7 @@ class ResultProcessController extends Controller
         return DataTables::of($exam_schedules)
         ->addIndexColumn()
         ->addColumn('action', function($row){
-              $btn = '<a href="'.route('student_marksheet_print.marksheet_print',[$row->examination_schedule_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance">Process</a>';
+              $btn = '<a href="'.route('result_process.process',[$row->examination_schedule_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance">Process</a>';
           return $btn;
         })
         ->rawColumns(['action'])
@@ -86,6 +86,32 @@ class ResultProcessController extends Controller
         $this->data['order'] =  0;
         return view(view_admin.'.result_process.index',$this->data);
       }
+  }
+
+  public function process(Request $request,$var_examination_schedule_id)
+  {
+
+     try
+      {
+
+
+
+
+
+        DB::select('call schedulTotalMarksCal('.$var_examination_schedule_id.')');
+
+        Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
+        Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
+        return redirect()->route('user.index');
+
+
+
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+
   }
 
   

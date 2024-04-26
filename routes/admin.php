@@ -1069,6 +1069,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('result_process')->group(function (){
             Route::any('/','ResultProcessController@index')->name('result_process.index');
+            Route::any('/process','ResultProcessController@process')->name('result_process.process');
         });
 
         Route::prefix('manual_result_entry')->group(function (){
