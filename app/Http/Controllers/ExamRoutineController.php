@@ -66,37 +66,6 @@ class ExamRoutineController extends Controller
                           ->join('users as u', 'u.id', 'routine_head.user_id');
 
 
-
-                          if($request->programId)
-                          {
-                           
-                            $class_event =  $class_event->where('routine.program_id',$request->programId);
-
-                          }
-                          if($request->teacher)
-                          {
-
-                            $class_event =  $class_event->where('routine.user_id',$request->teacher);
-
-                          }
-                          if($request->course)
-                          {
-
-                            $class_event =  $class_event->where('routine.course_id',$request->course);
-
-                          }
-                          if($request->section)
-                          {
-                           
-                            $class_event =  $class_event->where('routine.section_id',$request->section);
-
-                          }
-                          // if(Auth::User()->user_type == 'c')
-                          // {
-                          //   $class_event =  $class_event->where('routine.user_id',Auth::User()->id);
-                          // }
-
-
                           $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
 
                           $class_event =  $class_event->selectRaw("
@@ -113,7 +82,7 @@ class ExamRoutineController extends Controller
                           courses.title as course_name,
                           section.name as section_name
                       ")
-                      //->limit(5)
+                    
                       ->get();
 
 
@@ -350,7 +319,7 @@ class ExamRoutineController extends Controller
     $this->data['route_list'] = route('routine.index');
     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
     //return view('admin.routine.create',$this->data);
-    return view(view_admin.'.routine.form',$this->data);
+    return view(view_admin.'.exam_routine.form',$this->data);
   }
 
 

@@ -272,14 +272,14 @@ $('.online_off_line_exam').on('change',function(){
 
 	var online_off_line_exam = $(this).val();
 
-	if(online_off_line_exam == 'off')
+	/*if(online_off_line_exam == 'off')
 	{
 		$('.online_off_line').hide();
 	}
 	else
 	{
 		$('.online_off_line').show();
-	}
+	}*/
 
 	getConfigurationData();
 	
@@ -293,7 +293,7 @@ function offlinehideShow()
 
 	console.log(online_off_line_exam);
 
-
+	/*
 	if(online_off_line_exam == 'off')
 	{
 		$('.online_off_line').hide();
@@ -301,7 +301,7 @@ function offlinehideShow()
 	else
 	{
 		$('.online_off_line').show();
-	}
+	}*/
 	
 }
 </script>
