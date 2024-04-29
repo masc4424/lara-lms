@@ -1,6 +1,15 @@
 @extends(view_admin.'/layouts.master')
 @section('title', __('adminstaticword.Courses'))
+
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('universityprogram.index')}}">{{__('adminstaticword.university_program')}}</a> 
+</li>
+
+@endsection
 @section('body')
+
+
 
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -27,7 +36,7 @@
       <h5 class="card-header">{{__('adminstaticword.Courses')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
 
-         <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
+         <a href="{{route('universityprogram.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
            
           data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
             <i class="ti ti-plus me-1"></i>  {{ __("adminstaticword.Assign") }} {{ __('adminstaticword.course') }}
@@ -46,14 +55,14 @@
 
      @php $j = 1; @endphp
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle1">      
-      <div class="accordion-item card">
+      <div class="accordion-item card active">
         <h2 class="accordion-header">
-          <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionStyle1-1" aria-expanded="false">
-            Assigned Course List
+          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle1-1" aria-expanded="false">
+            Assigned Course List <!-- collapsed -->
           </button>
         </h2>
 
-        <div id="accordionStyle1-1" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1" style="">
+        <div id="accordionStyle1-1" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle1" style="">
           <div class="accordion-body">
 
           @foreach($course_list as $course)

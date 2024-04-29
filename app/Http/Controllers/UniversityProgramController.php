@@ -104,6 +104,7 @@ class UniversityProgramController extends Controller
         return null;
       }        
     } else {
+      
       return view(view_admin.'.university_program.index');
     }
   }
