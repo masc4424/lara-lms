@@ -67,7 +67,7 @@
 
         <h2 class="accordion-header">
           <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionStyle1-1" aria-expanded="false">
-            Course List
+            Course List asdasdasdasd
           </button>
         </h2>
          
