@@ -29,6 +29,10 @@
   width: 120px;
 }
 
+.app-brand-img.footer img {
+  width: 270px;
+}
+
 /* ! For .layout-navbar-fixed added fix padding top tpo .layout-page */
 .layout-navbar-fixed .layout-wrapper:not(.layout-without-menu) .layout-page {
   padding-top: 64px !important;

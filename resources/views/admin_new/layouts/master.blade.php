@@ -599,10 +599,10 @@ $client_info = App\ClientModel::getPerInfo();
                 <div
                   class="footer-container d-flex align-items-center justify-content-between py-2 flex-md-row flex-column">
                   <div>
-                    {{ $cpy_txt }}
+                    Copyright © {{date('Y')}} {{$cpy_txt}}
                   </div>
-                  <div class="d-none d-lg-inline-block">
-                    {{ $project_title }} @if(Auth::user()->role != 2) (version {{ env('APP_VERSION') }}) @endif
+                  <div class="d-none d-lg-inline-block app-brand-img footer">
+                    <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
                   </div>
                 </div>
               </div>
