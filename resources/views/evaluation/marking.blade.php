@@ -181,8 +181,8 @@
                       <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
                     </div>
                     <div class="ms-2">
-                      <button type="button" class="btn btn-icon btn-label-primary waves-effect">
-                        <i class="ti ti-signature"></i>
+                      <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">
+                        <i class="ti ti-letter-q"></i>
                       </button>
                     </div>
                   </div>  
@@ -221,8 +221,8 @@
                   <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
                 </div>
                 <div class="ms-2">
-                  <button type="button" class="btn btn-icon btn-label-primary waves-effect">
-                    <i class="ti ti-signature"></i>
+                  <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">
+                    <i class="ti ti-letter-q"></i>
                   </button>
                 </div>
               </div>  

@@ -578,6 +578,12 @@ class AjaxController extends Controller
         
     }
 
+    public function getQuestion(Request $request,$question_id)
+    {
+        $this->data = QuestionModel::getInfo($question_id);
+        return \Response::json($this->data);
+    }
+
     public function viewQuestion(Request $request,$question_id=null)
     {
 

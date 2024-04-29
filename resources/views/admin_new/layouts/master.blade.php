@@ -119,7 +119,6 @@ $client_info = App\ClientModel::getPerInfo();
     </style>
     @yield('stylesheets')
   </head>
-
   <body>
     <!-- Layout wrapper -->
     <div class="layout-wrapper layout-content-navbar">
@@ -187,8 +186,8 @@ $client_info = App\ClientModel::getPerInfo();
                 @endphp
                 @if($roll)
                 <ul class="navbar-nav flex-row align-items-center roll-nav">
-                   <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                     Select Account & Role
+                    <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
+                      Select Account & Role
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
                     @php
@@ -210,7 +209,7 @@ $client_info = App\ClientModel::getPerInfo();
                               <li>
                                 <div class="dropdown-divider"></div>
                               </li>
-                             @endif
+                              @endif
                           @endif
                         @endforeach
                     </ul>
@@ -599,7 +598,7 @@ $client_info = App\ClientModel::getPerInfo();
                 <div
                   class="footer-container d-flex align-items-center justify-content-between py-2 flex-md-row flex-column">
                   <div>
-                    Copyright © {{date('Y')}} {{$cpy_txt}}
+                    Copyright © {{date('Y')}} {{$project_title}}
                   </div>
                   <div class="d-none d-lg-inline-block app-brand-img footer">
                     <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />

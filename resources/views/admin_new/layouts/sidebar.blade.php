@@ -424,11 +424,19 @@
             </a>
           </li>
 
+          <li class="menu-item {{ Nav::isRoute('examination.evaluation') }} {{ Nav::isRoute('examination.evaluation_details') }}">
+            <a href="{{route('examination.evaluation')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
+              <div data-i18n="{{ __('adminstaticword.Evaluation') }}">{{ __('adminstaticword.Evaluation') }}</div>
+            </a>
+          </li>
+
           <li class="menu-item {{ Nav::hasSegment(['exam-foil','present-student-list'], 2) }}" >
             <a href="{{route('schedule_exam_marks.examFoilList')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Result') }} {{__('adminstaticword.Entry') }}">{{ __('adminstaticword.Result') }} {{__('adminstaticword.Entry') }}</div>
             </a>
           </li>
+          
 
           <li class="menu-item {{ Nav::hasSegment(['manual_result_entry'], 1) }}" >
             <a href="{{route('manual_result_entry.index')}}" class="menu-link">

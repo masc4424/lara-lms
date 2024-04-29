@@ -1085,6 +1085,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         });
 
+        Route::prefix('evaluation')->group(function (){
+            Route::get('/','ExaminationEvaluationController@index')->name('examination.evaluation');
+            Route::get('/details/{id}','ExaminationEvaluationController@evaluation_details')->name('examination.evaluation_details');
+        });
+
         Route::prefix('result_process')->group(function (){
             Route::any('/','ResultProcessController@index')->name('result_process.index');
             Route::any('/process/{var_examination_schedule_id}','ResultProcessController@process')->name('result_process.process');
