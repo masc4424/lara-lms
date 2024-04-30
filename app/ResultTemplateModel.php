@@ -7,7 +7,7 @@ use Spatie\Translatable\HasTranslations;
 
 use DB;
 
-class ResulttemplateModel extends Model
+class ResultTemplateModel extends Model
 {
 
 	//use HasTranslations;
