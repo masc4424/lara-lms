@@ -59,7 +59,7 @@ class UniversityProgramController extends Controller
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
-                $name = '<a href="'.route('courseprogram.assign_course_list',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
+                $name = '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
                 return $name;
               })
               ->addColumn('action', function($row){
