@@ -29,7 +29,7 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="examination_schedule_application_id[]" value="'+full.examination_schedule_application_id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="examination_schedule_application_id[]" value="'+full.examination_schedule_applicnt_course_id+'">';
           },
           checkboxes: {
             selectRow: false,
@@ -65,7 +65,7 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="examination_schedule_application_id[]" value="'+full.examination_schedule_application_id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="examination_schedule_application_id[]" value="'+full.examination_schedule_applicnt_course_id+'">';
           },
           checkboxes: {
             selectRow: false,
@@ -198,6 +198,28 @@ $(function () {
     var es = $('#examination_schedule').val(),
         esd = $('#examination_schedule_details').val(),
         esv = $('#examination_schedule_venue').val();
+
+
+        $('#examination_schedule_add').val(es);
+
+        $('#examination_schedule_details_add').val(esd);
+
+        $('#examination_schedule_venue_add').val(esv);
+
+
+
+        $('#examination_schedule_remove').val(es);
+
+        $('#examination_schedule_details_remove').val(esd);
+
+        $('#examination_schedule_venue_remove').val(esv);
+
+
+
+
+
+
+
     if(type == 'unallocated')
     {
       config1.data = {

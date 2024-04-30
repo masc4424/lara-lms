@@ -62,12 +62,10 @@
      @php $j = 1; @endphp
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle1">      
       <div class="accordion-item card active">
-        
-        
-
         <h2 class="accordion-header">
-          <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionStyle1-1" aria-expanded="false">
-            Course List
+          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle1-1" aria-expanded="false">
+           <!-- collapsed -->
+            {{__('adminstaticword.Course')}} {{__('adminstaticword.list')}}
           </button>
         </h2>
          

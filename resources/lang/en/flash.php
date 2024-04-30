@@ -9,11 +9,13 @@ return [
     'Published' => ':module Published',
     'Assigned' => ':module Assigned',
     'Successfully' => ':module Successfully',
+    'Done' => ':module Done',
 
     'AddedSuccessfully' => 'You have successfully added :title',
     'AssignedSuccessfully'    => 'You have successfully assigned :nos student(s)',
     'UpdatedSuccessfully' => 'You have successfully updated :title',
     'DeletedSuccessfully' => 'You have successfully deleted :title',
+    'CompletedSuccessfully' => 'You have successfully completed :title',
     'StatusActive'        => ':module - :title is active',
     'StatusInactive'        => ':module - :title is inactive',
     'StatusPublished'        => ':module - :title published',

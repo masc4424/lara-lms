@@ -30,7 +30,7 @@ use App\BundleCourse;
 use App\BBL;
 use App\Instructor;
 use App\CourseProgress;
-use App\ProgramModel;
+use App\UniversityProgramModel;
 use App\ProgramCourseModel;
 use App\ProgramStudentModel;
 use App\CourseStudentModel;
@@ -64,6 +64,8 @@ class StudentController extends Controller
 
     public function index(Request $request)
     {
+
+
 
       if(!(Gate::check('All Permission') || Gate::check('student.index')))
       {
@@ -107,12 +109,20 @@ class StudentController extends Controller
         ->get();
         return DataTables::of($users)
                 ->addIndexColumn()
+
                 ->addColumn('full_name', function($row){
                   return '<a href="'.route('student.profile',$row->id).'">'.$row->full_name.'</a>';
                 })
                 ->addColumn('email', function($row){
                   return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
                 })
+
+                ->addColumn('dob', function($row){
+
+                  return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
+                
+                })
+
                 ->addColumn('action', function($row){
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -163,6 +173,8 @@ class StudentController extends Controller
         $this->data['required_role'] = false;
 
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+
+
         return view(view_admin.'.user.index',$this->data);
    
         // $users = User::getStudent(Auth::User()->client_id);
@@ -279,7 +291,7 @@ class StudentController extends Controller
             //dd($trans_id);
             /*insert data to student program*/
             $subinput = array(
-              'program_id'  => $request->program_id,
+              'university_program_id'  => $request->university_program_id,
               'user_id'     => $data->id,
               'term_id'=>$trans_id,
               'roll_no'=>$request->roll_no,
@@ -293,7 +305,7 @@ class StudentController extends Controller
           
            
             /* Assign course to student */
-            //CourseStudentModel::insertStudentCourse($data->id,$request->program_id,$trans_id);
+            //CourseStudentModel::insertStudentCourse($data->id,$request->university_program_id,$trans_id);
 
             if($insertId)
             {
@@ -328,15 +340,18 @@ class StudentController extends Controller
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,'y');
-        $this->data['programs'] = ProgramModel::join('courses','courses.program_id','adm_mst_program.program_id')
+        $this->data['programs'] = UniversityProgramModel::join('adm_mst_university_program_course as upc','upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('courses','courses.mst_courses_id','upc.mst_courses_id')
         ->Join('adm_trn_term as t','courses.term_id','t.term_id')
         ->where('t.is_admission','y')
-        ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id)
-        ->where('adm_mst_program.is_active','y')
-        ->select('adm_mst_program.*')
-        ->groupBy('adm_mst_program.program_id')
-        ->orderBy("adm_mst_program.name")
+        ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
+        ->where('adm_mst_university_program.is_active','y')
+        ->select('adm_mst_university_program.*')
+        ->groupBy('adm_mst_university_program.university_program_id')
+        ->orderBy("adm_mst_university_program.name")
         ->get();
+
+
         $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Student');
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
@@ -397,7 +412,7 @@ class StudentController extends Controller
             'email'=>['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
             'mobile' => 'required|regex:/[0-9]{9}/',
             'dob'=>'required',
-            'program_id'=>'required'
+            'university_program_id'=>'required'
           ];
           $validator = Validator::make($request->all(),$data, []);
             /* Check unique account */
@@ -467,7 +482,7 @@ class StudentController extends Controller
               
               /*insert data to student program*/
               $subinput = array(
-                'program_id'  => $request->program_id,
+                'university_program_id'  => $request->university_program_id,
                 'user_id'     => $data->id,
                 'term_id'=>$trans_id,
                 'roll_no'=>$request->roll_no,
@@ -480,7 +495,7 @@ class StudentController extends Controller
             
       
               /* Assign course to student */
-              //CourseStudentModel::insertStudentCourse($data->id,$request->program_id,$trans_id);
+              //CourseStudentModel::insertStudentCourse($data->id,$request->university_program_id,$trans_id);
               if($insertId)
               {
                 DB::commit();
@@ -507,7 +522,7 @@ class StudentController extends Controller
           $this->data['states'] = State::all();
           $this->data['countries'] = Country::all();
           $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,'y');
-          $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+          $this->data['programs'] = UniversityProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
           $this->data['batch'] = Batch::getClientBatch(Auth::User()->client_id);
           $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Student');
           $this->data['parent_title'] = __('adminstaticword.Student');
@@ -541,7 +556,7 @@ class StudentController extends Controller
           //   'required',
           //   Rule::unique('adm_tran_program_student')->ignore($id, 'user_id')
           // ],
-          'program_id'=>'required',
+          'university_program_id'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required'
         ];
@@ -622,11 +637,11 @@ class StudentController extends Controller
               ->first()->term_id;
 
           $program_students = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->get();
-          if($request->program_id != $request->hidden_program_id)
+          if($request->university_program_id != $request->hidden_university_program_id)
           {
-            ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->delete();
+            ProgramStudentModel::where('university_program_id',$request->hidden_university_program_id)->where('user_id',$id)->delete();
             $subinput = array(
-            'program_id'  => $request->program_id,
+            'university_program_id'  => $request->university_program_id,
             'term_id'=>  $term_id,
             'user_id'     => $id,
             'roll_no'=> $request->roll_no,
@@ -637,16 +652,16 @@ class StudentController extends Controller
             ProgramStudentModel::insert($subinput);
             $activeSessionid = SessionModel::where('is_active_admission_session','y')->first()->session_id;
             //CourseStudentModel::where()->where()->delete();
-           /* if($request->hidden_program_id)
+           /* if($request->hidden_university_program_id)
             {
-              CourseStudentModel::deleteStudentCourse($id,$request->hidden_program_id,$activeSessionid);
+              CourseStudentModel::deleteStudentCourse($id,$request->hidden_university_program_id,$activeSessionid);
             }
-            CourseStudentModel::insertStudentCourse($id,$request->program_id,$activeSessionid);*/
+            CourseStudentModel::insertStudentCourse($id,$request->university_program_id,$activeSessionid);*/
           }
 
           else
           {
-            ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->update(['roll_no'=>$request->roll_no]);
+            ProgramStudentModel::where('university_program_id',$request->hidden_university_program_id)->where('user_id',$id)->update(['roll_no'=>$request->roll_no]);
           }
 
 
@@ -677,15 +692,17 @@ class StudentController extends Controller
         $this->data['countries'] = Country::all();
         //$this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,'y');
-        $this->data['programs'] = ProgramModel::join('courses','courses.program_id','adm_mst_program.program_id')
-          ->Join('adm_trn_term as t','courses.term_id','t.term_id')
-          ->where('t.is_admission','y')
-          ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id)
-          ->where('adm_mst_program.is_active','y')
-          ->select('adm_mst_program.*')
-          ->groupBy('adm_mst_program.program_id')
-          ->orderBy("adm_mst_program.name")
-          ->get();
+        $this->data['programs'] = UniversityProgramModel::join('adm_mst_university_program_course as upc','upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('courses','courses.mst_courses_id','upc.mst_courses_id')
+        ->Join('adm_trn_term as t','courses.term_id','t.term_id')
+        ->where('t.is_admission','y')
+        ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
+        ->where('adm_mst_university_program.is_active','y')
+        ->select('adm_mst_university_program.*')
+        ->groupBy('adm_mst_university_program.university_program_id')
+        ->orderBy("adm_mst_university_program.name")
+        ->get();
+
         $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
         //dd($this->data['program_students']);
         $this->data['term_id'] = Terms::where('is_admission','y')->where('client_id',Auth::User()->client_id)->count() ? Terms::where('is_admission','y')->where('client_id',Auth::User()->client_id)
@@ -798,11 +815,11 @@ class StudentController extends Controller
             $user->where('id',$id)->update($update_data);
           }
           $program_students = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->get();
-          if($request->program_id != $request->hidden_program_id)
+          if($request->university_program_id != $request->hidden_university_program_id)
           {
-            ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->delete();
+            ProgramStudentModel::where('university_program_id',$request->hidden_university_program_id)->where('user_id',$id)->delete();
             $subinput = array(
-            'program_id'  => $request->program_id,
+            'university_program_id'  => $request->university_program_id,
             'user_id'     => $id,
             'roll_no'=>$request->roll_no,
             'client_id'   => Auth::User()->client_id,
@@ -812,16 +829,16 @@ class StudentController extends Controller
             ProgramStudentModel::insert($subinput);
             $activeSessionid = SessionModel::where('is_active_admission_session','y')->first()->session_id;
             //CourseStudentModel::where()->where()->delete();
-            if($request->hidden_program_id)
+            if($request->hidden_university_program_id)
             {
-              CourseStudentModel::deleteStudentCourse($id,$request->hidden_program_id,$activeSessionid);
+              CourseStudentModel::deleteStudentCourse($id,$request->hidden_university_program_id,$activeSessionid);
             }
-            CourseStudentModel::insertStudentCourse($id,$request->program_id,$activeSessionid);
+            CourseStudentModel::insertStudentCourse($id,$request->university_program_id,$activeSessionid);
           }
 
           else
           {
-            ProgramStudentModel::where('program_id',$request->hidden_program_id)->where('user_id',$id)->update(['roll_no'=>$request->roll_no]);
+            ProgramStudentModel::where('university_program_id',$request->hidden_university_program_id)->where('user_id',$id)->update(['roll_no'=>$request->roll_no]);
           }
 
 
@@ -867,7 +884,7 @@ class StudentController extends Controller
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
-        $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
+        $this->data['programs'] = UniversityProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
         $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
         $this->data['row'] = $this->data['user'] = User::findorfail($id);
         $this->data['user_roles'] = array();
@@ -1088,17 +1105,17 @@ class StudentController extends Controller
     public function assignedProgram($id)
     {
       $users = User::findorfail($id);
-      $student_programs = ProgramStudentModel::join('adm_mst_program','adm_mst_program.program_id','=','adm_mst_program_student.program_id')
-                          ->where('adm_mst_program_student.client_id', '=' , Auth::User()->client_id)
-                          ->where('adm_mst_program_student.user_id', '=' , $id)
-                          ->get(['adm_mst_program_student.program_id','adm_mst_program.name']);
+      $student_programs = ProgramStudentModel::join('adm_mst_university_program','adm_mst_university_program.university_program_id','=','adm_mst_university_program_student.university_program_id')
+                          ->where('adm_mst_university_program_student.client_id', '=' , Auth::User()->client_id)
+                          ->where('adm_mst_university_program_student.user_id', '=' , $id)
+                          ->get(['adm_mst_university_program_student.university_program_id','adm_mst_university_program.name']);
       $program_array = [];
       foreach($student_programs as $ps) {
-        $program_array[] = $ps->program_id;
+        $program_array[] = $ps->university_program_id;
       }
-      $program_courses = Course::join('adm_mst_program_course','courses.id','=','adm_mst_program_course.course_id')
-                         ->whereIn('adm_mst_program_course.program_id', $program_array)
-                         ->get(['adm_mst_program_course.program_id','adm_mst_program_course.course_id','courses.title']);
+      $program_courses = Course::join('adm_mst_university_program_course','courses.id','=','adm_mst_university_program_course.course_id')
+                         ->whereIn('adm_mst_university_program_course.university_program_id', $program_array)
+                         ->get(['adm_mst_university_program_course.university_program_id','adm_mst_university_program_course.course_id','courses.title']);
 
       $student_courses = CourseStudentModel::where('client_id', '=' , Auth::User()->client_id)
                          ->where('user_id', '=' , $id)
@@ -1157,10 +1174,10 @@ class StudentController extends Controller
 
 
         $program_courses = Course::join('adm_tran_course_student as atcs','courses.id','=','atcs.course_id')
-                         // ->Join('adm_mst_program_course','courses.id','=','adm_mst_program_course.course_id')
+                         // ->Join('adm_mst_university_program_course','courses.id','=','adm_mst_university_program_course.course_id')
                           ->Join('adm_trn_term as term','term.term_id','=','courses.term_id')
-                          ->Join('adm_mst_program as program','program.program_id','=','courses.program_id')
-                         ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.program_id','program.name as program')
+                          ->Join('adm_mst_university_program as program','program.university_program_id','=','courses.university_program_id')
+                         ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
                          ->where('atcs.user_id', '=' , $id)
                          ->where('atcs.client_id', '=' , Auth::User()->client_id)
                          //->groupBy('courses.id')

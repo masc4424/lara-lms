@@ -69,6 +69,7 @@ class ScheduleExamSetupController extends Controller
 
 	public function index(Request $request)
 	{
+
     
     if ($request->ajax()) {
       $current_datetime = date('Y-m-d H:i:s');
@@ -206,6 +207,9 @@ class ScheduleExamSetupController extends Controller
       {
         $examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
         $examinations = $examinations->where('aet.role_id',$loginrole->id);
+        //$examinations = $examinations->where('adm_tran_examination.approver_status','y');
+        //$examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
+
       } 
       if($loginrole->dependent_role_id)
       {
@@ -682,7 +686,7 @@ class ScheduleExamSetupController extends Controller
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
 
-          'examination_schedule_id'=>!empty($request->input('number_of_selective_exam_paper'))  && $request->input('number_of_selective_exam_paper') != 0 ? $request->input('number_of_selective_exam_paper') : 1,
+          'number_of_selective_exam_paper'=>!empty($request->input('number_of_selective_exam_paper'))  && $request->input('number_of_selective_exam_paper') != 0 ? $request->input('number_of_selective_exam_paper') : 1,
 
           'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
           'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
@@ -946,7 +950,7 @@ class ScheduleExamSetupController extends Controller
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
 
-          'examination_schedule_id'=>!empty($request->input('number_of_selective_exam_paper'))  && $request->input('number_of_selective_exam_paper') !=0 ? $request->input('number_of_selective_exam_paper') : 1,
+          'number_of_selective_exam_paper'=>!empty($request->input('number_of_selective_exam_paper'))  && $request->input('number_of_selective_exam_paper') !=0 ? $request->input('number_of_selective_exam_paper') : 1,
 
           'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
           'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,

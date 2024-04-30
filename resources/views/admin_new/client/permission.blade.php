@@ -43,16 +43,12 @@
             <form id="msform" action="{{Route('client.accessPermission',$client_per_info->client_id)}}" method="POST" enctype="multipart/form-data">
               {{ csrf_field() }}
               <input type="hidden" name="role_id" id="role_id" value="{{$getUperInfo->role}}">
-              
               <div id="accordionPayment" class="accordion">
-
-
                 @foreach($package_model as $key=>$value)
                   <div class="card accordion-item">
                     <h2 class="accordion-header">
                       <button class="accordion-button" type="button" data-bs-toggle="collapse" aria-expanded="true" data-bs-target="#accordionPayment-{{$key}}" aria-controls="accordionPayment-{{$key}}">{{$value->name}}</button>
                     </h2>
-
                     <div id="accordionPayment-{{$key}}" class="accordion-collapse collapse show">
                       <div class="accordion-body">
                         <div class="box-body">
@@ -60,8 +56,6 @@
                           if(Auth::user()->client_id ==1)
                           {
                             $parent_label = GetPermissionLabeHelperl::paprentLabel($value->module_id,$client_per_info->client_id);
-
-                            //dd($parent_label);
                           }
                           else
                           {
@@ -89,17 +83,14 @@
                                   </label>
                                 </div>
                               </div>
-
                               <div class="col-sm-4 mb-3">
                                 <label class="sub-label permission-box" style="display: inline-block;">
                                   <div class="form-group">
-                                    <input type="checkbox" name="permission[{{$parent_label_value->id}}]" class="minimal permission form-check-input checkAll" value="{{$parent_label_value->id}}" {{$parent_label_value->permission_id ? 'checked' : ''}}> <span class="ml-5">Administrator Access</span>
+                                    <input type="checkbox" name="permission[{{$parent_label_value->id}}]" class="minimal permission form-check-input checkAll" value="{{$parent_label_value->id}}" {{$parent_label_value->permission_id ? 'checked' : ''}}> <span class="ml-5">All Access</span>
                                   </div>
                                 </label>
                               </div>
-
                               <hr>
-
                               @foreach($permission_info as $permission_info_key=>$permission_info_value)
                               <div class="col-sm-4 mb-3">
                                 <label class="sub-label permission-box" style="display: inline-block;">
@@ -109,7 +100,6 @@
                                 </label>
                               </div>
                               @endforeach
-                              
                             </div>
                           </div>
                           @endforeach
@@ -118,8 +108,6 @@
                     </div>
                   @endforeach
                 </div>
-
-               
               </div>
               <div class="d-flex justify-content-between gap-3">
               <button type="reset" class="btn btn-primary text-left reset" data-url="{{ route('client.package',$client_per_info->client_id) }}">

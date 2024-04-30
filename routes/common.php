@@ -412,6 +412,7 @@ Route::any('/getMatchingOptionRowTemplate', 'AjaxController@getMatchingOptionRow
 
 
 Route::any('/todayAddQuestion', 'AjaxController@todayAddQuestion')->name('ajax.todayAddQuestion');
+Route::any('/get-Question/{id}', 'AjaxController@getQuestion')->name('ajax.getQuestion');
 Route::any('/viewQuestion/{id}', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
 
 Route::any('/passageView', 'AjaxController@passageView')->name('ajax.passageView');
@@ -472,14 +473,11 @@ Route::get('/examScheduleDetailsByexamSchedule','AjaxController@examScheduleDeta
 Route::get('/examScheduleVenueByexamScheduleDetails','AjaxController@examScheduleVenueByexamScheduleDetails')->name('ajax.examScheduleVenueByexamScheduleDetails');
 
 Route::middleware(['is_active', 'auth'])->group(function () {
-
     Route::any('/pre-processing-exam/{slug}/{id}', 'OnlineExaminationController@pre_processing_exam')->name('myexams.preprocessing');
     Route::get('/exam-instruction', 'OnlineExaminationController@instruction')->name('myexams.instruction');
     Route::post('/processing-exam', 'OnlineExaminationController@processing_exam')->name('myexams.processing');
     Route::any('/start-exam', 'OnlineExaminationController@start_exam')->name('myexams.start');
-
-     Route::any('/init_student_exam_all_student/{id}', 'OnlineExaminationController@init_student_exam_all_student')->name('myexams.init_student_exam_all_student');
-
+    Route::any('/init_student_exam_all_student/{id}', 'OnlineExaminationController@init_student_exam_all_student')->name('myexams.init_student_exam_all_student');
     Route::any('/resume-exam/{slug}/{id}', 'OnlineExaminationController@resume_exam')->name('myexams.resume_exam');
     Route::any('/reattempt-exam/{slug}/{id}', 'OnlineExaminationController@reattempt_exam')->name('myexams.reattempt_exam');
     Route::post('/save-answer', 'OnlineExaminationController@save_answer')->name('myexams.saveanswer');
@@ -488,5 +486,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::post('/upload-answer-file', 'OnlineExaminationController@save_answer_file')->name('myexams.upload_answer_file');
     Route::get('/end-exam', 'OnlineExaminationController@end_exam')->name('myexams.end');
 
+    Route::any('/evaluation-marking/{id}','ExaminationMarkingController@evaluation_marking')->name('examination.evaluation_marking');
+    Route::any('/save-evaluation','ExaminationMarkingController@save_evaluation')->name('examination.save_evaluation');
 });
 

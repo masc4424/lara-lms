@@ -15,6 +15,7 @@ $(function () {
         {data: 'full_name', name: 'users.full_name', width: '17%'},
         {data: 'role_name', name: 'role_name', width: '18%', searchable: false},
         {data: 'email', name: 'users.email', width: '20%'},
+        {data: 'dob', name: 'dob', width: '20%'},
         {data: 'mobile', name: 'users.mobile', width: '15%'},
         {data: 'verified', width: '10%', searchable: false},
         {data: 'status', width: '10%', searchable: false},

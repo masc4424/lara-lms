@@ -739,6 +739,7 @@ return [
     'Examination_ENROLMENT'=>'Exam Enrolment',
     'assign'=>'Assign',
     'Assign'=>'Assign',
+    'Assigned'=>'Assigned',
 
     'Remark'=>'Remark',
     'Result'=>'Result',
@@ -1120,9 +1121,27 @@ return [
     'Present'=>'Present',
     'Absent'=>'Absent',
     'Semester'=>'Semester',
-    'Award' =>'Award',
+    'Award' =>'Level Of Studey',
     "course" => "Course",
-    
+    "Marksheet" => "Marksheet",
+
+    "Theory" => "Theory",
+    "Internal" => "Internal",
+    "Practical" => "Practical",
+    "Viva" => "Viva",
+    "Error_msg" => "Some error occurred! Please try again",
+    "update_success_msg" => "Record has been updated successfully",
+    "add_success_msg" => "Record has been added successfully",
+    "marks_division" => "Marks Division",
+    "marks_from" => "Marks From",
+    "marks_to" => "Marks To",
+    "Processed"=>"Processed",
+    "Matrix"=>"Matrix",
+
+    "wise"=>"wise",
+
+    'Auto'=>'Auto'
+
     
      
      
