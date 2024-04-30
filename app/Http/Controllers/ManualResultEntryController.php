@@ -180,8 +180,11 @@ class ManualResultEntryController extends Controller
 	  } 
 
 
-  public function manual_entry(Request $request, $examination_schedule_details_id, $type)
+  public function manual_entry(Request $request, $examination_schedule_details_id, $type, $exam_schedule_student_id = null)
   {
+    $where = $exam_schedule_student_id != null ? "AND ess.exam_schedule_student_id = $exam_schedule_student_id" : "";
+    //dd($where);
+    
       $current_datetime = date('Y-m-d H:i:s');
       $sql = 'SELECT t1.*, 
           t1.examination_schedule_details_id as esd_id,
@@ -225,7 +228,7 @@ class ManualResultEntryController extends Controller
 
 
     WHERE
-        es.client_id = '.Auth::user()->client_id.' AND esd.examination_schedule_details_id='.$examination_schedule_details_id.'
+        es.client_id = '.Auth::user()->client_id.' AND esd.examination_schedule_details_id='.$examination_schedule_details_id.' '.$where.'
     ) AS t1
    
     left JOIN (
