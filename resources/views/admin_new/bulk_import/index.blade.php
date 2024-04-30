@@ -117,6 +117,29 @@
           <td><b>Users</b></td>
         </tr>
         <tr>
+          <td><div class="ms-4">Student Paper Allocation</div></td>
+          <td class="text-center">
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_paper_allocation')}}" data-title="Bulk Import - Student Paper Allocation"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','student_paper_allocation')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+
+            <a href="{{route('bulkimport.blukImportConfiguration','student_paper_allocation')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+            @endif
+
+
+          </td>
+          <td><b>Users</b></td>
+        </tr>
+        <tr>
           <td><div class="ms-4">Programs</div></td>
           <td class="text-center">
 
@@ -264,6 +287,29 @@
           </td>
           <td><b>Examination</b></td>
         </tr>
+
+        <tr>
+          <td><div class="ms-4">Answer sheet upload</div></td>
+          <td class="text-center">
+
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','answer_sheet_upload')}}" data-title="Bulk Import - Answer sheet upload"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','answer_sheet_upload')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+
+            <a href="{{route('bulkimport.blukImportConfiguration','answer_sheet_upload')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+            @endif
+          </td>
+          <td><b>Examination</b></td>
+        </tr>
         
         <tr>
           <td><div class="ms-4">Holiday</div></td>
@@ -332,28 +378,7 @@
           </td>
           <td><b>Tab one Marks Entry</b></td>
         </tr>
-        <tr>
-          <td><div class="ms-4">Section wise Marks Entry</div></td>
-          <td class="text-center">
-
-            @if(permissionCheck(['bulkimport_bulk_upload']))
-            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','section_wise_marks_entry')}}" data-title="Bulk Import - Section wise Marks Entry"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
-            @endif
-
-            @if(permissionCheck(['bulkimport_view_data']))
-
-            <a href="{{route('bulkimport.showimportfiles','section_wise_marks_entry')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
-
-            @endif
-
-            @if(permissionCheck(['bulkimport_configatation']))
-
-            <a href="{{route('bulkimport.blukImportConfiguration','section_wise_marks_entry')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
-
-            @endif
-          </td>
-          <td><b>Tab one Marks Entry</b></td>
-        </tr>
+        
         
       </tbody>
     </table>
