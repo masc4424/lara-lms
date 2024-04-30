@@ -105,19 +105,5 @@ function toggleSelectAll() {
 }
 
 function setPermission(inputPermission) {
-  $.ajax({
-    headers: {
-    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"post",
-    url: ajaxUpdatePermissionUrl,
-    dataType : "json",
-    data: {permission : JSON.stringify(inputPermission)},
-    success:function(data){ 
-      toastr.success(data.success);
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      toastr.error("Something went wrong! Please try again");
-    }
-  });
+ 
 }
