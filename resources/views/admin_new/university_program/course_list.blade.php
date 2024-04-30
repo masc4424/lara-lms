@@ -39,7 +39,7 @@
          <a href="{{route('universityprogram.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
            
           data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
-            <i class="ti ti-plus me-1"></i>  {{ __("adminstaticword.Assign") }} {{ __('adminstaticword.course') }}
+            <i class="ti ti-plus me-1"></i>  {{ __("adminstaticword.Assign") }} {{ __("adminstaticword.New") }} {{ __('adminstaticword.course') }}
           </a>
               
       </div>
@@ -58,7 +58,7 @@
       <div class="accordion-item card active">
         <h2 class="accordion-header">
           <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle1-1" aria-expanded="false">
-            Assigned Course List <!-- collapsed -->
+            {{ __("adminstaticword.Assigned") }}  {{ __('adminstaticword.course') }} {{ __('adminstaticword.list') }}<!-- collapsed -->
           </button>
         </h2>
 
@@ -77,9 +77,11 @@
                       <h6 class="mb-1">{{$course->course_name}}</h6>
                       <!-- <small class="text-muted">Donec id elit non mi porta.</small> -->
                     </div>
+                    
                   </div>
-                  <small><a href="">Delete</a></small>
+                  <small><button class="btn btn-danger"><i class="ti ti-trash me-1"></i></button></small>
                 </a>
+                
               </div>
             </div>
             <?php $j++ ?>

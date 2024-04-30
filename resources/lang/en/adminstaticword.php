@@ -739,6 +739,7 @@ return [
     'Examination_ENROLMENT'=>'Exam Enrolment',
     'assign'=>'Assign',
     'Assign'=>'Assign',
+    'Assigned'=>'Assigned',
 
     'Remark'=>'Remark',
     'Result'=>'Result',
