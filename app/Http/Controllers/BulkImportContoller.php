@@ -36,6 +36,7 @@ use App\Exports\StudentExport;
 use App\Exports\ProgramExport;
 use App\Exports\courseMasterExport;
 use App\Exports\activeCourseExport;
+use App\Exports\ScheduleStudentExport;
 
 use App\Exports\HolidayExport;
 use App\Exports\QuestionyExport;
@@ -54,6 +55,7 @@ use App\ExaminationNameModel;
 use App\QuestionCategoriesModel;
 use App\QuestionTypeModel;
 use App\Course;
+use App\Models\ExamScheduleModel;
 
 
  
@@ -199,6 +201,17 @@ class BulkImportContoller extends Controller
 
       $formHtml = view(view_admin.'.bulk_import.import-exam_attendance_upload', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','exam_attendance_upload')]);
+    }
+    elseif($slug == 'schedule_student')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'schedule_student';
+
+      $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
+
+      $formHtml = view(view_admin.'.bulk_import.import-schedule_student', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','schedule_student')]);
     }
     elseif($slug == 'question_wise_marks_entry')
     {
@@ -779,6 +792,10 @@ class BulkImportContoller extends Controller
     elseif($slug == 'exam_application' )
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Exam Application']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+    elseif($slug == 'schedule_student' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Schedule Student']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
 
     
@@ -1539,13 +1556,22 @@ class BulkImportContoller extends Controller
       $blukexport=route('blukexport.export',[$slug,$question_type_id]);
 
     }
+    else if($slug== 'schedule_student')
+    {
+      
+      $schedule_id=$_REQUEST['schedule_id'];
+      $semester_id=$_REQUEST['semester_id'];
+      $program_id=$_REQUEST['program_id'];
+      $blukexport=route('blukexport.export',[$slug,$schedule_id,$semester_id,$program_id]);
+
+    }
 
     
     echo $blukexport;
     die;
   }
 
-  public function export($slug,$role = null)
+  public function export($slug,$role = null,$id1 = null,$id2 = null)
   {
    
       ob_end_clean(); 
@@ -1652,6 +1678,12 @@ class BulkImportContoller extends Controller
         $file_name="exam_application_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new ExamApplicationExport($role), $file_name);
+      }
+      else if($slug=='schedule_student')
+      {
+        $file_name="schedule_student_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role,'parm_2'=>$id1,'parm_3'=>$id2]);
+        return Excel::download(new ScheduleStudentExport($role), $file_name);
       }
   }
 
@@ -2259,6 +2291,45 @@ class BulkImportContoller extends Controller
         $this->data['required_role'] = false;
         return view(view_admin.'.bulk_import.form_holiday',$this->data);
       }
+  }
+
+  public function get_semester_with_program(Request $request ,$id)
+  {
+    $semester_details = DB::table('adm_tran_examination_schedule_details as esd')
+    ->select('p.program_id', 'p.name as semester')
+    ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+    ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
+    ->where('esd.examination_schedule_id', $id)
+    ->groupBy('p.program_id')
+    ->get();
+
+    $program_details = DB::table('adm_tran_examination_schedule_details as esd')
+    ->select('up.university_program_id', 'up.name as program')
+    ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+    ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+    ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+    ->where('esd.examination_schedule_id', $id)
+    ->groupBy('up.university_program_id')
+    ->get();
+
+    if((!empty($semester_details)) || (!empty($program_details)))
+    {
+      return \Response::json(
+        [
+          'status' => 'true',
+          'semester_details'=>$semester_details,
+          'program_details'=>$program_details
+        ]
+      );
+    }
+    else
+    {
+      return \Response::json(
+        [
+          'status' => 'error'
+        ]
+      );
+    }
   }
 
 }
