@@ -132,6 +132,7 @@
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Role') }}</th>
           <th>{{ __('adminstaticword.Email') }}</th>
+          <th>{{ __('adminstaticword.DOB') }}</th>
           <th>{{ __('adminstaticword.Mobile') }}</th>
           <th>{{ __('adminstaticword.Verification') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>

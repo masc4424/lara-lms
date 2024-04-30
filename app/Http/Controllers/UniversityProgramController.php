@@ -104,6 +104,7 @@ class UniversityProgramController extends Controller
         return null;
       }        
     } else {
+      
       return view(view_admin.'.university_program.index');
     }
   }
@@ -345,6 +346,183 @@ class UniversityProgramController extends Controller
       return view(view_admin.'.university_program.course_list', $this->data);
 
   }
+
+
+
+
+  public function assignStudent(Request $request, $id = null){
+    $this->data['id'] = $id;
+
+    if ($request->ajax()) {
+      try
+      {
+        //dd($request->exam_type);
+        $students = UniversityProgramModel::
+        join('adm_mst_university_program_course as upc','upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('courses as ps','ps.mst_courses_id', '=', 'upc.mst_courses_id')
+        ->join('adm_mst_program','adm_mst_program.program_id','ps.program_id');
+
+
+     
+        
+
+        if($request->exam_type == "e"){ // Assigned
+
+
+          $students->LeftJoin('adm_tran_course_student as cs','cs.course_id', '=', 'ps.id');       
+          $students->join('users','cs.user_id', '=', 'users.id');        
+          $students->join('adm_trn_term','ps.term_id', '=', 'adm_trn_term.term_id');
+
+
+          $students = $students->where('adm_mst_university_program.university_program_id','=', $id);
+
+          if($request->active_term_id){
+            $students = $students->where('adm_trn_term.term_id','=', $request->active_term_id);
+          } else {
+            $active_term_id = UniversityProgramModel::
+        join('adm_mst_university_program_course as upc','upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('courses as ps','ps.mst_courses_id', '=', 'upc.mst_courses_id')
+        ->join('adm_mst_program','adm_mst_program.program_id','ps.program_id')->where('upc.university_program_id', $id)->count() ?
+
+         UniversityProgramModel::
+        join('adm_mst_university_program_course as upc','upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('courses as ps','ps.mst_courses_id', '=', 'upc.mst_courses_id')
+        ->join('adm_mst_program','adm_mst_program.program_id','ps.program_id')->join('adm_trn_term','adm_trn_term.term_id','=', 'ps.term_id')->
+            where(['upc.university_program_id' => $id, 'adm_trn_term.is_active' => 'y'])->orderBy('ps.id', 'DESC')->first()->term_id : "amit";
+            $students = $students->where('adm_trn_term.term_id','=', $active_term_id);
+          }
+        }
+        if($request->exam_type == "q"){  // to be assigned
+
+             $students->Join('adm_tran_program_student as cs','cs.university_program_id', '=', 'adm_mst_university_program.university_program_id');       
+        $students->join('users','cs.user_id', '=', 'users.id');        
+        $students->join('adm_trn_term','ps.term_id', '=', 'adm_trn_term.term_id');
+
+
+                  
+          if($request->term_id){
+            $students = $students->where('adm_trn_term.term_id','=', $request->term_id);
+          }
+          else{
+            $students = $students->where('adm_trn_term.term_id','=', 'testss1111');
+          }
+          if($request->university_program_id){
+            $students = $students->where('adm_mst_university_program.university_program_id','=', $request->university_program_id);
+          }
+          else{
+            $students = $students->where('adm_mst_program.program_id','=', 'testss1111');
+          }
+        }  
+
+        $students = $students->select( 'users.id as user_id','users.full_name','users.email')->groupBy('users.id');
+
+        if($request->search['value'])
+        {
+            $students = $students->get();
+        }
+        return DataTables::of($students)
+              ->addIndexColumn()
+              
+              ->addColumn('action', function($row){
+                  $btn = '';
+                  return $btn;
+              })
+              ->rawColumns(['action'])
+              ->make(true);
+        
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+   
+      $this->data['active_term'] = Terms::getClientTerms(Auth::User()->client_id);
+      $this->data['program_term'] = Terms::getUniversityProgramTerms($id);
+      //dd($this->data['program_term']);
+      $this->data['programs'] = UniversityProgramModel::getClientProgram();
+
+      $this->data['term_list'] = Terms::where(['client_id'=> Auth::User()->client_id])->get();
+
+      return view(view_admin.'.university_program.assign-student', $this->data);
+    }
+  }
+
+
+  public function assignStudentIntoTerm(Request $request){
+    $input = array();
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'program_term_id' => 'required',
+        'course_id' => 'required',
+        'section_id' => 'required',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          foreach($request->user_id as $u_id)
+          {
+            $input[] = array(
+              'course_id' => $request->course_id,
+              'section_id' => $request->section_id,
+              'user_id' => $u_id,
+              'term_id' => $request->program_term_id,
+              'client_id' => Auth::User()->client_id,
+              'created_by' => Auth::User()->id
+            );            
+          }
+          //dd($input);
+          $deleteData = courseStudentTempModel::where('created_by', Auth::User()->id)->delete();
+          $result = courseStudentTempModel::insert($input);
+
+          DB::statement("
+              INSERT INTO adm_tran_course_student(
+                `course_id`,
+                `section_id`,
+                `user_id`,
+                `term_id`,
+                `client_id`,
+                `is_active`,
+                `created_by`,
+                `created_at`,
+                `updated_by`,
+                `updated_at`
+            )
+            SELECT
+              cst.`course_id`,
+              cst.`section_id`,
+              cst.`user_id`,
+              cst.`term_id`,
+              cst.`client_id`,
+              cst.`is_active`,
+              cst.`created_by`,
+              cst.`created_at`,
+              cst.`updated_by`,
+              cst.`updated_at`
+          FROM
+              adm_tran_course_student_temp AS cst
+          LEFT JOIN adm_tran_course_student AS cs
+          ON
+          cst.course_id = cs.course_id AND cst.term_id = cs.term_id AND cst.user_id = cs.user_id
+          WHERE
+          cst.created_by = ".Auth::User()->id."
+          AND cs.course_student_id IS NULL;");
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->user_id)])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    }
+
+  }
+
 
 
 

@@ -47,14 +47,14 @@
     @foreach($course_list as $key => $value)
      @php $j = 1; @endphp
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle<?=$i?>">      
-      <div class="accordion-item card">
+      <div class="accordion-item card active">
         <h2 class="accordion-header">
-          <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false">
+          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false"> <!-- collapsed -->
             {{$key}}
           </button>
         </h2>
 
-        <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse" data-bs-parent="#accordionStyle<?=$i?>" style="">
+        <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle<?=$i?>" style="">
           <div class="accordion-body">
 
           @foreach($value as $course)

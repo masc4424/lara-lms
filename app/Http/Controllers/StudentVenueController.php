@@ -36,6 +36,8 @@ use App\Country;
 use App\Models\VenueModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\Models\ExamScheduleVenueModel;
+use App\VenueSelectionModel;
+use App\Models\VenueSelectionTempModel;
 
 class StudentVenueController extends Controller
 {
@@ -215,7 +217,7 @@ class StudentVenueController extends Controller
                     })
                     ->where('esa.examination_schedule_id','=', $examination_schedule_id)
                     ->whereNull('vs.venue_selection_id')
-                    ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode']);
+                    ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']);
         return DataTables::of($result)
         ->addIndexColumn()
         ->make(true);
@@ -225,10 +227,180 @@ class StudentVenueController extends Controller
         return null;
       }        
     }
+
+    if($request->isMethod('post')) {
+      
+
+      $rule  =  array(
+        'examination_schedule_id_add' => 'required',
+        'examination_schedule_details_id_add' => 'required',
+        'examination_schedule_venue_add' => 'required',
+        'examination_schedule_application_id'=>'required||array'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      } else {
+        DB::beginTransaction();
+        try {
+
+          $rand_number = rand();
+
+
+          //dd($request->input());
+
+          $student_array = $request->input('examination_schedule_application_id');
+
+          foreach($student_array as $key=>$user_id)
+          {
+            $input = array(
+              //'examination_schedule_id' => $request->input('examination_schedule_id_add'),
+              'examination_schedule_details_id' =>  $request->input('examination_schedule_details_id_add'),
+              'exam_schedule_venue_id' => $request->input('examination_schedule_venue_add'),
+              'examination_schedule_applicnt_course_id' => $user_id,
+              'transaction_id'=>$rand_number,
+              'is_auto_add_other_unallocated_paper'=>$request->input('is_same_value_op') == 'on' ? 'y':'n',
+              'oparation_value'=>'a',
+              'client_id' => Auth::User()->client_id,
+              'created_by' => Auth::User()->id
+            );
+
+            //dd($input);
+
+            $data = VenueSelectionTempModel::create($input);
+            $data->save();
+          }
+          DB::commit();
+
+         // dd(123);
+
+         $createExamSheduleDetails = DB::select('call sp_venu_selection('.$rand_number.')');
+
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>"Successfully Add"]));
+          return redirect()->route('student_venue.index');
+
+
+        }
+        catch(Exception $e) {
+
+          dd($e);
+          DB::rollback(); 
+          return back();
+        }
+      }
+
+
+
+    }
+
+
+
   }
 
   public function allocatedStudents(Request $request)
   {
+
+   
+    if ($request->ajax()) {
+      try
+      { 
+        $examination_schedule_id = $request->es;
+        $examination_schedule_details_id =  $request->esd;
+        $examination_schedule_venue_id =  $request->esv;  
+        $result = DB::table('adm_tran_examination_schedule_application as esa')
+                    ->join('adm_tran_examination_schedule_applicnt_course as esac','esa.examination_schedule_application_id','esac.examination_schedule_application_id')
+                    ->join('adm_tran_exam_schedule_student as ess', function($join) {
+                      $join->on('esa.examination_schedule_id', '=', 'ess.examination_schedule_id');
+                      $join->on('esa.registration_no', '=', 'ess.registration_no');
+                    })
+                    ->join('adm_tran_examination_schedule_details as esd', function($join) use($examination_schedule_details_id) {
+                      $join->on('esd.courses_id', '=', 'esac.courses_id');
+                      $join->where('esd.examination_schedule_details_id', '=', $examination_schedule_details_id);
+                    })
+                    ->leftJoin('adm_mst_venue_selection as vs', function($join) {
+                      $join->on('vs.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id');
+                      $join->on('vs.registration_no', '=', 'esa.registration_no');
+                    })
+                    ->where('esa.examination_schedule_id','=', $examination_schedule_id)
+                    ->whereNotNull('vs.venue_selection_id')
+                    ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']);
+        return DataTables::of($result)
+        ->addIndexColumn()
+        ->make(true);
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    }
+
+    if($request->isMethod('post')) {
+      
+
+      $rule  =  array(
+        'examination_schedule_id_remove' => 'required',
+        'examination_schedule_details_id_remove' => 'required',
+        'examination_schedule_venue_remove' => 'required',
+        'examination_schedule_application_id'=>'required||array'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      } else {
+        DB::beginTransaction();
+        try {
+
+          $rand_number = rand();
+
+
+          //dd($request->input());
+
+          $student_array = $request->input('examination_schedule_application_id');
+
+          foreach($student_array as $key=>$user_id)
+          {
+            $input = array(
+              //'examination_schedule_id' => $request->input('examination_schedule_id_add'),
+              'examination_schedule_details_id' =>  $request->input('examination_schedule_details_id_remove'),
+              'exam_schedule_venue_id' => $request->input('examination_schedule_venue_remove'),
+              'examination_schedule_applicnt_course_id' => $user_id,
+              'transaction_id'=>$rand_number,
+              'is_auto_add_other_unallocated_paper'=>$request->input('is_same_value_op') == 'on' ? 'y':'n',
+              'oparation_value'=>'r',
+              'client_id' => Auth::User()->client_id,
+              'created_by' => Auth::User()->id
+            );
+
+            //dd($input);
+
+            $data = VenueSelectionTempModel::create($input);
+            $data->save();
+          }
+          DB::commit();
+
+         // dd(123);
+
+         $createExamSheduleDetails = DB::select('call sp_venu_selection('.$rand_number.')');
+
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>"Successfully Add"]));
+          return redirect()->route('student_venue.index');
+
+
+        }
+        catch(Exception $e) {
+
+          dd($e);
+          DB::rollback(); 
+          return back();
+        }
+      }
+
+
+
+    }
+
 
   }
 

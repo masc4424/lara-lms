@@ -29,6 +29,10 @@
   width: 120px;
 }
 
+.app-brand-img.footer img {
+  width: 270px;
+}
+
 /* ! For .layout-navbar-fixed added fix padding top tpo .layout-page */
 .layout-navbar-fixed .layout-wrapper:not(.layout-without-menu) .layout-page {
   padding-top: 64px !important;
@@ -251,4 +255,12 @@ li.section-group p {
     -ms-transform: translate(0, -50%);
     transform: translate(0, -50%);
     left:-25px; border-radius: 100%;
+}
+
+.grid-view .question-container {
+  display: none;
+}
+
+.grid-view .question-container.active {
+  display: block;
 }

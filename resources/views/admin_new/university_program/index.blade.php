@@ -2,6 +2,8 @@
 @section('title', __('adminstaticword.university_program'))
 @section('body')
 
+
+
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">

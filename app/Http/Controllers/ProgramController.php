@@ -728,17 +728,24 @@ class ProgramController extends Controller
 
   public function assignStudent(Request $request, $id = null){
     $this->data['id'] = $id;
+
     if ($request->ajax()) {
       try
       {
         //dd($request->exam_type);
         $students = ProgramModel::join('courses as ps','ps.program_id', '=', 'adm_mst_program.program_id'); 
-        $students->join('adm_tran_course_student as cs','cs.course_id', '=', 'ps.id');       
-        $students->join('users','cs.user_id', '=', 'users.id');        
-        $students->join('adm_trn_term','ps.term_id', '=', 'adm_trn_term.term_id');
+
+     
         
 
         if($request->exam_type == "e"){ // Assigned
+
+
+          $students->LeftJoin('adm_tran_course_student as cs','cs.course_id', '=', 'ps.id');       
+          $students->join('users','cs.user_id', '=', 'users.id');        
+          $students->join('adm_trn_term','ps.term_id', '=', 'adm_trn_term.term_id');
+
+
           $students = $students->where('adm_mst_program.program_id','=', $id);
 
           if($request->active_term_id){
@@ -750,6 +757,12 @@ class ProgramController extends Controller
           }
         }
         if($request->exam_type == "q"){  // to be assigned
+
+             $students->Join('adm_tran_program_student as cs','cs.program_id', '=', 'adm_mst_program.program_id');       
+        $students->join('users','cs.user_id', '=', 'users.id');        
+        $students->join('adm_trn_term','ps.term_id', '=', 'adm_trn_term.term_id');
+
+
                   
           if($request->term_id){
             $students = $students->where('adm_trn_term.term_id','=', $request->term_id);

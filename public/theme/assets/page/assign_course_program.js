@@ -1,17 +1,15 @@
 'use strict';
-
-$(function () {
-
-$('.all_check:checkbox').change(function () {
-   if($(this).attr("checked")) $('input:checkbox').attr('checked','checked');
-   else $('input:checkbox').removeAttr('checked');
-})
-
+$(function () {      
+   $(".all_check").on('change',function () {
+      $("input:checkbox").prop('checked', $(this).prop("checked"));
+   });
+   $("input:checkbox").on('change',function () {
+      $(".all_check").prop('checked', $(this).prop("checked"));
+   });
 
 });
 
 
 
-// get courses by term
 
 
