@@ -39,12 +39,14 @@
                         <!-- <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger ms-1">12</span> -->
                     </button>
                 </li>
+                {{-- 
                 <li class="nav-item" role="presentation">
                     <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#quiz_list" data-exam-type="q" aria-controls="quiz_list" aria-selected="false" tabindex="-1">
                         Student
                         <!-- <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger ms-1">1</span> -->
                     </button>
                 </li>
+                !--}}
             </ul>
         </div>
     </div>

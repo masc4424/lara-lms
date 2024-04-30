@@ -76,7 +76,8 @@ class Terms extends Model
 
   public static function getProgramTerms($program_id = null)
   {
-    $sql = DB::table('courses')->select('adm_trn_term.term_id','adm_trn_term.term_name');  
+    $sql = DB::table('courses')->select('adm_trn_term.term_id','adm_trn_term.term_name'); 
+
     $sql->join('adm_trn_term', 'adm_trn_term.term_id','courses.term_id');
     $sql = $sql->where('courses.client_id',Auth::User()->client_id);
     $sql = $sql->where('courses.program_id',$program_id);
@@ -84,6 +85,21 @@ class Terms extends Model
     $result = $sql->get();
     return $result;
   }
+
+  public static function getUniversityProgramTerms($university_program_id = null)
+  {
+    $sql = DB::table('courses')->select('adm_trn_term.term_id','adm_trn_term.term_name'); 
+    $sql->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id'); 
+    $sql->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id'); 
+
+    $sql->join('adm_trn_term', 'adm_trn_term.term_id','courses.term_id');
+    $sql = $sql->where('courses.client_id',Auth::User()->client_id);
+    $sql = $sql->where('up.university_program_id',$university_program_id);
+    $sql = $sql->groupBy('courses.term_id');
+    $result = $sql->get();
+    return $result;
+  }
+
   
 
 }

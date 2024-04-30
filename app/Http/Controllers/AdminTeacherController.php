@@ -119,6 +119,13 @@ class AdminTeacherController extends Controller
                 ->addColumn('email', function($row){
                   return '<a href="'.route('adminteacher.profile',$row->id).'">'.$row->email.'</a>';
                 })
+
+                ->addColumn('dob', function($row){
+
+                  return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
+                
+                })
+
                 ->addColumn('action', function($row){
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
