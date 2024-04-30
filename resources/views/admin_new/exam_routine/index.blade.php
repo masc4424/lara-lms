@@ -116,7 +116,38 @@
           </button> -->
         </div>
       </div>
-    
+      <div class="p-3">
+        <!-- inline calendar (flatpicker) -->
+        <div class="inline-calendar"></div>
+
+        <hr class="container-m-nx mb-4 mt-3" />
+
+        <!-- Filter -->
+        <div class="mb-3 ms-3">
+          <small class="text-small text-muted text-uppercase align-middle">Filter</small>
+        </div>
+
+        <div class="form-check mb-2 ms-3">
+          <input
+            class="form-check-input select-all"
+            type="checkbox"
+            id="selectAll"
+            data-value="all"
+            checked />
+          <label class="form-check-label" for="selectAll">View All</label>
+        </div>
+        <div class="app-calendar-events-filter ms-3">
+          <div class="form-check form-check-success mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-onlineclasses"
+              data-value="on_exam"
+              checked />
+            <label class="form-check-label" for="select-classes">Examination</label>
+          </div>
+        </div>
+      </div>
     </div>
     <!-- /Calendar Sidebar -->
 

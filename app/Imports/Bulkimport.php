@@ -331,6 +331,34 @@ class Bulkimport implements ToModel,WithHeadingRow
             ]);
 
         }
+        else if($per_info->module_name == 'schedule_student')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['registration_no']),
+            'c2' => trim($row['full_name']),
+            'c3' => trim($row['father_name']),
+            'c4' => trim($row['mother_name']),
+            'c5' => trim($row['phone_no']),
+            'c6' => trim($row['pin']),
+            'c7' => trim($row['state']),
+            'c8' => trim($row['district']),
+            'c9' => trim($row['city']),
+            'c10' => trim($row['semester']),
+            'c11' => trim($row['program']),
+            'c12' => trim($row['sub_1']),
+            'c13' => trim($row['sub_2']),
+            'c14' => trim($row['sub_3']),
+            'c15' => trim($row['sub_4']),
+            'c16' => trim($row['sub_5']),
+            'c17' => trim($row['sub_6']),
+            'c18' => trim($row['sub_7']),
+
+            
+            ]);
+
+        }
 
         
 
