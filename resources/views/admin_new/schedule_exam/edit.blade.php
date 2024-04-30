@@ -298,7 +298,8 @@ function offlinehideShow()
 
 	var online_off_line_exam = $('input[name="exam_method"]:checked').val();
 
-	/*console.log(123);
+	/*
+	console.log(123);
 
 
 	if(online_off_line_exam == 'off')
@@ -308,7 +309,8 @@ function offlinehideShow()
 	else
 	{
 		$('.online_off_line').show();
-	}*/
+	}
+	*/
 
 }
 
