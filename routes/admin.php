@@ -463,9 +463,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
         Route::prefix('upload_ans_sheet')->group(function (){
-        Route::get('/exam-foil-list','ScheduleExamAnswersheetController@index')->name('schedule_exam_setup.examFoilList');
-        Route::get('/present-student/{foil_id}','ScheduleExamAnswersheetController@presentStudent')->name('schedule_exam_setup.presentStudent');
-        Route::any('/upload-student-answersheet','ScheduleExamAnswersheetController@uploadStudentAnswersheet')->name('schedule_exam_setup.uploadStudentAnswersheet');
+        Route::get('/exam-foil-list','ScheduleExamAnswerSheetController@index')->name('schedule_exam_setup.examFoilList');
+        Route::get('/present-student/{foil_id}','ScheduleExamAnswerSheetController@presentStudent')->name('schedule_exam_setup.presentStudent');
+        Route::any('/upload-student-answersheet','ScheduleExamAnswerSheetController@uploadStudentAnswersheet')->name('schedule_exam_setup.uploadStudentAnswersheet');
         });
 
 
@@ -880,6 +880,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/bulkEdit_holiday/{id}', 'BulkImportContoller@bulkEdit_holiday')->name('bulkimport.bulkEdit_holiday');
 
             Route::any('/get_semester_with_program/{id}', 'BulkImportContoller@get_semester_with_program')->name('bulkimport.get_semester_with_program');
+
+            Route::any('/bulkEdit_schedule_student/{id}', 'BulkImportContoller@bulkEdit_schedule_student')->name('bulkimport.bulkEdit_schedule_student');
 
         });
 
