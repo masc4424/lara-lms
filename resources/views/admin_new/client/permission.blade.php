@@ -94,7 +94,7 @@
                                 <div class="permission-checkbox" id="permission-form-{{$parent_label_value->id}}">
                                   @foreach($permission_info as $permission_info_key=>$permission_info_value)
                                   <div class="form-check form-check-inline mb-3">
-                                    <input class="form-check-input selectPermission" type="checkbox" id="permission_{{$permission_info_value->id}}" name="permission[{{$permission_info_value->id}}]" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked' : ''}}>
+                                    <input class="form-check-input selectPermission" type="checkbox" id="permission_{{$permission_info_value->id}}" name="permission[{{$permission_info_value->id}}]" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked="true"' : ''}}>
                                     <label class="form-check-label" for="permission_{{$permission_info_value->id}}"> {{$permission_info_value->label_name}} </label>
                                   </div>
                                   @endforeach
@@ -110,19 +110,14 @@
                 </div>
                 @endforeach
               </div>
-
-
-
-
-              <div class="d-flex justify-content-between gap-3">
-              <button type="reset" class="btn btn-primary text-left reset" data-url="{{ route('client.package',$client_per_info->client_id) }}">
-              <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
-              </button>
-              <button type="submit" class="btn btn-primary btn-question-action" name="submit" value="submit">
-                {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
-              </button>
+              <div class="d-flex justify-content-between gap-3 mt-3">
+                <button type="reset" class="btn btn-primary text-left reset" data-url="{{ route('client.package',$client_per_info->client_id) }}">
+                <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
+                </button>
+                <button type="submit" class="btn btn-primary btn-question-action" name="submit" value="submit">
+                  {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+                </button>
               </div>
-
             </form>
           </div>
         </div>                 
