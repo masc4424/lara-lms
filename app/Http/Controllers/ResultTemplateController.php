@@ -26,7 +26,7 @@ use App\ProgramModel;
 use App\ProgramStudentModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
-use App\ResulttemplateModel;
+use App\ResultTemplateModel;
 use App\ResultFormateModel;
 use Carbon\Carbon;
 use DataTables;
@@ -50,13 +50,12 @@ class ResultTemplateController extends Controller
       if ($request->ajax()) {
         try {
           sleep(1);
-          $result = ResulttemplateModel::join('adm_mst_result_formate_header as rfh','rfh.result_formate_header_id', 'adm_result_template.result_formate_header_id');
+          $result = ResultTemplateModel::join('adm_mst_result_formate_header as rfh','rfh.result_formate_header_id', 'adm_result_template.result_formate_header_id');
           $result = $result->select(
             'rfh.name as formate',
             'adm_result_template.name as template_name',
             'adm_result_template.result_template_id as id',
-            'adm_result_template.is_active as status',
-            'adm_result_template.sample_ui'
+            'adm_result_template.is_active as status'
           );
 
           return DataTables::of($result)
@@ -76,7 +75,9 @@ class ResultTemplateController extends Controller
                             <div class="dropdown-divider"></div>
                             ';
 
-                          $btn .= '<a href="'.$row->sample_ui.'" class="dropdown-item" target="_blank">View Sample</a>';
+
+
+                          $btn .= '<a href="'.route("student_marksheet_print.marksheet_print",1).'" class="dropdown-item" target="_blank">View Sample</a>';
                           $btn .= '</div>
                         </div>';
                 $btn.= '<a href="'.route('result_template.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
@@ -120,7 +121,7 @@ class ResultTemplateController extends Controller
         try {
           $input = $request->all();
           unset($input['_token']);
-          $data = ResulttemplateModel::insertGetId($input);
+          $data = ResultTemplateModel::insertGetId($input);
           if($data)
           {
             DB::commit();
@@ -168,7 +169,7 @@ class ResultTemplateController extends Controller
         try {
           $input = $request->all();
           unset($input['_token']);
-          $data = ResulttemplateModel::insertGetId($input);
+          $data = ResultTemplateModel::insertGetId($input);
           if($data)
           {
             DB::commit();

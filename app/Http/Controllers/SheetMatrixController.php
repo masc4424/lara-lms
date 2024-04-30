@@ -115,7 +115,7 @@ class SheetMatrixController extends Controller
         try {
           $input = $request->all();
           unset($input['_token']);
-          $data = ResulttemplateModel::insertGetId($input);
+          $data = ResultTemplateModel::insertGetId($input);
           if($data)
           {
             DB::commit();
