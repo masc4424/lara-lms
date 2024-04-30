@@ -124,7 +124,7 @@ class ResultTemplateController extends Controller
           if($data)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Template')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$input['name']]));
             return redirect()->route('result_template');
           }
@@ -172,7 +172,7 @@ class ResultTemplateController extends Controller
           if($data)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Template')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$input['name']]));
             return redirect()->route('result_template');
           }
