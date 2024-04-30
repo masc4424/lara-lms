@@ -173,7 +173,8 @@
 										<div class="input-group">
 											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][p]" value="{{$student->practical_marks}}">
 											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->practical_marks_max}}</span>
-											<span class="input-group-text" id="basic-addonp{{$student->tab2_id}}"><a href="{{route('examination.evaluation_marking', $student->assign_exam_student_id)}}"><i class="fa-solid fa-arrow-right"></i></a></span>
+											<span class="input-group-text" id="basic-addonp{{$student->tab2_id}}">
+											<a href="{{route('manual_result_entry.manual_entry', ['examination_schedule_details_id' => $student->examination_schedule_details_id,'type' => 'p', 'schedule_st_id' => $student->exam_schedule_student_id] )}}"><i class="fa-solid fa-arrow-right"></i></a></span>
 										</div>
 									</td>
 									@endif
@@ -183,7 +184,7 @@
 										<div class="input-group">
 											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][v]" value="{{$student->viva_marks}}">
 											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->viva_marks_max}}</span>
-											<span class="input-group-text" id="basic-addonv{{$student->tab2_id}}"><a href="{{route('examination.evaluation_marking', $student->assign_exam_student_id)}}"><i class="fa-solid fa-arrow-right"></i></a></span>
+											<span class="input-group-text" id="basic-addonv{{$student->tab2_id}}"><a href="{{route('manual_result_entry.manual_entry', ['examination_schedule_details_id' => $student->examination_schedule_details_id,'type' => 'v', 'schedule_st_id' => $student->exam_schedule_student_id] )}}"><i class="fa-solid fa-arrow-right"></i></a></span>
 										</div>
 									</td>
 									@endif
@@ -193,7 +194,7 @@
 										<div class="input-group">
 											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][i]" value="{{$student->internal_marks}}">
 											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->internal_marks_max}}</span>
-											<span class="input-group-text" id="basic-addoni{{$student->tab2_id}}"><a href="{{route('examination.evaluation_marking', $student->assign_exam_student_id)}}"><i class="fa-solid fa-arrow-right"></i></a></span>
+											<span class="input-group-text" id="basic-addoni{{$student->tab2_id}}"><a href="{{route('manual_result_entry.manual_entry', ['examination_schedule_details_id' => $student->examination_schedule_details_id,'type' => 'i', 'schedule_st_id' => $student->exam_schedule_student_id] )}}"><i class="fa-solid fa-arrow-right"></i></a></span>
 										</div>
 									</td>
 									@endif

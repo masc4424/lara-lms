@@ -241,7 +241,7 @@
 @endsection
 @section('scripts')
 <script>
-  var pdfURL = '{{AWS_PATH_SHOW}}/student_ans_files/{{$exam_summary->all_question_one_file_upload}}';
+  var pdfURL = '{{AWS_PATH_SHOW}}/{{$exam_summary->all_question_one_file_upload}}';
 </script>
 <script src='{{asset(theme."assets/page/common/fabric.min.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/app.js?v=".time())}}'></script>
