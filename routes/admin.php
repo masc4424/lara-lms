@@ -1102,7 +1102,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('manual_result_entry')->group(function (){
             Route::get('/','ManualResultEntryController@index')->name('manual_result_entry.index');
 
-            Route::get('/manual_entry/{examination_schedule_details_id}/{type}','ManualResultEntryController@manual_entry')->name('manual_result_entry.manual_entry');
+            Route::get('/manual_entry/{examination_schedule_details_id}/{type}/{schedule_st_id?}','ManualResultEntryController@manual_entry')->name('manual_result_entry.manual_entry');
 
             Route::any('/scheduleExamOthersMarksEntry','ManualResultEntryController@scheduleExamOthersMarksEntry')->name('manual_result_entry.scheduleExamOthersMarksEntry');
         });

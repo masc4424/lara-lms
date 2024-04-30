@@ -43,6 +43,78 @@
             <form id="msform" action="{{Route('client.accessPermission',$client_per_info->client_id)}}" method="POST" enctype="multipart/form-data">
               {{ csrf_field() }}
               <input type="hidden" name="role_id" id="role_id" value="{{$getUperInfo->role}}">
+              <div class="accordion" id="accordionWithIcon">
+                @foreach($package_model as $key => $value)
+                <div class="card accordion-item {{($key==0) ? 'active' : ''}}">
+                  <h2 class="accordion-header d-flex align-items-center">
+                    <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionWithIcon-{{$key}}" aria-expanded="true">
+                      <i class="ti ti-star ti-xs me-2"></i>
+                      {{$value->name}}
+                    </button>
+                  </h2>
+                  @php
+                  if(Auth::user()->client_id ==1) {
+                    $parent_label = GetPermissionLabeHelperl::paprentLabel($value->module_id,$client_per_info->client_id);
+                  } else {
+                    $parent_label = GetPermissionLabeHelperl::paprentLabelRole($value->module_id,Auth::user()->role,$getUperInfo->role);
+                  }
+                  @endphp
+                  <div id="accordionWithIcon-{{$key}}" class="accordion-collapse collapse show" style="">
+                    <div class="accordion-body">
+                      <div class="table-basic">
+                        <table class="table table-flush-spacing">
+                          <tbody>
+                            <tr>
+                              <td class="text-nowrap fw-medium">
+                                <div class="form-check">
+                                  <input class="form-check-input selectAll" type="checkbox" id="selectAll_{{$key}}" data-id="{{$key}}">
+                                  <label class="form-check-label" for="selectAll_{{$key}}"> All Access </label>
+                                  <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Allows a full access" data-bs-original-title="Allows a full access of {{$value->name}}"></i>
+                                </div>
+                              </td>
+                              <td>
+                              </td>
+                            </tr>
+                            @foreach($parent_label as $parent_label_key => $parent_label_value)
+                            @php
+                            if(Auth::user()->client_id ==1) {
+                              $permission_info = GetPermissionLabeHelperl::childLable($parent_label_value->id,$client_per_info->client_id);
+                            } else {
+                              $permission_info = GetPermissionLabeHelperl::childLableRole($parent_label_value->id,Auth::user()->role,$getUperInfo->role);
+                            }
+                            @endphp
+                            <tr>
+                              <td class="text-nowrap fw-medium align-text-top">
+                                <div class="form-check form-check-inline mb-3">
+                                  <input class="form-check-input selectModule" type="checkbox" id="permission_{{$parent_label_value->id}}" value="1">
+                                  <label class="form-check-label" for="permission_{{$parent_label_value->id}}">{{$parent_label_value->label_name}}</label>
+                                </div>
+                              </td>
+                              <td>
+                                <div class="permission-checkbox" id="permission-form-{{$parent_label_value->id}}">
+                                  @foreach($permission_info as $permission_info_key=>$permission_info_value)
+                                  <div class="form-check form-check-inline mb-3">
+                                    <input class="form-check-input selectPermission" type="checkbox" id="permission_{{$permission_info_value->id}}" name="permission[{{$permission_info_value->id}}]" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked' : ''}}>
+                                    <label class="form-check-label" for="permission_{{$permission_info_value->id}}"> {{$permission_info_value->label_name}} </label>
+                                  </div>
+                                  @endforeach
+                                </div>
+                              </td>
+                            </tr>
+                            @endforeach
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                @endforeach
+              </div>
+
+
+
+
+
               <div id="accordionPayment" class="accordion">
                 @foreach($package_model as $key=>$value)
                   <div class="card accordion-item">
@@ -134,78 +206,4 @@
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/client.js?v=".time())}}'></script>
-
-<script src="{{ url('admin/js/jquery.datetimepicker.full.js') }}"></script>
-
-<script>
-
-$(".datetimepicker").datetimepicker({
-  //orientation: "left",
-  //autoclose: true,
-  format: 'd-m-Y H:i',
-});
-
-$('.permission').on('ifChanged',function(){
-  var permission_id = $(this).val();
-  var role_id = $('#role_id').val();
-  if($(this).is(":checked"))
-  {
-      var urlLike = "{{route('role.permissionAdd')}}";
-      $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"POST",
-      url: urlLike,
-      data: {permission_id:permission_id,role_id:role_id},
-      success:function(data){   
-        if($.isEmptyObject(data.error)) {   
-          
-          Swal.fire({title: 'Success!',text: "Access permission added successfully.",icon: 'success',confirmButtonText: 'Ok'})
-        }
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-      console.log(XMLHttpRequest);
-      }
-      });
-
-
-
-  }
-  else
-  {
-    
-    var urlLike = "{{route('role.permissionRemove')}}";
-    $.ajax({
-    headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"POST",
-    url: urlLike,
-    data: {permission_id:permission_id,role_id:role_id},
-    success:function(data){   
-      if($.isEmptyObject(data.error)) {   
-        
-        Swal.fire({title: 'Success!',text: "Access permission delete successfully.",icon: 'success',confirmButtonText: 'Ok'})
-      }
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-    console.log(XMLHttpRequest);
-    }
-    });
-  }
-});
-
-$('.reset').click(function(e){
-  var url = $(this).data('url');
-  window.location.href = url;
-});
-
-$(".checkAll").click(function(){
-    var pemVal = $(this).val();
-    $('input:checkbox.checkPem_'+pemVal).prop('checked', this.checked);
-});
-
-</script>
-
 @endsection
