@@ -45,6 +45,7 @@ class ModuleModel extends Model
             $result = ModuleModel::join('permissions','permissions.module_id','adm_mst_module.module_id')
                 ->groupBy('adm_mst_module.module_id')
                 ->select('adm_mst_module.*')
+                ->where('adm_mst_module.status','on')
                 ->get();
 
             return $result;
@@ -56,6 +57,7 @@ class ModuleModel extends Model
             $result = ModuleModel::join('permissions','permissions.module_id','adm_mst_module.module_id')
             ->join('role_has_permissions as rhp','rhp.permission_id','permissions.id')
             ->where('rhp.role_id',$UserRole)
+            ->where('adm_mst_module.status','on')
             ->groupBy('adm_mst_module.module_id')
             ->select('adm_mst_module.*')
             ->get();

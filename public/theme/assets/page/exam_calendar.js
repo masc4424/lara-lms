@@ -274,7 +274,7 @@ $( document ).ready(function() {
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
-        url: APP_URL+'/routine/fetch-events',
+        url: APP_URL+'/exam-routine/fetch-events',
         type:"get",
         data:{programId:programId,teacher:teacher,course:course,section:section},
         dataType : "json",
