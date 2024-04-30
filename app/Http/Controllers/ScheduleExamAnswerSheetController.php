@@ -30,7 +30,7 @@ use App\Models\FoilRegistrationQuestionPapperModel;
 
 
 
-class ScheduleExamAnswersheetController extends Controller
+class ScheduleExamAnswerSheetController extends Controller
 {
   
 	/*

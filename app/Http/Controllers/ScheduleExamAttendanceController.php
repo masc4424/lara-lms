@@ -196,7 +196,7 @@ class ScheduleExamAttendanceController extends Controller
         $this->data['exam_paper'] =$exam_paper;
         $this->data['foil_id'] =$foil_id;
         $this->data['attendanceMarkUrl'] = route('schedule_exam_setup.markAllStudentAttendance');
-        return view(view_admin.'.schedule_exam_attendance.student_Attendance_mark',$this->data);
+        return view(view_admin.'.schedule_exam_attendance.student_attendance_mark',$this->data);
 
       }
 		
