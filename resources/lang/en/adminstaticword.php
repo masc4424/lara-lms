@@ -1140,7 +1140,11 @@ return [
 
     "wise"=>"wise",
 
-    'Auto'=>'Auto'
+    'Auto'=>'Auto',
+    'ShowFilesschedule_student'=>'Schedule Student',
+    'schedule_student'=>'Schedule Student',
+    'Father'=>'Father',
+    'Mother'=>'Mother'
 
     
      

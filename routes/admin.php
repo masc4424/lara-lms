@@ -881,6 +881,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/get_semester_with_program/{id}', 'BulkImportContoller@get_semester_with_program')->name('bulkimport.get_semester_with_program');
 
+            Route::any('/bulkEdit_schedule_student/{id}', 'BulkImportContoller@bulkEdit_schedule_student')->name('bulkimport.bulkEdit_schedule_student');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
