@@ -54,7 +54,7 @@
   @endif
     
 
-  @if(permissionCheck(['master_setup_list','All Permission']))
+  @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','All Permission']))
     <li class="menu-item {{ Nav::hasSegment('master-setup') }}">
       <a href="{{route('master_setup.index')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-settings"></i>
