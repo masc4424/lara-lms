@@ -227,7 +227,7 @@ class BulkImportContoller extends Controller
     elseif($slug == 'overall_marks_entry')
     {
       $client_id = Auth::User()->client_id; 
-      
+      $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
       $this->data['slug'] = 'overall_marks_entry';
 
       $formHtml = view(view_admin.'.bulk_import.import-overall_marks_entry', $this->data)->render();
