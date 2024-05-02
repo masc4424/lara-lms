@@ -883,6 +883,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/bulkEdit_schedule_student/{id}', 'BulkImportContoller@bulkEdit_schedule_student')->name('bulkimport.bulkEdit_schedule_student');
 
+            Route::any('/exam_venue_by_course_id/{id}', 'BulkImportContoller@exam_venue_by_course_id')->name('bulkimport.exam_venue_by_course_id');
+
+            Route::any('/foil_no_by_exam_venue_id/{id}', 'BulkImportContoller@foil_no_by_exam_venue_id')->name('bulkimport.foil_no_by_exam_venue_id');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');

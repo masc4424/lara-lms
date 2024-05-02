@@ -21,21 +21,38 @@ class ExamAttendanceUploadExport implements FromCollection,WithHeadings,WithEven
     protected  $row_count;
     protected  $column_count;
 
-    public function __construct($program_id)
+    public function __construct($examination_schedule_id,$semester_id,$program_id,$course_id,$exam_venue_id,$venue_foil_id)
     {
      
         $client_id=Auth::user()->client_id;
 
-        $gender_rs = DB::table('adm_mst_gender as t1')
-        ->select('t1.name','t1.gender_id','t1.client_id','t1.is_active')
-        ->where('t1.client_id',$client_id)
+        $result = DB::table('adm_tran_foil_registration_question_papper AS rqp')
+        ->join('adm_tran_exam_schedule_foil AS esf', 'esf.exam_schedule_foil_id', '=', 'rqp.exam_schedule_foil_id')
+        ->join('adm_tran_examination_schedule_details AS esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+        ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+        ->join('courses AS c', 'c.id', '=', 'esd.courses_id')
+        ->join('adm_mst_university_program_course AS upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'upc.university_program_id')
+        ->join('adm_tran_exam_schedule_venue AS sv', 'sv.examination_schedule_details_id', '=', 'esd.examination_schedule_id')
+
+        ->leftjoin('adm_tran_examination AS te', 'te.examination_id', '=', 'rqp.examination_id')
+
+        ->select('rqp.*','te.name as exam_paper_name')
+        ->where('es.examination_schedule_id', $examination_schedule_id)
+        ->where('c.program_id', $semester_id)
+        ->where('up.university_program_id', $program_id)
+        //->where('esd.examination_schedule_details_id', 3)
+        ->where('sv.exam_schedule_venue_id', $exam_venue_id)
+        ->where('esf.exam_schedule_foil_id', $venue_foil_id)
         ->get();
 
-        if(!empty($gender_rs))
+        print_r($result);dd();
+
+        if(!empty($result))
         {
-            foreach($gender_rs as $data)
+            foreach($result as $data)
             { 
-               $selects[]=[$data->gender_id, $data->name, $data->client_id, $data->is_active];
+               $selects[]=[$data->registration_no, $data->exam_paper_name];
             }
         }
 
@@ -51,10 +68,8 @@ class ExamAttendanceUploadExport implements FromCollection,WithHeadings,WithEven
     public function headings(): array
     {
         return [
-            'Student Roll Number',
-            'Student Mail ID',
-            'Student Name',
-            'Absent status',           
+            'Registration No',
+            'Exam Paper'         
         ];
     }
 
