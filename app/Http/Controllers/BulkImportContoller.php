@@ -381,7 +381,7 @@ class BulkImportContoller extends Controller
       {
       
 
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload' || $slug=='schedule_student')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload')
         {
           $rs = DB::table('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
@@ -447,7 +447,7 @@ class BulkImportContoller extends Controller
             }
             else if($row->slug == 'exam_attendance_upload')
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_holiday', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('bulkimport.bulkEdit_exam_attendance_upload', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'schedule_student')
             {
@@ -806,6 +806,10 @@ class BulkImportContoller extends Controller
     elseif($slug == 'schedule_student' )
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Schedule Student']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+    elseif($slug == 'exam_attendance_upload' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Exam Attendance Upload']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
 
     
@@ -1581,8 +1585,6 @@ class BulkImportContoller extends Controller
       $schedule_id=$_REQUEST['schedule_id'];
       $semester_id=$_REQUEST['semester_id'];
       $program_id=$_REQUEST['program_id'];
-
-
       $course_id=$_REQUEST['course_id'];
       $exam_venue_id=$_REQUEST['exam_venue_id'];
       $venue_foil_id=$_REQUEST['venue_foil_id'];
@@ -2541,6 +2543,74 @@ class BulkImportContoller extends Controller
             'status' => 'error'
           ]
         );
+      }
+  }
+  public function bulkEdit_exam_attendance_upload(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+     
+        $data = [
+         // 'c1' => 'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          $insertData['c1'] = $request->c1;
+          $insertData['c2'] = $request->c2;
+
+       
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Exam'). ' ' .__('adminstaticword.Attendance'). ' ' .__('adminstaticword.Upload')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+            return redirect()->route('bulkimport.showimportdata', ['exam_attendance_upload', $user->bulk_import_header_id]);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } 
+      else 
+      {
+        $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
+       
+        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+        ->select('*')
+        ->where('atbid.bulk_import_details_id',$id)
+        ->first();
+
+        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+        ->select('*')
+        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->first();       
+
+         
+
+        $this->data['title'] = $this->data['row']->c1;
+        $this->data['parent_title'] = __('adminstaticword.Exam'). ' ' .__('adminstaticword.Attendance').' '.__('adminstaticword.Upload');
+        $this->data['route_list'] = route('bulkimport.index');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = false;
+        return view(view_admin.'.bulk_import.form_exam_attendance_upload',$this->data);
       }
   }
 

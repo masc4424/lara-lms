@@ -887,6 +887,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/foil_no_by_exam_venue_id/{id}', 'BulkImportContoller@foil_no_by_exam_venue_id')->name('bulkimport.foil_no_by_exam_venue_id');
 
+            Route::any('/bulkEdit_exam_attendance_upload/{id}', 'BulkImportContoller@bulkEdit_exam_attendance_upload')->name('bulkimport.bulkEdit_exam_attendance_upload');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');

@@ -10,9 +10,6 @@ $(function () {
           {data: 'c1', name: 'c1', width: '20%'},
           {data: 'c2',  name: 'c2', width: '20%'},
 
-          {data: 'c3',  name: 'c3', width: '15%'},
-          {data: 'c4',  name: 'c4', width: '15%'},
-
           {data: 'errors', name:'errors' , width: '10%', orderable: false, searchable: false, className: "text-center"},
         
           {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
