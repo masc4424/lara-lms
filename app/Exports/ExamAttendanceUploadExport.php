@@ -23,7 +23,7 @@ class ExamAttendanceUploadExport implements FromCollection,WithHeadings,WithEven
 
     public function __construct($examination_schedule_id,$semester_id,$program_id,$course_id,$exam_venue_id,$venue_foil_id)
     {
-     
+ 
         $client_id=Auth::user()->client_id;
 
         $result = DB::table('adm_tran_foil_registration_question_papper AS rqp')
@@ -38,16 +38,24 @@ class ExamAttendanceUploadExport implements FromCollection,WithHeadings,WithEven
         ->leftjoin('adm_tran_examination AS te', 'te.examination_id', '=', 'rqp.examination_id')
 
         ->select('rqp.*','te.name as exam_paper_name')
-        ->where('es.examination_schedule_id', $examination_schedule_id)
-        ->where('c.program_id', $semester_id)
-        ->where('up.university_program_id', $program_id)
-        //->where('esd.examination_schedule_details_id', 3)
-        ->where('sv.exam_schedule_venue_id', $exam_venue_id)
-        ->where('esf.exam_schedule_foil_id', $venue_foil_id)
-        ->get();
+        ->where('es.examination_schedule_id', $examination_schedule_id);
 
-        print_r($result);dd();
+        if (!empty($semester_id)) {
+            $result->where('c.program_id', $semester_id);
+        }
+        if (!empty($program_id)) {
+            $result->where('up.university_program_id', $program_id);
+        }
+        if (!empty($exam_venue_id)) {
+            $result->where('sv.venue_id', $exam_venue_id);
+        }
+        if (!empty($venue_foil_id)) {
+            $result->where('esf.exam_schedule_foil_id', $venue_foil_id);
+        }
 
+        $result = $result->get();
+
+        $selects = array();
         if(!empty($result))
         {
             foreach($result as $data)
