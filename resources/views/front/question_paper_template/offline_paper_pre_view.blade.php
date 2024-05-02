@@ -333,7 +333,7 @@ hr.top-divider {
 
 				
 
-				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate to {{$next_action_role->detail}} </a>
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-allocate to {{$next_action_role->detail}} </a>
 
 				@endif
 
@@ -351,7 +351,7 @@ hr.top-divider {
 				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y','fp'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Reviewd & Approved </a>
 			
 
-				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate </a>
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-allocate </a>
 
 			@endif
 
