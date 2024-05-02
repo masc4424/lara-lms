@@ -65,7 +65,7 @@
 
 
   <!-- Academic Structure -->
-  @if(permissionCheck(['academic_structure.index','academic_structure.group.index','academic_structure.level.index','All Permission']))
+  @if(permissionCheck(['academic_structure_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('academic-structure') }}">
     <a href="{{route('academic_structure.group.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-sitemap"></i>
@@ -75,33 +75,28 @@
   @endif
 
   <!-- User -->
-  @if(permissionCheck(['user.index','adminteacher.index','student.index','All Permission']))
+  @if(permissionCheck(['staff_list','teacher_list','student_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['user-staff','user-teacher','user-student'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-users"></i>
       <div data-i18n="{{ __('adminstaticword.Users') }}">{{ __('adminstaticword.Users') }}</div>
     </a>
     <ul class="menu-sub">
-
-      @if(permissionCheck(['user.index','All Permission']))
+      @if(permissionCheck(['staff_list','All Permission']))
         <li class="menu-item {{ Nav::hasSegment('user-staff') }}">
           <a href="{{route('user.index')}}" class="menu-link">
             <div data-i18n="{{ __('adminstaticword.Staff') }}">{{ __('adminstaticword.Staff') }}</div>
           </a>
         </li>
       @endif  
-
-
-      @if(permissionCheck(['adminteacher.index','All Permission']))  
+      @if(permissionCheck(['teacher_list','All Permission']))  
       <li class="menu-item {{ Nav::hasSegment('user-teacher') }}">
         <a href="{{route('adminteacher.index')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Teacher') }}">{{ __('adminstaticword.Teacher') }}</div>
         </a>
       </li>
       @endif
-
-
-      @if(permissionCheck(['student.index','All Permission']))
+      @if(permissionCheck(['student_list','All Permission']))
         <li class="menu-item {{ Nav::hasSegment('user-student') }}">
           <a href="{{route('student.index')}}" class="menu-link">
             <div data-i18n="{{ __('adminstaticword.Student') }}">{{ __('adminstaticword.Student') }}</div>
@@ -113,7 +108,7 @@
   @endif
 
   <!-- Role & Permissions -->
-  @if(permissionCheck(['role.index','All Permission']))
+  @if(permissionCheck(['role_list','All Permission']))
   <li class="menu-item {{ Nav::isResource('role') }}">
     <a href="{{route('role.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-click"></i>
@@ -123,7 +118,6 @@
   @endif
 
   <!-- Program -->
-
   @if(permissionCheck(['course.program.index','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('course-program') }}">
     <a href="{{route('courseprogram.index')}}" class="menu-link">

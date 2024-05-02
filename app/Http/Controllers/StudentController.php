@@ -50,37 +50,23 @@ use DataTables;
 
 class StudentController extends Controller
 {
+  public function __construct()
+  {
+    return $this->middleware('auth');
+  }
 
-    public function __construct()
-    {
+  /**
+   * Display a listing of the resource.
+   *
+   * @return \Illuminate\Http\Response
+  */
 
-        return $this->middleware('auth');
-    }
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-
-    public function index(Request $request)
-    {
-
-
-
-      if(!(Gate::check('All Permission') || Gate::check('student.index')))
+  public function index(Request $request)
+  {     
+    if ($request->ajax()) {
+      try
       {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
-
-     
-      if ($request->ajax()) {
-
-        try
-        {
-          sleep(1);
-
-
-
+        sleep(1);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
         ->join('roles as r','r.id','mhr.role_id')
         ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
@@ -108,79 +94,92 @@ class StudentController extends Controller
         ->groupBy('users.id')
         ->get();
         return DataTables::of($users)
-                ->addIndexColumn()
-
-                ->addColumn('full_name', function($row){
-                  return '<a href="'.route('student.profile',$row->id).'">'.$row->full_name.'</a>';
-                })
-                ->addColumn('email', function($row){
-                  return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
-                })
-
-                ->addColumn('dob', function($row){
-
-                  return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
-                
-                })
-
-                ->addColumn('action', function($row){
-                    $btn = '<div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                              <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>
-                                <div class="dropdown-divider"></div>
-                                <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("student.delete",$row->id).'" method="post">
-                                '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>
-                              </div>
-                            </div>';
-                    $btn.= '<a href="'.route('student.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                    return $btn;
-                })
-                ->rawColumns(['full_name','email','action'])
-                ->make(true);
-
-
-
-        }
-        catch(Exception $e)
-        {
-          return null;
-        }        
+          ->addIndexColumn()
+          ->addColumn('full_name', function($row){
+            return '<a href="'.route('student.profile',$row->id).'">'.$row->full_name.'</a>';
+          })
+          ->addColumn('email', function($row){
+            return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
+          })
+          ->addColumn('dob', function($row){
+            return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
+          })
+          ->addColumn('action', function($row){
+            $btn = '';
+            if(permissionCheck(['student_update','student_delete','All Permission'])) {
+              $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                        if(permissionCheck(['student_update','All Permission'])) {
+                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>';
+                        }
+                        if(permissionCheck(['student_update','All Permission']) && permissionCheck(['student_delete','All Permission'])) {
+                          $btn.= '<div class="dropdown-divider"></div>';
+                        }
+                        if(permissionCheck(['student_delete','All Permission'])) {
+                        $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("student.delete",$row->id).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>';
+                        }
+              $btn.=    '</div>
+                      </div>';
+              }
+              if(permissionCheck(['student_update','All Permission'])) {
+                $btn.= '<a href="'.route('student.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              return $btn;
+            })
+              ->rawColumns(['full_name','email','action'])
+              ->make(true);
 
 
 
-      } else {
-       
-        $this->data['title'] = __('adminstaticword.Student');
-        $this->data['route_list'] = route('student.index');
-
-        if(permissionCheck(['student.create','All Permission'])){
-          $this->data['route_create'] = route('student.create');
-        } else {
-          $this->data['route_create'] = null;
-        }
-        
-        if(permissionCheck(['bulkimport','All Permission'])){
-          $this->data['bulk_import'] = true;
-        } else {
-          $this->data['bulk_import'] = false;
-        }
-
-        $this->data['route_change_status'] = route('adminteacher.change_status');
-        $this->data['is_student'] = true;
-        $this->data['required_role'] = false;
-
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-
-
-        return view(view_admin.'.user.index',$this->data);
-   
-        // $users = User::getStudent(Auth::User()->client_id);
-        // return view('admin.student.index', compact('users'));
       }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+
+      if(!permissionCheck(['student_list','All Permission'])) {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      
+      $this->data['title'] = __('adminstaticword.Student');
+      $this->data['route_list'] = route('student.index');
+
+      if(permissionCheck(['student_create','All Permission'])){
+        $this->data['route_create'] = route('student.create');
+      } else {
+        $this->data['route_create'] = null;
+      }
+
+      if(permissionCheck(['student_delete','All Permission'])){
+        $this->data['route_delete'] = route('user.delete_all');
+      } else {
+        $this->data['route_delete'] = null;
+      }
+      
+      if(permissionCheck(['bulkimport','All Permission'])){
+        $this->data['bulk_import'] = true;
+      } else {
+        $this->data['bulk_import'] = false;
+      }
+
+      $this->data['route_change_status'] = route('adminteacher.change_status');
+      $this->data['is_student'] = true;
+      $this->data['required_role'] = false;
+
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+
+
+      return view(view_admin.'.user.index',$this->data);
+  
+      // $users = User::getStudent(Auth::User()->client_id);
+      // return view('admin.student.index', compact('users'));
     }
+  }
 
     /**
      * Show the form for creating a new resource.
@@ -190,6 +189,9 @@ class StudentController extends Controller
 
     public function create(Request $request)
     {
+      if(!permissionCheck(['student_create','All Permission'])) {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
       if($request->isMethod('post')) {
         //dd($request);
         $data = [
@@ -543,6 +545,9 @@ class StudentController extends Controller
      */
     public function edit(Request $request, $id)
     {
+      if(!permissionCheck(['student_update','All Permission'])) {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
       if($request->isMethod('post')) {
 
 
@@ -987,7 +992,9 @@ class StudentController extends Controller
      */
     public function change_status(Request $request)
     {
-     
+      if(!permissionCheck(['student_update','All Permission'])) {
+        return response()->json(['error' => trans('flash.NoPermission')]);
+      }
       if($request->ajax()) {
         $validator = Validator::make($request->all(), [
             'id' => 'required',
@@ -1027,7 +1034,9 @@ class StudentController extends Controller
      */
     public function delete(Request $request, $id)
     {
-     
+      if(!permissionCheck(['student_delete','All Permission'])) {
+        return response()->json(['error' => trans('flash.NoPermission')]);
+      }
       DB::beginTransaction();
       try {
         $data = User::findOrFail($request->id);

@@ -29,6 +29,7 @@ class GetPermissionLabeHelperl
                     ->where('p.spacial_case','n')
                     ->where('pm.module_id',$model_id)
                     ->where('c.client_id',$client_id)
+                    ->orderBy('p.ordering','asc')
                     ->select('c.client_id','cp.package_id','p.*','hp.permission_id')
                     ->get();
 
@@ -72,6 +73,7 @@ class GetPermissionLabeHelperl
             ->where('p.spacial_case','n')
             ->where('p.parents_id',0)
             ->where('p.module_id',$model_id)
+            ->orderBy('p.ordering','asc')
             ->get();
             return $result;
                 
@@ -113,6 +115,7 @@ class GetPermissionLabeHelperl
                     where rhp.role_id = $client_role AND p.module_id = $model_id
                     ) as t2 on t2.parents_id = p1.id
                     where t2.id is not null
+                    ORDER BY p1.ordering
                     GROUP BY
                     p1.id;
                 ");

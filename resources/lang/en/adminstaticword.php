@@ -873,7 +873,7 @@ return [
     'SaveNext'=>'Save Next',
     'SaveAndNext' => 'Save & Next',
     'EmployeeId'=>'Employee Id',
-    'DOB'=>'Date of Birth',
+    'DOB'=>'DOB',
     'Availability'=>'Availability',
     'AllReadyHaveAccount' => "System Found dublicate recode in for information",
     'Information'=>'Information',
@@ -1144,7 +1144,8 @@ return [
     'ShowFilesschedule_student'=>'Schedule Student',
     'schedule_student'=>'Schedule Student',
     'Father'=>'Father',
-    'Mother'=>'Mother'
+    'Mother'=>'Mother',
+    'Changes' => 'Changes'
 
     
      
