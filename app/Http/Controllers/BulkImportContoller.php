@@ -193,15 +193,6 @@ class BulkImportContoller extends Controller
       $formHtml = view(view_admin.'.bulk_import.import-question', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question')]);
     }
-    elseif($slug == 'exam_attendance_upload')
-    {
-      $client_id = Auth::User()->client_id; 
-      
-      $this->data['slug'] = 'exam_attendance_upload';
-
-      $formHtml = view(view_admin.'.bulk_import.import-exam_attendance_upload', $this->data)->render();
-      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','exam_attendance_upload')]);
-    }
     elseif($slug == 'schedule_student')
     {
       $client_id = Auth::User()->client_id; 
@@ -212,6 +203,17 @@ class BulkImportContoller extends Controller
 
       $formHtml = view(view_admin.'.bulk_import.import-schedule_student', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','schedule_student')]);
+    }
+    elseif($slug == 'exam_attendance_upload')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'exam_attendance_upload';
+
+      $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
+
+      $formHtml = view(view_admin.'.bulk_import.import-exam_attendance_upload', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','exam_attendance_upload')]);
     }
     elseif($slug == 'question_wise_marks_entry')
     {
@@ -1573,6 +1575,21 @@ class BulkImportContoller extends Controller
       $blukexport=route('blukexport.export',[$slug,$schedule_id,$semester_id,$program_id]);
 
     }
+    else if($slug== 'exam_attendance_upload')
+    {
+      
+      $schedule_id=$_REQUEST['schedule_id'];
+      $semester_id=$_REQUEST['semester_id'];
+      $program_id=$_REQUEST['program_id'];
+
+
+      $course_id=$_REQUEST['course_id'];
+      $exam_venue_id=$_REQUEST['exam_venue_id'];
+      $venue_foil_id=$_REQUEST['venue_foil_id'];
+
+      $blukexport=route('blukexport.export',[$slug,$schedule_id]);
+      $blukexport = $blukexport . '/?semester_id='.$semester_id.'&program_id='.$program_id.'&course_id='.$course_id.'&exam_venue_id='.$exam_venue_id.'&venue_foil_id='.$venue_foil_id;
+    }
 
     
     echo $blukexport;
@@ -1666,8 +1683,19 @@ class BulkImportContoller extends Controller
       else if($slug=='exam_attendance_upload')
       {
         $file_name="exam_attendance_upload_".rand()."--.xlsx";
-        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
-        return Excel::download(new ExamAttendanceUploadExport($role), $file_name);
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$role,
+            'parm_2'=>$_REQUEST['semester_id'],
+            'parm_3'=>$_REQUEST['program_id'],
+
+            'parm_4'=>$_REQUEST['course_id'],
+            'parm_5'=>$_REQUEST['exam_venue_id'],
+          //  'parm_6'=>$_REQUEST['venue_foil_id']
+          ]
+        );
+        return Excel::download(new ExamAttendanceUploadExport($role,$_REQUEST['semester_id'],$_REQUEST['program_id'],$_REQUEST['course_id'],$_REQUEST['exam_venue_id'],$_REQUEST['venue_foil_id']), $file_name);
       }
       else if($slug=='question_wise_marks_entry')
       {
@@ -2320,13 +2348,23 @@ class BulkImportContoller extends Controller
     ->groupBy('up.university_program_id')
     ->get();
 
-    if((!empty($semester_details)) || (!empty($program_details)))
+    $courses_details = DB::table('adm_tran_examination_schedule_details as esd')
+                              ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
+                              ->join('courses as c','c.id','esd.courses_id')
+                              ->select('c.title as course_name','esd.examination_schedule_details_id','c.id as course_id')
+                              ->where('esd.examination_schedule_id',$id)
+                              ->get();
+        //$courses_details = $courses_details->pluck('c.title as course_name','esd.examination_schedule_details_id')->all();
+
+
+    if((!empty($semester_details)) || (!empty($program_details))  || (!empty($courses_details)))
     {
       return \Response::json(
         [
           'status' => 'true',
           'semester_details'=>$semester_details,
-          'program_details'=>$program_details
+          'program_details'=>$program_details,
+          'courses_details'=>$courses_details
         ]
       );
     }
@@ -2451,6 +2489,58 @@ class BulkImportContoller extends Controller
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
         return view(view_admin.'.bulk_import.form_schedule_student',$this->data);
+      }
+  }
+
+  public function exam_venue_by_course_id(Request $request ,$id)
+  {
+      $schedule_venue = DB::table('adm_tran_exam_schedule_venue as esv')
+                            ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','esv.examination_schedule_details_id')
+                            ->join('adm_tran_venue as v','v.venue_id','esv.venue_id')
+                            ->select('v.name as venue_name','esv.exam_schedule_venue_id','v.venue_id')
+                            ->where('esv.examination_schedule_details_id',$id)
+                            ->get();
+      if((!empty($schedule_venue)))
+      {
+        return \Response::json(
+          [
+            'status' => 'true',
+            'schedule_venue'=>$schedule_venue
+          ]
+        );
+      }
+      else
+      {
+        return \Response::json(
+          [
+            'status' => 'error'
+          ]
+        );
+      }
+  }
+  public function foil_no_by_exam_venue_id(Request $request ,$id)
+  {
+      $schedule_foil = DB::table('adm_tran_exam_schedule_foil as esf')
+                            ->select('esf.foil_no as foil_no','esf.exam_schedule_foil_id')
+                            ->where('esf.venue_id',$id)
+                            ->groupBy('esf.exam_schedule_foil_id')
+                            ->get();
+      if((!empty($schedule_foil)))
+      {
+        return \Response::json(
+          [
+            'status' => 'true',
+            'schedule_foil'=>$schedule_foil
+          ]
+        );
+      }
+      else
+      {
+        return \Response::json(
+          [
+            'status' => 'error'
+          ]
+        );
       }
   }
 
