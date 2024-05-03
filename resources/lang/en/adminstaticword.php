@@ -825,6 +825,7 @@ return [
     'ExamTemplate'=>'Exam Template',
     'Completed'=>'Completed',
     'Alloted'=>'Alloted',
+    'Allotment'=>'Allotment',
     'Pending'=>'Pending',
     'MaxAttemptQuestion'=>'Max Attempt Question',
     'By'=>'By',
