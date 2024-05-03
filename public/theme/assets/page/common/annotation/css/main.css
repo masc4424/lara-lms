@@ -138,4 +138,20 @@ transition: background-color 0.2s ease;
     top:86px;
     z-index: 100;
 }
+
+.pencilcur :hover{
+    cursor: url('../img/pencil.cur'),default !important;
+}
+ 
+.markercur :hover{
+    cursor: url('../img/marker.cur'),default !important;
+}
+ 
+.erasercur :hover{
+    cursor: url('../img/eraser.cur'),default !important;
+}
+ 
+.crosshair :hover{
+    cursor: url('../img/crosshair1.cur'),default !important;
+}
 /*End*/

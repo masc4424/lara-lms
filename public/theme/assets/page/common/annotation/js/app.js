@@ -375,25 +375,36 @@ anotation.prototype.clearPages = function () {
           undefined
       );
       if (index === init.fabobj.length - 1) {
-
-
-        
-        doc.save(fileName, {returnPromise: true}).then((blob) => {
-            const formData = new FormData();
-            formData.append('file', fileName);
-            $.ajax({
-                url: '/upload',  // Your server-side upload handler
-                type: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                success: function(data) {
-                    console.log('Upload successful!');
+        var blob = doc.output('blob');
+        var formData = new FormData();
+        formData.append('pdfFile', blob, fileName);
+        // Use AJAX to upload the file
+        $.ajax({
+            url: '/upload-evaluation-annotation',
+            headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+            type: 'POST',
+            data: formData,
+            processData: false, // prevent jQuery from automatically transforming the data into a query string
+            contentType: false,
+            success: function(data){
+                Swal.fire({title: 'Success!', text: 'File save successfully', className: "swal-back", icon: 'success', confirmButtonText: 'Ok', showConfirmButton: true, showCancelButton: false})
+            },
+            error: function(xhr, status, error){
+                alert('An error occurred: ' + error);
+            },
+            complete: function() {
+            $('#annotationContainer').block({
+                message: '<div class="spinner-border text-white" role="status"></div>',
+                timeout: 5,
+                css: {
+                    backgroundColor: 'transparent',
+                    border: '0'
                 },
-                error: function(xhr, status, error) {
-                    console.log('Upload failed:', error);
+                overlayCSS: {
+                    opacity: 0.5
                 }
             });
+            }
         });
         //doc.save(fileName);
       }

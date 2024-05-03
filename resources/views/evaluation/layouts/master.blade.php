@@ -238,6 +238,7 @@ $client_info = App\ClientModel::getPerInfo();
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/moment/moment.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/block-ui/block-ui.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.2.0/jspdf.umd.min.js"></script>
     <!-- Main JS -->

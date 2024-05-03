@@ -148,7 +148,7 @@
             </div>
           </div>
         </div>
-        <div class="tab-pane fade" id="navs-pills-justified-profile" role="tabpanel">
+        <div class="tab-pane fade py-5" id="navs-pills-justified-profile" role="tabpanel">
           <p class="text-center">
             No Question Paper found
           </p>
