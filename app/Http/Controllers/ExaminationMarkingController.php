@@ -19,7 +19,7 @@ class ExaminationMarkingController extends Controller
   public function evaluation_marking(Request $request, $id)
   {
     if(!permissionCheck(['exam_management','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      //return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     $teacherId = Auth::User()->id;
     $assignExamStudentId = $id;
