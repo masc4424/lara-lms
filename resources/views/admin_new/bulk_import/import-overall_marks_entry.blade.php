@@ -3,14 +3,14 @@
       <li class="list-group-item d-flex justify-content-between flex-column">
         <div class="row">
           <div class="col-md-6 mb-2">
-            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }}  <span class="text-danger">*</span></label>
-                <div class="form-group">
-                  <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}"  data-row="1" >
-                    <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>
-                    @foreach($terms as $val)
-                      <option value="{{$val->term_id}}">{{$val->term_name}}</option>
-                    @endforeach
-                  </select>
+            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }}<span class="text-danger">*</span> </label>
+            <div class="form-group">
+              <select id="schedule_id" name="schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}" >
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }}</option>
+                 @foreach($schedule_list as $val)
+                <option value="{{$val->examination_schedule_id}}">{{$val->schedule_title}}</option>
+                @endforeach
+              </select>
             </div>
           </div>
 
@@ -98,6 +98,9 @@
 </div>
 
 <script>
+
+
+
 $(document).on('change', 'select#schedule_id', function() {
   
   var id =$(this).val();
