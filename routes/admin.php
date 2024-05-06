@@ -474,12 +474,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('schedule-exam-paper-allotment')->group(function (){
             Route::any('/','ExamPaperAllotmentController@index')->name('schedule_exam_setup.exampaperallotment');
            
-           Route::get('/schedule_details_wise_paper/{schedule_details_id}','ExamPaperAllotmentController@scheduleDetailsWisePaper')->name('schedule_exam_setup.paper_allotment.schedule_details_wise_paper');
-
-            
-
-
-
+           Route::get('/schedule_details_wise_paper/{schedule_details_id}','ExamPaperAllotmentController@scheduleDetailsWisePaper')->name('schedule_exam_setup.paper_allotment.schedule_details_wise_paper'); 
 
             Route::any('/assign_teacher_exam/{id}','ExamPaperAllotmentController@assignTeacherExam')->name('schedule_exam_setup.paper_allotment.assignTeacherExam');
 

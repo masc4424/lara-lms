@@ -191,17 +191,34 @@ class ExamPaperAllotmentController extends Controller
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
       if($loginrole->show_partial_data == 'y')
       {
+
+
         $examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
         $examinations = $examinations->where('aet.role_id',$loginrole->id);
-        //$examinations = $examinations->where('adm_tran_examination.approver_status','y');
-        //$examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
+        $dependent_role_id = $loginrole->dependent_role_id;
+
+
+
+        $examinations = $examinations->where(function($con) use ($dependent_role_id){
+
+          if($dependent_role_id)
+          {
+            $con = $con->where('adm_tran_examination.approver_status','y');
+            $con = $con->where('adm_tran_examination.approver_id',$dependent_role_id);
+          }
+          else
+          {
+            $con = $con->whereNull('adm_tran_examination.approver_id');
+          }
+         
+        });
 
       } 
       if($loginrole->dependent_role_id)
       {
-       $examinations = $examinations->where('adm_tran_examination.approver_status','y');
+        $examinations = $examinations->where('adm_tran_examination.approver_status','y');
         $examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
-      }    
+      }  
 
 
           $examinations = $examinations->select('adm_tran_examination.*','qpc.name as set_name')
