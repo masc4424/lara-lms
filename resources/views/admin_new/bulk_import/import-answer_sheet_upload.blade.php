@@ -66,6 +66,28 @@
           </div>
 
         </div>
+        <hr>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <div class="col-md-12 mb-2">             
+                 <div class="mb-3">
+
+                </div>
+              </div>
+            </div>
+          </div>         
+          <div class="col-md-6">
+            <div class="form-group">
+              <div class="col-md-12 mb-2">
+                <div class="mb-3">
+                    <label for="formFile" class="form-label">Upload your zip folder</label>
+                    <input class="form-control btn btn-outline-info waves-effect"  type="file" id="zipfolder" name="zipfolder" required>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </li>
     </ul>
 </div>

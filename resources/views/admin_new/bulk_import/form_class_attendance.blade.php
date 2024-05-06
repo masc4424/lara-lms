@@ -46,7 +46,7 @@
 
 <div class="row">
   <div class="col-12">
-    <form id="validation-form-3" class="g-3" method="post" enctype="multipart/form-data">
+    <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
       {{ csrf_field() }}
       <div class="card">
         <div class="card-body">
@@ -59,7 +59,7 @@
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }}  <span class="text-danger">*</span></label>
                 <div class="form-group">
-                  <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}"  data-row="1" >
+                  <select id="terms_id" name="terms_id" class="form-control form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}"  data-row="1" >
                     <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>
                     @foreach($terms as $val)
                       <option value="{{$val->term_id}}">{{$val->term_name}}</option>
@@ -229,5 +229,5 @@ $(document).on('change', 'select#terms_id', function() {
             // levelSelector_program.html(html_program);
     }
   });
-  </script>
+</script>
 @endsection

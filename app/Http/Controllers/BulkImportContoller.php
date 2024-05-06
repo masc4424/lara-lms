@@ -134,7 +134,6 @@ class BulkImportContoller extends Controller
       $formHtml = view(view_admin.'.bulk_import.import-form-student', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student')]);
     }
-
     elseif($slug == 'program')
     {
       $client_id = Auth::User()->client_id; 
@@ -143,7 +142,6 @@ class BulkImportContoller extends Controller
       $formHtml = view(view_admin.'.bulk_import.import-program', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','program')]);
     }
-
     elseif($slug == 'course_master')
     {
       $client_id = Auth::User()->client_id; 
@@ -153,9 +151,6 @@ class BulkImportContoller extends Controller
       $formHtml = view(view_admin.'.bulk_import.import-course_master', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_master')]);
     }
-
-
-
     elseif($slug == 'active_course')
     {
       $client_id = Auth::User()->client_id; 
