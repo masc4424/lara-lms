@@ -785,8 +785,11 @@ class StudentExaminationController extends Controller
             $this->data['question_details'] = $question_details;
 
             if($this->data['examination_info']->is_nat_exam_format == "y"){
+
                 return view('front.question_paper_template.offline_paper_word_amit',$this->data);
+                
             } else {
+                
                 return view('front.question_paper_template.offline_paper_word',$this->data);
             }
 

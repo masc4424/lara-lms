@@ -21,13 +21,19 @@ td.text-right.user-profile-info {
 }
 </style>
 @endsection
+
+
 <div class="layout-demo-placeholder-new" id="print_div">
+
+    @foreach($student_list as $key=>$value)
+
+ 
 
     <div class="pe-4">
 
       <div class="row">
         <div class="col-md-6">
-          <strong>Sl. No. : 121234</strong> 
+          <strong>Sl. No. : {{$sl_no+$key}}</strong> 
         </div>
         <div class="col-md-6 text-end">
         </div>
@@ -113,13 +119,13 @@ td.text-right.user-profile-info {
       <div class=" row light-style">
         <div class="col-md-12 pl-4">
           <p class="mb-1">
-            <span>This is to certify that : </span> <span><strong>Rajit Saha</strong></span>
+            <span>This is to certify that : </span> <span><strong>{{$value->full_name}}</strong></span>
           </p>
           <p class="mb-1">
-            <span>Father Name : </span> <span><strong>Baban Saha</strong></span>
+            <span>Father Name : </span> <span><strong>{{$value->father_name}}</strong></span>
           </p>
           <p class="mb-1">
-            <span>Registered No. : </span> <span><strong>11111222555</strong></span>
+            <span>Registered No. : </span> <span><strong>{{$value->registration_no}}</strong></span>
           </p>
           <p class="mb-1">
             <span class="ml-5 gap-1">has appeared at the Intermediate Public Examination held in <strong>MARCH-2024</strong> and passed <strong>in A GRADE</strong> with <strong>ENGLISH</strong> as the Medium of Instruction.</span>
@@ -283,8 +289,14 @@ td.text-right.user-profile-info {
         </div>
       </div>
     </div>
+
+    <div style="page-break-before:always">&nbsp;</div> 
+
+    @endforeach
                
 </div>
+
+
 <div class="layout-demo-info">
   <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
     Print
