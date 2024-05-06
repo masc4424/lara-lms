@@ -1144,7 +1144,9 @@ return [
     'ShowFilesschedule_student'=>'Schedule Student',
     'schedule_student'=>'Schedule Student',
     'Father'=>'Father',
-    'Mother'=>'Mother'
+    'Mother'=>'Mother',
+    'Class'=>'Class',
+    'ShowFilesanswer_sheet_upload'=>'Answer sheet upload'
 
     
      
