@@ -920,6 +920,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/bulkEdit_exam_attendance_upload/{id}', 'BulkImportContoller@bulkEdit_exam_attendance_upload')->name('bulkimport.bulkEdit_exam_attendance_upload');
 
+            Route::any('/bulkEdit_class_attendance', 'BulkImportContoller@bulkEdit_class_attendance')->name('bulkimport.bulkEdit_class_attendance');
+
+            Route::any('/get_semester_by_terms/{id}', 'BulkImportContoller@get_semester_by_terms')->name('bulkimport.get_semester_by_terms');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');

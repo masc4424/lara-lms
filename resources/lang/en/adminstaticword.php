@@ -1115,8 +1115,7 @@ return [
     'Evaluation' => 'Evaluation',
     'Auth'=>'Auth',
     'Dependency'=>'Dependency',
-    'Access'=>'Access',
-  
+    'Access'=>'Access',  
     'Department'=>'Department',
     'Theory'=>'External',
     'Present'=>'Present',
@@ -1125,7 +1124,6 @@ return [
     'Award' =>'Level Of Studey',
     "course" => "Course",
     "Marksheet" => "Marksheet",
-
     "Theory" => "Theory",
     "Internal" => "Internal",
     "Practical" => "Practical",
@@ -1138,21 +1136,14 @@ return [
     "marks_to" => "Marks To",
     "Processed"=>"Processed",
     "Matrix"=>"Matrix",
-
     "wise"=>"wise",
-
     'Auto'=>'Auto',
     'ShowFilesschedule_student'=>'Schedule Student',
     'schedule_student'=>'Schedule Student',
     'Father'=>'Father',
     'Mother'=>'Mother',
-    'Changes' => 'Changes'
-
-    
-     
-     
-    
-
-    
+    'Changes'=>'Changes',
+    'Class'=>'Class',
+    'ShowFilesanswer_sheet_upload'=>'Answer sheet upload'
 
 ];
