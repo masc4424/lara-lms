@@ -1862,7 +1862,7 @@ class ExamSetupController extends Controller
       
 
       //$questions = $questions->where('aet.examination_id',$examination_id);
-      $questions = $questions->where('users.role','!=',2);
+      $questions = $questions->where('users.user_type','!=','s');
       $questions = $questions->whereNull('aet.teacher_id');
 
 

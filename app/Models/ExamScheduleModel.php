@@ -38,5 +38,28 @@ class ExamScheduleModel extends Model
     return $result;
   }
 
+  public static function getExamSheduleResultProcessStudent($schedule_id,$exam_schedule_student_id=null)
+  {
+    $resultMarks = DB::table('adm_tran_examination_schedule_details_total_result_marks as esdtrm')
+    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esdtrm.examination_schedule_details_id')
+    ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+    ->join('adm_tran_exam_schedule_student as ess','ess.registration_no','esdtrm.registration_no')
+    ->where('es.examination_schedule_id', $schedule_id);
+
+
+
+    if($exam_schedule_student_id)
+    {
+      $resultMarks = $resultMarks->where('ess.exam_schedule_student_id',$exam_schedule_student_id); 
+    }
+
+    $resultMarks= $resultMarks->groupBy('esdtrm.registration_no')
+    ->select('esdtrm.*','ess.full_name','ess.father_name')
+    ->get();
+
+    return $resultMarks;
+
+  }
+
 
 }

@@ -42,7 +42,7 @@ class ScheduleResultTemplateController extends Controller
 				return DataTables::of($results)
 					->addIndexColumn()
 					->addColumn('result_template_name', function($row){
-						return '<a href="'.route("student_marksheet_print.marksheet_print",1).'" class="">'.$row->result_template_name.'</a>';
+						return '<a href="'.route("student_marksheet_print.sample_print",1).'" class="">'.$row->result_template_name.'</a>';
 					})
 					->addColumn('action', function($row){
 							$btn = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("schedule_result_template.update",[$row->examination_schedule_id,$row->university_program_id,$row->program_id]).'" data-title="'.__('adminstaticword.Result').' '.__('adminstaticword.Template').'"><i class="text-primary ti ti-link"></i></a>';
@@ -121,8 +121,8 @@ class ScheduleResultTemplateController extends Controller
 																		->first();
 			$this->data['row'] = $schedule_result_template;
 			$this->data['result_templates'] = DB::table('adm_result_template')
-																					->where('client_id', Auth::User()->client_id)
-																					->get(['result_template_id','name']);
+			->where('client_id', Auth::User()->client_id)
+			->get(['result_template_id','name']);
 			$formHtml = view(view_admin.'.schedule_result_template.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('schedule_result_template.update',[$esid, $upid, $pid])]);
 		}
