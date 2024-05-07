@@ -534,7 +534,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
         /* Course Program Management */
-        Route::prefix('course-program')->group(function (){
+        Route::prefix('semester')->group(function (){
             Route::any('/','ProgramController@index')->name('courseprogram.index');
             Route::any('/create','ProgramController@create')->name('courseprogram.create');
             Route::any('/update/{id}','ProgramController@update')->name('courseprogram.update');
@@ -552,7 +552,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
         /* University Program Management */
-        Route::prefix('university_program')->group(function (){
+        Route::prefix('university-program')->group(function (){
             Route::any('/','UniversityProgramController@index')->name('universityprogram.index');
             Route::any('/create','UniversityProgramController@create')->name('universityprogram.create');
             Route::any('/update/{id}','UniversityProgramController@update')->name('universityprogram.update');
@@ -747,7 +747,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('exam-routine')->group(function (){
             Route::any('/', 'ExamRoutineController@index')->name('exam_routine.index');
             Route::any('/create', 'ExamRoutineController@create')->name('exam_routine.create');
-            Route::any('/fetch-events', 'RoutineController@fetch_events')->name('exam_routine.fetch_events');
+            Route::any('/fetch-events', 'ExamRoutineController@fetch_events')->name('exam_routine.fetch_events');
         });
 
 

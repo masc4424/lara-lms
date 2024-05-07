@@ -1,11 +1,10 @@
 'use strict';
 //Datatable
 $(function () {
-  var dt_ajax_table = '.datatables-ajax',
-      page = $('.card-datatable').data('page'),
-      ajaxUrl = $('.card-datatable').data('ajax-url');
-
-  if (dt_ajax_table.length>0) {
+  var dt_ajax_table = '.datatables-ajax';
+  if ($(dt_ajax_table).length>0) {
+    var page = $('.card-datatable').data('page'),
+        ajaxUrl = $('.card-datatable').data('ajax-url');
     var config = {
       url: ajaxUrl,
       language: {

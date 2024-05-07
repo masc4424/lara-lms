@@ -21,12 +21,23 @@
 @php Session::forget('success'); @endphp
 @endif
 
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Semester')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        @if(permissionCheck(['course.program.create','All Permission']))
+        @if(permissionCheck(['semester_create','All Permission']))
           <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" 
             data-bs-toggle="popover"
             data-bs-placement="bottom"

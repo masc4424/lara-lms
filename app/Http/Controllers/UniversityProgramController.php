@@ -34,9 +34,7 @@ class UniversityProgramController extends Controller
    */
   public function index(Request $request)
   {
-
-
-    if(!permissionCheck(['course.program.index', 'All Permission'])){
+    if(!permissionCheck(['program_list', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     if ($request->ajax()) {
@@ -67,7 +65,7 @@ class UniversityProgramController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
-                              if(permissionCheck(['course.program.update','All Permission'])){
+                              if(permissionCheck(['program_update','All Permission'])){
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->university_program_id.'" data-action="'.route('universityprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                               <div class="dropdown-divider"></div>';
                               }
@@ -78,7 +76,7 @@ class UniversityProgramController extends Controller
                               $btn.= '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Course').'">View Course</a>
                               <div class="dropdown-divider"></div>';
                               
-                              if(permissionCheck(['course.program.delete','All Permission'])){
+                              if(permissionCheck(['program_delete','All Permission'])){
                                 $btn.= '<form class="form-delete" id="form_delete_'.$row->university_program_id.'" data-title="'.$row->name.'" action="'.route("universityprogram.delete",$row->university_program_id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -88,7 +86,7 @@ class UniversityProgramController extends Controller
 
                             $btn.= '</div>
                           </div>';
-                if(permissionCheck(['course.program.update','All Permission'])){
+                if(permissionCheck(['program_update','All Permission'])){
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('universityprogram.update',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
@@ -104,16 +102,13 @@ class UniversityProgramController extends Controller
         return null;
       }        
     } else {
-      
       return view(view_admin.'.university_program.index');
     }
   }
 
   public function programList(Request $request,  $department_id = null)
   {
-
-
-    if(!permissionCheck(['course.program.index', 'All Permission'])){
+    if(!permissionCheck(['program_list', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     if ($request->ajax()) {
@@ -137,14 +132,11 @@ class UniversityProgramController extends Controller
                 $name = '<a href="'.route('department.courseList',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
                 return $name;
               })
-              ->addColumn('action', function($row){
-                  
-                if(permissionCheck(['course.program.update','All Permission'])){
+              ->addColumn('action', function($row){  
+                if(permissionCheck(['program_update','All Permission'])){
                   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-sm btn-icon " data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
                 }
-
-
-                  return $btn;
+                return $btn;
               })
               ->rawColumns(['action','name'])
               ->make(true);
@@ -160,7 +152,6 @@ class UniversityProgramController extends Controller
     }
   }
 
-
   /**
    * Program Create
    * 
@@ -170,6 +161,9 @@ class UniversityProgramController extends Controller
 
   public function create(Request $request)
   {
+    if(!permissionCheck(['program_create','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
@@ -215,16 +209,10 @@ class UniversityProgramController extends Controller
       }
     } else {
       $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.UniversityProgram');
-      if(Auth::user()->academic_group_id)
-      {
+      if(Auth::user()->academic_group_id) {
           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      }
-      else
-      {
-
+      } else {
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
-        
       }
       $this->data['setting'] = Setting::first();
       $this->data['award'] = AwardModel::getAwardList(Auth::user()->client_id);
@@ -242,8 +230,11 @@ class UniversityProgramController extends Controller
    * @return json response
   */
 
-  public function update(Request $request, $id) {
- 
+  public function update(Request $request, $id) 
+  {
+    if(!permissionCheck(['program_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
@@ -311,8 +302,67 @@ class UniversityProgramController extends Controller
     }
   }
 
+  /**
+   * Change Status : Active / Inactive
+   * @param Request
+   * @return JSON [success]
+   */
+  public function change_status(Request $request)
+  {
+    if(!permissionCheck(['program_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = UniversityProgramModel::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Program'),'title'=>$data->name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
 
-  
+  /**
+   * Delete
+   * @param Request
+   * @return JSON [success]
+   */
+  public function delete(Request $request, $id)
+  {
+    if(!permissionCheck(['program_delete','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
+    if($request->ajax()) {
+      DB::beginTransaction();
+			try {
+					$data = UniversityProgramModel::findOrFail($id);
+					$old_data = $data;
+					$data->delete();
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
+    }
+  }
+ 
   public function courseList(Request $request, $program_id = null){
     try{
         $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
@@ -346,9 +396,6 @@ class UniversityProgramController extends Controller
       return view(view_admin.'.university_program.course_list', $this->data);
 
   }
-
-
-
 
   public function assignStudent(Request $request, $id = null){
     $this->data['id'] = $id;
@@ -449,7 +496,6 @@ class UniversityProgramController extends Controller
     }
   }
 
-
   public function assignStudentIntoTerm(Request $request){
     $input = array();
     if($request->isMethod('post')) {
@@ -522,13 +568,6 @@ class UniversityProgramController extends Controller
     }
 
   }
-
-
-
-
-
-
-
 
 
 }

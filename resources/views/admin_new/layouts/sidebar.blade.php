@@ -117,9 +117,9 @@
   </li>
   @endif
 
-  <!-- Program -->
-  @if(permissionCheck(['course.program.index','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment('course-program') }}">
+  <!-- Semester -->
+  @if(permissionCheck(['semester_list','All Permission']))
+  <li class="menu-item {{ Nav::hasSegment('semester') }}">
     <a href="{{route('courseprogram.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-stack-2"></i>
       <div data-i18n="{{ __('adminstaticword.Semester') }}">{{ __('adminstaticword.Semester') }}</div>
@@ -127,20 +127,25 @@
   </li>
   @endif
 
-
+  <!-- Program -->
+  @if(permissionCheck(['program_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('university_program') }}">
     <a href="{{route('universityprogram.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-stack-2"></i>
       <div data-i18n="{{ __('adminstaticword.Program') }}">{{ __('adminstaticword.Program') }}</div>
     </a>
   </li>
+  @endif
 
+  <!-- Department -->
+  @if(permissionCheck(['department_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('department') }}">
     <a href="{{route('department.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-stack-2"></i>
       <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
     </a>
   </li>
+  @endif
 
 
 
@@ -154,7 +159,7 @@
   @endif
 
 
-  @if(permissionCheck(['holiday.index','All Permission']))
+  @if(permissionCheck(['holiday_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('holiday') }}">
     <a href="{{route('holiday.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-stack-2"></i>
