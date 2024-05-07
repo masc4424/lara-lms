@@ -115,9 +115,9 @@ class GetPermissionLabeHelperl
                     where rhp.role_id = $client_role AND p.module_id = $model_id
                     ) as t2 on t2.parents_id = p1.id
                     where t2.id is not null
+                    GROUP BY p1.id
                     ORDER BY p1.ordering
-                    GROUP BY
-                    p1.id;
+                    ;
                 ");
            
             return $result;
