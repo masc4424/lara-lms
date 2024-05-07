@@ -57,6 +57,7 @@ use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\RoleModel;
 
+
 class StudentMarksheetPrintController extends Controller
 {
   public function index(Request $request)
@@ -100,7 +101,32 @@ class StudentMarksheetPrintController extends Controller
   public function marksheet_print(Request $request,$id)
   {
     $this->data['title'] = __('adminstaticword.Student').' '.__('adminstaticword.Marksheet').' '.__('adminstaticword.Print');
-        return view(view_admin.'.student_marksheet_print.marksheet_print', $this->data);
+
+    $this->data['sl_no'] = 1234; //"I should be make dynamic"
+
+    $this->data['student_list'] = ExamScheduleModel::getExamSheduleResultProcessStudent($id);
+
+
+
+
+    return view(view_admin.'.student_marksheet_print.marksheet_print', $this->data);
+  }
+
+
+  public function sample_print(Request $request,$id)
+  {
+
+
+
+    $this->data['title'] = __('adminstaticword.Student').' '.__('adminstaticword.Marksheet').' '.__('adminstaticword.Print');
+
+
+
+
+
+    return view(view_admin.'.student_marksheet_print.sampale_print1', $this->data);
+
+
   }
   public function individual_marksheet_print(Request $request)
   {

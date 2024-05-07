@@ -91,26 +91,24 @@ class ResultProcessController extends Controller
   public function process(Request $request,$var_examination_schedule_id)
   {
 
-     try
-      {
+    try
+    {
 
 
 
+      DB::select('call schedulTotalMarksCal('.$var_examination_schedule_id.')');
 
+      Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Result').''.__('adminstaticword.Process')]));
 
-        DB::select('call schedulTotalMarksCal('.$var_examination_schedule_id.')');
-
-        Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Result').''.__('adminstaticword.Process')]));
-        Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
-        return redirect()->route('result_process.process');
+      return redirect()->route('result_process.index');
 
 
 
-      }
-      catch(Exception $e) {
-        DB::rollback(); 
-        return back();
-      }
+    }
+    catch(Exception $e) {
+      DB::rollback(); 
+      return back();
+    }
 
   }
 

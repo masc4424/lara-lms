@@ -368,6 +368,30 @@ class Bulkimport implements ToModel,WithHeadingRow
             ]);
 
         }
+        else if($per_info->module_name == 'answer_sheet_upload')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['registration_no']),
+            'c2' => trim($row['full_name']),
+            'c3' => trim($row['father_name']),
+            'c10' => trim($row['semester']),
+            'c11' => trim($row['program']),
+            'c12' => trim($row['scan_copy_name'])
+            
+            ]);
+
+        }
+        else if($per_info->module_name == 'question_paper_upload')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['registration_no']),
+                'c2' => trim($row['exam_paper'])
+            ]);
+
+        }
 
         
 
