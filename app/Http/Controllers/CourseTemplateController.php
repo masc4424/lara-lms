@@ -169,6 +169,10 @@ class CourseTemplateController extends Controller
 
   public function store(Request $request)
   {
+    if(!permissionCheck(['course_template_create','course_template_update','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $data = [
       'hiearchy.*' => 'required',
       'name' => 'required',
@@ -217,6 +221,9 @@ class CourseTemplateController extends Controller
    */
   public function change_status(Request $request)
   {
+    if(!permissionCheck(['course_template_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',
@@ -244,6 +251,9 @@ class CourseTemplateController extends Controller
 
   public function delete(Request $request, $id)
   {
+    if(!permissionCheck(['course_template_delete','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       DB::beginTransaction();
       try {
