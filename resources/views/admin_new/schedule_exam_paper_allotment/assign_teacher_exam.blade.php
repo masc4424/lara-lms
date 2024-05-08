@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('exam_setup'))
+@section('parent_url', route('schedule_exam_setup.exampaperallotment'))
 @section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
 @section('title',$per_info->name)
 @section('body')
@@ -104,16 +104,23 @@
                   <div class="card shadow-none bg-transparent border mb-3">
                     <div class="card-body">
                       
-                      <h5 class="card-title">How do you prefer to assign student to the user ? </h5>
+                      <!-- <h5 class="card-title">How do you prefer to assign student to the user ? </h5> -->
                       <div class="form-group mb-3" id="exam_config_type_container">
-                        <div class="form-check form-check-inline">
+                        
+                        @if(count($teacher_info)>0)
+                          <a class="btn btn-primary waves-effect" href="{{route('schedule_exam_setup.paper_allotment.AutoPaperAllotment',$per_info->examination_id)}}"><i class="ti ti-plus me-1"></i> 
+                              {{ __('adminstaticword.Auto') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Allotment') }}
+                          </a>
+                          @endif
+
+                          {{--<div class="form-check form-check-inline">
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
                           <label class="form-check-label" for="inlineRadio1">Manually</label>
                         </div>
-                        <div class="form-check form-check-inline">
+                      <div class="form-check form-check-inline">
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio2" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
                           <label class="form-check-label" for="inlineRadio2">Automatic</label>
-                        </div>
+                        </div>--}}
                       </div> 
 
 
@@ -137,22 +144,25 @@
                                   <strong>Email:</strong> <small>{{$value->email}}</small>  <br>
                                   <strong>Role:</strong> <small>{{$value->role_name}}</small>
                                 </td>
-                                <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75"></td>
-                                {{--<td>
+                                <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75" disabled="disabled"></td>
+                                <td>
                                   <div class="dropdown">
                                     <a href="javascript:void(0);" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
                                       <i class="ti ti-dots-vertical"></i>
                                     </a>
                                     <div class="dropdown-menu">
-                                      <a class="dropdown-item" href="{{route('exam_setup.assignTeacherExamDetails',$value->assign_exam_teacher_id)}}"
+                                      <a class="dropdown-item" href="{{route('schedule_exam_setup.paper_allotment.assignTeacherStudentExamList',[ $per_info->examination_id, $value->assign_exam_teacher_id])}}"
+                                        ><i class="ti ti-pencil me-1"></i>{{ __('adminstaticword.Paper') }} Re-Allotment</a
+                                      >
+                                      {{--<a class="dropdown-item" href="{{route('exam_setup.assignTeacherExamDetails',$value->assign_exam_teacher_id)}}"
                                         ><i class="ti ti-pencil me-1"></i> Edit</a
                                       >
                                       <a class="dropdown-item"  href="{{route('exam_setup.assignTeacherExamDelete',$value->assign_exam_teacher_id)}}"
                                         ><i class="ti ti-trash me-1"></i> Delete</a
-                                      >
+                                      >--}}
                                     </div>
                                   </div>
-                                </td> --}}
+                                </td>
                               </tr>
                               @endforeach
 

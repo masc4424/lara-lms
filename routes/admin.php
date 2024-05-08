@@ -506,6 +506,14 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/assign_exam_teacher_student/{id}','ExamPaperAllotmentController@assignExamTeacherStudent')->name('schedule_exam_setup.paper_allotment.assignExamTeacherStudent');
 
+            Route::any('/auto-paper-allotment/{id}','ExamPaperAllotmentController@AutoPaperAllotment')->name('schedule_exam_setup.paper_allotment.AutoPaperAllotment');
+
+            Route::any('/assign-teacher-student-exam/{exam_id}/{assigned_teacher_id?}','ExamPaperAllotmentController@assignTeacherStudentExamList')->name('schedule_exam_setup.paper_allotment.assignTeacherStudentExamList');
+
+            Route::any('/assignedTeacherStudentExamAjax/{exam_id}/{assigned_teacher_id?}','ExamPaperAllotmentController@assignedTeacherStudentExamAjax')->name('schedule_exam_setup.paper_allotment.assignedTeacherStudentExamAjax');
+
+            Route::any('/reAllocateStudent/{exam_id}','ExamPaperAllotmentController@reAllocateStudent')->name('schedule_exam_setup.paper_allotment.reAllocateStudent');
+
 
         });
 
