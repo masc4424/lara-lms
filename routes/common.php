@@ -15,6 +15,35 @@ use App\Course;
     Route::view('/accessdenied','accessdenied')->name('inactive');
     Route::get('/offline','GuestController@offlineview');
 
+    /*Teacher Student View*/
+
+
+    Route::group(['namespace' => 'Student_View', 'prefix' => 'teacher_student_view'], function()
+    {
+
+        Route::prefix('course')->group(function (){
+
+        Route::any('/','CourseController@index')->name('teacher_student_view.course.index');
+        Route::prefix('contents')->group(function (){
+            Route::any('/{id}','CourseContentController@content')->name('teacher_student_view.course.content')->where('id', '[0-9]+');
+            Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('teacher_student_view.course.view_content');
+        });
+
+        Route::prefix('pages')->group(function (){
+            Route::any('/{id}','CourseController@page')->name('teacher_student_view.course.page')->where('id', '[0-9]+');
+            Route::any('/viewpage/{id}/{course_id}','CourseController@viewpage')->name('teacher_student_view.pages.viewpage');
+        });
+
+        Route::prefix('announcement')->group(function (){
+            Route::any('/{id}','CourseAnnouncementController@index')->name('teacher_student_view.course.announcement')->where('id', '[0-9]+');
+            Route::any('/view/{id}','CourseAnnouncementController@view')->name('teacher_student_view.announcement.view');
+            Route::any('/download-file/{id}','CourseAnnouncementController@download_file')->name('teacher_student_view.announcement.download');
+        });
+      });
+
+
+    });
+
     //Installer Routes
     Route::get('/install/proceed/Eula','InstallerController@eula')->name('installer');
     Route::post('/install/proceed/Eula','InstallerController@storeeula')->name('store.eula');
