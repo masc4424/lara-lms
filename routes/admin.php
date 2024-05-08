@@ -1002,7 +1002,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
 
-            Route::prefix('course_contain_exam_setup')->group(function (){
+        Route::prefix('course_contain_exam_setup')->group(function (){
         Route::get('/','CourseContainExamSetupController@index')->name('course_contain_exam_setup');
         Route::get('/getAjax','CourseContainExamSetupController@getAjax')->name('course_contain_exam_setup.getAjax');
 
