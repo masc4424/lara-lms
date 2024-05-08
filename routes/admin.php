@@ -455,6 +455,18 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/assign_teacher_exam_delete/{id}','ScheduleExamSetupController@assignTeacherExamDelete')->name('schedule_exam_setup.assignTeacherExamDelete');
 
 
+            Route::any('/assign_teacher_exam_delete_details/{id}','ScheduleExamSetupController@assignTeacherExamDetails')->name('schedule_exam_setup.assignTeacherExamDetails');            
+
+            Route::any('/assignTeacherExamDetailsAjax/{id}','ScheduleExamSetupController@assignTeacherExamDetailsAjax')->name('schedule_exam_setup.assignTeacherExamDetailsAjax');
+            Route::any('/newassignTeacherExamDetailsAjax/{id}','ScheduleExamSetupController@newassignTeacherExamDetailsAjax')->name('schedule_exam_setup.newassignTeacherExamDetailsAjax');
+
+            Route::any('/getSssignTeacherExamAjax/{id}','ScheduleExamSetupController@getSssignTeacherExamAjax')->name('schedule_exam_setup.getSssignTeacherExamAjax');
+
+            Route::any('/newSssignTeacherExamAjax/{id}','ScheduleExamSetupController@newSssignTeacherExamAjax')->name('schedule_exam_setup.newSssignTeacherExamAjax');
+
+            Route::any('/assign_exam_teacher_student/{id}','ScheduleExamSetupController@assignExamTeacherStudent')->name('schedule_exam_setup.assignExamTeacherStudent');
+
+
 
 
 
