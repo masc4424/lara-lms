@@ -2,8 +2,6 @@
 @section('title', __('adminstaticword.university_program'))
 @section('body')
 
-
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -23,29 +21,35 @@
 @php Session::forget('success'); @endphp
 @endif
 
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.university_program')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        @if(permissionCheck(['course.program.create','All Permission']))
-          <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" 
-            data-bs-toggle="popover"
-            data-bs-placement="bottom"
-            data-bs-content="Click here to add {{ __('adminstaticword.university_program') }} in this organization"
-            data-action="{{route('universityprogram.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.university_program') }}">
-            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.university_program") }}
-          </a>
+        @if(permissionCheck(['program_create','All Permission']))
+        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" 
+          data-bs-toggle="popover"
+          data-bs-placement="bottom"
+          data-bs-content="Click here to add {{ __('adminstaticword.university_program') }} in this organization"
+          data-action="{{route('universityprogram.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.university_program') }}">
+          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.university_program") }}
+        </a>
         @endif
-
-       
       </div>
     </div>
   </div>
 </div>
-
-
-
 <div class="row g-2 mb-2">
   <!-- <div class="col-md-2 mb-2">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
@@ -94,8 +98,6 @@
     </div>
   </div>
 </div>
-
-
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('universityprogram.index')}}" data-page="{{__('adminstaticword.university_program')}}">
     <table class="datatables-ajax table">
@@ -112,10 +114,7 @@
     </table>
   </div>
 </div>
-
-
 @endsection
-
 @section('scripts')
 <script src='{{asset(theme."assets/page/university_program.js?v=".time())}}'></script>
 @endsection

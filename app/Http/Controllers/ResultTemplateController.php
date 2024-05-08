@@ -77,7 +77,7 @@ class ResultTemplateController extends Controller
 
 
 
-                          $btn .= '<a href="'.route("student_marksheet_print.marksheet_print",1).'" class="dropdown-item" target="_blank">View Sample</a>';
+                          $btn .= '<a href="'.route("student_marksheet_print.sample_print",1).'" class="dropdown-item" target="_blank">View Sample</a>';
                           $btn .= '</div>
                         </div>';
                 $btn.= '<a href="'.route('result_template.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
@@ -120,6 +120,7 @@ class ResultTemplateController extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
+          $input['client_id'] = Auth::user()->client_id;
           unset($input['_token']);
           $data = ResultTemplateModel::insertGetId($input);
           if($data)

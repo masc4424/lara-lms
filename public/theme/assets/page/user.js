@@ -12,11 +12,11 @@ $(function () {
       },
       columns: [
         {data: 'id', name: 'id', width: '5%', searchable: false, orderable: false},
-        {data: 'full_name', name: 'users.full_name', width: '17%'},
-        {data: 'role_name', name: 'role_name', width: '18%', searchable: false},
+        {data: 'full_name', name: 'users.full_name', width: '15%'},
+        {data: 'role_name', name: 'role_name', width: '10%', searchable: false},
         {data: 'email', name: 'users.email', width: '20%'},
-        {data: 'dob', name: 'dob', width: '20%'},
-        {data: 'mobile', name: 'users.mobile', width: '15%'},
+        {data: 'dob', name: 'dob', width: '10%'},
+        {data: 'mobile', name: 'users.mobile', width: '10%'},
         {data: 'verified', width: '10%', searchable: false},
         {data: 'status', width: '10%', searchable: false},
         {data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
@@ -44,7 +44,7 @@ $(function () {
           }
         },
         {
-          targets: 5,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['verified'];
             var $status = {
@@ -60,7 +60,7 @@ $(function () {
           }
         },
         {
-          targets: 6,
+          targets: 7,
           render: function (data, type, full, meta) {
             var $status_number = full['status'];
             var $status = {

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
 use Auth;
+use DB;
 
 class Course extends Model
 {
@@ -121,6 +122,26 @@ class Course extends Model
         return $result;
 
 
+    }
+
+
+    public static function randCourseStudent($course_id)
+    {
+        $sql_result = DB::select("
+
+        SELECT user_id,max(read_contain) as max_read_contain FROM
+        (
+        SELECT
+        cs.user_id,count(cs.user_id) as read_contain
+        FROM
+        `adm_tran_course_student` as cs
+        LEFT JOIN adm_tran_course_student_performance as csp  on csp.`course_id` = cs.course_id and csp.`student_id` = cs.user_id
+        WHERE
+        cs.`course_id` = ".$course_id." GROUP BY cs.user_id) as t;
+
+        ");
+
+        return $sql_result[0]->user_id;
     }
 
  

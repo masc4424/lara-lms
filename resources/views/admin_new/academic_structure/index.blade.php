@@ -61,9 +61,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{$client_name}} ( {{ $total_group }} )</h5>
-
-      @if(permissionCheck(['academic_structure_group_create','All Permission']))
-
+      @if(permissionCheck(['academic_structure_create','All Permission']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Account') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Account") }}
       </a>

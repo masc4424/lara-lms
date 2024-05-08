@@ -139,7 +139,6 @@
           </button>
         </h2>
         @php $parent_label = GetPermissionLabeHelperl::paprentLabelRole($value->module_id,$client_role,$getPerInfo->id);
- 
         @endphp
         <div id="accordionWithIcon-{{$key}}" class="accordion-collapse collapse show" style="">
           <div class="accordion-body">

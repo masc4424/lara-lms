@@ -164,7 +164,7 @@ class QuestionController extends Controller
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                  if(permissionCheck(['question.edit'])){
+                  // if(permissionCheck(['question.edit'])){
                     $btn .= '<a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>';
                  
 
@@ -172,13 +172,13 @@ class QuestionController extends Controller
                   $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                   <div class="dropdown-divider"></div>';
 
-                  }
-                if(permissionCheck(['question.delete'])){
+                  // }
+                //if(permissionCheck(['question.delete'])){
                   $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
                   '.csrf_field().'
                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                   </form>';
-                }
+                //}
 
                   $btn .= '</div>
                   </div>';

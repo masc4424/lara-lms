@@ -31,6 +31,7 @@
 
 .app-brand-img.footer img {
   width: 270px;
+  mix-blend-mode: multiply;
 }
 
 /* ! For .layout-navbar-fixed added fix padding top tpo .layout-page */

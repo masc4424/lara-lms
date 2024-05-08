@@ -27,9 +27,8 @@
 @php Session::forget('success'); @endphp
 @endif
 
-
-
 <div class="nav-align-top mb-2">
+    {{-- 
     <div class="card text-center">
         <div class="card-header py-2">
             <ul class="nav nav-pills nav-fill" role="tablist">
@@ -39,18 +38,17 @@
                         <!-- <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger ms-1">12</span> -->
                     </button>
                 </li>
-                {{-- 
                 <li class="nav-item" role="presentation">
                     <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#quiz_list" data-exam-type="q" aria-controls="quiz_list" aria-selected="false" tabindex="-1">
                         Student
                         <!-- <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger ms-1">1</span> -->
                     </button>
                 </li>
-                !--}}
             </ul>
         </div>
     </div>
-    <div class="tab-content px-0 bg-transparent shadow-none">
+    !--}}
+    <div class="tab-content px-0 bg-transparent shadow-none py-1">
 
         <div class="tab-pane fade show active" id="examination_list" role="tabpanel">
             

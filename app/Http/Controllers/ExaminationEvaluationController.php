@@ -19,7 +19,7 @@ class ExaminationEvaluationController extends Controller
   public function index(Request $request)
   {
     if(!permissionCheck(['exam_management','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      //return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     if ($request->ajax()) 
     {
@@ -75,7 +75,7 @@ class ExaminationEvaluationController extends Controller
   public function evaluation_details(Request $request, $id)
   {
     if(!permissionCheck(['exam_management','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      //return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     $foilId = $id;
     if($request->ajax()) 

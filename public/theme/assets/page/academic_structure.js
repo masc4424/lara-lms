@@ -227,6 +227,7 @@ $(function () {
   // Get Form
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
+        parentId = $(this).data('parent'),
         ajaxFormUrl = $(this).data('action');
     $.ajax({
       headers: {
@@ -234,6 +235,7 @@ $(function () {
       },
       type:"get",
       url: ajaxFormUrl,
+      data:{parent_academic_struct_id:parentId},
       dataType : "json",
       beforeSend:function(){ 
         $('.modal[data-id="commonModal"] .modal-title').html(title);

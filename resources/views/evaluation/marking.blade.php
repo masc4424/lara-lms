@@ -6,6 +6,7 @@
 @section('question_paper_set', $exam_summary->question_paper_set)
 @section('student_name', $exam_summary->student_name)
 @section('stylesheets')
+<link rel="stylesheet" href='{{asset(theme."assets/page/common/annotation/css/main.css")}}' />
 <style>
 .accordion:not(.accordion-bordered) > .card:not(:last-of-type) {
   border-radius: 0rem !important;
@@ -65,185 +66,243 @@
 @endif
 <div class="row g-2">
   <div class="col-md-8">
-    <div class="card">
-      <div class="card-header  d-flex justify-content-between">
-        <div class="card-title">
-          <select id="sort_by" name="sort_by" class="form-select select2 announcement_search">
-            <option value="sr" selected>Student Response</option>
-            <option value="as">Answer Script</option>
-          </select>
-        </div>
-        <div class="dropdown">
-          <div id="tools" class="d-flex">
-            <div class="btn-group" role="group" aria-label="Basic example">
-              <button type="button" class="btn btn-primary btn-sm waves-effect waves-light" onclick="setDrawMode()">Draw</button>
-              <button type="button" class="btn btn-secondary btn-sm waves-effect waves-light" onclick="setTextMode()">Text</button>
+    <div class="nav-align-top mb-3">
+      <ul class="nav nav-pills mb-2 nav-fill" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-home" aria-controls="navs-pills-justified-home" aria-selected="true">
+            <i class="tf-icons ti ti-file-description ti-xs me-1"></i> Answer Sheet
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-profile" aria-controls="navs-pills-justified-profile" aria-selected="false" tabindex="-1">
+            <i class="tf-icons ti ti-file-code ti-xs me-1"></i> Question Paper
+          </button>
+        </li>
+      </ul>
+      <div class="tab-content p-0">
+        <div class="tab-pane fade active show" id="navs-pills-justified-home" role="tabpanel">
+          <div id="annotationContainer">
+            <div class="annotation-header bg-label-success px-2 py-2 d-flex">
+              <button class="btn btn-icon btn-label-dark waves-effect me-1" id="savepdf" onclick="saveme()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Save Document"><i class="fa-solid fa-floppy-disk"></i></button>
+              <button class="btn btn-icon btn-label-dark waves-effect me-1" id="undo" onclick="undo()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+              <button class="btn btn-icon btn-label-dark waves-effect me-1" id="clearall" onclick="clearall()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Clear all"><i class="fa-solid fa-broom"></i></button>
+              <select class="tool me-1" name="brushsize" id="brushsize"  onchange="changeFontSize(this.value)">
+                <option value="1">Font Size</option>
+                <option value="11">11</option>
+                <option value="14">14</option>
+                <option value="16">16</option>
+                <option value="18">18</option>
+                <option value="20">20</option>
+                <option value="22">22</option>
+                <option value="24">24</option>
+                <option value="26">26</option>
+                <option value="28">28</option>
+                <option value="32">32</option>
+                <option value="40">40</option>
+                <option value="42">42</option>
+                <option value="44">44</option>
+                <option value="46">46</option>
+                <option value="48">48</option>
+              </select>
+              <select class="tool me-1" name="brushsize" id="brushsize"  onchange="changebrushsize(this.value)">
+                <option value="1">Brush Size</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">9</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+              </select>
+              <input type="color" class="tool me-1" id="colorPicker" onchange="changeColor(this.value)" value="#000000" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Set Color">
+              <div class="palette-control me-1">
+                <button class="tool toggle-btn" id="toggle-btn" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Set Highlight Color"><i class="fa-solid fa-palette"></i></button>
+                <div class="palette">
+                  <div class="colors">
+                      <div class="color-choice" style="background-color:rgba(171,255,50,0.6);" onclick="selectColor('rgba(171,255,50,0.6)')"></div>
+                      <div class="color-choice" style="background-color:rgba(240,255,0,0.6);" onclick="selectColor('rgba(240,255,0,0.6)')"></div>
+                      <div class="color-choice" style="background-color:rgba(4,223,255,0.6);" onclick="selectColor('rgba(4,223,255,0.6)')"></div>
+                      <div class="color-choice" style="background-color:rgba(255,0,219,0.6);" onclick="selectColor('rgba(255,0,219,0.6)')"></div>
+                      <div class="color-choice" style="background-color:rgba(255,24,55,0.6)" onclick="selectColor('rgba(255,24,55,0.6)')"></div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <input type="color" class="form-control w-px-75 h-px-30 ms-3" id="colorPicker" onchange="changeColor(this.value)" value="#000000">
+            <div class="annotation-body">
+              <div class="annotation-left bg-label-success px-2">
+                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="line" onclick="draw_line()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Line"><i class="tf-icons ti ti-line"></i></button>
+                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="rectangle" onclick="add_rec_to_window()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rectangle"><i class="far fa-square"></i></button> 
+                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="ellipse" onclick="draw_circle()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Circle"><i class="far fa-circle"></i></button>
+                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="pencil" onclick="setDrawMode()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Pencil"><i class="fa fa-pencil-alt"></i></button>
+                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="txtbox" onclick="add_text_box_control()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Text"><i class="fa-solid fa-font"></i></button>
+                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="marker" onclick="setmarker()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Brush"><i class="fa-solid fa-highlighter"></i></button>
+                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="eraser" onclick="eraser()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Eraser"><i class="fas fa-eraser"></i></button>
+                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="delete" onclick="delte_obj()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Remove Shape"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+              <div class="mainContener">
+                <div id="pdf-container"></div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="card-body">
-        <canvas id="pdf-canvas" style="width:100%; height:auto; margin-top:60px"></canvas>
-        <canvas id="drawing-canvas"></canvas>
-        @if($exam_summary->all_question_one_file_upload)
-        <!-- <div class="border p-2">
-          <iframe
-          src="{{AWS_PATH_SHOW}}/{{$exam_summary->all_question_one_file_upload}}#toolbar=0&navpanes=0&scrollbar=0"
-          frameBorder="0"
-          scrolling="auto"
-          height="320px"
-          width="100%"> 
-          </iframe>
-        </div> -->
-        @endif
+        <div class="tab-pane fade py-5" id="navs-pills-justified-profile" role="tabpanel">
+          <p class="text-center">
+            No Question Paper found
+          </p>
+        </div>
       </div>
     </div>
   </div>
   <div class="col-md-4">
-    <div class="card mb-2">
-      <div class="card-body px-3">
-        <div class="d-flex justify-content-between mb-4">
-          <div>
-            Marks
-            <span class="badge bg-label-info bg-glow"><span class="studentMarks">{{$exam_summary->student_score}}</span> / {{(int)$exam_summary->total_marks}}</span>
-          </div>
-          <div class="d-flex align-items-start card-widget-2 border-end">
-            <div class="pe-3">
-              Checked
-              <span class="badge bg-label-info bg-glow"><span class="questionChecked">{{$exam_summary->total_checked}}</span> / {{$exam_summary->total_question}}</span>
+    <div class="marks-division-container">
+      <div class="card mb-2">
+        <div class="card-body px-3">
+          <div class="d-flex justify-content-between mb-4">
+            <div>
+              Marks
+              <span class="badge bg-label-info bg-glow"><span class="studentMarks">{{$exam_summary->student_score}}</span> / {{(int)$exam_summary->total_marks}}</span>
+            </div>
+            <div class="d-flex align-items-start card-widget-2 border-end">
+              <div class="pe-3">
+                Checked
+                <span class="badge bg-label-info bg-glow"><span class="questionChecked">{{$exam_summary->total_checked}}</span> / {{$exam_summary->total_question}}</span>
+              </div>
+            </div>
+            <div>
+              <label class="switch">
+                <input type="checkbox" class="switch-input" name="view_type" value="y">
+                <span class="switch-toggle-slider">
+                  <span class="switch-on"></span>
+                  <span class="switch-off"></span>
+                </span>
+                <span class="switch-label">List</span>
+              </label>
             </div>
           </div>
-          <div>
-            <label class="switch">
-              <input type="checkbox" class="switch-input" name="view_type" value="y">
-              <span class="switch-toggle-slider">
-                <span class="switch-on"></span>
-                <span class="switch-off"></span>
-              </span>
-              <span class="switch-label">List</span>
-            </label>
-          </div>
-        </div>
-        <div class="d-flex justify-content-between">
-          <div>
-            <button type="button" class="btn rounded-pill btn-icon btn-primary waves-effect waves-light w-px-20 h-px-20"></button>
-            Present
-          </div>
-          <div>
-            <button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-20 h-px-20"></button>
-            Not Visited
-          </div>
-          <div>
-            <button type="button" class="btn rounded-pill btn-icon btn-label-success waves-effect waves-light w-px-20 h-px-20"></button>
-            Marked
-          </div>
-          <div>
-          <button type="button" class="btn rounded-pill btn-icon btn-outline-primary waves-effect waves-light w-px-20 h-px-20"></button>
-            Unmarked
+          <div class="d-flex justify-content-between">
+            <div>
+              <button type="button" class="btn rounded-pill btn-icon btn-primary waves-effect waves-light w-px-20 h-px-20"></button>
+              Present
+            </div>
+            <div>
+              <button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-20 h-px-20"></button>
+              Not Visited
+            </div>
+            <div>
+              <button type="button" class="btn rounded-pill btn-icon btn-label-success waves-effect waves-light w-px-20 h-px-20"></button>
+              Marked
+            </div>
+            <div>
+            <button type="button" class="btn rounded-pill btn-icon btn-outline-primary waves-effect waves-light w-px-20 h-px-20"></button>
+              Unmarked
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="grid-view">
-      <div class="accordion accordian-marking mt-2" id="accordionExample">
-        @php $bc = 0; $qc = 0; @endphp
-        @foreach($question_groups as $key => $value)
-        <div class="card accordion-item border-bottom @if($key==0) active @endif">
-          <h2 class="accordion-header" id="headingOne">
-            <button type="button" class="accordion-button @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="true" aria-controls="accordion{{$value->examination_configuration_details_id}}">
-              {!! $value->group_name !!}
-            </button>
-          </h2>
-          <div id="accordion{{$value->examination_configuration_details_id}}" class="accordion-collapse collapse  @if($key==0) show @endif" data-bs-parent="#accordionExample">
-            <div class="accordion-body">
-              <div class="progress" style="height: 5px">
-                <div class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-              </div>
-              <div class="content px-4 mb-2">
-                <div class="slider">
-                  @foreach($value->questions as $key => $question)
-                  @php $bc++; @endphp
-                  <div class="question-switch">
-                    <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary @if($bc==1) btn-primary @endif waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
-                  </div>
-                  @endforeach
-                </div> <!-- end slider -->
-              </div> <!-- end content -->
-              @foreach($value->questions as $key => $question)
-              @php $qc++; @endphp
-              <div class="question-container @if($qc==1) active @endif" data-question-id="{{$question->question_id}}">
-                <div class="align-items-baseline d-flex justify-content-between">
-                  <div class="me-1 ms-1 fw-bold" style="width:30%">Q {{$question->label_text}} :</div>
-                  <div class="d-flex justify-content-between">
-                    <div class="input-group">
-                      <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
-                      <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
-                    </div>
-                    <div class="ms-2">
-                      <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">
-                        <i class="ti ti-letter-q"></i>
-                      </button>
-                    </div>
-                  </div>  
+      <div class="grid-view">
+        <div class="accordion accordian-marking mt-2" id="accordionExample">
+          @php $bc = 0; $qc = 0; @endphp
+          @foreach($question_groups as $key => $value)
+          <div class="card accordion-item border-bottom @if($key==0) active @endif">
+            <h2 class="accordion-header" id="headingOne">
+              <button type="button" class="accordion-button @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="true" aria-controls="accordion{{$value->examination_configuration_details_id}}">
+                {!! strip_tags($value->group_name) !!}
+              </button>
+            </h2>
+            <div id="accordion{{$value->examination_configuration_details_id}}" class="accordion-collapse collapse  @if($key==0) show @endif" data-bs-parent="#accordionExample">
+              <div class="accordion-body">
+                <div class="progress" style="height: 5px">
+                  <div class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
+                <div class="content px-4 mb-2">
+                  <div class="slider">
+                    @foreach($value->questions as $key => $question)
+                    @php $bc++; @endphp
+                    <div class="question-switch">
+                      <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary @if($bc==1) btn-primary @endif waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
+                    </div>
+                    @endforeach
+                  </div> <!-- end slider -->
+                </div> <!-- end content -->
+                @foreach($value->questions as $key => $question)
+                @php $qc++; @endphp
+                <div class="question-container @if($qc==1) active @endif" data-question-id="{{$question->question_id}}">
+                  <div class="align-items-baseline d-flex justify-content-between">
+                    <div class="me-1 ms-1 fw-bold" style="width:30%">Q {{$question->label_text}} :</div>
+                    <div class="d-flex justify-content-between">
+                      <div class="input-group">
+                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                        <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
+                      </div>
+                      <div class="ms-2">
+                        <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">
+                          <i class="ti ti-letter-q"></i>
+                        </button>
+                      </div>
+                    </div>  
+                  </div>
+                </div>
+                @endforeach
+              </div>
+            </div>
+          </div>
+          @endforeach
+        </div>
+      </div>
+      <form class="" id="validation-form" method="post" action="{{route('examination.save_evaluation')}}" enctype="multipart/form-data">
+        {{ csrf_field() }}
+        <input type="hidden" name="assign_exam_student_id" value="{{$exam_summary->assign_exam_student_id}}">
+        <input type="hidden" name="examination_id" value="{{$exam_summary->examination_id}}">
+        <input type="hidden" name="exam_configuration_id" value="{{$exam_summary->exam_configuration_id}}">
+        <input type="hidden" name="registration_no" value="{{$exam_summary->registration_no}}">
+        <input type="hidden" name="examination_schedule_details_id" value="{{$exam_summary->examination_schedule_details_id}}">
+        <div class="list-view d-none">
+          <div class="card">
+            <div class="card-body" style="overflow-y: auto; height: 300px">
+              @php $qc = 0; @endphp
+              @foreach($questions as $key => $question)
+              @php $qc++; @endphp
+              <div class="align-items-baseline d-flex justify-content-between mb-2">
+                <div style="width:30%">
+                <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
+                  <input type="hidden" name="questions[{{$key}}][question_type]" value="{{$question->question_type_id}}">
+                  <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
+                  <div class="input-group">
+                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                    <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
+                  </div>
+                  <div class="ms-2">
+                    <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">
+                      <i class="ti ti-letter-q"></i>
+                    </button>
+                  </div>
+                </div>  
               </div>
               @endforeach
             </div>
           </div>
         </div>
-        @endforeach
-      </div>
-    </div>
-    <form class="" id="validation-form" method="post" action="{{route('examination.save_evaluation')}}" enctype="multipart/form-data">
-      {{ csrf_field() }}
-      <input type="hidden" name="assign_exam_student_id" value="{{$exam_summary->assign_exam_student_id}}">
-      <input type="hidden" name="examination_id" value="{{$exam_summary->examination_id}}">
-      <input type="hidden" name="exam_configuration_id" value="{{$exam_summary->exam_configuration_id}}">
-      <input type="hidden" name="registration_no" value="{{$exam_summary->registration_no}}">
-      <input type="hidden" name="examination_schedule_details_id" value="{{$exam_summary->examination_schedule_details_id}}">
-      <div class="list-view d-none">
-        <div class="card">
-          <div class="card-body" style="overflow-y: auto; height: 300px">
-            @php $qc = 0; @endphp
-            @foreach($questions as $key => $question)
-            @php $qc++; @endphp
-            <div class="align-items-baseline d-flex justify-content-between mb-2">
-              <div style="width:30%">
-              <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
-              </div>
-              <div class="d-flex justify-content-between">
-                <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
-                <input type="hidden" name="questions[{{$key}}][question_type]" value="{{$question->question_type_id}}">
-                <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
-                <div class="input-group">
-                  <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
-                  <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
-                </div>
-                <div class="ms-2">
-                  <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">
-                    <i class="ti ti-letter-q"></i>
-                  </button>
-                </div>
-              </div>  
-            </div>
-            @endforeach
-          </div>
+        <div class="d-flex justify-content-center mt-2">
+          <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
+          <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Submit</button>
         </div>
-      </div>
-      <div class="d-flex justify-content-center mt-2">
-        <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
-        <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Submit</button>
-      </div>
-    </form>
+      </form>
+    </div>
   </div>
 </div>
 @endsection
 @section('scripts')
 <script>
-  var pdfURL = '{{AWS_PATH_SHOW}}/{{$exam_summary->all_question_one_file_upload}}';
+  var pdfurl = '{{AWS_PATH_SHOW}}/{{$exam_summary->all_question_one_file_upload}}';
 </script>
-<script src='{{asset(theme."assets/page/common/fabric.min.js?v=".time())}}'></script>
-<script src='{{asset(theme."assets/page/common/app.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/annotation/js/fabric.min.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/annotation/js/app.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/annotation/js/main.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/evaluation.js?v=".time())}}'></script>
 @endsection

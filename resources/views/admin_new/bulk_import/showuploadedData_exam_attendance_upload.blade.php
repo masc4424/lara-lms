@@ -60,10 +60,7 @@
             <th></th>
             <th>Student Roll Number</th>
 
-           <th>Student Mail ID</th>
-
-           <th>Student Name</th>
-           <th>Absent status</th>
+           <th>Exam Paper</th>
 
            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
 

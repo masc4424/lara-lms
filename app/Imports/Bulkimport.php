@@ -266,19 +266,19 @@ class Bulkimport implements ToModel,WithHeadingRow
 
 
         }
-        else if($per_info->module_name == 'exam_attendance_upload')
-        {
+        // else if($per_info->module_name == 'exam_attendance_upload')
+        // {
 
-            return new Bulkimportdetail([
-            'bulk_import_header_id'=>$bulk_import_header_id,
-            'c1' => trim($row['student_roll_number']),
-            'c2' => trim($row['student_mail_id']),
-            'c3' => trim($row['student_name']),
-            'c4' => trim($row['absent_status']),
+        //     return new Bulkimportdetail([
+        //     'bulk_import_header_id'=>$bulk_import_header_id,
+        //     'c1' => trim($row['student_roll_number']),
+        //     'c2' => trim($row['student_mail_id']),
+        //     'c3' => trim($row['student_name']),
+        //     'c4' => trim($row['absent_status']),
             
-            ]);
+        //     ]);
 
-        }
+        // }
         else if($per_info->module_name == 'question_wise_marks_entry')
         {
 
@@ -356,6 +356,39 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c18' => trim($row['sub_7']),
 
             
+            ]);
+
+        }
+        else if($per_info->module_name == 'exam_attendance_upload')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['registration_no']),
+                'c2' => trim($row['exam_paper'])
+            ]);
+
+        }
+        else if($per_info->module_name == 'answer_sheet_upload')
+        {
+
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['registration_no']),
+            'c2' => trim($row['full_name']),
+            'c3' => trim($row['father_name']),
+            'c10' => trim($row['semester']),
+            'c11' => trim($row['program']),
+            'c12' => trim($row['scan_copy_name'])
+            
+            ]);
+
+        }
+        else if($per_info->module_name == 'question_paper_upload')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['registration_no']),
+                'c2' => trim($row['exam_paper'])
             ]);
 
         }

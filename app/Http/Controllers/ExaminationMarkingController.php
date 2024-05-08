@@ -19,7 +19,7 @@ class ExaminationMarkingController extends Controller
   public function evaluation_marking(Request $request, $id)
   {
     if(!permissionCheck(['exam_management','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      //return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     $teacherId = Auth::User()->id;
     $assignExamStudentId = $id;
@@ -207,6 +207,22 @@ class ExaminationMarkingController extends Controller
     catch(Exception $e)
     {
       return null;
+    }
+  }
+  public function upload_annotation(Request $request)
+  {
+    $newFileName = time().'_annotation'; 
+    if($request->file('pdfFile')) {
+      $file = $request->file('pdfFile');
+      // File extension
+      $extension = $file->getClientOriginalExtension();
+      // File Name
+      $filename = $newFileName.'.'.$extension;
+      // File upload location
+      $location = AWS_PATH.'/student_ans_files/';
+      // Upload file
+      $file->move($location,$filename);
+      echo 1;
     }
   }
 }

@@ -418,11 +418,9 @@
       </div>
 
       <div class="col-12">
-         @if(permissionCheck(['user.create']))
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
-          @if(!empty($row)) Save Changes @else Save @endif
+          @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
         </button>
-        @endif
         <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
       </div>
     </form>
@@ -439,9 +437,6 @@ var page = "{{ $title }}",
     ajaxUpdateStatusUrl = "",
     ajaxUrlAccountRole = "",
     requiredRole = "{{ $required_role }}";
-
-
-
 </script>
 <script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
 

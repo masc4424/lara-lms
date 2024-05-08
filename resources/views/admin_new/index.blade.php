@@ -38,9 +38,9 @@ use Carbon\Carbon;
 @endif
 
 <div class="row">
-  {{--<a href="{{route('user.viewAsStudent')}}" class="mb-4">Student View</a> --}}
-  <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12">
+  <div class="@if(permissionCheck(['dashboard_teacher_activity','All Permission'])) col-md-9 col-sm-12 @else col-md-12 @endif">
     <div class="row g-3">
+      @if(permissionCheck(['dashboard_student_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
@@ -58,6 +58,8 @@ use Carbon\Carbon;
           </div>
         </div>
       </div>
+      @endif
+      @if(permissionCheck(['dashboard_teacher_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
@@ -75,6 +77,8 @@ use Carbon\Carbon;
           </div>
         </div>
       </div>
+      @endif
+      @if(permissionCheck(['dashboard_staff_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
@@ -92,6 +96,8 @@ use Carbon\Carbon;
           </div>
         </div>
       </div>
+      @endif
+      @if(permissionCheck(['dashboard_program_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
@@ -109,6 +115,8 @@ use Carbon\Carbon;
           </div>
         </div>
       </div>
+      @endif
+      @if(permissionCheck(['dashboard_course_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
@@ -126,6 +134,8 @@ use Carbon\Carbon;
           </div>
         </div>
       </div>
+      @endif
+      @if(permissionCheck(['dashboard_term_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
@@ -142,11 +152,12 @@ use Carbon\Carbon;
             </a>
           </div>
         </div>
-      </div>  
+      </div>
+      @endif  
     </div>
-
+    @if(permissionCheck(['dashboard_student_engagement','All Permission']))
     <!-- Line Chart -->
-    <div class="col-12 mt-3 mb-4">
+    <div class="col-12 mt-3">
       <div class="card">
         <div class="card-header d-flex justify-content-between">
           <div>
@@ -165,9 +176,10 @@ use Carbon\Carbon;
       </div>
     </div>
     <!-- /Line Chart -->
-
+    @endif
+    @if(permissionCheck(['dashboard_announcement','All Permission']))
     <div class="row">
-      <div class="col-12">
+      <div class="col-12 mt-3">
         <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
           <h5 class="card-header">{{ __('adminstaticword.Announcement') }}</h5>
         </div>
@@ -299,7 +311,9 @@ use Carbon\Carbon;
 
       </div>
     </div>
+    @endif
   </div>
+  @if(permissionCheck(['dashboard_teacher_activity','All Permission']))
   <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
     <div class="align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-4">
       <h6 class="card-header">Teacher Activity</h6>
@@ -346,6 +360,7 @@ use Carbon\Carbon;
       @endif
     </div>
   </div>
+  @endif
 </div>
 
 @endsection

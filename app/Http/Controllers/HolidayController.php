@@ -22,10 +22,6 @@ use App\HolyDayCalendar;
 
 class HolidayController extends Controller
 {
-    public function __construct()
-  {
-   
-  }
   /**
    * Display a listing of the resource.
    *
@@ -33,67 +29,62 @@ class HolidayController extends Controller
   */
   public function index(Request $request)
   {
-
-    if(!permissionCheck(['holiday.index','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
-    
-    if ($request->ajax()) {
-
+    if ($request->ajax()) 
+    {
       try
       {
         sleep(1);
-
-    $pages = DB::table('adm_tran_holy_day_calendar as ca')
-    ->join('adm_mst_holy_day_type as u','u.holy_type_id','ca.holy_type_id');
-
-    if($request->name)
-    {
-      $pages =$pages->where('ca.name','like','%'.$request->name.'%');
-    }
-
-    $pages = $pages->where('ca.client_id', Auth::User()->client_id)
-    ->select('ca.*','u.name as type');
-                 
-
-    $pages = $pages->get();
-
-    //dd($pages);
-    return DataTables::of($pages)
-        ->addIndexColumn()
-         ->addColumn('action', function($row){
-            $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                      
-                      <div class="dropdown-divider"></div>
-                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->holy_day_calendar_id.'" data-action="'.route('holiday.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-                      <div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$row->holy_day_calendar_id.'"  action="'.route("holiday.delete",$row->holy_day_calendar_id).'" method="post">
-                      '.csrf_field().'
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>
-                    </div>';
-                    
-            return $btn;
-        })
-        ->rawColumns(['action'])
-        ->make(true);
-
-
-    }
-    catch(Exception $e)
-    {
-      return null;
-    }    
+        $pages = DB::table('adm_tran_holy_day_calendar as ca')
+        ->join('adm_mst_holy_day_type as u','u.holy_type_id','ca.holy_type_id');
+        if($request->name)
+        {
+          $pages =$pages->where('ca.name','like','%'.$request->name.'%');
+        }
+        $pages = $pages->where('ca.client_id', Auth::User()->client_id)
+                       ->select('ca.*','u.name as type')->get();
+        return DataTables::of($pages)
+            ->addIndexColumn()
+            ->addColumn('action', function($row){
+                $btn = '';
+                if(permissionCheck(['holiday_update','holiday_delete','All Permission'])) {
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                          if(permissionCheck(['holiday_update','All Permission'])){
+                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->holy_day_calendar_id.'" data-action="'.route('holiday.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                          }
+                          if(permissionCheck(['holiday_delete','All Permission'])){
+                          $btn.= '<div class="dropdown-divider"></div>
+                          <form class="form-delete" id="form_delete_'.$row->holy_day_calendar_id.'"  action="'.route("holiday.delete",$row->holy_day_calendar_id).'" method="post">
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>';
+                          }
+                $btn.= '  </div>
+                        </div>';
+                }
+                if(permissionCheck(['holiday_update','All Permission'])){
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('holiday.update',$row->holy_day_calendar_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Holiday').'"><i class="text-primary ti ti-pencil"></i></a>';
+                }
+                return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }    
     } 
-    else {
-
-        $this->data['title'] = __('adminstaticword.Holidays');
-        return view(view_admin.'.holiday.index', $this->data);
+    else 
+    {
+      if(!permissionCheck(['holiday_list','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      $this->data['title'] = __('adminstaticword.Holidays');
+      return view(view_admin.'.holiday.index', $this->data);
     }
-    
   }
 
 
@@ -108,7 +99,9 @@ class HolidayController extends Controller
 
   public function create(Request $request)
   {
-  
+    if(!permissionCheck(['holiday_create','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->isMethod('post')) {
 
       $rule  =  array(
@@ -123,15 +116,13 @@ class HolidayController extends Controller
       } else {
         DB::beginTransaction();
         try {
-         
           $input = array(
-           
-            'name'   => $request->term_name,
+            'name'          => $request->name,
             'holy_type_id'  => $request->holy_type_id,
-            'start_day'          => date('Y-m-d',strtotime($request->start_date)),
-            'end_day'            => date('Y-m-d',strtotime($request->end_date)),
-            'client_id'           => Auth::User()->client_id,
-            'created_by'          => Auth::User()->id 
+            'start_day'     => date('Y-m-d',strtotime($request->start_date)),
+            'end_day'       => date('Y-m-d',strtotime($request->end_date)),
+            'client_id'     => Auth::User()->client_id,
+            'created_by'    => Auth::User()->id 
           );
           $data = HolyDayCalendar::create($input);
           $data->save();
@@ -139,13 +130,11 @@ class HolidayController extends Controller
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
         catch(Exception $e) {
-
           DB::rollback(); 
           return back();
         }
       }
     } else {
-
       $this->data = array();
       $this->data['holiday_type'] = DB::table('adm_mst_holy_day_type')->where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       $formHtml = view(view_admin.'.holiday.form', $this->data)->render();
@@ -160,14 +149,17 @@ class HolidayController extends Controller
    * @return json response
   */
 
-  public function update(Request $request, $id) {
-    if(!(Gate::check('All Permission') || Gate::check('course.program.update')))
-    {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+  public function update(Request $request, $id) 
+  {
+    if(!permissionCheck(['holiday_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
     }
     if($request->isMethod('post')) {
       $rule  =  array(
-        'name' => 'required',
+        'term_name' => 'required',
+        'holy_type_id' => 'required',
+        'start_date' => 'required',
+        'end_date' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -175,18 +167,17 @@ class HolidayController extends Controller
       } else {
         DB::beginTransaction();
         try {
-          $data = ProgramModel::where('program_id',$id)->first();
+          $data = HolyDayCalendar::where('holy_day_calendar_id',$id)->first();
           $input = array(
-            'name'        => $request->name,
-            'description' => ($request->description ? $request->description : NULL),
-            'client_id'   => Auth::User()->client_id,
-            'is_active'   => 'y',
-            'updated_by'  => Auth::User()->id
+            'name'          => $request->name,
+            'holy_type_id'  => $request->holy_type_id,
+            'start_day'     => date('Y-m-d',strtotime($request->start_date)),
+            'end_day'       => date('Y-m-d',strtotime($request->end_date)),
+            'updated_by'    => Auth::User()->id 
           );
           $data->update($input);
-          
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -194,21 +185,15 @@ class HolidayController extends Controller
         }
       }
     } else {
-      $this->data['title'] = __('adminstaticword.Update').' '.__('adminstaticword.Semester');
-      $this->data['row'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('program_id',$id)->first();
-      $formHtml = view(view_admin.'.course_program.form', $this->data)->render();
-      return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.update',$id)]);
+      $this->data['title'] = __('adminstaticword.Update').' '.__('adminstaticword.Holiday');
+      $this->data['holiday_type'] = DB::table('adm_mst_holy_day_type')->where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
+      $this->data['row'] = HolyDayCalendar::where('client_id',Auth::user()->client_id)->where('holy_day_calendar_id',$id)->first();
+      $formHtml = view(view_admin.'.holiday.form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('holiday.update',$id)]);
 
 
     }
   }
-
-
-
-
-
-
-
   /**
    * Change Status : Active / Inactive
    * @param Request
@@ -216,7 +201,9 @@ class HolidayController extends Controller
    */
   public function change_status(Request $request)
   {
-   
+    if(!permissionCheck(['holiday_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',
@@ -231,7 +218,7 @@ class HolidayController extends Controller
               $data->is_active = $request->status;
               $data->save();
               DB::commit();
-              $status_change = ['module'=>__('adminstaticword.Semester'),'title'=>$data->name];
+              $status_change = ['module'=>__('adminstaticword.Holiday'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
           }   
           catch(Exception $e) {   
@@ -249,7 +236,9 @@ class HolidayController extends Controller
    */
   public function delete(Request $request, $id)
   {
-  
+    if(!permissionCheck(['holiday_delete','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       DB::beginTransaction();
       try {
@@ -257,7 +246,7 @@ class HolidayController extends Controller
           $old_data = $data;
           $data->delete();
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
       }   
       catch(Exception $e) {   
           DB::rollback(); 
