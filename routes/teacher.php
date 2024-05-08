@@ -58,14 +58,14 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/settings/{id}','CourseController@edit')->name('teacher.course.edit');
 
 		Route::prefix('contents')->group(function (){
-				Route::any('/{id}','CourseController@content')->name('teacher.course.content')->where('id', '[0-9]+');
-				Route::any('/structure/{id}/{sid?}','CourseController@content_structure')->name('teacher.course.content_structure');
-				Route::any('delete-structure/{id}/{sid}','CourseController@delete_structure')->name('teacher.course.delete_structure');
-				Route::any('/data/{id}/{sid}/{cid?}','CourseController@content_data')->name('teacher.course.content_data');
-				Route::any('view/{id}/{content_session_id}','CourseController@view_content')->name('teacher.course.view_content');
-				Route::any('delete/{id}/{content_session_id}','CourseController@delete_content')->name('teacher.course.delete_content');
-				Route::post('/change-content-status','CourseController@change_content_status')->name('teacher.course.content_change_status');
-				Route::post('/change-structure-status','CourseController@change_structure_status')->name('teacher.course.structure_change_status');
+				Route::any('/{id}','CourseContentController@content')->name('teacher.course.content')->where('id', '[0-9]+');
+				Route::any('/structure/{id}/{sid?}','CourseContentController@content_structure')->name('teacher.course.content_structure');
+				Route::any('delete-structure/{id}/{sid}','CourseContentController@delete_structure')->name('teacher.course.delete_structure');
+				Route::any('/data/{id}/{sid}/{cid?}','CourseContentController@content_data')->name('teacher.course.content_data');
+				Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('teacher.course.view_content');
+				Route::any('delete/{id}/{content_session_id}','CourseContentController@delete_content')->name('teacher.course.delete_content');
+				Route::post('/change-content-status','CourseContentController@change_content_status')->name('teacher.course.content_change_status');
+				Route::post('/change-structure-status','CourseContentController@change_structure_status')->name('teacher.course.structure_change_status');
 		});
 
 		// Route::prefix('students')->group(function (){
@@ -265,74 +265,67 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		});
 
 		Route::any('/assign_exam_teacher_student/{id}','CourseContainExamSetupController@assignExamTeacherStudent')->name('teacher.course_contain_exam_setup.assignExamTeacherStudent');
-
 		Route::any('/demo_exam/{id}','CourseContainExamSetupController@demoExam')->name('teacher.course_contain_exam_setup.demoExam');
 	});
 
+	/*//////////////////// Poll //////////////////////*/
+	Route::prefix('poll')->group(function (){
+			Route::any('/create/{cid?}/{sid?}', 'PollController@create')->name('teacher.poll.create');
+			Route::any('/update/{pid}/{cid?}/{sid?}', 'PollController@update')->name('teacher.poll.update');
+			Route::any('/settings/{pid}/{cid?}/{sid?}', 'PollController@settings')->name('teacher.poll.settings');
+			Route::post('/delete', 'PollController@delete')->name('teacher.poll.delete');
+			Route::post('/delete-question', 'PollController@delete_question')->name('teacher.poll.delete_question');
+			Route::post('/delete-question-option', 'PollController@delete_question_option')->name('teacher.poll.delete_question_option');
+	});
+	/*//////////////////// Poll //////////////////////*/
+
+	/* Bulk import */
+	Route::prefix('bulk-import')->group(function (){
+		Route::any('/','BulkImportContoller@index')->name('teacher.bulkimport.index');
+			Route::any('/blukImportForm/{type?}','BulkImportContoller@blukImportForm')->name('teacher.bulkimport.blukImportForm');
+			Route::any('/blukImporStaff/{slug?}','BulkImportContoller@blukImporStaff')->name('teacher.bulkimport.blukImporStaff');
+			Route::any('/blukImportShowimportfiles/{type}','BulkImportContoller@showimportfiles')->name('teacher.bulkimport.showimportfiles');
+			Route::any('/blukImportShowimportdata/{type}/{id}','BulkImportContoller@showimportdata')->name('teacher.bulkimport.showimportdata');
+
+			Route::any('/blukImportIndividualData','BulkImportContoller@blukImportIndividualData')->name('teacher.bulkimport.blukImportIndividualData');
+
+			//Route::any('/bulkimport', ['BulkImportContoller@bulkimport'])->name('teacher.bulkimport.import');
 
 
+			Route::any('/bulkedit_staff/{id}', 'BulkImportContoller@bulkEdit_staff')->name('teacher.bulkimport.bulkedit_staff');
+			Route::any('/bulkedit_teacher/{id}', 'BulkImportContoller@bulkEdit_teacher')->name('teacher.bulkimport.bulkedit_teacher');
+			Route::any('/bulkedit_student/{id}', 'BulkImportContoller@bulkEdit_student')->name('teacher.bulkimport.bulkEdit_student');
+			Route::any('/bulkEdit_program/{id}', 'BulkImportContoller@bulkEdit_program')->name('teacher.bulkimport.bulkEdit_program');
 
-		/*//////////////////// Poll //////////////////////*/
-        Route::prefix('teacherpoll')->group(function (){
-            Route::any('/addpoll', 'PollTeacherController@addpoll')->name('teacherpoll.addpoll');
-            Route::any('/getPollDynamicQuestion','PollTeacherController@polldynamicquestion')->name('teacherpoll.getPollDynamicQuestion');
-            Route::any('/getPollDynamicOptions','PollTeacherController@polldynamicoptions')->name('teacherpoll.getPollDynamicOptions');
-            Route::any('/pollsettings', 'PollTeacherController@pollsettings')->name('teacherpoll.pollsettings');
-            Route::any('/pollquestion', 'PollTeacherController@pollquestion')->name('teacherpoll.pollquestion');
-            Route::any('/pollquestiondetails', 'PollTeacherController@pollquestionDetails')->name('teacherpoll.pollquestiondetails');
-        });
-        /*//////////////////// Poll //////////////////////*/
+			Route::any('/bulkEdit_question/{id}', 'BulkImportContoller@bulkEdit_question')->name('teacher.bulkimport.bulkEdit_question');
 
+			Route::any('/bulkEdit_course_master/{id}', 'BulkImportContoller@bulkEdit_course_master')->name('teacher.bulkimport.bulkEdit_course_master');
 
-        /* Bulk import */
-        Route::prefix('bulk-import')->group(function (){
-        	Route::any('/','BulkImportContoller@index')->name('teacher.bulkimport.index');
-            Route::any('/blukImportForm/{type?}','BulkImportContoller@blukImportForm')->name('teacher.bulkimport.blukImportForm');
-            Route::any('/blukImporStaff/{slug?}','BulkImportContoller@blukImporStaff')->name('teacher.bulkimport.blukImporStaff');
-            Route::any('/blukImportShowimportfiles/{type}','BulkImportContoller@showimportfiles')->name('teacher.bulkimport.showimportfiles');
-            Route::any('/blukImportShowimportdata/{type}/{id}','BulkImportContoller@showimportdata')->name('teacher.bulkimport.showimportdata');
+			Route::any('/bulkEdit_active_course/{id}', 'BulkImportContoller@bulkEdit_active_course')->name('teacher.bulkimport.bulkEdit_active_course');
 
-            Route::any('/blukImportIndividualData','BulkImportContoller@blukImportIndividualData')->name('teacher.bulkimport.blukImportIndividualData');
+			Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('teacher.bulkimport.blukImporTeacher');
 
-            //Route::any('/bulkimport', ['BulkImportContoller@bulkimport'])->name('teacher.bulkimport.import');
+			Route::any('/blukImportConfiguration/{slug?}','BulkImportContoller@blukImportConfiguration')->name('teacher.bulkimport.blukImportConfiguration');
+
+			Route::any('/getBulkImportRow','BulkImportContoller@getBulkImportRow')->name('teacher.bulkimport.getBulkImportRow');
+
+			Route::any('/getBulkImportSubmit','BulkImportContoller@getBulkImportSubmit')->name('teacher.bulkimport.getBulkImportSubmit');
+
+			Route::any('/getBulkImportDeleteRow/{slug}/{fieldvalidation_id}','BulkImportContoller@getBulkImportDeleteRow')->name('teacher.bulkimport.getBulkImportDeleteRow');
 
 
-            Route::any('/bulkedit_staff/{id}', 'BulkImportContoller@bulkEdit_staff')->name('teacher.bulkimport.bulkedit_staff');
-            Route::any('/bulkedit_teacher/{id}', 'BulkImportContoller@bulkEdit_teacher')->name('teacher.bulkimport.bulkedit_teacher');
-            Route::any('/bulkedit_student/{id}', 'BulkImportContoller@bulkEdit_student')->name('teacher.bulkimport.bulkEdit_student');
-            Route::any('/bulkEdit_program/{id}', 'BulkImportContoller@bulkEdit_program')->name('teacher.bulkimport.bulkEdit_program');
+			Route::any('/blukImportConfiguration_ONE/{slug?}','BulkImportContoller@blukImportConfiguration_ONE')->name('teacher.bulkimport.blukImportConfiguration_ONE');
+			Route::any('/getBulkImportSubmit_ONE','BulkImportContoller@getBulkImportSubmit_ONE')->name('teacher.bulkimport.getBulkImportSubmit_ONE');
 
-            Route::any('/bulkEdit_question/{id}', 'BulkImportContoller@bulkEdit_question')->name('teacher.bulkimport.bulkEdit_question');
+			Route::any('/blukexport/exporturl','BulkImportContoller@getexporturl')->name('teacher.blukexport.getexporturl');
+			Route::any('/blukexport/{slug}/{role?}','BulkImportContoller@export')->name('teacher.blukexport.export');
+			// Route::any('/blukexport/{slug}/{role?}','BulkImportContoller@export')->name('teacher.bulkimport.export');
 
-            Route::any('/bulkEdit_course_master/{id}', 'BulkImportContoller@bulkEdit_course_master')->name('teacher.bulkimport.bulkEdit_course_master');
+			Route::any('/bulk_academic_structure/level/{id}','BulkImportContoller@bulk_level_list')->name('teacher.bulk_academic_structure.level.index')->where('id', '[0-9]+');
 
-            Route::any('/bulkEdit_active_course/{id}', 'BulkImportContoller@bulkEdit_active_course')->name('teacher.bulkimport.bulkEdit_active_course');
+			Route::any('/bulkEdit_holiday/{id}', 'BulkImportContoller@bulkEdit_holiday')->name('teacher.bulkimport.bulkEdit_holiday');
 
-            Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('teacher.bulkimport.blukImporTeacher');
-
-            Route::any('/blukImportConfiguration/{slug?}','BulkImportContoller@blukImportConfiguration')->name('teacher.bulkimport.blukImportConfiguration');
-
-            Route::any('/getBulkImportRow','BulkImportContoller@getBulkImportRow')->name('teacher.bulkimport.getBulkImportRow');
-
-            Route::any('/getBulkImportSubmit','BulkImportContoller@getBulkImportSubmit')->name('teacher.bulkimport.getBulkImportSubmit');
-
-            Route::any('/getBulkImportDeleteRow/{slug}/{fieldvalidation_id}','BulkImportContoller@getBulkImportDeleteRow')->name('teacher.bulkimport.getBulkImportDeleteRow');
-
-
-            Route::any('/blukImportConfiguration_ONE/{slug?}','BulkImportContoller@blukImportConfiguration_ONE')->name('teacher.bulkimport.blukImportConfiguration_ONE');
-            Route::any('/getBulkImportSubmit_ONE','BulkImportContoller@getBulkImportSubmit_ONE')->name('teacher.bulkimport.getBulkImportSubmit_ONE');
-
-            Route::any('/blukexport/exporturl','BulkImportContoller@getexporturl')->name('teacher.blukexport.getexporturl');
-            Route::any('/blukexport/{slug}/{role?}','BulkImportContoller@export')->name('teacher.blukexport.export');
-           // Route::any('/blukexport/{slug}/{role?}','BulkImportContoller@export')->name('teacher.bulkimport.export');
-
-            Route::any('/bulk_academic_structure/level/{id}','BulkImportContoller@bulk_level_list')->name('teacher.bulk_academic_structure.level.index')->where('id', '[0-9]+');
-
-            Route::any('/bulkEdit_holiday/{id}', 'BulkImportContoller@bulkEdit_holiday')->name('teacher.bulkimport.bulkEdit_holiday');
-
-        });
-
-
+	});
 });
 
     Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');

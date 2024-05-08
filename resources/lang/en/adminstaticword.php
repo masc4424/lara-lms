@@ -825,6 +825,7 @@ return [
     'ExamTemplate'=>'Exam Template',
     'Completed'=>'Completed',
     'Alloted'=>'Alloted',
+    'Allotment'=>'Allotment',
     'Pending'=>'Pending',
     'MaxAttemptQuestion'=>'Max Attempt Question',
     'By'=>'By',
@@ -873,7 +874,7 @@ return [
     'SaveNext'=>'Save Next',
     'SaveAndNext' => 'Save & Next',
     'EmployeeId'=>'Employee Id',
-    'DOB'=>'Date of Birth',
+    'DOB'=>'DOB',
     'Availability'=>'Availability',
     'AllReadyHaveAccount' => "System Found dublicate recode in for information",
     'Information'=>'Information',
@@ -1114,17 +1115,15 @@ return [
     'Evaluation' => 'Evaluation',
     'Auth'=>'Auth',
     'Dependency'=>'Dependency',
-    'Access'=>'Access',
-  
+    'Access'=>'Access',  
     'Department'=>'Department',
     'Theory'=>'External',
     'Present'=>'Present',
     'Absent'=>'Absent',
     'Semester'=>'Semester',
-    'Award' =>'Level Of Studey',
+    'Award' =>'Level Of Study',
     "course" => "Course",
     "Marksheet" => "Marksheet",
-
     "Theory" => "Theory",
     "Internal" => "Internal",
     "Practical" => "Practical",
@@ -1137,20 +1136,14 @@ return [
     "marks_to" => "Marks To",
     "Processed"=>"Processed",
     "Matrix"=>"Matrix",
-
     "wise"=>"wise",
-
     'Auto'=>'Auto',
     'ShowFilesschedule_student'=>'Schedule Student',
     'schedule_student'=>'Schedule Student',
     'Father'=>'Father',
-    'Mother'=>'Mother'
-
-    
-     
-     
-    
-
-    
+    'Mother'=>'Mother',
+    'Changes'=>'Changes',
+    'Class'=>'Class',
+    'ShowFilesanswer_sheet_upload'=>'Answer sheet upload'
 
 ];

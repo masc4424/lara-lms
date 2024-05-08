@@ -203,6 +203,27 @@
         </tr>
 
         <tr>
+          <td><div class="ms-4">Class Attendance</div></td>
+          <td class="text-center">
+
+              @if(permissionCheck(['bulkimport_bulk_upload']))
+              <a href="{{route('bulkimport.bulkEdit_class_attendance')}}" type="button" class="btn btn-label-primary btn-sm waves-effect"  data-title="Bulk Import - Class Attendance"><i class="ti ti-upload ti-sm"></i> Bulk Upload</a>
+              @endif
+
+              @if(permissionCheck(['bulkimport_view_data']))
+
+              <a href="{{route('bulkimport.showimportfiles','active_course')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+              @endif
+
+              @if(permissionCheck(['bulkimport_configatation']))
+
+              <a href="{{route('bulkimport.blukImportConfiguration','active_course')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+              @endif
+          </td>
+          <td><b>Course</b></td>
+        </tr>
+
+        <tr>
           <td><div class="ms-4">Question</div></td>
           <td class="text-center">
             @if(permissionCheck(['bulkimport_bulk_upload']))
@@ -219,7 +240,7 @@
 
             @endif
           </td>
-          <td><b>Examination</b></td>
+          <td><b>Question Bank</b></td>
         </tr>
 
         <tr>
@@ -239,7 +260,7 @@
 
             @endif
           </td>
-          <td><b>Examination</b></td>
+          <td><b>Schedule Examination</b></td>
         </tr>
 
         <tr>
@@ -262,7 +283,7 @@
 
             @endif
           </td>
-          <td><b>Examination</b></td>
+          <td><b>Schedule Examination</b></td>
         </tr>
 
         <tr>
@@ -285,7 +306,7 @@
 
             @endif
           </td>
-          <td><b>Examination</b></td>
+          <td><b>Schedule Examination</b></td>
         </tr>
 
         <tr>
@@ -308,7 +329,30 @@
 
             @endif
           </td>
-          <td><b>Examination</b></td>
+          <td><b>Schedule Examination</b></td>
+        </tr>
+
+        <tr>
+          <td><div class="ms-4">Question Paper upload</div></td>
+          <td class="text-center">
+
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','question_paper_upload')}}" data-title="Bulk Import - Question Paper upload"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','question_paper_upload')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+
+            <a href="{{route('bulkimport.blukImportConfiguration','question_paper_upload')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+            @endif
+          </td>
+          <td><b>Schedule Examination</b></td>
         </tr>
         
         <tr>
@@ -354,7 +398,7 @@
 
             @endif
           </td>
-          <td><b>Tab one Marks Entry</b></td>
+          <td><b>Exam Marks Entry</b></td>
         </tr>
         <tr>
           <td><div class="ms-4">Overall Marks Entry</div></td>
@@ -362,6 +406,10 @@
 
             @if(permissionCheck(['bulkimport_bulk_upload']))
             <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','overall_marks_entry')}}" data-title="Bulk Import - Overall Marks Entry"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+
+
+          
+
             @endif
 
             @if(permissionCheck(['bulkimport_view_data']))
@@ -376,7 +424,7 @@
 
             @endif
           </td>
-          <td><b>Tab one Marks Entry</b></td>
+          <td><b>Exam Marks Entry</b></td>
         </tr>
         
         

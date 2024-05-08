@@ -4,13 +4,10 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-
 use App\Helpers\CourseStructureHelper;
-
 use Validator;
 use Auth;
 use DB;
-
 use App\Course;
 use App\CourseTemplateModel;
 use App\CourseStructureContentSessionModel;
@@ -296,8 +293,6 @@ class CourseContentController extends Controller
     }
   }
 
-
-
   public function content_structure(Request $request, $id, $sid=NULL)
   {
     $this->data['id'] = $id;
@@ -400,11 +395,7 @@ class CourseContentController extends Controller
     if($request->type=='all') {
       $this->data['media_types'] = MediaTypeModel::where('is_active', '=', 'y')->orderBy('ordering','asc')->get();
     } else {
-
-
       $this->data['media_types'] = MediaTypeModel::where('code', '=', $request->type)->first();
-
-      
     }
     $formHtml = view(view_admin.'.course.tabs.form_content', $this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('coursestructure.store_content',$id)]);

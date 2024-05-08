@@ -24,12 +24,9 @@ class AcademicStructureController extends Controller
    * 
   */
   public function group_list(Request $request) {
-
-    if(!permissionCheck(['academic_structure.index','academic_structure.group.index','academic_structure.level.index','All Permission'])){
+    if(!permissionCheck(['academic_structure_list','All Permission'])) {
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-
-
     $this->data['client_name'] = \App\ClientModel::where('client_id',Auth::user()->client_id)->pluck('name')->first();
     if ($request->ajax()) {
 
@@ -55,28 +52,31 @@ class AcademicStructureController extends Controller
               if($level->parent_academic_struct_id!=0){
                 $subpath = $groupName.$this->getLevelPath($level->parent_academic_struct_id,'').'/';//dd($subpath);
               }else{
-                
                 $subpath = $groupName;
               }
-              
-              
               $level_count = AcademicStructModel::where('client_id',$client_id)
                 ->where('academic_group_id',$group_id)
                 ->where('parent_academic_struct_id',$level->academic_struct_id)->count();
-
+              $btn_level = '';
+              if(permissionCheck(['academic_structure_update','academic_structure_delete','All Permission'])) {
               $btn_level = '<div class="d-inline-block me-3">
                     <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                      <a href="javascript:void(0);" class="dropdown-item item-edit form-open" data-action="'.route('academic_structure.level.update',$level->academic_struct_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.level').'">'.__('adminstaticword.Edit').'</a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">';
+              if(permissionCheck(['academic_structure_update','All Permission'])) {
+              $btn_level .= '<a href="javascript:void(0);" class="dropdown-item item-edit form-open" data-action="'.route('academic_structure.level.update',$level->academic_struct_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.level').'">'.__('adminstaticword.Edit').'</a>
                       <div class="dropdown-divider"></div>
                       <a href="javascript:;" class="dropdown-item change-status" data-id="'.$level->academic_struct_id.'" data-action="'.route('academic_structure.level.change_status').'" data-inverse-status="'.($level->is_active=='n' ? "y" : "n").'">'.($level->is_active=='n' ? "Active" : "Inactive").'</a>
-                      <div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$level->academic_struct_id.'" data-title="'.$level->name.'" action="'.route("academic_structure.level.delete",$level->academic_struct_id).'" method="post">
+                      <div class="dropdown-divider"></div>';
+              }
+              if(permissionCheck(['academic_structure_delete','All Permission'])) {
+              $btn_level .= '<form class="form-delete" id="form_delete_'.$level->academic_struct_id.'" data-title="'.$level->name.'" action="'.route("academic_structure.level.delete",$level->academic_struct_id).'" method="post">
                       '.csrf_field().'
                       <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>
+                      </form>';
+              }
+              $btn_level .= '</div>
                   </div>';
+              }
 
               $html .= '<div class="card accordion-item border" id="item_'.$level->academic_group_id.'_'.$level->academic_struct_id.'">
                           <h2 class="accordion-header d-flex align-items-center">
@@ -89,20 +89,22 @@ class AcademicStructureController extends Controller
                               aria-expanded="true" 
                               data-client-id="'.$level->client_id.'" 
                               data-group-id="'.$level->academic_group_id.'"                     
-                              data-struct-id="'.$level->academic_struct_id.'" 
+                              data-struct-id="'.$level->academic_struct_id.'"
                               data-structure-name="'.$level->name.'">
                               '.$level->name.' ('.$level_count.')<br>'.$subpath.'
-                            </button>
-                            <button type="button"
+                            </button>';
+              if(permissionCheck(['academic_structure_create','All Permission'])) {
+              $html .=      '<button type="button"
                               class="btn btn-label-primary btn-sm me-1 form-open level-button"
                               data-action="'.route('academic_structure.level.create',[$level->academic_group_id]).'"
-                              data-parent-structure="'.$level->academic_struct_id.'" 
-                              data-course-structure="'.$level->academic_struct_id.'"
+                              data-parent="'.$level->academic_struct_id.'"
                               data-type="all"
                               data-title="'.__('adminstaticword.New').' '.__('adminstaticword.Level').'">
                               <i class="ti ti-plus me-1"></i>                        
-                            </button>'.$btn_level.'
-                          </h2>
+                            </button>';
+              }
+              $html .=      $btn_level;
+              $html .=      '</h2>
                           <div id="collapse'.$level->academic_struct_id.'" class="accordion-collapse collapse">
                               <div class="accordion-body">
                                 <div class="accordion " id="account_'.$level->academic_group_id.'_'.$level->academic_struct_id.'">
@@ -121,25 +123,26 @@ class AcademicStructureController extends Controller
           $level_count = AcademicStructModel::where('client_id',Auth::user()->client_id)
           ->where('academic_group_id',$group->academic_group_id)
           ->where('parent_academic_struct_id',0)->count();
-          
+          $btn = '';
+          if(permissionCheck(['academic_structure_update','academic_structure_delete','All Permission'])) {
           $btn = '<div class="d-inline-block me-3">
                     <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                      <a href="javascript:void(0);" data-action="'.route('academic_structure.group.update',$group->academic_group_id).'" class="dropdown-item item-edit form-open" data-title="Edit Group">'.__('adminstaticword.Edit').'</a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">';
+          if(permissionCheck(['academic_structure_update','All Permission'])) {
+          $btn .=      '<a href="javascript:void(0);" data-action="'.route('academic_structure.group.update',$group->academic_group_id).'" class="dropdown-item item-edit form-open" data-title="Edit Group">'.__('adminstaticword.Edit').'</a>
                       <div class="dropdown-divider"></div>
                       <a href="javascript:;" class="dropdown-item change-status" data-id="'.$group->academic_group_id.'" data-action="'.route('academic_structure.group.change_status').'" data-inverse-status="'.($group->is_active=='n' ? "y" : "n").'">'.($group->is_active=='n' ? "Active" : "Inactive").'</a>
-                      <div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$group->academic_group_id.'" data-title="'.$group->name.'" action="'.route("academic_structure.group.delete",$group->academic_group_id).'" method="post">
-                      '.csrf_field().'
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>
+                      <div class="dropdown-divider"></div>';
+          }
+          if(permissionCheck(['academic_structure_delete','All Permission'])) {
+          $btn .=     '<form class="form-delete" id="form_delete_'.$group->academic_group_id.'" data-title="'.$group->name.'" action="'.route("academic_structure.group.delete",$group->academic_group_id).'" method="post">
+                        '.csrf_field().'
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>';
+          }
+          $btn .=   '</div>
                   </div>';
-          // if(permissionCheck(['academic_structure_group_edit','All Permission']))
-          // {
-          //   $btn.= '<a href="'.route('academic_structure.group.update',$group->academic_group_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-          // }
-
+          }
           $html .= '<div class="card accordion-item border" id="item_'.$group->academic_group_id.'_0">
                       <h2 class="accordion-header d-flex align-items-center">
                         
@@ -154,22 +157,22 @@ class AcademicStructureController extends Controller
                           data-struct-id="0"
                           data-structure-name="'.$group->name.'" >
                           '.$group->name.' ('.$level_count.')
-                        </button>
-                        <button type="button"
+                        </button>';
+            if(permissionCheck(['academic_structure_create','All Permission'])) {
+            $html .=    '<button type="button"
                           class="btn btn-label-primary btn-sm me-1 form-open"
                           data-action="'.route('academic_structure.level.create',[$group->academic_group_id]).'"
-                          data-parent-structure="'.$group->academic_group_id.'" 
-                          data-course-structure="'.$group->academic_group_id.'"
+                          data-parent="0"
                           data-type="all"
                           data-title="'.__('adminstaticword.New').' '.__('adminstaticword.Level').'"  data-popup="tooltip-custom" data-bs-placement="top">
                           <i class="ti ti-plus me-1"></i>                        
-                        </button>'.$btn.'
-                      </h2>
+                        </button>';
+            }
+            $html .=    $btn;
+            $html .=    '</h2>
                       <div id="collapse'.$group->academic_group_id.'" class="accordion-collapse collapse">
                         <div class="accordion-body">
                           <div class="accordion " id="account_'.$group->academic_group_id.'_0"></div>
-                          
-
                         </div>
                       </div>
                     </div>';
@@ -235,6 +238,9 @@ class AcademicStructureController extends Controller
   */
 
   public function group_create(Request $request) {
+    if(!permissionCheck(['academic_structure_create','All Permission'])) {
+      return \Response::json(['errors'=>trans('flash.NoPermission')]);
+    }
     if($request->isMethod('post')) {
       $data = [
         'name' => 'required',
@@ -300,6 +306,9 @@ class AcademicStructureController extends Controller
   */
 
   public function group_update(Request $request, $id) {
+    if(!permissionCheck(['academic_structure_update','All Permission'])) {
+      return \Response::json(['errors'=>trans('flash.NoPermission')]);
+    }
     if($request->isMethod('post')) {
       $data = [
         'name' => 'required',
@@ -360,6 +369,9 @@ class AcademicStructureController extends Controller
 
   public function group_delete(Request $request, $id) 
   {
+    if(!permissionCheck(['academic_structure_delete','All Permission'])) {
+      return \Response::json(['errors'=>trans('flash.NoPermission')]);
+    }
     if($request->ajax()) 
     {
       DB::beginTransaction();
@@ -384,6 +396,9 @@ class AcademicStructureController extends Controller
    */
   public function group_change_status(Request $request)
   {
+    if(!permissionCheck(['academic_structure_update','All Permission'])) {
+      return \Response::json(['errors'=>trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',
@@ -415,8 +430,6 @@ class AcademicStructureController extends Controller
   */
   public function level_list(Request $request, $id) 
   {
-
-
     if($request->ajax()) {
 
      
@@ -464,6 +477,9 @@ class AcademicStructureController extends Controller
 
   public function level_create(Request $request, $id) 
   {
+    if(!permissionCheck(['academic_structure_create','All Permission'])) {
+      return \Response::json(['errors'=>trans('flash.NoPermission')]);
+    }
     if($request->isMethod('post')) {
       $required = [
         'name' => 'required',
@@ -522,6 +538,7 @@ class AcademicStructureController extends Controller
       $this->data['unique_code'] = AcademicStructModel::generate_unique_code();
       $this->data['rows'] = AcademicStructModel::get_structures(Auth::user()->client_id,$id);
       $this->data['type_rows'] = AcademicTypeModel::where('is_active','y')->get();
+      $this->data['parent_academic_struct_id'] = $request->parent_academic_struct_id;
       $formHtml = view(view_admin.'.academic_structure.level.form_popup', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('academic_structure.level.create', $id)]);
     } 
@@ -536,6 +553,9 @@ class AcademicStructureController extends Controller
 
   public function level_update(Request $request, $id) 
   {
+    if(!permissionCheck(['academic_structure_update','All Permission'])) {
+      return \Response::json(['errors'=>trans('flash.NoPermission')]);
+    }
     if($request->isMethod('post')) {
       $required = [
         'name' => 'required',
@@ -592,6 +612,7 @@ class AcademicStructureController extends Controller
       $this->data['rows'] = AcademicStructModel::get_structures(Auth::user()->client_id);
       $this->data['row'] = AcademicStructModel::where('client_id',Auth::user()->client_id)->where('academic_struct_id',$id)->first();
       $this->data['type_rows'] = AcademicTypeModel::where('is_active','y')->get();
+      $this->data['parent_academic_struct_id'] = $this->data['row']->parent_academic_struct_id;
       $formHtml = view(view_admin.'.academic_structure.level.form_popup', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('academic_structure.level.update', $id)]);
     }
@@ -599,6 +620,9 @@ class AcademicStructureController extends Controller
 
   public function level_delete(Request $request, $id) 
   {
+    if(!permissionCheck(['academic_structure_delete','All Permission'])) {
+      return \Response::json(['errors'=>trans('flash.NoPermission')]);
+    }
     if($request->ajax()) 
     {
       DB::beginTransaction();
@@ -623,6 +647,9 @@ class AcademicStructureController extends Controller
    */
   public function level_change_status(Request $request)
   {
+    if(!permissionCheck(['academic_structure_update','All Permission'])) {
+      return \Response::json(['errors'=>trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',

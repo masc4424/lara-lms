@@ -1,8 +1,4 @@
 @extends(view_admin.'/layouts.master')
-
-
-
-
 @section('title', __('adminstaticword.Terms'))
 @section('body')
 
@@ -29,22 +25,14 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Terms')}}</h5>
-
-
-
-   
-    @if(permissionCheck(['terms.create','All Permission']))
-
+      @if(permissionCheck(['terms_create','All Permission']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('terms.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Term') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Term") }}
       </a>
       @endif
-
     </div>
   </div>
 </div>
-
-
 <div class="row g-2 mb-2">
   <!-- <div class="col-md-2 mb-2">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
@@ -71,16 +59,9 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-
-          
-
             <div class="col-md-4 mb-4">
               <input type="text" name="term_name" id="term_name" value="" placeholder="Name" class="form-control" maxlength="15">
             </div>
-
-           
-         
-           
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -93,9 +74,6 @@
     </div>
   </div>
 </div>
-
-
-
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('terms.index')}}" data-page="{{__('adminstaticword.Term')}}">
     <table class="datatables-ajax table">
@@ -113,13 +91,7 @@
     </table>
   </div>
 </div>
-
-
-
 @endsection
-
 @section('scripts')
 <script src='{{asset(theme."assets/page/term.js?v=".time())}}'></script>
-
-
 @endsection

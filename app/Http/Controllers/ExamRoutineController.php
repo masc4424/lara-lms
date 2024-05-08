@@ -121,20 +121,189 @@ class ExamRoutineController extends Controller
     ->groupBy('adm_tran_examination.examination_id')
     //->limit(5)
     ->get();                      
+    $calendar_events = $class_event->merge($exam_event);                       
+    //dd($calendar_events);                       
+    $calendar_events = $calendar_events->map(function($calendar_event){
+      if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
+        $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
+        $calendar_event->extendedProps = $array;
+      }
+      return $calendar_event;
+    });
 
-
-   $calendar_events = $class_event->merge($exam_event);                       
-
-
-   //dd($calendar_events);                       
-  $calendar_events = $calendar_events->map(function($calendar_event){
-    if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
-      $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
-      $calendar_event->extendedProps = $array;
-    }
-    return $calendar_event;
-  });
-    return \Response::json(['events' => $calendar_events]);
+    $calendar_events_1 = [
+      [
+          "id" => "1760",
+          "title" => "Bengali",
+          "start" => "2024-05-20T12:00:00",
+          "end" => "2024-05-20T13:00:00",
+          "instructor_name" => "R.Saha",
+          "instructor_full_name" => "Rajit Saha",
+          "routine_type" => "off",
+          "routine_categories" => "Classes",
+          "location" => "Conference Room",
+          "program_name" => "First Semester",
+          "course_name" => "Language (Communicative English)",
+          "section_name" => "Section-A",
+          "extendedProps" => [
+              "calendar" => "on_exam",
+          ],
+      ],
+      [
+          "id" => "1761",
+          "title" => "English",
+          "start" => "2024-05-21T12:00:00",
+          "end" => "2024-05-21T13:00:00",
+          "instructor_name" => "R.Saha",
+          "instructor_full_name" => "Rajit Saha",
+          "routine_type" => "off",
+          "routine_categories" => "Classes",
+          "location" => "Conference Room",
+          "program_name" => "First Semester",
+          "course_name" => "Language (Communicative English)",
+          "section_name" => "Section-A",
+          "extendedProps" => [
+              "calendar" => "on_exam",
+          ],
+      ],
+      [
+          "id" => "1762",
+          "title" => "History",
+          "start" => "2024-05-22T12:00:00",
+          "end" => "2024-05-22T13:00:00",
+          "instructor_name" => "R.Saha",
+          "instructor_full_name" => "Rajit Saha",
+          "routine_type" => "off",
+          "routine_categories" => "Classes",
+          "location" => "Conference Room",
+          "program_name" => "First Semester",
+          "course_name" => "Language (Communicative English)",
+          "section_name" => "Section-A",
+          "extendedProps" => [
+              "calendar" => "on_exam",
+          ],
+      ],
+      [
+          "id" => "1763",
+          "title" => "Geography",
+          "start" => "2024-05-23T12:00:00",
+          "end" => "2024-05-23T13:00:00",
+          "instructor_name" => "R.Saha",
+          "instructor_full_name" => "Rajit Saha",
+          "routine_type" => "off",
+          "routine_categories" => "Classes",
+          "location" => "Conference Room",
+          "program_name" => "First Semester",
+          "course_name" => "Language (Communicative English)",
+          "section_name" => "Section-A",
+          "extendedProps" => [
+              "calendar" => "on_exam",
+          ],
+      ],
+      [
+          "id" => "1764",
+          "title" => "Mathematics",
+          "start" => "2024-05-24T12:00:00",
+          "end" => "2024-05-24T13:00:00",
+          "instructor_name" => "R.Saha",
+          "instructor_full_name" => "Rajit Saha",
+          "routine_type" => "off",
+          "routine_categories" => "Classes",
+          "location" => "Conference Room",
+          "program_name" => "First Semester",
+          "course_name" => "Language (Communicative English)",
+          "section_name" => "Section-A",
+          "extendedProps" => [
+              "calendar" => "on_exam",
+          ],
+      ],
+      [
+          "id" => "1765",
+          "title" => "Physical Science",
+          "start" => "2024-05-27T12:00:00",
+          "end" => "2024-05-27T13:00:00",
+          "instructor_name" => "R.Saha",
+          "instructor_full_name" => "Rajit Saha",
+          "routine_type" => "off",
+          "routine_categories" => "Classes",
+          "location" => "Conference Room",
+          "program_name" => "First Semester",
+          "course_name" => "Language (Communicative English)",
+          "section_name" => "Section-A",
+          "extendedProps" => [
+              "calendar" => "on_exam",
+          ],
+      ],
+      [
+          "id" => "1766",
+          "title" => "Life Science",
+          "start" => "2024-05-28T12:00:00",
+          "end" => "2024-05-28T13:00:00",
+          "instructor_name" => "R.Saha",
+          "instructor_full_name" => "Rajit Saha",
+          "routine_type" => "off",
+          "routine_categories" => "Classes",
+          "location" => "Conference Room",
+          "program_name" => "First Semester",
+          "course_name" => "Language (Communicative English)",
+          "section_name" => "Section-A",
+          "extendedProps" => [
+              "calendar" => "on_exam",
+          ],
+      ],
+      [
+          "id" => "1767",
+          "title" => "General Knowledge",
+          "start" => "2024-05-29T12:00:00",
+          "end" => "2024-05-29T13:00:00",
+          "instructor_name" => "R.Saha",
+          "instructor_full_name" => "Rajit Saha",
+          "routine_type" => "off",
+          "routine_categories" => "Classes",
+          "location" => "Conference Room",
+          "program_name" => "First Semester",
+          "course_name" => "Language (Communicative English)",
+          "section_name" => "Section-A",
+          "extendedProps" => [
+              "calendar" => "on_exam",
+          ],
+      ],
+      [
+          "id" => "1768",
+          "title" => "Science Practical",
+          "start" => "2024-05-30T12:00:00",
+          "end" => "2024-05-30T13:00:00",
+          "instructor_name" => "R.Saha",
+          "instructor_full_name" => "Rajit Saha",
+          "routine_type" => "off",
+          "routine_categories" => "Classes",
+          "location" => "Conference Room",
+          "program_name" => "First Semester",
+          "course_name" => "Language (Communicative English)",
+          "section_name" => "Section-A",
+          "extendedProps" => [
+              "calendar" => "on_exam",
+          ],
+      ],
+      [
+          "id" => "1769",
+          "title" => "Viva",
+          "start" => "2024-05-31T12:00:00",
+          "end" => "2024-05-31T13:00:00",
+          "instructor_name" => "R.Saha",
+          "instructor_full_name" => "Rajit Saha",
+          "routine_type" => "off",
+          "routine_categories" => "Classes",
+          "location" => "Conference Room",
+          "program_name" => "First Semester",
+          "course_name" => "Language (Communicative English)",
+          "section_name" => "Section-A",
+          "extendedProps" => [
+              "calendar" => "on_exam",
+          ],
+      ]
+    ];
+    return \Response::json(['events' => $calendar_events_1]);
   }
 
 

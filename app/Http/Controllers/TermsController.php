@@ -23,94 +23,63 @@ class TermsController extends Controller
 {
 	public function index(Request $request)
 	{
-
-		
-
-
 		if($request->ajax()) {
-
 			try {
-
 					sleep(1);
-
 					$terms = Terms::where('client_id', '=' , Auth::User()->client_id);
-
-					if(Auth::User()->access_to_academic_struct_id)
-          {
+					if(Auth::User()->access_to_academic_struct_id) {
             $terms = $terms->whereIn('academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
           }
-
-
-			
-					if($request->term_name)
-		      {
+					if($request->term_name) {
 		        $terms =$terms->where('term_name','like','%'.$request->term_name.'%');
 		      }
-
 					$terms =$terms->get(['term_id','term_serial_id','term_name','end_date','is_active','is_admission']);
 					return DataTables::of($terms)
 						->addIndexColumn()
-
-
 						->addColumn('term_name', function($row){
-
-                $title = '<a href="'.route('course.create_active_course',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
-
-                return $title;
-              })
-
-
+							$title = '<a href="'.route('course.create_active_course',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
+							return $title;
+						})
 						->addColumn('action', function($row){
+							$btn = '';
+							if(permissionCheck(['terms_update','terms_delete','All Permission'])) {
 								$btn = '<div class="d-inline-block">
-												<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-												<div class="dropdown-menu dropdown-menu-end m-0">';
-
-										if(permissionCheck(['terms.update','All Permission'])){
-
-											$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
-										
-
-											$btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->term_id.'" data-action="'.route('terms.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
-
-										}
-
-										if(permissionCheck(['terms.delete','All Permission'])){
-
-											$btn .= '<div class="dropdown-divider"></div>
-														<form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term_name.'" action="'.route("terms.delete",$row->term_id).'" method="post">
-														'.csrf_field().'
-														<button type="submit" class="dropdown-item text-danger">Delete</button>
-														</form>';
-										}
-														
-												$btn .= '</div>
+													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+													<div class="dropdown-menu dropdown-menu-end m-0">';
+													if(permissionCheck(['terms_update','All Permission'])){
+														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
+														$btn .= '<div class="dropdown-divider"></div>';
+														$btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->term_id.'" data-action="'.route('terms.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+													}
+													if(permissionCheck(['terms_delete','All Permission'])){
+														$btn .= '<div class="dropdown-divider"></div>
+																	<form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term_name.'" action="'.route("terms.delete",$row->term_id).'" method="post">
+																	'.csrf_field().'
+																	<button type="submit" class="dropdown-item text-danger">Delete</button>
+																	</form>';
+													}
+								$btn .= '</div>
 												</div>';
-							if(permissionCheck(['terms.update','All Permission'])){
-								$btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("terms.update",$row->term_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Term').'"><i class="text-primary ti ti-pencil"></i></a>';
+								if(permissionCheck(['terms_update','All Permission'])){
+									$btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("terms.update",$row->term_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Term').'"><i class="text-primary ti ti-pencil"></i></a>';
+								}
 							}
-
-							
 							return $btn;
 						})
 						->rawColumns(['action','term_name'])
 						->make(true);
 
 			}
-
 			//catch exception
 			catch(Exception $e) {
 				return null;
 
 			  //echo 'Message: ' .$e->getMessage();
 			}
-
-
-
-
 		} else {
 				if(!permissionCheck(['term_list','All Permission']))
 				{
-						return redirect()->back()->withErrors(trans('flash.NoPermission'));
+					return redirect()->back()->withErrors(trans('flash.NoPermission'));
 				}
 				//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
@@ -136,9 +105,9 @@ class TermsController extends Controller
 
 	public function create(Request $request)
 	{
-		
-
-
+		if(!permissionCheck(['terms_create','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
 		if($request->isMethod('post')) { 
 			
 			$rule  =  array(
@@ -203,10 +172,9 @@ class TermsController extends Controller
 
 	public function update(Request $request, $id)
 	{
-		// if(!(Gate::check('All Permission') || Gate::check('term.update')))
-		// {
-		// 	return response()->json(['error' => trans('flash.NoPermission')]);
-		// }
+		if(!permissionCheck(['terms_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
 		if($request->isMethod('post')) {
 			$rule  =  array(
 				'term_name' => 'required',
@@ -267,10 +235,9 @@ class TermsController extends Controller
    */
   public function change_status(Request $request)
   {
-		// if(!(Gate::check('All Permission') || Gate::check('term.update')))
-		// {
-		// 	return response()->json(['error' => trans('flash.NoPermission')]);
-		// }
+		if(!permissionCheck(['terms_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',
@@ -335,10 +302,9 @@ class TermsController extends Controller
    */
   public function delete(Request $request, $id)
   {
-		// if(!(Gate::check('All Permission') || Gate::check('term.delete')))
-		// {
-		// 	return response()->json(['error' => trans('flash.NoPermission')]);
-		// }
+		if(!permissionCheck(['terms_delete','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       DB::beginTransaction();
 			try {

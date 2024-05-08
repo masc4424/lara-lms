@@ -83,10 +83,10 @@
 								<th>{{ __('adminstaticword.Exam') }}</th>
 								<th>Set</th>
 								<th>{{ __('adminstaticword.Duration') }} </th>
-								<th>{{ __('adminstaticword.Students') }}</th>
+								
 								<th>{{ __('adminstaticword.Schedule') }}</th>
 								<th>{{ __('adminstaticword.User') }}</th>
-								<th>{{ __('adminstaticword.Status') }}</th>
+								
 								<th>{{ __('adminstaticword.Selective_exam_paper') }}</th>
 								<th>{{ __('adminstaticword.Approver_status') }}</th>
 								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>

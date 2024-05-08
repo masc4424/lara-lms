@@ -223,4 +223,47 @@ class CourseStructureHelper
         }
         return 'https://www.youtube.com/embed/' . $youtube_id ;
     }
+
+    public static function view_get_structure_tree($templateHeaderId, array $structures, array $branch, array $contents, $structure_hierarchy, $cid, $user_type, $parentId=0, $templateId=0) 
+    {
+        $route_view_content = 'course.view_content';
+        if($user_type == 't') $route_view_content = 'teacher.course.view_content';
+        else if($user_type == 's') $route_view_content = 'teacher_student_view.course.view_content';
+        try{
+            $template = CourseTemplateModel::where('course_template_header_id', '=' ,$templateHeaderId)
+                                        ->where('course_template_id', '=' ,$templateId)->first();
+            if (empty($branch)) {
+                $branch = array();
+
+                foreach ($structures as $structure) {
+                    $branch[$structure["parent_course_structure_id"]][$structure["course_structure_id"]] = $structure;
+                }
+            }
+            if (isset($branch[$parentId])) {
+                CourseStructureHelper::$html .= '<ul>';
+                foreach ($branch[$parentId] as $keyBranch => $itemBranch) {
+                $activeClass = in_array($itemBranch["course_structure_id"],$structure_hierarchy) ? 'class="jstree-open"' : '';
+                CourseStructureHelper::$html .= '<li '.$activeClass.' data-jstree=\'{"icon" : "ti ti-folder"}\'>'.$itemBranch['title'];
+                if($itemBranch["is_leaf_node"]=='y')
+                {
+                    CourseStructureHelper::$html .= '<ul>';
+                    foreach($contents as $content) {
+                        if($content['course_structure_id'] == $itemBranch["course_structure_id"])
+                        {
+                            $activeContent = ($content['course_structure_content_session_id']==$cid) ? 'class="jtree-active"' : '';
+                            CourseStructureHelper::$html .= '<li '.$activeContent.' data-jstree=\'{"icon" : "ti ti-'.$content['icon'].'"}\'><a href="'.route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]).'">'.$content['media_title'].'</a></li>';
+                        }
+                    }
+                    CourseStructureHelper::$html .= '</ul>';
+                }
+                CourseStructureHelper::view_get_structure_tree($templateHeaderId,$structures, $branch, $contents, $structure_hierarchy, $cid, $user_type, $itemBranch["course_structure_id"], $itemBranch['course_template_id']);
+                CourseStructureHelper::$html .= '</li>';
+                }
+                CourseStructureHelper::$html .= '</ul>';
+            }
+            return CourseStructureHelper::$html;
+        }catch(\Exception $e){
+
+        }
+    }
 }

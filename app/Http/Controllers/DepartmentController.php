@@ -35,11 +35,6 @@ class DepartmentController extends Controller
    */
   public function index(Request $request)
   {
-
-
-    if(!permissionCheck(['course.program.index', 'All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
     if ($request->ajax()) {
       try
       {
@@ -52,13 +47,11 @@ class DepartmentController extends Controller
                 return $name;
               })
               ->addColumn('action', function($row){
-                  
-                if(permissionCheck(['course.program.update','All Permission'])){
-                  $btn = '<a href="'.route('department.programList',$row->department_id).'" class="btn btn-sm btn-icon"  data-title=" '. __('adminstaticword.Department').'"><i class="text-primary ti ti-eye"></i></a>';
+                $btn = '';
+                if(permissionCheck(['program_list','All Permission'])){
+                  $btn = '<a href="'.route('department.programList',$row->department_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.Department').'">'. __('adminstaticword.View').' '. __('adminstaticword.Program').'</a>';
                 }
-
-
-                  return $btn;
+                return $btn;
               })
               ->rawColumns(['action','name'])
               ->make(true);
@@ -69,6 +62,9 @@ class DepartmentController extends Controller
         return null;
       }        
     } else {
+      if(!permissionCheck(['department_list', 'All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
       return view(view_admin.'.department.index');
     }
   }

@@ -63,26 +63,25 @@ class RoleController extends Controller
               ->addIndexColumn()
               ->addColumn('action', function($row){
                 $btn = '';
-                if($row->system_create=='n')
+                if($row->system_create=='n' && permissionCheck(['role_update','role_delete','All Permission']))
                 {
                   $btn.= '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                        if(permissionCheck('role.edit')){         
+                        if(permissionCheck(['role_update','All Permission'])){         
                         $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-action="'.route('role.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
                               $btn.= '<div class="dropdown-divider"></div>';
                         }
-                        if(permissionCheck('role.delete')){          
+                        if(permissionCheck(['role_delete','All Permission'])){          
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->role_name.'" action="'.route("role.delete",$row->id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>';
                         }
-
-                           $btn.=  '</div>
-                          </div>';
-                  if(permissionCheck('role.edit')){    
+                        $btn.=  '</div>
+                      </div>';
+                  if(permissionCheck(['role_update','All Permission'])){    
                     $btn.= '<a href="'.route('role.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';          
                   }
                 }       
@@ -92,8 +91,7 @@ class RoleController extends Controller
               ->rawColumns(['action'])
               ->make(true);
     } else {
-      if(!(Gate::check('All Permission') || Gate::check('role.index')))
-      {
+      if(!permissionCheck(['role_list','All Permission'])) {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       return view(view_admin.'.role.index');
@@ -229,9 +227,10 @@ class RoleController extends Controller
 
   public function create(Request $request)
   {
+    if(!permissionCheck(['role_create','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->isMethod('post')) {
-
-
       $validator = Validator::make($request->all(), [
         'role_name' => ['required',Rule::unique('adm_trn_client_role')->where('client_id',Auth::User()->client_id)],
       ]);
@@ -291,32 +290,27 @@ class RoleController extends Controller
       }
 
     } else {
-
-    $client_id = Auth::User()->client_id;
-
-    $this->data['role_list'] = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
-    ->where(function($join) use($client_id){
-    $join->where('roles.client_id', '=' , Auth::User()->client_id);
-
-    })
-    ->where('roles.name','!=',$client_id)
-    ->select('roles.id','roles.is_active','roles.system_create')
-    ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
-    ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
-    ->get();
-
-
-
-      $formHtml = view(view_admin.'.role.form_popup',$this->data)->render();
-			return \Response::json(['html'=>$formHtml, 'action'=>route('role.create')]);
+      $client_id = Auth::User()->client_id;
+      $this->data['role_list'] = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
+                                          ->where(function($join) use($client_id){
+                                              $join->where('roles.client_id', '=' , Auth::User()->client_id);
+                                          })
+                                          ->where('roles.name','!=',$client_id)
+                                          ->select('roles.id','roles.is_active','roles.system_create')
+                                          ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
+                                          ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
+                                          ->get();
+        $formHtml = view(view_admin.'.role.form_popup',$this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('role.create')]);
     }
   }
 
  
   public function edit(Request $request,$role_id)
   {
-
-    
+    if(!permissionCheck(['role_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     $this->data['getPerInfo'] = ClientRoleModel::getPerInfo($role_id);
     if($request->isMethod('post')){
       $validator = Validator::make($request->all(), [
@@ -407,6 +401,9 @@ class RoleController extends Controller
 
   public function delete(Request $request,$role_id)
   {
+    if(!permissionCheck(['role_delete','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) 
     {
       DB::beginTransaction();
@@ -438,6 +435,9 @@ class RoleController extends Controller
    */
   public function change_status(Request $request)
   {
+    if(!permissionCheck(['role_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',
@@ -551,22 +551,12 @@ class RoleController extends Controller
         return redirect(Route('role.index'));
       }
     }
-
+    if(!permissionCheck(['roles_permission','All Permission'])) {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['getPerInfo'] = ClientRoleModel::getPerInfo($role_id);
-
-    //dd($this->data['getPerInfo']);
-
-    //dd($this->data['getPerInfo']);
-
     $this->data['client_role'] = $UserRole = Auth::User()->role;
-
-
-
-
-
     $this->data['package_model'] = ModuleModel::getModel($UserRole);
-
-
     $this->data['title']="Create new Role";
     return view('admin.role.permission',$this->data);
 

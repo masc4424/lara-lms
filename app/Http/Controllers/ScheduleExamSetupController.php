@@ -54,6 +54,7 @@ use App\ProgramModel;
 use App\RemarkSearchKeyModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
+use App\ClientRoleModel;
 use App\RoleModel;
 
 
@@ -70,7 +71,7 @@ class ScheduleExamSetupController extends Controller
 	public function index(Request $request)
 	{
 
-    
+
     if ($request->ajax()) {
       $current_datetime = date('Y-m-d H:i:s');
 
@@ -192,10 +193,7 @@ class ScheduleExamSetupController extends Controller
             //->where('users.user_type','s')
             ->whereNotNull('aes1.start_time');
           })
-          ->leftJoin('adm_tran_question as q',function($join){
-            $join->on('q.question_id','eq.question_id')
-            ->where('q.question_type_id',6);
-          })
+        
           ->join('adm_mst_question_paper_set as qpc', 'qpc.question_paper_set_id','adm_tran_examination.set_name_id')
           ->groupBy('adm_tran_examination.examination_id')
           ->where('adm_tran_examination.exam_type',$examType)
@@ -205,33 +203,47 @@ class ScheduleExamSetupController extends Controller
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
       if($loginrole->show_partial_data == 'y')
       {
+
+
         $examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
         $examinations = $examinations->where('aet.role_id',$loginrole->id);
+        $dependent_role_id = $loginrole->dependent_role_id;
+
+
+
+        $examinations = $examinations->where(function($con) use ($dependent_role_id){
+
+          if($dependent_role_id)
+          {
+            $con = $con->where('adm_tran_examination.approver_status','y');
+            $con = $con->where('adm_tran_examination.approver_id',$dependent_role_id);
+          }
+          else
+          {
+            $con = $con->whereNull('adm_tran_examination.approver_id');
+          }
+         
+        });
+
         //$examinations = $examinations->where('adm_tran_examination.approver_status','y');
         //$examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
 
       } 
       if($loginrole->dependent_role_id)
       {
-       $examinations = $examinations->where('adm_tran_examination.approver_status','y');
+        $examinations = $examinations->where('adm_tran_examination.approver_status','y');
         $examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
       }    
 
 
           $examinations = $examinations->select('adm_tran_examination.*','qpc.name as set_name')
-          ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+          ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam')
           ->get();
 
   
         return DataTables::of($examinations)
               ->addIndexColumn()
-              ->addColumn('assign_student', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
-                if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
-                }
-                return $btn;
-              })
+      
               ->addColumn('schedule_exam', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
                 if($row->total_student) {
@@ -243,7 +255,7 @@ class ScheduleExamSetupController extends Controller
 
                 $btn = '';
 
-                $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+                $btn = ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
                 
                 return $btn;
               })
@@ -257,84 +269,18 @@ class ScheduleExamSetupController extends Controller
                   <div class="dropdown-menu dropdown-menu-end m-0">
                   ';
 
-                  if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
-                  {
+              
+                  $btn .=   '<div class="dropdown-divider"></div>
+                  <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
 
-                    if($row->off_line_examination_paper_status == 'c')
-                    {
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
-
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'rp']).'" class="text-primary dropdown-item">Select for Print Varification </a>'; 
-                    }
-                    else if($row->off_line_examination_paper_status == 'rp')
-                    {
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'wp']).'" class="text-primary dropdown-item">Complete To Print Varification</a>'; 
-
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
-
-
-                      if($row->is_nat_exam_format == "y"){
-                        
-                        // PDF //
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
-
-                        // DOC // 
-
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2 </a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
-
-                      }
-                      else
-                      {
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
-
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
-                      }
-
-                    }
-                    else if($row->off_line_examination_paper_status == 'wp')
-                    {
-
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'p']).'" class="text-primary dropdown-item">Print Complete</a>'; 
-
-                      $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
-                    }
-
+                  if($row->off_line_examination_paper_status != 'i') {
+                    $leble_msg = $row->is_scheduled_selective_exam_paper == 'n' ? "Set  Exam Paper" : "Remove Schedule Exam Paper";
+                    $btn .=   '<div class="dropdown-divider"></div>
+                    <a href="'.route("schedule_exam_setup.set_schedule_exam_paper",[$row->examination_id,$row->is_scheduled_selective_exam_paper]).'" class="text-primary dropdown-item">'.$leble_msg .'</a>';
                   }
-                  else
-                  {
-                     $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
-
-                      if($row->is_examination_paper_generate != 'on') {
-                        $leble_msg = $row->is_scheduled_selective_exam_paper == 'n' ? "Set Schedule Exam Paper" : "Remove Schedule Exam Paper";
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("schedule_exam_setup.set_schedule_exam_paper",[$row->examination_id,$row->is_scheduled_selective_exam_paper]).'" class="text-primary dropdown-item">'.$leble_msg .'</a>';
-                      }
 
                       
-                  }
+                  
 
                   if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
                   {
@@ -390,62 +336,9 @@ class ScheduleExamSetupController extends Controller
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
 
                   }
-                  else
-                  {
-                  
-                      if($row->is_nat_exam_format == "y"){
-                        
-                        // PDF //
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
-
-                        // DOC // 
-
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
-
-                      } else {
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
-
-                        $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
-                      }
-
-                  }               
+                            
 
    
-                    $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
-                  
-
-
-                           
-                  if(5 == 6)
-                  {
-                    $btn .=   '<div class="dropdown-divider"></div>
-                                <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
-                                  '.csrf_field().'
-                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>';
-                  }
-                  if($row->result_publish_type=='ba' && $row->result_process_status!='c')
-                  {
-                    // $btn .=   '<div class="dropdown-divider"></div>
-                    //           <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
-                  }
                   $btn .=   '</div>
                           </div>';
                   if($row->total_student_give_exam == 0)
@@ -1640,107 +1533,117 @@ class ScheduleExamSetupController extends Controller
   {
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
     $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
-    $this->data['teacher_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($examination_id);
+    $this->data['teacher_info'] = AssignExamTeacherModel::getPreExamAssignedUserCount($examination_id);
 
 
     if($request->isMethod('post')) {
 
-      if($request->input('submit') == 'delete')
-      {
-        $validator = Validator::make($request->all(), [
-    
-        'assign_exam_student_id'=>'required'
-      ]);
-      }
-      else
-      {
-        $validator = Validator::make($request->all(), [
-        
-        'teacher_id' => 'required',
-        
-      ]);
-
-      }
-
-      if ($validator->fails()) {
-
-        if($request->ajax())
+        if($request->input('submit') == 'delete')
         {
-          return response()->json([
-
-            'error' => $validator->errors()->all()
-
-          ]);
+          $validator = Validator::make($request->all(), [
+      
+          'assign_exam_student_id'=>'required'
+        ]);
         }
         else
         {
-      
-          return redirect()
-          ->back()
-          ->withErrors($validator)
-          ->withInput();
+          $validator = Validator::make($request->all(), [
+          
+          'teacher_id' => 'required',
+          
+        ]);
+
         }
-      }
+
+        if ($validator->fails()) {
+
+          if($request->ajax())
+          {
+            return response()->json([
+
+              'error' => $validator->errors()->all()
+
+            ]);
+          }
+          else
+          {
+        
+            return redirect()
+            ->back()
+            ->withErrors($validator)
+            ->withInput();
+          }
+        }
 
       
      
-      try {
+        try {
 
 
-        $saveData = array();
-        $insertId = 0;
-        $is_delete = 0;
-        $is_insert = 0;
+          $saveData = array();
+          $insertId = 0;
+          $is_delete = 0;
+          $is_insert = 0;
 
         
-        $teacher_array = $request->input('teacher_id');
-        $assign_exam_student_id_array = $request->input('assign_exam_student_id');
-        DB::beginTransaction();
-        $saveData = array();
+          $teacher_array = $request->input('teacher_id');
+          $role_id = $request->input('role_id');
+          $assign_exam_student_id_array = $request->input('assign_exam_student_id');
+          DB::beginTransaction();
+          $saveData = array();
+        
 
+          if($request->input('submit') == 'delete')
+          {
 
-        if($request->input('submit') == 'delete')
-        {
+              foreach ($assign_exam_student_id_array as $key => $value) {
 
-          foreach ($assign_exam_student_id_array as $key => $value) {
+              $deleteData = [
+              'examination_id'=>$examination_id,
+              
+              'assign_exam_student_id'=>$value,
+              
+              ];
+              $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
+            }
 
-          $deleteData = [
-          'examination_id'=>$examination_id,
-          
-          'assign_exam_student_id'=>$value,
-          
-          ];
-          $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
-        }
-
-             
-
-        }
+          }
         else
         {
 
           foreach ($teacher_array as $key => $value) {
 
+            $getAuthStructureByCourse = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'ec.examination_schedule_details_id')
+            ->join('courses','courses.id','esd.courses_id')
+            ->where('adm_tran_examination.examination_id',$examination_id)
+            ->first('courses.academic_struct_id','courses.academic_group_id');
+
+            //dd($getAuthStructureByCourse);
+            $param['academic_struct_id'] = $getAuthStructureByCourse->academic_struct_id;
+            $param['academic_group_id'] = $getAuthStructureByCourse->academic_group_id;
+            $param['role_id'] = $role_id;
+            $param['user_id'] = $value;
+            $checkUserRoleOrAssign = RoleModel::checkUserRoleOrAssign($param);
+
             $saveData[] = [
             'examination_id'=>$examination_id,
-            
+            'schedule_user_type'=> "qpc", // Answer Paper Checker
             'teacher_id'=>$value,
+            'role_id'=>$role_id,
             'client_id'=>Auth::User()->client_id,
             'created_by'=>Auth::User()->id
             ];
-          }    
 
-     
+          }
 
+          //dd($saveData);
+          
           if(!empty($saveData))
           {
-            $insertId = AssignExamTeacherModel::insert($saveData); 
+            $insertId = AssignExamTeacherModel::insert($saveData);
           }
         }
-
-        
-
-
 
         if($insertId||$is_delete)
         {
@@ -1756,14 +1659,16 @@ class ScheduleExamSetupController extends Controller
           else
           {
           Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('exam_setup',$examination_id));
+          //return redirect(Route('exam_setup',$examination_id));
+          return redirect()->back();
           }
         }
      
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+          //return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+          return redirect()->back();
         }
 
       }
@@ -1771,16 +1676,19 @@ class ScheduleExamSetupController extends Controller
         DB::rollback(); 
 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+        //return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+        return redirect()->back();
       }
     }
 
-    $this->data['dt_ajax_url'] = route('exam_setup.getSssignTeacherExamAjax',$examination_id);
-    $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
+    $this->data['dt_ajax_url'] = route('schedule_exam_setup.getSssignTeacherExamAjax',$examination_id);
+    $this->data['dt_ajax_url_new'] = route('schedule_exam_setup.newSssignTeacherExamAjax',$examination_id);
+
+    $this->data['role_list'] = ClientRoleModel::getCLientRole();
     //$this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
    
 
-    return view(view_admin.'.exam_setup.assign_teacher_exam',$this->data);
+    return view(view_admin.'.schedule_exam.assign_teacher_exam',$this->data);
   }
 
   public function assignTeacherExamDelete(Request $request,$assign_exam_teacher_id)
@@ -1813,7 +1721,7 @@ class ScheduleExamSetupController extends Controller
   public function getSssignTeacherExamAjax(Request $request,$examination_id)
   {
 
-
+    
     if($request->ajax()) {
 
       $column_list = [
@@ -1936,31 +1844,31 @@ class ScheduleExamSetupController extends Controller
 
 
    	if($request->ajax()) {
+      $from_role_id = $request->from_role_id;
+      $assign_role_id = $request->role_id;
 
-      $questions = new User;
+      $result = DB::table('users')
+      ->select('users.id','users.fname','users.lname','users.email')
+      ->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")
+      ->Join('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
+      ->leftJoin(DB::raw('(SELECT * FROM adm_tran_assign_exam_teacher WHERE adm_tran_assign_exam_teacher.role_id = '.$assign_role_id.' AND adm_tran_assign_exam_teacher.examination_id = '.$examination_id.') as t1'), function($join) {
+          $join->on('t1.teacher_id', '=', 'users.id');
+      })
+      ->whereNull('t1.teacher_id')
+      ->where('users.client_id',Auth::User()->client_id)
+      ->where('users.user_type','!=',"s");
+      
+      if($from_role_id != ''){
+        $result = $result->where('model_has_roles.role_id', $from_role_id);
+      }     
 
-      $questions = $questions->leftJoin('adm_tran_assign_exam_teacher as aet',function($join) use($examination_id){
-        $join->on('aet.teacher_id','users.id')->where('aet.examination_id',$examination_id);
-      });
+      $result = $result->groupBy('users.id');
+      $result = $result->get();
 
-      $questions = $questions->where('users.client_id',Auth::User()->client_id);
+
       
 
-      //$questions = $questions->where('aet.examination_id',$examination_id);
-      $questions = $questions->where('users.role','!=',2);
-      $questions = $questions->whereNull('aet.teacher_id');
-
-
-      //$questions = $questions->select('users.id','users.fname','users.lname','users.email');
-
-
-
-      $programs = $questions->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")->get();
-
-
-      
-
-			return DataTables::of($programs)
+			return DataTables::of($result)
 			  ->addIndexColumn()
 			  ->addColumn('checkbox', function($row){
 			        $btn = '<input type="checkbox" class="form-check-input all_select" name="teacher_id[]" value="'.$row->user_id.'">';
@@ -1983,12 +1891,6 @@ class ScheduleExamSetupController extends Controller
 			  })
 			  ->rawColumns(['action','checkbox'])
 			  ->make(true);
-
-      
-
-      
-
-     	return response()->json($records);
     }
 
   }
