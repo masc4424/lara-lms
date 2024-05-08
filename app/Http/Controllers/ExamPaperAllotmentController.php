@@ -222,7 +222,7 @@ class ExamPaperAllotmentController extends Controller
 
 
           $examinations = $examinations->select('adm_tran_examination.*','qpc.name as set_name')
-          ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+          ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher, GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
           ->get();
 
   
@@ -1644,7 +1644,7 @@ class ExamPaperAllotmentController extends Controller
   {
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
     $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
-    $this->data['teacher_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($examination_id);
+    $this->data['teacher_info'] = AssignExamTeacherModel::getPostExamAssignedUserCount($examination_id);
 
 
     if($request->isMethod('post')) {
@@ -1737,9 +1737,11 @@ class ExamPaperAllotmentController extends Controller
             $param['user_id'] = $value;
             $checkUserRoleOrAssign = RoleModel::checkUserRoleOrAssign($param);
 
+
+
             $saveData[] = [
             'examination_id'=>$examination_id,
-            
+            'schedule_user_type'=> "apc", // Answer Paper Checker
             'teacher_id'=>$value,
             'role_id'=>$role_id,
             'client_id'=>Auth::User()->client_id,
@@ -1955,31 +1957,29 @@ class ExamPaperAllotmentController extends Controller
 
 
    	if($request->ajax()) {
+      $from_role_id = $request->from_role_id;
+      $assign_role_id = $request->role_id;
 
-      $questions = new User;
-
-      $questions = $questions->leftJoin('adm_tran_assign_exam_teacher as aet',function($join) use($examination_id){
-        $join->on('aet.teacher_id','users.id')->where('aet.examination_id',$examination_id);
-      });
-
-      $questions = $questions->where('users.client_id',Auth::User()->client_id);
+      $result = DB::table('users')
+      ->select('users.id','users.fname','users.lname','users.email')
+      ->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")
+      ->Join('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
+      ->leftJoin(DB::raw('(SELECT * FROM adm_tran_assign_exam_teacher WHERE adm_tran_assign_exam_teacher.role_id = '.$assign_role_id.' AND adm_tran_assign_exam_teacher.examination_id = '.$examination_id.') as t1'), function($join) {
+          $join->on('t1.teacher_id', '=', 'users.id');
+      })
+      ->whereNull('t1.teacher_id')
+      ->where('users.client_id',Auth::User()->client_id)
+      ->where('users.user_type','!=',"s");
       
+      if($from_role_id != ''){
+        $result = $result->where('model_has_roles.role_id', $from_role_id);
+      }     
 
-      //$questions = $questions->where('aet.examination_id',$examination_id);
-      $questions = $questions->where('users.user_type','!=',"s");
-      $questions = $questions->whereNull('aet.teacher_id');
-
-
-      //$questions = $questions->select('users.id','users.fname','users.lname','users.email');
-
-
-
-      $programs = $questions->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")->get();
-
-
+      $result = $result->groupBy('users.id');
+      $result = $result->get();
       
-
-			return DataTables::of($programs)
+      //dd($result);
+			return DataTables::of($result)
 			  ->addIndexColumn()
 			  ->addColumn('checkbox', function($row){
 			        $btn = '<input type="checkbox" class="form-check-input all_select" name="teacher_id[]" value="'.$row->user_id.'">';
@@ -2001,11 +2001,7 @@ class ExamPaperAllotmentController extends Controller
 			      return $btn;
 			  })
 			  ->rawColumns(['action','checkbox'])
-			  ->make(true);
-
-      
-
-      
+			  ->make(true);      
 
      	return response()->json($records);
     }
