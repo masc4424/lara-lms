@@ -4272,7 +4272,11 @@ class ExamSetupController extends Controller
 
     ExaminationModel::where('examination_id',$examination_id)->update($data_set);
     Session::flash('success',"Your modefication complete");
+
+    
     return redirect(Route('exam_setup'));
+
+
   }
 
 
