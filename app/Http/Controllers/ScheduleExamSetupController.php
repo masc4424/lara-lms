@@ -861,31 +861,24 @@ class ScheduleExamSetupController extends Controller
           'examination_name_id'=>$request->input('examination_name_id'),
           'exam_configuration_id'=>$this->data['per_info']->examination_configuration_id,
           'exam_method'=>$request->input('exam_method'),
-          //'exam_type'=>$request->input('exam_type'),
           'name'=>$request->input('name'),
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
-          
-          //'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('have_grace_time'):'off',
-
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
-
-
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
-
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
           'instruction'=>$request->input('instruction'),
           'result_publish_type'=>$request->input('result_publish_type'),
-
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
-
-          'client_id'=>Auth::User()->client_id,
-                //'created_by'=>Auth::User()->id
+          'client_id'=>Auth::User()->client_id
         ];
+
+
       
         //Insert exam data and return insert id
-        $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_schedule_details_id)->update($examData);
+        $examId = ExaminationModel::where('examination_id',$examination_id)->update($examData);
 
+    
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
         $examConfigurationDetailsId = [];
@@ -945,6 +938,8 @@ class ScheduleExamSetupController extends Controller
        
         if($examConfigurationId || $examId || $ch)
         {
+          DB::commit();
+    
 
           // ===================== Call SP to generate multi paper set ================= // (1,2,3,4)
 
@@ -961,12 +956,13 @@ class ScheduleExamSetupController extends Controller
         }
         else
         {
+        
           Session::flash('error',trans('flash.AddErorr'));
           return redirect(Route('schedule_exam_setup'));
         }
       }
       catch(\Throwable  $e){ 
- 
+
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('schedule_exam_setup'));
