@@ -1144,6 +1144,7 @@ return [
     'Mother'=>'Mother',
     'Changes'=>'Changes',
     'Class'=>'Class',
-    'ShowFilesanswer_sheet_upload'=>'Answer sheet upload'
+    'ShowFilesanswer_sheet_upload'=>'Answer sheet upload',
+    'School'=>'School'
 
 ];

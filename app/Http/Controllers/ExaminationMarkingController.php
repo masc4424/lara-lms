@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Auth;
 use Session;
 use DB;
@@ -13,6 +14,7 @@ use Avatar;
 use App\ExaminationModel;
 use App\StudentExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
+use App\AssignExamStudentModel;
 
 class ExaminationMarkingController extends Controller
 {
@@ -27,6 +29,7 @@ class ExaminationMarkingController extends Controller
       $query->select(
               'aes.assign_exam_student_id',
               'aes.all_question_one_file_upload',
+              'aes.annoted_file',
               'aes.examination_schedule_details_id',
               'frqp.registration_no',
               'e.examination_id',
@@ -110,6 +113,17 @@ class ExaminationMarkingController extends Controller
       }
     }
     $this->data['exam_summary'] = $exam_summary;
+    $this->data['pdf_file'] = '';
+    if(!empty($exam_summary->annoted_file)){
+      if(file_exists(AWS_PATH.'/'.$exam_summary->annoted_file)){
+        $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->annoted_file;
+      }
+    }
+    else if(!empty($exam_summary->all_question_one_file_upload)){
+      if(file_exists(AWS_PATH.'/'.$exam_summary->all_question_one_file_upload)){
+        $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->all_question_one_file_upload;
+      }
+    }
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
     $this->data['assignExamStudentId'] = $assignExamStudentId;
@@ -211,7 +225,10 @@ class ExaminationMarkingController extends Controller
   }
   public function upload_annotation(Request $request)
   {
-    $newFileName = time().'_annotation'; 
+    $teacherId = Auth::User()->id;
+    $assign_exam_student_id = $request->assign_exam_student_id;
+    $annoted_file = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first(['annoted_file'])->annoted_file;
+    $newFileName = 'annotation_S'.$teacherId.time();
     if($request->file('pdfFile')) {
       $file = $request->file('pdfFile');
       // File extension
@@ -222,6 +239,20 @@ class ExaminationMarkingController extends Controller
       $location = AWS_PATH.'/student_ans_files/';
       // Upload file
       $file->move($location,$filename);
+      // Remove if file exist
+      if(!empty($annoted_file)){
+        if(file_exists(AWS_PATH.'/'.$annoted_file)){
+            unlink(AWS_PATH.'/'.$annoted_file);
+        }
+      }
+      //Update DB Data
+      $update_data = array(
+        'annoted_file' => 'student_ans_files/'.$filename,
+        'question_paper_checker_id' => $teacherId,
+        'updated_by' => $teacherId
+      );
+      //Update Query
+      AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update($update_data);
       echo 1;
     }
   }
