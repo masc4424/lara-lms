@@ -16,8 +16,7 @@ class RoutineModel extends Model
                     ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                     ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                     ->leftJoin('courses','routine.course_id','courses.id')
-                    ->leftJoin('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
-					->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
+					->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
 					->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                     ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
                     ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($user_id) {

@@ -289,8 +289,8 @@ class ReportController extends BaseController
 							$attendanceLists[] = [
 								'courseName' => $attendance->title,
 								'courseCode' => $attendance->course_code,
-								'myAttendance' => $attendance->prasent,
-								'totalClass' => $attendance->total_class,
+								'myAttendance' => (string)$attendance->prasent,
+								'totalClass' => (string)$attendance->total_class,
 								'attendancePercentage' => ($attendance->total_class) ? (string)(round($attendance->prasent*100/$attendance->total_class)) : "0",
 								'requiredAttendancePercentage' => "75"
 							];
