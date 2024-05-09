@@ -147,6 +147,16 @@
   </li>
   @endif
 
+  <!-- School -->
+  @if(permissionCheck(['department_list','All Permission']))
+  <li class="menu-item {{ Nav::hasSegment('school') }}">
+    <a href="{{route('school.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-stack-2"></i>
+      <div data-i18n="{{ __('adminstaticword.School') }}">{{ __('adminstaticword.School') }}</div>
+    </a>
+  </li>
+  @endif
+
 
 
   @if(permissionCheck(['term_list','All Permission']))
