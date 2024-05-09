@@ -158,7 +158,7 @@ class HomeController extends BaseController
 					"present" => $class->present,
 					"programName" => $class->programName,
 					"courseName" => $class->courseName,
-					"duration" => $class->duration,
+					"duration" => (string)$class->duration,
 					"join_link" => $class->join_link,
 					"record_link" => $class->record_link,
 					"teacherDetails" => 
