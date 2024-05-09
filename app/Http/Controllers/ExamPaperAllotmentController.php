@@ -4621,7 +4621,7 @@ class ExamPaperAllotmentController extends Controller
   }
 
   public function reAllocateStudent(Request $request,$examination_id){
-    if($request->isMethod('post')) {     
+    if($request->isMethod('post')) {
         try {
           $resultUpdate = 0;
 

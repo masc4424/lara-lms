@@ -9,7 +9,7 @@ class ExaminationModel extends Model
 {
 	protected $table = 'adm_tran_student_examination';
 
-	public Static function getExaminations($user_id, $programId, $termId, $courseId=NULL, $page, $limit)
+	public Static function getExaminations($user_id, $programId, $semesterId, $termId, $courseId=NULL, $page, $limit)
 	{
 		$current_datetime = date('Y-m-d H:i:s');
 		$data = 	DB::table('adm_tran_examination as exm')
