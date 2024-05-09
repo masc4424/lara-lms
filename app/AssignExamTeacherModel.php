@@ -149,6 +149,7 @@ class AssignExamTeacherModel extends Model
 
     public static function getPostExamAssignedTeacher($examination_id,$teacher_id=null){
 
+        $assigned_teacher = DB::table('adm_tran_assign_exam_teacher')->where('assign_exam_teacher_id',$teacher_id)->first();
     	$sql = AssignExamTeacherModel::join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_teacher.examination_id')
     	->join('users as u','u.id','adm_tran_assign_exam_teacher.teacher_id')
 
@@ -156,15 +157,13 @@ class AssignExamTeacherModel extends Model
 
     	->leftJoin('adm_tran_assign_exam_teacher_student as aets','aets.assign_exam_teacher__id','adm_tran_assign_exam_teacher.assign_exam_teacher_id')
     	->where('e.examination_id',$examination_id)
-
         
-        ->where('adm_tran_assign_exam_teacher.schedule_user_type',"apc");
-        
+        ->where('adm_tran_assign_exam_teacher.schedule_user_type',"apc");        
         if($teacher_id)
         {
-            $sql = $sql->where('aets.assign_exam_teacher__id', '!=', $teacher_id);
+            $sql = $sql->where('adm_tran_assign_exam_teacher.assign_exam_teacher_id', '!=', $teacher_id);
         }
-
+        $sql = $sql->where('adm_tran_assign_exam_teacher.role_id', $assigned_teacher->role_id);
         $sql = $sql->where('adm_tran_assign_exam_teacher.client_id', Auth::user()->client_id);
 
 
