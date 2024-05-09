@@ -82,6 +82,7 @@
       <div class="tab-content p-0">
         <div class="tab-pane fade active show" id="navs-pills-justified-home" role="tabpanel">
           <div id="annotationContainer">
+            <input type="hidden" id="assignExamStudentId" name="assignExamStudentId" value="{{$assignExamStudentId}}"/>
             <div class="annotation-header bg-label-success px-2 py-2 d-flex">
               <button class="btn btn-icon btn-label-dark waves-effect me-1" id="savepdf" onclick="saveme()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Save Document"><i class="fa-solid fa-floppy-disk"></i></button>
               <button class="btn btn-icon btn-label-dark waves-effect me-1" id="undo" onclick="undo()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
@@ -299,7 +300,7 @@
 @endsection
 @section('scripts')
 <script>
-  var pdfurl = '{{AWS_PATH_SHOW}}/{{$exam_summary->all_question_one_file_upload}}';
+  var pdfurl = '{{$pdf_file}}';
 </script>
 <script src='{{asset(theme."assets/page/common/annotation/js/fabric.min.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/annotation/js/app.js?v=".time())}}'></script>

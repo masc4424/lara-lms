@@ -376,11 +376,14 @@ anotation.prototype.clearPages = function () {
       );
       if (index === init.fabobj.length - 1) {
         var blob = doc.output('blob');
+        var assignExamStudentId = $('#assignExamStudentId').val();
         var formData = new FormData();
         formData.append('pdfFile', blob, fileName);
+        formData.append('assign_exam_student_id',assignExamStudentId);
+        //return false;
         // Use AJAX to upload the file
         $.ajax({
-            url: '/upload-evaluation-annotation',
+            url: APP_URL+'/upload-evaluation-annotation',
             headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
             type: 'POST',
             data: formData,
