@@ -50,7 +50,7 @@ class RoutineController extends BaseController
 					"present" => $class->present,
 					"programName" => $class->programName,
 					"courseName" => $class->courseName,
-					"duration" => $class->duration,
+					"duration" => (string)$class->duration,
 					"location" => $class->location,
 					"join_link" => $class->join_link,
 					"record_link" => $class->record_link,
