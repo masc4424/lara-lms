@@ -217,6 +217,7 @@ class HomeController extends BaseController
 		}
 		try {
 			$programId = $request->has('programId') ? $request->get('programId') : NULL;
+			$semesterId = $request->has('programId') ? $request->get('programId') : NULL;
 			$termId = $request->has('termId') ? $request->get('termId') : NULL;
 			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
