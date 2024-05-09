@@ -21,6 +21,7 @@ $(function () {
           targets: 0,
           searchable: false,
           orderable: false,
+          visible:false,
           render: function (data, type, full, meta) {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="department_id[]" value="'+full.id+'">';
           },
