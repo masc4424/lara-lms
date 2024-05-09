@@ -313,7 +313,7 @@ class ReportModel extends Model
         return $data;
     }
 
-    public static function getAttendanceReport($studentId,$programId,$termId)
+    public static function getAttendanceReport($studentId,$programId,$semesterId,$termId)
     {
         $data = [];
         $attendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.id,t1.attendence_type,count(t1.date) as total_class,
@@ -326,8 +326,10 @@ class ReportModel extends Model
                                         IF(sa.attendence_type,0,1) no_mark,r.date
                                         FROM `adm_tran_routine` as r
                                         JOIN courses as c on c.id=r.course_id
+                                        JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = c.mst_courses_id
+                                        JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
                                         LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id AND sa.student_id = '.$studentId.'
-                                        WHERE NOW() >= r.`date` and c.program_id = '.$programId.' and c.term_id = '.$termId.'
+                                        WHERE NOW() >= r.`date` and up.university_program_id = '.$programId.' and c.program_id = '.$semesterId.' and c.term_id = '.$termId.'
                                     ) as t1
                                     GROUP BY t1.id');
         if(count($attendanceQuery)>0)

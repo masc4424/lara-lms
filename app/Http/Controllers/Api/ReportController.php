@@ -263,6 +263,7 @@ class ReportController extends BaseController
 		try {
 			$validator = Validator::make($request->all(), [
 				'programId' => 'required',
+				'semesterId' => 'required',
 				'termId' => 'required',
 			]);
 			if($validator->fails()) 
@@ -273,8 +274,9 @@ class ReportController extends BaseController
 			{
 				$studentId = Auth::user()->id;
 				$programId = $request->programId;
+				$semesterId = $request->semesterId;
 				$termId = $request->termId;
-				$reportData = ReportModel::getAttendanceReport($studentId,$programId,$termId);
+				$reportData = ReportModel::getAttendanceReport($studentId,$programId,$semesterId,$termId);
 				if($reportData)
 				{
 					$attendanceLists = [];
