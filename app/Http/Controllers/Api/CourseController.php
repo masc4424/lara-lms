@@ -41,7 +41,7 @@ class CourseController extends BaseController
 				$completion_percentage = "0.0";
 				if(!empty($per_formance) && $per_formance[0]->total_red_performance_percentage)
 				{
-					$completion_percentage = $per_formance[0]->total_red_performance_percentage;
+					$completion_percentage = (string)$per_formance[0]->total_red_performance_percentage;
 				}
 				$structures[$key]->completion_percentage = $completion_percentage;
 			}
