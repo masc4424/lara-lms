@@ -104,6 +104,7 @@ class ReportController extends BaseController
 		try {
 			$validator = Validator::make($request->all(), [
 				'programId' => 'required',
+				'semesterId' => 'required',
 				'termId' => 'required',
 				'courseId' => 'required'
 			]);
@@ -115,9 +116,10 @@ class ReportController extends BaseController
 			{
 				$studentId = Auth::user()->id;
 				$programId = $request->programId;
+				$semesterId = $request->semesterId;
 				$termId = $request->termId;
 				$courseId = $request->courseId;
-				$reportData = ReportModel::getCourseReport($studentId,$programId,$termId,$courseId);
+				$reportData = ReportModel::getCourseReport($studentId,$programId,$semesterId,$termId,$courseId);
 				if($reportData)
 				{
 					$attempted = !empty($reportData['overallRecords']) ? $reportData['overallRecords']->total_number_question - $reportData['overallRecords']->not_attem : NULL;
@@ -146,6 +148,7 @@ class ReportController extends BaseController
 		try {
 			$validator = Validator::make($request->all(), [
 				'programId' => 'required',
+				'semesterId' => 'required',
 				'termId' => 'required',
 				'courseId' => 'required'
 			]);
@@ -157,9 +160,10 @@ class ReportController extends BaseController
 			{
 				$studentId = Auth::user()->id;
 				$programId = $request->programId;
+				$semesterId = $request->semesterId;
 				$termId = $request->termId;
 				$courseId = $request->courseId;
-				$reportData = ReportModel::getExamLeaderboardReport($studentId,$programId,$termId,$courseId);
+				$reportData = ReportModel::getExamLeaderboardReport($studentId,$programId,$semesterId,$termId,$courseId);
 				if($reportData)
 				{
 					$examLeaderboardLists = [];
@@ -222,18 +226,18 @@ class ReportController extends BaseController
 						foreach($reportData['termReportLists'] as $key => $value)
 						{
 							$termReportLists[] = [
-								'courseId'	 => $value->course_id,
-								'courseName' => $value->title,
-								'courseCode' => $value->course_code,
-								'courseProgressPercentage' => round($value->total_red_performance_percentage),
-								'contentViewed' => $value->contain_read_count,
-								'totalContent' => $value->total_content,
-								'examGiven' => $value->total_attemp_exam,
-								'totalExam' => $value->total_exam,
-								'quizGiven' => $value->total_attemp_quize,
-								'totalQuiz' => $value->total_quize,
-								'assignmentGiven' => $value->total_attemp_asessment,
-								'totalAssignment' => $value->total_asessment,
+								'courseId'	 => (string)$value->course_id,
+								'courseName' => (string)$value->title,
+								'courseCode' => (string)$value->course_code,
+								'courseProgressPercentage' => (string)round($value->total_red_performance_percentage),
+								'contentViewed' => (string)$value->contain_read_count,
+								'totalContent' => (string)$value->total_content,
+								'examGiven' => (string)$value->total_attemp_exam,
+								'totalExam' => (string)$value->total_exam,
+								'quizGiven' => (string)$value->total_attemp_quize,
+								'totalQuiz' => (string)$value->total_quize,
+								'assignmentGiven' => (string)$value->total_attemp_asessment,
+								'totalAssignment' => (string)$value->total_asessment,
 							];
 							$totalReadPercentage = $totalReadPercentage + $value->total_red_performance; 
   						$totalPercentage = $totalPercentage + $value->total_percentage; 
@@ -244,7 +248,7 @@ class ReportController extends BaseController
 						$overAllPercentage = $totalReadPercentage * 100 / $totalPercentage;
 					}
 					$this->data = [
-						'overAllPercentage' => round($overAllPercentage),
+						'overAllPercentage' => (string)round($overAllPercentage),
 						'termReportLists' => $termReportLists
 					];
 				}
