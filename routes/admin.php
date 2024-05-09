@@ -611,6 +611,17 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
 
+        /* School Management */
+        Route::prefix('school')->group(function (){
+            Route::any('/','SchoolController@index')->name('school.index');
+             Route::any('/department/{school_id}','SchoolController@DepartmentList')->name('school.DepartmentList');
+            // Route::any('/course/{program_id}','DepartmentController@courseList')->name('department.courseList');
+            // Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('department.AssignNewCourse');
+            // Route::any('/course/assign-Course/assign-Course-program','DepartmentController@assignCourseToProgram')->name('universityprogram.assignCourseToProgram');
+
+        });
+
+
 
          /* Term Management */
          Route::prefix('terms')->group(function (){
