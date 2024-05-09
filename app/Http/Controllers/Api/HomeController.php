@@ -79,17 +79,14 @@ class HomeController extends BaseController
 
 	public function getEnrolledProgramList(Request $request)
 	{
-
 		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
-
 		try {
 			$user_details = Auth::user();
-
 			$result = DB::table('adm_mst_program AS p')
-					->select('p.name as programName', 'raw_data.program_id', 'raw_data.term_id', 't.term_name as termsName', 't.start_date as sessionStartDate', 't.end_date as sessionEndDate')
+					->select('up.name as programName', 'up.university_program_id as program_id','p.name as semester_name','raw_data.program_id as semester_id', 'raw_data.term_id', 't.term_name as termsName', 't.start_date as sessionStartDate', 't.end_date as sessionEndDate')
 					->join(DB::raw('(SELECT c.*
 									FROM `courses` AS c
 									JOIN adm_tran_course_student AS cs
@@ -97,9 +94,13 @@ class HomeController extends BaseController
 										$join->on('raw_data.program_id', '=', 'p.program_id');
 									})
 					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
+					->join('adm_mst_courses as mc','mc.mst_courses_id','raw_data.mst_courses_id')
+					->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
+					->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
 					->orderBy('t.start_date','asc')
-					->groupBy('raw_data.term_id')
+					->groupBy('up.university_program_id')
 					->get();
+					//$grouped = $result;
 
 			$grouped = $result->groupBy('program_id')->map(function ($items) 
 			{
@@ -112,6 +113,8 @@ class HomeController extends BaseController
 						return [
 							"id" => $item->term_id,
 							"termsName" => $item->termsName,
+							"semesterId" => $item->semester_id,
+							"semesterName" => $item->semester_name,
 							"sessionStartDate" => $item->sessionStartDate,
 							"sessionEndDate" => $item->sessionEndDate
 						];
