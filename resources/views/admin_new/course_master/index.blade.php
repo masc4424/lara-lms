@@ -29,7 +29,7 @@
       <h5 class="card-header">{{__('adminstaticword.Course')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
 
-        @if(permissionCheck(['course-mst.create']))
+        @if(permissionCheck(['course_master_create']))
         <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course-mst.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Course') }}">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Course") }}
         </a>

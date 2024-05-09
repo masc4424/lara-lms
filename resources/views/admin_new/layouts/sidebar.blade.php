@@ -170,7 +170,7 @@
 
   
   <!-- Curriculum -->
-  @if(permissionCheck(['course_template_list','course-mst.index','course.index','All Permission']))
+  @if(permissionCheck(['course_template_list','course_master_list','course.index','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-writing"></i>
@@ -185,7 +185,7 @@
         </a>
       </li>
       @endif
-      @if(permissionCheck(['course-mst.index','All Permission']))
+      @if(permissionCheck(['course_master_list','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['course-mst']) }}">
         <a href="{{route('course-mst.index')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Master') }}">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Master') }}</div>

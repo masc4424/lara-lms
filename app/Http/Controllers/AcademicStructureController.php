@@ -538,7 +538,7 @@ class AcademicStructureController extends Controller
       $this->data['unique_code'] = AcademicStructModel::generate_unique_code();
       $this->data['rows'] = AcademicStructModel::get_structures(Auth::user()->client_id,$id);
       $this->data['type_rows'] = AcademicTypeModel::where('is_active','y')->get();
-      $this->data['parent_academic_struct_id'] = $request->parent_academic_struct_id;
+      $this->data['parent_academic_struct_id'] = ($request->parent_academic_struct_id) ? $request->parent_academic_struct_id : 0;
       $formHtml = view(view_admin.'.academic_structure.level.form_popup', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('academic_structure.level.create', $id)]);
     } 
