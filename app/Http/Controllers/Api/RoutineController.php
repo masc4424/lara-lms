@@ -30,13 +30,14 @@ class RoutineController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+			$semesterId = $request->semesterId;
 			$programId = $request->programId;
 			$termId = $request->termId;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
 			$keyword = $request->has('keyword') ? $request->get('keyword') : NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $programId, $page, $limit, $keyword, $isComplete);
+			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($result['total_record']/$limit);
 			foreach($result['classes'] as $class)
