@@ -61,8 +61,11 @@ class ExaminationEvaluationController extends Controller
 
       $results = DB::select($sql);*/
 
+
+        $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+
       $results = DB::table('adm_tran_exam_schedule_foil')
-      ->select(
+      ->select('aet.teacher_id',
           'adm_tran_exam_schedule_foil.exam_schedule_foil_id',
           DB::raw('count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student'),
           DB::raw('count(aes.assign_exam_student_id) as present_student'),
@@ -79,22 +82,49 @@ class ExaminationEvaluationController extends Controller
       ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
       ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
       ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id')
+
+
+      
       ->join('adm_tran_exam_schedule_student as ess', function ($join) {
           $join->on('ess.registration_no', '=', 'frqp.registration_no')
               ->whereColumn('es.examination_schedule_id', '=', 'ess.examination_schedule_id');
       })
+
+      
+      ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+      ->join('adm_tran_venue as v', 'v.venue_id', '=', 'adm_tran_exam_schedule_foil.venue_id')
+
+
       ->leftJoin('adm_tran_assign_exam_student as aes', function ($join) {
           $join->on('aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
               ->where('aes.attendence_status', '=', 'p');
       })
-      ->join('courses as c', 'c.id', '=', 'esd.courses_id')
-      ->join('adm_tran_venue as v', 'v.venue_id', '=', 'adm_tran_exam_schedule_foil.venue_id')
+
+      ->leftjoin('adm_tran_assign_exam_teacher_student as aets', function($join){
+        $join->on('aets.examination_id','=', 'aes.examination_id')
+        ->on('aets.assign_exam_student_id','=', 'aes.assign_exam_student_id');
+      })
+
+      ->leftjoin('adm_tran_assign_exam_teacher as aet', function($join){
+        $join->on('aet.examination_id','=', 'aets.examination_id')
+        ->on('aet.assign_exam_teacher_id','=', 'aets.assign_exam_teacher__id');
+      })
+
       ->where('es.client_id', '=', Auth::user()->client_id)
       ->whereNotNull('aes.assign_exam_student_id');
 
+      
+      if($loginrole->show_partial_data == 'y')
+      {
+        $results = $results->where('aet.teacher_id', Auth::user()->id);
+
+      }
+    
 
       $results = $results->groupBy('adm_tran_exam_schedule_foil.exam_schedule_foil_id')
       ->get();
+
+ 
       
       return DataTables::of($results)
         ->addIndexColumn()
@@ -155,46 +185,91 @@ class ExaminationEvaluationController extends Controller
               JOIN adm_mst_question_paper_set as qps on e.set_name_id = qps.question_paper_set_id
               WHERE `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foilId.' AND (aes.attendence_status = "p" )';*/
 
-      $foilId = 1; // Replace this with the actual foil ID
+      //$foilId = 1; // Replace this with the actual foil ID
 
-    $results = DB::table('adm_tran_exam_schedule_foil')
-    ->select(
-        'adm_tran_exam_schedule_foil.exam_schedule_foil_id',
-        'v.name as venue_name',
-        'c.title as course_name',
-        'adm_tran_exam_schedule_foil.foil_no',
-        'es.schedule_title',
-        'ess.full_name',
-        'ess.phone_no',
-        'ess.registration_no',
-        'ess.exam_schedule_student_id',
-        'aes.attendence_status',
-        'frqp.foil_registration_question_papper_id',
-        'aes.assign_exam_student_id',
-        'e.name as exam_paper',
-        'qps.name as paper_set',
-        'aes.all_question_one_file_upload',
-        DB::raw('"n" as is_marked')
-    )
-    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'adm_tran_exam_schedule_foil.examination_schedule_details_id')
-    ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-    ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id')
-    ->join('adm_tran_exam_schedule_student as ess', function ($join) {
-        $join->on('ess.registration_no', '=', 'frqp.registration_no')
-             ->whereColumn('es.examination_schedule_id', '=', 'ess.examination_schedule_id');
-    })
-    ->join('adm_tran_assign_exam_student as aes', 'aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
-    ->join('courses as c', 'c.id', '=', 'esd.courses_id')
-    ->join('adm_tran_venue as v', 'v.venue_id', '=', 'adm_tran_exam_schedule_foil.venue_id')
-    ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
-    ->join('adm_mst_question_paper_set as qps', 'e.set_name_id', '=', 'qps.question_paper_set_id')
-    ->where('es.client_id', Auth::user()->client_id)
-    ->where('frqp.exam_schedule_foil_id', $foilId)
-    ->where('aes.attendence_status', 'p')
-    ->get();
+      $results = DB::table('adm_tran_exam_schedule_foil')
+      ->select(
+          'adm_tran_exam_schedule_foil.exam_schedule_foil_id',
+          'v.name as venue_name',
+          'c.title as course_name',
+          'adm_tran_exam_schedule_foil.foil_no',
+          'es.schedule_title',
+          'ess.full_name',
+          'ess.phone_no',
+          'ess.registration_no',
+          'ess.exam_schedule_student_id',
+          'aes.attendence_status',
+          'frqp.foil_registration_question_papper_id',
+          'aes.assign_exam_student_id',
+          'e.name as exam_paper',
+          'qps.name as paper_set',
+          'aes.all_question_one_file_upload',
+          DB::raw('"n" as is_marked')
+      )
+      ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'adm_tran_exam_schedule_foil.examination_schedule_details_id')
+      ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+      ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id')
+      ->join('adm_tran_exam_schedule_student as ess', function ($join) {
+          $join->on('ess.registration_no', '=', 'frqp.registration_no')
+              ->whereColumn('es.examination_schedule_id', '=', 'ess.examination_schedule_id');
+      })
+      ->join('adm_tran_assign_exam_student as aes', 'aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
+
+      ->join('adm_tran_assign_exam_teacher_student as aets', function($join){
+        $join->on('aets.examination_id','=', 'aes.examination_id')
+        ->on('aets.assign_exam_student_id','=', 'aes.assign_exam_student_id');
+      })
+
+       ->leftjoin('adm_tran_assign_exam_teacher as aet', function($join){
+        $join->on('aet.examination_id','=', 'aets.examination_id')
+        ->on('aet.assign_exam_teacher_id','=', 'aets.assign_exam_teacher__id');
+      })
+
+      ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+      ->join('adm_tran_venue as v', 'v.venue_id', '=', 'adm_tran_exam_schedule_foil.venue_id')
+      ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
+      ->join('adm_mst_question_paper_set as qps', 'e.set_name_id', '=', 'qps.question_paper_set_id')
+      ->where('es.client_id', Auth::user()->client_id)
+      ->where('frqp.exam_schedule_foil_id', $foilId)
+      ->where('aes.attendence_status', 'p');
+
+      $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+      
+
+      //---------------------//
+      
+      if($loginrole->show_partial_data == 'y')
+      {
+
+        $results = $results->where('aet.teacher_id', Auth::user()->id);        
+        $results = $results->where('aet.role_id',$loginrole->id);
+        $dependent_role_id = $loginrole->dependent_role_id;
+        $results = $results->where(function($con) use ($dependent_role_id){
+          if($dependent_role_id)
+          {
+            $con = $con->where('aes.question_paper_checker_id',$dependent_role_id);
+          }
+          else
+          {
+            $con = $con->whereNull('aes.question_paper_checker_id');
+          }
+         
+        });
+
+      } 
+      if($loginrole->dependent_role_id)
+      {
+        $results = $results->where('aes.question_paper_checker_id',$dependent_role_id);
+      }
+      //----------------//
+
+
+
+
+      $results->get();
 
       //$results =  DB::select($sql);
-
+      //dd($results);
       return DataTables::of($results)
         ->addIndexColumn()
         ->addColumn('full_name', function($row){
@@ -221,7 +296,8 @@ class ExaminationEvaluationController extends Controller
         ->make(true);
     } else {
       $this->data['examination_id'] = $foilId;
-      $this->data['examination_details'] = ExaminationModel::where('examination_id',$foilId)->first();
+      $this->data['examination_details'] = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')->join('adm_tran_exam_schedule_foil as esf','esf.examination_schedule_details_id','ec.examination_schedule_details_id')->where('esf.exam_schedule_foil_id',$foilId)->first();
+      //dd($this->data['examination_details']);
       return view(view_admin.'.evaluation.details',$this->data);
     } 
   }
