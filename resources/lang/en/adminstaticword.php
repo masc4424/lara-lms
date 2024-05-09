@@ -1121,7 +1121,7 @@ return [
     'Present'=>'Present',
     'Absent'=>'Absent',
     'Semester'=>'Semester',
-    'Award' =>'Level Of Studey',
+    'Award' =>'Level Of Study',
     "course" => "Course",
     "Marksheet" => "Marksheet",
     "Theory" => "Theory",

@@ -222,7 +222,7 @@ class ExamPaperAllotmentController extends Controller
 
 
           $examinations = $examinations->select('adm_tran_examination.*','qpc.name as set_name')
-          ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+          ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher, GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
           ->get();
 
   
@@ -1644,7 +1644,7 @@ class ExamPaperAllotmentController extends Controller
   {
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
     $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
-    $this->data['teacher_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($examination_id);
+    $this->data['teacher_info'] = AssignExamTeacherModel::getPostExamAssignedUserCount($examination_id);
 
 
     if($request->isMethod('post')) {
@@ -1737,9 +1737,11 @@ class ExamPaperAllotmentController extends Controller
             $param['user_id'] = $value;
             $checkUserRoleOrAssign = RoleModel::checkUserRoleOrAssign($param);
 
+
+
             $saveData[] = [
             'examination_id'=>$examination_id,
-            
+            'schedule_user_type'=> "apc", // Answer Paper Checker
             'teacher_id'=>$value,
             'role_id'=>$role_id,
             'client_id'=>Auth::User()->client_id,
@@ -1955,31 +1957,29 @@ class ExamPaperAllotmentController extends Controller
 
 
    	if($request->ajax()) {
+      $from_role_id = $request->from_role_id;
+      $assign_role_id = $request->role_id;
 
-      $questions = new User;
-
-      $questions = $questions->leftJoin('adm_tran_assign_exam_teacher as aet',function($join) use($examination_id){
-        $join->on('aet.teacher_id','users.id')->where('aet.examination_id',$examination_id);
-      });
-
-      $questions = $questions->where('users.client_id',Auth::User()->client_id);
+      $result = DB::table('users')
+      ->select('users.id','users.fname','users.lname','users.email')
+      ->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")
+      ->Join('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
+      ->leftJoin(DB::raw('(SELECT * FROM adm_tran_assign_exam_teacher WHERE adm_tran_assign_exam_teacher.role_id = '.$assign_role_id.' AND adm_tran_assign_exam_teacher.examination_id = '.$examination_id.') as t1'), function($join) {
+          $join->on('t1.teacher_id', '=', 'users.id');
+      })
+      ->whereNull('t1.teacher_id')
+      ->where('users.client_id',Auth::User()->client_id)
+      ->where('users.user_type','!=',"s");
       
+      if($from_role_id != ''){
+        $result = $result->where('model_has_roles.role_id', $from_role_id);
+      }     
 
-      //$questions = $questions->where('aet.examination_id',$examination_id);
-      $questions = $questions->where('users.user_type','!=',"s");
-      $questions = $questions->whereNull('aet.teacher_id');
-
-
-      //$questions = $questions->select('users.id','users.fname','users.lname','users.email');
-
-
-
-      $programs = $questions->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")->get();
-
-
+      $result = $result->groupBy('users.id');
+      $result = $result->get();
       
-
-			return DataTables::of($programs)
+      //dd($result);
+			return DataTables::of($result)
 			  ->addIndexColumn()
 			  ->addColumn('checkbox', function($row){
 			        $btn = '<input type="checkbox" class="form-check-input all_select" name="teacher_id[]" value="'.$row->user_id.'">';
@@ -2001,11 +2001,7 @@ class ExamPaperAllotmentController extends Controller
 			      return $btn;
 			  })
 			  ->rawColumns(['action','checkbox'])
-			  ->make(true);
-
-      
-
-      
+			  ->make(true);      
 
      	return response()->json($records);
     }
@@ -4399,6 +4395,282 @@ class ExamPaperAllotmentController extends Controller
 
     return redirect()->back();
 
+  }
+
+  public function AutoPaperAllotment(Request $request, $exam_id){
+    $result = DB::select('call AutoPaperChakerAllocation('.$exam_id.')');
+    Session::flash('success','Auto Allotment completed');
+    return redirect()->back();
+  }
+
+  public function assignTeacherStudentExamList(Request $request, $examination_id = null, $assigned_teacher_id = null){
+    $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
+    $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
+    $this->data['teacher_info'] = AssignExamTeacherModel::assignedTeacherDetails($examination_id,$assigned_teacher_id);
+    $this->data['teacher_list'] = AssignExamTeacherModel::getPostExamAssignedTeacher($examination_id,$assigned_teacher_id);
+
+    //dd($this->data['teacher_list']);
+    
+    if($request->isMethod('post')) {
+
+        if($request->input('submit') == 'delete')
+        {
+          $validator = Validator::make($request->all(), [
+      
+          'assign_exam_student_id'=>'required'
+        ]);
+        }
+        else
+        {
+          $validator = Validator::make($request->all(), [
+          
+          'teacher_id' => 'required',
+          
+        ]);
+
+        }
+
+        if ($validator->fails()) {
+
+          if($request->ajax())
+          {
+            return response()->json([
+
+              'error' => $validator->errors()->all()
+
+            ]);
+          }
+          else
+          {
+        
+            return redirect()
+            ->back()
+            ->withErrors($validator)
+            ->withInput();
+          }
+        }
+
+      
+     
+        try {
+
+
+          $saveData = array();
+          $insertId = 0;
+          $is_delete = 0;
+          $is_insert = 0;
+
+        
+          $teacher_array = $request->input('teacher_id');
+          $role_id = $request->input('role_id');
+          $assign_exam_student_id_array = $request->input('assign_exam_student_id');
+          DB::beginTransaction();
+          $saveData = array();
+        
+
+          if($request->input('submit') == 'delete')
+          {
+
+              foreach ($assign_exam_student_id_array as $key => $value) {
+
+              $deleteData = [
+              'examination_id'=>$examination_id,
+              
+              'assign_exam_student_id'=>$value,
+              
+              ];
+              $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
+            }
+
+          }
+        else
+        {
+
+          foreach ($teacher_array as $key => $value) {
+
+            $getAuthStructureByCourse = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'ec.examination_schedule_details_id')
+            ->join('courses','courses.id','esd.courses_id')
+            ->where('adm_tran_examination.examination_id',$examination_id)
+            ->first('courses.academic_struct_id','courses.academic_group_id');
+
+            //dd($getAuthStructureByCourse);
+            $param['academic_struct_id'] = $getAuthStructureByCourse->academic_struct_id;
+            $param['academic_group_id'] = $getAuthStructureByCourse->academic_group_id;
+            $param['role_id'] = $role_id;
+            $param['user_id'] = $value;
+            $checkUserRoleOrAssign = RoleModel::checkUserRoleOrAssign($param);
+
+
+
+            $saveData[] = [
+            'examination_id'=>$examination_id,
+            'schedule_user_type'=> "apc", // Answer Paper Checker
+            'teacher_id'=>$value,
+            'role_id'=>$role_id,
+            'client_id'=>Auth::User()->client_id,
+            'created_by'=>Auth::User()->id
+            ];
+
+          }
+
+          //dd($saveData);
+          
+          if(!empty($saveData))
+          {
+            $insertId = AssignExamTeacherModel::insert($saveData);
+          }
+        }
+
+        if($insertId||$is_delete)
+        {
+
+        	$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$examination_id)->update(['examination_step_complete'=>'on']);
+         
+          DB::commit();
+
+          if($request->ajax())
+          {
+          return true;
+          }
+          else
+          {
+          Session::flash('success',trans('flash.AddedSuccessfully'));
+          //return redirect(Route('exam_setup',$examination_id));
+          return redirect()->back();
+          }
+        }
+     
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          //return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+          return redirect()->back();
+        }
+
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
+
+        Session::flash('error',trans('flash.AddErorr'));
+        //return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+        return redirect()->back();
+      }
+    }
+
+    $this->data['dt_ajax_url'] = route('schedule_exam_setup.paper_allotment.getSssignTeacherExamAjax',$examination_id);
+    $this->data['dt_ajax_url_new'] = route('schedule_exam_setup.paper_allotment.assignedTeacherStudentExamAjax',[$examination_id,$assigned_teacher_id]);
+
+    $this->data['role_list'] = ClientRoleModel::getCLientRole();
+    //$this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id); newSssignTeacherExamAjax
+   
+
+    return view(view_admin.'.schedule_exam_paper_allotment.assign_teacher_student_exam',$this->data);
+  }
+
+
+  public function assignedTeacherStudentExamAjax(Request $request,$examination_id = null, $assigned_teacher_id = null)
+  {
+
+
+   	if($request->ajax()) {
+
+      $result = DB::table('adm_tran_assign_exam_teacher_student as aets')
+              ->join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','=', 'aets.assign_exam_student_id')
+              ->join('adm_tran_foil_registration_question_papper as frqp', function($join) use($examination_id, $assigned_teacher_id) {
+                $join->on('frqp.examination_id','=','aets.examination_id');
+                $join->on('frqp.foil_registration_question_papper_id','=','aes.foil_registration_question_papper_id');                
+              })
+              ->where('aets.examination_id', $examination_id)
+              ->where('aets.assign_exam_teacher__id', $assigned_teacher_id)
+
+              ->select('frqp.registration_no', 'aets.assign_exam_student_id','aets.examination_id')
+              ->get();
+      
+
+      
+      //dd($result);
+			return DataTables::of($result)
+			  ->addIndexColumn()
+			  ->addColumn('checkbox', function($row){
+			        $btn = '<input type="checkbox" class="form-check-input all_select" name="assign_exam_student_id[]" value="'.$row->assign_exam_student_id.'">';
+			        return $btn;
+			    })
+			  ->addColumn('action', function($row){
+          
+			      $btn = '<div class="d-inline-block">
+			                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+			                <div class="dropdown-menu dropdown-menu-end m-0">
+			                  <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->assign_exam_student_id.'" </a>
+			                  <div class="dropdown-divider"></div>
+			                  <form class="form-delete" id="form_delete_'.$row->assign_exam_student_id.'">
+			                  '.csrf_field().'
+			                  <button type="submit" class="dropdown-item text-danger">Move</button>
+			                  </form>
+			                </div>
+			              </div>';
+			      
+			      return $btn;
+			  })
+			  ->rawColumns(['action','checkbox'])
+			  ->make(true);      
+
+     	return response()->json($records);
+    }
+
+  }
+
+  public function reAllocateStudent(Request $request,$examination_id){
+    if($request->isMethod('post')) {     
+        try {
+          $resultUpdate = 0;
+
+
+          $from_assign_exam_teacher_id = $request->input('from_assign_exam_teacher_id');
+          $assign_exam_teacher_id = $request->input('assign_exam_teacher_id');
+          $assign_exam_student_id_array = $request->input('assign_exam_student_id');
+          DB::beginTransaction();     
+          //dd($examination_id);
+          foreach ($assign_exam_student_id_array as $key => $value) {
+            $resultUpdate =  AssignExamTeacherStudentModel::where(['assign_exam_teacher__id'=>$from_assign_exam_teacher_id,'examination_id' => $examination_id, 'assign_exam_student_id' => $value])->update(['assign_exam_teacher__id'=>$assign_exam_teacher_id]);
+
+            //dd($resultUpdate);
+          }
+
+        if($resultUpdate)
+        {
+         
+         
+          DB::commit();
+
+          if($request->ajax())
+          {
+          return true;
+          }
+          else
+          {
+             
+          Session::flash('success',trans('flash.AddedSuccessfully'));
+          //return redirect(Route('exam_setup',$examination_id));
+          return redirect()->back();
+          }
+        }
+     
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          //return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+          return redirect()->back();
+        }
+
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        //return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+        return redirect()->back();
+      }
+    }
   }
 
 

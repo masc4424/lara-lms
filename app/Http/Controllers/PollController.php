@@ -197,23 +197,6 @@ class PollController extends Controller
     }
   }
 
-  public function pollquestion()
-  {
-      $this->data['title'] = 'Poll Question';
-      // $this->data['custom_js'] = 'course_settings.js';
-      // $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
-      return view(view_admin.'.poll.pollquestion', $this->data);
-  }
-
-  public function pollquestionDetails()
-  {
-      $this->data['title'] = 'Poll Question';
-      // $this->data['custom_js'] = 'course_settings.js';
-      // $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
-      return view(view_admin.'.poll.pollquestiondetails', $this->data);
-  }
-
-
   protected function addPollQuestion($question)
   {
     $insertQuestiondata = [

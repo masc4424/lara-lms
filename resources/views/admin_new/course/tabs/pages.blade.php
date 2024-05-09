@@ -1,3 +1,11 @@
+<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mt-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-right justify-content-md-between justify-content-start flex-md-row flex-column float-end">
+            <a href="{{route('teacher_student_view.course.page',$row->id)}}" class="btn btn-primary waves-effect waves-light">
+        <i class="ti ti-eye me-1"></i>Student View
+      </a>
+    </div>
+</div>
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">

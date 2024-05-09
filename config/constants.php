@@ -38,6 +38,7 @@ if(!defined('theme')) define('theme','theme/');
 if(!defined('view_admin')) define('view_admin','admin_new');
 if(!defined('view_teacher')) define('view_teacher','teacher_new');
 if(!defined('view_student')) define('view_student','student_new');
+if(!defined('teacher_student_view')) define('teacher_student_view','teacher_student_view');
 
 
 

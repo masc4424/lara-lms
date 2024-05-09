@@ -455,6 +455,18 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/assign_teacher_exam_delete/{id}','ScheduleExamSetupController@assignTeacherExamDelete')->name('schedule_exam_setup.assignTeacherExamDelete');
 
 
+            Route::any('/assign_teacher_exam_delete_details/{id}','ScheduleExamSetupController@assignTeacherExamDetails')->name('schedule_exam_setup.assignTeacherExamDetails');            
+
+            Route::any('/assignTeacherExamDetailsAjax/{id}','ScheduleExamSetupController@assignTeacherExamDetailsAjax')->name('schedule_exam_setup.assignTeacherExamDetailsAjax');
+            Route::any('/newassignTeacherExamDetailsAjax/{id}','ScheduleExamSetupController@newassignTeacherExamDetailsAjax')->name('schedule_exam_setup.newassignTeacherExamDetailsAjax');
+
+            Route::any('/getSssignTeacherExamAjax/{id}','ScheduleExamSetupController@getSssignTeacherExamAjax')->name('schedule_exam_setup.getSssignTeacherExamAjax');
+
+            Route::any('/newSssignTeacherExamAjax/{id}','ScheduleExamSetupController@newSssignTeacherExamAjax')->name('schedule_exam_setup.newSssignTeacherExamAjax');
+
+            Route::any('/assign_exam_teacher_student/{id}','ScheduleExamSetupController@assignExamTeacherStudent')->name('schedule_exam_setup.assignExamTeacherStudent');
+
+
 
 
 
@@ -493,6 +505,14 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/newSssignTeacherExamAjax/{id}','ExamPaperAllotmentController@newSssignTeacherExamAjax')->name('schedule_exam_setup.paper_allotment.newSssignTeacherExamAjax');
 
             Route::any('/assign_exam_teacher_student/{id}','ExamPaperAllotmentController@assignExamTeacherStudent')->name('schedule_exam_setup.paper_allotment.assignExamTeacherStudent');
+
+            Route::any('/auto-paper-allotment/{id}','ExamPaperAllotmentController@AutoPaperAllotment')->name('schedule_exam_setup.paper_allotment.AutoPaperAllotment');
+
+            Route::any('/assign-teacher-student-exam/{exam_id}/{assigned_teacher_id?}','ExamPaperAllotmentController@assignTeacherStudentExamList')->name('schedule_exam_setup.paper_allotment.assignTeacherStudentExamList');
+
+            Route::any('/assignedTeacherStudentExamAjax/{exam_id}/{assigned_teacher_id?}','ExamPaperAllotmentController@assignedTeacherStudentExamAjax')->name('schedule_exam_setup.paper_allotment.assignedTeacherStudentExamAjax');
+
+            Route::any('/reAllocateStudent/{exam_id}','ExamPaperAllotmentController@reAllocateStudent')->name('schedule_exam_setup.paper_allotment.reAllocateStudent');
 
 
         });
@@ -538,7 +558,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
         /* Course Program Management */
-        Route::prefix('course-program')->group(function (){
+        Route::prefix('semester')->group(function (){
             Route::any('/','ProgramController@index')->name('courseprogram.index');
             Route::any('/create','ProgramController@create')->name('courseprogram.create');
             Route::any('/update/{id}','ProgramController@update')->name('courseprogram.update');
@@ -556,7 +576,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
         /* University Program Management */
-        Route::prefix('university_program')->group(function (){
+        Route::prefix('university-program')->group(function (){
             Route::any('/','UniversityProgramController@index')->name('universityprogram.index');
             Route::any('/create','UniversityProgramController@create')->name('universityprogram.create');
             Route::any('/update/{id}','UniversityProgramController@update')->name('universityprogram.update');
@@ -1090,8 +1110,6 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('/delete', 'PollController@delete')->name('poll.delete');
             Route::post('/delete-question', 'PollController@delete_question')->name('poll.delete_question');
             Route::post('/delete-question-option', 'PollController@delete_question_option')->name('poll.delete_question_option');
-            Route::any('/pollquestion', 'PollController@pollquestion')->name('poll.pollquestion');
-            Route::any('/pollquestiondetails', 'PollController@pollquestionDetails')->name('poll.pollquestiondetails');
         });
         /*//////////////////// Poll //////////////////////*/
 

@@ -40,12 +40,12 @@
       <h5 class="card-header">Poll : {{$title}}</h5>
     </div>
   </div>
-  <div class="col-2">
+  <!-- <div class="col-2">
     <a class="btn btn-outline-primary badge bg-label-primary float-end" href="#">
       <i class="ti ti-sunglasses me-1"></i>
       Preview
     </a>
-  </div>
+  </div> -->
 </div>
 
 <div class="col-md-12">

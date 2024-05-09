@@ -39,7 +39,6 @@ class GetPermissionLabeHelperl
 
     public static function childLable($parent_id,$client_id)
     {
-
         $result = DB::table('adm_mst_client as c')
                     ->join('adm_trn_client_package as cp','cp.client_id','c.client_id')
                     ->join('roles as r',function($join){
@@ -52,11 +51,10 @@ class GetPermissionLabeHelperl
                         $join->on('hp.permission_id','p.id')
                         ->on('hp.role_id','r.id');
                     })
-                    
                     ->where('p.parents_id',$parent_id)
                     ->where('c.client_id',$client_id)
-                   
                     ->select('c.client_id','cp.package_id','p.*','hp.permission_id')
+                    ->orderBy('p.ordering','asc')
                     ->get();
 
         return $result;
@@ -115,9 +113,9 @@ class GetPermissionLabeHelperl
                     where rhp.role_id = $client_role AND p.module_id = $model_id
                     ) as t2 on t2.parents_id = p1.id
                     where t2.id is not null
+                    GROUP BY p1.id
                     ORDER BY p1.ordering
-                    GROUP BY
-                    p1.id;
+                    ;
                 ");
            
             return $result;
@@ -132,40 +130,31 @@ class GetPermissionLabeHelperl
 
         if($client_role == 1)
         {
-
             $result = DB::table('permissions as p')
-            ->leftJoin('role_has_permissions as rhp',function($join) use($role_id){
-                $join->on('rhp.permission_id','p.id')
-                ->where('rhp.role_id',$role_id);
-            })
-
-
-
-            ->where('p.spacial_case','n')
-
-            ->where('p.parents_id',$parent_id)
-            ->select('p.id','p.name','p.label_name','rhp.permission_id')
-            ->get();
+                        ->leftJoin('role_has_permissions as rhp',function($join) use($role_id){
+                            $join->on('rhp.permission_id','p.id')
+                            ->where('rhp.role_id',$role_id);
+                        })
+                        ->where('p.spacial_case','n')
+                        ->where('p.parents_id',$parent_id)
+                        ->select('p.id','p.name','p.label_name','rhp.permission_id')
+                        ->orderBy('p.ordering','asc')
+                        ->get();
             return $result;
-
         }
         else
         {
-
-             $result = DB::table('role_has_permissions as rhp')
-             ->join('permissions as p','p.id','rhp.permission_id')
-
-            ->leftJoin('role_has_permissions as rhp1',function($join) use($role_id){
-                $join->on('rhp1.permission_id','p.id')
-                ->where('rhp1.role_id',$role_id);
-            })
-
-            ->where('rhp.role_id',$client_role)
-            ->where('p.parents_id',$parent_id)
-            ->select('p.id','p.name','p.label_name','rhp1.permission_id')
-
-            
-            ->get();
+            $result = DB::table('role_has_permissions as rhp')
+                        ->join('permissions as p','p.id','rhp.permission_id')
+                        ->leftJoin('role_has_permissions as rhp1',function($join) use($role_id){
+                        $join->on('rhp1.permission_id','p.id')
+                        ->where('rhp1.role_id',$role_id);
+                        })
+                        ->where('rhp.role_id',$client_role)
+                        ->where('p.parents_id',$parent_id)
+                        ->select('p.id','p.name','p.label_name','rhp1.permission_id')
+                        ->orderBy('p.ordering','asc')
+                        ->get();
             return $result;
 
         }

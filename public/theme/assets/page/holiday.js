@@ -3,12 +3,13 @@
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
-
-  if (dt_ajax_table.length>0) {
+  if ($(dt_ajax_table).length>0) {
+    var page = $('.card-datatable').data('page'),
+        ajaxUrl = $('.card-datatable').data('ajax-url');
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search Holiday here",
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
         {data: 'holy_day_calendar_id', width: '5%'},

@@ -1533,7 +1533,7 @@ class ScheduleExamSetupController extends Controller
   {
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
     $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
-    $this->data['teacher_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($examination_id);
+    $this->data['teacher_info'] = AssignExamTeacherModel::getPreExamAssignedUserCount($examination_id);
 
 
     if($request->isMethod('post')) {
@@ -1628,7 +1628,7 @@ class ScheduleExamSetupController extends Controller
 
             $saveData[] = [
             'examination_id'=>$examination_id,
-            
+            'schedule_user_type'=> "qpc", // Answer Paper Checker
             'teacher_id'=>$value,
             'role_id'=>$role_id,
             'client_id'=>Auth::User()->client_id,
@@ -1648,7 +1648,7 @@ class ScheduleExamSetupController extends Controller
         if($insertId||$is_delete)
         {
 
-          $is_update = ExaminationModel::where('adm_tran_examination.examination_id',$examination_id)->update(['examination_step_complete'=>'on']);
+        	$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$examination_id)->update(['examination_step_complete'=>'on']);
          
           DB::commit();
 
@@ -1681,14 +1681,14 @@ class ScheduleExamSetupController extends Controller
       }
     }
 
-    $this->data['dt_ajax_url'] = route('exam_setup.getSssignTeacherExamAjax',$examination_id);
-    $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
+    $this->data['dt_ajax_url'] = route('schedule_exam_setup.getSssignTeacherExamAjax',$examination_id);
+    $this->data['dt_ajax_url_new'] = route('schedule_exam_setup.newSssignTeacherExamAjax',$examination_id);
 
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
     //$this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
    
 
-    return view(view_admin.'.exam_schedule.assign_teacher_exam',$this->data);
+    return view(view_admin.'.schedule_exam.assign_teacher_exam',$this->data);
   }
 
   public function assignTeacherExamDelete(Request $request,$assign_exam_teacher_id)
@@ -1721,7 +1721,7 @@ class ScheduleExamSetupController extends Controller
   public function getSssignTeacherExamAjax(Request $request,$examination_id)
   {
 
-
+    
     if($request->ajax()) {
 
       $column_list = [
@@ -1844,31 +1844,31 @@ class ScheduleExamSetupController extends Controller
 
 
    	if($request->ajax()) {
+      $from_role_id = $request->from_role_id;
+      $assign_role_id = $request->role_id;
 
-      $questions = new User;
+      $result = DB::table('users')
+      ->select('users.id','users.fname','users.lname','users.email')
+      ->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")
+      ->Join('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
+      ->leftJoin(DB::raw('(SELECT * FROM adm_tran_assign_exam_teacher WHERE adm_tran_assign_exam_teacher.role_id = '.$assign_role_id.' AND adm_tran_assign_exam_teacher.examination_id = '.$examination_id.') as t1'), function($join) {
+          $join->on('t1.teacher_id', '=', 'users.id');
+      })
+      ->whereNull('t1.teacher_id')
+      ->where('users.client_id',Auth::User()->client_id)
+      ->where('users.user_type','!=',"s");
+      
+      if($from_role_id != ''){
+        $result = $result->where('model_has_roles.role_id', $from_role_id);
+      }     
 
-      $questions = $questions->leftJoin('adm_tran_assign_exam_teacher as aet',function($join) use($examination_id){
-        $join->on('aet.teacher_id','users.id')->where('aet.examination_id',$examination_id);
-      });
+      $result = $result->groupBy('users.id');
+      $result = $result->get();
 
-      $questions = $questions->where('users.client_id',Auth::User()->client_id);
+
       
 
-      //$questions = $questions->where('aet.examination_id',$examination_id);
-      $questions = $questions->where('users.role','!=',2);
-      $questions = $questions->whereNull('aet.teacher_id');
-
-
-      //$questions = $questions->select('users.id','users.fname','users.lname','users.email');
-
-
-
-      $programs = $questions->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")->get();
-
-
-      
-
-			return DataTables::of($programs)
+			return DataTables::of($result)
 			  ->addIndexColumn()
 			  ->addColumn('checkbox', function($row){
 			        $btn = '<input type="checkbox" class="form-check-input all_select" name="teacher_id[]" value="'.$row->user_id.'">';
@@ -1891,12 +1891,6 @@ class ScheduleExamSetupController extends Controller
 			  })
 			  ->rawColumns(['action','checkbox'])
 			  ->make(true);
-
-      
-
-      
-
-     	return response()->json($records);
     }
 
   }

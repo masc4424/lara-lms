@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('exam_setup'))
+@section('parent_url', route('schedule_exam_setup.exampaperallotment'))
 @section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
 @section('title',$per_info->name)
 @section('body')
@@ -104,16 +104,23 @@
                   <div class="card shadow-none bg-transparent border mb-3">
                     <div class="card-body">
                       
-                      <h5 class="card-title">How do you prefer to assign student to the user ? </h5>
+                      <!-- <h5 class="card-title">How do you prefer to assign student to the user ? </h5> -->
                       <div class="form-group mb-3" id="exam_config_type_container">
-                        <div class="form-check form-check-inline">
+                        
+                        @if(count($teacher_info)>0)
+                          <a class="btn btn-primary waves-effect" href="{{route('schedule_exam_setup.paper_allotment.AutoPaperAllotment',$per_info->examination_id)}}"><i class="ti ti-plus me-1"></i> 
+                              {{ __('adminstaticword.Auto') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Allotment') }}
+                          </a>
+                          @endif
+
+                          {{--<div class="form-check form-check-inline">
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
                           <label class="form-check-label" for="inlineRadio1">Manually</label>
                         </div>
-                        <div class="form-check form-check-inline">
+                      <div class="form-check form-check-inline">
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio2" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
                           <label class="form-check-label" for="inlineRadio2">Automatic</label>
-                        </div>
+                        </div>--}}
                       </div> 
 
 
@@ -137,22 +144,25 @@
                                   <strong>Email:</strong> <small>{{$value->email}}</small>  <br>
                                   <strong>Role:</strong> <small>{{$value->role_name}}</small>
                                 </td>
-                                <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75"></td>
-                                {{--<td>
+                                <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75" disabled="disabled"></td>
+                                <td>
                                   <div class="dropdown">
                                     <a href="javascript:void(0);" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
                                       <i class="ti ti-dots-vertical"></i>
                                     </a>
                                     <div class="dropdown-menu">
-                                      <a class="dropdown-item" href="{{route('exam_setup.assignTeacherExamDetails',$value->assign_exam_teacher_id)}}"
+                                      <a class="dropdown-item" href="{{route('schedule_exam_setup.paper_allotment.assignTeacherStudentExamList',[ $per_info->examination_id, $value->assign_exam_teacher_id])}}"
+                                        ><i class="ti ti-pencil me-1"></i>{{ __('adminstaticword.Paper') }} Re-Allotment</a
+                                      >
+                                      {{--<a class="dropdown-item" href="{{route('exam_setup.assignTeacherExamDetails',$value->assign_exam_teacher_id)}}"
                                         ><i class="ti ti-pencil me-1"></i> Edit</a
                                       >
                                       <a class="dropdown-item"  href="{{route('exam_setup.assignTeacherExamDelete',$value->assign_exam_teacher_id)}}"
                                         ><i class="ti ti-trash me-1"></i> Delete</a
-                                      >
+                                      >--}}
                                     </div>
                                   </div>
-                                </td> --}}
+                                </td>
                               </tr>
                               @endforeach
 
@@ -167,10 +177,10 @@
                           </table>
                         </div>
                         @if(count($teacher_info)>0)
-                         <div class="float-end mt-3 mb-3">
+                         {{--<div class="float-end mt-3 mb-3">
                           <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
                           <button  type="submit" name="submit" value="submit" class="btn btn-primary" title="">{{ __('adminstaticword.Save') }}</button>
-                        </div> 
+                        </div> --}} 
                         @endif
                       </form>
                     </div>
@@ -186,33 +196,9 @@
                   <div class="col-12">
                     <div class="d-flex gap-2 mb-3">
 
-                      <div class="col-md-2">
-                        <select id="term" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Term" style="width:100%">
-                          <option value="">Term</option>
-                        </select>
-                      </div>
-
-                      <div class="col-md-2">
-                        <select id="program" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Programme" style="width:100%">
-                          <option value="">Programme</option>
-                        </select>
-                      </div>
-
-                      <div class="col-md-2">
-                        <select id="course" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-                          <option value="">Course</option>
-                        </select>
-                      </div>
-
-                      <div class="col-md-2">
-                        <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Section" style="width:100%">
-                          <option value="">Section</option>
-                        </select>
-                      </div>
-
-                      <div class="col-md-2">
-                        <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="Role" style="width:100%">
-                          <option value="">Role</option>
+                      <div class="col-md-3">
+                        <select id="from_role_id" name="from_role_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select from" style="width:100%">
+                          <option value="">Select from </option>
                           @if($role_list)
                             @foreach($role_list as $role)
                             <option value="{{$role->id}}">{{$role->role_name}}</option>
@@ -220,6 +206,22 @@
                           @endif
                          
                         </select>
+                      </div>
+
+                      <div class="col-md-3">
+                        <select id="role_id" name="role_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Role To Assign" style="width:100%" required>
+                          <option value="">Select Role To Assign</option>
+                          @if($role_list)
+                            @foreach($role_list as $role)
+                            <option value="{{$role->id}}">{{$role->role_name}}</option>
+                            @endforeach
+                          @endif
+                         
+                        </select>
+                      </div>
+
+                      <div class="col-md-2 mt-lg-n1">
+                        <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
                       </div>
 
                     </div>
@@ -240,16 +242,17 @@
                 </div>
 
                 <div class="row mt-3">
+
                   <div class="col-md-4">
-                    <select id="role_id" name="role_id" class="form-select select2 mt-2" data-allow-clear="true" data-placeholder="Select Role" style="width:100%" required>
-                      <option value="">Select Role</option>
+                    {{--<select id="role_id" name="role_id" class="form-select select2 mt-2" data-allow-clear="true" data-placeholder="Select Role" style="width:100%" required>
+                      <option value="">Select Role To Assign</option>
                       @if($role_list)
                         @foreach($role_list as $role)
                         <option value="{{$role->id}}">{{$role->role_name}}</option>
                         @endforeach
                       @endif
-                    </select>
-                  </div>
+                    </select>--}}
+                  </div> 
                 
 
 
@@ -257,7 +260,7 @@
                     <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
                       Clear All
                     </a>
-                    <button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect">Assign</button>
+                    <button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect roleAssign">Assign</button>
                   </div>
 
                 </div>
@@ -305,7 +308,7 @@ var page = "{{__('adminstaticword.Teacher')}}",
     ajaxUrl = "{!! $dt_ajax_url_new !!}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/assign_teacher_exam.js")}}'></script>
+<script src='{{asset(theme."assets/page/paper_allotment_user.js")}}'></script>
 @endsection  
 
 
