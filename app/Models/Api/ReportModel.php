@@ -84,7 +84,7 @@ class ReportModel extends Model
         return $data;
     }
 
-    public static function getCourseReport($studentId,$programId,$termId,$courseId)
+    public static function getCourseReport($studentId,$programId,$semesterId,$termId,$courseId)
     {
         $data = [];
         $scoreQuery = DB::select("SELECT t2.examination_id,t2.max_weightage,t3.won_weightage,t3.name,cou.id,cou.term_id,cou.program_id,ec.total_marks,
@@ -124,7 +124,9 @@ class ReportModel extends Model
                                 group by p3.examination_configuration_id
                             ) as chk on chk.examination_configuration_id=ecd.examination_configuration_id and problem_status = 0
                             JOIN courses as cou on cou.id = ecd.course_id
-                            WHERE cou.id =".$courseId." AND cou.term_id=".$termId." AND cou.program_id = ".$programId."
+                            JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = cou.mst_courses_id
+                            JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
+                            WHERE cou.id =".$courseId." AND cou.term_id = ".$termId." AND cou.program_id = ".$semesterId." AND up.university_program_id = ".$programId."
                             GROUP by t3.examination_id");
         if(count($scoreQuery) > 0)
         {
@@ -168,7 +170,9 @@ class ReportModel extends Model
                                                 JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t3.exam_configuration_id
                                                 JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
                                                 JOIN courses as cou on cou.id = ecd.course_id
-                                                WHERE cou.id = ".$courseId." AND cou.term_id = ".$termId." AND cou.program_id = ".$programId."
+                                                JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = cou.mst_courses_id
+                                                JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
+                                                WHERE cou.id = ".$courseId." AND cou.term_id = ".$termId." AND cou.program_id = ".$semesterId." AND up.university_program_id = ".$programId."
                                                 GROUP by t3.examination_id
                                             ) as t4
                                             GROUP by t4.student_id");
@@ -181,7 +185,7 @@ class ReportModel extends Model
         return $data;
     }
 
-    public static function getExamLeaderboardReport($studentId,$programId,$termId,$courseId)
+    public static function getExamLeaderboardReport($studentId,$programId,$semesterId,$termId,$courseId)
     {
         $data = [];
         $examLeaderboardQuery = DB::select("SELECT ROW_NUMBER() OVER(ORDER BY t1.weightage desc) student_rank,t1.*
@@ -219,7 +223,9 @@ class ReportModel extends Model
                                                 GROUP BY p3.examination_configuration_id
                                             ) as chk on chk.examination_configuration_id=ec.examination_configuration_id and problem_status = 0
                                             JOIN courses as cou on cou.id = ecd.course_id
-                                            WHERE cou.id =".$courseId." AND cou.term_id=".$termId." AND cou.program_id =".$programId."
+                                            JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = cou.mst_courses_id
+                                            JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
+                                            WHERE cou.id =".$courseId." AND cou.term_id=".$termId." AND cou.program_id =".$semesterId." AND up.university_program_id = ".$programId."
                                         ORDER BY student_rank");
         if(count($examLeaderboardQuery)>0)
         {
@@ -290,11 +296,13 @@ class ReportModel extends Model
                                             sum(csp.performance_percentage) /count(cc.course_content_id) as total_red_performance_percentage
                                             FROM `adm_tran_course_student` as cs
                                             JOIN courses as c on cs.course_id = c.id
+                                            JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = c.mst_courses_id
+                                            JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
                                             JOIN adm_tran_course_structure as cstr on cstr.course_id = c.id
                                             LEFT JOIN adm_tran_course_structure_content_session as cscs on cscs.course_structure_id = cstr.course_structure_id and cscs.course_content_id is not null
                                             LEFT JOIN adm_tran_course_content as cc on cc.course_content_id = cscs.course_content_id
                                             LEFT JOIN adm_tran_course_student_performance as csp on csp.course_structure_content_session_id = cscs.course_structure_content_session_id and cs.user_id = csp.student_id
-                                            WHERE c.term_id=".$termId." and c.program_id=".$programId." and cc.course_content_id is not null and cs.`user_id` = ".$studentId."
+                                            WHERE c.term_id=".$termId." and c.program_id=".$semesterId." and up.university_program_id = ".$programId." and cc.course_content_id is not null and cs.`user_id` = ".$studentId."
                                             GROUP by cs.course_student_id
                                         ) as t1
                                         LEFT JOIN (
