@@ -140,13 +140,14 @@ class HomeController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+			$semesterId = $request->semesterId;
 			$programId = $request->programId;
 			$termId = $request->termId;
 			$page = $request->has('page') ? $request->get('page') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
 			$keyword = NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $programId, $page, $limit, $keyword, $isComplete);
+			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete);
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{

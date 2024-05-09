@@ -7,7 +7,7 @@ use DB;
 
 class RoutineModel extends Model
 {
-    public static function getClassDetails($user_id, $termId=NULL, $programId=NULL, $page, $limit, $keyword = NULL, $isComplete='no')
+    public static function getClassDetails($user_id, $termId=NULL, $semesterId=NULL, $programId=NULL, $page, $limit, $keyword = NULL, $isComplete='no')
     {
         $data['total_record'] = 0;
         $data['classDetails'] = array();
@@ -16,6 +16,9 @@ class RoutineModel extends Model
                     ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                     ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                     ->leftJoin('courses','routine.course_id','courses.id')
+                    ->leftJoin('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
+					->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
+					->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                     ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
                     ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($user_id) {
                         $join->on('sa.routine_id', '=', 'routine.routine_id')
@@ -35,9 +38,12 @@ class RoutineModel extends Model
         {
             $classes = $classes->where('routine_head.term_id',$termId);
         }
-        if($programId) 
+        if($semesterId) 
         {
-            $classes = $classes->where('routine.program_id',$programId);
+            $classes = $classes->where('routine.program_id',$semesterId);
+        }
+        if($programId) {
+            $classes = $classes->where('up.university_program_id',$programId);
         }
         if($isComplete == 'yes')
         {
