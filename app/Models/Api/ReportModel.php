@@ -262,7 +262,7 @@ class ReportModel extends Model
         return $data;
     }
     
-    public static function getTermReport($studentId,$programId,$termId)
+    public static function getTermReport($studentId,$programId,$semesterId,$termId)
     {
         $data = [];
         $termReportQuery = DB::select("SELECT t3.`user_id`,t3.`term_id`,t3.course_id,t3.title,t3.course_code,
