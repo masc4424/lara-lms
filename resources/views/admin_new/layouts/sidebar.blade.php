@@ -195,6 +195,8 @@
         </a>
       </li>
       @endif
+
+      
       @if(permissionCheck(['course_master_list','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['course-mst']) }}">
         <a href="{{route('course-mst.index')}}" class="menu-link">
