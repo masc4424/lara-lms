@@ -331,6 +331,8 @@ class CourseContainExamSetupController extends Controller
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     if($request->isMethod('post')) {
+
+
       
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
@@ -338,7 +340,7 @@ class CourseContainExamSetupController extends Controller
         'name' => 'required',
         //'schedule_type' => 'required',
         'question_navigation' => 'required',
-        'shuffle_question' => 'required',
+        //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
 
@@ -358,11 +360,15 @@ class CourseContainExamSetupController extends Controller
         }
         else
         {
+
+     
           return redirect()->back()->withErrors($validator)->withInput();
         }
       }
       DB::beginTransaction();
       try {
+
+  
     		//Set exam configuration data
 
         //dd($request->input('publish_time'));
@@ -379,7 +385,7 @@ class CourseContainExamSetupController extends Controller
     			'description'=>$request->input('description'),
     			'question_navigation'=>$request->input('question_navigation'),
     			
-          'shuffle_question'=>$request->input('shuffle_question'),
+          //'shuffle_question'=>$request->input('shuffle_question'),
     			'exam_review_by_student'=>'y',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -485,6 +491,7 @@ class CourseContainExamSetupController extends Controller
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
           DB::commit();
+          
           if($request->ajax())
           {
             return true;
@@ -497,11 +504,13 @@ class CourseContainExamSetupController extends Controller
         }
         else
         {
+       
           Session::flash('error',trans('flash.AddErorr'));
           return redirect(Route('course_contain_exam_setup'));
         }
       }
       catch(\Throwable  $e){ 
+      	
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
@@ -772,7 +781,7 @@ class CourseContainExamSetupController extends Controller
         'name' => 'required',
         //'schedule_type' => 'required',
         'question_navigation' => 'required',
-        'shuffle_question' => 'required',
+        //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -806,7 +815,7 @@ class CourseContainExamSetupController extends Controller
           'description'=>$request->input('description'),
           'question_navigation'=>$request->input('question_navigation'),          
           
-          'shuffle_question'=>$request->input('shuffle_question'),
+          //'shuffle_question'=>$request->input('shuffle_question'),
     			'exam_review_by_student'=>'y',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
