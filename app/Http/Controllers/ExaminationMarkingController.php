@@ -11,6 +11,7 @@ use Session;
 use DB;
 use DataTables;
 use Avatar;
+use App\RoleModel;
 use App\ExaminationModel;
 use App\StudentExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
