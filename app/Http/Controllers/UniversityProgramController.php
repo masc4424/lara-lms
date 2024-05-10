@@ -210,9 +210,16 @@ class UniversityProgramController extends Controller
     } else {
       $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.UniversityProgram');
       if(Auth::user()->academic_group_id) {
+
+
           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+
       } else {
+
+
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        
       }
       $this->data['setting'] = Setting::first();
       $this->data['award'] = AwardModel::getAwardList(Auth::user()->client_id);

@@ -237,17 +237,16 @@ class ExaminationEvaluationController extends Controller
       
 
       //---------------------//
-      
+      //dd($loginrole->dependent_role_id);
       if($loginrole->show_partial_data == 'y')
       {
-
         $results = $results->where('aet.teacher_id', Auth::user()->id);        
         $results = $results->where('aet.role_id',$loginrole->id);
         $dependent_role_id = $loginrole->dependent_role_id;
         $results = $results->where(function($con) use ($dependent_role_id){
           if($dependent_role_id)
           {
-            $con = $con->where('aes.question_paper_checker_id',$dependent_role_id);
+           // $con = $con->where('aes.question_paper_checker_id',$dependent_role_id);
           }
           else
           {
@@ -259,7 +258,7 @@ class ExaminationEvaluationController extends Controller
       } 
       if($loginrole->dependent_role_id)
       {
-        $results = $results->where('aes.question_paper_checker_id',$dependent_role_id);
+        //$results = $results->where('aes.question_paper_checker_id',$dependent_role_id);
       }
       //----------------//
 
