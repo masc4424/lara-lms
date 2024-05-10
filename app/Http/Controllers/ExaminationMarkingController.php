@@ -11,6 +11,7 @@ use Session;
 use DB;
 use DataTables;
 use Avatar;
+use App\RoleModel;
 use App\ExaminationModel;
 use App\StudentExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
@@ -226,6 +227,8 @@ class ExaminationMarkingController extends Controller
   public function upload_annotation(Request $request)
   {
     $teacherId = Auth::User()->id;
+    $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+    $userRoleId = $loginrole->id;
     $assign_exam_student_id = $request->assign_exam_student_id;
     $annoted_file = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first(['annoted_file'])->annoted_file;
     $newFileName = 'annotation_S'.$teacherId.time();
@@ -248,7 +251,7 @@ class ExaminationMarkingController extends Controller
       //Update DB Data
       $update_data = array(
         'annoted_file' => 'student_ans_files/'.$filename,
-        'question_paper_checker_id' => $teacherId,
+        'question_paper_checker_id' => $userRoleId,
         'updated_by' => $teacherId
       );
       //Update Query
