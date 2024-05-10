@@ -4269,12 +4269,22 @@ class ExamSetupController extends Controller
     if($approve_status == 'n'){
       $data_set['approver_id'] = null;
     } 
-
     ExaminationModel::where('examination_id',$examination_id)->update($data_set);
     Session::flash('success',"Your modefication complete");
 
+    $is_schedule_exam = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('ec.examination_schedule_id','examination_schedule_details_id')->where('adm_tran_examination.examination_id',$examination_id)->first();
+    if($is_schedule_exam->examination_schedule_id != null){
+      return redirect(Route('schedule_exam_setup.schedule_details_wise_paper', $is_schedule_exam->examination_schedule_details_id));
+    } else {
+      return redirect(Route('exam_setup'));
+    }
+
     
-    return redirect(Route('exam_setup'));
+    
+
+
+    
+    
 
 
   }
