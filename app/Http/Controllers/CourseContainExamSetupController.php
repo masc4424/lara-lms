@@ -338,7 +338,7 @@ class CourseContainExamSetupController extends Controller
         'name' => 'required',
         //'schedule_type' => 'required',
         'question_navigation' => 'required',
-        'shuffle_question' => 'required',
+        //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
 
