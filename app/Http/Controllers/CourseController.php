@@ -448,8 +448,8 @@ class CourseController extends Controller
                 'award_id' =>$course_mst_info->award_id,
 
                 'l' =>$course_mst_info->l,
-                'p' =>$course_mst_info->p,
                 't' =>$course_mst_info->t,
+                'p' =>$course_mst_info->p,
 
 
 
