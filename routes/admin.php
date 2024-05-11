@@ -583,6 +583,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/course/{program_id}','UniversityProgramController@courseList')->name('universityprogram.courseList');
 
+            Route::any('/addAltCourse/{program_id}','UniversityProgramController@addAltCourse')->name('universityprogram.addAltCourse');
+
+            
+
 
             Route::any('/assign_course_list/{id}','UniversityProgramController@assignCourseList')->name('universityprogram.assign_course_list');
             Route::any('/assign_course/{id}','UniversityProgramController@assignCourse')->name('universityprogram.assign_course');

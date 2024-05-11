@@ -1145,6 +1145,7 @@ return [
     'Changes'=>'Changes',
     'Class'=>'Class',
     'ShowFilesanswer_sheet_upload'=>'Answer sheet upload',
-    'School'=>'School'
+    'School'=>'School',
+    'Periods_per_week'=>'Periods per week'
 
 ];

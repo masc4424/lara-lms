@@ -65,6 +65,9 @@
         <div id="accordionStyle1-1" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle1" style="">
           <div class="accordion-body">
 
+            <input type="hidden" name="university_program_id" id="university_program_id" value="{{$program_id}}">
+
+
           @foreach($course_list as $course)
             <div class="demo-inline-spacing mt-3">
               <div class="list-group">
@@ -79,7 +82,26 @@
                     </div>
                     
                   </div>
-                  <small><button class="btn btn-danger"><i class="ti ti-trash me-1"></i></button></small>
+
+                  <div class="list-content d-flex">
+                    <select id="alt_course_{{$course->mst_courses_id}}" name="alt_course[{{$course->mst_courses_id}}]" class="form-select select2 m-1 alternatie_course" data-allow-clear="true" data-placeholder="Select a level" data-university_program_course_id="{{$course->university_program_course_id}}" data-ajax="{{route('universityprogram.addAltCourse', $program_id)}}">
+                      <option value="">Select Alternate Course</option>
+                      @foreach($course_list as $value)
+
+                      @if($course->mst_courses_id != $value->mst_courses_id)
+                      <option value="{{$value->mst_courses_id}}">{{$value->course_name}}</option>
+                      @endif
+
+                      @endforeach
+                  
+                      
+                      
+                    </select>
+
+
+                    <small><button class="btn btn-danger m-1"><i class="ti ti-trash me-1"></i></button></small>
+
+                </div>
                 </a>
                 
               </div>
