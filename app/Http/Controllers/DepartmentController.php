@@ -76,26 +76,29 @@ class DepartmentController extends Controller
           $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
         }
         $sql = 'SELECT
-                up.*
+                up.university_program_id
                 ,upc.university_program_course_id
                 ,upc.mst_courses_id
-                ,c.title as course_name
+                ,c.name as course_name
+                ,c.*
+                ,ct.name as course_type_name
                 ,p.name as sem_name
             FROM
                 adm_mst_university_program AS up
                 JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
-                JOIN courses as c ON c.mst_courses_id = upc.mst_courses_id AND c.term_id = '.$term->term_id.'
-                JOIN adm_mst_program as p ON p.program_id = c.program_id
+                JOIN adm_mst_courses as c ON c.mst_courses_id = upc.mst_courses_id
+                JOIN adm_mst_program as p ON p.program_id = upc.program_id
+                JOIN adm_mst_course_type as ct on ct.course_type_id = c.course_type_id
                 
             WHERE
                 upc.is_active = "y" AND up.university_program_id = '.$program_id.'
-            ORDER BY up.university_program_id,c.program_id;';
+            ORDER BY up.university_program_id,p.program_id;';
 
         $result = DB::select($sql);
         $result_set = [];
         if(!empty($result)){
           foreach($result as $key => $val){
-            $result_set[$val->sem_name][] = $val->course_name;
+            $result_set[$val->sem_name][] = $val;
           }
         } 
 
@@ -106,6 +109,7 @@ class DepartmentController extends Controller
       {
         return null;
       } 
+
       return view(view_admin.'.department.course_list', $this->data);
 
   }

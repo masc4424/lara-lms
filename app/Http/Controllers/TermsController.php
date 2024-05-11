@@ -18,6 +18,7 @@ use App\common\Utils;
 use App\QuestionModel;
 use App\QuestionOptionModel;
 use App\ParagraphContainModel;
+use App\SemesterTypeModel;
 
 class TermsController extends Controller
 {
@@ -26,14 +27,14 @@ class TermsController extends Controller
 		if($request->ajax()) {
 			try {
 					sleep(1);
-					$terms = Terms::where('client_id', '=' , Auth::User()->client_id);
+					$terms = Terms::leftJoin('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->where('adm_trn_term.client_id', '=' , Auth::User()->client_id);
 					if(Auth::User()->access_to_academic_struct_id) {
-            $terms = $terms->whereIn('academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+            $terms = $terms->whereIn('adm_trn_term.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
           }
 					if($request->term_name) {
-		        $terms =$terms->where('term_name','like','%'.$request->term_name.'%');
+		        $terms =$terms->where('adm_trn_term.term_name','like','%'.$request->term_name.'%');
 		      }
-					$terms =$terms->get(['term_id','term_serial_id','term_name','end_date','is_active','is_admission']);
+					$terms =$terms->get(['adm_trn_term.term_id','adm_trn_term.term_serial_id','adm_trn_term.term_name','adm_trn_term.end_date','adm_trn_term.is_active','adm_trn_term.is_admission','st.name as semester_type']);
 					return DataTables::of($terms)
 						->addIndexColumn()
 						->addColumn('term_name', function($row){
@@ -115,7 +116,8 @@ class TermsController extends Controller
 				'academic_group_id' => 'required',
 				'academic_struct_id' => 'required',
 				'start_date' => 'required',
-				'end_date' => 'required'
+				'end_date' => 'required',
+				'semester_type_id'=>'required'
 			);
 			$validator = Validator::make($request->all(),$rule);
 			if($validator->fails()) {
@@ -127,6 +129,7 @@ class TermsController extends Controller
 					$term_serial_id = ($term_serial_id) ? $term_serial_id : 1000;
 					$input = array(
 						'term_name'        		=> $request->term_name,
+						'semester_type_id'=>$request->semester_type_id,
 						'academic_group_id' 	=> $request->academic_group_id,
 						'academic_struct_id' 	=> $request->academic_struct_id,
 						'term_serial_id'			=> ($term_serial_id+1),	
@@ -135,10 +138,106 @@ class TermsController extends Controller
 						'client_id'						=> Auth::User()->client_id,
 						'created_by'					=> Auth::User()->id	
 					);
-					$data = Terms::create($input);
-					$data->save();
+					$insertId = Terms::insertGetId($input);
+			
+					//$data->save();
 					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->term_name])]);
+
+
+					DB::statement("
+
+						INSERT INTO `courses`(
+    `mst_courses_id`,
+    `is_elective_course`,
+    `course_type_id`,
+    `award_id`,
+    `term_id`,
+    `program_id`,
+    `client_id`,
+    `academic_group_id`,
+    `academic_struct_id`,
+    `course_template_header_id`,
+    `language_id`,
+    `course_code`,
+    `title`,
+    `short_detail`,
+    `detail`,
+    `course_credits`,
+    `featured`,
+    `slug`,
+    `type`,
+    `duration`,
+    `created_by`,
+    `duration_type`,
+    `have_theory_marks`,
+    `theory_marks`,
+    `have_practical_marks`,
+    `practical_marks`,
+    `have_viva_marks`,
+    `viva_marks`,
+    `have_internal_marks`,
+    `internal_marks`,
+    `l`,
+    `p`,
+    `t`,
+    `is_active`
+)
+SELECT
+    c.`mst_courses_id`,
+    c.`is_elective_course`,
+    c.`course_type_id`,
+    c.`award_id`,
+    t.`term_id`,
+    p.`program_id`,
+    c.`client_id`,
+    c.`academic_group_id`,
+    c.`academic_struct_id`,
+    c.`course_template_header_id`,
+    c.`language_id`,
+    c.`course_code`,
+    c.`name`,
+    c.`short_detail`,
+    c.`detail`,
+    c.`course_credits`,
+    c.`featured`,
+    c.`slug`,
+    c.`type`,
+    c.`duration`,
+   " .Auth::user()->id." as created_by,
+    
+    c.`duration_type`,
+    c.`have_theory_marks`,
+    c.`theory_marks`,
+    c.`have_practical_marks`,
+    c.`practical_marks`,
+    c.`have_viva_marks`,
+    c.`viva_marks`,
+    c.`have_internal_marks`,
+    c.`internal_marks`,
+    c.`l`,
+    c.`p`,
+    c.`t`,
+    c.`is_active`
+FROM
+    `adm_trn_term` AS t
+JOIN adm_mst_program AS p
+ON
+    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
+JOIN adm_mst_university_program_course AS upc
+ON
+    upc.program_id = p.program_id AND upc.is_active = 'y'
+JOIN adm_mst_courses AS c
+ON
+    c.mst_courses_id = upc.mst_courses_id
+    left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and cc.program_id = p.program_id and t.term_id = cc.term_id
+WHERE
+    t.`term_id` = ".$insertId." and cc.id is  null
+GROUP BY
+    upc.mst_courses_id;
+
+
+						");
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Active Course Create'])]);
 				}
 				catch(Exception $e) {
 					DB::rollback(); 
@@ -157,6 +256,8 @@ class TermsController extends Controller
         {
           $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         }
+
+        $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
 			$formHtml = view(view_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
@@ -181,7 +282,8 @@ class TermsController extends Controller
 				'academic_group_id' => 'required',
 				'academic_struct_id' => 'required',
 				'start_date' => 'required',
-				'end_date' => 'required'
+				'end_date' => 'required',
+				'semester_type_id'=>'required'
 			);
 			$validator = Validator::make($request->all(),$rule);
 			if($validator->fails()) {
@@ -194,12 +296,15 @@ class TermsController extends Controller
 						'term_name'        		=> $request->term_name,
 						'academic_group_id' 	=> $request->academic_group_id,
 						'academic_struct_id' 	=> $request->academic_struct_id,
+						'semester_type_id'=>$request->semester_type_id,
 						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
 						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
 						'updated_by'					=> Auth::User()->id	
 					);
 					$data->update($input);
 					DB::commit();
+
+
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->term_name])]);
 				}
 				catch(Exception $e) {
@@ -208,7 +313,7 @@ class TermsController extends Controller
 				}
 			}
 		} else {
-			$this->data['row'] = Terms::findOrFail($id);
+			$this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->findOrFail($id);
 			//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
 
@@ -220,6 +325,8 @@ class TermsController extends Controller
         {
           $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         }
+
+        $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
 
 			$this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);

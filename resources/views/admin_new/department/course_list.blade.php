@@ -73,6 +73,11 @@
                   <td class="text-center"><b>P</b></td>
                   <td class="text-center"><b>Total</b></td>
                 </tr>
+                @php
+                $t=0;
+                $ct=0;
+
+                @endphp
 
 
 
@@ -80,38 +85,30 @@
                 @foreach($value as $course)
                 <tr>
                   <td class="text-center">{{$j}}</td>
-                  <td class="text-center">HMC</td>
-                  <td class="text-center">CENUGHUOI1</td>
-                  <td class="text-center">{{$course}}</td>
-                  <td class="text-center">2</td>
-                  <td class="text-center">1</td>
-                  <td class="text-center">0</td>
-                  <td class="text-center">3</td>
-                  <td class="text-center">3</td>
+                  <td class="text-center">{{$course->course_type_name}}</td>
+                  <td class="text-center">{{$course->course_code}}</td>
+                  <td class="text-center">{{$course->name}}</td>
+                  <td class="text-center">{{$course->l}}</td>
+                  <td class="text-center">{{$course->p}}</td>
+                  <td class="text-center">{{$course->t}}</td>
+                  @php
+                  $t = $t+$course->l+$course->p+$course->t;
+                  $ct = $ct+$course->course_credits;
+                  @endphp
+                  <td class="text-center">{{$course->l+$course->p+$course->t}}</td>
+                  <td class="text-center">{{$course->course_credits}}</td>
                 </tr>
                 <?php $j++ ?>
                 @endforeach
 
-                {{--
-                <tr>
-                  <td class="text-center">2</td>
-                  <td class="text-center">HMC</td>
-                  <td class="text-center">CENUGHUOI1</td>
-                  <td class="text-center">Mvrecnanlcs ol Materials</td>
-                  <td class="text-center">2</td>
-                  <td class="text-center">1</td>
-                  <td class="text-center">0</td>
-                  <td class="text-center">3</td>
-                  <td class="text-center">3</td>
-                </tr>
-                !--}}              
+                         
 
 
 
                 <tr>
                   <td class="text-center"  colspan="7"><b>TOTAL</b></td>
-                  <td class="text-center"><b>19</b></td>
-                  <td class="text-center"><b>23</b></td>
+                  <td class="text-center"><b>{{$t}}</b></td>
+                  <td class="text-center"><b>{{$ct}}</b></td>
                 </tr> 
               </tbody>
             </table>
