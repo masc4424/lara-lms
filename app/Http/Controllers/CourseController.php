@@ -75,134 +75,119 @@ use App\AwardModel;
 class CourseController extends Controller
 {
     
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+  /**
+   * Display a listing of the resource.
+   *
+   * @return \Illuminate\Http\Response
+   */
 
-
- 
-
-    public function index(Request $request)
-    { 
-      if ($request->ajax()) {
-
-        try
-        {
-          sleep(1);
-
-       
-
+  public function index(Request $request)
+  { 
+    if ($request->ajax()) {
+      try
+      {
+        sleep(1);
         $courses = Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-                    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                    ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-                    ->leftJoin('users as u','cu.user_id','u.id')
-                    ->where('courses.client_id', '=' , Auth::User()->client_id)
-                    ->where('adm_trn_term.is_active','y');
-                   
+                  ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                  ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                  ->leftJoin('users as u','cu.user_id','u.id')
+                  ->where('courses.client_id', '=' , Auth::User()->client_id)
+                  ->where('adm_trn_term.is_active','y');
+        if($request->name)
+        {
+          $courses =$courses->where('courses.title','like','%'.$request->name.'%');
+        }
 
-          if($request->name)
-          {
-            $courses =$courses->where('courses.title','like','%'.$request->name.'%');
-          }
+        if($request->code)
+        {
+          $courses =$courses->where('courses.course_code','like','%'.$request->code.'%');
+        }
 
-          if($request->code)
-          {
-            $courses =$courses->where('courses.course_code','like','%'.$request->code.'%');
-          }
+        if($request->term_id)
+        {
+          $courses =$courses->where('courses.term_id',$request->term_id);
+        }
 
-          if($request->term_id)
-          {
-            $courses =$courses->where('courses.term_id',$request->term_id);
-          }
-
-          if($request->program_id)
-          {
-            $courses =$courses->where('courses.program_id',$request->program_id);
-          }
-          if($request->course_type)
-          {
-           $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
-          }
-          $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
-          ->groupBy('courses.id')
-          ->get();
+        if($request->program_id)
+        {
+          $courses =$courses->where('courses.program_id',$request->program_id);
+        }
+        if($request->course_type)
+        {
+          $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
+        }
+        $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        ->groupBy('courses.id')
+        ->get();
 
         return DataTables::of($courses)
-              ->addIndexColumn()
-              ->addColumn('instructors', function($row){
-                if($row->instructors) {
-                  $instructors = explode(',',$row->instructors);
-                  $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
-                  foreach($instructors as $value)
+            ->addIndexColumn()
+            ->addColumn('instructors', function($row){
+              if($row->instructors) {
+                $instructors = explode(',',$row->instructors);
+                $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
+                foreach($instructors as $value)
+                {
+                  $instructor = explode('-',$value);
+                  if(!empty($instructor[2]) && file_exists(AWS_PATH.'/profile_img/'.$instructor[2]))
                   {
-                    $instructor = explode('-',$value);
-                    if(!empty($instructor[2]) && file_exists(AWS_PATH.'/profile_img/'.$instructor[2]))
-                    {
-                      $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
-                    }
-                    else
-                    {
-                      $shortname = strtoupper(substr($instructor[1], 0, 1));
-                      $image_path = Avatar::create($shortname)->toBase64();
-                    }
-                    $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
+                    $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
                   }
-                  $btn .= '</div>';
-                } else {
-                  $btn = '<a href="'.route('course.section',$row->id).'" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>';
+                  else
+                  {
+                    $shortname = strtoupper(substr($instructor[1], 0, 1));
+                    $image_path = Avatar::create($shortname)->toBase64();
+                  }
+                  $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
                 }
+                $btn .= '</div>';
+              } else {
+                $btn = '<a href="'.route('course.section',$row->id).'" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>';
+              }
+              return $btn;
+            })
+            ->addColumn('action', function($row){
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>';
+                            $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
+                            $btn.= '<div class="dropdown-divider"></div>
+                            <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->id).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            </form>';
+
+                        $btn.= '</div>
+                        </div>';
+                $btn.= '<a href="'.route("course.edit",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                 return $btn;
-              })
-              ->addColumn('action', function($row){
-                  $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>';
+            })
 
-                              $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
-
-                              
-                              $btn.= '<div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->id).'" method="post">
-                              '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>';
-
-                          $btn.= '</div>
-                          </div>';
-                  $btn.= '<a href="'.route("course.edit",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                  return $btn;
-              })
-
-              ->addColumn('title_link', function($row){
-                  
-                  $btn= '<a href="'.route("course.content",$row->id).'"> '.$row->title.' </a>';
-                  return $btn;
-              })
-              ->rawColumns(['instructors','action','programs','title_link'])
-              ->make(true);
+            ->addColumn('title_link', function($row){
+                
+                $btn= '<a href="'.route("course.content",$row->id).'"> '.$row->title.' </a>';
+                return $btn;
+            })
+            ->rawColumns(['instructors','action','programs','title_link'])
+            ->make(true);
 
 
-       }
-      catch(Exception $e)
-      {
-        return null;
-      }        
-      } else {
-        
-          if(!permissionCheck(['course.index','All Permission']))
-          {
-            return redirect()->back()->withErrors(trans('flash.NoPermission'));
-          }
-
-          $this->data['programs'] = ProgramModel::getClientProgram();
-          $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);  
-      
-          return view(view_admin.'.course.index',$this->data);
       }
+    catch(Exception $e)
+    {
+      return null;
+    }        
+    } else {
+      if(!permissionCheck(['active_course_list','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      $this->data['programs'] = ProgramModel::getClientProgram();
+      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);  
+      return view(view_admin.'.course.index',$this->data);
     }
+  }
 
     /**
      * Show the form for creating a new resource.
