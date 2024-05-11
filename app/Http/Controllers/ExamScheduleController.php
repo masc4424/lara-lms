@@ -33,6 +33,7 @@ class ExamScheduleController extends Controller
    */
   public function index(Request $request)
   {
+
     if(!permissionCheck(['course.program.index', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -226,7 +227,7 @@ class ExamScheduleController extends Controller
       //dd($value);
       $final_result[$value->dept_name][$value->program_name][$value->semester][]=$value;
     }
-    //dd($final_result);
+    
     $this->data['final_result']=$final_result;
 
       return view(view_admin.'.exam_schedule.details',$this->data);
