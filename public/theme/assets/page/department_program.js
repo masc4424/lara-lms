@@ -348,3 +348,29 @@ $(function () {
     }
   });
 });
+
+/* Alternative Course*/
+$('.alternatie_course').on('change',function(){
+var alt_course_id = $(this).val();
+var university_program_course_id = $(this).data('university_program_course_id');
+
+var urlLike = $(this).data('ajax');
+
+
+ $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"GET",
+    url: urlLike,
+    data: {alt_course_id: alt_course_id,university_program_course_id:university_program_course_id},
+    success:function(data){  
+      console.log(data);
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      console.log(XMLHttpRequest);
+    }
+  });
+
+
+});

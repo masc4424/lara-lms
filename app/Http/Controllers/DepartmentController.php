@@ -112,6 +112,8 @@ class DepartmentController extends Controller
 
 
   public function AssignNewCourse(Request $request, $program_id = null){
+
+
     try{
         $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
         if(empty($term)){
@@ -140,7 +142,10 @@ class DepartmentController extends Controller
       catch(Exception $e)
       {
         return null;
-      } 
+      }
+
+      $this->data['programList'] = ProgramModel::where('is_active','y')->where('client_id',Auth::user()->client_id)->get();
+    
       return view(view_admin.'.department.assign_new_course', $this->data);
 
   }
@@ -296,11 +301,13 @@ class DepartmentController extends Controller
     $data_set = [];
     DB::beginTransaction();
     try {
+       
         if(!empty($mst_courses_id)){
           foreach($mst_courses_id as $id){
             $data_set[] = [
               'mst_courses_id' => $id,
               'university_program_id' => $university_program_id,
+              'program_id' => $request->input('program_id')[$id],
               'client_id' => Auth::user()->client_id
             ];
           }
