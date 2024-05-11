@@ -211,16 +211,9 @@
   </li>
   @endif
 
-
-
- 
-
-
- 
-
   
   <!-- Curriculum -->
-  @if(permissionCheck(['course_template_list','course_master_list','course.index','All Permission']))
+  @if(permissionCheck(['course_template_list','course_master_list','active_course_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-writing"></i>
@@ -236,7 +229,7 @@
       </li>
       @endif
 
-      
+      <!-- Course Master List -->
       @if(permissionCheck(['course_master_list','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['course-mst']) }}">
         <a href="{{route('course-mst.index')}}" class="menu-link">
@@ -245,8 +238,8 @@
       </li>
       @endif
 
-      <!-- Course List -->
-      @if(permissionCheck(['course.index','All Permission']))
+      <!-- Active Course List -->
+      @if(permissionCheck(['active_course_list','All Permission']))
  
       <li class="menu-item {{ Nav::hasSegment(['course-mgt','course-structure','course_contain_exam_setup','All Permission']) }}">
         <a href="{{route('course.index')}}" class="menu-link">
