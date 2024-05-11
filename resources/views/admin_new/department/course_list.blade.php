@@ -71,7 +71,7 @@
                   <td class="text-center"><b>L</b></td>
                   <td class="text-center"><b>T</b></td>
                   <td class="text-center"><b>P</b></td>
-                  <td class="text-center"><b>T</b></td>
+                  <td class="text-center"><b>Total</b></td>
                 </tr>
 
 
