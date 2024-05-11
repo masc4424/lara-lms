@@ -203,6 +203,13 @@ class CourseMasterController extends Controller
 
           $input['award_id'] = $request->input('award_id');
 
+
+          $input['l'] = $request->input('Periods_per_week_L');
+          $input['p'] = $request->input('Periods_per_week_T');
+          $input['t'] = $request->input('Periods_per_week_P');
+
+
+
           $data = MstCourse::create($input);
           $data->save();
           DB::commit();
@@ -280,6 +287,12 @@ class CourseMasterController extends Controller
           $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
           $input['course_type_id'] = $request->input('course_type_id');
           $input['award_id'] = $request->input('award_id');
+
+          $input['l'] = $request->input('Periods_per_week_L');
+          $input['p'] = $request->input('Periods_per_week_T');
+          $input['t'] = $request->input('Periods_per_week_P');
+
+          
           $MstCourse->update($input);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$MstCourse->title])]);
