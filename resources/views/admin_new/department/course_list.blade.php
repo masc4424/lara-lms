@@ -57,6 +57,69 @@
         <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle<?=$i?>" style="">
           <div class="accordion-body">
 
+            <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
+              <tbody>
+                <tr>
+                  <td width="10%" class="text-center" rowspan="2"><b>SI No</b></td>
+                  <td width="15%" class="text-center" rowspan="2"><b>Category Index</b></td>
+                  <td width="15%" class="text-center" rowspan="2"><b>Paper code</b></td>
+                  <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
+                  <td class="text-center" colspan="4"><b>Periods per week</b></td>
+                  <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
+                </tr>
+                <tr>
+                  <td class="text-center"><b>L</b></td>
+                  <td class="text-center"><b>T</b></td>
+                  <td class="text-center"><b>P</b></td>
+                  <td class="text-center"><b>T</b></td>
+                </tr>
+
+
+
+
+                @foreach($value as $course)
+                <tr>
+                  <td class="text-center">{{$j}}</td>
+                  <td class="text-center">HMC</td>
+                  <td class="text-center">CENUGHUOI1</td>
+                  <td class="text-center">{{$course}}</td>
+                  <td class="text-center">2</td>
+                  <td class="text-center">1</td>
+                  <td class="text-center">0</td>
+                  <td class="text-center">3</td>
+                  <td class="text-center">3</td>
+                </tr>
+                <?php $j++ ?>
+                @endforeach
+
+                {{--
+                <tr>
+                  <td class="text-center">2</td>
+                  <td class="text-center">HMC</td>
+                  <td class="text-center">CENUGHUOI1</td>
+                  <td class="text-center">Mvrecnanlcs ol Materials</td>
+                  <td class="text-center">2</td>
+                  <td class="text-center">1</td>
+                  <td class="text-center">0</td>
+                  <td class="text-center">3</td>
+                  <td class="text-center">3</td>
+                </tr>
+                !--}}              
+
+
+
+                <tr>
+                  <td class="text-center"  colspan="7"><b>TOTAL</b></td>
+                  <td class="text-center"><b>19</b></td>
+                  <td class="text-center"><b>23</b></td>
+                </tr> 
+              </tbody>
+            </table>
+
+
+
+
+          {{--
           @foreach($value as $course)
             <div class="demo-inline-spacing mt-3">
               <div class="list-group">
@@ -74,9 +137,9 @@
                 </a>
               </div>
             </div>
-            <?php $j++ ?>
+            <?php //$j++ ?>
           @endforeach
-              
+          !--}}  
 
           </div>
         </div>

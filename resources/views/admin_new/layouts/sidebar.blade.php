@@ -224,7 +224,7 @@
       @if(permissionCheck(['course_template_list','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('course-template') }}">
         <a href="{{route('coursetemplate.index')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Template') }}">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Template') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Plan') }} {{ __('adminstaticword.Template') }}">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Plan') }} {{ __('adminstaticword.Template') }}</div>
         </a>
       </li>
       @endif
@@ -471,7 +471,9 @@
 
           <li class="menu-item {{ Nav::hasSegment(['schedule-exam-paper-allotment'],1) }}">
             <a href=" {{route('schedule_exam_setup.exampaperallotment')}} " class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Allotment') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Allotment') }} </div>
+              <div data-i18n="{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Evaluator') }}">
+                {{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Evaluator') }}
+              </div>
             </a>
           </li>
 

@@ -1146,6 +1146,9 @@ return [
     'Class'=>'Class',
     'ShowFilesanswer_sheet_upload'=>'Answer sheet upload',
     'School'=>'School',
-    'Periods_per_week'=>'Periods per week'
+    'Periods_per_week'=>'Periods per week',
+    'Evaluator'=>'Evaluator',
+    'Engagement'=>'Engagement',
+    'Student_Engagement_in_LMS'=>'Student Engagement in LMS'
 
 ];

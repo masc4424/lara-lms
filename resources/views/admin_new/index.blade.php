@@ -139,10 +139,10 @@ use Carbon\Carbon;
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('course.create_active_course',$new_active_terms->term_id)}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+            <a href="{{route('exam_setup')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
-                <h4 class="mb-2">{{$active_terms}}</h4>
-                <p class="mb-0 fw-medium text-body">Active Terms</p>
+                <h4 class="mb-2">8</h4>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Exam') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
@@ -161,7 +161,7 @@ use Carbon\Carbon;
       <div class="card">
         <div class="card-header d-flex justify-content-between">
           <div>
-            <h5 class="card-title mb-0">Student Engagement</h5>
+            <h5 class="card-title mb-0">{{ __('adminstaticword.Student_Engagement_in_LMS') }}</h5>
             <!-- <small class="text-muted">Commercial networks & enterprises</small> -->
           </div>
           <div class="d-sm-flex d-none align-items-center">

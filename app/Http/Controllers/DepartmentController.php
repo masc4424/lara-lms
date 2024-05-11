@@ -49,7 +49,7 @@ class DepartmentController extends Controller
               ->addColumn('action', function($row){
                 $btn = '';
                 if(permissionCheck(['program_list','All Permission'])){
-                  $btn = '<a href="'.route('department.programList',$row->department_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.Department').'">'. __('adminstaticword.View').' '. __('adminstaticword.Program').'</a>';
+                  $btn = '<a href="'.route('department.programList',$row->department_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.Department').'">'. __('adminstaticword.View').' '. __('adminstaticword.Programs').'</a>';
                 }
                 return $btn;
               })
