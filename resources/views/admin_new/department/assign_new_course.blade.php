@@ -94,7 +94,31 @@
                       <h6 class="mb-1">{{$course->course_name}}</h6>
                       <!-- <small class="text-muted">Donec id elit non mi porta.</small> -->
                     </div>
+
+                   
+
                   </div>
+
+                  <div class="list-content">
+  
+                        
+                   
+                     
+                      <select id="program_id_{{$course->mst_courses_id}}" name="program_id[{{$course->mst_courses_id}}]" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
+                      <option value="">Select Semester</option>
+                      @foreach($programList as $key=>$value)
+
+                        <option value="{{$value->program_id}}">{{$value->name}}</option>
+                      @endforeach
+                      
+                      
+                      </select>
+                       
+                      
+
+
+                  </div>
+
                   <!-- <small>3 days ago</small> -->
                 </a>
               </div>

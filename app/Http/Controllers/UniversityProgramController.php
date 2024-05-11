@@ -24,6 +24,7 @@ use App\DegreeTypeModel;
 use App\SpecializationModel;
 use App\Setting;
 use App\AwardModel;
+use App\Models\UniversityProgramCourseModel;
 
 class UniversityProgramController extends Controller
 {
@@ -398,9 +399,35 @@ class UniversityProgramController extends Controller
       }
       catch(Exception $e)
       {
+
         return null;
       } 
+
+
+
       return view(view_admin.'.university_program.course_list', $this->data);
+
+  }
+
+  public function addAltCourse(Request $request,$program_id=null)
+  {
+
+
+    if ($request->ajax()) {
+      try {
+
+        $university_program_course_id = $request->input('university_program_course_id');
+        $alternative_course_id = $request->input('alt_course_id');
+
+        UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->update(['alternative_course_id'=>$alternative_course_id]);
+        return true;
+
+      }
+       catch(Exception $e)
+      {
+        return null;
+      } 
+    }
 
   }
 
