@@ -35,6 +35,7 @@ class UniversityProgramController extends Controller
    */
   public function index(Request $request)
   {
+
     if(!permissionCheck(['program_list', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -372,6 +373,7 @@ class UniversityProgramController extends Controller
   }
  
   public function courseList(Request $request, $program_id = null){
+
     try{
         $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
         if(empty($term)){
@@ -383,6 +385,7 @@ class UniversityProgramController extends Controller
                 ,mc.title
                 ,mc.name as course_name
                 ,upc.university_program_course_id
+                ,upc.alternative_course_id
             FROM
                 `adm_mst_university_program` as up
                 JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
@@ -392,7 +395,7 @@ class UniversityProgramController extends Controller
 
         $result = DB::select($sql);
 
-        //dd($result);
+       
 
         $this->data['course_list'] = $result;
         $this->data['program_id'] = $program_id;

@@ -10,7 +10,7 @@ class ExaminationNameModel extends Model
 
     protected $table = 'adm_mst_examination_name';
     protected $primaryKey = 'examination_name_id';
-    protected $fillable = ['name','description', 'client_id', 'is_active', 'created_by', 'updated_by']; 
+    protected $fillable = ['name','description', 'client_id', 'is_active', 'examination_name_id','created_by', 'updated_by']; 
 
 
     public static function getClientExaminationName()
