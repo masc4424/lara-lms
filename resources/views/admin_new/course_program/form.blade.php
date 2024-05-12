@@ -7,22 +7,25 @@
       <input type="text" id="name" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Title') }}" name="name" @if(!empty($row->name)) value="{{$row->name}}" @endif />
     </div>
   </div>
-  {{--
+
   <div class="col-md-6">
     <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Degree_Type') }} </label>
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} {{__('Type')}}</label>
       <div class="form-group">
-        <select id="degree_type_id" name="degree_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Degree_Type') }}" >
-          <option value="">Select {{ __('adminstaticword.Degree_Type') }}</option>
-          @foreach($degree_types as $value)
-          <option value="{{$value->degree_type_id}}" {{(isset($row) && ($value->degree_type_id==$row->degree_type_id)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+        <select id="semester_type_id" name="semester_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }} {{__('Type')}}" >
+          <option value="">Select {{ __('adminstaticword.Semester') }} {{__('Type')}}</option>
+
+          @foreach($examination_name_list as $key=>$value)
+
+          <option value="{{$value->semester_type_id}}" {{(isset($row) && ($value->semester_type_id==$row->semester_type_id)) ? 'selected="selected"' : ''}}> {{$value->name}}</option>
           @endforeach
+         
         </select>
       </div>
     </div>
   </div>
 
-!--}}
+
 </div>
 
 <div class="row">

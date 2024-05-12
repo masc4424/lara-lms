@@ -67,47 +67,57 @@
 
             <input type="hidden" name="university_program_id" id="university_program_id" value="{{$program_id}}">
 
+            
 
-          @foreach($course_list as $course)
-            <div class="demo-inline-spacing mt-3">
-              <div class="list-group">
-                <a href="javascript:void(0);" class="list-group-item list-group-item-action d-flex justify-content-between">
-                  <div class="li-wrapper d-flex justify-content-start align-items-center">
-                    <div class="avatar avatar-sm me-3">
-                      <span class="avatar-initial rounded-circle bg-label-success">{{$j}}</span>
-                    </div>
-                    <div class="list-content">
-                      <h6 class="mb-1">{{$course->course_name}}</h6>
-                      <!-- <small class="text-muted">Donec id elit non mi porta.</small> -->
-                    </div>
-                    
-                  </div>
+              <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
+                <tbody>
+                  <tr>
+                    <td width="10%" class="text-center"><b>SI No</b></td>
+                    <td width="15%" class="text-center"><b>Course Name</b></td>
+                    <td width="15%" class="text-center"><b>Semester</b></td>
+                    <td width="30%" class="text-center"><b>Alternative Course</b></td>
+                   
+                    <td width="10%" class="text-center"><b>Action</b></td>
+                  </tr>
 
-                  <div class="list-content d-flex">
-                    <select id="alt_course_{{$course->mst_courses_id}}" name="alt_course[{{$course->mst_courses_id}}]" class="form-select select2 m-1 alternatie_course" data-allow-clear="true" data-placeholder="Select a level" data-university_program_course_id="{{$course->university_program_course_id}}" data-ajax="{{route('universityprogram.addAltCourse', $program_id)}}">
-                      <option value="">Select Alternate Course</option>
-                      @foreach($course_list as $value)
+                  @foreach($course_list as $course)
 
-                      @if($course->mst_courses_id != $value->mst_courses_id)
-                      <option value="{{$value->mst_courses_id}}">{{$value->course_name}}</option>
-                      @endif
+                  <tr>
+                    <td>{{$j}}</td>
+                    <td>{{$course->course_name}}</td>
+                    <td>{{$course->p_name}}</td>
+                    <td>
+                      
 
-                      @endforeach
+                      <select id="alt_course_{{$course->mst_courses_id}}" name="alt_course[{{$course->mst_courses_id}}]" class="form-select select2 m-1 alternatie_course" data-allow-clear="true" data-placeholder="Select a level" data-university_program_course_id="{{$course->university_program_course_id}}" data-ajax="{{route('universityprogram.addAltCourse', $program_id)}}">
+                        <option value="">Select Alternate Course</option>
+                        @foreach($course_list as $value)
+
+                        @if($course->mst_courses_id != $value->mst_courses_id)
+                        <option value="{{$value->mst_courses_id}}" {{$course->alternative_course_id == $value->mst_courses_id ? 'selected':''}}>{{$value->course_name}}</option>
+                        @endif
+
+                        
+                       @endforeach
+                        
+                        
+                      </select>
+
+
+
+                    </td>
+                    <td>
+                       <small><button class="btn btn-danger m-1"><i class="ti ti-trash me-1"></i></button></small>
+                    </td>
+                  </tr>
                   
-                      
-                      
-                    </select>
-
-
-                    <small><button class="btn btn-danger m-1"><i class="ti ti-trash me-1"></i></button></small>
-
-                </div>
-                </a>
                 
-              </div>
-            </div>
-            <?php $j++ ?>
-          @endforeach
+              
+              <?php $j++ ?>
+            @endforeach
+
+            </tbody>
+          </table>
               
 
           </div>

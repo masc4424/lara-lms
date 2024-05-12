@@ -45,13 +45,11 @@
         </select> -->
       </div>
       <div class="create-button d-none">
-
-        @if(permissionCheck(['announcement.create']))
+        @if(permissionCheck(['announcement_create','All Permission']))
         <a href="{{route('announcement.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('announcement.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Announcement') }}">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Announcement") }}
         </a>
         @endif
-        
       </div>
     </div>
   </div>

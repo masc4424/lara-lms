@@ -13,7 +13,8 @@ $(function () {
       },
       columns: [
         {data: 'university_program_id', width: '5%'},
-        {data: 'name', name: 'name', width: '25%'},       
+        {data: 'name', name: 'name', width: '25%'},
+        {data: 'award_name', name: 'award_name', width: '25%'},      
         {data: 'is_active', name: 'is_active', width: '20%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -31,7 +32,7 @@ $(function () {
           }
         },
         {
-          targets: 2,
+          targets: 3,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {

@@ -5,7 +5,7 @@
 @section('parent_url', __('#'))
 
 
-@section('title', __('adminstaticword.Examination').' '.__('adminstaticword.schedule'))
+@section('title', __('adminstaticword.Assign').' '.__('adminstaticword.Evaluator'))
 @section('body')
 
 @if(Session::has('success'))

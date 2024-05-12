@@ -23,7 +23,7 @@ use App\AcademicStructModel;
 use App\DegreeTypeModel;
 use App\SpecializationModel;
 use App\Setting;
-
+use App\SemesterTypeModel;
 class ProgramController extends Controller
 {
   /**
@@ -36,8 +36,8 @@ class ProgramController extends Controller
     if ($request->ajax()) {
       try
       {
-        $programs = ProgramModel::leftJoin('courses as c','c.program_id','adm_mst_program.program_id')
-                                ->leftJoin('adm_trn_term as t','t.term_id','c.term_id')
+        $programs = ProgramModel::leftJoin('adm_mst_semester_type as em','em.semester_type_id','adm_mst_program.semester_type_id')
+                                
                                 ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_program.academic_struct_id')
                                 ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id);
                                 if($request->name)
@@ -48,7 +48,7 @@ class ProgramController extends Controller
                                 {
                                   $programs = $programs->where('adm_mst_program.is_active',$request->status);
                                 }
-                                $programs = $programs->select(['adm_mst_program.program_id','adm_mst_program.name', 'as.name as department', 'adm_mst_program.is_active',  DB::raw("group_concat(DISTINCT CONCAT(t.term_name)) as terms")])
+                                $programs = $programs->select(['adm_mst_program.program_id','adm_mst_program.name', 'as.name as department', 'adm_mst_program.is_active',  'em.name as terms'])
                                 ->groupBy('adm_mst_program.program_id');
         return DataTables::of($programs)
               ->addIndexColumn()
@@ -126,11 +126,14 @@ class ProgramController extends Controller
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       } else {
+
+
         DB::beginTransaction();
         try {
           $setting = Setting::first();
           $input = array(
             'name'        => $request->name,
+            'semester_type_id'=>$request->semester_type_id,
             'description' => ($request->description ? $request->description : NULL),
             'academic_group_id' => $request->academic_group_id,
             'academic_struct_id' => $request->academic_struct_id,
@@ -172,6 +175,10 @@ class ProgramController extends Controller
       }
       $this->data['setting'] = Setting::first();
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $formHtml = view(view_admin.'.course_program.form', $this->data)->render();;
       return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.create')]);
@@ -202,10 +209,13 @@ class ProgramController extends Controller
       } else {
         DB::beginTransaction();
         try {
+
+
           $setting = Setting::first();
           $data = ProgramModel::where('program_id',$id)->first();
           $input = array(
             'name'        => $request->name,
+            'semester_type_id'=>$request->semester_type_id,
             'description' => ($request->description ? $request->description : NULL),
             'academic_group_id' => $request->academic_group_id,
             'academic_struct_id' => $request->academic_struct_id,
@@ -245,6 +255,10 @@ class ProgramController extends Controller
       }
       $this->data['setting'] = Setting::first();
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
       $formHtml = view(view_admin.'.course_program.form', $this->data)->render();

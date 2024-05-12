@@ -10,7 +10,7 @@ $(function () {
       url: ajaxUrl,
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
-        emptyTable: "<div class='mt-4 mb-3'>No "+page.toLowerCase()+" added yet. Click on the button below to add new one</div><div class='mb-4'>"+$('.create-button').html()+"</div>",
+        emptyTable: "<div class='mt-4 mb-3'>No "+page.toLowerCase()+" added yet.</div><div class='mb-4'>"+$('.create-button').html()+"</div>",
       },
       columns: [
         {data: 'announcements_id', width: '5%'},

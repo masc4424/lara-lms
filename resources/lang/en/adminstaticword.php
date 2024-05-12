@@ -25,7 +25,7 @@ return [
     'CourseLanguage' => 'Course Languages',
     'CourseReview' => 'CourseReviews',
     'Coupon' => 'Coupons',
-    'Instructor' => 'Instructor',
+    'Instructor' => 'Faculty',
     'Instruction' => 'Instructions',
     'AllInstructor' => 'All Instructors',
     'Order' => 'Orders',
@@ -435,7 +435,7 @@ return [
     'VisibleonCart' => 'Visible on Cart',
     'VisibleonAll' => 'Visible on All',
     'Testimonials' => 'Testimonials',
-    'Instructors' => 'Instructors',
+    'Instructors' => 'Faculty',
     'Faqs' => 'F.A.Qs',
     'MapLatitude' => 'Map Latitude',
     'MapLongitude' => 'Map Longitude',
@@ -1146,6 +1146,9 @@ return [
     'Class'=>'Class',
     'ShowFilesanswer_sheet_upload'=>'Answer sheet upload',
     'School'=>'School',
-    'Periods_per_week'=>'Periods per week'
+    'Periods_per_week'=>'Periods per week',
+    'Evaluator'=>'Evaluator',
+    'Engagement'=>'Engagement',
+    'Student_Engagement_in_LMS'=>'Student Engagement in LMS'
 
 ];

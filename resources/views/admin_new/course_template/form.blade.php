@@ -1,6 +1,6 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_url', route('coursetemplate.index'))
-@section('parent_title', __('adminstaticword.Course').' '.__('adminstaticword.Templates'))
+@section('parent_title', __('adminstaticword.Course').' '.__('adminstaticword.Plan').' '.__('adminstaticword.Templates'))
 @section('title', $title)
 @section('stylesheets')
 <style>
