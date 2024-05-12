@@ -141,9 +141,9 @@ $(function () {
       term_id: {
         required: true,
       },
-      program_id: {
+      /*program_id: {
         required: true,
-      },
+      },*/
     },
     messages: {
       examination_name_id: {

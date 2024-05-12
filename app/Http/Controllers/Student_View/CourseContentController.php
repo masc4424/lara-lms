@@ -26,7 +26,7 @@ class CourseContentController extends Controller
   public function content(Request $request, $id)
   {
 
-    $rand_student_id = Course::randCourseStudent(200);
+    $rand_student_id = Course::randCourseStudent($id);
 
 
     $userId = $rand_student_id;
@@ -101,7 +101,9 @@ class CourseContentController extends Controller
             if($content->code =='quiz' || $content->code =='assignment')
             {
 
-              $exam_status = getexaminationStateForStudent($content->media_content);
+
+              $exam_status = getexaminationStateForStudent($content->media_content,$rand_student_id);
+
 
               //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
 
