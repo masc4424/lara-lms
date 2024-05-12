@@ -26,7 +26,7 @@ class CourseContentController extends Controller
   public function content(Request $request, $id)
   {
 
-    $rand_student_id = Course::randCourseStudent(200);
+    $rand_student_id = Course::randCourseStudent($id);
 
 
     $userId = $rand_student_id;

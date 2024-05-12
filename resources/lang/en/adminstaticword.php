@@ -1108,7 +1108,7 @@ return [
     'Selective_exam_paper' => "Selective Exam Paper",
     'Approver_status' => "Approver Status",
 
-    'Sheet'=>'Seat',
+    'Sheet'=>'Sheet',
     'Entry'=>'Entry',
     'Number'=>'Number',
     'Of'=>'Of',
