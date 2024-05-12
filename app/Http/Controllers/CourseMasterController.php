@@ -205,8 +205,8 @@ class CourseMasterController extends Controller
 
 
           $input['l'] = $request->input('Periods_per_week_L');
-          $input['p'] = $request->input('Periods_per_week_T');
-          $input['t'] = $request->input('Periods_per_week_P');
+          $input['t'] = $request->input('Periods_per_week_T');
+          $input['p'] = $request->input('Periods_per_week_P');
 
 
 
@@ -289,8 +289,8 @@ class CourseMasterController extends Controller
           $input['award_id'] = $request->input('award_id');
 
           $input['l'] = $request->input('Periods_per_week_L');
-          $input['p'] = $request->input('Periods_per_week_T');
-          $input['t'] = $request->input('Periods_per_week_P');
+          $input['t'] = $request->input('Periods_per_week_T');
+          $input['p'] = $request->input('Periods_per_week_P');
 
           
           $MstCourse->update($input);

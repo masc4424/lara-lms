@@ -93,6 +93,9 @@ class VenuePrintAttendanceSheetController extends Controller
       ->make(true);
 
       } else {
+        if(!permissionCheck(['print_attendance_sheet', 'All Permission'])){
+          return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
         $this->data['order'] =  0;
 
         return view(view_admin.'.attendance_sheet_print.index',$this->data);

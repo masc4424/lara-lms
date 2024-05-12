@@ -48,9 +48,6 @@ class StudentVenueController extends Controller
    */
   public function index(Request $request)
   {
-    if(!permissionCheck(['course.program.index', 'All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
     if ($request->ajax()) {
       try
       {
@@ -96,6 +93,9 @@ class StudentVenueController extends Controller
         return null;
       }        
     } else {
+      if(!permissionCheck(['student_venue_list', 'All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
       return view(view_admin.'.student_venue.index');
     }
   }

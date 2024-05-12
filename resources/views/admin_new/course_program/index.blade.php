@@ -115,7 +115,7 @@
           <th></th>
           <th>{{ __('adminstaticword.Semester') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Account') }}</th>
-          <th>{{ __('adminstaticword.Terms') }}</th>
+          <th>{{ __('adminstaticword.Semester') }} {{__('Type')}}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

@@ -130,7 +130,7 @@
         </div>
       </div>
       <div class="col-12">
-        @if(permissionCheck(['announcement.save']))
+        @if(permissionCheck(['announcement_create','announcement_update','All Permission']))
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) Save Changes @else Save @endif
         </button>

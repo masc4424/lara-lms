@@ -103,7 +103,7 @@
             @foreach($exam_schedule_details as $exam_schedule_detail)
             <div class="card accordion-item border">
               <h2 class="accordion-header d-flex align-items-center">
-                <i class="ti ti-school-off ti-sm ms-2"></i>
+                <i class="ti ti-circle ti-sm ms-2"></i>
                 <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse{{$exam_schedule_detail['academic_struct_id']}}" aria-expanded="false">{{$exam_schedule_detail['structure_name']}}</button>
                 <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
                   <i class="ti ti-trash"></i>
@@ -137,7 +137,7 @@
             @foreach($final_result as $key=>$dept_name)
             <div class="card accordion-item border">
               <h2 class="accordion-header d-flex align-items-center">
-                <i class="ti ti-school-off ti-sm ms-2"></i>
+                <i class="ti ti-circle ti-sm ms-2"></i>
                 <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace(' ','',$key)}}" aria-expanded="false">{{$key}}</button>
                 <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
                   <i class="ti ti-trash"></i>
@@ -150,7 +150,7 @@
                   @foreach($dept_name as $key1=>$progam_name)
                   <div class="card accordion-item border">
                     <h2 class="accordion-header d-flex align-items-center">
-                      <i class="ti ti-school-off ti-sm ms-2"></i>
+                      <i class="ti ti-circle ti-sm ms-2"></i>
                       <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%'],['','','/','%'],$key1)}}" aria-expanded="true">{{$key1}}</button>
                       <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
                         <i class="ti ti-trash"></i>
@@ -170,7 +170,7 @@
 
                              <div class="card accordion-item border">
                     <h2 class="accordion-header d-flex align-items-center">
-                      <i class="ti ti-school-off ti-sm ms-2"></i>
+                      <i class="ti ti-circle ti-sm ms-2"></i>
                       <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%'],['','','/','%'],$key2)}}" aria-expanded="true">{{$key2}}</button>
                       <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
                         <i class="ti ti-trash"></i>

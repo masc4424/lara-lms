@@ -39,27 +39,18 @@ class VenueController extends Controller
 {
   public function index(Request $request)
   {
-    if(!permissionCheck(['course.program.index', 'All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
     if ($request->ajax()) {
       try
       {
         sleep(1);
-        
           $venue = VenueModel::all();
-          
-
           return DataTables::of($venue)
           ->addIndexColumn()
           ->addColumn('action', function($row){
             $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-
                       <div class="dropdown-menu dropdown-menu-end m-0">
                         <a href="'.route('venue.edit_venue',$row['venue_id']).'" class="dropdown-item change-status" data-action=>'."Edit Venue".'</a>
-                                                
-
                       </div>
                     </div>';
           
@@ -74,6 +65,9 @@ class VenueController extends Controller
         return null;
       }        
     } else {
+      if(!permissionCheck(['venue_list', 'All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
       return view(view_admin.'.venue.index');
     }
   }

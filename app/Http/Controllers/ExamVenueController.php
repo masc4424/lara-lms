@@ -44,53 +44,52 @@ class ExamVenueController extends Controller
 
   public function index(Request $request)
   {
-      if($request->ajax())
+    if($request->ajax())
+    {
+      try
       {
-        try
-        {
-          sleep(1);
-          
-            $result = DB::table('adm_tran_examination_schedule as es')
-            ->select('en.name as exam_name', 'es.schedule_title', 'esd.examination_schedule_details_id', 'c.title as course_name')
-            ->selectRaw('GROUP_CONCAT(v.name) as venue_name')
-            ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
-            ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-            ->join('courses as c', 'c.id', '=', 'esd.courses_id')
-            ->leftJoin('adm_tran_exam_schedule_venue as esv', 'esv.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-            ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'esv.venue_id')
-            ->groupBy('esd.examination_schedule_details_id')
-            ->get();
-            
+        sleep(1);
+        $result = DB::table('adm_tran_examination_schedule as es')
+        ->select('en.name as exam_name', 'es.schedule_title', 'esd.examination_schedule_details_id', 'c.title as course_name')
+        ->selectRaw('GROUP_CONCAT(v.name) as venue_name')
+        ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+        ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->leftJoin('adm_tran_exam_schedule_venue as esv', 'esv.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+        ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'esv.venue_id')
+        ->groupBy('esd.examination_schedule_details_id')
+        ->get();
+        return DataTables::of($result)
+        ->addIndexColumn()
+        ->addColumn('action', function($row){
+          $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
-            return DataTables::of($result)
-            ->addIndexColumn()
-            ->addColumn('action', function($row){
-              $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+                      <a href="'.route("exam_venue.assign_exam_venue",$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."View Venue".'</a>
+                                            
 
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="'.route("exam_venue.assign_exam_venue",$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."View Venue".'</a>
-                                                
-
-                        </div>
-                      </div>';
-            
-              return $btn;
-            })
-            ->rawColumns(['action'])
-            ->make(true);
-
-        }
-        catch(Exception $e)
-        {
-          return null;
-        }
-      } 
-      else
-      {
-        $this->data['title'] = __('adminstaticword.Exam').' '.__('adminstaticword.Venue');
-        return view(view_admin.'.exam_venue.index', $this->data);
+                    </div>
+                  </div>';
+        
+          return $btn;
+        })
+        ->rawColumns(['action'])
+        ->make(true);
       }
+      catch(Exception $e)
+      {
+        return null;
+      }
+    } 
+    else
+    {
+      if(!permissionCheck(['venue_list', 'All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
+      $this->data['title'] = __('adminstaticword.Exam').' '.__('adminstaticword.Venue');
+      return view(view_admin.'.exam_venue.index', $this->data);
+    }
   }
   public function assign_exam_venue(Request $request, $id)
   {
