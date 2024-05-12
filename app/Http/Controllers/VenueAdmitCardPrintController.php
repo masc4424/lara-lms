@@ -82,6 +82,9 @@ class VenueAdmitCardPrintController extends Controller
       } 
       else
       {
+        if(!permissionCheck(['print_admit_card', 'All Permission'])){
+          return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
         $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
         $this->data['title'] = __('adminstaticword.Print').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');

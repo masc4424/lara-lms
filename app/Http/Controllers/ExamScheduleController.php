@@ -33,9 +33,6 @@ class ExamScheduleController extends Controller
    */
   public function index(Request $request)
   {
-    if(!permissionCheck(['course.program.index', 'All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
     if ($request->ajax()) {
       try
       {
@@ -85,6 +82,9 @@ class ExamScheduleController extends Controller
         return null;
       }        
     } else {
+      if(!permissionCheck(['exam_schedule', 'All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
       return view(view_admin.'.exam_schedule.index');
     }
   }
@@ -180,17 +180,10 @@ class ExamScheduleController extends Controller
       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['schedules'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
       $this->data['award_list'] = AwardModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
-
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
-
       $this->data['university_program_list'] = UniversityProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
-
       return view(view_admin.'.exam_schedule.create',$this->data);
     }
   }
@@ -214,23 +207,15 @@ class ExamScheduleController extends Controller
                                         ->where('adm_tran_examination_schedule.examination_schedule_id', $sid)
                                         ->select('adm_tran_examination_schedule.*','exam_name.name as examination_name','term.term_name', 'dt.name as degree')
                                         ->first();
-
-
-      /* ==== Satyajit ==== */
-
-    $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid);
-    $final_result = array();
-
-    foreach($schedule_details_result as $key=>$value)
-    {
-      //dd($value);
-      $final_result[$value->dept_name][$value->program_name][$value->semester][]=$value;
-    }
-    //dd($final_result);
-    $this->data['final_result']=$final_result;
-
-      return view(view_admin.'.exam_schedule.details',$this->data);
-     }
+      $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid);
+      $final_result = array();
+      foreach($schedule_details_result as $key=>$value)
+      {
+        $final_result[$value->dept_name][$value->program_name][$value->semester][]=$value;
+      }
+      $this->data['final_result']=$final_result;
+        return view(view_admin.'.exam_schedule.details',$this->data);
+      }
    }
 
   /**
@@ -264,5 +249,4 @@ class ExamScheduleController extends Controller
       }
     }
   }
-
 }
