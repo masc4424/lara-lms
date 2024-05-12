@@ -151,12 +151,12 @@
                   <div class="card accordion-item border">
                     <h2 class="accordion-header d-flex align-items-center">
                       <i class="ti ti-circle ti-sm ms-2"></i>
-                      <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%'],['','','/','%'],$key1)}}" aria-expanded="true">{{$key1}}</button>
+                      <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%','-','(',')','$','&','^','@','!'],['','','','','','','','','','','',''],$key1)}}" aria-expanded="true">{{$key1}}</button>
                       <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
                         <i class="ti ti-trash"></i>
                       </button>
                     </h2>
-                    <div id="collapse_{{str_replace([' ','.','/','%'],['','','','%'],$key1)}}" class="accordion-collapse collapse" style="">
+                    <div id="collapse_{{str_replace([' ','.','/','%','-','(',')','$','&','^','@','!'],['','','','','','','','','','','',''],$key1)}}" class="accordion-collapse collapse" style="">
 
                       <div class="accordion-body px-2">
 

@@ -103,7 +103,7 @@
             </div>
 
             <div class="col-md-4">
-              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span> </label>
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Semester') }}</label>
               <div class="form-group mb-3">
                 <select id="program_id" name="program_id" class="form-select filter_data select2" data-next-id="academic_struct_id" data-next-url="{{route('ajax.getAcademicStructureByProgram')}}" data-next-value="" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}" >
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
