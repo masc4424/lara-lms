@@ -209,9 +209,13 @@ class ExamScheduleController extends Controller
                                         ->first();
 
 
+                                   
+
+
       /* ==== Satyajit ==== */
 
     $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid);
+
     $final_result = array();
 
     foreach($schedule_details_result as $key=>$value)
