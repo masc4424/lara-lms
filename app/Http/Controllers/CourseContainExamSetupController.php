@@ -2979,7 +2979,11 @@ class CourseContainExamSetupController extends Controller
 
       }
       catch(\Throwable  $e){ 
+
+      	dd($e);
         DB::rollback(); 
+
+
         Session::flash('error',trans('flash.AddErorr'));
         return redirect()->back();
       }

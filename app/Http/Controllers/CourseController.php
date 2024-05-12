@@ -1008,6 +1008,8 @@ class CourseController extends Controller
   public function assign_students_by_section(Request $request, $id, $sid)
   {
 
+
+
     if($request->isMethod('post')) {
       $rule  =  array(
         'course_student_id' => 'required|array',
