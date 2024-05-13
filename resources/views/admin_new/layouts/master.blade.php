@@ -116,6 +116,9 @@ $client_info = App\ClientModel::getPerInfo();
   width: 40px;
   height: auto;
 }
+.pr-g-list .card-datatable.table-responsive {
+    min-height: 751px;
+}
     </style>
     @yield('stylesheets')
   </head>
@@ -140,7 +143,7 @@ $client_info = App\ClientModel::getPerInfo();
             </a>
           </div>
 
-          <div class="menu-inner-shadow"></div>
+          <!-- <div class="menu-inner-shadow"></div> -->
 
           <!-- Left side column. contains the logo and sidebar -->
           @include(view_admin.'.layouts.sidebar')
