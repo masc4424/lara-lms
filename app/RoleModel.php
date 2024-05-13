@@ -147,6 +147,10 @@ class RoleModel extends Model
 		//dd($result);
 		if($result < 1 ){
 			$result = DB::table('adm_trn_academic_structure_user_role')->insertGetId(['user_id' => $param['user_id'], 'role_id' => $param['role_id'],'academic_struct_id' => $param['academic_struct_id']]);
+
+			$result = DB::table('model_has_roles')->insertGetId(['role_id' =>$param['role_id'], 'model_type' =>'App\User' ,'model_id' =>  $param['user_id']]);
+
+
 			return true;
 		}
 		return false;
