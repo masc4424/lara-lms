@@ -37,7 +37,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
       @foreach($templates as $key => $template)
       @if($template->parent_course_template_id == 0)
-      <div class="search-container w-100">
+      <div class="search-container" style="width: 85%;">
         <!-- <i class="ti ti-search ti-md me-2"></i> -->
         <input type="search" id="html5-search-input" class="form-control search-content" placeholder="Search by content" aria-label="Search..." aria-describedby="basic-addon-search31">
       </div>
