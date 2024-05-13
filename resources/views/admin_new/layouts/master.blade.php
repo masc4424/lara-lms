@@ -116,6 +116,9 @@ $client_info = App\ClientModel::getPerInfo();
   width: 40px;
   height: auto;
 }
+.pr-g-list .card-datatable.table-responsive {
+    min-height: 751px;
+}
     </style>
     @yield('stylesheets')
   </head>
