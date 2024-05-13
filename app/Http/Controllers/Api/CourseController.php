@@ -90,7 +90,7 @@ class CourseController extends BaseController
 					'contentType'	=> $content->code,
 					'mimeType' => $mimeType,
 					'content' => ($content->media_content ? $content->media_content : URL::to('/').AWS_PATH_SHOW.'/'.$content->media_path),
-					'examStudentAssignedId' => $examStudentAssignedId,
+					'examStudentAssignedId' => (int)$examStudentAssignedId,
 					'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
 					'contentRemaining' => (int)$content->remaining_time
 				);
