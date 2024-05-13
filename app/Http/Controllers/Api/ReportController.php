@@ -63,7 +63,7 @@ class ReportController extends BaseController
 						'resultStatus' => !empty($reportData['myRank']) && ($reportData['myRank']->pass_marks < $reportData['myRank']->get_marks) ? 'Pass' : 'Fail',
 						'totalDuration' => !empty($reportData['examInfo']) ? (string)(int)$reportData['examInfo']->total_duration : "0",
 						'myDuration' => !empty($reportData['myRank']) ? (string)(int)$reportData['myRank']->my_duration : "0",
-						'myRank' => !empty($reportData['myRank']) ? $reportData['myRank']->student_rank : "0",
+						'myRank' => !empty($reportData['myRank']) ? (int)$reportData['myRank']->student_rank : 0,
 						'myScore' => !empty($reportData['myRank']) ? $reportData['myRank']->get_marks : "0",
 						'highestScore' => !empty($reportData['highestRank']) ? $reportData['highestRank']->get_marks : "0",
 						'totalScore' => !empty($reportData['myRank']) ? $reportData['myRank']->total_marks : "0",
@@ -128,7 +128,7 @@ class ReportController extends BaseController
 						'correctPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->correct_answer*100)/$reportData['overallRecords']->total_number_question))) : "0",
 						'incorrectPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->in_correct_answer*100)/$reportData['overallRecords']->total_number_question))) : "0",
 						'notAttemptedPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->not_attem*100)/$reportData['overallRecords']->total_number_question))) : "0",
-						'accuracyPercentage' => !empty($reportData['overallRecords']) ? (string)(round(round(($reportData['overallRecords']->correct_answer*100)/$attempted))) : "0",
+						'accuracyPercentage' => !empty($reportData['overallRecords']) && $attempted ? (string)(round(round(($reportData['overallRecords']->correct_answer*100)/$attempted))) : "0",
 					];
 				}
 			} 
