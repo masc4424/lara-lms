@@ -174,6 +174,7 @@ class AdminController extends Controller
         }
         elseif(Auth::User()->user_type == 's' || Auth::User()->is_student_view == 'y' )
         {
+           
             $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')

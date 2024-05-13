@@ -666,7 +666,7 @@ class ScheduleExamSetupController extends Controller
       }
       catch(\Throwable  $e){
 
-     
+        dd($e);
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
@@ -3807,7 +3807,7 @@ class ScheduleExamSetupController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+        
 
         
         DB::rollback(); 

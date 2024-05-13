@@ -92,6 +92,9 @@
 
         $rand_student_id = $rand_student_id ? $rand_student_id : Auth::User()->id;
 
+
+       
+
 		$current_datetime = date('Y-m-d H:i:s');
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")

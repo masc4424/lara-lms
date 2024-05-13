@@ -31,14 +31,14 @@ class ScheduleResultTemplateController extends Controller
 										->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
 										->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'mc.mst_courses_id')
 										->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
-										->join('adm_mst_program as p', 'p.program_id', '=', 'es.program_id')
+										->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
 										->leftJoin('adm_schedule_result_template as srt', function ($join) {
 												$join->on('srt.examination_schedule_id', '=', 'es.examination_schedule_id')
 														->on('srt.university_program_id', '=', 'up.university_program_id')
 														->on('srt.program_id', '=', 'p.program_id');
 										})
 										->leftJoin('adm_result_template as rt', 'rt.result_template_id', '=', 'srt.result_template_id')
-										->groupBy('p.program_id');
+										->groupBy('up.university_program_id');
 				return DataTables::of($results)
 					->addIndexColumn()
 					->addColumn('result_template_name', function($row){
