@@ -968,7 +968,7 @@ return [
     'BulkActionUploadeddataMobile'=>'Mobile',
     'BulkActionUploadeddataError'=>'Errors',
 
-    'data_information'=>'Step of LMS',
+    'data_information'=>'Configuration Checklist',
     'Breadcrumbs'=>'Breadcrumbs',
     'Step'=>'Step',
 
@@ -1149,6 +1149,7 @@ return [
     'Periods_per_week'=>'Periods per week',
     'Evaluator'=>'Evaluator',
     'Engagement'=>'Engagement',
-    'Student_Engagement_in_LMS'=>'Student Engagement in LMS'
+    'Student_Engagement_in_LMS'=>'Student Engagement in LMS',
+    'Setup' => 'Setup'
 
 ];
