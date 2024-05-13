@@ -365,17 +365,17 @@ class HomeController extends BaseController
 					}
 
 					$this->data['courseList'][] = [
-							"courses_id" => (string)$val->id,
+							"courses_id" => (int)$val->id,
 							"is_elective_course" => $val->is_elective_course,
 							"course_code" => (string)$val->course_code,
 							"course_title" => (string)$val->title,
 							"program_name" => (string)$val->university_program_name,
 							"semester_name" => (string)$val->program_name,
 							"term_name" => (string)$val->term_name,
-							"total_content" => (string)$val->total_content,
+							"total_content" => (int)$val->total_content,
 							"last_viewed_content" => (string)$val->last_viewed_content,
 							"total_percentage" => (string)$val->total_percentage,
-							"content_read_count" => (string)$val->content_read_count,
+							"content_read_count" => (int)$val->content_read_count,
 							"total_read_performance" => (string)$val->total_read_performance,
 							"total_read_performance_percentage" => (string)$val->total_read_performance_percentage,
 							"preview_image" => $preview_image,
