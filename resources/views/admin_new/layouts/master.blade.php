@@ -129,15 +129,7 @@ $client_info = App\ClientModel::getPerInfo();
           <div class="app-brand demo">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
-
-                @if($client_info->logo_2)
-
-                <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
-
-                @else
-                <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
-
-                @endif
+                <img title="{{ $project_title }}" src="@if($client_info->logomark) {{ url('lms_media/client_logo/'.$client_info->logomark) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
               </span>
               <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
             </a>

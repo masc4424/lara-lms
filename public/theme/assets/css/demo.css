@@ -25,10 +25,6 @@
   height: 24px;
 }
 
-.app-brand-img.demo img {
-  width: 120px;
-}
-
 .app-brand-img.footer img {
   width: 270px;
   mix-blend-mode: multiply;
@@ -269,4 +265,3 @@ li.section-group p {
 .daterangepickr {
   cursor: pointer;
 }
-
