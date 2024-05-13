@@ -358,13 +358,11 @@ class AdminController extends Controller
         {
             $categories[] = Carbon::createFromFormat('Y-m-d',$start_date)->format('d/m');
             $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type',1)->count();
+            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->count();
             $start_date = Carbon::createFromFormat('Y-m-d', $start_date)->addDays(1)->format('Y-m-d');
-
-
         }
         $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type',1)->count();
+            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->count();
         $categories[] = Carbon::createFromFormat('Y-m-d',$end_date)->format('d/m');
 
         $this->data['lineChart'] = array(
