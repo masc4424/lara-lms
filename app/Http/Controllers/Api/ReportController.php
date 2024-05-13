@@ -179,7 +179,7 @@ class ReportController extends BaseController
 						}
 					}
 					$this->data = [
-						'myRank' =>  !empty($reportData['myExamLeaderboard']) ? $reportData['myExamLeaderboard']->student_rank : NULL,
+						'myRank' =>  !empty($reportData['myExamLeaderboard']) ? (int)$reportData['myExamLeaderboard']->student_rank : NULL,
 						'myScore' =>  !empty($reportData['myExamLeaderboard']) ? $reportData['myExamLeaderboard']->weightage : NULL,
 						'examLeaderboardList' => $examLeaderboardLists
 					];
