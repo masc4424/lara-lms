@@ -42,7 +42,7 @@ class ReportModel extends Model
                                     JOIN adm_mst_examination_configuration ec ON ec.examination_configuration_id = ecd.examination_configuration_id
                                     JOIN adm_tran_examination_question AS eq ON eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
                                     JOIN adm_tran_student_examination AS se ON se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
-                                    JOIN users as u on u.id=rd.student_id WHERE rd.examination_id = ".$examId."
+                                    JOIN users as u on u.id=rd.student_id WHERE rd.examination_id = ".$examId." AND u.user_type = 's'
                                     GROUP BY rd.student_id ORDER BY get_marks DESC) 
                                   as t1");
             if(count($rankListQuery))
