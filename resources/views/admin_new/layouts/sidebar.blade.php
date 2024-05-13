@@ -250,7 +250,7 @@
   @if(permissionCheck(['omp.index','routine_schedule','routine','holiday_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['omp','routine','route_schedule','holiday'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
-      <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
+      <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
       <div data-i18n="{{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }}">{{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }}</div>
     </a>
     <ul class="menu-sub">
