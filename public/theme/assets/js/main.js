@@ -1348,9 +1348,11 @@ function loadTimePicker()
   if(timepicker.length>0)
   {
     timepicker.each(function() {
-      $(this).timepicker({
+      $(this).flatpickr({
+        enableTime: true,
+        noCalendar: true,
         orientation: isRtl ? 'r' : 'l',
-        timeFormat: 'h:i A',
+        dateFormat: "h:i K",
       });
     })
   }
