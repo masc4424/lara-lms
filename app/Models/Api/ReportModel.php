@@ -191,7 +191,7 @@ class ReportModel extends Model
         $examLeaderboardQuery = DB::select("SELECT ROW_NUMBER() OVER(ORDER BY t1.weightage desc) student_rank,t1.*
                                             FROM (
                                                 SELECT rd.examination_id,rd.assign_exam_student_id,sum(rd.weightage) as weightage,rd.student_id,
-                                                u.fname,u.mname,u.lname,u.full_name
+                                                u.fname,u.mname,u.lname,u.full_name,u.user_type
                                                 FROM `adm_tran_result_details` as rd
                                                 JOIN adm_mst_examination_configuration_details as ecd on rd.examination_configuration_details_id = ecd.examination_configuration_details_id
                                                 JOIN (
@@ -225,7 +225,7 @@ class ReportModel extends Model
                                             JOIN courses as cou on cou.id = ecd.course_id
                                             JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = cou.mst_courses_id
                                             JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
-                                            WHERE cou.id =".$courseId." AND cou.term_id=".$termId." AND cou.program_id =".$semesterId." AND up.university_program_id = ".$programId."
+                                            WHERE cou.id =".$courseId." AND cou.term_id=".$termId." AND cou.program_id =".$semesterId." AND up.university_program_id = ".$programId." AND t1.user_type = 's'
                                         ORDER BY student_rank");
         if(count($examLeaderboardQuery)>0)
         {
@@ -259,7 +259,9 @@ class ReportModel extends Model
                                             JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t2.exam_configuration_id
                                             JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
                                             JOIN courses as cou on cou.id = ecd.course_id
-                                            WHERE cou.id =".$courseId." and cou.term_id=".$termId." and cou.program_id =".$programId." AND t2.student_id = ".$studentId);
+                                            JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = cou.mst_courses_id
+                                            JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
+                                            WHERE cou.id =".$courseId." and cou.term_id=".$termId." and cou.program_id =".$semesterId." AND up.university_program_id = ".$programId." AND t2.student_id = ".$studentId);
         if(count($myExamLeaderboardQuery)>0)
         {
             $data['myExamLeaderboard'] = $myExamLeaderboardQuery[0];
