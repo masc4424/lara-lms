@@ -140,7 +140,7 @@ $client_info = App\ClientModel::getPerInfo();
             </a>
           </div>
 
-          <div class="menu-inner-shadow"></div>
+          <!-- <div class="menu-inner-shadow"></div> -->
 
           <!-- Left side column. contains the logo and sidebar -->
           @include(view_admin.'.layouts.sidebar')
