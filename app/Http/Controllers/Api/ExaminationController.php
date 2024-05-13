@@ -340,7 +340,7 @@ class ExaminationController extends BaseController
 		try {
 			$validator = Validator::make($request->all(), [
 				'examStudentAssignedId' => 'required',
-				'answerFile' => 'required|mimes:jpg,jpeg,png,heic,pdf,doc|max:5120',
+				'answerFile' => 'required|mimes:jpg,jpeg,png,heic,pdf,doc,docx|max:5120',
 			]);
 			if($validator->fails()) 
 			{
