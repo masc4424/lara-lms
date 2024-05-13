@@ -639,6 +639,7 @@ $client_info = App\ClientModel::getPerInfo();
     <!-- endbuild -->
 
     <!-- Vendors JS -->
+    <script src='{{asset(theme."assets/vendor/libs/block-ui/block-ui.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/apex-charts/apexcharts.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/chartjs/chartjs.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/swiper/swiper.js")}}'></script>

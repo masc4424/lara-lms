@@ -265,3 +265,8 @@ li.section-group p {
 .grid-view .question-container.active {
   display: block;
 }
+
+.daterangepickr {
+  cursor: pointer;
+}
+
