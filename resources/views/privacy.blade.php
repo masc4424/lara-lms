@@ -1,5 +1,5 @@
 @extends('layouts/policy')
-@section('title',  'privacy')
+@section('title',  'Privacy Policy')
 @section('body')
 @section('stylesheets')
 <style>
