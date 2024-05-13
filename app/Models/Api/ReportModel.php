@@ -50,7 +50,7 @@ class ReportModel extends Model
                 $data['totalRank'] = count($rankListQuery);
                 $data['rankLists'] = $rankListQuery;
                 $data['highestRank'] = $rankListQuery[0];
-                $myRankQuery = DB::Select("SELECT t2.* 
+                $myRankQuery = DB::Select("SELECT t2.*, TIMESTAMPDIFF(minute, aes.start_time, aes.end_at) as my_duration  
                                           FROM(
                                             SELECT t1.*,ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
                                             FROM(
@@ -60,10 +60,8 @@ class ReportModel extends Model
                                                 if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
                                                 sum(if(rd.answer_status='c',1,0)) as get_correct,sum(if(rd.answer_status='p',1,0)) as get_pertial_correct,
                                                 sum(if(rd.answer_status in('c','p','i'),1,0)) as attempted,ecd.max_attempt_question as total_question,
-                                                sum(if(rd.answer_status='i',1,0))  as get_incorrect,ecd.pass_marks,rd.examination_configuration_details_id,rd.examination_id,
-                                                TIMESTAMPDIFF(minute, aes.start_time, aes.end_at) as my_duration
+                                                sum(if(rd.answer_status='i',1,0))  as get_incorrect,ecd.pass_marks,rd.examination_configuration_details_id,rd.examination_id
                                                 FROM `adm_tran_result_details` AS rd
-                                                JOIN adm_tran_assign_exam_student as aes on aes.examination_id = rd.examination_id
                                                 JOIN adm_mst_examination_configuration_details AS ecd ON ecd.examination_configuration_details_id = rd.examination_configuration_details_id
                                                 JOIN adm_mst_examination_configuration ec ON ec.examination_configuration_id = ecd.examination_configuration_id
                                                 JOIN adm_tran_examination_question AS eq ON eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
@@ -72,7 +70,9 @@ class ReportModel extends Model
                                                 WHERE rd.examination_id = ".$examId."
                                                 GROUP BY rd.student_id ORDER BY get_marks DESC)
                                             as t1) 
-                                          as t2 where t2.id =".$studentId
+                                          as t2 
+                                          JOIN adm_tran_assign_exam_student as aes on aes.examination_id = t2.examination_id
+                                          where t2.id =".$studentId
 
                 );
                 if(count($myRankQuery))

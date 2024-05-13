@@ -202,10 +202,10 @@ $met = App\Setting::first();
                 </div>
                 <div class="col-1 border-righti-left"></div>
                 <div class="col-7">
-                  <small>By logging in, you agree to arivoo's <a href="https://arivoo.in/terms-of-use/" class="text-light text-decoration-underline">
+                  <small>By logging in, you agree to arivoo's <a href="{{route('terms_of_use')}}" class="text-light text-decoration-underline">
                             Terms of Use
                         </a> &
-                        <a href="https://arivoo.in/privacy/" class="text-light text-decoration-underline">
+                        <a href="{{route('privacy')}}" class="text-light text-decoration-underline">
                             Privacy Policy
                         </a></small>
                 </div>
