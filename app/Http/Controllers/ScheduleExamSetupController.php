@@ -224,7 +224,7 @@ class ScheduleExamSetupController extends Controller
 
                 $btn = '';
 
-                $btn = ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+                $btn = ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
                 
                 return $btn;
               })
@@ -1496,6 +1496,8 @@ class ScheduleExamSetupController extends Controller
   /* Assign Teacher to exam */
   public function assignTeacherExam(Request $request,$examination_id)
   {
+
+   
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
     $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
     $this->data['teacher_info'] = AssignExamTeacherModel::getPreExamAssignedUserCount($examination_id);
