@@ -625,7 +625,7 @@ class ExaminationModel extends Model
 						$not_attempt_percentage = ($examInfo->max_attempt_question - $my_rank->attempted)*100/$examInfo->max_attempt_question;
 
 						$data = [
-							'myRank' => $my_rank->student_rank,
+							'myRank' => (int)$my_rank->student_rank,
 							'highestRank' => (string)count($rankListQuery),
 							'myScore' => $my_rank->get_marks,
 							'totalScore' => $my_rank->total_marks,
