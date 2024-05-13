@@ -41,6 +41,25 @@
   </div>
 </div>
 
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="form-group mb-3">
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Code') }}  <span class="text-danger">*</span></label>
+      <input type="text" id="code" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.code') }}" name="code" @if(!empty($row->code)) value="{{$row->code}}" @endif />
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="form-group mb-3">
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Duration') }}  <span class="text-danger">*</span></label>
+      <input type="text" id="duration" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Duration') }}" name="duration" @if(!empty($row->duration)) value="{{$row->duration}}" @endif />
+    </div>
+  </div>
+</div>
+
+
+
 <div class="row">
   <div class="col mb-3">
     <label for="account" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</label>

@@ -53,7 +53,7 @@ class UniversityProgramController extends Controller
                                 {
                                   $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
                                 }
-                                $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name']);
+                                $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','adm_mst_university_program.duration']);
 
                   //dd($programs->get());
         return DataTables::of($programs)
@@ -129,7 +129,7 @@ class UniversityProgramController extends Controller
         {
           $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
         }
-        $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name']);
+        $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','adm_mst_university_program.duration']);
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -174,6 +174,8 @@ class UniversityProgramController extends Controller
         'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
         'award_id' => 'required',
+        'code' => 'required',
+        'duration' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -191,7 +193,9 @@ class UniversityProgramController extends Controller
             'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
-            'created_by'  => Auth::User()->id
+            'created_by'  => Auth::User()->id,
+            'code'  => $request->code,
+            'duration'  => $request->duration
           );
           if($setting->number_of_specialization_course)
           {
@@ -252,6 +256,8 @@ class UniversityProgramController extends Controller
         'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
         'award_id' => 'required',
+        'code' => 'required',
+        'duration' => 'required'
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -270,7 +276,9 @@ class UniversityProgramController extends Controller
             'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
-            'updated_by'  => Auth::User()->id
+            'updated_by'  => Auth::User()->id,
+            'code'  => $request->code,
+            'duration'  => $request->duration
           );
           if($setting->number_of_specialization_course)
           {
