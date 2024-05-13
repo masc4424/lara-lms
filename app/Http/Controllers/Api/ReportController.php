@@ -286,7 +286,7 @@ class ReportController extends BaseController
 				if($reportData)
 				{
 					$attendanceLists = [];
-					if($reportData['attendanceLists'])
+					if(isset($reportData['attendanceLists']) && $reportData['attendanceLists'])
 					{
 						foreach($reportData['attendanceLists'] as $attendance)
 						{
