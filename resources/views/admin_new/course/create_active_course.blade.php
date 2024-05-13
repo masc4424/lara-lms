@@ -60,7 +60,7 @@
           <th>{{ __('adminstaticword.SlNo') }}</th>
       
           <th>{{ __('adminstaticword.Semester') }}</th>
-          <th>{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Courses') }}</th>
+          <th>{{ __('adminstaticword.Assigned') }} {{ __('adminstaticword.Courses') }}</th>
   
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
