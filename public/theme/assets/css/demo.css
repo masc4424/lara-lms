@@ -265,3 +265,9 @@ li.section-group p {
 .daterangepickr {
   cursor: pointer;
 }
+
+.jstree-anchor, .jstree-anchor:link, .jstree-anchor:visited, .jstree-anchor:hover, .jstree-anchor:active {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  width: 100%;
+}
