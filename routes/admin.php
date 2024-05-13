@@ -99,7 +99,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
         /*Client*/
-        Route::prefix('data_information')->group(function (){
+        Route::prefix('configuration-checklist')->group(function (){
             Route::get('/','DataInformationController@index')->name('data_information.index');
           
         });
