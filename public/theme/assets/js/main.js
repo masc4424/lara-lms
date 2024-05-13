@@ -1313,7 +1313,7 @@ function loadDateRangePicker()
       $(this).daterangepicker({
         opens: isRtl ? 'left' : 'right',
         "dateLimit": {
-          "day": 14
+          "day": 30
         },
         locale: {
           format: 'DD-M-YYYY',
@@ -1322,7 +1322,21 @@ function loadDateRangePicker()
         ranges: {
           'Last 7 Days': [moment().subtract(6, 'days'), moment()],
           'Last 14 Days': [moment().subtract(13, 'days'), moment()],
-       }
+          'This Month': [moment().startOf('month'), moment().endOf('month')],
+          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+        }
+      }).on('change', function(ev) {
+        $('.card-daterangepickr').block({
+          message: '<div class="spinner-border text-white" role="status"></div>',
+          timeout: 1000,
+          css: {
+            backgroundColor: 'transparent',
+            border: '0'
+          },
+          overlayCSS: {
+            opacity: 0.5
+          }
+        });
       });
     })
   }
