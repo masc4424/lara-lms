@@ -158,7 +158,7 @@ use Carbon\Carbon;
     @if(permissionCheck(['dashboard_student_engagement','All Permission']))
     <!-- Line Chart -->
     <div class="col-12 mt-3">
-      <div class="card">
+      <div class="card card-daterangepickr">
         <div class="card-header d-flex justify-content-between">
           <div>
             <h5 class="card-title mb-0">{{ __('adminstaticword.Student_Engagement_in_LMS') }}</h5>
@@ -243,10 +243,10 @@ use Carbon\Carbon;
           <thead>
             <tr>
               <th>{{ __('adminstaticword.Title') }}</th>
-              <th>{{ __('adminstaticword.CreatedBy') }}</th>
-              <th>Program</th>
-              <th>Course</th>
-              <th>Section</th>
+              <!-- <th>{{ __('adminstaticword.CreatedBy') }}</th> -->
+              <th>{{ __('adminstaticword.Program') }}</th>
+              <th>{{ __('adminstaticword.Course') }}</th>
+              <th>{{ __('adminstaticword.Section') }}</th>
               <th>{{ __('adminstaticword.Status') }}</th>
               <th>{{ __('adminstaticword.Action') }}</th>
             </tr>
@@ -256,18 +256,14 @@ use Carbon\Carbon;
             @foreach($announcement_list as $key=>$value)
             <tr>
               <td>{{$value->name}}</td>
-              <td>
+              <!-- <td>
               <div>{{$value->created_by}}</div>
               <small class="text-muted">Publish on 
-
-
               @if($value->publish_on)
-
               {{Carbon::createFromFormat('Y-m-d',$value->publish_on)->format('d-M-Y');}}
               @endif
-
               </small>
-              </td>
+              </td> -->
               <td>{{$value->p_name}}</td>
               <td>{{$value->c_title}}</td>
               <td>{{$value->section_name}}</td>
@@ -285,16 +281,11 @@ use Carbon\Carbon;
                 <div class="d-inline-block"> 
                   <a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown"><i class="text-primary ti ti-dots-vertical"></i></a> 
                   <div class="dropdown-menu dropdown-menu-end m-0"> 
+                    <a class="dropdown-item change-status" href="{{route('announcement.update',$value->announcements_id)}}">Edit</a>
+                    <div class="dropdown-divider"></div>
                     <a class="dropdown-item change-status" href="{{route('announcement.view',$value->announcements_id)}}">View</a>
-                      <div class="dropdown-divider"></div>
-
-                    <a  href="javascript:;" class="dropdown-item change-status status_dd_{{$value->announcements_id}}" data-id="{{$value->announcements_id}}" data-action="{{ route('announcement.change_status') }}" inverse-status="{{ ($value->is_active=='n' ? 'y' : 'n') }}">{{ ($value->is_active=='n' ? "Active" : "Inactive") }}</a>
-
-                        <div class="dropdown-divider"></div> 
-
-                    <a class="dropdown-item change-status" href="{{route('announcement.update',$value->announcements_id)}}">
-                      Edit
-                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="javascript:;" class="dropdown-item change-status status_dd_{{$value->announcements_id}}" data-id="{{$value->announcements_id}}" data-action="{{ route('announcement.change_status') }}" inverse-status="{{ ($value->is_active=='n' ? 'y' : 'n') }}">{{ ($value->is_active=='n' ? "Active" : "Inactive") }}</a>
                   </div> 
                 </div>
 

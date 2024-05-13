@@ -105,7 +105,7 @@ class HolidayController extends Controller
     if($request->isMethod('post')) {
 
       $rule  =  array(
-        'term_name' => 'required',
+        //'term_name' => 'required',
         'holy_type_id' => 'required',
         'start_date' => 'required',
         'end_date' => 'required',
@@ -156,7 +156,7 @@ class HolidayController extends Controller
     }
     if($request->isMethod('post')) {
       $rule  =  array(
-        'term_name' => 'required',
+       // 'term_name' => 'required',
         'holy_type_id' => 'required',
         'start_date' => 'required',
         'end_date' => 'required',
