@@ -1211,6 +1211,7 @@ class UserController extends Controller
 
   public function switchRoleAccount(Request $request)
   {
+
     $id = Auth::user()->id;
     $user_type = Auth::user()->user_type;
 
