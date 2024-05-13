@@ -43,7 +43,7 @@ class ReportController extends BaseController
 				$studentId = Auth::user()->id;
 				$examId = $request->examId;
 				$reportData = ReportModel::getExaminationReport($examId,$studentId);
-				if($reportData)
+				if($reportData && isset($reportData['myRank']))
 				{
 					$rankLists = [];
 					if(!empty($reportData['rankLists']))
