@@ -305,7 +305,7 @@ class ReportModel extends Model
                                             LEFT JOIN adm_tran_course_content as cc on cc.course_content_id = cscs.course_content_id
                                             LEFT JOIN adm_tran_course_student_performance as csp on csp.course_structure_content_session_id = cscs.course_structure_content_session_id and cs.user_id = csp.student_id
                                             WHERE c.term_id=".$termId." and c.program_id=".$semesterId." and up.university_program_id = ".$programId." and cc.course_content_id is not null and cs.`user_id` = ".$studentId."
-                                            GROUP by cs.course_student_id
+                                            GROUP BY cs.course_student_id
                                         ) as t1
                                         LEFT JOIN (
                                             SELECT e.exam_type,e.examination_id,e.examination_name_id,ecd.course_id,aes.student_id,aes.start_time,aes.end_at
@@ -315,7 +315,7 @@ class ReportModel extends Model
                                             JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id and ecd.course_id is not null
                                             JOIN adm_tran_assign_exam_student as aes on aes.examination_id = e.examination_id
                                         ) as t2 on t1.course_id = t2.course_id  and t1.user_id = t2.student_id
-                                    ) as t3 where t3.course_id is not null and t3.user_id is not null GROUP by t3.user_id,t3.exam_type,t3.course_id");
+                                    ) as t3 where t3.course_id is not null and t3.user_id is not null GROUP BY t3.user_id,t3.course_id");
         if(count($termReportQuery)>0)
         {
             $data['termReportLists'] = $termReportQuery;
