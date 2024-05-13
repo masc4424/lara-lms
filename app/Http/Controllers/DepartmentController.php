@@ -23,6 +23,7 @@ use App\AcademicStructModel;
 use App\DegreeTypeModel;
 use App\SpecializationModel;
 use App\Setting;
+use App\UniversityProgramModel;
 use App\Models\UniversityProgramCourseModel;
 
 
@@ -77,6 +78,7 @@ class DepartmentController extends Controller
         }
         $sql = 'SELECT
                 up.university_program_id
+                ,up.name as up_name
                 ,upc.university_program_course_id
                 ,upc.mst_courses_id
                 ,c.name as course_name
@@ -104,6 +106,7 @@ class DepartmentController extends Controller
 
         $this->data['course_list'] = $result_set;
         $this->data['program_id'] = $program_id;
+        $this->data['program_name'] = $result[0]->up_name;
       }
       catch(Exception $e)
       {
