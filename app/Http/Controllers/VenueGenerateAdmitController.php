@@ -139,11 +139,15 @@ class VenueGenerateAdmitController extends Controller
       else
       {
 
+
+
         $this->data['section_details'] = DB::table('adm_tran_schedule_admit_card AS sac')
         ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'sac.examination_schedule_id')
         ->select('es.schedule_title')
-        ->where('sac.schedule_admit_card_id', '=', $id)
+        ->where('sac.examination_schedule_id', '=', $id)
         ->first();
+
+        //dd($this->data['section_details']);
         
         $this->data['id'] = $id;
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');

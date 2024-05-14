@@ -103,7 +103,7 @@
                 <div class="col-md-12 col-xl-12">
                   <div class="card shadow-none bg-transparent border mb-3">
                     <div class="card-body">
-                      
+                      {{-- 
                       <h5 class="card-title">How do you prefer to assign student to the user ? </h5>
                       <div class="form-group mb-3" id="exam_config_type_container">
                         <div class="form-check form-check-inline">
@@ -115,7 +115,7 @@
                           <label class="form-check-label" for="inlineRadio2">Automatic</label>
                         </div>
                       </div> 
-
+                      !--}}
 
                       <form id="exam_configuration_form" method="post" action="{{route('schedule_exam_setup.assignExamTeacherStudent',$per_info->examination_id)}}">
                       {{csrf_field()}}
@@ -124,7 +124,9 @@
                             <thead>
                               <tr>
                                 <th>User Name</th>
-                                 <th>No. OF STUDENT</th>
+
+
+                                 <!-- <th>No. OF STUDENT</th> -->
                                 <!--<th>Action</th> -->
                               </tr>
                             </thead>
@@ -137,7 +139,9 @@
                                   <strong>Email:</strong> <small>{{$value->email}}</small>  <br>
                                   <strong>Role:</strong> <small>{{$value->role_name}}</small>
                                 </td>
+                                <!--
                                 <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75"></td>
+                              -->
                                 {{--<td>
                                   <div class="dropdown">
                                     <a href="javascript:void(0);" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
