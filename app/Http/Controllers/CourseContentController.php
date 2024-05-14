@@ -65,7 +65,7 @@ class CourseContentController extends Controller
           else
           {
             $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('course.view_content',[$id,$content->course_structure_content_session_id]);
-            $target = '"target="_blank"';
+            $target = 'target="_blank"';
           }
           
           $html .= '<div class="card accordion-item border">
