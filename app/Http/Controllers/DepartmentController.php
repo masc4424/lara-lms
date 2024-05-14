@@ -106,7 +106,16 @@ class DepartmentController extends Controller
 
         $this->data['course_list'] = $result_set;
         $this->data['program_id'] = $program_id;
-        $this->data['program_name'] = $result[0]->up_name;
+
+        if(isset($result[0]->up_name) && $result[0]->up_name!="")
+        {
+          $this->data['program_name'] = $result[0]->up_name;
+        }
+        else
+        {
+          $this->data['program_name'] = '';
+        }
+        
       }
       catch(Exception $e)
       {
