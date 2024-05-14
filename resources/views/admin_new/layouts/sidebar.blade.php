@@ -421,13 +421,7 @@
           <div data-i18n="Exam">Post-Examination</div>
         </a>
         <ul class="menu-sub">
-          @if(permissionCheck(['attendance_sheet_entry','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment(['schedule-exam-setup-attendance'],1) }}">
-            <a href=" {{route('schedule_exam_setup.attendance')}} " class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Entry') }} </div>
-            </a>
-          </li>
-          @endif
+
           @if(permissionCheck(['assign_evaluator','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['schedule-exam-paper-allotment'],1) }}">
             <a href=" {{route('schedule_exam_setup.exampaperallotment')}} " class="menu-link">
@@ -437,6 +431,15 @@
             </a>
           </li>
           @endif
+          
+          @if(permissionCheck(['attendance_sheet_entry','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['schedule-exam-setup-attendance'],1) }}">
+            <a href=" {{route('schedule_exam_setup.attendance')}} " class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Entry') }} </div>
+            </a>
+          </li>
+          @endif
+          
           @if(permissionCheck(['upload_answer_sheet','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['exam-foil-list','present-student'],2) }}">
             <a href="{{route('schedule_exam_setup.examFoilList')}}" class="menu-link">
