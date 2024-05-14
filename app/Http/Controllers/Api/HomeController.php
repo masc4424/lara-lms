@@ -376,8 +376,8 @@ class HomeController extends BaseController
 							"last_viewed_content" => (string)$val->last_viewed_content,
 							"total_percentage" => (string)$val->total_percentage,
 							"content_read_count" => (int)$val->content_read_count,
-							"total_read_performance" => (string)$val->total_read_performance,
-							"total_read_performance_percentage" => (string)$val->total_read_performance_percentage,
+							"total_read_performance" => (($val->total_read_performance) ? (string)$val->total_read_performance : NULL),
+							"total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
 							"preview_image" => $preview_image,
 							"teacherDetails" => $teacherDetails
 							
