@@ -98,6 +98,8 @@ class CourseContentController extends Controller
 
               $exam_status = getexaminationStateForStudent($content->media_content);
 
+          
+
               //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
 
                 if($exam_status->exam_scheduled_status == 'yet_to_start'){
