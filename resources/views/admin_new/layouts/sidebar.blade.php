@@ -422,15 +422,7 @@
         </a>
         <ul class="menu-sub">
 
-          @if(permissionCheck(['assign_evaluator','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment(['schedule-exam-paper-allotment'],1) }}">
-            <a href=" {{route('schedule_exam_setup.exampaperallotment')}} " class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Evaluator') }}">
-                {{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Evaluator') }}
-              </div>
-            </a>
-          </li>
-          @endif
+          
           
           @if(permissionCheck(['attendance_sheet_entry','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['schedule-exam-setup-attendance'],1) }}">
@@ -447,6 +439,18 @@
             </a>
           </li>
           @endif
+
+          @if(permissionCheck(['assign_evaluator','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['schedule-exam-paper-allotment'],1) }}">
+            <a href=" {{route('schedule_exam_setup.exampaperallotment')}} " class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Evaluator') }}">
+                {{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Evaluator') }}
+              </div>
+            </a>
+          </li>
+          @endif
+
+          
           @if(permissionCheck(['evaluation','All Permission']))
           <li class="menu-item {{ Nav::isRoute('examination.evaluation') }} {{ Nav::isRoute('examination.evaluation_details') }}">
             <a href="{{route('examination.evaluation')}}" class="menu-link">
