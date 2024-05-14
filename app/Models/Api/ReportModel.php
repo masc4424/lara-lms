@@ -330,16 +330,21 @@ class ReportModel extends Model
                                     sum(t1.prasent) as prasent,sum(t1.absent) as absent,sum(t1.no_mark) as no_mark
                                     FROM
                                     (
-                                        SELECT r.routine_id,c.title,c.course_code,c.id,sa.attendence_type,
+                                        SELECT r.routine_id,t.title,t.course_code,t.id,sa.attendence_type,
                                         IF(COALESCE(sa.attendence_type) = 1,1,0) prasent,
                                         IF(COALESCE(sa.attendence_type) = 0,1,0) absent,
                                         IF(sa.attendence_type,0,1) no_mark,r.date
                                         FROM `adm_tran_routine` as r
-                                        JOIN courses as c on c.id=r.course_id
-                                        JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = c.mst_courses_id
+                                        JOIN (
+                                            SELECT c.* FROM
+                                            courses as c
+                                            JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = c.id GROUP BY c.id
+                                        ) as t
+                                        ON t.id = r.course_id
+                                        JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = t.mst_courses_id
                                         JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
                                         LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id AND sa.student_id = '.$studentId.'
-                                        WHERE NOW() >= r.`date` and up.university_program_id = '.$programId.' and c.program_id = '.$semesterId.' and c.term_id = '.$termId.'
+                                        WHERE NOW() >= r.`date` AND t.is_active = "y" AND up.university_program_id = '.$programId.' AND t.program_id = '.$semesterId.' AND t.term_id = '.$termId.'
                                     ) as t1
                                     GROUP BY t1.id');
         if(count($attendanceQuery)>0)
@@ -354,11 +359,16 @@ class ReportModel extends Model
                                                 IF(COALESCE(sa.attendence_type) = 0,1,0) absent,
                                                 IF(sa.attendence_type,0,1) no_mark,r.date
                                                 FROM `adm_tran_routine` as r
-                                                JOIN courses as c on c.id=r.course_id
+                                                JOIN (
+                                                    SELECT c.* FROM
+                                                    courses as c
+                                                    JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = c.id GROUP BY c.id
+                                                ) as c
+                                                ON c.id = r.course_id
                                                 JOIN adm_mst_university_program_course as upc ON upc.mst_courses_id = c.mst_courses_id
                                                 JOIN adm_mst_university_program as up ON up.university_program_id = upc.university_program_id
                                                 LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id AND sa.student_id = '.$studentId.'
-                                                WHERE NOW() >= r.`date` and up.university_program_id = '.$programId.' and c.program_id = '.$semesterId.' and c.term_id = '.$termId.'
+                                                WHERE NOW() >= r.`date` AND c.is_active = "y" AND up.university_program_id = '.$programId.' AND c.program_id = '.$semesterId.' AND c.term_id = '.$termId.'
                                             ) as t1');
         if(count($overallAttendanceQuery)>0)
         {
