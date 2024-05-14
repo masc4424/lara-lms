@@ -35,8 +35,8 @@ class ExamEnrolmentController extends Controller
         if ($request->ajax()) 
         { 
             $scheduleData = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id');
-            $scheduleData = $scheduleData->join('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id');
-            $scheduleData = $scheduleData->select('adm_tran_examination_schedule.*', 'term.term_name', 'dt.name as degree')->where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)->get();
+            
+            $scheduleData = $scheduleData->select('adm_tran_examination_schedule.*', 'term.term_name')->selectRaw('"B.Tech" as degree')->where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)->get();
             //dd($scheduleData);
 
             return DataTables::of($scheduleData)
