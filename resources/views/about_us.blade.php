@@ -56,17 +56,6 @@
 
 
                 <div data-custom-class="body">
-                  <div>
-                      <strong>
-                        <span style="font-size: 26px;">
-                          <span data-custom-class="title">
-                            <bdt class="block-component"></bdt>
-                            <bdt class="question">ABOUT US</bdt>
-                            <bdt class="statement-end-if-in-editor"></bdt>
-                          </span>
-                        </span>
-                      </strong>
-                    </div>
 
                   <p style="color: rgb(89, 89, 89); font-size: 15px;">Welcome to Arivoo LMS, a product of Adamas Tech Consulting Private Limited,  a leading provider of education technology solutions. We're committed to revolutionizing education management and creating a future where learning is accessible to all.</p>
 
