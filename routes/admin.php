@@ -699,6 +699,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/update/{id}/{pid}','CourseAnnouncementController@update')->name('course.update_announcement');
                 Route::any('/delete/{id}/{pid}','CourseAnnouncementController@delete')->name('course.delete_announcement');
                 Route::post('/change-status','CourseAnnouncementController@change_status')->name('course.announcement_change_status');
+
+                 Route::any('/download-file/{id}','CourseAnnouncementController@download_file')->name('course.announcement_download_pdf_file');
+                
             });
             
             Route::prefix('sections')->group(function (){
@@ -1302,3 +1305,4 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 Route::any('/privacy','PrivacyController@privacy_policy')->name('privacy');
 Route::any('/terms-of-use','PrivacyController@terms_of_use')->name('terms_of_use');
+Route::any('/about_us','PrivacyController@about_us')->name('about_us');

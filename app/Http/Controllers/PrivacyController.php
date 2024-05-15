@@ -30,4 +30,8 @@ class PrivacyController extends Controller
 	{
 		return view('terms_of_use');
 	}
+	public function about_us()
+	{
+		return view('about_us');
+	}
 }
