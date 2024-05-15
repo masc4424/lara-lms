@@ -325,5 +325,18 @@ class CourseAnnouncementController extends Controller
           }
       }
     }
-  }     
+  }
+  public function download_file(Request $request, $id)
+  {
+    $row = AnnouncementModel::findOrFail($id);
+    $this->data['row'] = $row;
+  
+    if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
+      $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
+
+    
+      //return \Response::download($filepath,$row->announcement_file,$headers);
+      return \Response::download($filepath,$row->announcement_file);
+    }
+  }    
 }
