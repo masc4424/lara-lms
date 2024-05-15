@@ -47,13 +47,15 @@ class VenueController extends Controller
           return DataTables::of($venue)
           ->addIndexColumn()
           ->addColumn('action', function($row){
+            $btn = '';
+            if(permissionCheck(['venue_update','venue_delete','All Permission'])) {
             $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">
                         <a href="'.route('venue.edit_venue',$row['venue_id']).'" class="dropdown-item change-status" data-action=>'."Edit Venue".'</a>
                       </div>
                     </div>';
-          
+            }
             return $btn;
           })
           ->rawColumns(['action'])
@@ -74,6 +76,9 @@ class VenueController extends Controller
 
   public function add_venue(Request $request)
   {
+    if(!permissionCheck(['venue_create', 'All Permission'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     if($request->isMethod('post')) {
         $data = [
           'venue_name' => 'required',
@@ -159,6 +164,9 @@ class VenueController extends Controller
 
   public function edit_venue(Request $request ,$id )
   {
+    if(!permissionCheck(['venue_update', 'All Permission'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     if($request->isMethod('post')) {
         //dd($id);
         $adm_tran_venue = VenueModel::where('venue_id', $id)->first();
