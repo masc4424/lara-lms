@@ -737,7 +737,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
         
         /* Batch Management */
-        Route::prefix('batch')->group(function (){
+        Route::prefix('batch_copy')->group(function (){
             Route::any('/', 'BatchController@index')->name('batch.index');
             Route::any('/create','BatchController@create')->name('batch.create');
             Route::post('/store','BatchController@store')->name('batch.store');

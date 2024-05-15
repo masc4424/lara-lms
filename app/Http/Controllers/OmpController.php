@@ -66,12 +66,13 @@ class OmpController extends Controller
                       <div class="dropdown-divider"></div>';
                     $btn .=  '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->omp_details_id.'" data-action="'.route('omp.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                       <div class="dropdown-divider"></div>';
-
+                      if(permissionCheck(['omp_delete','All Permission']))
+                      {
                       $btn .= '<form class="form-delete" id="form_delete_'.$row->omp_details_id.'" data-title="'.$row->name.'" action="'.route("omp.delete",$row->omp_details_id).'" method="post">
                       '.csrf_field().'
                       <button type="submit" class="dropdown-item text-danger">Delete</button>
                       </form>';
-                      
+                      }
                     $btn .= '</div>
                     </div>';
                     $btn.= '<a href="'.route('omp.update', $row->omp_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';

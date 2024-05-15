@@ -25,18 +25,11 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Venue')}} {{__('adminstaticword.Foil')}}</h5>
-      
-        @if(!permissionCheck(['exam.schedule.create','All Permission']))
-
-
+        @if(permissionCheck(['generate_venue_foil','All Permission']))
         <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('venue_foil.generate_foil_no')}}" data-title="{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}">
         <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}
         </a>
-
-
-       
         @endif
-      
     </div>
   </div>
 </div>
@@ -96,7 +89,7 @@
 
 <div class="card">
   <div class="card-datatable table-responsive">
-    <table class="datatables-ajax table">
+    <table class="datatables-ajax dataTable table">
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
