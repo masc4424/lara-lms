@@ -340,29 +340,26 @@ $(function () {
   });
 
   async function initDataList(groupId='', clientId='', structId='')
-{
-
-  if((groupId!='' && clientId!='')){
-    var ajaxUrl = APP_URL+"/academic-structure?group_id="+groupId+"&client_id="+clientId+"&struct_id="+structId;
-  }else{
-    var ajaxUrl = APP_URL+"/academic-structure";
+  {
+    if((groupId!='' && clientId!='')){
+      var ajaxUrl = accountURL+"?group_id="+groupId+"&client_id="+clientId+"&struct_id="+structId;
+    }else{
+      var ajaxUrl = accountURL;
+    }
+    return new Promise(function(resolve, reject) {
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"get",
+        url: ajaxUrl,
+        success:function(data){
+          resolve(data.html);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          Swal.fire({title: 'Error!', text: errorThrown, icon: 'warning', confirmButtonText: 'Ok'})
+        }
+      });
+    }); 
   }
-  
-  return new Promise(function(resolve, reject) {
-    $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"get",
-      url: ajaxUrl,
-      success:function(data){
-        resolve(data.html);
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        Swal.fire({title: 'Error!', text: errorThrown, icon: 'warning', confirmButtonText: 'Ok'})
-      }
-    });
-  }); 
-}
-
 });

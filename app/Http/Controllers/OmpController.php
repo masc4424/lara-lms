@@ -39,15 +39,7 @@ class OmpController extends Controller
   */
   public function index(Request $request)
   {
-
-    if(!permissionCheck(['omp.index','All Permission']))
-    {
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
-    
-
     if ($request->ajax()) {
-
       try
       {
         sleep(1);
@@ -93,8 +85,11 @@ class OmpController extends Controller
       {
         return true;
       }  
-    } 
-    else {
+    } else {
+      if(!permissionCheck(['omp.index','All Permission']))
+      {
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
       $this->data['title'] = __('adminstaticword.OMP');
       return view(view_admin.'.omp.index',$this->data);
     } 
@@ -102,6 +97,10 @@ class OmpController extends Controller
 
   public function create(Request $request)
   {
+    if(!permissionCheck(['omp.create','All Permission']))
+    {
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     if($request->isMethod('post')) {
 
       $rule  =  array(
@@ -148,17 +147,12 @@ class OmpController extends Controller
       }
     } else {
       $this->data['omp_list'] = OMPModel::orderBy("name")->get();
-      
       $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.OMP');
       $this->data['parent_title'] = __('adminstaticword.OMP');
       $this->data['route_list'] = route('omp.index');
       return view(view_admin.'.omp.form',$this->data);
     }
   }
-
-
-
-
 
   public function update(Request $request,$id)
   {
@@ -219,7 +213,6 @@ class OmpController extends Controller
   }
 
 
-
   public function view(Request $request, $id)
   {
     $this->data['id'] = $id;
@@ -237,6 +230,9 @@ class OmpController extends Controller
 
   public function delete(Request $request, $id) 
   {
+    if(!permissionCheck(['omp_delete','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) 
     {
       DB::beginTransaction();
