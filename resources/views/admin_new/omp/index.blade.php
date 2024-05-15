@@ -44,22 +44,15 @@
         </select> -->
       </div>
       <div class="create-button d-none">
-
         @if(permissionCheck(['omp.create']))
         <a href="{{route('omp.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('omp.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.OMP') }}">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.OMP") }}
         </a>
         @endif
-
-        
       </div>
     </div>
   </div>
 </div>
-
-
-
-
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('omp.index')}}" data-page="{{__('adminstaticword.O.M.P')}} {{__('adminstaticword.details')}}">
     <table class="datatables-ajax table">
@@ -78,7 +71,6 @@
   </div>
 </div>
 @endsection
-
 @section('scripts')
 <script src='{{asset(theme."assets/page/omp.js?v=".time())}}'></script>
 @endsection

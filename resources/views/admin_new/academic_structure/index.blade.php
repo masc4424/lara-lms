@@ -66,7 +66,6 @@
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Account") }}
       </a>
       @endif
-
     </div>
   </div>
 </div>
@@ -88,67 +87,10 @@
     </table>
   </div>
 </div>--}}
-
-
 @endsection
-
 @section('scripts')
-<!-- <script>
-var page = $('.card-datatable').data('page'),
-    ajaxUrl = $('.card-datatable').data('ajax-url');
-var config_2 = {
-  url: ajaxUrl,
-  language: {
-    searchPlaceholder: "Search "+page.toLowerCase()+" here",
-  },
-  columns: [
-    {data: 'academic_group_id', width: '5%'},
-    {data: 'name', name: 'name', width: '50%'},
-    {data: 'is_active', name: 'is_active', width: '30%'},
-    {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
-  ],
-  columnDefs: [
-    {
-      targets: 0,
-      searchable: false,
-      orderable: false,
-      render: function (data, type, full, meta) {
-        return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
-      },
-      checkboxes: {
-        selectRow: true,
-        selectAllRender: '<input type="checkbox" class="form-check-input">'
-      }
-    },
-    {
-      targets: 2,
-      render: function (data, type, full, meta) {
-        var $status_number = full['is_active'];
-        var $status = {
-          'y': { title: 'Active', class: ' bg-label-success' },
-          'n': { title: 'Inactive', class: ' bg-label-danger' },
-        };
-        if (typeof $status[$status_number] === 'undefined') {
-          return data;
-        }
-        return (
-          '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-        );
-      }
-    },
-    { 
-      targets: 3, 
-      orderable:  false
-    }
-  ],
-  order: [],
-  select: {
-      style: 'multi'
-    }
-};
-</script> -->
 <script>
- // $('.level-button').tooltip({title: "Add Sub-Account", placement: "top"});
+  var accountURL = '{{route("academic_structure.group.index")}}';
 </script>
 <script src='{{asset(theme."assets/page/academic_structure.js?v=".time())}}'></script>
 @endsection
