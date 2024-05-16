@@ -151,7 +151,8 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                 
                 
                
-                <div class="col-md-3 col-12">
+                <div class="row mb-3 g-3">
+                <div class="col-md-3 col-4">
                     <div class="checkbox-wrapper-34 active-inactive d-inline-flex">
                         
                         <label class="switch switch-primary mb-0">
@@ -170,6 +171,49 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                         </label>
                     </div>
                 </div>
+
+                <div class="col-md-3 col-4">
+                    <div class="checkbox-wrapper-34 active-inactive d-inline-flex">
+                        
+                        <label class="switch switch-primary mb-0">
+                            <span class="switch-label">With demo data</span>
+                            <input class="switch-input" id="width_demo_data" type="checkbox" name="width_demo_data" value="1" @if($client_per_info->width_demo_data == 'y') checked @endif>
+                            
+                            <span class="switch-toggle-slider">
+                                <span class="switch-on">
+                                <i class="ti ti-check"></i>
+                                </span>
+                                <span class="switch-off">
+                                <i class="ti ti-x"></i>
+                                </span>
+                            </span>
+                        
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-4">
+                    <div class="checkbox-wrapper-34 active-inactive d-inline-flex">
+                        
+                        <label class="switch switch-primary mb-0">
+                            <span class="switch-label">Release status</span>
+                            <input class="switch-input" id="release_status" type="checkbox" name="release_status" value="1" @if($client_per_info->release_status == 'y') checked @endif>
+                            
+                            <span class="switch-toggle-slider">
+                                <span class="switch-on">
+                                <i class="ti ti-check"></i>
+                                </span>
+                                <span class="switch-off">
+                                <i class="ti ti-x"></i>
+                                </span>
+                            </span>
+                        
+                        </label>
+                    </div>
+                </div>
+
+                
+              </div>
             
                 <br>
                 <br>
