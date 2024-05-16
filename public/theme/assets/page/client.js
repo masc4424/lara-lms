@@ -138,6 +138,7 @@ $(function () {
         }
       });    
   });
+  loadPophover();
 });
 
 // Select All checkbox click
