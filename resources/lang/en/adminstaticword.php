@@ -1084,9 +1084,9 @@ return [
     'Term' => 'Term',
     'start_date' => 'Start Date',
     'end_date' => 'End Date',
-    'number_of_set' => 'Number Of Set',
-    'suffle' => 'Suffle',
-    'suffle_set' => 'Number Of Suffle Set',
+    'number_of_set' => 'Number of set',
+    'suffle' => 'Shuffle',
+    'suffle_set' => 'Number of shuffle set',
     'Department' => 'Department',
     'Venue'=> 'Venue',
     'Capacity'=> 'Capacity',    
@@ -1150,6 +1150,8 @@ return [
     'Evaluator'=>'Evaluator',
     'Engagement'=>'Engagement',
     'Student_Engagement_in_LMS'=>'Student Engagement in LMS',
-    'Setup' => 'Setup'
+    'Setup' => 'Setup',
+    'attendance_required_in_center' => 'Attendance Required in Exam Centre',
+    'student_attendance_in_centre' => 'Student Attendance in Centre'
 
 ];

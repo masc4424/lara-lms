@@ -61,7 +61,7 @@
 			<div class="row">
 				<div class="col-md-6 col-xs-12">
 					<input type="hidden" name="exam_type" value="{{$exam_type_arr[$exam_type]}}">
-					<div class="card card-hover-border-gray mb-3">
+					<div class="card border mb-3">
 						<div class="card-body">
 							<div class="col-md-12">
 								<div class="form-group mb-3" id="exam_config_type_container">
@@ -75,7 +75,6 @@
 									</div>
 								</div>
 							</div>
-
 							<div class="col-md-12">
 								<div class="form-group mb-2 d-none" id="from_template">
 									<label class="form-label" for="template_name">Select Template</label>
@@ -121,7 +120,6 @@
 									<input type="number" name="total_marks" value="" class="form-control" placeholder="" step="=2">
 								</div>
 							</div>
-
 							<div class="col-md-12">
 								<div class="form-group mb-3">
 									<div class="form-check form-check-inline">
@@ -134,8 +132,14 @@
 									</div>
 								</div>
 							</div>
-
-
+							<div class="col-md-12">
+								<div class="form-group mb-3 online_off_line">
+									<div class="form-check-inline">
+										<input class="form-check-input me-1" type="checkbox" name="require_attendance_in_centre" id="require_attendance_in_centre" value="y"/>
+										<label class="form-check-label" for="require_attendance_in_centre"> {{ __('adminstaticword.attendance_required_in_center') }} ?</label>
+									</div>
+								</div>
+							</div>
 							<div class="row">
 								<div class="col-md-6">
 									<div class="form-group mb-2">

@@ -470,7 +470,7 @@ if (document.getElementById('layout-menu')) {
     var id =$(this).val();
     if(id) 
     {
-      var ajaxUrl = APP_URL+"/academic-structure/level/"+id;
+      var ajaxUrl = APP_ROUTES.accountLevel.replace("id", id);
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

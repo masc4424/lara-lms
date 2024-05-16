@@ -569,6 +569,12 @@ class ClientController extends Controller
           'completed_step' =>1,
           'created_by'=>Auth::User()->id,
           'copyright'=>$request->input('copyright'),
+
+
+          'width_demo_data'=>$request->input('width_demo_data') == 1 ? 'y' : 'n',
+
+          'release_status'=>$request->input('release_status') == 1 ? 'y' : 'n',
+
           // 'primary_color'=>$request->input('primary_color'),
           // 'secondary_color'=>$request->input('secondary_color'),
           

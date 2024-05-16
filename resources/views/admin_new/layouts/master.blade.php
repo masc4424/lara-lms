@@ -656,7 +656,12 @@ $client_info = App\ClientModel::getPerInfo();
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
-    <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
+    <script>
+      var APP_URL = {!! json_encode(url('/')) !!};
+      var APP_ROUTES = {
+        'accountLevel': '{{ route("academic_structure.level.index","id") }}',
+      };
+    </script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     @yield('scripts')
   </body>

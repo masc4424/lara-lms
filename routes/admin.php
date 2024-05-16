@@ -426,6 +426,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/add-questionSelection/{id}','ExamSetupController@addQuestionSelection')->name('exam_setup.addQuestionSelection');
 
+            Route::any('/student-attendance-in-center/{id}','ExamSetupController@studentAttendanceInCenter')->name('exam_setup.studentAttendanceInCenter');
 
             Route::get('/getAjaxQuestion/{id}','ExamSetupController@getAjaxQuestion')->name('exam_setup.getAjaxQuestion');
 
