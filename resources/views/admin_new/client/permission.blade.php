@@ -95,7 +95,7 @@
                                   @foreach($permission_info as $permission_info_key=>$permission_info_value)
                                   <div class="form-check form-check-inline mb-3">
                                     <input class="form-check-input selectPermission" type="checkbox" id="permission_{{$permission_info_value->id}}" name="permission[{{$permission_info_value->id}}]" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked="true"' : ''}}>
-                                    <label class="form-check-label" for="permission_{{$permission_info_value->id}}"> {{$permission_info_value->label_name}} </label>
+                                    <label class="form-check-label" for="permission_{{$permission_info_value->id}}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="tooltip-dark" data-bs-original-title="{{$permission_info_value->label_name}}"> {{$permission_info_value->label_name}} </label>
                                   </div>
                                   @endforeach
                                 </div>

@@ -271,3 +271,7 @@ li.section-group p {
   overflow: hidden;
   width: 100%;
 }
+
+.form-check-inline {
+  font-size: 0.8425rem;
+}

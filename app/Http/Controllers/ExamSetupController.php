@@ -375,6 +375,7 @@ class ExamSetupController extends Controller
                   {
                     $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="'.route('exam_setup.studentAttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.student_attendance_in_centre").'"><i class="text-primary ti ti-calendar-check"></i></a>';
                   return $btn;
 
                 }
@@ -618,6 +619,7 @@ class ExamSetupController extends Controller
           'publish_time'=>$request->input('publish_time') ? $request->input('publish_time') : null,
     			'exam_configuration_id'=>$examConfigurationId,
           'exam_method'=>$request->input('exam_method'),
+          'require_attendance_in_centre'=>($request->input('exam_method')=='on' && $request->input('require_attendance_in_centre')) ? 'y' : 'n',
     			'exam_type'=>$request->input('exam_type'),
     			'name'=>$request->input('name'),
     			'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -861,6 +863,7 @@ class ExamSetupController extends Controller
           'examination_name_id'=>$request->input('examination_name_id'),
           'exam_configuration_id'=>$this->data['per_info']->examination_configuration_id,
           'exam_method'=>$request->input('exam_method'),
+          'require_attendance_in_centre'=>($request->input('exam_method')=='on' && $request->input('require_attendance_in_centre')) ? 'y' : 'n',
           //'exam_type'=>$request->input('exam_type'),
           'name'=>$request->input('name'),
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',

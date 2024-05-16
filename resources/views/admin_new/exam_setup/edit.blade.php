@@ -140,6 +140,15 @@
 							</div>
 						</div>
 
+						<div class="col-md-12">
+							<div class="form-group mb-3 online_off_line" @if($per_info->exam_method=='off') style="display:none" @endif>
+								<div class="form-check-inline">
+									<input class="form-check-input me-1" type="checkbox" name="require_attendance_in_centre" id="require_attendance_in_centre" value="y" {{$per_info->require_attendance_in_centre == 'y' ? 'checked' : ''}}/>
+									<label class="form-check-label" for="require_attendance_in_centre"> {{ __('adminstaticword.attendance_required_in_center') }} ?</label>
+								</div>
+							</div>
+						</div>
+
 						<div class="row">
 
 							<div class="col-md-6">
