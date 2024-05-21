@@ -166,8 +166,6 @@
           </div>
         </div>
       </div>
-
-
 			<div class="card">
 				<div class="card-datatable table-responsive" data-ajax-url="{{route('exam_setup')}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
 					<table class="datatables-ajax-e table">
@@ -175,7 +173,6 @@
 							<tr>
 								<th></th>
 								<th>{{ __('adminstaticword.Exam') }}</th>
-								<th>{{ __('adminstaticword.Duration') }} </th>
 								<th>{{ __('adminstaticword.Students') }}</th>
 								<th>{{ __('adminstaticword.Schedule') }}</th>
 								<th>{{ __('adminstaticword.Teachers') }}</th>
@@ -288,14 +285,11 @@
 							<tr>
 								<th></th>
 								<th>{{ __('adminstaticword.Quiz') }}</th>
-								<th>{{ __('adminstaticword.Duration') }} </th>
 								<th>{{ __('adminstaticword.Students') }}</th>
 								<th>{{ __('adminstaticword.Schedule') }}</th>
 								<th>{{ __('adminstaticword.Teachers') }}</th>
 								<th>{{ __('adminstaticword.Status') }}</th>
-
 								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>
-
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>
@@ -400,12 +394,10 @@
 							<tr>
 								<th></th>
 								<th>{{ __('adminstaticword.Assignment') }}</th>	
-								<th>{{ __('adminstaticword.Duration') }} </th>
 								<th>{{ __('adminstaticword.Students') }}</th>
 								<th>{{ __('adminstaticword.Schedule') }}</th>
 								<th>{{ __('adminstaticword.Teachers') }}</th>
 								<th>{{ __('adminstaticword.Status') }}</th>
-
 								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>

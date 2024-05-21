@@ -373,8 +373,8 @@ class BulkImportContoller extends Controller
       }   
     }
     else
-    { 
-      if(!(Gate::check('All Permission') || Gate::check('user.index')))
+    {
+      if(!permissionCheck(['bulkimport_view_data','All Permission']))
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }

@@ -148,6 +148,11 @@ class ExamSetupController extends Controller
 
         return DataTables::of($examinations)
               ->addIndexColumn()
+              ->addColumn('name', function($row){
+                $duration = !empty($row->duration) ? (int)$row->duration.' Mins' : '--';
+                $btn = '<div>'.$row->name.'</div><small class="text-muted">'.__('adminstaticword.Duration').': '.$duration.'</div>';
+                return $btn;
+              })
               ->addColumn('assign_student', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
@@ -375,14 +380,17 @@ class ExamSetupController extends Controller
                   {
                     $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="'.route('exam_setup.studentAttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.student_attendance_in_centre").'"><i class="text-primary ti ti-calendar-check"></i></a>';
+                  if($row->require_attendance_in_centre=='y')
+                  {
+                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="'.route('exam_setup.studentAttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.student_attendance_in_centre").'"><i class="text-primary ti ti-calendar-check"></i></a>';
+                  }
                   return $btn;
 
                 }
 
 
               })
-              ->rawColumns(['assign_student','schedule_exam','assign_teacher','action'])
+              ->rawColumns(['name','assign_student','schedule_exam','assign_teacher','action'])
               ->make(true);
     } else {
       $this->data['order'] =  0;
@@ -4281,15 +4289,39 @@ class ExamSetupController extends Controller
     } else {
       return redirect(Route('exam_setup'));
     }
+  }
 
+  public function studentAttendanceInCenter(Request $request,$examination_id)
+  {
+    $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id);
+    if($request->isMethod('post')) {
+      try {
+        DB::beginTransaction();
+        foreach($assigned_students as $assigned_student)
+        {
+          if(!empty($request->assign_exam_student_id) && count($request->assign_exam_student_id)>0 && in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
+          {
+            $attendence_status_in_centre = 'p';
+          }
+          else
+          {
+            $attendence_status_in_centre = 'a';
+          }
+          DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>$attendence_status_in_centre]);
+        }
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.student_attendance_in_centre')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Students'])]);
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    } else {
+      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id);
+      $formHtml = view(view_admin.'.exam_setup.student_attendance_in_center', $this->data)->render();;
+      return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.studentAttendanceInCenter',$examination_id)]);
+    }
     
-    
-
-
-    
-    
-
-
   }
 
 

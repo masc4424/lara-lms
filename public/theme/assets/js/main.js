@@ -1077,6 +1077,37 @@ function loadDT(table_id, config)
   });
 }
 
+function loadStaticDT(table_id, config)
+{
+  if(typeof config.select === "undefined") config.select = [];
+  if(typeof config.searching === "undefined") config.searching = true;
+  if(typeof config.info === "undefined") config.info = true;
+  if(typeof config.paging === "undefined") config.paging = true;
+  if(typeof config.lengthChange === "undefined") config.lengthChange = true;
+  if(typeof config.scrollY === "undefined") config.scrollY = false;
+  
+  dtTable = $(table_id).dataTable({
+    scrollX       : true,
+    scrollY       : config.scrollY,
+    paging        : config.paging,
+    lengthChange  : config.lengthChange,
+    searchDelay   : 100,
+    searching     : config.searching,        
+    order         : config.order,
+    language      : config.language,
+    columnDefs    : config.columnDefs,
+    select        : config.select,
+    info          : config.info,
+    bDestroy      : true,
+    fnDrawCallback: function (settings) {
+      const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+      });
+    },
+  });
+}
+
 function loadTooltip(){
   const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
       tooltipTriggerList.map(function (tooltipTriggerEl) {

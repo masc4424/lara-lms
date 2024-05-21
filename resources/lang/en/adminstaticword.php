@@ -1039,7 +1039,7 @@ return [
     'student'=> 'Student',
     'teacher'=> 'Teacher',
     'staff'=> 'Staff',
-    'offLinePaperTruck'=>'Off Line Paper Truck',
+    'offLinePaperTruck'=>'Paper Track',
     'Logomark'=>'Logomark',
     'Full_Logo' => 'Full Logo',
     'Fav_Icon' =>'Fav Icon',
@@ -1152,6 +1152,7 @@ return [
     'Student_Engagement_in_LMS'=>'Student Engagement in LMS',
     'Setup' => 'Setup',
     'attendance_required_in_center' => 'Attendance Required in Exam Centre',
-    'student_attendance_in_centre' => 'Student Attendance in Centre'
+    'student_attendance_in_centre' => 'Student Attendance in Centre',
+    'unique_id' => 'Unique Id'
 
 ];
