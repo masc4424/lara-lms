@@ -22,6 +22,7 @@ use App\CourseUser;
 use App\Terms;
 use App\RoutineModel;
 use App\RoutineHeaderModel;
+use App\ExaminationModel;
 
 
 
@@ -317,6 +318,7 @@ class AdminController extends Controller
             $this->data['active_programmes'] = count(ProgramModel::getClientProgram());
             $this->data['active_courses'] = count(Course::getClientCourse());
             $this->data['active_terms'] = Terms::getClientTermsCount();
+            $this->data['active_examination'] = ExaminationModel::getClientExaminationCount(Auth::User()->client_id);
 
             $this->data['new_active_terms'] = Terms::where('is_admission','y')->first();
 
