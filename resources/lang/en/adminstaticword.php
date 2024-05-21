@@ -160,6 +160,7 @@ return [
     'Answer' => 'Answer',
     'SelectQuestion' => 'Select Question',
     'Question' => 'Question',
+    'Questions' => 'Questions',
     'EditCourseChapter' => 'Edit Course Chapter',
     'AddCourseChapter' => 'Add SuCoursebject Chapter',
     'ChapterName' => 'Chapter Name',
