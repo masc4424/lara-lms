@@ -69,11 +69,20 @@ class AppServiceProvider extends ServiceProvider
                 if (Schema::hasTable('settings')) {
 
                     $project_title = Setting::first()->project_title;
+
+
+
                     $cpy_txt = Setting::first()->cpy_txt;
+
                     $gsetting = Setting::first();
+
                     $currency = Currency::first();
-                    $isetting = InstructorSetting::first();
+
                     $zoom_enable = Setting::first()->zoom_enable;
+
+
+
+
 
                     $data = array(
                         'project_title' => $project_title ?? '',
@@ -83,7 +92,6 @@ class AppServiceProvider extends ServiceProvider
                         'isetting' => $isetting ?? '',
                         'zoom_enable' => $zoom_enable ?? '',
                     );
-
 
 
                     view()->composer('*', function ($view) use ($data){
