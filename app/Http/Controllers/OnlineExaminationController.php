@@ -50,7 +50,7 @@ class OnlineExaminationController extends Controller
     }
     else
     {
-      if(permissionCheck(['myexams.preprocessing','All Permission']))
+      if(permissionCheck(['exam_setup','All Permission']))
       {
         $this->reinitialize_exam($client_id, $student_id, $examination_id);
         $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
@@ -291,7 +291,7 @@ class OnlineExaminationController extends Controller
     }
     else
     {
-      if(permissionCheck(['myexams.preprocessing','All Permission']))
+      if(permissionCheck(['exam_setup','All Permission']))
       {
         $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
       }
@@ -333,7 +333,7 @@ class OnlineExaminationController extends Controller
     }
     else
     {
-      if(permissionCheck(['myexams.preprocessing','All Permission']))
+      if(permissionCheck(['exam_setup','All Permission']))
       {
         $this->reinitialize_exam($client_id, $student_id, $examination_id);
         $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
