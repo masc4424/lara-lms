@@ -43,6 +43,7 @@ use App\AcademicStructModel;
 use App\AcademicGroupModel;
 use App\SessionModel;
 use Carbon\Carbon;
+use App\AcademicStructureUserRoleModel;
 
 use App\Terms;
 use DataTables;
@@ -318,6 +319,19 @@ class StudentController extends Controller
 
               DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
 
+              /*Insert into academic_structure_user_role*/
+          
+              $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
+              $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
+              $academic_stc_user_role_data['user_id'] = $insertId;
+              $academic_stc_user_role_data['role_id'] = $role_id;
+              $academic_stc_user_role_data['client_id'] = 0;
+              $academic_stc_user_role_data['created_by'] = Auth::user()->id;
+
+              $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
+              $academic_stc_user_role->save();
+
+              DB::select('call parent_to_child_account_structure('.$insertId.')');
          
               Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
               Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
@@ -780,8 +794,8 @@ class StudentController extends Controller
           $insertData['rpin_code'] = $request->rpin_code;
           $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
-          $insertData['status'] = isset($request->status) ? 1 : 0;
-          $insertData['verified'] = isset($request->verified) ? 1 : 0;
+          //$insertData['status'] = isset($request->status) ? 1 : 0;
+          //$insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
@@ -906,8 +920,8 @@ class StudentController extends Controller
         $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
-        $this->data['ajaxUrlAccountRole'] = "";
-        $this->data['account_role_url'] = "";
+        $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
+        $this->data['account_role_url'] = route('user.assignNewRole', $id);
         return view(view_admin.'.user.profile',$this->data);
         //return view('admin.student.edit',$this->data);
       }
