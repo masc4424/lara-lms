@@ -857,7 +857,8 @@ return [
     'Program' => 'Program',   
     'Programs' => 'Programs',
     'university_program' => 'Program',
-    'Semester'=>'Semester',  
+    'Semester'=>'Semester',
+    'Semesters'=>'Semesters',  
     'Students'=>'Students',
     'Choose' => 'Choose',
     'Document' => 'Document',
@@ -1154,6 +1155,9 @@ return [
     'Setup' => 'Setup',
     'attendance_required_in_center' => 'Attendance Required in Exam Centre',
     'student_attendance_in_centre' => 'Student Attendance in Centre',
-    'unique_id' => 'Unique Id'
+    'unique_id' => 'Unique Id',
+    'Elective' => 'Elective',
+    'Major' => 'Major'
+
 
 ];

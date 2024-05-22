@@ -65,6 +65,7 @@ use App\MediaTypeModel;
 use App\CourseStudentModel;
 use App\Course;
 use App\MstCourse;
+use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\Terms;
 
@@ -87,12 +88,14 @@ class CourseController extends Controller
       try
       {
         sleep(1);
-        $courses = Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-                  ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                  ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-                  ->leftJoin('users as u','cu.user_id','u.id')
-                  ->where('courses.client_id', '=' , Auth::User()->client_id)
-                  ->where('adm_trn_term.is_active','y');
+        $courses =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+                          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                          ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                          ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                          ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                          ->leftJoin('users as u','cu.user_id','u.id')
+                          ->where('courses.client_id', '=' , Auth::User()->client_id)
+                          ->where('adm_trn_term.is_active','y');
         if($request->name)
         {
           $courses =$courses->where('courses.title','like','%'.$request->name.'%');
@@ -106,6 +109,11 @@ class CourseController extends Controller
         if($request->term_id)
         {
           $courses =$courses->where('courses.term_id',$request->term_id);
+        }
+
+        if($request->university_program_id)
+        {
+          $courses =$courses->where('up.university_program_id',$request->university_program_id);
         }
 
         if($request->program_id)
@@ -191,8 +199,9 @@ class CourseController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
       $this->data['programs'] = ProgramModel::getClientProgram();
-      $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name']);  
+      $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
       return view(view_admin.'.course.index',$this->data);
     }
   }
