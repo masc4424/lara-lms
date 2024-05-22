@@ -80,8 +80,8 @@
             </div>
 
             <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Term">
-                <option value="">Term</option>
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}}">
+                <option value="">{{__('adminstaticword.All')}}</option>
                 @foreach($terms as $term)
                 <option value="{{$term->term_id}}">{{$term->term_name}}</option>
                 @endforeach
@@ -98,16 +98,10 @@
             <div class="col-md-3 mb-3">
               <select id="course_type" name="course_type" class="form-select  filter_multi"  data-allow-clear="true" data-placeholder="Course Type">
                 <option value="">Type Course</option>
-                
                 <option value="y">Electrive</option>
                 <option value="n">Major</option>
-              
               </select>
             </div>
-
-           
-         
-           
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -128,9 +122,10 @@
       <thead>
         <tr>
           <th></th>
-          <th>{{ __("adminstaticword.Course") }} {{ __('adminstaticword.Code') }}</th>
-          <th>{{ __("adminstaticword.Course") }} {{ __('adminstaticword.Name') }}</th>
+          <th>{{ __('adminstaticword.Code') }}</th>
+          <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
+          <th>{{ __('adminstaticword.Term') }}</th>
           <th>{{ __('adminstaticword.Instructors') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
