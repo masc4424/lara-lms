@@ -622,4 +622,26 @@ class UniversityProgramController extends Controller
   }
 
 
+  public function AssignCourseDelete(Request $request, $university_program_course_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+          $data = UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->first();
+
+          //echo $data->mst_courses_id;dd();
+          $course_data = Course::where('mst_courses_id',$data->mst_courses_id)->first();
+
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$course_data->name])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
+
+
 }
