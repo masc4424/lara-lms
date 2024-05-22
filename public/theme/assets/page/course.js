@@ -15,8 +15,9 @@ $(function () {
         {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'title_link', name: 'title_link', width: '15%'},
         {data: 'p_name', name: 'p_name', width: '15%'},
-        {data: 'instructors', name: 'instructors', width: '20%'},
-        {data: 'is_active', name: 'is_active', width: '15%'},
+        {data: 'term_name', name: 'term_name', width: '12%'},
+        {data: 'instructors', name: 'instructors', width: '17%'},
+        {data: 'is_active', name: 'is_active', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -33,7 +34,7 @@ $(function () {
           }
         },
         {
-          targets: 5,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -49,7 +50,7 @@ $(function () {
           }
         },
         { 
-          targets: 6, 
+          targets: 7, 
           orderable:  false
         }
       ],

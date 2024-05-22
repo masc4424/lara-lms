@@ -67,8 +67,8 @@
               <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="detail" disabled="disabled" maxlength="128">@if(!empty($getPerInfo->detail)) {{$getPerInfo->detail}} @endif</textarea>
             </div>
           </div>
-          <div class="col-md-6">
-            <label class="switch">
+          <div class="col-md-12">
+            <label class="switch mb-1">
               <input type="checkbox" class="switch-input" name="is_student_specific" value="y" disabled="disabled" {{(!empty($getPerInfo->student_specific) && $getPerInfo->student_specific == 'y') ? 'checked' : ''}}>
               <span class="switch-toggle-slider">
                 <span class="switch-on"></span>
@@ -78,8 +78,8 @@
             </label>
           </div>
 
-          <div class="col-md-6">
-            <label class="switch">
+          <div class="col-md-12">
+            <label class="switch mb-1">
               <input type="checkbox" class="switch-input" name="is_teacher_spacific" value="y" disabled="disabled" {{(!empty($getPerInfo->is_teacher_spacific) && $getPerInfo->is_teacher_spacific == 'y') ? 'checked' : ''}}>
               <span class="switch-toggle-slider">
                 <span class="switch-on"></span>
@@ -124,7 +124,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end edit-mode d-none" data-bs-toggle="modal" data-bs-target="#pricingModal">
           Save Changes
         </button>
-        <button class="btn btn-primary mt-3 me-2 waves-effect float-end edit-btn {{(!empty($getPerInfo->system_create) && $getPerInfo->system_create == 'y') ? 'd-none' : ''}}" type="button">Edit Role</button>
+        <button class="btn btn-primary mt-3 me-2 waves-effect float-end edit-btn {{(!empty($getPerInfo->system_create) && $getPerInfo->system_create == 'y') ? 'd-none' : ''}}" type="button"  data-page="{{__('adminstaticword.Role')}}">Edit Role</button>
       </div>
     </form>
   </div>
@@ -192,8 +192,7 @@
 
 @section('scripts')
 <script>
-  var page = "{{__('adminstaticword.Role')}}",
-      ajaxUpdatePermissionUrl = "{{route('role.update_permission',$getPerInfo->id)}}";
+  var ajaxUpdatePermissionUrl = "{{route('role.update_permission',$getPerInfo->id)}}";
 </script>
 <script src='{{asset(theme."assets/page/role.js")}}'></script>
 @endsection

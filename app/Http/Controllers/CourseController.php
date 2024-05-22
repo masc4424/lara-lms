@@ -116,7 +116,7 @@ class CourseController extends Controller
         {
           $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
         }
-        $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
         ->groupBy('courses.id')
         ->get();
 
@@ -192,7 +192,7 @@ class CourseController extends Controller
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       $this->data['programs'] = ProgramModel::getClientProgram();
-      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);  
+      $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name']);  
       return view(view_admin.'.course.index',$this->data);
     }
   }

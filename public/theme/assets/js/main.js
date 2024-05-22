@@ -433,7 +433,7 @@ if (document.getElementById('layout-menu')) {
     initCkeditor('detail');
   }
 
-  $('form').submit(function () {
+  $('form:not(".submit-no-disable")').submit(function () {
     if ($(this).valid()) {
       $(':submit').attr('disabled', 'disabled');
     }

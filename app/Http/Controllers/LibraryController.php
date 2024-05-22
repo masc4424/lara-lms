@@ -572,6 +572,7 @@ class LibraryController extends Controller
 
     if($request->isMethod('post')) {
 
+
       if($request->input('submit') == 'delete')
       {
         $validator = Validator::make($request->all(), [
@@ -683,8 +684,17 @@ class LibraryController extends Controller
           }
           else
           {
-          Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('library.integrated-question',$library_id));
+            if($is_delete)
+            {
+              Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Library').' '.__('adminstaticword.Question')]));
+              Session::flash('success_details',trans('flash.DeletedOneOrMoreSuccessfully',['title'=>__('adminstaticword.Questions')]));
+            }
+            else
+            {
+              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Library').' '.__('adminstaticword.Question')]));
+              Session::flash('success_details',trans('flash.AddedOneOrMoreSuccessfully',['title'=>__('adminstaticword.Questions')]));
+            }
+            return redirect(Route('library.integrated-question',$library_id));
           }
         }
      
@@ -836,6 +846,7 @@ class LibraryController extends Controller
         $questions =$questions->where('label-7',$request->input('label7'));
       }
 
+      $questions = $questions->groupBy('adm_tran_question.question_id');
 
       $programs = $questions->selectRaw("adm_tran_question.question_id,adm_tran_question.question_txt as question_db,qutype.name as question_type,qpiq.library_integrate_question_id")->get();
 
