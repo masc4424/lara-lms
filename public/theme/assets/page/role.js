@@ -14,14 +14,12 @@ $(function () {
       },
       columns: [
         {data: 'id', width: '5%'},
-        {data: 'role_name', name: 'role_name', width: '50%'},
-
-        {data: 'auth', name: 'auth', width: '50%'},
-        {data: 'dependency', name: 'dependency', width: '50%'},
-        {data: 'access_information', name: 'access_information', width: '50%'},
-
-        {data: 'is_active', name: 'is_active', width: '25%'},
-        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'role_name', name: 'role_name', width: '18%'},
+        {data: 'auth', name: 'auth', width: '13%'},
+        {data: 'dependency', name: 'dependency', width: '17%'},
+        {data: 'access_information', name: 'access_information', width: '22%'},
+        {data: 'is_active', name: 'is_active', width: '10%'},
+        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
@@ -62,10 +60,6 @@ $(function () {
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
           }
-        },
-        { 
-          targets: 3, 
-          orderable:  false
         }
       ],
       order: [],
@@ -196,6 +190,7 @@ $(function () {
   });
 
   $(document).on('click', '.edit-btn', function() {
+    var page = $(this).data('page');
     $(this).addClass('d-none');
     $("#validation-form").find('[disabled="disabled"]').prop("disabled", false);
     $(".edit-mode").removeClass('d-none');
