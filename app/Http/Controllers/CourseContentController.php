@@ -397,7 +397,7 @@ class CourseContentController extends Controller
       $this->data['media_types'] = MediaTypeModel::where('code', '=', $request->type)->first();
     }
     $formHtml = view(view_admin.'.course.tabs.form_content', $this->data)->render();
-    return \Response::json(['html'=>$formHtml, 'action'=>route('coursestructure.store_content',$id)]);
+    return \Response::json(['type'=>$request->type,'html'=>$formHtml, 'action'=>route('coursestructure.store_content',$id)]);
   }
 
   public function view_content(Request $request, $id, $cid)

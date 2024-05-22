@@ -10,12 +10,14 @@ $(function () {
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
+      data: {
+        term_id : $('#term_id').val()
+      },
       columns: [
         {data: 'id', width: '5%'},
         {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'title_link', name: 'title_link', width: '15%'},
         {data: 'p_name', name: 'p_name', width: '15%'},
-        {data: 'term_name', name: 'term_name', width: '12%'},
         {data: 'instructors', name: 'instructors', width: '17%'},
         {data: 'is_active', name: 'is_active', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
@@ -34,7 +36,7 @@ $(function () {
           }
         },
         {
-          targets: 6,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -50,7 +52,7 @@ $(function () {
           }
         },
         { 
-          targets: 7, 
+          targets: 6, 
           orderable:  false
         }
       ],
@@ -62,16 +64,12 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
-
-
   $(document).on('click', '#search', function() {
     config.data = {
-      name : $('#name').val(),
-      code : $('#code').val(),
       term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
       program_id : $('#program_id').val(),
       course_type : $('#course_type').val(),
-    
       datatable:true
     };
     loadDT(dt_ajax_table, config);
