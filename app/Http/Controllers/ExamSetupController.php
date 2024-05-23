@@ -51,11 +51,13 @@ use App\OfflineQuestionSerial;
 
 use App\Terms;
 use App\ProgramModel;
+use App\UniversityProgramModel;
 use App\RemarkSearchKeyModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\ClientRoleModel;
 use App\RoleModel;
+use App\AcademicStructModel;
 
 
 class ExamSetupController extends Controller
@@ -1552,8 +1554,6 @@ class ExamSetupController extends Controller
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
     $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
     $this->data['teacher_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($examination_id);
-
-
     if($request->isMethod('post')) {
 
         if($request->input('submit') == 'delete')
@@ -1698,14 +1698,10 @@ class ExamSetupController extends Controller
         return redirect()->back();
       }
     }
-
     $this->data['dt_ajax_url'] = route('exam_setup.getSssignTeacherExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
-
+    $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
-    //$this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
-   
-
     return view(view_admin.'.exam_setup.assign_teacher_exam',$this->data);
   }
 
