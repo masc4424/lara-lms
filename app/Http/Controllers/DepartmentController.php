@@ -130,6 +130,7 @@ class DepartmentController extends Controller
   public function AssignNewCourse(Request $request, $program_id = null){
 
 
+
     try{
         $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
         if(empty($term)){
@@ -157,6 +158,7 @@ class DepartmentController extends Controller
       }
       catch(Exception $e)
       {
+       // dd($e);
         return null;
       }
 
