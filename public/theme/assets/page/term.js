@@ -152,8 +152,35 @@ $(function () {
         }
       });
     }   
-  })
+  });
   
+  $(document).on('click', '.auto-assign-active-course', function() {
+    var id = $(this).data('id'),
+        ajaxUpdateStatusUrl = $(this).data('action');
+    if(id)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateStatusUrl,
+        dataType : "json",
+        data: {id:id},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {

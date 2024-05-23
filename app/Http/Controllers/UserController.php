@@ -94,6 +94,8 @@ class UserController extends Controller
         $users =$users->groupBy('users.id')
         ->select('users.*')
         ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name,1 as employee_id");
+        //dd($users[6]);
+       
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
@@ -136,6 +138,7 @@ class UserController extends Controller
         }
         catch(Exception $e)
         {
+          dd($e);
           return null;
         }     
     } else {

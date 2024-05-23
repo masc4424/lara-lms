@@ -264,10 +264,7 @@ class StudentController extends Controller
             $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
             $insertData['client_id'] = Auth::user()->client_id;
             $insertData['user_type'] = 's'; 
-
-            
             $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
-
             $insertData['status'] = isset($request->status) ? 1 : 0; 
             $insertData['verified'] = isset($request->verified) ? 1 : 0;
             $insertData['detail'] = $request->detail;
