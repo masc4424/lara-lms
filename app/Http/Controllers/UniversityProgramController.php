@@ -39,11 +39,13 @@ class UniversityProgramController extends Controller
     if(!permissionCheck(['program_list', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
+
+
     if ($request->ajax()) {
       try
       {
         $programs = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
-        ->join('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
+        ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
                                 ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
                                 if($request->name)
                                 {
@@ -396,7 +398,7 @@ class UniversityProgramController extends Controller
                 up.*
                 ,mc.mst_courses_id
                 ,mc.title
-                ,mc.name as course_name
+                ,mc.course_name
                 ,upc.university_program_course_id
                 ,upc.alternative_course_id
                 ,p.name as p_name

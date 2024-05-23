@@ -279,7 +279,7 @@ class CourseController extends Controller
 
     public function createActiveCourse(Request $request,$term_id,$program_id=null)
     {
-
+   
      if ($request->ajax()) {
 
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)

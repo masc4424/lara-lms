@@ -31,6 +31,7 @@ class AcademicStructureController extends Controller
     if ($request->ajax()) {
 
       $academic_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->get();
+
       $html = '';
 
       $group_id = $request->input('group_id');
@@ -121,9 +122,12 @@ class AcademicStructureController extends Controller
         foreach($academic_group as $key=>$group){
 
           $level_count = AcademicStructModel::where('client_id',Auth::user()->client_id)
+
           ->where('academic_group_id',$group->academic_group_id)
           ->where('parent_academic_struct_id',0)->count();
           $btn = '';
+
+         
           if(permissionCheck(['academic_structure_update','academic_structure_delete','All Permission'])) {
           $btn = '<div class="d-inline-block me-3">
                     <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
@@ -181,32 +185,7 @@ class AcademicStructureController extends Controller
       
 
       return \Response::json(['html'=>$html]);
-      // return DataTables::of($academic_group)
-      //         ->addIndexColumn()
-      //         ->addColumn('action', function($row){
-      //           $btn = '<div class="d-inline-block">
-      //                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-      //                     <div class="dropdown-menu dropdown-menu-end m-0">
-      //                       <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->academic_group_id.'" data-action="'.route('academic_structure.group.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
-      //                       <div class="dropdown-divider"></div>
-      //                       <form class="form-delete" id="form_delete_'.$row->academic_group_id.'" data-title="'.$row->name.'" action="'.route("academic_structure.group.delete",$row->academic_group_id).'" method="post">
-			// 											'.csrf_field().'
-			// 											<button type="submit" class="dropdown-item text-danger">Delete</button>
-			// 											</form>
-      //                     </div>
-      //                   </div>';
-      //           if(permissionCheck(['academic_structure_group_edit','All Permission']))
-      //           {
-      //             $btn.= '<a href="'.route('academic_structure.group.update',$row->academic_group_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-      //           }
-                
 
-
-      //           return $btn;
-      //         })
-      //         ->rawColumns(['action'])
-      //         ->make(true);
-      
     } else {
      
       
