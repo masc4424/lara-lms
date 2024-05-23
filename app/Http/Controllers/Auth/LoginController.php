@@ -42,14 +42,16 @@ class LoginController extends Controller
 
         $gsetting = Setting::first();
 
- 
+        
 
         if(Auth::User())
         {
+
             if (Auth::User()->status == 1)
             {
                 if(Auth::User()->first_login == 'n')
                 {
+
                    return redirect()->route('admin.index'); 
                 }
                 else
@@ -66,6 +68,8 @@ class LoginController extends Controller
         }
         else
         {
+
+            
             Auth::logout();
             return redirect()->route('login');  
             
