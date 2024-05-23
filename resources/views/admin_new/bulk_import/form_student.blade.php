@@ -31,7 +31,7 @@
 
 <div class="row">
   <div class="col-12">
-    <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
+    <form id="validation-form1" class="g-3" method="post" enctype="multipart/form-data">
       {{ csrf_field() }}
       <div class="card">
         @if(isset($row))
@@ -104,7 +104,7 @@
          
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }}  <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}  <span class="text-danger">*</span></label>
                 <select id="c8" name="c8" class="form-select select2" data-allow-clear="true" data-placeholder="Select" required>
                   <option value="">Select</option>
                   @php $selected_program = isset($row->c8) ? $row->c8 : old('program'); @endphp
@@ -167,5 +167,5 @@ var page = "{{ $title }}",
     isStudent = "{{ $is_student }}",
     requiredRole = "{{ $required_role }}";
 </script>
-<script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/bulkedit_student_edit.js?v=".time())}}'></script>
 @endsection
