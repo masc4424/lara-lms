@@ -55,15 +55,26 @@
 
      @php $j = 1; @endphp
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle1">      
-      <div class="accordion-item card active">
-        <h2 class="accordion-header">
+      <div class="accordion-item active">
+       {{-- <h2 class="accordion-header">
+
           <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle1-1" aria-expanded="false">
             {{ __("adminstaticword.Assigned") }}  {{ __('adminstaticword.course') }} {{ __('adminstaticword.list') }}<!-- collapsed -->
-          </button>
-        </h2>
+      </button>
+        </h2> !--}}
 
-        <div id="accordionStyle1-1" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle1" style="">
-          <div class="accordion-body">
+
+
+        <div class="card pb-4" >
+      {{--  <div id="accordionStyle1-1" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle1" style=""> !--}}
+          <div class="card-body pb-0">
+            <div class="col-12">
+              <h6>{{ __("adminstaticword.Assigned") }}  {{ __('adminstaticword.course') }} {{ __('adminstaticword.list') }}
+              </h6>
+              <hr class="mt-0">
+          </div>
+
+
 
             <input type="hidden" name="university_program_id" id="university_program_id" value="{{$program_id}}">
 
@@ -106,8 +117,13 @@
 
 
                     </td>
-                    <td>
-                       <small><button class="btn btn-danger m-1"><i class="ti ti-trash me-1"></i></button></small>
+                    <td class="text-center">
+                       <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
+                            {!! csrf_field() !!}
+                          <small>
+                            <button type="submit" class="btn btn-danger m-1 delete-button"><i class="ti ti-trash me-1"></i></button>
+                          </small>
+                        </form>
                     </td>
                   </tr>
                   

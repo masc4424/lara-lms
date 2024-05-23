@@ -298,5 +298,41 @@ class ExaminationModel extends Model
 
     }
 
+		public Static function getStudentsByExamination($client_id,$examination_id)
+		{
+			return DB::table('adm_tran_assign_exam_student as aes')
+									->join('users as u','u.id','aes.student_id')
+									->where('aes.client_id',$client_id)
+									->where('aes.examination_id',$examination_id)
+									->where('u.user_type','s')
+									->groupBy('aes.assign_exam_student_id')
+									->select('aes.assign_exam_student_id','aes.attendence_status_in_centre','u.full_name','u.email')
+									->get();
+									
+		}
+
+		public Static function getClientExaminationCount($client_id)
+		{
+			$current_datetime = date('Y-m-d H:i:s');
+			return  DB::table('adm_tran_examination as e')
+								->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+								->where('e.client_id', $client_id)
+								->where('e.exam_type', 'e')
+								->whereNotNull('e.start_time')
+								->where(function ($query) {
+										$query->where(function ($query) {
+												$query->whereNotNull('e.grace_time')
+														->whereRaw('NOW() BETWEEN e.start_time AND DATE_ADD(e.start_time, INTERVAL e.grace_time MINUTE)');
+										})
+										->orWhere(function ($query) {
+												$query->whereNull('e.grace_time')
+														->where('e.start_time', '<=', DB::raw('NOW()'));
+										});
+								})
+								->whereNull('ec.examination_schedule_id')
+								->whereNull('ec.examination_schedule_details_id')
+								->count();
+		}
+
 
 }

@@ -148,6 +148,11 @@ class ExamSetupController extends Controller
 
         return DataTables::of($examinations)
               ->addIndexColumn()
+              ->addColumn('name', function($row){
+                $duration = !empty($row->duration) ? (int)$row->duration.' Mins' : '--';
+                $btn = '<div>'.$row->name.'</div><small class="text-muted">'.__('adminstaticword.Duration').': '.$duration.'</div>';
+                return $btn;
+              })
               ->addColumn('assign_student', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
@@ -375,13 +380,17 @@ class ExamSetupController extends Controller
                   {
                     $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
+                  if($row->require_attendance_in_centre=='y')
+                  {
+                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="'.route('exam_setup.studentAttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.student_attendance_in_centre").'"><i class="text-primary ti ti-calendar-check"></i></a>';
+                  }
                   return $btn;
 
                 }
 
 
               })
-              ->rawColumns(['assign_student','schedule_exam','assign_teacher','action'])
+              ->rawColumns(['name','assign_student','schedule_exam','assign_teacher','action'])
               ->make(true);
     } else {
       $this->data['order'] =  0;
@@ -618,6 +627,7 @@ class ExamSetupController extends Controller
           'publish_time'=>$request->input('publish_time') ? $request->input('publish_time') : null,
     			'exam_configuration_id'=>$examConfigurationId,
           'exam_method'=>$request->input('exam_method'),
+          'require_attendance_in_centre'=>($request->input('exam_method')=='on' && $request->input('require_attendance_in_centre')) ? 'y' : 'n',
     			'exam_type'=>$request->input('exam_type'),
     			'name'=>$request->input('name'),
     			'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -861,6 +871,7 @@ class ExamSetupController extends Controller
           'examination_name_id'=>$request->input('examination_name_id'),
           'exam_configuration_id'=>$this->data['per_info']->examination_configuration_id,
           'exam_method'=>$request->input('exam_method'),
+          'require_attendance_in_centre'=>($request->input('exam_method')=='on' && $request->input('require_attendance_in_centre')) ? 'y' : 'n',
           //'exam_type'=>$request->input('exam_type'),
           'name'=>$request->input('name'),
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -2385,33 +2396,15 @@ class ExamSetupController extends Controller
    /*End teacher Assign*/
   public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
-
-
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
-
     $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
-
-    
     if($request->ajax()) {
-
-
-
     	if($type == 'new')
     	{
-
-
-
-
 				$examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
-
 				$marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
-
 				//$marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : null;
-
-
-
-
 				$questions = new QuestionModel;
 				if($request->input('library_id'))
 				{
@@ -2422,74 +2415,48 @@ class ExamSetupController extends Controller
 				  });
 				}
 				$questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
-
 				$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
-
 				/*$questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
 				  $join->on('ec.examination_name_id','tqt.examination_name_id')
 				  ->where('ec.examination_configuration_id',$examination_configuration_id);
 				});*/
-
 				if($examination_configuration_details->course_id)
 				{
-
 				  $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
-				  $join->on('ecd.course_id','tqt.courses_id')
-				  ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-				});
-
+                                        $join->on('ecd.course_id','tqt.courses_id')
+                                        ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
+                                      });
 				}
-
 				$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
-
 				$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
-				$join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
-				});
-
-
+				                                    $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
+				                                  });
 				$questions = $questions->whereNull('eq.question_id');
 				$questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
-
-
 				if($request->input('marks'))
 				{
-
 				  $questions = $questions->where('tqt.marks',$request->input('marks'));
 				}
-
         if($request->input('remark_search_key_id'))
         {
-
           $questions = $questions->where('adm_tran_question.remark_search_key_id',$request->input('remark_search_key_id'));
         }
-
-
-
 				if($request->input('question_difficulty_id'))
 				{
 				  $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
 				}
-
 				if($request->input('course_id'))
 				{
-
 				  $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
 				}
-
 				if($request->input('examination_name_id'))
 				{
-
 				  $questions = $questions->where('tqt.examination_name_id',$request->input('examination_name_id'));
 				}
-				
-
-
 				if($request->input('question_type_id'))
 				{
 				  $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
 				}
-
-
 				/*question label checking*/
 				if($request->input('label0'))
 				{
@@ -2523,16 +2490,8 @@ class ExamSetupController extends Controller
 				{
 				  $questions =$questions->where('tqt.label-7',$request->input('label7'));
 				}
-
-
 				$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get();
-
-
-
-	      
-
 	      return DataTables::of($programs)
-	        
 	              	->addColumn('marks', function($row){
 	                    $btn = '<input type="text" class="form-control" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
 
@@ -4278,15 +4237,39 @@ class ExamSetupController extends Controller
     } else {
       return redirect(Route('exam_setup'));
     }
+  }
 
+  public function studentAttendanceInCenter(Request $request,$examination_id)
+  {
+    $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id);
+    if($request->isMethod('post')) {
+      try {
+        DB::beginTransaction();
+        foreach($assigned_students as $assigned_student)
+        {
+          if(!empty($request->assign_exam_student_id) && count($request->assign_exam_student_id)>0 && in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
+          {
+            $attendence_status_in_centre = 'p';
+          }
+          else
+          {
+            $attendence_status_in_centre = 'a';
+          }
+          DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>$attendence_status_in_centre]);
+        }
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.student_attendance_in_centre')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Students'])]);
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    } else {
+      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id);
+      $formHtml = view(view_admin.'.exam_setup.student_attendance_in_center', $this->data)->render();;
+      return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.studentAttendanceInCenter',$examination_id)]);
+    }
     
-    
-
-
-    
-    
-
-
   }
 
 

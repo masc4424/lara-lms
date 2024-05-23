@@ -81,7 +81,7 @@ class DepartmentController extends Controller
                 ,up.name as up_name
                 ,upc.university_program_course_id
                 ,upc.mst_courses_id
-                ,c.name as course_name
+                ,c.course_name as course_name
                 ,c.*
                 ,ct.name as course_type_name
                 ,p.name as sem_name
@@ -90,7 +90,7 @@ class DepartmentController extends Controller
                 JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
                 JOIN adm_mst_courses as c ON c.mst_courses_id = upc.mst_courses_id
                 JOIN adm_mst_program as p ON p.program_id = upc.program_id
-                JOIN adm_mst_course_type as ct on ct.course_type_id = c.course_type_id
+                LEFT JOIN adm_mst_course_type as ct on ct.course_type_id = c.course_type_id
                 
             WHERE
                 upc.is_active = "y" AND up.university_program_id = '.$program_id.'
@@ -122,12 +122,16 @@ class DepartmentController extends Controller
         return null;
       } 
 
+
+
+
       return view(view_admin.'.department.course_list', $this->data);
 
   }
 
 
   public function AssignNewCourse(Request $request, $program_id = null){
+    
 
 
     try{
@@ -138,8 +142,8 @@ class DepartmentController extends Controller
         $sql = 'SELECT
           mc.*
           ,mc.mst_courses_id
-          ,mc.title
-          ,mc.name as course_name
+     
+          ,mc.course_name as course_name
           
       
       FROM
@@ -157,6 +161,7 @@ class DepartmentController extends Controller
       }
       catch(Exception $e)
       {
+       // dd($e);
         return null;
       }
 
