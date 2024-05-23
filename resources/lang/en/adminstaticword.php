@@ -1157,7 +1157,8 @@ return [
     'student_attendance_in_centre' => 'Student Attendance in Centre',
     'unique_id' => 'Unique Id',
     'Elective' => 'Elective',
-    'Major' => 'Major'
+    'Major' => 'Major',
+    'all_assign_courses_are_active' => 'All assign courses are active.'
 
 
 ];
