@@ -1299,3 +1299,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 Route::any('/privacy','PrivacyController@privacy_policy')->name('privacy');
 Route::any('/terms-of-use','PrivacyController@terms_of_use')->name('terms_of_use');
 Route::any('/about_us','PrivacyController@about_us')->name('about_us');
+
+
+
+Route::any('/autoAssignActiveCourse/{term_id}','TermsController@autoAssignActiveCourse')->name('terms.autoAssignActiveCourse');
