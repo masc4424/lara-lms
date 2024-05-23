@@ -75,7 +75,7 @@
         <div class="form-check form-check-primary">
             <input class="form-check-input m-lg-2 all_check"  type="checkbox">
         </div>
-        <form method="post" name="Frm" action="{{route('universityprogram.assignCourseToProgram')}}">
+        <form method="post" name="Frm" action="{{route('universityprogram.assignCourseToProgram')}}" onsubmit="validateDropdownsBeforeSubmit(event)">
           <div class="accordion-body">
        
             <input type="hidden" name="_token" value="{{ csrf_token() }}" />
@@ -88,11 +88,11 @@
                     <div class="avatar avatar-sm me-3">
                       <!-- <span class="avatar-initial rounded-circle bg-label-success"> -->
                         <div class="form-check form-check-primary mt-1">
-                          <input class="form-check-input checkbox"  type="checkbox" value="{{$course->mst_courses_id}}" name="mst_courses_id[]" id="customCheckPrimary{{$course->mst_courses_id}}" >
+                          <input class="form-check-input checkbox"  type="checkbox" value="{{$course->mst_courses_id}}" name="mst_courses_id[]" id="customCheckPrimary{{$course->mst_courses_id}}" data-coursetitle="{{$course->course_name}}">
                         </div>
                       <!-- </span> -->
                     </div>
-                    <div class="list-content">
+                    <div class="list-content course-name">
                       <h6 class="mb-1">{{$course->course_name}}</h6>
                       <!-- <small class="text-muted">Donec id elit non mi porta.</small> -->
                     </div>
@@ -130,7 +130,7 @@
               
 
           </div>
-          <button type="submit" class="btn btn-primary m-lg-4">Assign</button>
+          <button type="submit" id="submitbutton" class="btn btn-primary m-lg-4">Assign</button>
         </form>
         </div>
       </div>
@@ -147,4 +147,98 @@
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/assign_course_program.js?v=".time())}}'></script>
+<script type="text/javascript">
+  // Function to validate dropdowns before form submission
+  function validateDropdownsBeforeSubmit(event) {
+
+    // alert("123");
+    // Prevent default form submission
+    event.preventDefault();
+
+    // Get all checkboxes
+    var checkboxes = document.querySelectorAll('.form-check-input.checkbox');
+
+    // Flag to track validation status
+    var isValidCheckbox = false;
+
+    // Flag to track validation status for dropdowns
+    var isValidDropdown = true;
+
+    // String to store error messages
+    var errorMessage = "";
+
+    // Counter for numbering error messages
+    var errorCounter = 1;
+
+
+    // Iterate through each checkbox
+    checkboxes.forEach(function(checkbox) {
+      // Find the parent row of the checkbox
+      var row = checkbox.closest('.list-group-item');
+
+      var courseTitle = checkbox.getAttribute('data-coursetitle');
+
+      // Find the dropdown within the row
+      var dropdown = row.querySelector('.form-select');
+
+      // Check if the checkbox is checked
+      if (checkbox.checked) {
+
+        isValidCheckbox = true; // At least one checkbox is checked
+
+        // Validate the dropdown value
+        if (dropdown.value === '') {
+
+            isValidDropdown = false; // Mark dropdown validation as failed
+
+            errorMessage += '<li class="text-start h6">' + errorCounter + ". Please select a semester for the course " + courseTitle + "</li>";
+
+            errorCounter++;
+        }
+      }
+    });
+
+    // Check if at least one checkbox is checked
+    if (!isValidCheckbox) {
+
+
+       Swal.fire({
+              title: 'Warning',
+              html:  'Please select at least one course.',
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+
+      return;
+    }
+
+    // If dropdown validation failed, stop form submission
+    if (!isValidDropdown) {
+
+       Swal.fire({
+              title: 'Warning',
+              html:  '<ul class="list-unstyled">' + errorMessage + '</ul>',
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+     
+      return;
+    }
+
+    // Allow form submission
+    event.target.submit();
+    
+  }
+$('#submitbutton').click(function(){
+    setTimeout(function() {
+      $("#submitbutton").prop("disabled", false);
+    }, 3000);
+});
+</script>
 @endsection
