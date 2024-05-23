@@ -19,6 +19,7 @@ use App\QuestionModel;
 use App\QuestionOptionModel;
 use App\ParagraphContainModel;
 use App\SemesterTypeModel;
+use Session;
 
 class TermsController extends Controller
 {
@@ -52,6 +53,12 @@ class TermsController extends Controller
 														$btn .= '<div class="dropdown-divider"></div>';
 														$btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->term_id.'" data-action="'.route('terms.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
 													}
+
+													$btn .= '<div class="dropdown-divider"></div>';
+													$btn .= '<a href="'.route('terms.autoAssignActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.autoAssignActiveCourse',$row->term_id).'">Auto Assign Active Course</a>';
+													//$btn .= '<div class="dropdown-divider"></div>';
+
+
 													if(permissionCheck(['terms_delete','All Permission'])){
 														$btn .= '<div class="dropdown-divider"></div>
 																	<form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term_name.'" action="'.route("terms.delete",$row->term_id).'" method="post">
@@ -237,7 +244,7 @@ GROUP BY
 
 
 						");
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Active Course Create'])]);
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->term_name])]);
 				}
 				catch(Exception $e) {
 					DB::rollback(); 
@@ -266,154 +273,21 @@ GROUP BY
 
 
 
-	public function testTerm(Request $request,$term_id)
+	public function autoAssignActiveCourse(Request $request,$term_id)
 	{
-		//dd(123);
-		$return1 = DB::statement("
+		try {
+				$return_auto_assign_active_course = Terms::autoAssignActiveCourse($term_id,Auth::user()->client_id,Auth::user()->id);
 
-						INSERT INTO `courses`(
-						    `mst_courses_id`,
-						    `is_elective_course`,
-						    `course_type_id`,
-						    `award_id`,
-						    `term_id`,
-						    `program_id`,
-						    `client_id`,
-						    `academic_group_id`,
-						    `academic_struct_id`,
-						    `course_template_header_id`,
-						    `language_id`,
-						    `course_code`,
-						    `title`,
-						    `short_detail`,
-						    `detail`,
-						    `course_credits`,
-						    `featured`,
-						    `slug`,
-						    `type`,
-						    `duration`,
-						    `created_by`,
-						    `duration_type`,
-						    `have_theory_marks`,
-						    `theory_marks`,
-						    `have_practical_marks`,
-						    `practical_marks`,
-						    `have_viva_marks`,
-						    `viva_marks`,
-						    `have_internal_marks`,
-						    `internal_marks`,
-						    `l`,
-						    `p`,
-						    `t`,
-						    `is_active`
-						)
-						SELECT
-						    c.`mst_courses_id`,
-						    c.`is_elective_course`,
-						    c.`course_type_id`,
-						    c.`award_id`,
-						    t.`term_id`,
-						    p.`program_id`,
-						    c.`client_id`,
-						    c.`academic_group_id`,
-						    c.`academic_struct_id`,
-						    c.`course_template_header_id`,
-						    c.`language_id`,
-						    c.`course_code`,
-						    c.`name`,
-						    c.`short_detail`,
-						    c.`detail`,
-						    c.`course_credits`,
-						    c.`featured`,
-						    c.`slug`,
-						    c.`type`,
-						    c.`duration`,
-						   " .Auth::user()->id." as created_by,
-						    
-						    c.`duration_type`,
-						    c.`have_theory_marks`,
-						    c.`theory_marks`,
-						    c.`have_practical_marks`,
-						    c.`practical_marks`,
-						    c.`have_viva_marks`,
-						    c.`viva_marks`,
-						    c.`have_internal_marks`,
-						    c.`internal_marks`,
-						    c.`l`,
-						    c.`p`,
-						    c.`t`,
-						    c.`is_active`
-						FROM
-						    `adm_trn_term` AS t
-						JOIN adm_mst_program AS p
-						ON
-						    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
-						JOIN adm_mst_university_program_course AS upc
-						ON
-						    upc.program_id = p.program_id AND upc.is_active = 'y'
-						JOIN adm_mst_courses AS c
-						ON
-						    c.mst_courses_id = upc.mst_courses_id
-						    left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and cc.program_id = p.program_id and t.term_id = cc.term_id
-						WHERE
-						    t.`term_id` = ".$term_id." and cc.id is  null
-						GROUP BY
-						    upc.mst_courses_id;
-
-		");
-		echo "SELECT
-						    c.`mst_courses_id`,
-						    c.`is_elective_course`,
-						    c.`course_type_id`,
-						    c.`award_id`,
-						    t.`term_id`,
-						    p.`program_id`,
-						    c.`client_id`,
-						    c.`academic_group_id`,
-						    c.`academic_struct_id`,
-						    c.`course_template_header_id`,
-						    c.`language_id`,
-						    c.`course_code`,
-						    c.`name`,
-						    c.`short_detail`,
-						    c.`detail`,
-						    c.`course_credits`,
-						    c.`featured`,
-						    c.`slug`,
-						    c.`type`,
-						    c.`duration`,
-						   " .Auth::user()->id." as created_by,
-						    
-						    c.`duration_type`,
-						    c.`have_theory_marks`,
-						    c.`theory_marks`,
-						    c.`have_practical_marks`,
-						    c.`practical_marks`,
-						    c.`have_viva_marks`,
-						    c.`viva_marks`,
-						    c.`have_internal_marks`,
-						    c.`internal_marks`,
-						    c.`l`,
-						    c.`p`,
-						    c.`t`,
-						    c.`is_active`
-						FROM
-						    `adm_trn_term` AS t
-						JOIN adm_mst_program AS p
-						ON
-						    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
-						JOIN adm_mst_university_program_course AS upc
-						ON
-						    upc.program_id = p.program_id AND upc.is_active = 'y'
-						JOIN adm_mst_courses AS c
-						ON
-						    c.mst_courses_id = upc.mst_courses_id
-						    left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and cc.program_id = p.program_id and t.term_id = cc.term_id
-						WHERE
-						    t.`term_id` = '".$term_id."' and cc.id is  null
-						GROUP BY
-						    upc.mst_courses_id";
-		dd($return1);
+				if(isset($return_auto_assign_active_course))
+				{
+					Session::flash('success',__('adminstaticword.all_assign_courses_are_active'));
+		            return redirect()->route('course.index');
+				}
+			}
+			catch(Exception $e) {
+				DB::rollback(); 
+				return back();
+			}
 	}
 
 
