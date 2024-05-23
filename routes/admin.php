@@ -1302,4 +1302,4 @@ Route::any('/about_us','PrivacyController@about_us')->name('about_us');
 
 
 
-Route::any('/testterm/{term_id}','TermsController@testTerm')->name('terms.testTerm');
+Route::any('/autoAssignActiveCourse/{term_id}','TermsController@autoAssignActiveCourse')->name('terms.autoAssignActiveCourse');

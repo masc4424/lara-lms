@@ -182,47 +182,22 @@
             <div class="tab-pane fade" id="navs-justified-profile" role="tabpanel">
               <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}">
                 {{csrf_field()}}
-                <div class="row">
-                  <div class="col-12">
-                    <div class="d-flex gap-2 mb-3">
-
-                      <div class="col-md-2">
-                        <select id="term" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Term" style="width:100%">
-                          <option value="">Term</option>
-                        </select>
-                      </div>
-
-                      <div class="col-md-2">
-                        <select id="program" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Programme" style="width:100%">
-                          <option value="">Programme</option>
-                        </select>
-                      </div>
-
-                      <div class="col-md-2">
-                        <select id="course" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-                          <option value="">Course</option>
-                        </select>
-                      </div>
-
-                      <div class="col-md-2">
-                        <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Section" style="width:100%">
-                          <option value="">Section</option>
-                        </select>
-                      </div>
-
-                      <div class="col-md-2">
-                        <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="Role" style="width:100%">
-                          <option value="">Role</option>
-                          @if($role_list)
-                            @foreach($role_list as $role)
-                            <option value="{{$role->id}}">{{$role->role_name}}</option>
-                            @endforeach
-                          @endif
-                         
-                        </select>
-                      </div>
-
-                    </div>
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}" style="width:100%">
+                      <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}</option>
+                      @foreach($accounts as $account)
+                      <option value="{{$account->academic_struct_id}}">{{$account->struct_name}}</option>
+                      @endforeach
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Role') }}" style="width:100%">
+                      <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Role') }}</option>
+                      @foreach($role_list as $role)
+                      <option value="{{$role->id}}">{{$role->role_name}}</option>
+                      @endforeach
+                    </select>
                   </div>
                 </div>
 

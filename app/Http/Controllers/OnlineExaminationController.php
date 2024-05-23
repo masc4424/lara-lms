@@ -58,7 +58,9 @@ class OnlineExaminationController extends Controller
     }
     if(!$current_exam) {
       return redirect()->route($this->route_exam);
-    }
+    } else if(Auth::user()->user_type == 's' && $current_exam->require_attendance_in_centre=='y' && $current_exam->attendence_status_in_centre != 'p') {
+      return redirect()->route($this->route_exam)->withErrors(trans('flash.AttendanceRequired'));
+    } 
     $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
     $duration_in_minutes = (int)($current_exam->duration_pending/60);
     if(!$duration_in_minutes && Auth::user()->user_type != 's') {
