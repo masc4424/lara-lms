@@ -143,7 +143,7 @@ class DepartmentController extends Controller
           mc.*
           ,mc.mst_courses_id
      
-          ,mc.course_name as course_name
+          ,mc.name as course_name
           
       
       FROM
@@ -335,7 +335,7 @@ class DepartmentController extends Controller
         } else {
           Session::flash('error','Please select course');
         }
-
+        //echo "<pre>";print_r($data_set);dd();
       if(!empty($data_set)){
         $result = UniversityProgramCourseModel::insert($data_set);
         if($result){
