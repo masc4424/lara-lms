@@ -83,6 +83,7 @@ return [
     'UpdateErorr'=>'Your Information not updated, Please try again',
     'AddErorr'=>'Your Information not save, Please try again',
     'NoPermission' => 'You Have No Permission to Access',
+    'AttendanceRequired' => 'Attendance Required into the centre',
 
 
 
