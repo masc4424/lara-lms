@@ -9,4 +9,5 @@ public/lms_media/
 public/theme/assets/vendor/libs/ckeditor/
 /vendor/
 .github/workflows/main.yml
-.github/workflows/main.yml/
+public\ckeditor
+resources\lang\en
