@@ -143,7 +143,7 @@ class DepartmentController extends Controller
           mc.*
           ,mc.mst_courses_id
      
-          ,mc.name as course_name
+          ,mc.course_name as course_name
           
       
       FROM
