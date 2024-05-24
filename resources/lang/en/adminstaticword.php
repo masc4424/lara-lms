@@ -160,6 +160,7 @@ return [
     'Answer' => 'Answer',
     'SelectQuestion' => 'Select Question',
     'Question' => 'Question',
+    'Questions' => 'Questions',
     'EditCourseChapter' => 'Edit Course Chapter',
     'AddCourseChapter' => 'Add SuCoursebject Chapter',
     'ChapterName' => 'Chapter Name',
@@ -856,7 +857,8 @@ return [
     'Program' => 'Program',   
     'Programs' => 'Programs',
     'university_program' => 'Program',
-    'Semester'=>'Semester',  
+    'Semester'=>'Semester',
+    'Semesters'=>'Semesters',  
     'Students'=>'Students',
     'Choose' => 'Choose',
     'Document' => 'Document',
@@ -1152,7 +1154,12 @@ return [
     'Student_Engagement_in_LMS'=>'Student Engagement in LMS',
     'Setup' => 'Setup',
     'attendance_required_in_center' => 'Attendance Required in Exam Centre',
-    'student_attendance_in_centre' => 'Student Attendance in Centre',
-    'unique_id' => 'Unique Id'
+    'attendance_in_centre' => 'Attendance in Centre',
+    'attended_in_centre' => 'Attended in Centre',
+    'unique_id' => 'Unique Id',
+    'Elective' => 'Elective',
+    'Major' => 'Major',
+    'all_assign_courses_are_active' => 'All assign courses are active.'
+
 
 ];

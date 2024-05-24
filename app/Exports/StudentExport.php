@@ -41,10 +41,10 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
 
         /*Select Program*/
 
-         $program_rs = DB::table('adm_mst_program as t1')
+         $program_rs = DB::table('adm_mst_university_program as t1')
         ->select('t1.name')
         ->where('t1.client_id',$client_id)
-        ->where('t1.program_id',$program_id)
+        ->where('t1.university_program_id',$program_id)
         ->get();
              
         if(!empty($program_rs))

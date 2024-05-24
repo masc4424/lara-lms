@@ -108,6 +108,8 @@
               <?php $i = 0; ?>
               @foreach($account_role as $key => $account)
 
+
+
               
               <ul class="list-group mb-3">
 
@@ -121,8 +123,12 @@
                         <div class="col-md-8">
                           <p class="me-3">
                             <div class="form-check mt-3">
+
+
                               
                               <a href="javascript:void(0)" class="text-body">{{$account[$i]['account_name']}}({{$account[$i]['type_name']}})</a>
+
+                             
                             </div>
                           </p>
                           
@@ -147,6 +153,8 @@
                             <span class="badge bg-label-warning me-2">{{$role['role_name']}}</span>
                              <?php $j++; ?>
                             @endforeach
+
+
                           </div>
                           <div class="read-only-ratings mb-3" data-rateyo-read-only="true"></div>
                          
@@ -165,7 +173,9 @@
                 </li>
 
               </ul>
-              <?php $i++; ?>
+              
+
+
               @endforeach
             @endif
 

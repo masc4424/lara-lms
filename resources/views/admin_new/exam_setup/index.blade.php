@@ -27,7 +27,16 @@
 @php Session::forget('success'); @endphp
 @endif
 
-
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
 
 <div class="nav-align-top mb-2">
 	<div class="card text-center">

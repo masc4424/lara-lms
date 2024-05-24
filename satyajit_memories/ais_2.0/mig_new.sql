@@ -143,3 +143,31 @@ ALTER TABLE
 
 
 
+
+
+
+
+===========================================
+
+1.update `adm_tran_question_tagging` set courses_id=109,`label-0`=1488 WHERE courses_id =14;
+
+
+DELETE FROM `adm_tran_course_structure` WHERE `adm_tran_course_structure`.`course_structure_id` = 256;
+DELETE FROM `adm_tran_course_structure` WHERE `adm_tran_course_structure`.`course_structure_id` = 565;
+DELETE FROM `adm_tran_course_structure` WHERE `adm_tran_course_structure`.`course_structure_id` = 567;
+
+update `adm_tran_course_structure`set course_id=96 WHERE `course_id` = 26
+update `adm_tran_question_tagging` set courses_id=96,`label-0`=500 WHERE `courses_id` = 26 and `label-0`=256;
+update  `adm_tran_question_tagging` set courses_id=96,`label-0`=502 WHERE `courses_id` = 26 and `label-0`=567;
+update `adm_tran_question_tagging` set courses_id=96,`label-0`=501 WHERE `courses_id` = 26 and `label-0`=565;
+update `adm_tran_question_tagging` set courses_id=96 WHERE `courses_id` = 26;
+
+    
+565->501,567->502,256->500
+
+
+
+
+
+==========================================
+ALTER TABLE `adm_tran_assign_exam_student` ADD `attendence_status_in_centre` ENUM('i','a','p') NOT NULL DEFAULT 'i' AFTER `attendence_status`;

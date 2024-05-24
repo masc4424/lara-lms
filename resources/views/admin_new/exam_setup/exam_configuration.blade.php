@@ -54,9 +54,9 @@ $exam_method = $exam_method;
 							title="Applicable for only the Descriptive Question in exam."></i>
 						</label>
 						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student1" value="y" {{$shuffle_question == 'y' ? 'checked' : ''}}>
+							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student1" value="y" {{$exam_review_by_student == 'y' ? 'checked' : ''}}>
 							<label class="btn btn-outline-primary btn-sm waves-effect" for="exam_review_by_student1">{{ __('adminstaticword.Yes') }}</label>
-							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student2" value="n" {{$shuffle_question == 'n' ? 'checked' : ''}}>
+							<input type="radio" class="btn-check" name="exam_review_by_student" id="exam_review_by_student2" value="n" {{$exam_review_by_student == 'n' ? 'checked' : ''}}>
 							<label class="btn btn-outline-primary btn-sm waves-effect" for="exam_review_by_student2">{{ __('adminstaticword.No') }}</label>
 						</div>
 					</div>

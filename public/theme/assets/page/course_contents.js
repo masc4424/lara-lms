@@ -275,12 +275,17 @@ $(document).on('click', '.form-open', function() {
         toastr.error(data.error);
         $('.modal[data-id="commonModal"]').modal('hide');
       } else {
+        console.log(data);
         $('.modal[data-id="commonModal"] form').attr('action',data.action)
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
         $('.modal[data-id="commonModal"] .modal-body').html(data.html);
         $('.modal[data-id="commonModal"]').modal('show');
-        if(type=='all') $('.modal[data-id="commonModal"] .modal-footer').addClass('d-none');
-        else $('.modal[data-id="commonModal"] .modal-footer').removeClass('d-none');
+        if(data.type=='all') {
+          $('.modal[data-id="commonModal"] .modal-footer').addClass('d-none');
+        }
+        else { 
+          $('.modal[data-id="commonModal"] .modal-footer').removeClass('d-none');
+        }
         $('input[name="course_structure_id"]').val(course_structure_id);
         $('input[name="parent_course_structure_id"]').val(parent_course_structure_id);
         $('input[name="course_template_id"]').val(course_template_id);

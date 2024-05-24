@@ -59,6 +59,8 @@ use App\QuestionTypeModel;
 use App\Course;
 use App\Models\ExamScheduleModel;
 
+use App\UniversityProgramModel;
+
 
  
 class BulkImportContoller extends Controller
@@ -125,12 +127,14 @@ class BulkImportContoller extends Controller
     {
       $this->data['required_role'] = true;
       //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
-      $this->data['programs'] = ProgramModel::where('adm_mst_program.client_id', '=' , Auth::User()->client_id)
-        ->where('adm_mst_program.is_active','y')
-        ->select('adm_mst_program.*')
-        ->groupBy('adm_mst_program.program_id')
-        ->orderBy("adm_mst_program.name")
+      $this->data['programs'] = UniversityProgramModel::where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
+        ->where('adm_mst_university_program.is_active','y')
+        ->select('adm_mst_university_program.*')
+        ->groupBy('adm_mst_university_program.university_program_id')
+        ->orderBy("adm_mst_university_program.name")
         ->get();
+
+
       $formHtml = view(view_admin.'.bulk_import.import-form-student', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student')]);
     }
@@ -147,6 +151,8 @@ class BulkImportContoller extends Controller
       $client_id = Auth::User()->client_id; 
       
       $this->data['slug'] = 'course_master';
+
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
       $formHtml = view(view_admin.'.bulk_import.import-course_master', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_master')]);
@@ -727,6 +733,8 @@ class BulkImportContoller extends Controller
       $header_data=array("module_name"=>$module_name,
       "file_name"=>$uploaded_file_name,
       "status"=>$status,
+      "academic_group_id"=>Auth::User()->academic_group_id,
+      "academic_struct_id"=>Auth::User()->academic_struct_id,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
@@ -1106,7 +1114,7 @@ class BulkImportContoller extends Controller
       $client_id = Auth::User()->client_id;
 
       /*Select Program*/
-      $this->data['program'] = DB::table('adm_mst_program as t1')
+      $this->data['program'] = DB::table('adm_mst_university_program as t1')
         ->select('t1.name')
         ->where('t1.client_id',$client_id)
        // ->where('t1.program_id',$program_id)
@@ -1647,6 +1655,14 @@ class BulkImportContoller extends Controller
       $blukexport=route('blukexport.export',[$slug,$schedule_id]);
       $blukexport = $blukexport . '/?semester_id='.$semester_id.'&program_id='.$program_id.'&course_id='.$course_id;
     }
+    else if($slug== 'course_master')
+    {
+      $role=$_REQUEST['role'];
+      $academic_group_id=$_REQUEST['academic_group_id'];
+      $academic_struct_id=$_REQUEST['academic_struct_id'];
+      $blukexport=route('blukexport.export',[$slug,$role]);
+      $blukexport = $blukexport . '/?academic_group_id='.$academic_group_id.'&academic_struct_id='.$academic_struct_id;
+    }
 
     
     echo $blukexport;
@@ -1714,8 +1730,18 @@ class BulkImportContoller extends Controller
 
       else if($slug=='course_master')
       {
+        $academic_group_id = $_REQUEST['academic_group_id'];
+        $academic_struct_id = $_REQUEST['academic_struct_id'];
+
+
         $file_name="course_master_".rand()."--.xlsx";
-        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$role,
+            'parm_2'=>$academic_group_id,
+            'parm_3'=>$academic_struct_id
+          ]);
         return Excel::download(new courseMasterExport($role), $file_name);
       }
 
