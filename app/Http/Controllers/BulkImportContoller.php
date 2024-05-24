@@ -731,6 +731,8 @@ class BulkImportContoller extends Controller
       $header_data=array("module_name"=>$module_name,
       "file_name"=>$uploaded_file_name,
       "status"=>$status,
+      "academic_group_id"=>Auth::User()->academic_group_id,
+      "academic_struct_id"=>Auth::User()->academic_struct_id,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
