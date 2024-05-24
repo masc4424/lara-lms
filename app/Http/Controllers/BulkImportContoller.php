@@ -152,6 +152,8 @@ class BulkImportContoller extends Controller
       
       $this->data['slug'] = 'course_master';
 
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
       $formHtml = view(view_admin.'.bulk_import.import-course_master', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_master')]);
     }
@@ -1653,6 +1655,14 @@ class BulkImportContoller extends Controller
       $blukexport=route('blukexport.export',[$slug,$schedule_id]);
       $blukexport = $blukexport . '/?semester_id='.$semester_id.'&program_id='.$program_id.'&course_id='.$course_id;
     }
+    else if($slug== 'course_master')
+    {
+      $role=$_REQUEST['role'];
+      $academic_group_id=$_REQUEST['academic_group_id'];
+      $academic_struct_id=$_REQUEST['academic_struct_id'];
+      $blukexport=route('blukexport.export',[$slug,$role]);
+      $blukexport = $blukexport . '/?academic_group_id='.$academic_group_id.'&academic_struct_id='.$academic_struct_id;
+    }
 
     
     echo $blukexport;
@@ -1720,8 +1730,18 @@ class BulkImportContoller extends Controller
 
       else if($slug=='course_master')
       {
+        $academic_group_id = $_REQUEST['academic_group_id'];
+        $academic_struct_id = $_REQUEST['academic_struct_id'];
+
+
         $file_name="course_master_".rand()."--.xlsx";
-        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$role,
+            'parm_2'=>$academic_group_id,
+            'parm_3'=>$academic_struct_id
+          ]);
         return Excel::download(new courseMasterExport($role), $file_name);
       }
 
