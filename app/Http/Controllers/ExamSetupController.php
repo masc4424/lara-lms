@@ -78,6 +78,7 @@ class ExamSetupController extends Controller
 
     if ($request->ajax()) {
 
+
       
       $current_datetime = date('Y-m-d H:i:s');
       $examType = $request->exam_type;
@@ -104,7 +105,7 @@ class ExamSetupController extends Controller
 
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
-                                      if(Auth::User()->user_type != 'c' && Auth::User()->role != 75)
+                                      if(Auth::User()->user_type != 'c' &&  RoleModel::where('name',Auth::User()->last_login_role)->first()->show_partial_data == 'y')
                                       {
                                         $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
                                       }
@@ -146,7 +147,7 @@ class ExamSetupController extends Controller
                                       ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
-    //dd($examinations);
+  
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -1428,13 +1429,14 @@ class ExamSetupController extends Controller
   {
     if($request->ajax()) {
 
+
       $questions = new ExaminationModel;
 
       $questions = $questions->Join('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id');
       $questions = $questions->Join('users as u','u.id','aes.student_id');
 
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
-      $questions = $questions->where('u.role',2);
+      $questions = $questions->where('u.user_type','s');
 
       $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile")->get();
 
