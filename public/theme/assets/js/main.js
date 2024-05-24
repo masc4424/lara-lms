@@ -1440,7 +1440,7 @@ function ajaxError(msg) {
     html += '</div>';
     return html;
   }
-  elseif(typeof msg == 'string')
+  else if(typeof msg == 'string')
   {
     return msg;
   }

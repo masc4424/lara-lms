@@ -28,6 +28,7 @@ class CourseSectionController extends Controller
 {
   public function section(Request $request, $id)
   {
+
     if($request->isMethod('post')) {
       $rule  =  array(
         'section_id' => 'required',
@@ -37,6 +38,7 @@ class CourseSectionController extends Controller
       if($validator->fails()) {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       } else {
+
         DB::beginTransaction();
         try {
           $data = SectionModel::findOrFail($request->section_id);
@@ -98,7 +100,15 @@ class CourseSectionController extends Controller
       }
     } else {
       $this->data['row'] = Course::find($id);
-      $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+      if(Auth::User()->client_id == 29)
+      {
+        $this->data['teachers'] = User::getUser(Auth::User()->client_id);
+      }
+      else
+      {
+        $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+      }
+      
       $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['course_users'] = DB::table('adm_trn_course_user as cu')
                                       ->join('users','users.id','cu.user_id')
@@ -118,7 +128,15 @@ class CourseSectionController extends Controller
   {
     $this->data['id'] = $id;
     $this->data['row'] = $request->row;
-    $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+    if(Auth::User()->client_id == 29)
+    {
+      $this->data['teachers'] = User::getUser(Auth::User()->client_id);
+    }
+    else
+    {
+      $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+    }
+    
     $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $formHtml = view(view_admin.'.course.tabs.form_section', $this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('course.create')]);
