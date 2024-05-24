@@ -335,7 +335,7 @@ class DepartmentController extends Controller
         } else {
           Session::flash('error','Please select course');
         }
-
+        //echo "<pre>";print_r($data_set);dd();
       if(!empty($data_set)){
         $result = UniversityProgramCourseModel::insert($data_set);
         if($result){

@@ -58,6 +58,7 @@ use App\Models\ExamScheduleDetailsModel;
 use App\ClientRoleModel;
 use App\RoleModel;
 use App\AcademicStructModel;
+use App\StudentExaminationModel;
 
 
 class ExamSetupController extends Controller
@@ -77,6 +78,7 @@ class ExamSetupController extends Controller
     }
 
     if ($request->ajax()) {
+
 
       
       $current_datetime = date('Y-m-d H:i:s');
@@ -104,7 +106,7 @@ class ExamSetupController extends Controller
 
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
-                                      if(Auth::User()->user_type != 'c' && Auth::User()->role != 75)
+                                      if(Auth::User()->user_type != 'c' &&  RoleModel::where('name',Auth::User()->last_login_role)->first()->show_partial_data == 'y')
                                       {
                                         $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
                                       }
@@ -146,7 +148,7 @@ class ExamSetupController extends Controller
                                       ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
-    //dd($examinations);
+  
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -310,6 +312,12 @@ class ExamSetupController extends Controller
                     $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
                   }
 
+                  if($row->require_attendance_in_centre=='y')
+                  {
+                    $btn.= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="'.route('exam_setup.AttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre").'">'.__("adminstaticword.attendance_in_centre").'</a>';
+                    $btn.= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="'.route('exam_setup.RemoveAttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'">'.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'</a>';
+                  }
+
                   if($row->exam_method == 'on')
                   {
 
@@ -381,10 +389,6 @@ class ExamSetupController extends Controller
                   if($row->total_student_give_exam == 0)
                   {
                     $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                  }
-                  if($row->require_attendance_in_centre=='y')
-                  {
-                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="'.route('exam_setup.studentAttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.student_attendance_in_centre").'"><i class="text-primary ti ti-calendar-check"></i></a>';
                   }
                   return $btn;
 
@@ -1428,13 +1432,14 @@ class ExamSetupController extends Controller
   {
     if($request->ajax()) {
 
+
       $questions = new ExaminationModel;
 
       $questions = $questions->Join('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id');
       $questions = $questions->Join('users as u','u.id','aes.student_id');
 
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
-      $questions = $questions->where('u.role',2);
+      $questions = $questions->where('u.user_type','s');
 
       $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile")->get();
 
@@ -4235,35 +4240,69 @@ class ExamSetupController extends Controller
     }
   }
 
-  public function studentAttendanceInCenter(Request $request,$examination_id)
+  public function attendance_in_centre(Request $request,$examination_id)
   {
-    $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id);
     if($request->isMethod('post')) {
       try {
-        DB::beginTransaction();
-        foreach($assigned_students as $assigned_student)
+        if(!empty($request->assign_exam_student_id) && count($request->assign_exam_student_id)>0)
         {
-          if(!empty($request->assign_exam_student_id) && count($request->assign_exam_student_id)>0 && in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
+          DB::beginTransaction();
+          foreach($request->assign_exam_student_id as $assign_exam_student_id)
           {
-            $attendence_status_in_centre = 'p';
+            $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
+            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
           }
-          else
-          {
-            $attendence_status_in_centre = 'a';
-          }
-          DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>$attendence_status_in_centre]);
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.attendance_in_centre')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Students'])]);
         }
-        DB::commit();
-        return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.student_attendance_in_centre')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Students'])]);
+        else
+        {
+          return \Response::json(['errors'=>'Please check atleast one student']);
+        }
       }
       catch(Exception $e) {
         DB::rollback(); 
         return back();
       }
     } else {
-      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id);
+      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'i');
       $formHtml = view(view_admin.'.exam_setup.student_attendance_in_center', $this->data)->render();;
-      return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.studentAttendanceInCenter',$examination_id)]);
+      return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.AttendanceInCenter',$examination_id)]);
+    }
+    
+  }
+
+  public function remove_attendance_in_centre(Request $request,$examination_id)
+  {
+    $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p');
+    if($request->isMethod('post')) {
+      try {
+        DB::beginTransaction();
+        $counter = 0;
+        foreach($assigned_students as $assigned_student)
+        {
+          if(empty($request->assign_exam_student_id) || !in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
+          {
+            $counter++;
+            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+          }
+        }
+        DB::commit();
+        if($counter>0) {
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.attendance_in_centre')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'Students'])]);
+        } else {
+          return \Response::json(['errors'=>'Please uncheck atleast one student']);
+        }
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    } else {
+      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p');
+      $formHtml = view(view_admin.'.exam_setup.student_attendance_in_center', $this->data)->render();;
+      return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.RemoveAttendanceInCenter',$examination_id)]);
     }
     
   }

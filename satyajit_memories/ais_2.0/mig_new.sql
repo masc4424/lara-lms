@@ -164,3 +164,10 @@ update `adm_tran_question_tagging` set courses_id=96 WHERE `courses_id` = 26;
 
     
 565->501,567->502,256->500
+
+
+
+
+
+==========================================
+ALTER TABLE `adm_tran_assign_exam_student` ADD `attendence_status_in_centre` ENUM('i','a','p') NOT NULL DEFAULT 'i' AFTER `attendence_status`;

@@ -77,7 +77,8 @@ class OnlineExaminationController extends Controller
       'duration' => $duration_in_minutes.':'.$duration_in_seconds, 
       'is_paused' => $current_exam->is_paused, 
       'time_elapsed' => $current_exam->time_elapsed,
-      'route_exam'   => route($this->route_exam)
+      'route_exam'   => route($this->route_exam),
+      'require_attendance_in_centre' => $current_exam->require_attendance_in_centre
     ]);
     return redirect()->route('myexams.instruction');
   }
@@ -107,9 +108,11 @@ class OnlineExaminationController extends Controller
       'updated_by' => $student_id
     );
     AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
-
-
-    StudentExaminationModel::init_student_exam($student_id,$examination_id);
+    if(Auth::user()->user_type != 's') {
+      StudentExaminationModel::init_student_exam($student_id,$examination_id);
+    } else if($current_exam->require_attendance_in_centre=='n') {
+      StudentExaminationModel::init_student_exam($student_id,$examination_id);
+    }
     return redirect()->route('myexams.start');
   }
 
