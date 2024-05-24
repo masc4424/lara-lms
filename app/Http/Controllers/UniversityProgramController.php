@@ -94,7 +94,7 @@ class UniversityProgramController extends Controller
                             $btn.= '</div>
                           </div>';
                 if(permissionCheck(['program_update','All Permission'])){
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('universityprogram.update',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('universityprogram.update',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.university_program').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
 
@@ -213,7 +213,7 @@ class UniversityProgramController extends Controller
           $data = UniversityProgramModel::create($input);
           $data->save();
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.UniversityProgram')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.university_program')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -296,7 +296,7 @@ class UniversityProgramController extends Controller
           $data->update($input);
           
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.university_program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -632,7 +632,7 @@ class UniversityProgramController extends Controller
           $data = UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->first();
 
           //echo $data->mst_courses_id;dd();
-          $course_data = Course::where('mst_courses_id',$data->mst_courses_id)->first();
+          $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
 
           $data->delete();
           DB::commit();

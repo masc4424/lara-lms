@@ -59,6 +59,8 @@ use App\QuestionTypeModel;
 use App\Course;
 use App\Models\ExamScheduleModel;
 
+use App\UniversityProgramModel;
+
 
  
 class BulkImportContoller extends Controller
@@ -125,12 +127,14 @@ class BulkImportContoller extends Controller
     {
       $this->data['required_role'] = true;
       //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
-      $this->data['programs'] = ProgramModel::where('adm_mst_program.client_id', '=' , Auth::User()->client_id)
-        ->where('adm_mst_program.is_active','y')
-        ->select('adm_mst_program.*')
-        ->groupBy('adm_mst_program.program_id')
-        ->orderBy("adm_mst_program.name")
+      $this->data['programs'] = UniversityProgramModel::where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
+        ->where('adm_mst_university_program.is_active','y')
+        ->select('adm_mst_university_program.*')
+        ->groupBy('adm_mst_university_program.university_program_id')
+        ->orderBy("adm_mst_university_program.name")
         ->get();
+
+
       $formHtml = view(view_admin.'.bulk_import.import-form-student', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student')]);
     }
@@ -727,6 +731,8 @@ class BulkImportContoller extends Controller
       $header_data=array("module_name"=>$module_name,
       "file_name"=>$uploaded_file_name,
       "status"=>$status,
+      "academic_group_id"=>Auth::User()->academic_group_id,
+      "academic_struct_id"=>Auth::User()->academic_struct_id,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
@@ -1106,7 +1112,7 @@ class BulkImportContoller extends Controller
       $client_id = Auth::User()->client_id;
 
       /*Select Program*/
-      $this->data['program'] = DB::table('adm_mst_program as t1')
+      $this->data['program'] = DB::table('adm_mst_university_program as t1')
         ->select('t1.name')
         ->where('t1.client_id',$client_id)
        // ->where('t1.program_id',$program_id)

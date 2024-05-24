@@ -1154,10 +1154,12 @@ return [
     'Student_Engagement_in_LMS'=>'Student Engagement in LMS',
     'Setup' => 'Setup',
     'attendance_required_in_center' => 'Attendance Required in Exam Centre',
-    'student_attendance_in_centre' => 'Student Attendance in Centre',
+    'attendance_in_centre' => 'Attendance in Centre',
+    'attended_in_centre' => 'Attended in Centre',
     'unique_id' => 'Unique Id',
     'Elective' => 'Elective',
-    'Major' => 'Major'
+    'Major' => 'Major',
+    'all_assign_courses_are_active' => 'All assign courses are active.'
 
 
 ];
