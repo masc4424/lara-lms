@@ -142,9 +142,8 @@ class DepartmentController extends Controller
         $sql = 'SELECT
           mc.*
           ,mc.mst_courses_id
-     
           ,mc.course_name as course_name
-          
+          ,mc.course_code
       
       FROM
           `adm_mst_courses` as mc
