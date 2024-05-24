@@ -65,7 +65,7 @@
         <input class="form-check-input all_check"  type="checkbox" id="all_check">
         <label class="form-check-label" for="all_check"> Check All </label>
       </div>
-      <form method="post" name="Frm" action="{{route('universityprogram.assignCourseToProgram')}}" onsubmit="validateDropdownsBeforeSubmit(event)">
+      <form method="post" id="validation-form" name="Frm" action="{{route('universityprogram.assignCourseToProgram')}}" onsubmit="validateDropdownsBeforeSubmit(event)">
         {{ csrf_field() }}
         <input type="hidden" name="university_program_id" id="university_program_id" value="{{$program_id}}">
         <div class="list-group" id="courseCheck">

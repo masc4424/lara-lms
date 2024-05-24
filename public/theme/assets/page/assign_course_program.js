@@ -20,6 +20,7 @@ $(function () {
    });
 });
 
+
 function validateDropdownsBeforeSubmit(event) {
 
    // alert("123");
