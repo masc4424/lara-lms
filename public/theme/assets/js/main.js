@@ -466,6 +466,7 @@ if (document.getElementById('layout-menu')) {
   }, "This field is required");
 
   $(document).on('change', 'select#academic_group_id', function() {
+    $("#exporttemplate").addClass('disablehref');
     var levelSelector = $('select#academic_struct_id');
     var id =$(this).val();
     if(id) 
@@ -485,9 +486,11 @@ if (document.getElementById('layout-menu')) {
           levelSelector.html(html);
         }
       });
+      $("#exporttemplate").removeClass('disablehref');
     }
     else
     {
+      $("#exporttemplate").addClass('disablehref');
       levelSelector.empty();
     }
   })
