@@ -63,7 +63,8 @@ class StudentController extends Controller
   */
 
   public function index(Request $request)
-  {     
+  { 
+
     if ($request->ajax()) {
       try
       {
@@ -92,8 +93,8 @@ class StudentController extends Controller
         }
         $users = $users->select('users.*')
         ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
-        ->groupBy('users.id')
-        ->get();
+        ->groupBy('users.id');
+       
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
