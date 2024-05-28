@@ -57,6 +57,7 @@ class UserController extends Controller
   */
   public function index(Request $request)
   {
+
     if ($request->ajax()) {
       try {
         sleep(1);
@@ -69,6 +70,7 @@ class UserController extends Controller
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id)
                       ->where('users.user_type','!=','c')
+                      ->where('users.suppot_user_type','!=','c')
                       ->where('users.user_type','!=','s');
         if(Auth::User()->access_to_academic_struct_id)
         {
@@ -89,12 +91,14 @@ class UserController extends Controller
         if($request->status!='')
         {
           $users =$users->where('users.status',$request->status);
-        }          
+        } 
+       // $users =$users->limit(7);         
         $users =$users->orderBy('users.fname');
         $users =$users->groupBy('users.id')
         ->select('users.*')
-        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name,1 as employee_id");
-        //dd($users[6]);
+        ->selectRaw("'satyajit' as role_name,'1' as employee_id");
+        //->get();
+        //dd($users);
        
         return DataTables::of($users)
           ->addIndexColumn()
