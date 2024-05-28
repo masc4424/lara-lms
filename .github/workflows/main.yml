@@ -4,7 +4,7 @@ name: Push-to-EC2
 on:
   push:
     branches:
-       arivoo-demo-test
+       arivoo-demo-16-04-24
 
 
 jobs:
