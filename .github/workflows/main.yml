@@ -1,0 +1,25 @@
+name: Push-to-EC2
+
+# Trigger deployment only on push to master branch
+on:
+  push:
+    branches:
+       qb-ais_23-05-24
+
+
+jobs:
+  deploy:
+    name: Deploy to EC2 on qb-ais_23-05-24 branch push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the files
+        uses: actions/checkout@v2
+
+      - name: Deploy to EC2
+        uses: easingthemes/ssh-deploy@main
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY_QBAIS }}
+          REMOTE_HOST: ${{ secrets.EC2_HOST_QBAIS }}
+          REMOTE_USER: ${{ secrets.EC2_USERNAME_QBAIS }}
+          TARGET: ${{ secrets.TARGET_DIR_QBAIS }}
