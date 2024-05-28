@@ -4,12 +4,12 @@ name: Push-to-EC2
 on:
   push:
     branches:
-       arivoo-pp-16-05-24
+       qb-ais_23-05-24
 
 
 jobs:
   deploy:
-    name: Deploy to EC2 on demo-pp branch push
+    name: Deploy to EC2 on qb-ais branch push
     runs-on: ubuntu-latest
 
     steps:
