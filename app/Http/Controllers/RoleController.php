@@ -253,23 +253,20 @@ class RoleController extends Controller
           if($insertId)
           {
             $role = RoleModel::create(
-              [
-                'name' => $spatie_unique_name, 
-                'detail' => $request->detail, 
-                'dependent_role_id'=>$request->dependency_role,
-                'guard_name'=>'web',
-                'system_create'=>'n',
-                'client_id'=>Auth::User()->client_id,
-                'client_role_id'=>$insertId,
-                'show_partial_data'=>$request->show_partial_data,
-                'student_specific'=>!empty($request->is_student_specific) ? $request->is_student_specific : 'n',
-                'is_teacher_spacific'=>!empty($request->is_teacher_specific) ? $request->is_teacher_specific : 'n'
-              ]);
-
-          
+            [
+              'name' => $spatie_unique_name, 
+              'detail' => $request->detail, 
+              'dependent_role_id'=>$request->dependency_role,
+              'guard_name'=>'web',
+              'system_create'=>'n',
+              'client_id'=>Auth::User()->client_id,
+              'client_role_id'=>$insertId,
+              'show_partial_data'=>$request->show_partial_data,
+              'student_specific'=>($request->role_specific_user==2) ? 'y' : 'n',
+              'is_teacher_spacific'=>($request->role_specific_user==3) ? 'y' : 'n',
+            ]);
             $role->save();
             DB::commit();
-            
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Role')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->role_name]));
             return redirect(Route('role.edit', $role->id));
@@ -328,28 +325,15 @@ class RoleController extends Controller
         ];
         $saveClientRole->update($saveData);
         $data = RoleModel::where('client_role_id',$this->data['getPerInfo']->client_role_id)->first();
-
-        //dd($data);
-
-
         $is_update = RoleModel::where('id',$data->id)->update(
           [
             'detail' => $request->detail,
             'dependent_role_id'=>$request->dependency_role,
             'show_partial_data'=>$request->show_partial_data,
-            'student_specific'=>$request->is_student_specific ? $request->is_student_specific : 'n' ,
-            'is_teacher_spacific'=>$request->is_teacher_spacific ?  $request->is_teacher_spacific : 'n'
+            'student_specific'=>($request->role_specific_user==2) ? 'y' : 'n',
+            'is_teacher_spacific'=>($request->role_specific_user==3) ? 'y' : 'n',
           ]
         );
-
-        //dd($is_update);
-
-        // dd( [
-        //     'detail' => $request->detail,
-        //     'student_specific'=>$request->is_student_specific ? $request->is_student_specific : 'n' ,
-        //     'is_teacher_specific'=>$request->is_teacher_spacific ?  $request->is_teacher_spacific : 'n'
-        //   ]);
-
         if($saveClientRole->client_role_id || $is_update)
         {
           DB::commit();

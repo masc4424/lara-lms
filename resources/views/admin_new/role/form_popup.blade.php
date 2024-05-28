@@ -11,28 +11,22 @@
       <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" name="detail" maxlength="128"></textarea>
     </div>
   </div>
-  <div class="col-md-6">
-    <label class="switch">
-      <input type="checkbox" class="switch-input" name="is_student_specific" value="y">
-      <span class="switch-toggle-slider">
-        <span class="switch-on"></span>
-        <span class="switch-off"></span>
-      </span>
-      <span class="switch-label">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Specific') }} ?</span>
-    </label>
+  <div class="col-md-12">
+    <div class="form-group mb-3">
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="role_specific_user" id="inlineRadio1" value="1" checked>
+        <label class="form-check-label" for="inlineRadio1">{{ __('adminstaticword.Admin') }} {{ __('adminstaticword.Specific') }}</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="role_specific_user" id="inlineRadio2" value="2">
+        <label class="form-check-label" for="inlineRadio2">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Specific') }}</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="role_specific_user" id="inlineRadio3" value="3">
+        <label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Specific') }}</label>
+      </div>
+    </div>
   </div>
-
-  <div class="col-md-6">
-    <label class="switch">
-      <input type="checkbox" class="switch-input" name="is_teacher_specific" value="y">
-      <span class="switch-toggle-slider">
-        <span class="switch-on"></span>
-        <span class="switch-off"></span>
-      </span>
-      <span class="switch-label">{{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Specific') }} ?</span>
-    </label>
-  </div>
-
   <div class="col-md-6">
     <div class="form-group mb-3">
       <label class="form-label" for="detail">Dependency Role</label>  

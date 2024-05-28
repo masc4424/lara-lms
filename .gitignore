@@ -6,6 +6,8 @@ public/index.php
 public/.htaccess
 lms_media/
 public/lms_media/
+public/ckeditor/
+resources/lang/en/
 public/theme/assets/vendor/libs/ckeditor/
 /vendor/
 .github/workflows/main.yml
