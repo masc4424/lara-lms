@@ -67,29 +67,36 @@
               <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="detail" disabled="disabled" maxlength="128">@if(!empty($getPerInfo->detail)) {{$getPerInfo->detail}} @endif</textarea>
             </div>
           </div>
+          @php
+          $role_specific_user = 1;
+          if(!empty($getPerInfo->student_specific))
+          {
+            if($getPerInfo->student_specific=='y')
+            {
+              $role_specific_user = 2;
+            }
+            else if($getPerInfo->is_teacher_spacific=='y')
+            {
+              $role_specific_user = 3;
+            }
+          }
+          @endphp
           <div class="col-md-12">
-            <label class="switch mb-1">
-              <input type="checkbox" class="switch-input" name="is_student_specific" value="y" disabled="disabled" {{(!empty($getPerInfo->student_specific) && $getPerInfo->student_specific == 'y') ? 'checked' : ''}}>
-              <span class="switch-toggle-slider">
-                <span class="switch-on"></span>
-                <span class="switch-off"></span>
-              </span>
-              <span class="switch-label">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Specific') }} ?</span>
-            </label>
+            <div class="form-group mb-3">
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="role_specific_user" id="inlineRadio1" value="1" disabled="disabled" @if($role_specific_user==1) checked @endif>
+                <label class="form-check-label" for="inlineRadio1">{{ __('adminstaticword.Admin') }} {{ __('adminstaticword.Specific') }}</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="role_specific_user" id="inlineRadio2" value="2" disabled="disabled" @if($role_specific_user==2) checked @endif>
+                <label class="form-check-label" for="inlineRadio2">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Specific') }}</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="role_specific_user" id="inlineRadio3" value="3" disabled="disabled" @if($role_specific_user==3) checked @endif>
+                <label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Specific') }}</label>
+              </div>
+            </div>
           </div>
-
-          <div class="col-md-12">
-            <label class="switch mb-1">
-              <input type="checkbox" class="switch-input" name="is_teacher_spacific" value="y" disabled="disabled" {{(!empty($getPerInfo->is_teacher_spacific) && $getPerInfo->is_teacher_spacific == 'y') ? 'checked' : ''}}>
-              <span class="switch-toggle-slider">
-                <span class="switch-on"></span>
-                <span class="switch-off"></span>
-              </span>
-              <span class="switch-label">{{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Specific') }} ?</span>
-            </label>
-          </div>
-
-
           <div class="col-md-12">
             <div class="form-group mb-3">
               <label class="form-label" for="detail">Dependency Role</label>  
@@ -98,26 +105,18 @@
                 @foreach($role_list as $val)
                 <option value="{{$val->id}}" {{$getPerInfo->dependent_role_id == $val->id ? 'selected' : ''}}>{{$val->role_name}}</option>
                 @endforeach
-           
               </select>
             </div>
           </div>
-
           <div class="col-md-12">
             <div class="form-group mb-3">
               <label class="form-label" for="detail">Data Access</label>  
               <select id="show_partial_data" name="show_partial_data" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group" disabled="disabled">
                 <option value="y" {{$getPerInfo->show_partial_data == 'y' ? 'selected' : ''}}>Partial</option>
                 <option value="n" {{$getPerInfo->show_partial_data == 'n' ? 'selected' : ''}}>Full</option>
-               
-           
               </select>
             </div>
           </div>
-
-
-
-
         </div>
       </div>
       <div class="col-12">
