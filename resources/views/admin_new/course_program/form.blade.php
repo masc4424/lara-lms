@@ -4,13 +4,13 @@
   <div class="col-md-6">
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Title') }}  <span class="text-danger">*</span></label>
-      <input type="text" id="name" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Title') }}" name="name" @if(!empty($row->name)) value="{{$row->name}}" @endif />
+      <input type="text" id="name" class="form-control" maxlength="128" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Title') }}" name="name" @if(!empty($row->name)) value="{{$row->name}}" @endif />
     </div>
   </div>
 
   <div class="col-md-6">
     <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} {{__('Type')}}</label>
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} {{__('Type')}}  <span class="text-danger">*</span></label>
       <div class="form-group">
         <select id="semester_type_id" name="semester_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }} {{__('Type')}}" >
           <option value="">Select {{ __('adminstaticword.Semester') }} {{__('Type')}}</option>

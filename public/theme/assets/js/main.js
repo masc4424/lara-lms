@@ -433,7 +433,7 @@ if (document.getElementById('layout-menu')) {
     initCkeditor('detail');
   }
 
-  $('form').submit(function () {
+  $('form:not(".submit-no-disable")').submit(function () {
     if ($(this).valid()) {
       $(':submit').attr('disabled', 'disabled');
     }
@@ -466,6 +466,7 @@ if (document.getElementById('layout-menu')) {
   }, "This field is required");
 
   $(document).on('change', 'select#academic_group_id', function() {
+    $("#exporttemplate").addClass('disablehref');
     var levelSelector = $('select#academic_struct_id');
     var id =$(this).val();
     if(id) 
@@ -485,9 +486,11 @@ if (document.getElementById('layout-menu')) {
           levelSelector.html(html);
         }
       });
+      $("#exporttemplate").removeClass('disablehref');
     }
     else
     {
+      $("#exporttemplate").addClass('disablehref');
       levelSelector.empty();
     }
   })
@@ -1077,6 +1080,37 @@ function loadDT(table_id, config)
   });
 }
 
+function loadStaticDT(table_id, config)
+{
+  if(typeof config.select === "undefined") config.select = [];
+  if(typeof config.searching === "undefined") config.searching = true;
+  if(typeof config.info === "undefined") config.info = true;
+  if(typeof config.paging === "undefined") config.paging = true;
+  if(typeof config.lengthChange === "undefined") config.lengthChange = true;
+  if(typeof config.scrollY === "undefined") config.scrollY = false;
+  
+  dtTable = $(table_id).dataTable({
+    scrollX       : true,
+    scrollY       : config.scrollY,
+    paging        : config.paging,
+    lengthChange  : config.lengthChange,
+    searchDelay   : 100,
+    searching     : config.searching,        
+    order         : config.order,
+    language      : config.language,
+    columnDefs    : config.columnDefs,
+    select        : config.select,
+    info          : config.info,
+    bDestroy      : true,
+    fnDrawCallback: function (settings) {
+      const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+      });
+    },
+  });
+}
+
 function loadTooltip(){
   const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
       tooltipTriggerList.map(function (tooltipTriggerEl) {
@@ -1409,7 +1443,7 @@ function ajaxError(msg) {
     html += '</div>';
     return html;
   }
-  elseif(typeof msg == 'string')
+  else if(typeof msg == 'string')
   {
     return msg;
   }

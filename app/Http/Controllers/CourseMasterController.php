@@ -189,6 +189,10 @@ class CourseMasterController extends Controller
             $input['featured'] = 0;
           }
           $input['name'] = $input['title'];
+
+          $input['course_name'] = $input['title'];
+
+
           $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
           $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
           $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
@@ -277,6 +281,11 @@ class CourseMasterController extends Controller
             $input['featured'] = 0;
           }
           $input['name'] = $input['title'];
+
+          $input['course_name'] = $input['title'];
+          
+
+
           $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
           $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
           $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';

@@ -1,10 +1,11 @@
 'use strict';
 var exam_type = 'e';
 var dt_ajax_table = '.datatables-ajax-'+exam_type;
+var dt_static_table = '.datatables-static';
 //Datatable
 $(function () {
   var page = $('.card-datatable[data-exam-type="'+exam_type+'"]').data('page');
-  if (dt_ajax_table.length>0) {
+  if ($(dt_ajax_table).length>0) {
     var config = {
       url: $('.card-datatable[data-exam-type="'+exam_type+'"]').data('ajax-url'),
       language: {
@@ -16,19 +17,15 @@ $(function () {
       },
       columns: [
         {data: 'examination_id', width: '5%'},
-        {data: 'name', name: 'name', width: '15%'},
-        {data: 'duration', name: 'duration', width: '10%'},
-        {data: 'assign_student', name: 'assign_student', width: '15%'},
-        {data: 'schedule_exam', name: 'schedule_exam', width: '18%'},
-        {data: 'assign_teacher', name: 'assign_teacher', width: '15%'},
+        {data: 'name', name: 'name', width: '18%'},
+        {data: 'assign_student', name: 'assign_student', width: '10%'},
+        {data: 'schedule_exam', name: 'schedule_exam', width: '22%'},
+        {data: 'assign_teacher', name: 'assign_teacher', width: '10%'},
         {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},
-
-        {data: 'off_line_paper_truck', name: 'off_line_paper_truck', width: '10%'},
-
-        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'off_line_paper_truck', name: 'off_line_paper_truck', width: '13%'},
+        {data: 'action', name: 'action', width: '17%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
-
         {
           targets: 0,
           searchable: false,
@@ -42,19 +39,7 @@ $(function () {
           }
         },
         {
-          targets: 2,
-          render: function (data, type, full, meta) {
-            var $data = full['duration'];
-            if (typeof $data === 'undefined' || $data == null) {
-              return '- -';
-            }
-            return (
-              parseInt($data)+ ' Mins'
-            );
-          }
-        },
-        {
-          targets: 6,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['examination_step_complete'];
             var $status = {
@@ -72,7 +57,7 @@ $(function () {
         },
 
         {
-          targets: 7,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['off_line_examination_paper_status'];
             var $status = {
@@ -92,7 +77,7 @@ $(function () {
         },
 
         { 
-          targets: 8, 
+          targets: 7, 
           orderable:  false
         }
       ],
@@ -103,6 +88,40 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
     loadSelect2();
+  }
+
+  function loadStudentAttendance()
+  {
+    var config1 = {
+      language: {
+        searchPlaceholder: "Search Student here",
+      },
+      scrollY: '260px',
+      info: false,
+      lengthChange:false,
+      paging: false,
+      columnDefs: [
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            var isChecked = (full[1] == 'p' ? 'checked' : '');
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="assign_exam_student_id[]" value="'+data+'" '+isChecked+'>';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 1,
+          visible:false
+        }
+      ],
+      order: []
+    };
+    loadStaticDT(dt_static_table, config1);
   }
 
 
@@ -165,8 +184,8 @@ $(function () {
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
           loadDateTimePicker();
+          loadStudentAttendance();
         }
-
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         toastr.error("Something went wrong! Please try again");

@@ -6,13 +6,13 @@
 
 
           <div class="col-md-12 mb-2">
-             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
+             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
             <div class="form-group">
               
                 <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($programs as $program)
-                  <option value="{{ $program->program_id }}" {{ (!empty($program_students->program_id) && $program->program_id==$program_students->program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
+                  <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->program_id) && $program->university_program_id==$program_students->program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
                   @endforeach
                 </select>
             </div>

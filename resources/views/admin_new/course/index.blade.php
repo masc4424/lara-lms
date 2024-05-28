@@ -53,7 +53,7 @@
       <h2 class="accordion-header" id="headingTwo">
         <button
           type="button"
-          class="accordion-button collapsed"
+          class="accordion-button"
           data-bs-toggle="collapse"
           data-bs-target="#accordionTwo"
           aria-expanded="true"
@@ -63,51 +63,41 @@
       </h2>
       <div
         id="accordionTwo"
-        class="accordion-collapse collapse"
+        class="accordion-collapse collapse show"
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-
-          
-
             <div class="col-md-3 mb-3">
-              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
-            </div>
-
-            <div class="col-md-3 mb-3">
-              <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
-            </div>
-
-            <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Term">
-                <option value="">Term</option>
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Terms')}}">
                 @foreach($terms as $term)
-                <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+                <option value="{{$term->term_id}}" @if($term->is_admission=='y') selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                 @endforeach
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Programme">
-                <option value="">Programme</option>
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+                @foreach($university_programs as $program)
+                <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}</option>
                 @foreach($programs as $program)
                 <option value="{{$program->program_id}}">{{$program->name}}</option>
                 @endforeach
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="course_type" name="course_type" class="form-select  filter_multi"  data-allow-clear="true" data-placeholder="Course Type">
-                <option value="">Type Course</option>
-                
-                <option value="y">Electrive</option>
-                <option value="n">Major</option>
-              
+              <select id="course_type" name="course_type" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} {{__('adminstaticword.Type')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} {{__('adminstaticword.Type')}}</option>
+                <option value="n">{{__('adminstaticword.Major')}}</option>
+                <option value="y">{{__('adminstaticword.Elective')}}</option>
               </select>
             </div>
-
-           
-         
-           
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -128,8 +118,8 @@
       <thead>
         <tr>
           <th></th>
-          <th>{{ __("adminstaticword.Course") }} {{ __('adminstaticword.Code') }}</th>
-          <th>{{ __("adminstaticword.Course") }} {{ __('adminstaticword.Name') }}</th>
+          <th>{{ __('adminstaticword.Code') }}</th>
+          <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Instructors') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>

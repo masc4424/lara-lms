@@ -19,6 +19,7 @@ use App\QuestionModel;
 use App\QuestionOptionModel;
 use App\ParagraphContainModel;
 use App\SemesterTypeModel;
+use Session;
 
 class TermsController extends Controller
 {
@@ -52,6 +53,12 @@ class TermsController extends Controller
 														$btn .= '<div class="dropdown-divider"></div>';
 														$btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->term_id.'" data-action="'.route('terms.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
 													}
+
+													$btn .= '<div class="dropdown-divider"></div>';
+													$btn .= '<a href="'.route('terms.autoAssignActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.autoAssignActiveCourse',$row->term_id).'">Auto Assign Active Course</a>';
+													//$btn .= '<div class="dropdown-divider"></div>';
+
+
 													if(permissionCheck(['terms_delete','All Permission'])){
 														$btn .= '<div class="dropdown-divider"></div>
 																	<form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term_name.'" action="'.route("terms.delete",$row->term_id).'" method="post">
@@ -237,7 +244,7 @@ GROUP BY
 
 
 						");
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Active Course Create'])]);
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->term_name])]);
 				}
 				catch(Exception $e) {
 					DB::rollback(); 
@@ -263,6 +270,27 @@ GROUP BY
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
 		}
 	}
+
+
+
+	public function autoAssignActiveCourse(Request $request,$term_id)
+	{
+		try {
+				$return_auto_assign_active_course = Terms::autoAssignActiveCourse($term_id,Auth::user()->client_id,Auth::user()->id);
+
+				if(isset($return_auto_assign_active_course))
+				{
+					Session::flash('success',__('adminstaticword.all_assign_courses_are_active'));
+		            return redirect()->route('course.index');
+				}
+			}
+			catch(Exception $e) {
+				DB::rollback(); 
+				return back();
+			}
+	}
+
+
 
 	/**
    * Term Update

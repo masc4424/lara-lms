@@ -39,11 +39,13 @@ class UniversityProgramController extends Controller
     if(!permissionCheck(['program_list', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
+
+
     if ($request->ajax()) {
       try
       {
         $programs = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
-        ->join('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
+        ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
                                 ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
                                 if($request->name)
                                 {
@@ -92,7 +94,7 @@ class UniversityProgramController extends Controller
                             $btn.= '</div>
                           </div>';
                 if(permissionCheck(['program_update','All Permission'])){
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('universityprogram.update',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('universityprogram.update',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.university_program').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
 
@@ -211,7 +213,7 @@ class UniversityProgramController extends Controller
           $data = UniversityProgramModel::create($input);
           $data->save();
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.UniversityProgram')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.university_program')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -294,7 +296,7 @@ class UniversityProgramController extends Controller
           $data->update($input);
           
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.university_program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -396,7 +398,7 @@ class UniversityProgramController extends Controller
                 up.*
                 ,mc.mst_courses_id
                 ,mc.title
-                ,mc.name as course_name
+                ,mc.course_name
                 ,upc.university_program_course_id
                 ,upc.alternative_course_id
                 ,p.name as p_name
@@ -619,6 +621,28 @@ class UniversityProgramController extends Controller
       }
     }
 
+  }
+
+
+  public function AssignCourseDelete(Request $request, $university_program_course_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+          $data = UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->first();
+
+          //echo $data->mst_courses_id;dd();
+          $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
+
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$course_data->name])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
   }
 
 
