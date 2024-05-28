@@ -10,5 +10,5 @@ public/ckeditor/
 resources/lang/en/
 public/theme/assets/vendor/libs/ckeditor/
 /vendor/
-.github/workflows/main.yml
-.github/workflows/main.yml/
+./.github/*
+
