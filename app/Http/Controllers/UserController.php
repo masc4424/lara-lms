@@ -851,6 +851,8 @@ class UserController extends Controller
       //dd($request->all());
       $user = User::where('id', $id)->first();
       $data = [
+        'fname' => 'required',
+        'lname' => 'required',
         'mobile' => 'required|regex:/[0-9]{9}/',
         'dob'=>'required'
       ];

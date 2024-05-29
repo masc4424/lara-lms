@@ -144,8 +144,11 @@ use Carbon\Carbon;
                       @else
 
                      <td>
-                      
+                      @if(($current_time > $end_time))
                         <span class="text-warning">No Mark</span>
+                      @else
+                        <span class="btn btn-primary waves-effect waves-light disabled">Join Now</span>
+                      @endif
                       </td>
                     @endif
 

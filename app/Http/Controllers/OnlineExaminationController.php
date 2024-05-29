@@ -110,7 +110,7 @@ class OnlineExaminationController extends Controller
     AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
     if(Auth::user()->user_type != 's') {
       StudentExaminationModel::init_student_exam($student_id,$examination_id);
-    } else if($current_exam->require_attendance_in_centre=='n') {
+    } else if($exam_session['require_attendance_in_centre']=='n') {
       StudentExaminationModel::init_student_exam($student_id,$examination_id);
     }
     return redirect()->route('myexams.start');

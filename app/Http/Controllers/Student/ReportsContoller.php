@@ -77,7 +77,20 @@ class ReportsContoller extends Controller
         );
 
         $check_student_attent_exam = AssignExamStudentModel::where('examination_id',$request->exam_id)->where('student_id',Auth::User()->id)->whereNotNull('start_time')->count();
-        //dd($check_student_attent_exam);
+
+
+        $getStudentExamId = AssignExamStudentModel::where('examination_id',$request->exam_id)->where('student_id',Auth::User()->id)->where('is_result_publish','y')->first();
+
+        if(isset($getStudentExamId->assign_exam_student_id))
+        {
+           $this->data['result_summary_details'] = ExaminationModel::getResultSummaryDetails($getStudentExamId->assign_exam_student_id); 
+        }
+        
+
+       // dd($check_student_attent_exam1->assign_exam_student_id);
+
+
+
       
         if(count($exam_info) &&  $check_student_attent_exam){
 
