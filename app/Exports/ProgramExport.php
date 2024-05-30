@@ -7,6 +7,8 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
+use App\AwardModel;
+use App\DegreeTypeModel;
 
 use App\RoleModel;
 use DB;
@@ -37,9 +39,32 @@ class ProgramExport implements FromCollection,WithHeadings,WithEvents
                $gender_arr[]=$gender->name;
             }
         }
+
+
+        $award = AwardModel::getAwardList($client_id);
+
+        if(!empty($award))
+        {
+            foreach($award as $value)
+            { 
+               $award_arr[]=$value->name;
+            }
+        }
+
+        $degree_types = DegreeTypeModel::where('client_id',$client_id)->where('is_active','y')->get();
+
+        if(!empty($degree_types))
+        {
+            foreach($degree_types as $value)
+            { 
+               $degree_types_arr[]=$value->name;
+            }
+        }
         
 
-         $selects=[ 
+        $selects=[ 
+            ['columns_name'=>'B','options'=>$award_arr],
+            ['columns_name'=>'C','options'=>$degree_types_arr]
         ];
 
         $this->selects=$selects;
@@ -56,7 +81,12 @@ class ProgramExport implements FromCollection,WithHeadings,WithEvents
     public function headings(): array
     {
         return [
-            'Program name',
+
+            'Program Name',
+            'Level Of Study',
+            'Degree Type',
+            'Code',
+            'Duration',
             'Description',
            
         ];

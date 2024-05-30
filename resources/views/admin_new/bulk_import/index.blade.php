@@ -52,6 +52,8 @@
         </tr>
       </thead>
       <tbody>
+
+        @if(permissionCheck(['bulkimport_Staff','All Permission']))
         <tr>
           <td><div class="ms-4">Staff</div></td>
           <td class="text-center">
@@ -72,6 +74,9 @@
           </td>
           <td><b>Users</b></td>
         </tr>
+        @endif
+
+        @if(permissionCheck(['bulkimport_Staff','All Permission']))
         <tr>
           <td><div class="ms-4">Teachers</div></td>
           <td class="text-center">
@@ -93,6 +98,14 @@
           </td>
           <td><b>Users</b></td>
         </tr>
+        @endif
+
+
+
+
+
+
+        @if(permissionCheck(['bulkimport_Students','All Permission']))
         <tr>
           <td><div class="ms-4">Students</div></td>
           <td class="text-center">
@@ -116,6 +129,9 @@
           </td>
           <td><b>Users</b></td>
         </tr>
+        @endif
+
+        @if(permissionCheck(['bulkimport_Student_Paper_Allocation','All Permission']))
         <tr>
           <td><div class="ms-4">Student Paper Allocation</div></td>
           <td class="text-center">
@@ -139,6 +155,9 @@
           </td>
           <td><b>Users</b></td>
         </tr>
+        @endif
+
+        @if(permissionCheck(['bulkimport_Programs','All Permission']))
         <tr>
           <td><div class="ms-4">Programs</div></td>
           <td class="text-center">
@@ -160,6 +179,11 @@
           <td><b>Course</b></td>
         </tr>
 
+        @endif
+
+
+        @if(permissionCheck(['bulkimport_Course_Master','All Permission']))
+
         <tr>
           <td><div class="ms-4">Course Master</div></td>
           <td class="text-center">
@@ -180,6 +204,13 @@
           </td>
           <td><b>Course</b></td>
         </tr>
+
+        @endif
+
+
+        {{-- It not need ,after will see 
+
+        @if(permissionCheck(['bulkimport_Active_Course','All Permission']))
         
         <tr>
           <td><div class="ms-4">Active Course</div></td>
@@ -201,7 +232,15 @@
           </td>
           <td><b>Course</b></td>
         </tr>
+        @endif
 
+        !--}}
+
+
+        {{-- Features Not complete  
+
+
+        @if(permissionCheck(['bulkimport_Class_Attendance','All Permission']))
         <tr>
           <td><div class="ms-4">Class Attendance</div></td>
           <td class="text-center">
@@ -222,7 +261,13 @@
           </td>
           <td><b>Course</b></td>
         </tr>
+        @endif
 
+
+        !--}}
+
+
+        @if(permissionCheck(['bulkimport_Question','All Permission']))
         <tr>
           <td><div class="ms-4">Question</div></td>
           <td class="text-center">
@@ -242,7 +287,16 @@
           </td>
           <td><b>Question Bank</b></td>
         </tr>
+        @endif
 
+
+
+
+
+
+        {{-- Features Not complete 
+
+        @if(permissionCheck(['bulkimport_Schedule_Student','All Permission']))
         <tr>
           <td><div class="ms-4">Schedule Student</div></td>
           <td class="text-center">
@@ -262,6 +316,9 @@
           </td>
           <td><b>Schedule Examination</b></td>
         </tr>
+        @endif
+
+        @if(permissionCheck(['bulkimport_Exam_Enrollment','All Permission']))
 
         <tr>
           <td><div class="ms-4">Exam Enrollment</div></td>
@@ -285,7 +342,9 @@
           </td>
           <td><b>Schedule Examination</b></td>
         </tr>
+        @endif
 
+        @if(permissionCheck(['bulkimport_Exam_Attendance_Upload','All Permission']))
         <tr>
           <td><div class="ms-4">Exam Attendance Upload</div></td>
           <td class="text-center">
@@ -308,7 +367,9 @@
           </td>
           <td><b>Schedule Examination</b></td>
         </tr>
+        @endif
 
+        @if(permissionCheck(['bulkimport_Answer_Sheet_Upload','All Permission']))
         <tr>
           <td><div class="ms-4">Answer sheet upload</div></td>
           <td class="text-center">
@@ -331,9 +392,12 @@
           </td>
           <td><b>Schedule Examination</b></td>
         </tr>
+        @endif
 
+
+        @if(permissionCheck(['bulkimport_Question_Paper_Upload','All Permission']))
         <tr>
-          <td><div class="ms-4">Question Paper upload</div></td>
+          <td><div class="ms-4">Question Paper Upload</div></td>
           <td class="text-center">
 
             @if(permissionCheck(['bulkimport_bulk_upload']))
@@ -354,7 +418,9 @@
           </td>
           <td><b>Schedule Examination</b></td>
         </tr>
+        @endif
         
+        @if(permissionCheck(['bulkimport_Holiday','All Permission']))
         <tr>
           <td><div class="ms-4">Holiday</div></td>
           <td class="text-center">
@@ -377,9 +443,11 @@
           </td>
           <td><b>Routine</b></td>
         </tr>
-        
+        @endif
+
+        @if(permissionCheck(['bulkimport_Question_Wise_Marks_Entry','All Permission']))
         <tr>
-          <td><div class="ms-4">Question wise Marks Entry</div></td>
+          <td><div class="ms-4">Question Wise Marks Entry</div></td>
           <td class="text-center">
 
             @if(permissionCheck(['bulkimport_bulk_upload']))
@@ -400,6 +468,9 @@
           </td>
           <td><b>Exam Marks Entry</b></td>
         </tr>
+        @endif
+
+        @if(permissionCheck(['bulkimport_Overall_Marks_Entry','All Permission']))
         <tr>
           <td><div class="ms-4">Overall Marks Entry</div></td>
           <td class="text-center">
@@ -426,6 +497,9 @@
           </td>
           <td><b>Exam Marks Entry</b></td>
         </tr>
+        @endif
+
+        !--}}
         
         
       </tbody>
