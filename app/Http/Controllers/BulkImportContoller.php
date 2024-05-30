@@ -60,12 +60,19 @@ use App\Course;
 use App\Models\ExamScheduleModel;
 
 use App\UniversityProgramModel;
-
+use App\AwardModel;
+use App\DegreeTypeModel;
 
  
 class BulkImportContoller extends Controller
 {
   public function index(Request $request) {
+
+    if(!permissionCheck(['bulkimport','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
+
+    
     return view(view_admin.'.bulk_import.index');
   }
 
@@ -1730,8 +1737,8 @@ class BulkImportContoller extends Controller
 
       else if($slug=='course_master')
       {
-        $academic_group_id = $_REQUEST['academic_group_id'];
-        $academic_struct_id = $_REQUEST['academic_struct_id'];
+        //$academic_group_id = $_REQUEST['academic_group_id'];
+        //$academic_struct_id = $_REQUEST['academic_struct_id'];
 
 
         $file_name="course_master_".rand()."--.xlsx";
@@ -1739,8 +1746,8 @@ class BulkImportContoller extends Controller
           [
             'name'=>$file_name,
             'parm_1'=>$role,
-            'parm_2'=>$academic_group_id,
-            'parm_3'=>$academic_struct_id
+            //'parm_2'=>$academic_group_id,
+            //'parm_3'=>$academic_struct_id
           ]);
         return Excel::download(new courseMasterExport($role), $file_name);
       }
@@ -1835,6 +1842,10 @@ class BulkImportContoller extends Controller
           $input = $request->all();
           $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
+          $insertData['c3'] = $request->c3;
+          $insertData['c4'] = $request->c4;
+          $insertData['c5'] = $request->c5;
+          $insertData['c6'] = $request->c6;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -1875,6 +1886,9 @@ class BulkImportContoller extends Controller
         ->select('*')
         ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
+
+        $this->data['award'] = AwardModel::getAwardList(Auth::user()->client_id);
+        $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Semester');
