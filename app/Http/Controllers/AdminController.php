@@ -232,7 +232,7 @@ class AdminController extends Controller
             ->where('date',date('Y-m-d'))
            
             ->get();
-
+            //echo $this->data['today_class'];dd();
             //dd($this->data['today_class']->toArray());
 
 
