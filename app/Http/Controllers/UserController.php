@@ -674,6 +674,7 @@ class UserController extends Controller
         $this->data['route_delete'] = route('user.delete', $id);
         $this->data['route_security'] = route('user.security', $id);
         $this->data['is_student'] = false;
+        $this->data['is_teacher'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
         $this->data['account_role_url'] = route('user.assignNewRole', $id);
@@ -855,6 +856,8 @@ class UserController extends Controller
       //dd($request->all());
       $user = User::where('id', $id)->first();
       $data = [
+        'fname' => 'required',
+        'lname' => 'required',
         'mobile' => 'required|regex:/[0-9]{9}/',
         'dob'=>'required'
       ];

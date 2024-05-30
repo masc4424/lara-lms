@@ -620,19 +620,6 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('/change-status','CourseTemplateController@change_status')->name('coursetemplate.change_status');
             Route::get('/show-hierarchy/{id}','CourseTemplateController@showHeiarchy')->name('coursetemplate.show_heiarchy');
         });
-
-        
-
-
-        
-
-        
-
-
-        
-
-
-
          
 
 
