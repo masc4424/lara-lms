@@ -91,7 +91,11 @@ class OnlineExaminationController extends Controller
       return redirect()->route($this->route_exam);
     }
     $exam_info = ExaminationModel::find($exam_session['examination_id']);
-    return view('front.exam_instruction',compact('exam_session','exam_info'));
+
+    $general_instruction = $exam_info->instruction;
+
+
+    return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction'));
   }
 
   public function processing_exam(Request $request)
