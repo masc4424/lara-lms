@@ -34,6 +34,7 @@ use App\Exports\UserExport;
 use App\Exports\TeacherExport;
 use App\Exports\StudentExport;
 use App\Exports\ProgramExport;
+use App\Exports\SemesterExport;
 use App\Exports\courseMasterExport;
 use App\Exports\activeCourseExport;
 use App\Exports\ScheduleStudentExport;
@@ -72,7 +73,7 @@ class BulkImportContoller extends Controller
       return response()->json(['error' => trans('flash.NoPermission')]);
     }
 
-    
+        
     return view(view_admin.'.bulk_import.index');
   }
 
@@ -152,6 +153,15 @@ class BulkImportContoller extends Controller
       $this->data['slug'] = 'program';
       $formHtml = view(view_admin.'.bulk_import.import-program', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','program')]);
+    }
+
+    elseif($slug == 'semester')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'semester';
+      $formHtml = view(view_admin.'.bulk_import.semester', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','semester')]);
     }
     elseif($slug == 'course_master')
     {
@@ -697,6 +707,7 @@ class BulkImportContoller extends Controller
 
   public function blukImporStaff(Request $request,$slug) 
   {
+
     $uploaded_file_name=$request->file('formFile')->getClientOriginalName();
 
     $collection = Excel::toCollection([], $request->file('formFile'))->first();
@@ -741,7 +752,7 @@ class BulkImportContoller extends Controller
       "file_name"=>$uploaded_file_name,
       "status"=>$status,
       "academic_group_id"=>Auth::User()->academic_group_id,
-      "academic_struct_id"=>Auth::User()->academic_struct_id,
+      "academic_struct_id"=>Auth::User()->last_login_auth_struct,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
@@ -1734,6 +1745,14 @@ class BulkImportContoller extends Controller
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new ProgramExport($role), $file_name);
       }
+
+      else if($slug=='semester')
+      {
+        $file_name="semester_".rand()."--.xlsx";
+        
+        return Excel::download(new SemesterExport($role), $file_name);
+      }
+
 
       else if($slug=='course_master')
       {
