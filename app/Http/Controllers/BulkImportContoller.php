@@ -663,33 +663,45 @@ class BulkImportContoller extends Controller
         $slug = $request->input('slug');
 
 
+
+
         $bulk_import_header_id = $request->input('bulk_import_header_id');
         //  dd($bulk_import_header_id);
-        $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
 
 
-            if($update_id)
-            {
-              $is_update = 1;
-            }
+        $datacount = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('is_active','y')->count();
+        //print_r($datacount);dd();
+        if((isset($datacount)) && (($datacount) > 0))
+        {        
+          $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
 
-        if($is_update)
-        {
-          DB::commit();
-          
-          $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
 
-          Session::flash('success',trans('flash.Updated',['module'=>ucfirst($slug).' List']));
-          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
-         
-          return back();
+              if($update_id)
+              {
+                $is_update = 1;
+              }
 
+          if($is_update)
+          {
+            DB::commit();
+            
+            $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
+
+            Session::flash('success',trans('flash.Updated',['module'=>ucfirst($slug).' List']));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
+           
+            return back();
+
+          }
+          else
+          {
+            return back();
+          }
         }
         else
         {
           return back();
         }
-        
       }
       catch(Exception $e) {
         dd($e);
