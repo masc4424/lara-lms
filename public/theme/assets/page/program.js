@@ -168,6 +168,9 @@ $(function () {
       academic_struct_id: {
         required: true,
       },
+      semester_type_id: {
+        required: true,
+      },
       course_template_header_id: {
         required: true,
       }
@@ -184,6 +187,9 @@ $(function () {
       },
       academic_struct_id: {
         required: "Select atleast one level",
+      },
+      semester_type_id: {
+        required: "Select atleast one semester type",
       },
       course_template_header_id: {
         required: "Choose one template",

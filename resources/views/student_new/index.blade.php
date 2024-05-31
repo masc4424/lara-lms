@@ -71,6 +71,18 @@ use Carbon\Carbon;
         <div class="card">
             <h5 class="card-header">Your Classes</h5>
             <div class="table-responsive text-nowrap">
+
+             
+
+              @if ($errors->has('errorTeacherJoin'))
+              <div class="card-body">
+                  <div class="alert alert-warning">
+                      {{ $errors->first('errorTeacherJoin') }}
+                  </div>
+              </div>
+              @endif
+
+
               <table class="table">
                 <thead>
                   <tr>
@@ -144,8 +156,11 @@ use Carbon\Carbon;
                       @else
 
                      <td>
-                      
+                      @if(($current_time > $end_time))
                         <span class="text-warning">No Mark</span>
+                      @else
+                        <span class="btn btn-primary waves-effect waves-light disabled">Join Now</span>
+                      @endif
                       </td>
                     @endif
 

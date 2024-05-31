@@ -162,6 +162,12 @@ class RoutineContoller extends Controller
 
       //dd($this->data['routine_details_info']);
 
+      if(empty($this->data['routine_details_info']))
+      {
+          return redirect(Route('admin.index'))->withErrors(['errorTeacherJoin' => 'Please wait patiently for the teacher to join the Zoom call and please try again in a few seconds.']);
+      }
+
+
       $this->data['title'] = __('adminstaticword.OnlineClass');
       $this->data['parent_title'] = __('adminstaticword.Routine');
       $this->data['route_list'] = route('routine.index');

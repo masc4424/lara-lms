@@ -57,6 +57,7 @@ class UserController extends Controller
   */
   public function index(Request $request)
   {
+
     if ($request->ajax()) {
       try {
         sleep(1);
@@ -69,6 +70,7 @@ class UserController extends Controller
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id)
                       ->where('users.user_type','!=','c')
+                      ->where('users.suppot_user_type','!=','c')
                       ->where('users.user_type','!=','s');
         if(Auth::User()->access_to_academic_struct_id)
         {
@@ -89,11 +91,15 @@ class UserController extends Controller
         if($request->status!='')
         {
           $users =$users->where('users.status',$request->status);
-        }          
+        } 
+       // $users =$users->limit(7);         
         $users =$users->orderBy('users.fname');
         $users =$users->groupBy('users.id')
         ->select('users.*')
-        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name,1 as employee_id");
+        ->selectRaw("'satyajit' as role_name,'1' as employee_id");
+        //->get();
+        //dd($users);
+       
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
@@ -136,6 +142,7 @@ class UserController extends Controller
         }
         catch(Exception $e)
         {
+          dd($e);
           return null;
         }     
     } else {
@@ -667,6 +674,7 @@ class UserController extends Controller
         $this->data['route_delete'] = route('user.delete', $id);
         $this->data['route_security'] = route('user.security', $id);
         $this->data['is_student'] = false;
+        $this->data['is_teacher'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
         $this->data['account_role_url'] = route('user.assignNewRole', $id);
@@ -848,6 +856,8 @@ class UserController extends Controller
       //dd($request->all());
       $user = User::where('id', $id)->first();
       $data = [
+        'fname' => 'required',
+        'lname' => 'required',
         'mobile' => 'required|regex:/[0-9]{9}/',
         'dob'=>'required'
       ];

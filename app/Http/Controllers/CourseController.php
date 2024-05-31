@@ -65,6 +65,7 @@ use App\MediaTypeModel;
 use App\CourseStudentModel;
 use App\Course;
 use App\MstCourse;
+use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\Terms;
 
@@ -87,12 +88,14 @@ class CourseController extends Controller
       try
       {
         sleep(1);
-        $courses = Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-                  ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                  ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-                  ->leftJoin('users as u','cu.user_id','u.id')
-                  ->where('courses.client_id', '=' , Auth::User()->client_id)
-                  ->where('adm_trn_term.is_active','y');
+        $courses =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+                          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                          ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                          ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                          ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                          ->leftJoin('users as u','cu.user_id','u.id')
+                          ->where('courses.client_id', '=' , Auth::User()->client_id)
+                          ->where('adm_trn_term.is_active','y');
         if($request->name)
         {
           $courses =$courses->where('courses.title','like','%'.$request->name.'%');
@@ -108,6 +111,11 @@ class CourseController extends Controller
           $courses =$courses->where('courses.term_id',$request->term_id);
         }
 
+        if($request->university_program_id)
+        {
+          $courses =$courses->where('up.university_program_id',$request->university_program_id);
+        }
+
         if($request->program_id)
         {
           $courses =$courses->where('courses.program_id',$request->program_id);
@@ -116,7 +124,7 @@ class CourseController extends Controller
         {
           $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
         }
-        $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
         ->groupBy('courses.id')
         ->get();
 
@@ -191,8 +199,9 @@ class CourseController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
       $this->data['programs'] = ProgramModel::getClientProgram();
-      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);  
+      $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
       return view(view_admin.'.course.index',$this->data);
     }
   }
@@ -279,7 +288,7 @@ class CourseController extends Controller
 
     public function createActiveCourse(Request $request,$term_id,$program_id=null)
     {
-
+   
      if ($request->ajax()) {
 
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
@@ -1053,16 +1062,16 @@ class CourseController extends Controller
     } else {
 
         
-        $this->data['row'] = Course::find($id);
-        $course_sections = DB::table('adm_trn_course_user as cu')
-                                      ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                                      ->join('users','users.id','cu.user_id')
-                                      ->where('cu.client_id',Auth::user()->client_id)
-                                      ->where('cu.course_id',$id)
-                                      
-                                      ->groupBy('cu.section_id')
-                                      ->select(['cu.course_user_id','cu.section_id','sec.name'])
-                                      ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
+      $this->data['row'] = Course::find($id);
+      $course_sections = DB::table('adm_trn_course_user as cu')
+        ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+        ->join('users','users.id','cu.user_id')
+        ->where('cu.client_id',Auth::user()->client_id)
+        ->where('cu.course_id',$id)
+        
+        ->groupBy('cu.section_id')
+        ->select(['cu.course_user_id','cu.section_id','sec.name'])
+        ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
 
         $this->data['course_sections'] = $course_sections->get();
 
