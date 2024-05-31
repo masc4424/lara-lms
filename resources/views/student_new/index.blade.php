@@ -71,6 +71,18 @@ use Carbon\Carbon;
         <div class="card">
             <h5 class="card-header">Your Classes</h5>
             <div class="table-responsive text-nowrap">
+
+             
+
+              @if ($errors->has('errorTeacherJoin'))
+              <div class="card-body">
+                  <div class="alert alert-warning">
+                      {{ $errors->first('errorTeacherJoin') }}
+                  </div>
+              </div>
+              @endif
+
+
               <table class="table">
                 <thead>
                   <tr>
