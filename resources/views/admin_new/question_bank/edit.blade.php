@@ -1,261 +1,174 @@
-
 @extends(view_admin.'/layouts.master')
 @section('parent_title', __('adminstaticword.Examinations'))
 @section('parent_url',route('question.index'))
-
-@section('title',  __('adminstaticword.Add').' '. __('adminstaticword.Question'))
-
-
+@section('title',  __('adminstaticword.Edit').' '. __('adminstaticword.Question'))
 @section('body')
-
-
 
 @if ($errors->any())
 <div class="alert alert-danger">
-    <strong>Whoops!</strong> There were some problems with your input.<br><br>
-    <ul>
-        @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
+  <strong>Whoops!</strong> There were some problems with your input.<br><br>
+  <ul>
+    @foreach ($errors->all() as $error)
+    <li>{{ $error }}</li>
+    @endforeach
+  </ul>
 </div>
 @endif
-
-
-  
-<?php
-$contain= isset($contain_info) ? $contain_info->contain : null;
-
-$paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_id : null;
-?>
+@php
+  $contain= isset($contain_info) ? $contain_info->contain : null;
+  $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_id : null;
+@endphp
   <form action="{{ route('question.updatestore',[$question_header->question_id,$sourse_from_id]) }}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
     {{ csrf_field() }}
     <input type="hidden" name="question_type_id" id="question_type_id" value="{{$question_header->question_type_id}}">
     <input type="hidden" name="question_type_label_id" id="question_type_label_id" value="{{$question_header->question_type_label_id}}">
-    
-    <div class="card g-3 mt-5">
-      <div class="card-body row g-3">
-        <div class="col-lg-12">
-          <div class="accordion stick-top accordion-bordered" id="courseContent">
-
-
-            <div class="accordion-item active mb-0">
-              <div class="accordion-header" id="headingOne">
-                <button
-
-                  id="nxt_1"
-                  type="button"
-                  class="accordion-button bg-lighter rounded-0"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#Basis_of_question"
-                  aria-expanded="true"
-                  aria-controls="Basis_of_question">
-                  <span class="d-flex flex-column">
-                    <span class="h5 mb-1">{{__('adminstaticword.Basis_of') }} {{__('adminstaticword.Question') }} </span>
-                    
-                  </span>
-                </button>
-              </div>
-              <div id="Basis_of_question" class="accordion-collapse collapse show" data-bs-parent="#courseContent">
-                <div class="accordion-body py-3 border-top">
-
-                  <div class="form-check d-flex align-items-center mb-3">
-                    <div class="form-check form-check-inline">
-                      <input
-                        class="form-check-input categories"
-                        type="radio"
-                        name="categories"
-                        id="inlineRadio1"
-                        value="iq" 
-                        @if($paragraph_contain_id == null)checked @endif
-                        />
-                      <label class="form-check-label" for="inlineRadio1">Individual Question </label>
-                    </div>
-
-                    <div class="form-check form-check-inline">
-                      <input
-                        class="form-check-input categories"
-                        type="radio"
-                        name="categories"
-                        id="inlineRadio2"
-                        value="gq"
-                        @if($paragraph_contain_id != null)checked @endif 
-
-                        />
-                      <label class="form-check-label" for="inlineRadio2">Group Question</label>
-                    </div>
-
-
-                    @if(!empty($remark_search_key_list))
-
-                    <div class="col-md-5 form-check form-check-inline">
-
-                      <select name="remark_search_key_id" id="remark_search_key_id" class="select2 form-select" data-allow-clear="true">
-                        <option value=""> 
-                        Select Your Remark Word
-                        </option>
-                        @foreach($remark_search_key_list as $key=>$value)
-                        <option value="{{$value->remark_search_key_id}}" {{$value->remark_search_key_id == $question_header->remark_search_key_id ? 'selected' : '' }}>{{$value->key_word}}</option>
-                        @endforeach
-                      </select>
-                    </div>
-                    @endif
-
-
+    <div class="row">
+      <div class="col-12">
+        <div class="accordion mt-2" id="courseContent">
+          <div class="card accordion-item active">
+            <div class="accordion-header" id="headingOne">
+              <button
+                id="nxt_1"
+                type="button"
+                class="accordion-button collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#Basis_of_question"
+                aria-expanded="true"
+                aria-controls="Basis_of_question">
+                {{__('adminstaticword.Basis_of') }} {{__('adminstaticword.Question') }}
+              </button>
+            </div>
+            <div id="Basis_of_question" class="accordion-collapse collapse show" data-bs-parent="#courseContent">
+              <div class="accordion-body py-3 border-top">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="form-check form-check-inline">
+                    <input
+                      class="form-check-input categories"
+                      type="radio"
+                      name="categories"
+                      id="inlineRadio1"
+                      value="iq" 
+                      @if($paragraph_contain_id == null)checked @endif
+                      />
+                    <label class="form-check-label" for="inlineRadio1">Individual Question </label>
                   </div>
-
-                  <div class="form-check d-flex align-items-center mb-3  @if($paragraph_contain_id == null) d-none @endif" id="categories">
-                    <div class="col-md-12">
-                      <div class="form-group mb-3">
-                        {{--<a  href="{{Route('question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click for Add question in pevious contain<i class="text-primary ti ti-pencil"></i> </a>--}}
-
-                        <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
-                      </div>
+                  <div class="form-check form-check-inline">
+                    <input
+                      class="form-check-input categories"
+                      type="radio"
+                      name="categories"
+                      id="inlineRadio2"
+                      value="gq"
+                      @if($paragraph_contain_id != null)checked @endif 
+                      />
+                    <label class="form-check-label" for="inlineRadio2">Group Question</label>
+                  </div>
+                  @if(!empty($remark_search_key_list))
+                  <div class="col-md-5 form-check form-check-inline">
+                    <select name="remark_search_key_id" id="remark_search_key_id" class="select2 form-select" data-allow-clear="true">
+                      <option value=""> 
+                      Select Your Remark Word
+                      </option>
+                      @foreach($remark_search_key_list as $key=>$value)
+                      <option value="{{$value->remark_search_key_id}}" {{$value->remark_search_key_id == $question_header->remark_search_key_id ? 'selected' : '' }}>{{$value->key_word}}</option>
+                      @endforeach
+                    </select>
+                  </div>
+                  @endif
+                </div>
+                <div class="d-flex align-items-center mb-2 @if($paragraph_contain_id == null) d-none @endif" id="categories">
+                  <div class="col-md-12">
+                    <div class="form-group mb-3">
+                      {{--<a  href="{{Route('question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click for Add question in pevious contain<i class="text-primary ti ti-pencil"></i> </a>--}}
+                      <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
                     </div>
                   </div>
-
-                  <div class="form-check d-flex align-items-center mb-3">
-                    <div class="col-md-12">
-                      <label for="select2Basic" class="form-label">Question Type</label>
-                      <select class="form-select form-select-lg" required disabled>
-                        <option value="none" > 
-                        Select a type of question
-                        </option>
-                        @foreach($question_type_option as $key=>$value)
-                        <option value="{{$value->id}}" {{$value->id == $question_header->question_type_label_id ? 'selected' : '' }}>{!! $value->name !!}</option>
-                        @endforeach
-                      </select>
-                    </div>
+                </div>
+                <div class="d-flex align-items-center mb-3">
+                  <div class="col-md-12">
+                    <label for="select2Basic" class="form-label">Question Type</label>
+                    <select class="select2 form-select" required disabled>
+                      <option value="none" > 
+                      Select a type of question
+                      </option>
+                      @foreach($question_type_option as $key=>$value)
+                      <option value="{{$value->id}}" {{$value->id == $question_header->question_type_label_id ? 'selected' : '' }}>{!! $value->name !!}</option>
+                      @endforeach
+                    </select>
                   </div>
-
-                  <div class="form-check d-flex align-items-center mb-3">
-                    <div class="demo-inline-spacing"> 
-                      {{-- question_type_label_id
-
-                      <label  class="btn btn-info  previous" data-id="1" >
-                          <i class="ti ti-x ti-xs"></i>
-                          <span class="align-middle">Previous</span>
-                      </label>
-
-                      !--}}
-                      
-                      
-                      <label  class="btn btn-primary  next" data-id="1">
-                          
-                          <span class="align-middle">Next</span>
-                      </label>
-                    </div>
+                </div>
+                <div class="d-flex align-items-center mb-1">
+                  <div class="demo-inline-spacing"> 
+                    <label  class="btn btn-primary btn-sm next" data-id="1">
+                      <span class="align-middle">Next <i class="ti ti-corner-right-down ms-1"></i></span>
+                    </label>
                   </div>
-
-
                 </div>
               </div>
             </div>
-
-
-            <div class="accordion-item mb-0">
-              <div class="accordion-header" id="headingTwo">
-                <button
-
-                  id="nxt_2"
-                  type="button"
-                  class="bg-lighter rounded-0 accordion-button collapsed"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#chapterTwo"
-                  aria-expanded="false"
-                  aria-controls="chapterTwo">
-                  <span class="d-flex flex-column">
-                    <span class="h5 mb-1">{{  __('adminstaticword.Question')}} {{  __('adminstaticword.Details')}}</span>
-                    
-                  </span>
-                </button>
-              </div>
-              <div id="chapterTwo" class="accordion-collapse collapse" data-bs-parent="#courseContent">
-                <div class="accordion-body py-3 border-top">
-                  
-                  <div id="question_body">
-
+          </div>
+          <div class="card accordion-item" data-id="2">
+            <div class="accordion-header" id="headingTwo">
+              <button
+                id="nxt_2"
+                type="button"
+                class="accordion-button collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#chapterTwo"
+                aria-expanded="false"
+                aria-controls="chapterTwo">
+                {{  __('adminstaticword.Question')}} {{  __('adminstaticword.Details')}}
+              </button>
+            </div>
+            <div id="chapterTwo" class="accordion-collapse collapse" data-bs-parent="#courseContent">
+              <div class="accordion-body py-3 border-top">
+                <div id="question_body">
+                </div>
+                <div class="d-flex align-items-center mb-3">
+                  <div class="demo-inline-spacing"> 
+                    <label  class="btn btn-info btn-sm previous" data-id="2" >
+                        <span class="align-middle"><i class="ti ti-corner-left-up ms-1"></i> Previous</span>
+                    </label>
+                    <label  class="btn btn-primary btn-sm next" data-id="2">
+                        <span class="align-middle">Next <i class="ti ti-corner-right-down ms-1"></i></span>
+                    </label>
                   </div>
-
-
-                  <div class="form-check d-flex align-items-center mb-3">
-                    <div class="demo-inline-spacing"> 
-                
-
-                      <label  class="btn btn-info  previous" data-id="2" >
-                          <i class="ti ti-x ti-xs"></i>
-                          <span class="align-middle">Previous</span>
-                      </label>
-
-                      
-                      <label  class="btn btn-primary  next" data-id="2">
-                          
-                          <span class="align-middle">Next</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  
                 </div>
               </div>
             </div>
-
-
-            <div class="accordion-item mb-0">
-              <div class="accordion-header" id="headingThree">
-                <button
-                  id="nxt_3"
-                  type="button"
-                  class="bg-lighter rounded-0 accordion-button collapsed"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#chapterThree"
-                  aria-expanded="false"
-                  aria-controls="chapterThree">
-                  <span class="d-flex flex-column">
-                    <span class="h5 mb-1">{{  __('adminstaticword.Related_to') }} {{  __('adminstaticword.Question') }} </span>
-                    
-                  </span>
-                </button>
-              </div>
-              <div id="chapterThree" class="accordion-collapse collapse" data-bs-parent="#courseContent">
-                <div class="accordion-body py-3 border-top">
-                  
-                  <div id="question_body1">
-                    {!!$course_question_difficulty_html!!}
+          </div>
+          <div class="card accordion-item mb-0" data-id="3">
+            <div class="accordion-header" id="headingThree">
+              <button
+                id="nxt_3"
+                type="button"
+                class="accordion-button collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#chapterThree"
+                aria-expanded="false"
+                aria-controls="chapterThree">
+                {{  __('adminstaticword.Related_to') }} {{  __('adminstaticword.Question') }}
+              </button>
+            </div>
+            <div id="chapterThree" class="accordion-collapse collapse" data-bs-parent="#courseContent">
+              <div class="accordion-body py-3 border-top">
+                <div id="question_body1">
+                  {!!$course_question_difficulty_html!!}
+                </div>
+                <div class="d-flex align-items-center mb-3">
+                  <div class="demo-inline-spacing"> 
+                    <label  class="btn btn-info btn-sm previous" data-id="3" >
+                      <span class="align-middle"><i class="ti ti-corner-left-up ms-1"></i> Previous</span>
+                    </label>
                   </div>
-
-
-                  <div class="form-check d-flex align-items-center mb-3">
-                    <div class="demo-inline-spacing"> 
-                      
-                      <label  class="btn btn-info  previous" data-id="3" >
-                          <i class="ti ti-x ti-xs"></i>
-                          <span class="align-middle">Previous</span>
-                      </label>
-
-                      
-                    </div>
-                  </div>
-
-             
-            
-                  
                 </div>
               </div>
             </div>
-
-            <div class="col-12">
-             
-              <div class="demo-inline-spacing"> 
-              <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit"><i class="fa fa-plus" aria-hidden="true"></i> {{ __('adminstaticword.Save') }}</button>&nbsp;
-
-                <a href="{{ route('question.create') }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end"><i class="fa fa-refresh" aria-hidden="true"></i> {{ __('adminstaticword.Reset') }}</a>
-              </div>
-              </div>
-
-
-            </div>
-
+          </div>
+          <div class="col-12">
+            <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save') }}</button>&nbsp;
+            <a href="{{ route('question.create') }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end"><i class="ti ti-refresh me-1" aria-hidden="true"></i> {{ __('adminstaticword.Reset') }}</a>
+          </div>
           </div>
         </div>
       </div>
@@ -546,7 +459,7 @@ $('#question_body1').on('click','#add_qua_difficulty',function(){
     data: {i:i},
     success:function(data){   
       $('#dynamic_course_mapping').append(data);
-      $(".js-example-basic-single").select2();
+      loadSelect2();
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       console.log(XMLHttpRequest);
@@ -580,7 +493,7 @@ $('#question_body1').on('change','.hierarch_tagging',function() {
     success:function(data) {
       
      $('#dynamic_course_Structure_'+row).append(data);
-      
+     loadSelect2();
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       console.log(XMLHttpRequest);
