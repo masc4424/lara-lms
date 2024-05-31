@@ -70,7 +70,10 @@ class UserController extends Controller
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id)
                       ->where('users.user_type','!=','c')
-                      ->where('users.suppot_user_type','!=','c')
+                      ->where(function($con){
+                        $con->where('users.suppot_user_type','<>','c')
+                        ->orWhereNull('users.suppot_user_type');
+                      })
                       ->where('users.user_type','!=','s');
         if(Auth::User()->access_to_academic_struct_id)
         {

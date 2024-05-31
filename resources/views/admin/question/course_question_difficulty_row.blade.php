@@ -1,13 +1,9 @@
 <div class="box-custom">
 <hr class="mt-2" />
 <div class="col-12 p-1 text-warning">
-  
-    {{ __('adminstaticword.Course_Mapping') }} {{$i}} :
-
+  {{ __('adminstaticword.Course_Mapping') }} {{$i}} :
 </div>
-                    
-                    
-
+                  
 <div data-repeater-list="group-a"> <!-- class="box-custom" -->
 	<div data-repeater-item>
 	    <div class="row">
@@ -16,7 +12,7 @@
 	          
 
 
-				<select class="form-select examination" name="examination[{{$i}}]" id="examination_{{$i}}" data-row="{{$i}}">
+				<select class="form-select examination select2" name="examination[{{$i}}]" id="examination_{{$i}}" data-row="{{$i}}">
 					<option value="null" selected >Select a {{ __('adminstaticword.Examination')}}</option>
 
 					@foreach($examination_name_list as $key => $value)
@@ -47,7 +43,7 @@
 	          <label class="form-label" for="form-repeater-1-1">Subject :</label>
 	         
 
-				<select class="form-select course_id hierarch_tagging" name="courses_id[{{$i}}]" id="course_id_{{$i}}" data-row="{{$i}}" required>
+				<select class="form-select select2 course_id hierarch_tagging" name="courses_id[{{$i}}]" id="course_id_{{$i}}" data-row="{{$i}}" required>
 					<option value="" selected >Select a {{ __('adminstaticword.Course')}}</option>
 					@foreach($course_list as $key => $value)
 					<option value="{{$value->id}}">{{$value->title}}</option>
@@ -66,7 +62,7 @@
 	    <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 	      <label class="form-label" for="form-repeater-1-1">Question Categories :</label>
 	     
-			<select class="form-select question_categories" name="question_categories[{{$i}}]" id="question_categories_{{$i}}" data-row="{{$i}}">
+			<select class="form-select select2 question_categories" name="question_categories[{{$i}}]" id="question_categories_{{$i}}" data-row="{{$i}}">
 
 				<option value="" selected >Select a {{ __('adminstaticword.QuestionCategories')}}</option>
 
@@ -83,7 +79,7 @@
 
 	    <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 	      <label class="form-label" for="form-repeater-1-1">Difficulty :</label>
-	      	<select class="form-select question_difficulty_id" name="question_difficulty_id[{{$i}}]" id="question_difficulty_id_{{$i}}">
+	      	<select class="form-select select2 question_difficulty_id" name="question_difficulty_id[{{$i}}]" id="question_difficulty_id_{{$i}}">
 				@foreach($question_difficulty_option as $key=>$value)
 				<option value="{{$value->id}}">{{$value->name}}</option>
 				@endforeach

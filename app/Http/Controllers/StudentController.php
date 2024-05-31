@@ -918,6 +918,7 @@ class StudentController extends Controller
         $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
+        $this->data['is_teacher'] = true;
         $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
         $this->data['account_role_url'] = route('user.assignNewRole', $id);
         return view(view_admin.'.user.profile',$this->data);
