@@ -53,10 +53,11 @@
 		<td class="instruction-heading" colspan="2">General Instruction :-</td>
 	</tr>
 	<tr>
-		{{-- 
+		
 		<td colspan="2">
-			{{$exam_session->instruction}}
+			{!! $general_instruction !!}
+		{{-- 	{{$exam_session->instruction}} !--}}
 		</td>
-		!--}}
+		
 	</tr>
 </table>

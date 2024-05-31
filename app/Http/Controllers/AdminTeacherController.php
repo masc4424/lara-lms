@@ -645,6 +645,7 @@ class AdminTeacherController extends Controller
       $this->data['route_security'] = route('adminteacher.security', $id);
       $this->data['is_student'] = false;
       $this->data['required_role'] = false;
+      $this->data['is_teacher'] = true;
       $this->data['ajaxUrlAccountRole'] = route('adminteacher.assignedRoleAjax', $id);
       $this->data['account_role_url'] = route('adminteacher.assignNewRole', $id);
       return view(view_admin.'.user.profile',$this->data);
