@@ -21,7 +21,7 @@ $client_info = App\ClientModel::getPerInfo();
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/icon" href="{{ asset('images/favicon/'.$gsetting->favicon) }}"> <!-- favicon-icon -->
+    <link rel="icon" type="image/icon" href="@if($client_info->fav_icon) {{ url('lms_media/client_logo/'.$client_info->fav_icon) }} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon -->
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
