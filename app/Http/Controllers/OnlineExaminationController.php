@@ -152,6 +152,10 @@ class OnlineExaminationController extends Controller
       'route_exam'              => route($this->route_exam)
     ];
     Session::put('exam_session',$exam_session);
+
+    $general_instruction = $exam_session['exam_instruction'];
+
+
     $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
                                      ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
                                      ->join('adm_mst_examination_configuration_details as ecd','ec.examination_configuration_id','ecd.examination_configuration_id')->first();
@@ -190,11 +194,11 @@ class OnlineExaminationController extends Controller
         }
         $exam_session['duration'] = (int)$duration.':00';
         Session::put('exam_session',$exam_session);
-        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload')); 
+        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction')); 
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
-      return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info'));
+      return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction'));
     }
   }
 

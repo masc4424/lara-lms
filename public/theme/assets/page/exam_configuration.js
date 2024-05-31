@@ -261,3 +261,18 @@ $('#result_publish_type').on('change',function(){
 $('select[name="number_of_section"]').on('change', function(e) {
 	getConfigurationData();
 });
+
+$('#exam_template_type').on('change',function(){
+	var examtemplatetype = $(this).val();
+	if(examtemplatetype == 'st')
+	{
+		$('#schedule_type option[value="pt"]').attr("disabled", true);
+		$('#schedule_type option[value="nt"]').attr("disabled", true);
+		$('#schedule_type').val('npt').change();
+	}
+	else
+	{
+		$('#schedule_type option[value="pt"]').attr("disabled", false);
+		$('#schedule_type option[value="nt"]').attr("disabled", false);
+	}	
+});
