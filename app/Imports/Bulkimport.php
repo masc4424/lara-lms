@@ -87,7 +87,15 @@ class Bulkimport implements ToModel,WithHeadingRow
             return new Bulkimportdetail([
             'bulk_import_header_id'=>$bulk_import_header_id,
             'c1' => trim($row['program_name']),
-            'c2' => trim($row['description']),
+
+            'c2' => trim($row['level_of_study']),
+            'c3' => trim($row['degree_type']),
+
+            'c4' => trim($row['code']),
+            'c5' => trim($row['duration']),
+
+
+            'c6' => trim($row['description']),
             
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
@@ -95,6 +103,8 @@ class Bulkimport implements ToModel,WithHeadingRow
 
 
         }
+
+
 
         else if($per_info->module_name == 'course_master')
         {
@@ -104,9 +114,17 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c1' => trim($row['course_title']),
             'c2' => trim($row['course_code']),
             'c3' => trim($row['course_credits']),
-            'c4' => trim($row['acadamic_structure']),
-            'c5' => trim($row['level']),
-            'c6' => trim($row['template']),
+            'c4' => trim($row['template']),
+            'c5' => trim($row['level_of_study']),
+            'c6' => trim($row['course_type']),
+            'c7' => trim($row['is_elective_course']),
+            'c8' => trim($row['theory_marks']),
+            'c9' => trim($row['practical_marks']),
+            'c10' => trim($row['viva_marks']),
+            'c11' => trim($row['internal_marks']),
+            'c12' => trim($row['l']),
+            'c13' => trim($row['p']),
+            'c14' => trim($row['t']),
             
             //'rand_upload_lock'=> rand()
             // Add more columns as needed

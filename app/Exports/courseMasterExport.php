@@ -9,6 +9,8 @@ use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
 use App\RoleModel;
+use App\CourseTypeModel;
+use App\AwardModel;
 use DB;
 use Auth;
 
@@ -25,6 +27,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         $client_id=Auth::user()->client_id;
 
         /*Start Create Gender array for drop down */
+        /*
         $gender_rs = DB::table('adm_mst_gender as t1')
         ->select('t1.name')
         ->where('t1.client_id',$client_id)
@@ -37,43 +40,17 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
                $gender_arr[]=$gender->name;
             }
         }
-
-        /*Acadamic Structure*/
-
-        $academic_struct = DB::table('adm_tran_academic_group as t1')
-        ->select('t1.name')
-        ->where('t1.client_id',$client_id)
-       
-        ->where('t1.is_active','y')
-        ->get();
-             
-        if(!empty($academic_struct))
-        {
-            foreach($academic_struct as $gender)
-            { 
-               $academic_struct_arr[]=$gender->name;
-            }
-        }
+    */
+  
 
 
-        /*Level*/
-
-        $academic_label = DB::table('adm_tran_academic_struct as t1')
-        ->select('t1.name')
-        ->where('t1.client_id',$client_id)
-        
-        ->where('t1.is_active','y')
-        ->get();
-             
-        if(!empty($academic_label))
-        {
-            foreach($academic_label as $gender)
-            { 
-               $academic_label_arr[]=$gender->name;
-            }
-        }
+        $award_arr = array();
+        $course_type_arr = array();
+        $course_template_arr = array();
 
         /*Template*/
+
+
 
         $course_template_rs = DB::table('adm_tran_course_template_header as t1')
         ->select('t1.name')
@@ -89,6 +66,30 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             }
         }
 
+        $award = AwardModel::getAwardList($client_id);
+
+
+        if(!empty($award))
+        {
+            foreach($award as $value)
+            { 
+               $award_arr[]=$value->name;
+            }
+        }
+
+
+
+        $course_type_list = CourseTypeModel::where('client_id',$client_id)->where('is_active','y')->get();
+
+        if(!empty($course_type_list))
+        {
+            foreach($course_type_list as $value)
+            { 
+               $course_type_arr[]=$value->name;
+            }
+        }
+
+
 
 
 
@@ -96,16 +97,19 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         
 
         $selects=[  //selects should have column_name and options
-            ['columns_name'=>'D','options'=>$academic_struct_arr],
-            ['columns_name'=>'E','options'=>$academic_label_arr],
-            ['columns_name'=>'F','options'=>$course_template_arr]
+         //   ['columns_name'=>'D','options'=>$academic_struct_arr],
+         //   ['columns_name'=>'E','options'=>$academic_label_arr],
+            ['columns_name'=>'D','options'=>$course_template_arr],
+            ['columns_name'=>'E','options'=>$award_arr],
+            ['columns_name'=>'F','options'=>$course_type_arr],
+            ['columns_name'=>'G','options'=>array('Yes')]
           
         ];
 
 
         $this->selects=$selects;
         $this->row_count=100;//number of rows that will have the dropdown
-        $this->column_count=9;//number of columns to be auto sized
+        $this->column_count=90;//number of columns to be auto sized
     }
 
     public function collection()
@@ -119,10 +123,18 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         return [
             'Course Title',
             'Course Code',
-            'Course Credits',
-            'Acadamic Structure',
-            'Level',
-            'Template'
+            'Course Credits',            
+            'Template',
+            'Level Of Study',
+            'Course Type',
+            'Is Elective Course',
+            'Theory Marks',
+            'Practical Marks',
+            'Viva Marks',
+            'Internal Marks',
+            'L',
+            'T',
+            'P'
            
         ];
     }
@@ -141,6 +153,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
                 foreach ($this->selects as $select){
                     $drop_column = $select['columns_name'];
                     $options = $select['options'];
+                    //dd($options);
                     // set dropdown list for first data row
                     $validation = $event->sheet->getCell("{$drop_column}2")->getDataValidation();
                     $validation->setType(DataValidation::TYPE_LIST );

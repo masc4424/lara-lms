@@ -161,6 +161,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/assign-student/{id}','UniversityProgramController@assignStudent')->name('universityprogram.assignStudent');
                 Route::any('/term-assign-student','UniversityProgramController@assignStudentIntoTerm')->name('universityprogram.assignStudentIntoTerm');
                 Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('universityprogram.AssignNewCourse');
+
+                Route::any('/course/assign_course_delete/{university_program_course_id}','UniversityProgramController@AssignCourseDelete')->name('universityprogram.AssignCourseDelete');
+
             });
         });
 
@@ -426,7 +429,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/add-questionSelection/{id}','ExamSetupController@addQuestionSelection')->name('exam_setup.addQuestionSelection');
 
-            Route::any('/student-attendance-in-center/{id}','ExamSetupController@studentAttendanceInCenter')->name('exam_setup.studentAttendanceInCenter');
+            Route::any('/attendance-in-center/{id}','ExamSetupController@attendance_in_centre')->name('exam_setup.AttendanceInCenter');
+            Route::any('/remove-attendance-in-center/{id}','ExamSetupController@remove_attendance_in_centre')->name('exam_setup.RemoveAttendanceInCenter');
 
             Route::get('/getAjaxQuestion/{id}','ExamSetupController@getAjaxQuestion')->name('exam_setup.getAjaxQuestion');
 
@@ -616,19 +620,6 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('/change-status','CourseTemplateController@change_status')->name('coursetemplate.change_status');
             Route::get('/show-hierarchy/{id}','CourseTemplateController@showHeiarchy')->name('coursetemplate.show_heiarchy');
         });
-
-        
-
-
-        
-
-        
-
-
-        
-
-
-
          
 
 
@@ -1296,3 +1287,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 Route::any('/privacy','PrivacyController@privacy_policy')->name('privacy');
 Route::any('/terms-of-use','PrivacyController@terms_of_use')->name('terms_of_use');
 Route::any('/about_us','PrivacyController@about_us')->name('about_us');
+
+
+
+Route::any('/autoAssignActiveCourse/{term_id}','TermsController@autoAssignActiveCourse')->name('terms.autoAssignActiveCourse');

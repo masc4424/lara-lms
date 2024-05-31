@@ -13,7 +13,7 @@ class UniversityProgramCourseModel extends Model
 	//use HasTranslations;
 
 	protected $table = 'adm_mst_university_program_course';
-	protected $primaryKey = 'university_program_id';
+	protected $primaryKey = 'university_program_course_id';
 
 
 	

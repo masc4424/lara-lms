@@ -4,6 +4,7 @@
       <li class="list-group-item d-flex justify-content-between flex-column">
         <div class="row">
 
+     
     
           <div class="col-md-6">
             <div class="form-group">
@@ -33,61 +34,4 @@
     </ul>
 </div>
 
-<script>
 
-
-// $('#validation-form').validate({
-//     errorElement: "span",
-//     rules: {
-//         role: {
-//         required: true,
-//         },
-//         formFile: {
-//         required: true,
-//         //extensionempty: 'xls|xlsx'
-//         },
-//     },
-//     messages: {
-//         role: {
-//         required: "Please select role",
-//         },
-//         formFile: {
-//         required: "Please select upload .xls file",
-//         //extensionempty:"Please select .xls file",
-//         },
-//     },
-//     submitHandler: function (form) {
-//         //return true;
-//         var formData = new FormData(form); // Create a FormData object from the form
-//         $.ajax({
-//             type: 'POST',
-//             url: "{{route('bulkimport.blukImporStaff')}}",
-//             headers: {
-//                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-//             },
-//             data: formData,
-//             cache: false,
-//             contentType: false,
-//             processData: false,
-//             success: function(response) {
-//                 $('.modal[data-id="commonModal"]').modal('hide');
-//                 loadDT(dt_ajax_table, config);
-//                 Swal.fire({
-//                     title: response.success,
-//                     text:  response.success_details,
-//                     icon: 'success',
-//                     customClass: {
-//                     confirmButton: 'btn btn-primary'
-//                     },
-//                     buttonsStyling: false
-//                 }); 
-//             },
-//                 error: function(XMLHttpRequest, textStatus, errorThrown) {
-//                 toastr.error("Something went wrong! Please try again");
-//             }
-//         });
-//     }
-// });
-
- 
-</script>
