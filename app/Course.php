@@ -74,8 +74,6 @@ class Course extends Model
         {
           $result = $result->where('courses.id',$course_id);  
         }
-        
-
         $result =$result->select('courses.id','courses.title')
         ->groupBy('courses.id')
         ->get();
