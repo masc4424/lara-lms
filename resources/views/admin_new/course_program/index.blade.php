@@ -48,7 +48,7 @@
         @endif
 
         @if(permissionCheck(['bulkimport','All Permission']))
-          <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','program')}}" data-title='Bulk Import - {{ __("adminstaticword.Semester") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
+          <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','semester')}}" data-title='Bulk Import - {{ __("adminstaticword.Semester") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
         @endif
       </div>
     </div>
