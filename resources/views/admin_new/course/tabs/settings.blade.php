@@ -77,7 +77,7 @@
         </div>
 
 
-        <div class="row g-2">
+        <div class="row mb-2">
           <div class="col mb-0">
             <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Template') }} <span class="text-danger">*</span></label>
             <div class="form-group mb-2">
@@ -87,6 +87,22 @@
                 <option value="{{$template->course_template_header_id}}" {{(isset($row) && ($template->course_template_header_id==$row->course_template_header_id)) ? 'selected="selected"' : ''}}>{{$template->name}}</option>
                 @endforeach
               </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <div class="card mb-2">
+            <div class="card-body px-2 py-2">
+              <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+                <label class="form-label" for="is_teacher_specific_content">Teacher Specific Content ? </label>
+                <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                  <input type="radio" class="btn-check" name="is_teacher_specific_content" id="is_teacher_specific_content1" value="on" {{ $row->is_teacher_specific_content == "y" ? "checked" : '' }}>
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="is_teacher_specific_content1">Yes</label>
+                  <input type="radio" class="btn-check" name="is_teacher_specific_content" id="is_teacher_specific_content2" value="off" {{ $row->is_teacher_specific_content == "n" ? "checked" : '' }}>
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="is_teacher_specific_content2">No</label>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -106,83 +122,83 @@
           </div>
         </div>
 
-  <div class="row">
-    <div class="col-md-6 col-xs-12">
-      <div class="card m-1">
-        <div class="card-body px-2 py-2">
-          <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-            <label class="form-label" for="have_theory_marks">Have Theory Marks? <span class="text-danger">*</span></label>
-            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-              <input type="radio" class="btn-check" name="have_theory_marks" id="have_theory_marks1" value="on" {{ $row->have_theory_marks == "y" ? "checked" : '' }}>
-              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_theory_marks1">Yes</label>
-              <input type="radio" class="btn-check" name="have_theory_marks" id="have_theory_marks2" value="off" {{ $row->have_theory_marks == "n" ? "checked" : '' }}>
-              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_theory_marks2">No</label>
+        <div class="row">
+          <div class="col-md-6 col-xs-12">
+            <div class="card m-1">
+              <div class="card-body px-2 py-2">
+                <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+                  <label class="form-label" for="have_theory_marks">Have Theory Marks? <span class="text-danger">*</span></label>
+                  <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                    <input type="radio" class="btn-check" name="have_theory_marks" id="have_theory_marks1" value="on" {{ $row->have_theory_marks == "y" ? "checked" : '' }}>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="have_theory_marks1">Yes</label>
+                    <input type="radio" class="btn-check" name="have_theory_marks" id="have_theory_marks2" value="off" {{ $row->have_theory_marks == "n" ? "checked" : '' }}>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="have_theory_marks2">No</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group mt-2 px-1">
+              <input type="number" step="1" min="1" name="theory_marks" value="{{ $row->have_theory_marks == "y" ? $row->theory_marks : 'off' }}" id="theory_marks" class="form-control" placeholder="Enter Theory Marks" {{ $row->have_theory_marks == "n" ? "disabled" : '' }}>
+            </div>
+          </div>
+          <div class="col-md-6 col-xs-12">
+            <div class="card m-1">
+              <div class="card- px-2 py-2">
+                <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+                  <label class="form-label" for="have_practical_marks">Have Practical Marks? <span class="text-danger">*</span></label>
+                  <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                    <input type="radio" class="btn-check" name="have_practical_marks" id="have_practical_marks1" value="on" {{ $row->have_practical_marks == "y" ? "checked" : '' }}>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="have_practical_marks1">Yes</label>
+                    <input type="radio" class="btn-check" name="have_practical_marks" id="have_practical_marks2" value="off" {{ $row->have_practical_marks == "n" ? "checked" : '' }}>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="have_practical_marks2">No</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group mt-2 px-1">
+              <input type="number" step="1" min="1" value="{{ $row->have_practical_marks == "y" ? $row->practical_marks : 'off' }}" name="practical_marks" id="practical_marks" class="form-control" placeholder="Enter Practical Marks" {{ $row->have_practical_marks == "n" ? "disabled" : '' }}>
             </div>
           </div>
         </div>
-      </div>
-      <div class="form-group mt-2 px-1">
-        <input type="number" step="1" min="1" name="theory_marks" value="{{ $row->have_theory_marks == "y" ? $row->theory_marks : 'off' }}" id="theory_marks" class="form-control" placeholder="Enter Theory Marks" {{ $row->have_theory_marks == "n" ? "disabled" : '' }}>
-      </div>
-    </div>
-    <div class="col-md-6 col-xs-12">
-      <div class="card m-1">
-        <div class="card- px-2 py-2">
-          <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-            <label class="form-label" for="have_practical_marks">Have Practical Marks? <span class="text-danger">*</span></label>
-            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-              <input type="radio" class="btn-check" name="have_practical_marks" id="have_practical_marks1" value="on" {{ $row->have_practical_marks == "y" ? "checked" : '' }}>
-              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_practical_marks1">Yes</label>
-              <input type="radio" class="btn-check" name="have_practical_marks" id="have_practical_marks2" value="off" {{ $row->have_practical_marks == "n" ? "checked" : '' }}>
-              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_practical_marks2">No</label>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="form-group mt-2 px-1">
-        <input type="number" step="1" min="1" value="{{ $row->have_practical_marks == "y" ? $row->practical_marks : 'off' }}" name="practical_marks" id="practical_marks" class="form-control" placeholder="Enter Practical Marks" {{ $row->have_practical_marks == "n" ? "disabled" : '' }}>
-      </div>
-    </div>
-  </div>
 
-  <div class="row">
-    <div class="col-md-6 col-xs-12">
-      <div class="card m-1">
-        <div class="card-body px-2 py-2">
-          <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-            <label class="form-label" for="have_viva_marks">Have Viva Marks? <span class="text-danger">*</span></label>
-            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-              <input type="radio" class="btn-check" name="have_viva_marks" id="have_viva_marks1" value="on" {{ $row->have_viva_marks == "y" ? "checked" : '' }}>
-              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_viva_marks1">Yes</label>
-              <input type="radio" class="btn-check" name="have_viva_marks" id="have_viva_marks2" value="off" {{ $row->have_viva_marks == "n" ? "checked" : '' }}>
-              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_viva_marks2">No</label>
+        <div class="row">
+          <div class="col-md-6 col-xs-12">
+            <div class="card m-1">
+              <div class="card-body px-2 py-2">
+                <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+                  <label class="form-label" for="have_viva_marks">Have Viva Marks? <span class="text-danger">*</span></label>
+                  <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                    <input type="radio" class="btn-check" name="have_viva_marks" id="have_viva_marks1" value="on" {{ $row->have_viva_marks == "y" ? "checked" : '' }}>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="have_viva_marks1">Yes</label>
+                    <input type="radio" class="btn-check" name="have_viva_marks" id="have_viva_marks2" value="off" {{ $row->have_viva_marks == "n" ? "checked" : '' }}>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="have_viva_marks2">No</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group mt-2 px-1">
+              <input type="number" step="1" min="1" name="viva_marks" value="{{ $row->have_viva_marks == "y" ? $row->viva_marks : 'off' }}" id="viva_marks" class="form-control" placeholder="Enter Practical Marks" {{ $row->have_viva_marks == "n" ? "disabled" : '' }}>
+            </div>
+          </div>
+          <div class="col-md-6 col-xs-12">
+            <div class="card m-1">
+              <div class="card- px-2 py-2">
+                <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+                  <label class="form-label" for="have_internal_marks">Have Internal Marks? <span class="text-danger">*</span></label>
+                  <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                    <input type="radio" class="btn-check" name="have_internal_marks" id="have_internal_marks1" value="on" {{ $row->have_internal_marks == "y" ? "checked" : '' }}>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="have_internal_marks1">Yes</label>
+                    <input type="radio" class="btn-check" name="have_internal_marks" id="have_internal_marks2" value="off" {{ $row->have_internal_marks == "n" ? "checked" : '' }}>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="have_internal_marks2">No</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group mt-2 px-1">
+              <input type="number" step="1" min="1" value="{{ $row->have_internal_marks == "y" ? $row->internal_marks : 'off' }}"  name="internal_marks" id="internal_marks" class="form-control" placeholder="Enter Internal Marks" {{ $row->have_internal_marks == "n" ? "disabled" : '' }}>
             </div>
           </div>
         </div>
-      </div>
-      <div class="form-group mt-2 px-1">
-        <input type="number" step="1" min="1" name="viva_marks" value="{{ $row->have_viva_marks == "y" ? $row->viva_marks : 'off' }}" id="viva_marks" class="form-control" placeholder="Enter Practical Marks" {{ $row->have_viva_marks == "n" ? "disabled" : '' }}>
-      </div>
-    </div>
-    <div class="col-md-6 col-xs-12">
-      <div class="card m-1">
-        <div class="card- px-2 py-2">
-          <div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-            <label class="form-label" for="have_internal_marks">Have Internal Marks? <span class="text-danger">*</span></label>
-            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-              <input type="radio" class="btn-check" name="have_internal_marks" id="have_internal_marks1" value="on" {{ $row->have_internal_marks == "y" ? "checked" : '' }}>
-              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_internal_marks1">Yes</label>
-              <input type="radio" class="btn-check" name="have_internal_marks" id="have_internal_marks2" value="off" {{ $row->have_internal_marks == "n" ? "checked" : '' }}>
-              <label class="btn btn-outline-primary btn-sm waves-effect" for="have_internal_marks2">No</label>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="form-group mt-2 px-1">
-        <input type="number" step="1" min="1" value="{{ $row->have_internal_marks == "y" ? $row->internal_marks : 'off' }}"  name="internal_marks" id="internal_marks" class="form-control" placeholder="Enter Internal Marks" {{ $row->have_internal_marks == "n" ? "disabled" : '' }}>
-      </div>
-    </div>
-  </div>
 
 
         <div class="row">
