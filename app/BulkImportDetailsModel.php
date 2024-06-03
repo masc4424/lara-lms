@@ -45,7 +45,16 @@ class BulkImportDetailsModel extends Model
             else if($slug == 'teacher')
             {
                 $columns = Schema::getColumnListing('users');
-            }    
+            }  
+            else if($slug == 'program')
+            {
+                $columns = Schema::getColumnListing('adm_mst_university_program');
+            } 
+            else if($slug=='course_master')
+            {
+                $columns = Schema::getColumnListing('adm_mst_courses');
+            } 
+
             else
             {
                 
@@ -80,7 +89,7 @@ class BulkImportDetailsModel extends Model
            
             if($ch_val > 0)
             {
-                dd($ch_val);
+                //dd($ch_val);
                 return true;
             }
             else
