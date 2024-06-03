@@ -36,6 +36,7 @@ use App\ModelHasRolesModel;
 use App\EmployeeDetailsModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
+use App\GenderModel;
 use Carbon\Carbon;
 use DataTables;
 
@@ -343,6 +344,7 @@ class AdminTeacherController extends Controller
     
 
     $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+    $this->data['gender_list'] = GenderModel::getClientGender();
       return view(view_admin.'.user.form',$this->data);
     }
     //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
@@ -509,6 +511,7 @@ class AdminTeacherController extends Controller
       $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
       $this->data['is_edit'] = "y";
+      $this->data['gender_list'] = GenderModel::getClientGender();
       return view(view_admin.'.user.form',$this->data);
     }
   }
@@ -648,6 +651,7 @@ class AdminTeacherController extends Controller
       $this->data['is_teacher'] = true;
       $this->data['ajaxUrlAccountRole'] = route('adminteacher.assignedRoleAjax', $id);
       $this->data['account_role_url'] = route('adminteacher.assignNewRole', $id);
+      $this->data['gender_list'] = GenderModel::getClientGender();
       return view(view_admin.'.user.profile',$this->data);
     }
   }
