@@ -2214,7 +2214,7 @@ class BulkImportContoller extends Controller
         $academic_structure = DB::table('adm_tran_academic_struct as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
-        ->where('t1.academic_group_id',$academic_structure_g->academic_group_id)
+       // ->where('t1.academic_group_id',$academic_structure_g->academic_group_id)
         ->where('t1.is_active','y')
         ->get();
 

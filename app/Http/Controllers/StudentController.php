@@ -44,6 +44,7 @@ use App\AcademicGroupModel;
 use App\SessionModel;
 use Carbon\Carbon;
 use App\AcademicStructureUserRoleModel;
+use App\GenderModel;
 
 use App\Terms;
 use DataTables;
@@ -543,6 +544,7 @@ class StudentController extends Controller
           $this->data['route_list'] = route('student.index');
           $this->data['is_student'] = true;
           $this->data['required_role'] = false;
+          $this->data['gender_list'] = GenderModel::getClientGender();
           return view(view_admin.'.user.form',$this->data);
           //return view('admin.student.adduser',$this->data);
         }
@@ -737,6 +739,7 @@ class StudentController extends Controller
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "y";
+        $this->data['gender_list'] = GenderModel::getClientGender();
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.student.edit',$this->data);
       }
@@ -921,6 +924,7 @@ class StudentController extends Controller
         $this->data['is_teacher'] = true;
         $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
         $this->data['account_role_url'] = route('user.assignNewRole', $id);
+        $this->data['gender_list'] = GenderModel::getClientGender();
         return view(view_admin.'.user.profile',$this->data);
         //return view('admin.student.edit',$this->data);
       }
@@ -1196,9 +1200,15 @@ class StudentController extends Controller
 
 
         $program_courses = Course::join('adm_tran_course_student as atcs','courses.id','=','atcs.course_id')
-                         // ->Join('adm_mst_university_program_course','courses.id','=','adm_mst_university_program_course.course_id')
+                        
                           ->Join('adm_trn_term as term','term.term_id','=','courses.term_id')
-                          ->Join('adm_mst_university_program as program','program.university_program_id','=','courses.university_program_id')
+                          
+                          ->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
+                          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
+
+
+                          ->Join('adm_mst_university_program as program','program.university_program_id','=','upc.university_program_id')
+
                          ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
                          ->where('atcs.user_id', '=' , $id)
                          ->where('atcs.client_id', '=' , Auth::User()->client_id)
