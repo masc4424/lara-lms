@@ -87,9 +87,9 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  <span class="text-danger">*</span></label>
                 <select id="gender" name="gender" class="form-select select2" data-allow-clear="true" data-placeholder="Select" required>
                   <option value="">Select</option>
-                  @php $selected_gender = isset($row->gender_id) ? $row->gender_id : old('gender'); @endphp
-                  @foreach(GenderHelper::get() as  $gender)
-                  <option value="{{$gender->gender_id}}" {{($selected_gender==$gender->gender_id) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
+               
+                  @foreach($gender_list as  $gender)
+                  <option value="{{$gender->gender_id}}" @if(!empty($row))  {{($row->gender_id==$gender->gender_id) ? 'selected="selected"' : ''}} @endif>{{$gender->name}} </option>
                   @endforeach
                 </select>
               </div>
