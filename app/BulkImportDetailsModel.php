@@ -66,7 +66,40 @@ class BulkImportDetailsModel extends Model
 
                 $field_name = $qu_val->field_name;
 
-                $sql= "SELECT count(".$columns[0].") as match_row  FROM `users` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+               
+
+                if($slug == 'staff')
+                {
+                    
+                    $sql= "SELECT count(".$columns[0].") as match_row  FROM `users` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+
+                }
+                else if($slug == 'student')
+                {
+                    
+                   
+                    $sql= "SELECT count(".$columns[0].") as match_row  FROM `users` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+
+                }  
+                else if($slug == 'teacher')
+                {
+                    
+                    $sql= "SELECT count(".$columns[0].") as match_row  FROM `users` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+
+                }  
+                else if($slug == 'program')
+                {
+                    
+                    $sql= "SELECT count(".$columns[0].") as match_row  FROM `adm_mst_university_program` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+
+                } 
+                else if($slug=='course_master')
+                {
+                   
+                    $sql= "SELECT count(".$columns[0].") as match_row  FROM `adm_mst_courses` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+
+                } 
+
 
                 foreach($columns as $key=>$value)
                 {
