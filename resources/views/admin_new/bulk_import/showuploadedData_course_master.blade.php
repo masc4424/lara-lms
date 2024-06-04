@@ -64,11 +64,11 @@
 
            <th>Course Credits</th>
 
-           <th>Acadamic Structure</th>
+           <th>Template</th>
 
            <th>Level</th>
 
-           <th>Template</th>
+           <th>Course Type</th>
 
            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
 
