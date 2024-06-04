@@ -77,10 +77,10 @@
               <div class="form-group mb-3">
                 <label for="emailBackdrop" class="form-label">Template </label>
                 <div class="form-group mb-2">
-                  <select id="c6" name="c6" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" >
+                  <select id="c4" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" >
                     <option value="">Select a template</option>
                     @foreach($templates as $template)
-                    <option value="{{$template->name}}" {{(isset($row) && ($template->name==$row->c6)) ? 'selected="selected"' : ''}}>{{$template->name}}</option>
+                    <option value="{{$template->name}}" {{(isset($row) && ($template->name==$row->c4)) ? 'selected="selected"' : ''}}>{{$template->name}}</option>
                     @endforeach
                   </select>
                 </div>

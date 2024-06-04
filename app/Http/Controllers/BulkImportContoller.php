@@ -2140,9 +2140,7 @@ class BulkImportContoller extends Controller
           $insertData['c2'] = $request->c2;
           $insertData['c3'] = $request->c3;
           $insertData['c4'] = $request->c4;
-          $insertData['c5'] = $request->c5;
-          $insertData['c6'] = $request->c6;
-
+        
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
