@@ -44,12 +44,9 @@ use App\AcademicGroupModel;
 use App\SessionModel;
 use Carbon\Carbon;
 use App\AcademicStructureUserRoleModel;
-<<<<<<< HEAD
 use App\GenderModel;
-=======
 use App\ProgramModel;
 use App\UserSemesterModel;
->>>>>>> arivoo-sabir
 
 use App\Terms;
 use DataTables;
