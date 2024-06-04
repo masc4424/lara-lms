@@ -675,31 +675,28 @@ class BulkImportContoller extends Controller
         //print_r($datacount);dd();
         $is_update = 0;
         if((isset($datacount)) && (($datacount) > 0))
-        {        
+        {  
+          $rand_number_is_unique = rand();      
+          $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          if($is_unique_check)
+          {
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
+
+            return back();
+          }
           $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
-
-
+          
               if($update_id)
               {
                 $is_update = 1;
               }
+              
 
           if($is_update)
           {
             DB::commit();
-
-            $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number);
-            dd($is_unique_check);
-
-            if($is_unique_check)
-            {
-              Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
-
-              return back();
-            }
-            
-      
-
+           
             $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
 
             Session::flash('success',trans('flash.Updated',['module'=>ucfirst($slug).' List']));
