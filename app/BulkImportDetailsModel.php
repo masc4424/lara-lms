@@ -123,6 +123,7 @@ class BulkImportDetailsModel extends Model
 
                     BulkImportDetailsModel::where('bulk_import_details_id',$qu_val->bulk_import_details_id)->update(['record_status'=>'n']); 
                 }
+                
             }
            
             if($ch_val > 0)
