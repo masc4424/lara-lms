@@ -115,7 +115,7 @@ class BulkImportDetailsModel extends Model
                 }
             
                 $result_sql = DB::select($sql);
-                dd($sql);
+               
                 
                 if($result_sql[0]->match_row > 0)
                 {
