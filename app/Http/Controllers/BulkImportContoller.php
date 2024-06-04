@@ -644,6 +644,7 @@ class BulkImportContoller extends Controller
 
   public function blukImportIndividualData(Request $request)
   {
+   
 
     if($request->post()) 
     {
@@ -688,6 +689,8 @@ class BulkImportContoller extends Controller
             DB::commit();
 
             $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number);
+            dd($is_unique_check);
+
             if($is_unique_check)
             {
               Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
