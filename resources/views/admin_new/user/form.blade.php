@@ -238,6 +238,43 @@
               </div>
             </div>
             @endif
+
+            @if($is_student)
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
+                <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+
+                   @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
+                  @if($semester)
+                    @foreach($semester as $value)
+                      <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                    @endforeach
+                  @endif
+                  
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
+                <select id="term_id" name="term_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+
+                  @php $selected_term_id = isset($user_semester_term['term_id']) ? $user_semester_term['term_id'] : old('term_id'); @endphp
+                  @if($term_list)
+                    @foreach($term_list as $value)
+                      <option value="{{$value->term_id}}" {{($selected_term_id==$value->term_id) ? 'selected="selected"' : ''}}>{{$value->term_name}}</option>
+                    @endforeach
+                  @endif
+                </select>
+              </div>
+            </div>
+             @endif
+
+
           </div>
 
           <div class="col-md-12">

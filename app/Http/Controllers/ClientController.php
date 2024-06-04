@@ -939,7 +939,7 @@ class ClientController extends Controller
           else
           {
             if($request->package_option ==3){
-              Session::flash('success',trans('flash.AddedSuccessfully'));
+              Session::flash('success',trans('flash.AddedSuccessfully',['title'=>$this->data['client_per_info']->name]));
               return redirect(Route('client.accessPermission',$client_id));
             }else{
               

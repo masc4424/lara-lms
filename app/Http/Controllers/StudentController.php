@@ -44,6 +44,8 @@ use App\AcademicGroupModel;
 use App\SessionModel;
 use Carbon\Carbon;
 use App\AcademicStructureUserRoleModel;
+use App\ProgramModel;
+use App\UserSemesterModel;
 
 use App\Terms;
 use DataTables;
@@ -203,7 +205,9 @@ class StudentController extends Controller
           //'email'=> ['required',Rule::unique('users')->where('client_id',Auth::User()->client_id)],
           //'roll_no'=>'required|unique:adm_tran_program_student',
           'mobile' => 'required|regex:/[0-9]{9}/',
-          'dob'=>'required'
+          'dob'=>'required',
+          'program_id'=>'required',
+          'term_id'=>'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
           /* Check unique account */
@@ -269,6 +273,10 @@ class StudentController extends Controller
             $insertData['status'] = isset($request->status) ? 1 : 0; 
             $insertData['verified'] = isset($request->verified) ? 1 : 0;
             $insertData['detail'] = $request->detail;
+
+            $insertData['detail'] = $request->detail;
+
+
             $data = User::create($insertData);
             $data->save();
 
@@ -304,6 +312,15 @@ class StudentController extends Controller
             ProgramStudentModel::insert($subinput);
     
           
+            $semester_term = array(
+                'user_id'     => $data->id,
+                'program_id'=>$request->program_id,
+                'term_id'=>$request->term_id,
+                'client_id'   => Auth::User()->client_id,
+                'is_active'   => 'y',
+                'created_by'  => Auth::User()->id
+              );
+              UserSemesterModel::insert($semester_term);
            
             /* Assign course to student */
             //CourseStudentModel::insertStudentCourse($data->id,$request->university_program_id,$trans_id);
@@ -372,6 +389,10 @@ class StudentController extends Controller
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "n";
+
+
+        $this->data['semester'] = ProgramModel::getClientProgram();
+        $this->data['term_list'] = Terms::where(['client_id'=> Auth::User()->client_id])->where('is_active','y')->get();
 
         if(Auth::user()->user_type == "c"){
           $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
@@ -575,7 +596,9 @@ class StudentController extends Controller
           // ],
           'university_program_id'=>'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
-          'dob'=>'required'
+          'dob'=>'required',
+          'program_id'=>'required',
+          'term_id'=>'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
 
@@ -681,6 +704,32 @@ class StudentController extends Controller
             ProgramStudentModel::where('university_program_id',$request->hidden_university_program_id)->where('user_id',$id)->update(['roll_no'=>$request->roll_no]);
           }
 
+              
+              
+              $count_user_semester = UserSemesterModel::where(['user_id'=> $id])->where(['client_id'=> Auth::User()->client_id])->count();
+
+            if(isset($count_user_semester) && $count_user_semester > 0)
+            {
+              $semester_term = array(
+                'program_id'=>$request->program_id,
+                'term_id'=>$request->term_id,
+                'updated_by'  => Auth::User()->id
+              );
+              UserSemesterModel::where('user_id',$id)->update($semester_term);
+            }
+            else
+            {
+              $semester_term = array(
+                'user_id'     => $id,
+                'program_id'=>$request->program_id,
+                'term_id'=>$request->term_id,
+                'client_id'   => Auth::User()->client_id,
+                'is_active'   => 'y',
+                'created_by'  => Auth::User()->id
+              );
+              UserSemesterModel::insert($semester_term);
+            }
+
 
           if($isUpdate||$employee_update)
           {
@@ -726,6 +775,16 @@ class StudentController extends Controller
         ->first()->term_id : null;
         $this->data['row'] = $this->data['user'] = User::findorfail($id);
         $this->data['user_roles'] = array();
+
+        $this->data['semester'] = ProgramModel::getClientProgram();
+        $this->data['term_list'] = Terms::where(['client_id'=> Auth::User()->client_id])->where('is_active','y')->get();
+
+
+         $this->data['user_semester_term'] = UserSemesterModel::where(['user_id'=> $id])->first();
+
+
+
+
         $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
         if($user_role)
         {
