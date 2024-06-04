@@ -263,10 +263,11 @@ update adm_user_generate_id  as t1
     and adm_student.student_id is null;
 
 
-    INSERT INTO `adm_tran_program_student`( `university_program_id`, `user_id`, `term_id`, `client_id`, `is_active`, `created_by`)
+    INSERT INTO `adm_tran_program_student`( `university_program_id`, `user_id`, `term_id`,`academic_struct_id`, `client_id`, `is_active`, `created_by`)
     select t1.university_program_id 
     ,t1.user_id
     ,t1.term_id
+    ,t1.academic_struct_id
     ,t1.client_id
     ,t1.is_active
     ,t1.created_by 
@@ -277,6 +278,7 @@ update adm_user_generate_id  as t1
     ,u.`id` as user_id
     ,t.term_id as term_id
     ,bih.client_id as client_id
+    ,bih.academic_struct_id as academic_struct_id
     ,'y' as is_active
     ,bih.client_id as created_by
 
@@ -329,14 +331,15 @@ SELECT
         'y' as is_active,
         bih.created_by as created_by
         
-    FROM
+     FROM
         `adm_tran_bulk_import_details` AS bid
     JOIN adm_tran_bulk_import_header AS bih
     ON
         bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN users as u on bih.created_by = u.id    
         
-    LEFT JOIN adm_mst_award as aw on aw.name = bid.c2 
-    LEFT JOIN adm_mst_degree_type as dt on dt.name = bid.c3
+    LEFT JOIN adm_mst_award as aw on aw.name = bid.c2 and u.client_id = aw.client_id
+    LEFT JOIN adm_mst_degree_type as dt on dt.name = bid.c3 and u.client_id = dt.client_id
         
     WHERE
         bid.rand_upload_lock = var_rand_upload_lock ) as t1
@@ -355,7 +358,7 @@ SELECT
 
     WHEN 'course_master' THEN
     
-    INSERT INTO `adm_mst_courses`(`client_id`, `academic_group_id`, `academic_struct_id`, `course_template_header_id`, `course_code`,  `title`, `course_name`, `short_detail`, `detail`,`course_type_id`,  `course_credits`, `is_elective_course`, `name`, `award_id`, `have_theory_marks`, `theory_marks`, `have_practical_marks`, `practical_marks`, `have_viva_marks`, `viva_marks`, `have_internal_marks`, `internal_marks`, `i`, `p`, `t`)
+    INSERT INTO `adm_mst_courses`(`client_id`, `academic_group_id`, `academic_struct_id`, `course_template_header_id`, `course_code`,  `title`, `course_name`, `short_detail`, `detail`,`course_type_id`,  `course_credits`, `is_elective_course`, `name`, `award_id`, `have_theory_marks`, `theory_marks`, `have_practical_marks`, `practical_marks`, `have_viva_marks`, `viva_marks`, `have_internal_marks`, `internal_marks`, `l`, `p`, `t`)
 SELECT
        
     t1.client_id,

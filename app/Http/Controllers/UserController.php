@@ -41,6 +41,7 @@ use App\ProgramModel;
 use App\ProgramStudentModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
+use App\GenderModel;
 use Carbon\Carbon;
 use DataTables;
 
@@ -70,7 +71,10 @@ class UserController extends Controller
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id)
                       ->where('users.user_type','!=','c')
-                      ->where('users.suppot_user_type','!=','c')
+                      ->where(function($con){
+                        $con->where('users.suppot_user_type','<>','c')
+                        ->orWhereNull('users.suppot_user_type');
+                      })
                       ->where('users.user_type','!=','s');
         if(Auth::User()->access_to_academic_struct_id)
         {
@@ -350,6 +354,8 @@ class UserController extends Controller
       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['is_edit'] = "n";
+      $this->data['gender_list'] = GenderModel::getClientGender();
+
       return view(view_admin.'.user.form',$this->data);
     }
     //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
@@ -515,6 +521,7 @@ class UserController extends Controller
 
 
       $this->data['row'] = User::findorfail($id);
+
       //dd($this->data['row']->toArray());
       $this->data['user_roles'] = array();
       $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
@@ -534,6 +541,8 @@ class UserController extends Controller
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['is_edit'] = "y";
       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['gender_list'] = GenderModel::getClientGender();
+
       return view(view_admin.'.user.form',$this->data);
       //return view('admin.user.edit',$this->data);
     }
@@ -679,6 +688,7 @@ class UserController extends Controller
         $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
         $this->data['account_role_url'] = route('user.assignNewRole', $id);
         //dd($this->data['account_role_url']);
+        $this->data['gender_list'] = GenderModel::getClientGender();
         return view(view_admin.'.user.profile',$this->data);
       }
     }

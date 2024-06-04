@@ -1159,7 +1159,8 @@ return [
     'unique_id' => 'Unique Id',
     'Elective' => 'Elective',
     'Major' => 'Major',
-    'all_assign_courses_are_active' => 'All assign courses are active.'
+    'all_assign_courses_are_active' => 'All assign courses are active.',
+    'teacher_specific_content' => 'Teacher Specific Content'
 
 
 ];

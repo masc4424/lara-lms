@@ -74,12 +74,8 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                       />
                     <label class="form-check-label" for="inlineRadio2">Group Question</label>
                   </div>
-
-
                   @if(!empty($remark_search_key_list))
-
                   <div class="col-md-5 form-check form-check-inline">
-
                     <select name="remark_search_key_id" id="remark_search_key_id" class="select2 form-select" data-allow-clear="true" >
                       <option value="none" selected disabled hidden> 
                       Select Your Remark Word
@@ -88,13 +84,8 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                       <option value="{{$value->remark_search_key_id}}">{{$value->key_word}}</option>
                       @endforeach
                     </select>
-
-
-                   
                   </div>
                   @endif
-
-
                 </div>
                 <div class="d-flex align-items-center mb-3  @if($paragraph_contain_id == null) d-none @endif" id="categories">
                   <div class="col-md-12">
@@ -104,7 +95,6 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                     </div>
                   </div>
                 </div>
-
                 <div class="d-flex align-items-center mb-1">
                   <div class="col-md-12">
                     <label for="select2Basic" class="form-label">Question Type</label>
@@ -118,23 +108,13 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                     </select>
                   </div>
                 </div>
-
                 <div class="d-flex align-items-center mb-1">
                   <div class="demo-inline-spacing"> 
-                    {{-- 
-
-                    <button  class="btn btn-info  previous" data-id="1" >
-                        <i class="ti ti-x ti-xs"></i>
-                        <span class="align-middle">Previous</span>
-                    </button>
-
-                    !--}}
                     <label  class="btn btn-primary btn-sm next" data-id="1">
                       <span class="align-middle">Next <i class="ti ti-corner-right-down ms-1"></i></span>
                     </label>
                   </div>
                 </div>
-
               </div>
             </div>
           </div>
@@ -153,24 +133,17 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
             </div>
             <div id="chapterTwo" class="accordion-collapse collapse" data-bs-parent="#courseContent">
               <div class="accordion-body py-3 border-top">
-                
-                <div id="question_body">
-
-                </div>
-
-
-
+                <div id="question_body"></div>
                 <div class="d-flex align-items-center mb-3">
                   <div class="demo-inline-spacing"> 
-                    <label  class="btn btn-info  previous" data-id="2" >
+                    <label  class="btn btn-info btn-sm previous" data-id="2" >
                         <span class="align-middle"><i class="ti ti-corner-left-up ms-1"></i> Previous</span>
                     </label>
-                    <label  class="btn btn-primary  next" data-id="2">
+                    <label  class="btn btn-primary btn-sm next" data-id="2">
                         <span class="align-middle">Next <i class="ti ti-corner-right-down ms-1"></i></span>
                     </label>
                   </div>
                 </div>
-                
               </div>
             </div>
           </div>
@@ -189,24 +162,16 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
             </div>
             <div id="chapterThree" class="accordion-collapse collapse" data-bs-parent="#courseContent">
               <div class="accordion-body py-3 border-top">
-                
                 <div id="question_body1">
                   {!!$course_question_difficulty_html!!}
                 </div>
-            
-          
-                
                 <div class="d-flex align-items-center mb-3">
                   <div class="demo-inline-spacing"> 
-                    
-                    <label  class="btn btn-info  previous" data-id="3" >
-                        <span class="align-middle"><i class="ti ti-corner-left-up ms-1"></i> Previous</span>
+                    <label  class="btn btn-info btn-sm previous" data-id="3" >
+                      <span class="align-middle"><i class="ti ti-corner-left-up ms-1"></i> Previous</span>
                     </label>
-
-                    
                   </div>
                 </div>
-
               </div>
             </div>
           </div>
@@ -218,35 +183,23 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
       </div>
     </div>
   </form>
- 
 @endsection
-
 @section('scripts')
-
 <script>
-
-
-  loadSelect2();
-  loadDatePicker();
-
-
-
+loadSelect2();
+loadDatePicker();
 $('.categories').on('click',function(){
   var categories = $(this).val();
   if(categories == 'gq')
   {
-
     $('#categories').removeClass('d-none');
     $('#editor99').attr('disabled',false);
-
   }
   else
   {
     $('#categories').addClass('d-none');
     $('#editor99').attr('disabled',true);
-
   }
-  
 });
 /* Change Question id*/
 $('#question_type_id').on('change',function(){
@@ -271,9 +224,6 @@ $('#question_type_id').on('change',function(){
       table_lenth = parseInt(table_lenth)+2;
       if($("#editor0").length>0) initCkeditor('editor0');
       if($("#editor1").length>0) initCkeditor('editor1');
-
-
-
       //$(".js-example-basic-single").select2();
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -548,7 +498,7 @@ $('#question_body1').on('click','#add_qua_difficulty',function(){
     data: {i:i},
     success:function(data){   
       $('#dynamic_course_mapping').append(data);
-      $(".js-example-basic-single").select2();
+      loadSelect2();
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       console.log(XMLHttpRequest);
@@ -577,9 +527,8 @@ $('#question_body1').on('change','.hierarch_tagging',function() {
     url: urlLike,
     data: {course_id:course_id,row:row},
     success:function(data) {
-      
      $('#dynamic_course_Structure_'+row).append(data);
-      
+     loadSelect2();
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       console.log(XMLHttpRequest);

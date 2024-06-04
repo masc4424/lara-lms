@@ -379,7 +379,7 @@ class AjaxController extends Controller
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
                 $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
-                $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/></td>';
+                $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'" required/></td>';
                 $new_qua .='</tr>';
             break;
 

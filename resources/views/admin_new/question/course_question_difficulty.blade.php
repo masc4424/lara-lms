@@ -1,28 +1,15 @@
-
-
-
-
-<div class="col-12 p-1">
-  
-  <div class="demo-inline-spacing"> 
-    	<input type="hidden" id="i_difficulty" value="{{$course_difficulty_count}}">
-
-      <button type="button" name="btn_rem_dificalty" title="Remove Course" id="rem_qua_difficulty" class="btn btn-warning waves-effect waves-light float-end" data-repeater-create>
-          <i class="ti ti-x ti-xs"></i>
-          <span class="align-middle">Remove</span>
-      </button>
-      &nbsp;
-      <button type="button" name="btn_add_dificalty" title="Add More Course" id="add_qua_difficulty" class="btn btn-primary waves-effect waves-light float-end" data-repeater-create>
-        <i class="ti ti-plus me-1"></i>
-        <span class="align-middle">{{__('adminstaticword.More')}}</span>
-      </button>
-  </div>
+<div class="d-flex gap-1 justify-content-end mb-3 mt-2">
+  <input type="hidden" id="i_difficulty" value="{{$course_difficulty_count}}">
+  <button type="button" name="btn_add_dificalty" title="{{__('adminstaticword.Add')}} {{__('adminstaticword.More')}}" id="add_qua_difficulty" class="btn btn-primary btn-sm waves-effect waves-light" data-repeater-create>
+    <i class="ti ti-plus me-1"></i>
+    <span class="align-middle">{{__('adminstaticword.Add')}} {{__('adminstaticword.More')}}</span>
+  </button>
+  <button type="button" name="btn_rem_dificalty" title="{{__('adminstaticword.remove')}}" id="rem_qua_difficulty" class="btn btn-warning btn-sm waves-effect waves-light" data-repeater-create>
+    <i class="ti ti-x me-1"></i>
+    <span class="align-middle">{{__('adminstaticword.remove')}}</span>
+  </button>
 </div>
-<br>
-
 <hr class="mt-2" />
-
-
 
 <div class="term1-repeater" id="dynamic_course_mapping">
 
@@ -67,7 +54,7 @@
 							</div>
 
 							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-								<label class="form-label" for="form-repeater-1-1">Subject :</label>
+								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} :</label>
 								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" required>
 								<option value="" selected >Select a {{ __('adminstaticword.Course')}} </option>
 								@foreach($course_list as $key => $value)
@@ -79,7 +66,7 @@
 
 			<div id="dynamic_course_Structure_1">
 
-				<div class="row">
+				<div class="row mb-3">
 					@php
 					$lable =0;
 					$label_col = 'label-'.$lable;
@@ -91,8 +78,8 @@
 
 					<div class="col-md-4">
 						<div class="form-group">
-							<label  for="exampleInputDetails">{{$value->name}} :</label>
-							<select class="form-control js-example-basic-single course_struct_opt select2" id="label_{{$course_difficulty_key+1}}_{{$value->course_template_id}}" name="label[{{$course_difficulty_key+1}}][]"  data-row="{{$course_difficulty_key+1}}" data-child="{{$value->child_id}}" data-parent="{{$value->parent_course_template_id}}" data-course_template_id="{{$value->course_template_id}}" data-course="{{$course_difficulty_value->courses_id}}">
+							<label class="form-label">{{$value->name}} :</label>
+							<select class="form-control select2 course_struct_opt" id="label_{{$course_difficulty_key+1}}_{{$value->course_template_id}}" name="label[{{$course_difficulty_key+1}}][]"  data-row="{{$course_difficulty_key+1}}" data-child="{{$value->child_id}}" data-parent="{{$value->parent_course_template_id}}" data-course_template_id="{{$value->course_template_id}}" data-course="{{$course_difficulty_value->courses_id}}">
 
 								<option value="null" selected >No Data Selected</option>
 

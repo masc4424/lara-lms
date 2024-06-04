@@ -11,7 +11,7 @@ GROUP by bid.bulk_import_header_id LIMIT 1;
 CASE(@module_name)
 WHEN 'staff' THEN
     
-  INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`, `email`, `password`, `role`,`user_type`,`client_id`,`last_login_role`,academic_struct_id,last_login_auth_struct,academic_group_id,`verified`,`braintree_id`,`bulk_data_transfer_lock`)
+  INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`, `email`, `password`, `role`,`user_type`,`client_id`,`last_login_role`,academic_struct_id,last_login_auth_struct,academic_group_id,`verified`,`braintree_id`,`bulk_data_transfer_lock`,gender_id,gender)
 
 SELECT
     bid.c1 as fname
@@ -33,12 +33,16 @@ SELECT
     ,1 as verified
     ,1 as braintree_id
     ,var_rand_upload_lock as bulk_data_transfer_lock
+    ,g.gender_id as gender_id
+    ,g.name as gender_name
  
   
 FROM
     `adm_tran_bulk_import_details` as bid
     JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id = bid.bulk_import_header_id
     JOIN users on users.id = bih.created_by
+    left JOIN adm_mst_gender as g on g.name = bid.c4 and g.client_id = users.client_id
+
     JOIN adm_trn_client_role as cr on cr.role_name = bid.c8
     JOIN roles on roles.client_role_id = cr.client_role_id
     and roles.client_id = bih.client_id 
@@ -79,7 +83,7 @@ set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 WHEN 'teacher' THEN
     
-    INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`, `email`, `password`, `role`,`user_type`,`client_id`,`last_login_role`,academic_struct_id,last_login_auth_struct,academic_group_id,`verified`,`braintree_id`,`bulk_data_transfer_lock`)
+    INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`, `email`, `password`, `role`,`user_type`,`client_id`,`last_login_role`,academic_struct_id,last_login_auth_struct,academic_group_id,`verified`,`braintree_id`,`bulk_data_transfer_lock`,gender_id,gender)
 
  
 
@@ -92,6 +96,8 @@ SELECT
     ,bid.c7 as dob
     ,bid.c6 as mobile
     ,bid.c5 as email
+
+
     ,'$2y$10$PHd1TXxmuMJXOQHh5.zzdODe/oilJNEkSKJMs2W.j2XQpyesBkcY6' as password
     ,roles.id as role
     ,'t' as user_type
@@ -104,11 +110,15 @@ SELECT
     ,1 as braintree_id
     ,var_rand_upload_lock as bulk_data_transfer_lock
 
+    ,g.gender_id as gender_id
+    ,g.name as gender_name
+
   
 FROM
     `adm_tran_bulk_import_details` as bid
     JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id = bid.bulk_import_header_id
     JOIN users on users.id = bih.created_by
+    left JOIN adm_mst_gender as g on g.name = bid.c4 and g.client_id = users.client_id
 
     JOIN adm_trn_client_role as cr on cr.role_name = bid.c9
     JOIN roles on roles.client_role_id = cr.client_role_id
@@ -152,7 +162,7 @@ WHERE bulk_data_transfer_lock = var_rand_upload_lock;
 
 WHEN 'student' THEN
     
-    INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`, `email`, `password`, `role`,`user_type`,`client_id`,`last_login_role`,academic_struct_id,last_login_auth_struct,academic_group_id,`verified`,`braintree_id`,`bulk_data_transfer_lock`)
+    INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`, `email`, `password`, `role`,`user_type`,`client_id`,`last_login_role`,academic_struct_id,last_login_auth_struct,academic_group_id,`verified`,`braintree_id`,`bulk_data_transfer_lock`,gender_id,gender)
 
  
 
@@ -178,12 +188,16 @@ SELECT
     ,1 as braintree_id
 
     ,var_rand_upload_lock as bulk_data_transfer_lock
+    ,g.gender_id as gender_id
+    ,g.name as gender_name
 
   
 FROM
     `adm_tran_bulk_import_details` as bid
     JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id = bid.bulk_import_header_id
     JOIN users on users.id = bih.created_by
+    left JOIN adm_mst_gender as g on g.name = bid.c4 and g.client_id = users.client_id
+
     JOIN roles on  roles.client_id = bih.client_id and roles.is_dafult_student_role = 'y'
 
 WHERE
@@ -263,10 +277,11 @@ update adm_user_generate_id  as t1
     and adm_student.student_id is null;
 
 
-    INSERT INTO `adm_tran_program_student`( `university_program_id`, `user_id`, `term_id`, `client_id`, `is_active`, `created_by`)
+    INSERT INTO `adm_tran_program_student`( `university_program_id`, `user_id`, `term_id`,`academic_struct_id`, `client_id`, `is_active`, `created_by`)
     select t1.university_program_id 
     ,t1.user_id
     ,t1.term_id
+    ,t1.academic_struct_id
     ,t1.client_id
     ,t1.is_active
     ,t1.created_by 
@@ -277,6 +292,7 @@ update adm_user_generate_id  as t1
     ,u.`id` as user_id
     ,t.term_id as term_id
     ,bih.client_id as client_id
+    ,bih.academic_struct_id as academic_struct_id
     ,'y' as is_active
     ,bih.client_id as created_by
 
@@ -329,14 +345,15 @@ SELECT
         'y' as is_active,
         bih.created_by as created_by
         
-    FROM
+     FROM
         `adm_tran_bulk_import_details` AS bid
     JOIN adm_tran_bulk_import_header AS bih
     ON
         bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN users as u on bih.created_by = u.id    
         
-    LEFT JOIN adm_mst_award as aw on aw.name = bid.c2 
-    LEFT JOIN adm_mst_degree_type as dt on dt.name = bid.c3
+    LEFT JOIN adm_mst_award as aw on aw.name = bid.c2 and u.client_id = aw.client_id
+    LEFT JOIN adm_mst_degree_type as dt on dt.name = bid.c3 and u.client_id = dt.client_id
         
     WHERE
         bid.rand_upload_lock = var_rand_upload_lock ) as t1
@@ -355,7 +372,7 @@ SELECT
 
     WHEN 'course_master' THEN
     
-INSERT INTO `adm_mst_courses`(`client_id`, `academic_group_id`, `academic_struct_id`, `course_template_header_id`, `course_code`, `title`,  `slug`, `course_credits`)
+    INSERT INTO `adm_mst_courses`(`client_id`, `academic_group_id`, `academic_struct_id`, `course_template_header_id`, `course_code`,  `title`, `course_name`, `short_detail`, `detail`,`course_type_id`,  `course_credits`, `is_elective_course`, `name`, `award_id`, `have_theory_marks`, `theory_marks`, `have_practical_marks`, `practical_marks`, `have_viva_marks`, `viva_marks`, `have_internal_marks`, `internal_marks`, `l`, `p`, `t`)
 SELECT
        
     t1.client_id,
@@ -365,7 +382,25 @@ SELECT
     t1.c2,
     concat('{"en":"',t1.title,'"}') as title,
     t1.slug,
-    t1.c3
+    t1.slug,
+    t1.slug,
+  
+    t1.course_type_id,
+    t1.c3,
+    t1.is_elective,
+    t1.slug,
+    t1.award_id,
+    if(t1.c8 > 0,'y','n') as have_theory_marks,
+    t1.c8,
+    if(t1.c9 > 0,'y','n') as have_practical_marks,
+    t1.c9,
+    if(t1.c10 > 0,'y','n') as have_viva_marks,
+    t1.c10,
+    if(t1.c11 > 0,'y','n') as have_internal_marks,
+    t1.c11,
+    t1.c12,
+    t1.c13,
+    t1.c14
     
 FROM(    
     
@@ -373,13 +408,26 @@ SELECT
     
     
     bih.client_id,
-    ag.academic_group_id,
-    acs.academic_struct_id,
-    th.course_template_header_id,
-    bid.c2,
+    bih.academic_group_id,
+    bih.academic_struct_id,
+   
     bid.c1 as title,
     bid.c1 as slug ,
-    bid.c3
+    bid.c2,
+    bid.c3,
+    
+    th.course_template_header_id,
+    aw.award_id,
+    ct.course_type_id,
+    if(bid.c7='Yes','y','n') as is_elective,
+
+    bid.c8,
+    bid.c9,
+    bid.c10,
+    bid.c11,
+    bid.c12,
+    bid.c13,
+    bid.c14
     
 
     
@@ -388,12 +436,14 @@ FROM
 JOIN adm_tran_bulk_import_header AS bih
 ON
     bih.bulk_import_header_id = bid.bulk_import_header_id
-JOIN adm_tran_course_template_header as th on th.name =bid.c6 and bih.client_id = th.client_id 
-JOIN adm_tran_academic_group as ag on ag.name = bid.c4 and bih.client_id = ag.client_id
-JOIN adm_tran_academic_struct as acs on acs.name = bid.c5 and bih.client_id = acs.client_id 
+JOIN adm_tran_course_template_header as th on th.name =bid.c4 and bih.client_id = th.client_id 
+LEFT JOIN adm_mst_award as aw on aw.name = bid.c5
+LEFT JOIN adm_mst_course_type as ct on ct.name = bid.c6    
+
     
 WHERE
-    bid.rand_upload_lock = var_rand_upload_lock
+     bid.rand_upload_lock = var_rand_upload_lock
+    -- bid.rand_upload_lock = 444
     ) as t1
     left JOIN adm_mst_courses as p on p.client_id = t1.client_id 
      and p.academic_group_id = t1.academic_group_id
