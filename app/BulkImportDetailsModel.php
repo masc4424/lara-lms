@@ -83,31 +83,31 @@ class BulkImportDetailsModel extends Model
                         if($slug == 'staff')
                         {
                             
-                            $sql= "SELECT count(".$columns[0].") as match_row  FROM `users` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+                            $sql= "SELECT count(id) as match_row  FROM `users` WHERE id LIKE '".$qu_val->$field_name."'";
 
                         }
                         else if($slug == 'student')
                         {
                     
-                            $sql= "SELECT count(".$columns[0].") as match_row  FROM `users` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+                            $sql= "SELECT count(id) as match_row  FROM `users` WHERE id LIKE '".$qu_val->$field_name."'";
 
                         }  
                         else if($slug == 'teacher')
                         {
                             
-                            $sql= "SELECT count(".$columns[0].") as match_row  FROM `users` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+                            $sql= "SELECT count(id) as match_row  FROM `users` WHERE id LIKE '".$qu_val->$field_name."'";
 
                         }  
                         else if($slug == 'program')
                         {
                             
-                            $sql= "SELECT count(".$columns[0].") as match_row  FROM `adm_mst_university_program` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+                            $sql= "SELECT count(university_program_id) as match_row  FROM `adm_mst_university_program` WHERE university_program_id LIKE '".$qu_val->$field_name."'";
 
                         } 
                         else if($slug=='course_master')
                         {
                         
-                            $sql= "SELECT count(".$columns[0].") as match_row  FROM `adm_mst_courses` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+                            $sql= "SELECT count(mst_courses_id) as match_row  FROM `adm_mst_courses` WHERE mst_courses_id LIKE '".$qu_val->$field_name."'";
 
                         }
                     }
@@ -115,6 +115,9 @@ class BulkImportDetailsModel extends Model
                 }
             
                 $result_sql = DB::select($sql);
+               
+
+                
                 
                 if($result_sql[0]->match_row > 0)
                 {

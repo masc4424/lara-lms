@@ -676,6 +676,8 @@ class BulkImportContoller extends Controller
         $is_update = 0;
         if((isset($datacount)) && (($datacount) > 0))
         {  
+
+          
           $rand_number_is_unique = rand();      
           $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
           $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
