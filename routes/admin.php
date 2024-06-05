@@ -407,6 +407,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::get('/','ExamSetupController@index')->name('exam_setup');
             Route::get('/getAjax','ExamSetupController@getAjax')->name('exam_setup.getAjax');
 
+            Route::any('/create-online/{type}','ExamSetupController@createOnline')->name('exam_setup.create-online');
+
             Route::any('/create/{type}','ExamSetupController@create')->name('exam_setup.create');
 
 
