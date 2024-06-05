@@ -1,7 +1,7 @@
 
 
 <div class="col-md-12">
-	<div class="form-group mb-3">
+	<div class="form-group mb-3 wizerd-input">
 		<label class="form-label" for="detail">{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></label>
 		<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
 	</div>
@@ -45,35 +45,32 @@
 							<tr>
 								<td>{{$option_number}}</td>
 								<td>
-									<textarea name="option[]" id="editor{{$i+2}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
+									<div class="wizerd-input">
+										<textarea name="option[]" id="editor{{$i+2}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}">{{$question_array->$option}}</textarea>
+									</div>
 								</td>
-								<td>         
-									<input class="form-check-input" type="checkbox" name="is_correct[{{$option_number}}]" value="1" @if($question_array->$correct=='on') checked @endif>
+								<td>
+									<div class="wizerd-input">       
+										<input class="form-check-input" type="checkbox" name="is_correct[]" value="1" @if($question_array->$correct=='on') checked @endif>
+									</div>
 								</td>
 							</tr>
 							@endfor
 							@else
 							<tr>
 								<td>1</td>
-								<td>
-									<textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/></textarea>
-								</td>
-								<td>
-									<input type="checkbox" name="is_correct[1]" value="1" class="form-check-input clear_opt">
-								</td>
+								<td><div class="wizerd-input"><textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1"/></textarea></div></td>
+								<td><div class="wizerd-input"><input type="checkbox" name="is_correct[]" value="1" class="form-check-input clear_opt"></div></td>
 							</tr>
 							<tr>
 								<td>2</td>
-								<td>
-									<textarea name="option[]" id="editor4" class="form-control text-editor clear_txt height-34" placeholder="Enter option 2" required/></textarea>
-								</td>
-								<td>
-									<input type="checkbox" name="is_correct[2]" value="1" class="form-check-input clear_opt">
-								</td>
+								<td><div class="wizerd-input"><textarea name="option[]" id="editor4" class="form-control text-editor clear_txt height-34" placeholder="Enter option 2"/></textarea></div></td>
+								<td><div class="wizerd-input"><input type="checkbox" name="is_correct[]" value="1" class="form-check-input clear_opt"></div></td>
 							</tr>
 							@endif
 						</tbody>
 					</table>
+					<div class="invalid-options"></div>
 				</div>
 			</div>
 		</div>
