@@ -390,6 +390,7 @@ class StudentController extends Controller
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "n";
+        $this->data['gender_list'] = GenderModel::getClientGender();
 
 
         $this->data['semester'] = ProgramModel::getClientProgram();
