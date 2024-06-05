@@ -54,7 +54,7 @@
 							</div>
 
 							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
-								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} :</label>
+								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
 								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" data-placeholder="Select a {{ __('adminstaticword.Course')}}">
 								<option value="">Select a {{ __('adminstaticword.Course')}} </option>
 								@foreach($course_list as $key => $value)
