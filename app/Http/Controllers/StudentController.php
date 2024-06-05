@@ -373,6 +373,7 @@ class StudentController extends Controller
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "n";
+        $this->data['gender_list'] = GenderModel::getClientGender();
 
         if(Auth::user()->user_type == "c"){
           $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
