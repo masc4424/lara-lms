@@ -378,8 +378,8 @@ class AjaxController extends Controller
             case(1):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
-                $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'" required/></td>';
+                $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
+                $new_qua .='<td><div class="wizerd-input"><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/></div></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -387,8 +387,8 @@ class AjaxController extends Controller
             case(2):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
-                $new_qua .='<td><input type="checkbox" name="is_correct['.$i.']" value="'.$i.'" class="form-check-input clear_opt"></td>';
+                $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
+                $new_qua .='<td><div class="wizerd-input"><input type="checkbox" name="is_correct[]" value="'.$i.'" class="form-check-input clear_opt"></div></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -396,9 +396,9 @@ class AjaxController extends Controller
             case(3):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.($i).'</td>';
-                $new_qua .='<td><textarea required name="loption[]" id="editor'.($i+2).'1" class="form-control text-editor clear_txt height-34" placeholder=""/></textarea></td>';
+                $new_qua .='<td><div class="wizerd-input"><textarea required name="loption[]" id="editor'.($i+2).'1" class="form-control text-editor clear_txt height-34" placeholder=""/></textarea></div></td>';
                 $new_qua .='<td>'.(NUMTOALPHACAP[$i]).'</td>';
-                $new_qua .='<td><textarea required name="roption[]" id="editor'.($i+2).'2" class="form-control text-editor clear_txt height-34" placeholder=""/></textarea></td>';
+                $new_qua .='<td><div class="wizerd-input"><textarea required name="roption[]" id="editor'.($i+2).'2" class="form-control text-editor clear_txt height-34" placeholder=""/></textarea></div></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -406,8 +406,8 @@ class AjaxController extends Controller
             case(4):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
-                $new_qua .='<td ><input class="form-check-input minimal" type="radio" name="is_correct" value="'.$i.'"></td>';
+                $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
+                $new_qua .='<td><div class="wizerd-input"><input class="form-check-input minimal" type="radio" name="is_correct" value="'.$i.'"></div></td>';
                 $new_qua .='</tr>';
             break;    
 
@@ -417,9 +417,9 @@ class AjaxController extends Controller
                 $new_qua .='<td>'.$i.'</td>';
 
                 if($question_type_level->is_numeric_or_single_word == 'n'){
-                    $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                    $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 } else {
-                    $new_qua .='<td><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                    $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 }
                 
                 $new_qua .='</tr>';
@@ -429,7 +429,7 @@ class AjaxController extends Controller
             case(9):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -437,7 +437,7 @@ class AjaxController extends Controller
             case(10):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-                $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+                $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -445,7 +445,7 @@ class AjaxController extends Controller
 
             $new_qua .='<tr>';
             $new_qua .='<td>'.$i.'</td>';
-            $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+            $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
             $new_qua .='</tr>';
                 
 
@@ -465,7 +465,7 @@ class AjaxController extends Controller
 
         $new_qua .='<tr>';
         $new_qua .='<td>'.$i.'</td>';
-        $new_qua .='<td><textarea required name="option[]" id="editor'.($i).'" class="form-control text-editor clear_txt height-34" placeholder="Enter Answer Option '.$i.'"/></textarea></td>';
+        $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i).'" class="form-control text-editor clear_txt height-34" placeholder="Enter Answer Option '.$i.'"/></textarea></div></td>';
         $new_qua .='<td class="text-center"><div class="radio"><label><input class="minimal" type="radio" name="is_correct" value="'.$i.'">Mark as correct</label></div></td>';
         $new_qua .='</tr>';
 

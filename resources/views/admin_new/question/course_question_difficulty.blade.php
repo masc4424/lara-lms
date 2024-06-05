@@ -53,10 +53,10 @@
 
 							</div>
 
-							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
 								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} :</label>
-								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" required>
-								<option value="" selected >Select a {{ __('adminstaticword.Course')}} </option>
+								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" data-placeholder="Select a {{ __('adminstaticword.Course')}}">
+								<option value="">Select a {{ __('adminstaticword.Course')}} </option>
 								@foreach($course_list as $key => $value)
 								<option value="{{$value->id}}" @if($course_difficulty_value->courses_id == $value->id) selected @endif>{{$value->title}}</option>
 								@endforeach
@@ -138,7 +138,7 @@
 		          <label class="form-label" for="form-repeater-1-1">Marks :</label>
 		         
 
-		          <input type="number" step=".1" name="marks[{{$course_difficulty_key+1}}]" id="marks_{{$course_difficulty_key+1}}" value="{{$course_difficulty_value->marks}}" class="form-control" placeholder="Enter marks here">
+		          <input type="number" name="marks[{{$course_difficulty_key+1}}]" id="marks_{{$course_difficulty_key+1}}" value="{{$course_difficulty_value->marks}}" class="form-control" placeholder="Enter marks here">
 		         
 				</div>
 

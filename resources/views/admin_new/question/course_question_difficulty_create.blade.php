@@ -32,14 +32,14 @@
               @endforeach
             </select>
           </div>
-          <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+          <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
             <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} :</label>
-							<select class="form-select course_id hierarch_tagging select2" name="courses_id[1]" id="course_id_1" data-row="1" required>
-								<option value="" selected >Select a {{ __('adminstaticword.Course')}} </option>
-								@foreach($course_list as $key => $value)
-								<option value="{{$value->id}}">{{$value->title}}</option>
-								@endforeach
-							</select>
+            <select class="form-select course_id hierarch_tagging select2" name="courses_id[1]" id="course_id_1" data-row="1" data-placeholder="Select a {{ __('adminstaticword.Course')}}">
+              <option value="">Select a {{ __('adminstaticword.Course')}} </option>
+              @foreach($course_list as $key => $value)
+              <option value="{{$value->id}}">{{$value->title}}</option>
+              @endforeach
+            </select>
           </div>
       </div>
 			<div id="dynamic_course_Structure_1">
@@ -64,7 +64,7 @@
         </div>
         <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
           <label class="form-label" for="form-repeater-1-1">Marks :</label>
-          <input type="number" step=".1" name="marks[1]" id="marks_1" value="" class="form-control" placeholder="Enter marks here">
+          <input type="number" name="marks[1]" id="marks_1" value="" class="form-control" placeholder="Enter marks here">
         </div>
       </div>
       <hr />
