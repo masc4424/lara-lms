@@ -73,10 +73,18 @@ class StudentController extends Controller
       {
         sleep(1);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+        ->join('adm_tran_program_student as ps','ps.user_id','users.id')
+
+
         ->join('roles as r','r.id','mhr.role_id')
         ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+
         ->where('users.user_type','s')->where('users.client_id',Auth::User()->client_id)
         ->where('users.is_deleted','n');
+        if(Auth::User()->access_to_academic_struct_id)
+        {
+          $users = $users->whereIn('ps.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+        }
 
         if($request->mobile_no)
         {
@@ -390,6 +398,7 @@ class StudentController extends Controller
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "n";
+        $this->data['gender_list'] = GenderModel::getClientGender();
 
 
         $this->data['semester'] = ProgramModel::getClientProgram();

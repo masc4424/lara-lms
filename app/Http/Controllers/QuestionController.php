@@ -669,14 +669,7 @@ class QuestionController extends Controller
               break;
 
               case 2:
-                if($is_correct ==1)
-                {
-                  $correct_array[0] ='on';  
-                }
-                else
-                {
-                  $correct_array[$key] = isset($is_correct[$key+1]) ? 'on' : 'off';
-                }
+                $correct_array[$key] = isset($is_correct[$key]) ? 'on' : 'off';
               break;
                 
               default:
@@ -1044,14 +1037,7 @@ class QuestionController extends Controller
               break;
 
               case 2:
-                if($is_correct ==1)
-                {
-                  $correct_array[0] ='on';  
-                }
-                else
-                {
-                  $correct_array[$key] = isset($is_correct[$key+1]) ? 'on' : 'off';
-                }
+                $correct_array[$key] = isset($is_correct[$key]) ? 'on' : 'off';
                 
               break;
                 

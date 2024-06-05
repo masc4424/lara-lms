@@ -451,18 +451,49 @@ if (document.getElementById('layout-menu')) {
     return dv.textContent || dv.innerText || "";  
   }
 
+  $.validator.addMethod("ckeditorQuestionOptionRequired", function(value, element) {
+    var valid = true;
+    $('textarea[name="option[]"]').each(function() {
+      var idname = $(this).attr('id');
+      var editor = CKEDITOR.instances[idname];
+      if(typeof editor == 'undefined')
+      {
+        var ckValue = $(this).val();
+        if(ckValue == '') {
+          valid = false;
+        }
+      }
+      else
+      {
+        var ckValue = GetTextFromHtml(editor.getData()).replace(/<[^>]*>/gi, '').trim();
+        if (ckValue.length === 0) {
+          $('#cke_'+idname).addClass('form-control is-invalid');
+          editor.focus();
+          valid = false;
+        } else {
+          $('#cke_'+idname).removeClass('form-control is-invalid');
+          $(element).val(editor.getData());
+        }
+      }
+    });
+    return valid;
+  }, "All options are mandatory.");
+
   $.validator.addMethod("ckrequired", function (value, element) {  
     var idname = $(element).attr('id');  
     var editor = CKEDITOR.instances[idname];  
     var ckValue = GetTextFromHtml(editor.getData()).replace(/<[^>]*>/gi, '').trim();  
     if (ckValue.length === 0) {  
     //if empty or trimmed value then remove extra spacing to current control  
-            $(element).val(ckValue);  
-        } else {  
-    //If not empty then leave the value as it is  
-            $(element).val(editor.getData());  
-        }  
-        return $(element).val().length > 0;  
+      $(element).val(ckValue); 
+      $('#cke_'+idname).addClass('form-control is-invalid');
+      editor.focus();
+    } else {  
+    //If not empty then leave the value as it is 
+      $('#cke_'+idname).removeClass('form-control is-invalid');
+      $(element).val(editor.getData());  
+    }  
+    return $(element).val().length > 0;  
   }, "This field is required");
 
   $(document).on('change', 'select#academic_group_id', function() {
