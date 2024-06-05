@@ -130,8 +130,8 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  </label>
                 <select id="gender" name="gender" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                   <option value="">Select</option>
-                  @foreach(GenderHelper::get() as  $gender)
-                  <option value="{{$gender->gender_id}}" {{(isset($row) && ($row->gender_id==$gender->gender_id)) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
+                  @foreach($gender_list as  $gender)
+                  <option value="{{$gender->gender_id}}" @if(!empty($row))  {{($row->gender_id==$gender->gender_id) ? 'selected="selected"' : ''}} @endif>{{$gender->name}} </option>
                   @endforeach
                 </select>
               </div>

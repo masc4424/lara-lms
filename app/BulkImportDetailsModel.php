@@ -33,6 +33,7 @@ class BulkImportDetailsModel extends Model
             ->get();
 
             $ch_val = 0;
+         
             if($slug == 'staff')
             {
                 $columns = Schema::getColumnListing('users');
@@ -45,10 +46,19 @@ class BulkImportDetailsModel extends Model
             else if($slug == 'teacher')
             {
                 $columns = Schema::getColumnListing('users');
-            }    
+            }  
+            else if($slug == 'program')
+            {
+                $columns = Schema::getColumnListing('adm_mst_university_program');
+            } 
+            else if($slug=='course_master')
+            {
+                $columns = Schema::getColumnListing('adm_mst_courses');
+            } 
+
             else
             {
-                
+               
                 return false;
             }
             
@@ -57,7 +67,12 @@ class BulkImportDetailsModel extends Model
 
                 $field_name = $qu_val->field_name;
 
-                $sql= "SELECT count(".$columns[0].") as match_row  FROM `users` WHERE ".$columns[0]." LIKE '".$qu_val->$field_name."'";
+            
+
+
+                
+ 
+
 
                 foreach($columns as $key=>$value)
                 {
@@ -65,10 +80,46 @@ class BulkImportDetailsModel extends Model
                     {
                       $sql = $sql."  OR ".$value." LIKE '".$qu_val->$field_name."'";  
                     } 
+                    else
+                    {
+                        
+                        if($slug == 'staff')
+                        {
+                            
+                            $sql= "SELECT count(id) as match_row  FROM `users` WHERE id LIKE '".$qu_val->$field_name."'";
+
+                        }
+                        else if($slug == 'student')
+                        {
+                    
+                            $sql= "SELECT count(id) as match_row  FROM `users` WHERE id LIKE '".$qu_val->$field_name."'";
+
+                        }  
+                        else if($slug == 'teacher')
+                        {
+                            
+                            $sql= "SELECT count(id) as match_row  FROM `users` WHERE id LIKE '".$qu_val->$field_name."'";
+
+                        }  
+                        else if($slug == 'program')
+                        {
+                            
+                            $sql= "SELECT count(university_program_id) as match_row  FROM `adm_mst_university_program` WHERE university_program_id LIKE '".$qu_val->$field_name."'";
+
+                        } 
+                        else if($slug=='course_master')
+                        {
+                        
+                            $sql= "SELECT count(mst_courses_id) as match_row  FROM `adm_mst_courses` WHERE mst_courses_id LIKE '".$qu_val->$field_name."'";
+
+                        }
+                    }
                     
                 }
-                $result_sql = DB::select($sql);
-
+            
+                $result_sql = DB::select($sql);      
+               
+                
                 if($result_sql[0]->match_row > 0)
                 {
 
@@ -76,11 +127,12 @@ class BulkImportDetailsModel extends Model
 
                     BulkImportDetailsModel::where('bulk_import_details_id',$qu_val->bulk_import_details_id)->update(['record_status'=>'n']); 
                 }
+                
             }
            
             if($ch_val > 0)
             {
-                dd($ch_val);
+                //dd($ch_val);
                 return true;
             }
             else
@@ -96,6 +148,7 @@ class BulkImportDetailsModel extends Model
         
     } 
 
+    
 
 
     
