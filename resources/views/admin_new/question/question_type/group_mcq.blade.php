@@ -1,20 +1,14 @@
 <div class="row">
-	
     <div class="col-md-6">
     	<div class="pull-right">
         	 <a data-toggle="modal" data-target="#myModalJ" href="#" id="today_add_qustion" class="btn btn-info btn-sm"><i class="fa fa-eye" aria-hidden="true"></i> View Added Question</a>
     	</div>
     </div>
 </div>
-
-
-
 <!-- Question -->
 <div class="row">
 	<div class="col-md-12">
-
-
-		<div class="form-group">
+		<div class="form-group wizerd-input">
 			<label class="text-uppercase" for="exampleInputDetails">1.{{__('adminstaticword.question')}} :<sup class="redstar">*</sup></label>
 			<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
     	</div>
@@ -91,6 +85,7 @@
 							@endif
 							</tbody>
 						</table>
+						<div class="invalid-options"></div>
 					</div>
 				</div>
 			</div>

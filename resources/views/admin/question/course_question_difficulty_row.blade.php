@@ -39,12 +39,11 @@
 
           	</div>
 
-	        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-	          <label class="form-label" for="form-repeater-1-1">Subject :</label>
+	        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
+	          <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} :</label>
 	         
 
-				<select class="form-select select2 course_id hierarch_tagging" name="courses_id[{{$i}}]" id="course_id_{{$i}}" data-row="{{$i}}" required>
-					<option value="" selected >Select a {{ __('adminstaticword.Course')}}</option>
+				<select class="form-select select2 course_id hierarch_tagging" name="courses_id[{{$i}}]" id="course_id_{{$i}}" data-row="{{$i}}">
 					@foreach($course_list as $key => $value)
 					<option value="{{$value->id}}">{{$value->title}}</option>
 					@endforeach

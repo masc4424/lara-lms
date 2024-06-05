@@ -1,7 +1,7 @@
 
 
 <div class="col-md-12">
-	<div class="form-group mb-3">
+	<div class="form-group mb-3 wizerd-input">
 		<label class="form-label" for="detail">{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></label>
 		<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {!! $question_header->question_txt !!} @endif</textarea>
 	</div>
@@ -45,10 +45,14 @@
 							<tr>
 								<td>{{$option_number}}</td>
 								<td>
-									<textarea name="option[]" id="editor{{$i+2}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{!! $question_array->$option !!}</textarea>
+									<div class="wizerd-input">
+										<textarea name="option[]" id="editor{{$i+2}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}">{!! $question_array->$option !!}</textarea>
+									</div>
 								</td>
 								<td>
-									<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="{{$option_number}}" {{$question_array->$correct == 'on' ? 'checked' : ''}} />
+									<div class="wizerd-input">
+										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="{{$option_number}}" {{$question_array->$correct == 'on' ? 'checked' : ''}} />
+									</div>
 								</td>
 							</tr>
 							@endfor
@@ -56,42 +60,57 @@
 							<tr>
 								<td>1</td>
 								<td>
-									<textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/></textarea>
+									<div class="wizerd-input">
+										<textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1"/></textarea>
+									</div>
 								</td>
 								<td>
-									<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="1" required/>
+									<div class="wizerd-input">
+										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="1"/>
+									</div>
 								</td>
 							</tr>
 							<tr>
 								<td>2</td>
 								<td>
-									<textarea name="option[]" id="editor4" class="form-control text-editor clear_txt height-34" placeholder="Enter option 2" required/></textarea>
+									<div class="wizerd-input">
+										<textarea name="option[]" id="editor4" class="form-control text-editor clear_txt height-34" placeholder="Enter option 2"/></textarea>
+									</div>
 								</td>
 								<td>
-									<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio2" value="2" required/>
+									<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio2" value="2"/>
 								</td>
 							</tr>
 							<tr>
 								<td>3</td>
 								<td>
-									<textarea name="option[]" id="editor5" class="form-control text-editor clear_txt height-34" placeholder="Enter option 3" required/></textarea>
+									<div class="wizerd-input">
+										<textarea name="option[]" id="editor5" class="form-control text-editor clear_txt height-34" placeholder="Enter option 3"/></textarea>
+									</div>
 								</td>
 								<td>
-									<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio3" value="3" required/>
+									<div class="wizerd-input">
+										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio3" value="3"/>
+									</div>
 								</td>
 							</tr>
 							<tr>
 								<td>4</td>
 								<td>
-									<textarea name="option[]" id="editor6" class="form-control text-editor clear_txt height-34" placeholder="Enter option 4" required/></textarea>
+									<div class="wizerd-input">
+										<textarea name="option[]" id="editor6" class="form-control text-editor clear_txt height-34" placeholder="Enter option 4"/></textarea>
+									</div>
 								</td>
 								<td>
-									<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio4" value="4" required/>
+									<div class="wizerd-input">
+										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio4" value="4"/>
+									</div>
 								</td>
 							</tr>
 							@endif
 						</tbody>
 					</table>
+					<div class="invalid-options"></div>
 				</div>
 			</div>
 		</div>
