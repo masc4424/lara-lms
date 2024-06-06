@@ -213,7 +213,7 @@
             <hr class="mt-2" />
           </div>
           <div class="row">
-            <div class="col-md-4 mb-2">
+            <div class="col-md-6 mb-2">
               <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
               <div class="form-group">
                 <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
@@ -227,7 +227,7 @@
               </div>
             </div>
             @if(isset($is_edit) && $is_edit != "y")
-            <div class="col-md-4">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.SelectRole') }} @if($required_role) <span class="text-danger">*</span> @endif</label>
                 <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" >

@@ -530,10 +530,10 @@ $(function () {
             },
             type:"POST",
             url: routeStoreQuestion,
-            data: $(this).serialize(),
+            data: $('#wizard-validation-form').serialize(),
             success:function(data){
               var selectedCat = $('input[name="categories"]:checked').val();
-              if($.isEmptyObject(data.error)) {
+              if($.isEmptyObject(data.errors)) {
                 $('#paragraph_contain_id').val(data.paragraph_contain_id);
                 // $('#question_type_id').change();
                 //Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'});
@@ -560,7 +560,7 @@ $(function () {
                 //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
                 Swal.fire({
                   title: 'Warning',
-                  html:  ajaxError(data.error),
+                  html:  ajaxError(data.errors),
                   icon: 'warning',
                   customClass: {
                     confirmButton: 'btn btn-primary'
