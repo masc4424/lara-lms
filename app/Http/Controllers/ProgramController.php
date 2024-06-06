@@ -267,7 +267,7 @@ class ProgramController extends Controller
 
       $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
-       $this->data['semester'] = ProgramModel::getClientProgram();
+       $this->data['semester'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->whereNotIn('program_id',[$this->data['row']->program_id])->get();
 
       $this->data['account'] = AcademicStructModel::get_acccount_structure();
 
