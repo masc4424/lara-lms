@@ -1162,5 +1162,7 @@ return [
     'all_assign_courses_are_active' => 'All assign courses are active.',
     'teacher_specific_content' => 'Teacher Specific Content',
 
+    'Promote' => 'Promote'
+
 
 ];

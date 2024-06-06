@@ -26,8 +26,41 @@
   </div>
 
 
-</div>
+  <div class="col-md-6">
+    <div class="form-group mb-3">
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Account') }}<span class="text-danger">*</span></label>
+      <div class="form-group">
+        <select id="academic_struct_id" name="academic_struct_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Account') }}" >
+          <option value="">Select {{ __('adminstaticword.Account') }}</option>
+          @if(isset($account))
+            @foreach($account as $key=>$value)
+              <option value="{{$value->academic_struct_id}}" {{(isset($row) && ($value->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}> {{$value->name}}</option>
+            @endforeach
+          @endif
+        </select>
+      </div>
+    </div>
+  </div>
 
+  <div class="col-md-6">
+    <div class="form-group mb-3">
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Promote') }} {{ __('adminstaticword.From') }}<span class="text-danger">*</span></label>
+      <div class="form-group">
+        <select id="promote_from_id" name="promote_from_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Promote') }} {{ __('adminstaticword.From') }}" >
+          <option value="">Select {{ __('adminstaticword.Promote') }} {{ __('adminstaticword.From') }}</option>
+          @if(isset($semester))
+            @foreach($semester as $key=>$value)
+              <option value="{{$value->program_id}}" {{(isset($row) && ($value->program_id==$row->promote_from_id)) ? 'selected="selected"' : ''}}> {{$value->name}}</option>
+            @endforeach
+          @endif
+        </select>
+      </div>
+    </div>
+  </div>
+
+
+</div>
+{{--
 <div class="row">
   <div class="col mb-3">
     <label for="account" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</label>
@@ -63,7 +96,7 @@
     </ul>
   </div>
 </div>
-
+!--}}
 @if($setting->number_of_specialization_course)
 <div class="row">
   <div class="col mb-3">

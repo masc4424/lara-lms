@@ -120,8 +120,9 @@ class ProgramController extends Controller
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
-        'academic_group_id' => 'required',
-        'academic_struct_id' => 'required'
+        'semester_type_id' => 'required',
+        'academic_struct_id' => 'required',
+        'promote_from_id' => 'required'
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -136,9 +137,9 @@ class ProgramController extends Controller
             'name'        => $request->name,
             'semester_type_id'=>$request->semester_type_id,
             'description' => ($request->description ? $request->description : NULL),
-            'academic_group_id' => $request->academic_group_id,
+            //'academic_group_id' => $request->account_id,
             'academic_struct_id' => $request->academic_struct_id,
-            'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
+            'promote_from_id' => $request->promote_from_id,
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
             'created_by'  => Auth::User()->id
@@ -179,6 +180,12 @@ class ProgramController extends Controller
 
       $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
+      $this->data['semester'] = ProgramModel::getClientProgram();
+
+      $this->data['account'] = AcademicStructModel::get_acccount_structure();
+
+      // dd($this->data['academic_structure']);
+
       
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $formHtml = view(view_admin.'.course_program.form', $this->data)->render();;
@@ -201,8 +208,9 @@ class ProgramController extends Controller
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
-        'academic_group_id' => 'required',
-        'academic_struct_id' => 'required'
+        'semester_type_id' => 'required',
+        'academic_struct_id' => 'required',
+        'promote_from_id' => 'required'
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -218,12 +226,12 @@ class ProgramController extends Controller
             'name'        => $request->name,
             'semester_type_id'=>$request->semester_type_id,
             'description' => ($request->description ? $request->description : NULL),
-            'academic_group_id' => $request->academic_group_id,
+            //'academic_group_id' => $request->account_id,
             'academic_struct_id' => $request->academic_struct_id,
-            'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
+            'promote_from_id' => $request->promote_from_id,
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
-            'updated_by'  => Auth::User()->id
+            'created_by'  => Auth::User()->id
           );
           if($setting->number_of_specialization_course)
           {
@@ -258,6 +266,10 @@ class ProgramController extends Controller
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
       $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+       $this->data['semester'] = ProgramModel::getClientProgram();
+
+      $this->data['account'] = AcademicStructModel::get_acccount_structure();
 
 
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
