@@ -108,7 +108,7 @@
           <div class="d-flex align-items-center mb-1">
             <div class="col-md-12 wizerd-input">
               <label for="select2Basic" class="form-label">Question Type</label>
-              <select name="question_type_id" id="question_type_id" class="select2 form-select" data-allow-clear="true" data-placeholder="Select one type of question" disabled>
+              <select id="question_type_id" class="select2 form-select" data-allow-clear="true" data-placeholder="Select one type of question" disabled>
                 <option value="">Select one type of question</option>
                 @foreach($question_type_option as $key=>$value)
                 <option value="{{$value->id}}" {{$value->id == $question_header->question_type_label_id ? 'selected' : '' }}>{{$value->name}}</option>

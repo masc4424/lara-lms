@@ -876,7 +876,7 @@ return [
     'SaveNext'=>'Save Next',
     'SaveAndNext' => 'Save & Next',
     'EmployeeId'=>'Employee Id',
-    'DOB'=>'DOB',
+    'DOB'=>'Date of Birth',
     'Availability'=>'Availability',
     'AllReadyHaveAccount' => "System Found dublicate recode in for information",
     'Information'=>'Information',
@@ -888,7 +888,7 @@ return [
     'Session' => 'Session',
     'NothingSelected' => 'Nothing Selected',
     'End' => 'End',
-    'rollNo'=>'Roll No',
+    'rollNo'=>'Student ID',
     'Specific'=>'Specific',
     'QuestionCategories'=>'Question Categories',
     'QuestionDifficulty'=>'Question Difficulty',
@@ -1160,7 +1160,7 @@ return [
     'Elective' => 'Elective',
     'Major' => 'Major',
     'all_assign_courses_are_active' => 'All assign courses are active.',
-    'teacher_specific_content' => 'Teacher Specific Content'
+    'teacher_specific_content' => 'Teacher Specific Content',
 
 
 ];

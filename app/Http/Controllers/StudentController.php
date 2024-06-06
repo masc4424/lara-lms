@@ -408,7 +408,7 @@ class StudentController extends Controller
           $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         } else {
           $academic_struct_id = explode(',', Auth::user()->access_to_academic_struct_id);
-          $this->data['academic_structure'] = AcademicStructModel::whereIn('academic_struct_id', $academic_struct_id)->where('is_active','y')->get();
+          $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
         }
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.student.adduser',$this->data);
