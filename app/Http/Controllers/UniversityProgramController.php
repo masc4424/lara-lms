@@ -25,6 +25,7 @@ use App\SpecializationModel;
 use App\Setting;
 use App\AwardModel;
 use App\Models\UniversityProgramCourseModel;
+use App\ProgramModel;
 
 class UniversityProgramController extends Controller
 {
@@ -46,6 +47,7 @@ class UniversityProgramController extends Controller
       {
         $programs = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
         ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
+        ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
                                 ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
                                 if($request->name)
                                 {
@@ -55,7 +57,7 @@ class UniversityProgramController extends Controller
                                 {
                                   $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
                                 }
-                                $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','adm_mst_university_program.duration']);
+                                $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration']);
 
                   //dd($programs->get());
         return DataTables::of($programs)
@@ -176,11 +178,11 @@ class UniversityProgramController extends Controller
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
-        'academic_group_id' => 'required',
-        'academic_struct_id' => 'required',
-        'award_id' => 'required',
+        'department_id' => 'required',
         'code' => 'required',
-        'duration' => 'required',
+        'award_id' => 'required',
+        'degree_type_id' => 'required',
+        'program_id' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -191,16 +193,15 @@ class UniversityProgramController extends Controller
           $setting = Setting::first();
           $input = array(
             'name'        => $request->name,
+            'code'  => $request->code,
             'description' => ($request->description ? $request->description : NULL),
-            'academic_group_id' => $request->academic_group_id,
-            'academic_struct_id' => $request->academic_struct_id,
+            'academic_struct_id' => $request->department_id,                        
             'award_id' => $request->award_id,
             'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
+            'duration' => $request->program_id,
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
-            'created_by'  => Auth::User()->id,
-            'code'  => $request->code,
-            'duration'  => $request->duration
+            'created_by'  => Auth::User()->id
           );
           if($setting->number_of_specialization_course)
           {
@@ -234,6 +235,13 @@ class UniversityProgramController extends Controller
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         
       }
+
+       $this->data['department'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+
+       $this->data['duration'] = ProgramModel::where('client_id',Auth::user()->client_id)->get();
+
+        //dd($department);
+
       $this->data['setting'] = Setting::first();
       $this->data['award'] = AwardModel::getAwardList(Auth::user()->client_id);
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
@@ -257,12 +265,12 @@ class UniversityProgramController extends Controller
     }
     if($request->isMethod('post')) {
       $rule  =  array(
-        'name' => 'required',
-        'academic_group_id' => 'required',
-        'academic_struct_id' => 'required',
-        'award_id' => 'required',
+         'name' => 'required',
+        'department_id' => 'required',
         'code' => 'required',
-        'duration' => 'required'
+        'award_id' => 'required',
+        'degree_type_id' => 'required',
+        'program_id' => 'required'
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -274,16 +282,15 @@ class UniversityProgramController extends Controller
           $data = UniversityProgramModel::where('university_program_id',$id)->first();
           $input = array(
             'name'        => $request->name,
+            'code'  => $request->code,
             'description' => ($request->description ? $request->description : NULL),
-            'academic_group_id' => $request->academic_group_id,
-            'academic_struct_id' => $request->academic_struct_id,
+            'academic_struct_id' => $request->department_id,                        
             'award_id' => $request->award_id,
             'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
+            'duration' => $request->program_id,
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
-            'updated_by'  => Auth::User()->id,
-            'code'  => $request->code,
-            'duration'  => $request->duration
+            'created_by'  => Auth::User()->id
           );
           if($setting->number_of_specialization_course)
           {
@@ -314,6 +321,13 @@ class UniversityProgramController extends Controller
       {
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       }
+
+
+      $this->data['department'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+
+       $this->data['duration'] = ProgramModel::where('client_id',Auth::user()->client_id)->get();
+
+
       $this->data['setting'] = Setting::first();
       $this->data['award'] = AwardModel::getAwardList(Auth::user()->client_id);
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();

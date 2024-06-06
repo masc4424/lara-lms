@@ -179,6 +179,10 @@ class ProgramController extends Controller
 
       $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
+      $this->data['semester'] = ProgramModel::getClientProgram();
+
+      // dd($this->data['Semester']);
+
       
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $formHtml = view(view_admin.'.course_program.form', $this->data)->render();;
