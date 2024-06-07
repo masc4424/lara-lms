@@ -12,7 +12,7 @@ $(function () {
       },
       columns: [
         {data: 'id', name: 'id', width: '5%', searchable: false, orderable: false},
-        {data: 'full_name', name: 'users.full_name', width: '15%'},
+        {data: 'full_name', name: 'users.full_name', width: '20%'},
         {data: 'role_name', name: 'role_name', width: '10%', searchable: false},
         {data: 'email', name: 'users.email', width: '20%'},
         {data: 'dob', name: 'dob', width: '10%'},
@@ -181,34 +181,6 @@ $(function () {
     }
   });
 
-   // validation
-  // $.validator.setDefaults({
-  //   submitHandler: function(form){
-  //     var data = $(form).serialize();
-  //     $.ajax({
-  //       url: $(form).attr('action'),
-  //       data: data,
-  //       type: 'POST',
-  //       success: function(response) {
-  //         $('.modal[data-id="commonModal"]').modal('hide');
-  //         loadDT(dt_ajax_table, config);
-  //         Swal.fire({
-  //           title: response.success,
-  //           text:  response.success_details,
-  //           icon: 'success',
-  //           customClass: {
-  //             confirmButton: 'btn btn-primary'
-  //           },
-  //           buttonsStyling: false
-  //         }); 
-  //       },
-  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
-  //         toastr.error("Something went wrong! Please try again");
-  //       }
-  //     });
-  //   }
-  // });
-
 
   $('#validation-form-1').validate({
     rules: {
@@ -222,6 +194,9 @@ $(function () {
       lname: {
         required: true,
         lettersonly: true
+      },
+      gender: {
+        required: true,
       },
       email: {
         required: true,
@@ -237,8 +212,20 @@ $(function () {
       dob: {
         required: true,
       },
-      "role": {
+      roll_no: {
+        required: (isStudent) ? true : false,
+      },
+      role: {
         required: (requiredRole) ? true : false,
+      },
+      academic_struct_id: {
+        required: true,
+      },
+      term_id: {
+        required: (isStudent) ? true : false,
+      },
+      university_program_id: {
+        required: (isStudent) ? true : false,
       },
       program_id: {
         required: (isStudent) ? true : false,
@@ -255,7 +242,7 @@ $(function () {
     },
     messages: {
       fname: {
-        required: "Please enter last name",
+        required: "Please enter first name",
         lettersonly: "Name field should allow only charecters"
       },
       mname: {
@@ -264,6 +251,9 @@ $(function () {
       lname: {
         required: "Please enter last name",
         lettersonly: "Name field should allow only charecters"
+      },
+      gender: {
+        required: "Please choose gender",
       },
       email: {
         required: "Please enter email id",
@@ -279,11 +269,23 @@ $(function () {
       dob: {
         required: "Please enter date of birth",
       },
-      "role[]": {
-        required: "Please select atleast one role",
+      roll_no: {
+        required: "Please enter student id",
+      },
+      role: {
+        required: "Please select a role",
+      },
+      academic_struct_id: {
+        required: "Please select an account",
+      },
+      term_id: {
+        required: "Please select a term",
+      },
+      university_program_id: {
+        required: "Please select a program",
       },
       program_id: {
-        required: "Please select a program",
+        required: "Please select a semester",
       },
       // employee_id: {
       //   required: "Please enter an employee id",

@@ -12,12 +12,13 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'program_id', width: '5%'},
-        {data: 'name', name: 'name', width: '25%'},
-        {data: 'department', name: 'department', width: '25%'},
-        {data: 'terms', name: 'terms', width: '30%'},
-        {data: 'is_active', name: 'is_active', width: '20%'},
-        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'program_id', width: '5%', searchable: false,},
+        {data: 'name', name: 'p1.name', width: '15%'},
+        {data: 'account_name', name: 'as.name', width: '15%'},
+        {data: 'semester_type', name: 'em.name', width: '15%'},
+        {data: 'promote_from', name: 'p2.name', width: '15%'},
+        {data: 'is_active', name: 'is_active', width: '10%', searchable: false,},
+        {data: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
@@ -33,7 +34,7 @@ $(function () {
           }
         },
         {
-          targets: 4,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -49,8 +50,8 @@ $(function () {
           }
         },
         { 
-          targets: 3 , 
-          orderable:  false,
+          targets: 6, 
+          orderable: false,
         }
       ],
       order: [],
@@ -156,7 +157,7 @@ $(function () {
   });
   $('#validation-form').validate({
     rules: {
-      title: {
+      name: {
         required: true,
       },
       course_code: {
@@ -176,8 +177,8 @@ $(function () {
       }
     },
     messages: {
-      title: {
-        required: "Please enter a title for the course",
+      name: {
+        required: "Please enter a title",
       },
       course_code: {
         required: "Please enter course code",
@@ -186,10 +187,10 @@ $(function () {
         required: "Select atleast one group",
       },
       academic_struct_id: {
-        required: "Select atleast one level",
+        required: "Select one account",
       },
       semester_type_id: {
-        required: "Select atleast one semester type",
+        required: "Select one semester type",
       },
       course_template_header_id: {
         required: "Choose one template",

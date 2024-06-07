@@ -136,7 +136,7 @@
 
 <div class="card">
   <div class="card-datatable table-responsive">
-    <table class="datatables-ajax table">
+    <table class="datatables-ajax table display nowrap">
       <thead>
         <tr>
           <th></th>
