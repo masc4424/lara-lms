@@ -17,6 +17,8 @@ $(function () {
         {data: 'student_id', width: '5%'},
         {data: 'student_name', name: 'student_name', width: '25%'},
         {data: 'email', name: 'email', width: '30%'},
+        {data: 'program_name', name: 'program_name', width: '30%'},
+        {data: 'section', name: 'section', width: '30%'},
         {data: 'roll_no', name: 'roll_no', width: '20%'},
       ],
       columnDefs: [
@@ -51,6 +53,18 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   }
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      //term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      section_id : $('#section_id').val(),
+      //course_type : $('#course_type').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+
 
   // Filter form control to default size
   // ? setTimeout used for multilingual table initialization

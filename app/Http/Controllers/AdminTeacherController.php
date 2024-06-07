@@ -200,15 +200,16 @@ class AdminTeacherController extends Controller
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
     if($request->isMethod('post')) {
-    $data = [
-      'fname' => 'required',
-      'lname' => 'required',
-      'gender' => 'required',
-      //'employee_id'=>'required|unique:adm_trn_employee_details',
-      'email'=>'required|email|unique:users',
-      'mobile' => 'required|regex:/[0-9]{9}/',
-      'dob'=>'required'
-    ];
+      $data = [
+        'fname' => 'required',
+        'lname' => 'required',
+        'gender' => 'required',
+        'email'=>'required|email|unique:users',
+        'mobile' => 'required|regex:/[0-9]{9}/',
+        'dob'=>'required',
+        'academic_struct_id' => 'required',
+        'role'=>'required',
+      ];
     $validator = Validator::make($request->all(),$data, []);
     /* Check unique account */
     // if($request->dob)
@@ -233,10 +234,7 @@ class AdminTeacherController extends Controller
       $insertData['fname'] = $request->fname;
       $insertData['mname'] = $request->mname;
       $insertData['lname'] = $request->lname;
-
       $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
-
-
       $insertData['email'] = $request->email;
       $insertData['mobile'] = $request->mobile;
       $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
@@ -259,50 +257,33 @@ class AdminTeacherController extends Controller
       $insertData['status'] = isset($request->status) ? 1 : 0; 
       $insertData['verified'] = isset($request->verified) ? 1 : 0;
       $insertData['detail'] = $request->detail;
-
       $insertData['last_login_auth_struct'] = $request->academic_struct_id;
       $insertData['academic_group_id'] = $request->academic_group_id;
       $insertData['academic_struct_id'] = $request->academic_struct_id;
       $insertData['availability'] = $request->availability;
-
       $data = User::create($insertData);
       $data->save();
       $insertId = $data->id;
-      //$role_array = $request->input('role');
-      /* Employee Details */
-      // if($request->employee_id)
-      // {
-      //   $employeeData['employee_id']=$request->employee_id;
-      //   $employeeData['availability']=$request->availability;
-      //   $employeeData['user_id']=$insertId;
-      //   $employeeData['created_by']= Auth::user()->id;
-      //   $employee_insert = EmployeeDetailsModel::insertGetId($employeeData);
-      // }
-      $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]); 
+      if($request->input('role'))
+      {
+        ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+      }
       if($insertId)
       {
         DB::commit();
-
         $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
         DB::select("update users set role=".$role_id." where id=".$data->id);
-
         DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
-
-
         /*Insert into academic_structure_user_role*/
-
         $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
-        $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
+        $academic_stc_user_role_data['academic_group_id'] = !empty($request->academic_group_id) ? $request->academic_group_id : NULL;
         $academic_stc_user_role_data['user_id'] = $insertId;
         $academic_stc_user_role_data['role_id'] = $role_id;
         $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
         $academic_stc_user_role_data['created_by'] = Auth::user()->id;
-
         $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
         $academic_stc_user_role->save();
-
         DB::select('call parent_to_child_account_structure('.$insertId.')');
-          
         Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
         Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
         return redirect()->route('adminteacher.index');
@@ -329,22 +310,20 @@ class AdminTeacherController extends Controller
       $this->data['parent_title'] = __('adminstaticword.Teacher');
       $this->data['route_list'] = route('adminteacher.index');
       $this->data['is_student'] = false;
-      $this->data['required_role'] = false;
+      $this->data['required_role'] = true;
       //$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-    $this->data['is_edit'] = "n";
-
-    if(Auth::user()->academic_group_id)
-    {
-        $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-    }
-    else
-    {
-      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-    }
-    
-
-    $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
-    $this->data['gender_list'] = GenderModel::getClientGender();
+      $this->data['is_edit'] = "n";
+      if(Auth::user()->academic_group_id)
+      {
+          $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      }
+      else
+      {
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      }
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['gender_list'] = GenderModel::getClientGender();
       return view(view_admin.'.user.form',$this->data);
     }
     //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
@@ -366,13 +345,9 @@ class AdminTeacherController extends Controller
       $data = [
         'fname' => 'required',
         'lname' => 'required',
-        // 'employee_id'=> [ 
-        //   'required',
-        //   Rule::unique('adm_trn_employee_details')->ignore($id, 'user_id')
-        // ],
-        'email'=>'required',
+        'gender' => 'required',
         'mobile' => 'required|regex:/[0-9]{9}/',
-        'dob'=>'required'
+        'dob'=>'required',
       ];
       $validator = Validator::make($request->all(),$data, []);
       if($validator->fails()) {
@@ -388,7 +363,7 @@ class AdminTeacherController extends Controller
         $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
 
 
-        $insertData['email'] = $request->email;
+        //$insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
         $insertData['gender_id'] = $request->gender;
