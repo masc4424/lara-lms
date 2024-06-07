@@ -37,20 +37,28 @@ class ProgramController extends Controller
     if ($request->ajax()) {
       try
       {
-        $programs = ProgramModel::leftJoin('adm_mst_semester_type as em','em.semester_type_id','adm_mst_program.semester_type_id')
-                                
-                                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_program.academic_struct_id')
-                                ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id);
+        $programs = DB::table('adm_mst_program as p1')->leftJoin('adm_mst_semester_type as em','em.semester_type_id','p1.semester_type_id')
+                                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','p1.academic_struct_id')
+                                ->leftJoin('adm_mst_program as p2','p2.program_id','p1.promote_from_id')
+                                ->where('p1.client_id', '=' , Auth::User()->client_id);
                                 if($request->name)
                                 {
-                                  $programs = $programs->where('adm_mst_program.name','like','%'.$request->name.'%');
+                                  $programs = $programs->where('p1.name','like','%'.$request->name.'%');
                                 }
                                 if($request->status!='')
                                 {
-                                  $programs = $programs->where('adm_mst_program.is_active',$request->status);
+                                  $programs = $programs->where('p1.is_active',$request->status);
                                 }
-                                $programs = $programs->select(['adm_mst_program.program_id','adm_mst_program.name', 'as.name as department', 'adm_mst_program.is_active',  'em.name as terms'])
-                                ->groupBy('adm_mst_program.program_id');
+                                $programs = $programs->select(
+                                  [
+                                    'p1.program_id',
+                                    'p1.name',
+                                    'as.name as account_name',
+                                    'p1.is_active',
+                                    'em.name as semester_type',
+                                    'p2.name as promote_from'
+                                  ])
+                                ->groupBy('p1.program_id');
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
