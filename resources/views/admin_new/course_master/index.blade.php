@@ -35,7 +35,8 @@
         </a>
         @endif
         @if(permissionCheck(['bulkimport','All Permission']))
-          <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_master')}}" data-title='Bulk Import - {{ __("adminstaticword.course_master") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
+        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> Bulk Upload</a>
+          <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_master')}}" data-title='Bulk Import - {{ __("adminstaticword.course_master") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button> -->
         @endif
       </div>
     </div>
@@ -133,4 +134,5 @@ var page = "{{__('adminstaticword.Course')}}",
     ajaxUpdateStatusUrl = "{{route('course-mst.change_status')}}";
 </script>
 <script src='{{asset(theme."assets/page/course_master.js")}}'></script>
+<script src='{{asset(theme."assets/page/bulk_import/bulk_upload_course_master.js?v=".time())}}'></script>
 @endsection

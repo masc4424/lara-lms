@@ -33,9 +33,6 @@ class ExamScheduleController extends Controller
    */
   public function index(Request $request)
   {
-    if(!permissionCheck(['course.program.index', 'All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
     if ($request->ajax()) {
       try
       {
@@ -58,12 +55,12 @@ class ExamScheduleController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
-                              if(!permissionCheck(['course.schedule.update','All Permission'])){
+                              if(permissionCheck(['exam_schedule','All Permission'])){
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                               <div class="dropdown-divider"></div>';
                               }
                               
-                              if(!permissionCheck(['course.schedule.delete','All Permission'])){
+                              if(permissionCheck(['exam_schedule','All Permission'])){
                                 $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_id.'" data-title="'.$row->name.'" action="'.route("exam_schedule.delete",$row->examination_schedule_id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -71,7 +68,7 @@ class ExamScheduleController extends Controller
                               }
                             $btn.= '</div>
                           </div>';
-                if(!permissionCheck(['course.schedule.update','All Permission'])){
+                if(permissionCheck(['exam_schedule','All Permission'])){
                   $btn.= '<a href="'.route('exam_schedule.details',$row->examination_schedule_id).'" class="btn btn-sm btn-icon item-edit" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
                 return $btn;
@@ -85,6 +82,9 @@ class ExamScheduleController extends Controller
         return null;
       }        
     } else {
+      if(!permissionCheck(['exam_schedule', 'All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
       return view(view_admin.'.exam_schedule.index');
     }
   }
@@ -180,17 +180,10 @@ class ExamScheduleController extends Controller
       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['schedules'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
       $this->data['award_list'] = AwardModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
-
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
-
       $this->data['university_program_list'] = UniversityProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
-
       return view(view_admin.'.exam_schedule.create',$this->data);
     }
   }
@@ -216,9 +209,13 @@ class ExamScheduleController extends Controller
                                         ->first();
 
 
+                                   
+
+
       /* ==== Satyajit ==== */
 
     $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid);
+
     $final_result = array();
 
     foreach($schedule_details_result as $key=>$value)
@@ -226,7 +223,7 @@ class ExamScheduleController extends Controller
       //dd($value);
       $final_result[$value->dept_name][$value->program_name][$value->semester][]=$value;
     }
-    //dd($final_result);
+    
     $this->data['final_result']=$final_result;
 
       return view(view_admin.'.exam_schedule.details',$this->data);
@@ -264,5 +261,4 @@ class ExamScheduleController extends Controller
       }
     }
   }
-
 }

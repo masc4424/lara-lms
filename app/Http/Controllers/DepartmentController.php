@@ -23,6 +23,7 @@ use App\AcademicStructModel;
 use App\DegreeTypeModel;
 use App\SpecializationModel;
 use App\Setting;
+use App\UniversityProgramModel;
 use App\Models\UniversityProgramCourseModel;
 
 
@@ -49,7 +50,7 @@ class DepartmentController extends Controller
               ->addColumn('action', function($row){
                 $btn = '';
                 if(permissionCheck(['program_list','All Permission'])){
-                  $btn = '<a href="'.route('department.programList',$row->department_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.Department').'">'. __('adminstaticword.View').' '. __('adminstaticword.Program').'</a>';
+                  $btn = '<a href="'.route('department.programList',$row->department_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.Department').'">'. __('adminstaticword.View').' '. __('adminstaticword.Programs').'</a>';
                 }
                 return $btn;
               })
@@ -76,42 +77,63 @@ class DepartmentController extends Controller
           $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
         }
         $sql = 'SELECT
-                up.*
+                up.university_program_id
+                ,up.name as up_name
                 ,upc.university_program_course_id
                 ,upc.mst_courses_id
-                ,c.title as course_name
+                ,c.course_name as course_name
+                ,c.*
+                ,ct.name as course_type_name
                 ,p.name as sem_name
             FROM
                 adm_mst_university_program AS up
                 JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
-                JOIN courses as c ON c.mst_courses_id = upc.mst_courses_id AND c.term_id = '.$term->term_id.'
-                JOIN adm_mst_program as p ON p.program_id = c.program_id
+                JOIN adm_mst_courses as c ON c.mst_courses_id = upc.mst_courses_id
+                JOIN adm_mst_program as p ON p.program_id = upc.program_id
+                LEFT JOIN adm_mst_course_type as ct on ct.course_type_id = c.course_type_id
                 
             WHERE
                 upc.is_active = "y" AND up.university_program_id = '.$program_id.'
-            ORDER BY up.university_program_id,c.program_id;';
+            ORDER BY up.university_program_id,p.program_id;';
 
         $result = DB::select($sql);
         $result_set = [];
         if(!empty($result)){
           foreach($result as $key => $val){
-            $result_set[$val->sem_name][] = $val->course_name;
+            $result_set[$val->sem_name][] = $val;
           }
         } 
 
         $this->data['course_list'] = $result_set;
         $this->data['program_id'] = $program_id;
+
+        if(isset($result[0]->up_name) && $result[0]->up_name!="")
+        {
+          $this->data['program_name'] = $result[0]->up_name;
+        }
+        else
+        {
+          $this->data['program_name'] = '';
+        }
+        
       }
       catch(Exception $e)
       {
         return null;
       } 
+
+
+
+
       return view(view_admin.'.department.course_list', $this->data);
 
   }
 
 
   public function AssignNewCourse(Request $request, $program_id = null){
+    
+
+
     try{
         $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
         if(empty($term)){
@@ -120,9 +142,8 @@ class DepartmentController extends Controller
         $sql = 'SELECT
           mc.*
           ,mc.mst_courses_id
-          ,mc.title
-          ,mc.name as course_name
-          
+          ,mc.course_name as course_name
+          ,mc.course_code
       
       FROM
           `adm_mst_courses` as mc
@@ -139,8 +160,12 @@ class DepartmentController extends Controller
       }
       catch(Exception $e)
       {
+       // dd($e);
         return null;
-      } 
+      }
+
+      $this->data['programList'] = ProgramModel::where('is_active','y')->where('client_id',Auth::user()->client_id)->get();
+    
       return view(view_admin.'.department.assign_new_course', $this->data);
 
   }
@@ -296,18 +321,20 @@ class DepartmentController extends Controller
     $data_set = [];
     DB::beginTransaction();
     try {
+       
         if(!empty($mst_courses_id)){
           foreach($mst_courses_id as $id){
             $data_set[] = [
               'mst_courses_id' => $id,
               'university_program_id' => $university_program_id,
+              'program_id' => $request->input('program_id')[$id],
               'client_id' => Auth::user()->client_id
             ];
           }
         } else {
           Session::flash('error','Please select course');
         }
-
+        //echo "<pre>";print_r($data_set);dd();
       if(!empty($data_set)){
         $result = UniversityProgramCourseModel::insert($data_set);
         if($result){

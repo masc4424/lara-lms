@@ -95,8 +95,8 @@ class CourseMasterController extends Controller
           $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
         }
         $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active'])
-                            ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.mst_courses_id) as Serial')
-                            ->get();
+                            ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.mst_courses_id) as Serial');
+                           
         $sl = 1;            
         return DataTables::of($courses)
         ->addIndexColumn()
@@ -189,6 +189,10 @@ class CourseMasterController extends Controller
             $input['featured'] = 0;
           }
           $input['name'] = $input['title'];
+
+          $input['course_name'] = $input['title'];
+
+
           $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
           $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
           $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
@@ -202,6 +206,13 @@ class CourseMasterController extends Controller
           $input['course_type_id'] = $request->input('course_type_id');
 
           $input['award_id'] = $request->input('award_id');
+
+
+          $input['l'] = $request->input('Periods_per_week_L');
+          $input['t'] = $request->input('Periods_per_week_T');
+          $input['p'] = $request->input('Periods_per_week_P');
+
+
 
           $data = MstCourse::create($input);
           $data->save();
@@ -270,6 +281,11 @@ class CourseMasterController extends Controller
             $input['featured'] = 0;
           }
           $input['name'] = $input['title'];
+
+          $input['course_name'] = $input['title'];
+          
+
+
           $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
           $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
           $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
@@ -280,6 +296,12 @@ class CourseMasterController extends Controller
           $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
           $input['course_type_id'] = $request->input('course_type_id');
           $input['award_id'] = $request->input('award_id');
+
+          $input['l'] = $request->input('Periods_per_week_L');
+          $input['t'] = $request->input('Periods_per_week_T');
+          $input['p'] = $request->input('Periods_per_week_P');
+
+          
           $MstCourse->update($input);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$MstCourse->title])]);

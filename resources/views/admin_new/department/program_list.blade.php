@@ -77,13 +77,15 @@
 </div>
 
 
-<div class="card">
+<div class="card pr-g-list">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('department.programList', $department_id)}}" data-page="{{__('adminstaticword.university_program')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>
           <th></th>
-          <th>{{ __('adminstaticword.university_program') }} {{ __('adminstaticword.Title') }}</th>          
+          <th>{{ __('adminstaticword.university_program') }} {{ __('adminstaticword.Title') }}</th>
+          <th>{{ __('adminstaticword.Award') }}</th>
+          <th>{{ __('adminstaticword.Duration') }}</th>        
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

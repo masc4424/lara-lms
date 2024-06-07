@@ -107,11 +107,11 @@ class HomeController extends BaseController
 				$firstItem = $items->first();
 				return 
 				[
-					"id" => $firstItem->program_id,
+					"id" => (int)$firstItem->program_id,
 					"programName" => $firstItem->programName,
 					"termsList" => $items->map(function ($item) {
 						return [
-							"id" => $item->term_id,
+							"id" => (int)$item->term_id,
 							"termsName" => $item->termsName,
 							"semesterId" => $item->semester_id,
 							"semesterName" => $item->semester_name,
@@ -296,7 +296,7 @@ class HomeController extends BaseController
 			INNER JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = `courses`.`id`
 			LEFT JOIN `adm_tran_course_structure_content_session` AS `course_structure_content_sessions` ON `course_structure_content_sessions`.`course_structure_id` = `course_structures`.`course_structure_id` AND `course_structure_content_sessions`.`course_content_id` IS NOT NULL
 			LEFT JOIN `adm_tran_course_content` AS `course_contents` ON `course_contents`.`course_content_id` = `course_structure_content_sessions`.`course_content_id`
-			LEFT JOIN `adm_tran_course_student_performance` AS `course_student_performances` ON `course_student_performances`.`course_structure_content_session_id` = `course_structure_content_sessions`.`course_structure_content_session_id` AND `course_students`.`user_id` = 36 AND `course_student_performances`.`student_id` = `course_students`.`user_id`
+			LEFT JOIN `adm_tran_course_student_performance` AS `course_student_performances` ON `course_student_performances`.`course_structure_content_session_id` = `course_structure_content_sessions`.`course_structure_content_session_id` AND `course_students`.`user_id` = '.$userId.' AND `course_student_performances`.`student_id` = `course_students`.`user_id`
 			LEFT JOIN `adm_trn_course_user` AS `cu` ON `cu`.`course_id` = `courses`.`id`
 			LEFT JOIN `users` AS `u` ON `cu`.`user_id` = `u`.`id`
 			WHERE
@@ -365,19 +365,19 @@ class HomeController extends BaseController
 					}
 
 					$this->data['courseList'][] = [
-							"courses_id" => (string)$val->id,
+							"courses_id" => (int)$val->id,
 							"is_elective_course" => $val->is_elective_course,
-							"course_code" => $val->course_code,
-							"course_title" => $val->title,
-							"program_name" => $val->university_program_name,
-							"semester_name" => $val->program_name,
-							"term_name" => $val->term_name,
-							"total_content" => $val->total_content,
-							"last_viewed_content" => $val->last_viewed_content,
-							"total_percentage" => $val->total_percentage,
-							"content_read_count" => $val->content_read_count,
-							"total_read_performance" => $val->total_read_performance,
-							"total_read_performance_percentage" => $val->total_read_performance_percentage,
+							"course_code" => (string)$val->course_code,
+							"course_title" => (string)$val->title,
+							"program_name" => (string)$val->university_program_name,
+							"semester_name" => (string)$val->program_name,
+							"term_name" => (string)$val->term_name,
+							"total_content" => (int)$val->total_content,
+							"last_viewed_content" => (string)$val->last_viewed_content,
+							"total_percentage" => (string)$val->total_percentage,
+							"content_read_count" => (int)$val->content_read_count,
+							"total_read_performance" => (($val->total_read_performance) ? (string)$val->total_read_performance : NULL),
+							"total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
 							"preview_image" => $preview_image,
 							"teacherDetails" => $teacherDetails
 							

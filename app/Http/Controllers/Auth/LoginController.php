@@ -12,6 +12,7 @@ use Illuminate\Support\MessageBag;
 use Spatie\Activitylog\Contracts\Activity;
 use Illuminate\Validation\ValidationException;
 use App\Setting;
+use DB;
 
 
 class LoginController extends Controller
@@ -42,14 +43,27 @@ class LoginController extends Controller
 
         $gsetting = Setting::first();
 
- 
+        
 
         if(Auth::User())
         {
+            if(!Auth::User()->last_login_auth_struct)
+            {
+
+                DB::table('users')->where('id',Auth::User()->id)->update(['last_login_auth_struct'=>Auth::User()->academic_struct_id]);
+                
+            }
+
+
+            DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');
+
             if (Auth::User()->status == 1)
             {
+
+
                 if(Auth::User()->first_login == 'n')
                 {
+
                    return redirect()->route('admin.index'); 
                 }
                 else
@@ -66,6 +80,8 @@ class LoginController extends Controller
         }
         else
         {
+
+            
             Auth::logout();
             return redirect()->route('login');  
             

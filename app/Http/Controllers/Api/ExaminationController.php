@@ -60,11 +60,9 @@ class ExaminationController extends BaseController
 				{
 					$resultStatus = "";
 				}
-				
-				
 				$this->data['examLists'][] = array(
-					"examId" => $result->examination_id,
-					"examStudentAssignedId" => $result->assign_exam_student_id,
+					"examId" => (int)$result->examination_id,
+					"examStudentAssignedId" => (int)$result->assign_exam_student_id,
 					"examName" => $result->exam_name,
 					"examType" => $result->exam_type,
 					"examTypeName" => $examTypeName,
@@ -135,7 +133,7 @@ class ExaminationController extends BaseController
 											$correctOptions[] = $question->$option_id;
 										}
 										$questionOptions[] = array(
-											'optionId' => $question->$option_id,
+											'optionId' => (int)$question->$option_id,
 											'optionValue' => $question->$option_value,
 											'isCorrect' => ($question->$is_correct == 'on' ? 'true' : 'false')
 										);
@@ -161,7 +159,7 @@ class ExaminationController extends BaseController
 											$correctOptions[] = $question->$option_id;
 										}
 										$questionOptions[] = array(
-											'optionId' => $question->$option_id,
+											'optionId' => (int)$question->$option_id,
 											'optionValue' => $question->$option_value,
 											'isCorrect' => ($question->$is_correct == 'on' ? 'true' : 'false')
 										);
@@ -201,9 +199,9 @@ class ExaminationController extends BaseController
 									break;	
 							}
 							$questionLists[] = array(
-								'studentExaminationId' => $question->student_examination_id,
-								'sequenceNumber' => $question->sequence_number,
-								'questionTypeId' => $question->question_type_id,
+								'studentExaminationId' => (int)$question->student_examination_id,
+								'sequenceNumber' => (int)$question->sequence_number,
+								'questionTypeId' => (int)$question->question_type_id,
 								'questionType' => $question->question_type_name,
 								'isGroupQuestion' =>  $question->is_group_question,
 								'questionTitle' => $question->question_txt,
@@ -220,11 +218,11 @@ class ExaminationController extends BaseController
 						}
 					}
 					$questionGroupLists[] = array(
-						'questionGroupId' => $questionGroup->examination_configuration_details_id,
+						'questionGroupId' => (int)$questionGroup->examination_configuration_details_id,
 						'groupName' => $questionGroup->group_name,
 						'groupDuration' => ($examDetails->exam_template_type=='st') ? $questionGroup->duration_in_minutes : NULL,
 						'totalMarks' => $questionGroup->total_marks,
-						'maxQuestionAttempt' => $questionGroup->max_attempt_question,
+						'maxQuestionAttempt' => (int)$questionGroup->max_attempt_question,
 						'totalQuestions'=> $totalQuestions,
 						'questionLists' => $questionLists
 					);
@@ -233,8 +231,8 @@ class ExaminationController extends BaseController
 				else if($examDetails->exam_type=='a') $examTypeName = 'Assignment';
 				else $examTypeName = 'Exam';
 				$this->data = [
-					'examId' => $examDetails->examination_id,
-					'examStudentAssignedId' => $examDetails->assign_exam_student_id,
+					'examId' => (int)$examDetails->examination_id,
+					'examStudentAssignedId' => (int)$examDetails->assign_exam_student_id,
 					'examName' => $examDetails->exam_name,
 					'examType' => $examDetails->exam_type,
 					'examTypeName' => $examTypeName,
@@ -342,7 +340,7 @@ class ExaminationController extends BaseController
 		try {
 			$validator = Validator::make($request->all(), [
 				'examStudentAssignedId' => 'required',
-				'answerFile' => 'required|mimes:jpg,jpeg,png,heic,pdf,doc|max:5120',
+				'answerFile' => 'required|mimes:jpg,jpeg,png,heic,pdf,doc,docx|max:5120',
 			]);
 			if($validator->fails()) 
 			{

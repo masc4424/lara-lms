@@ -20,11 +20,7 @@
 							@php
 							$setting = App\Setting::first();
 							@endphp
-							@if(Auth::user()->role=='admin')
-							<a href="{{ route('exam_setup') }}">
-							@else
-							<a href="{{ route('myexams.show') }}">
-							@endif
+							<a href="{{ $exam_session['route_exam'] }}">
 							<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
 							</a>
 						</div>

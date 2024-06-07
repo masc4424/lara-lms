@@ -130,8 +130,8 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  </label>
                 <select id="gender" name="gender" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                   <option value="">Select</option>
-                  @foreach(GenderHelper::get() as  $gender)
-                  <option value="{{$gender->gender_id}}" {{(isset($row) && ($row->gender_id==$gender->gender_id)) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
+                  @foreach($gender_list as  $gender)
+                  <option value="{{$gender->gender_id}}" @if(!empty($row))  {{($row->gender_id==$gender->gender_id) ? 'selected="selected"' : ''}} @endif>{{$gender->name}} </option>
                   @endforeach
                 </select>
               </div>
@@ -174,8 +174,8 @@
           </div>
 
           @if($is_student)
-          @if(!empty($program_students->program_id))
-          <input type="hidden" name="hidden_program_id" value="{{$program_students->program_id}}">
+          @if(!empty($program_students->university_program_id))
+          <input type="hidden" name="hidden_program_id" value="{{$program_students->university_program_id}}">
           @endif
           <div class="row">
             <div class="col-md-4">
@@ -186,11 +186,11 @@
             </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
                 <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($programs as $program)
-                  <option value="{{ $program->program_id }}" {{ (!empty($program_students->program_id) && $program->program_id==$program_students->program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
+                  <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->university_program_id) && $program->university_program_id==$program_students->university_program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
                   @endforeach
                 </select>
               </div>
@@ -364,7 +364,7 @@
   </div>
 </div>
 
-@if(!$is_student)
+@if($is_teacher)
 <div class="card mt-3">
   <div class="card-body">
       <div class="row">

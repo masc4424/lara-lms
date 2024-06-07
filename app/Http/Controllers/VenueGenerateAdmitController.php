@@ -41,7 +41,7 @@ class VenueGenerateAdmitController extends Controller
   {      
     $this->data['schedule_list'] = DB::table('adm_tran_schedule_admit_card AS sac')
     ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'sac.examination_schedule_id')
-    ->select('es.schedule_title','sac.schedule_admit_card_id',
+    ->select('es.schedule_title','sac.schedule_admit_card_id','es.examination_schedule_id',
         DB::raw('COUNT(sac.examination_schedule_id) as count_student'))
     ->groupBy('es.examination_schedule_id')
     ->get();
@@ -84,6 +84,8 @@ class VenueGenerateAdmitController extends Controller
         }
         //echo $schedule_id.','.$number_of_student;dd();
         $per_formance = DB::select('call AdmitNoGererate('.$schedule_id.')');
+
+
         // Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
         //     Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
             return redirect()->route('generate_admit_card.index');
@@ -137,11 +139,15 @@ class VenueGenerateAdmitController extends Controller
       else
       {
 
+
+
         $this->data['section_details'] = DB::table('adm_tran_schedule_admit_card AS sac')
         ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'sac.examination_schedule_id')
         ->select('es.schedule_title')
-        ->where('sac.schedule_admit_card_id', '=', $id)
+        ->where('sac.examination_schedule_id', '=', $id)
         ->first();
+
+        //dd($this->data['section_details']);
         
         $this->data['id'] = $id;
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');

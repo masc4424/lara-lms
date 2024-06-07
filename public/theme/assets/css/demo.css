@@ -25,10 +25,6 @@
   height: 24px;
 }
 
-.app-brand-img.demo img {
-  width: 120px;
-}
-
 .app-brand-img.footer img {
   width: 270px;
   mix-blend-mode: multiply;
@@ -264,4 +260,18 @@ li.section-group p {
 
 .grid-view .question-container.active {
   display: block;
+}
+
+.daterangepickr {
+  cursor: pointer;
+}
+
+.jstree-anchor, .jstree-anchor:link, .jstree-anchor:visited, .jstree-anchor:hover, .jstree-anchor:active {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  width: 100%;
+}
+
+.form-check-inline {
+  font-size: 0.8425rem;
 }

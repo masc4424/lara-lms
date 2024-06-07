@@ -55,37 +55,85 @@
 
      @php $j = 1; @endphp
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle1">      
-      <div class="accordion-item card active">
-        <h2 class="accordion-header">
+      <div class="accordion-item active">
+       {{-- <h2 class="accordion-header">
+
           <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle1-1" aria-expanded="false">
             {{ __("adminstaticword.Assigned") }}  {{ __('adminstaticword.course') }} {{ __('adminstaticword.list') }}<!-- collapsed -->
-          </button>
-        </h2>
+      </button>
+        </h2> !--}}
 
-        <div id="accordionStyle1-1" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle1" style="">
-          <div class="accordion-body">
 
-          @foreach($course_list as $course)
-            <div class="demo-inline-spacing mt-3">
-              <div class="list-group">
-                <a href="javascript:void(0);" class="list-group-item list-group-item-action d-flex justify-content-between">
-                  <div class="li-wrapper d-flex justify-content-start align-items-center">
-                    <div class="avatar avatar-sm me-3">
-                      <span class="avatar-initial rounded-circle bg-label-success">{{$j}}</span>
-                    </div>
-                    <div class="list-content">
-                      <h6 class="mb-1">{{$course->course_name}}</h6>
-                      <!-- <small class="text-muted">Donec id elit non mi porta.</small> -->
-                    </div>
-                    
-                  </div>
-                  <small><button class="btn btn-danger"><i class="ti ti-trash me-1"></i></button></small>
-                </a>
+
+        <div class="card pb-4" >
+      {{--  <div id="accordionStyle1-1" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle1" style=""> !--}}
+          <div class="card-body pb-0">
+            <div class="col-12">
+              <h6>{{ __("adminstaticword.Assigned") }}  {{ __('adminstaticword.course') }} {{ __('adminstaticword.list') }}
+              </h6>
+              <hr class="mt-0">
+          </div>
+
+
+
+            <input type="hidden" name="university_program_id" id="university_program_id" value="{{$program_id}}">
+
+            
+
+              <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
+                <tbody>
+                  <tr>
+                    <td width="10%" class="text-center"><b>SI No</b></td>
+                    <td width="15%" class="text-center"><b>Course Name</b></td>
+                    <td width="15%" class="text-center"><b>Semester</b></td>
+                    <td width="30%" class="text-center"><b>Alternative Course</b></td>
+                   
+                    <td width="10%" class="text-center"><b>Action</b></td>
+                  </tr>
+
+                  @foreach($course_list as $course)
+
+                  <tr>
+                    <td>{{$j}}</td>
+                    <td>{{$course->course_name}}</td>
+                    <td>{{$course->p_name}}</td>
+                    <td>
+                      
+
+                      <select id="alt_course_{{$course->mst_courses_id}}" name="alt_course[{{$course->mst_courses_id}}]" class="form-select select2 m-1 alternatie_course" data-allow-clear="true" data-placeholder="Select a level" data-university_program_course_id="{{$course->university_program_course_id}}" data-ajax="{{route('universityprogram.addAltCourse', $program_id)}}">
+                        <option value="">Select Alternate Course</option>
+                        @foreach($course_list as $value)
+
+                        @if($course->mst_courses_id != $value->mst_courses_id)
+                        <option value="{{$value->mst_courses_id}}" {{$course->alternative_course_id == $value->mst_courses_id ? 'selected':''}}>{{$value->course_name}}</option>
+                        @endif
+
+                        
+                       @endforeach
+                        
+                        
+                      </select>
+
+
+
+                    </td>
+                    <td class="text-center">
+                       <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
+                            {!! csrf_field() !!}
+                          <small>
+                            <button type="submit" class="btn btn-danger m-1 delete-button"><i class="ti ti-trash me-1"></i></button>
+                          </small>
+                        </form>
+                    </td>
+                  </tr>
+                  
                 
-              </div>
-            </div>
-            <?php $j++ ?>
-          @endforeach
+              
+              <?php $j++ ?>
+            @endforeach
+
+            </tbody>
+          </table>
               
 
           </div>

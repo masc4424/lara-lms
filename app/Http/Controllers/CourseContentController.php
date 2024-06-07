@@ -55,17 +55,16 @@ class CourseContentController extends Controller
         
         foreach ($contents as $key => $content) 
         {
+          $target = '';
           $media_type = MediaTypeModel::where('media_type_id', '=', $content->media_type_id)->first();
           if($content->code =='quiz' || $content->code =='assignment')
           {
-
             $content_route = "#";
-            $target = '';
           }
           else
           {
             $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('course.view_content',[$id,$content->course_structure_content_session_id]);
-            $target = '"target="_blank"';
+            if($content->code =='link') $target = 'target="_blank"';
           }
           
           $html .= '<div class="card accordion-item border">
@@ -398,7 +397,7 @@ class CourseContentController extends Controller
       $this->data['media_types'] = MediaTypeModel::where('code', '=', $request->type)->first();
     }
     $formHtml = view(view_admin.'.course.tabs.form_content', $this->data)->render();
-    return \Response::json(['html'=>$formHtml, 'action'=>route('coursestructure.store_content',$id)]);
+    return \Response::json(['type'=>$request->type,'html'=>$formHtml, 'action'=>route('coursestructure.store_content',$id)]);
   }
 
   public function view_content(Request $request, $id, $cid)

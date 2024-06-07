@@ -13,7 +13,9 @@ $(function () {
       },
       columns: [
         {data: 'university_program_id', width: '5%'},
-        {data: 'name', name: 'name', width: '25%'},       
+        {data: 'name', name: 'name', width: '25%'},
+        {data: 'award_name', name: 'award_name', width: '25%'},
+        {data: 'duration', name: 'duration', width: '25%'},      
         {data: 'is_active', name: 'is_active', width: '20%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -31,7 +33,7 @@ $(function () {
           }
         },
         {
-          targets: 2,
+          targets: 4,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -348,3 +350,83 @@ $(function () {
     }
   });
 });
+
+/* Alternative Course*/
+$('.alternatie_course').on('change',function(){
+var alt_course_id = $(this).val();
+var university_program_course_id = $(this).data('university_program_course_id');
+
+var urlLike = $(this).data('ajax');
+
+
+ $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"GET",
+    url: urlLike,
+    data: {alt_course_id: alt_course_id,university_program_course_id:university_program_course_id},
+    success:function(data){  
+      console.log(data);
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      console.log(XMLHttpRequest);
+    }
+  });
+
+
+});
+
+
+  $(document).on('submit', '.form-delete-assign-course', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+
+        $(".form-delete-assign-course .delete-button").prop("disabled", false);
+
+    Swal.fire({
+      title: 'Are you sure you want to delete '+termText+' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.status) {
+              //loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then((result) => {
+                  // Reload the Page
+                  location.reload();
+              });
+              
+            } else {
+               toastr.error(response.error);
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });

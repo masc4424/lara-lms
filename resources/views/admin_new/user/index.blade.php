@@ -61,7 +61,8 @@
         @endif
 
         @if($bulk_import)
-        <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm',strtolower($title))}}" data-title="Bulk Import - {{$title}}"><i class="ti ti-upload me-1"></i> Bulk Upload</button>
+        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> Bulk Upload</a>
+        <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm',strtolower($title))}}" data-title="Bulk Import - {{$title}}"><i class="ti ti-upload me-1"></i> Bulk Upload</button> -->
         @endif
       </div>
     </div>
@@ -135,7 +136,7 @@
 
 <div class="card">
   <div class="card-datatable table-responsive">
-    <table class="datatables-ajax table">
+    <table class="datatables-ajax table display nowrap">
       <thead>
         <tr>
           <th></th>

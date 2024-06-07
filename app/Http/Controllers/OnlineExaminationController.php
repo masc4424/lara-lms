@@ -50,7 +50,7 @@ class OnlineExaminationController extends Controller
     }
     else
     {
-      if(permissionCheck(['myexams.preprocessing','All Permission']))
+      if(permissionCheck(['exam_setup','All Permission']))
       {
         $this->reinitialize_exam($client_id, $student_id, $examination_id);
         $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
@@ -58,9 +58,14 @@ class OnlineExaminationController extends Controller
     }
     if(!$current_exam) {
       return redirect()->route($this->route_exam);
-    }
+    } else if(Auth::user()->user_type == 's' && $current_exam->require_attendance_in_centre=='y' && $current_exam->attendence_status_in_centre != 'p') {
+      return redirect()->route($this->route_exam)->withErrors(trans('flash.AttendanceRequired'));
+    } 
     $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
     $duration_in_minutes = (int)($current_exam->duration_pending/60);
+    if(!$duration_in_minutes && Auth::user()->user_type != 's') {
+      $duration_in_minutes = 60;
+    }
     $duration_in_seconds = (int)($current_exam->duration_pending%60);
     $duration_in_seconds = ($duration_in_seconds<10) ? '0'.$duration_in_seconds : $duration_in_seconds;
     Session::put('exam_session', [
@@ -72,7 +77,8 @@ class OnlineExaminationController extends Controller
       'duration' => $duration_in_minutes.':'.$duration_in_seconds, 
       'is_paused' => $current_exam->is_paused, 
       'time_elapsed' => $current_exam->time_elapsed,
-      'route_exam'   => route($this->route_exam)
+      'route_exam'   => route($this->route_exam),
+      'require_attendance_in_centre' => $current_exam->require_attendance_in_centre
     ]);
     return redirect()->route('myexams.instruction');
   }
@@ -85,7 +91,11 @@ class OnlineExaminationController extends Controller
       return redirect()->route($this->route_exam);
     }
     $exam_info = ExaminationModel::find($exam_session['examination_id']);
-    return view('front.exam_instruction',compact('exam_session','exam_info'));
+
+    $general_instruction = $exam_info->instruction;
+
+
+    return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction'));
   }
 
   public function processing_exam(Request $request)
@@ -102,29 +112,23 @@ class OnlineExaminationController extends Controller
       'updated_by' => $student_id
     );
     AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
-
-
-    StudentExaminationModel::init_student_exam($student_id,$examination_id);
+    if(Auth::user()->user_type != 's') {
+      StudentExaminationModel::init_student_exam($student_id,$examination_id);
+    } else if($exam_session['require_attendance_in_centre']=='n') {
+      StudentExaminationModel::init_student_exam($student_id,$examination_id);
+    }
     return redirect()->route('myexams.start');
   }
 
 
   public function init_student_exam_all_student($examination_id)
   {
-
     $student_list = AssignExamStudentModel::where('examination_id', $examination_id)->get();
-  
-
     foreach($student_list as $key=>$value)
     {
-
       StudentExaminationModel::init_student_exam($value->student_id,$value->examination_id);
     }
-
-    
-    
     return redirect()->route($this->route_exam);
-
   }
 
   public function start_exam()
@@ -152,6 +156,10 @@ class OnlineExaminationController extends Controller
       'route_exam'              => route($this->route_exam)
     ];
     Session::put('exam_session',$exam_session);
+
+    $general_instruction = $exam_session['exam_instruction'];
+
+
     $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
                                      ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
                                      ->join('adm_mst_examination_configuration_details as ecd','ec.examination_configuration_id','ecd.examination_configuration_id')->first();
@@ -190,11 +198,11 @@ class OnlineExaminationController extends Controller
         }
         $exam_session['duration'] = (int)$duration.':00';
         Session::put('exam_session',$exam_session);
-        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload')); 
+        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction')); 
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
-      return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info'));
+      return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction'));
     }
   }
 
@@ -291,7 +299,7 @@ class OnlineExaminationController extends Controller
     }
     else
     {
-      if(permissionCheck(['myexams.preprocessing','All Permission']))
+      if(permissionCheck(['exam_setup','All Permission']))
       {
         $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
       }
@@ -333,7 +341,7 @@ class OnlineExaminationController extends Controller
     }
     else
     {
-      if(permissionCheck(['myexams.preprocessing','All Permission']))
+      if(permissionCheck(['exam_setup','All Permission']))
       {
         $this->reinitialize_exam($client_id, $student_id, $examination_id);
         $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();

@@ -62,6 +62,21 @@
     </div>
   </div>
 </div>
+
+<div class="row g-2">
+  <div class="col mb-0">
+    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Template') }} <span class="text-danger">*</span></label>
+    <div class="form-group mb-2">
+      <select id="course_template_header_id" name="course_template_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template">
+        <option value="">Select a template</option>
+        @foreach($templates as $template)
+        <option value="{{$template->course_template_header_id}}" {{$template->course_template_header_id==$per_info->course_template_header_id ? 'selected="selected"' : ''}}>{{$template->name}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+</div>
+
 <div class="row">
   <div class="col mb-3">
     <div class="form-group">
@@ -192,21 +207,52 @@
     </ul>
   </div>
 </div>
-<div class="row g-2">
-  <div class="col mb-0">
-    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Template') }} <span class="text-danger">*</span></label>
-    <div class="form-group mb-2">
-      <select id="course_template_header_id" name="course_template_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template">
-        <option value="">Select a template</option>
-        @foreach($templates as $template)
-        <option value="{{$template->course_template_header_id}}" {{$template->course_template_header_id==$per_info->course_template_header_id ? 'selected="selected"' : ''}}>{{$template->name}}</option>
-        @endforeach
-      </select>
+
+<hr />
+
+<div class="row">
+  <div class="col col-md-6 mb-3">
+    <label for="account" class="form-label">{{ __('adminstaticword.Periods_per_week') }}</label>
+    <ul class="list-group">
+      <li class="list-group-item d-flex justify-content-between flex-column">
+        <div class="row">
+          <div class="col-md-4 mb-2">
+            <label for="emailBackdrop" class="form-label">L</label>
+            <div class="form-group">
+              <input type="text" name="Periods_per_week_L" id="Periods_per_week_L" class="form-control" value="{{$per_info->l}}">
+            </div>
+          </div>
+          <div class="col-md-4 mb-2">
+            <label for="dobBackdrop" class="form-label">T</label>
+            <div class="form-group">
+              <input type="text" name="Periods_per_week_T" id="Periods_per_week_T" class="form-control" value="{{$per_info->t}}">
+            </div>
+          </div>
+          <div class="col-md-4 mb-2">
+            <label for="dobBackdrop" class="form-label">P</label>
+            <div class="form-group">
+              <input type="text" name="Periods_per_week_P" id="Periods_per_week_P" class="form-control" value="{{$per_info->p}}">
+            </div>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="col-md-6 mb-3">
+    <label for="account" class="form-label">&nbsp;</label>
+    <div class="form-group">
+      <textarea id="detail" rows="3" class="form-control" placeholder="Write a brief description for this course"  name="short_detail"> {{$per_info->short_detail}} </textarea>
     </div>
   </div>
 </div>
-<div class="col-md-12">
+
+
+<hr />
+
+
+
+{{--<div class="col-md-12">
   <div class="form-group">
     <textarea id="detail" rows="3" class="form-control" placeholder="Write a brief description for this course"  name="short_detail"> {{$per_info->short_detail}} </textarea>
   </div>
-</div>
+</div>!--}}

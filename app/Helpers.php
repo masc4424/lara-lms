@@ -87,8 +87,13 @@
 		return  $sql_obj->first();
 	}
 
-    function getexaminationStateForStudent($examination_id)
+    function getexaminationStateForStudent($examination_id,$rand_student_id=null)
 	{
+
+        $rand_student_id = $rand_student_id ? $rand_student_id : Auth::User()->id;
+
+
+       
 
 		$current_datetime = date('Y-m-d H:i:s');
 
@@ -96,7 +101,7 @@
 								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
 								 ->where('adm_tran_examination.examination_id', '=', $examination_id)
-                                 ->where('asgn_exm.student_id', '=', Auth::User()->id);
+                                 ->where('asgn_exm.student_id', '=',$rand_student_id);
 
 
 		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.end_at as exam_end_at,

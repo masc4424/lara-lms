@@ -9,6 +9,9 @@
 {
   display: none;
 }
+.card-inner .card {
+  box-shadow: 0 0.25rem 1.125rem rgba(75, 70, 92, 0.27);
+}
 </style>
 
 @if(Session::has('success'))
@@ -83,7 +86,7 @@
   </div>
 </form>
 @if($exam_id)
-<div class="card text-center">
+<div class="card text-center card-inner">
   <div class="card-body">
     <h4 class="card-title mb-0">{{$exam_info->name}}</h4>
     <div class="nav-align-top mb-4">
@@ -125,7 +128,7 @@
             </div>
           </div>
           <div class="table-responsive text-nowrap border mb-3">
-               <table class="table">
+            <table class="table">
               <thead>
                 <tr>
                   <th class="border-bottom">Passing Marks</th>
@@ -180,7 +183,7 @@
               <div class="card mt-2">
                 <div class="card-header d-flex align-items-center justify-content-between">
                   <div>
-                    <h5 class="card-title mb-0">percentile</h5>
+                    <h5 class="card-title mb-0">Percentile</h5>
                   </div>
                 </div>
                 <div class="card-body">
@@ -189,6 +192,56 @@
               </div>
             </div>
           </div>
+
+
+          <div class="card mt-4">
+
+            @if($result_summary_details)
+            <div class="table-responsive text-nowrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    
+                    <th>{{ __('adminstaticword.Section') }}</th>
+                    <th>{{ __('adminstaticword.YourScore') }}</th>
+                    <th>{{ __('adminstaticword.Correct') }}</th>
+                    <th class="border-bottom">Partially Correct</th>
+                    <th>{{ __('adminstaticword.In') }} {{ __('adminstaticword.Correct') }}</th>
+                    <th>{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Attempted') }}</th>
+                    {{-- <th>{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Taken') }}</th> !--}}
+                    {{-- <th class="text-center">{{ __('adminstaticword.Result') }}</th> !--}}
+                  </tr>
+                </thead>
+                <tbody>
+                        @foreach($result_summary_details as $key=>$value)
+                        <tr>
+                        <td>{{$value->group_name ? $value->group_name : $value->configuration_name}}</td>
+                        <td><b>{{$value->get_marks}}/</b>{{$value->total_marks}}</td>
+                        <td><b>{{$value->get_correct}}/</b>{{$value->total_question}}</td>
+                        
+                        <td><b>{{$value->get_pertial_correct}}/</b>{{$value->total_question}}</td>
+                        
+                        <td><b>{{$value->get_incorrect}}/</b>{{$value->total_question}}</td>
+                        <td><b>{{$value->not_attempted}}/</b>{{$value->total_question}}</td>
+                        {{-- <td><b>23/</b>90 min</td> !--}}
+                        {{-- 
+                        @if($value->pass_marks <= $value->get_marks)
+                        <td class="text-center"><sapan class="text-success">Pass</sapan></td>
+                        @else
+                        <td class="text-center"><sapan class="text-danger">Faild</sapan></td>
+                        @endif
+                        !--}}
+                        </tr>
+                        @endforeach
+                        
+                      </tbody>
+              </table>
+            </div>
+            @else
+              <p class="p-5 text-danger">Result Not to Publish</p>
+            @endif
+          </div>
+
         </div>
 
 
@@ -233,7 +286,15 @@
                   <td>
                     <div class="d-flex justify-content-start align-items-center user-name">
                       <div class="avatar-wrapper">
-                        <div class="avatar me-2"><img src='{{asset(theme."assets/img/avatars/2.png")}}' alt="Avatar" class="rounded-circle"></div>
+                        <div class="avatar me-2">
+
+                          @if(!empty($value->user_img))
+              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value->user_img}}" alt="user-avatar" class="rounded-circle" id="uploadedAvatar">
+            @else
+            <img src="{{ Avatar::create($value->fname)->toBase64() }}" alt="user-avatar" class="rounded-circle" id="uploadedAvatar">
+            @endif
+
+                        </div>
                       </div>
                       <div class="d-flex flex-column">
                         <span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}} </span>

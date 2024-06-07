@@ -54,13 +54,22 @@
           {{ __('adminstaticword.Security') }}
         </a>
       </li>
+      <li class="nav-item" role="presentation">
+        <a class="nav-link" 
+          href="{{route('user.switchRoleAccount')}}" 
+          aria-selected="true" 
+          tabindex="-1">
+          <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
+          {{ __('adminstaticword.account_switch') }}
+        </a>
+      </li>
     </ul>
   </div>
 </div>
 
 <div class="row">
   <div class="col-12">
-    <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
+    <form id="validation-form-2" class="g-3" method="post" enctype="multipart/form-data">
       {{ csrf_field() }}
       @if(!empty($program_students->program_id))
       <input type="hidden" name="hidden_program_id" value="{{$program_students->program_id}}">

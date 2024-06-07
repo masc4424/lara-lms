@@ -64,30 +64,21 @@ class CourseContentController extends Controller
           foreach ($contents as $key => $content) 
           {
             $media_type = MediaTypeModel::where('media_type_id', '=', $content->media_type_id)->first();
-
-
-            // $content_route = (in_array($content->code,['link'])) ? $content->media_content : route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
-
-
-          if($content->code =='quiz' || $content->code =='assignment')
-          {
-            //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
-            $content_route = "#";
             $target = '';
-          }
-          else
-          {
-            $content_route = route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
-          }
-
-
-
-            //$content_route = route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
-
+            if($content->code =='quiz' || $content->code =='assignment')
+            {
+              //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
+              $content_route = "#";
+            }
+            else
+            {
+              if($content->code =='link') $target = 'target="_blank"';
+              $content_route = route('student.course.view_content',[$id,$content->course_structure_content_session_id]);
+            }
             $html .= '<div class="card accordion-item border">
                           <h2 class="accordion-header d-flex align-items-center">
                             <i class="ti ti-grip-vertical ti-sm ms-3"></i>
-                            <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'">
+                            <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" '.$target.'>
                             <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                             '.$content->media_title.'
                             </a>';
@@ -97,6 +88,8 @@ class CourseContentController extends Controller
             {
 
               $exam_status = getexaminationStateForStudent($content->media_content);
+
+          
 
               //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
 

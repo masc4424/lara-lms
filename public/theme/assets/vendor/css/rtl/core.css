@@ -18069,7 +18069,7 @@ html:not(.layout-menu-fixed) .menu-inner-shadow {
   padding: 0.5rem 1rem;
 }
 .menu-vertical .menu-item .menu-link {
-  font-size: 0.9375rem;
+  font-size: 0.9175rem;
 }
 .menu-vertical .menu-item .menu-toggle {
   padding-right: calc(1rem + 1.26em);

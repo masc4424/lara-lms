@@ -36,9 +36,6 @@ class AnnouncementsContoller extends Controller
   */
   public function index(Request $request)
   {
-    if(!permissionCheck(['announcement_list','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
     if ($request->ajax()) {
 
       try
@@ -71,17 +68,19 @@ class AnnouncementsContoller extends Controller
             return '<a href="'.route('announcement.view',$row->announcements_id).'">'.$row->title.'</a>';
           })
           ->addColumn('action', function($row){
-              $btn = '<div class="d-inline-block">
+              $btn = '';
+              if(permissionCheck(['announcement_update','announcement_delete','All Permission'])) {
+                $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
                   $btn.= '<a href="'.route('announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>';
 
-                  if(permissionCheck(['announcement.update'])){ 
+                  if(permissionCheck(['announcement_update'])){ 
                     $btn.= '<div class="dropdown-divider"></div>
                         <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
                   }
 
-                  if(permissionCheck(['announcement.delete'])){ 
+                  if(permissionCheck(['announcement_delete'])){ 
                     $btn.= '<div class="dropdown-divider"></div>
                           <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("announcement.delete",$row->announcements_id).'" method="post">
                           '.csrf_field().'
@@ -91,9 +90,10 @@ class AnnouncementsContoller extends Controller
                     
                     $btn.= '</div>
                       </div>';
-                  if(permissionCheck(['announcement.update'])){ 
+                  if(permissionCheck(['announcement_update'])){ 
                       $btn.= '<a href="'.route('announcement.update', $row->announcements_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
+              }
               return $btn;
           })
           ->rawColumns(['title','action'])
@@ -105,16 +105,20 @@ class AnnouncementsContoller extends Controller
       }    
     } 
     else {
+      if(!permissionCheck(['announcement_list','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
       $this->data['title'] = __('adminstaticword.Announcements');
-
       $this->data['courses'] = Course::getClientCourse();
-
       return view(view_admin.'.announcements.index',$this->data);
     } 
   }
 
   public function create(Request $request)
   {
+    if(!permissionCheck(['announcement_create','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
@@ -194,6 +198,9 @@ class AnnouncementsContoller extends Controller
 
   public function update(Request $request, $id)
   {
+    if(!permissionCheck(['announcement_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
@@ -273,6 +280,9 @@ class AnnouncementsContoller extends Controller
 
   public function view(Request $request, $id)
   {
+    if(!permissionCheck(['announcement_list','All Permission'])) {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['id'] = $id;
     $this->data['row'] = AnnouncementModel::findOrFail($id);
     $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
@@ -286,6 +296,9 @@ class AnnouncementsContoller extends Controller
 
   public function download(Request $request, $id)
   {
+    if(!permissionCheck(['announcement_list','All Permission'])) {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $row = AnnouncementModel::findOrFail($id);
     if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
       $filepath = url("/lms_media/announcements/".$row->announcement_file);
@@ -298,6 +311,9 @@ class AnnouncementsContoller extends Controller
 
   public function delete(Request $request, $id) 
   {
+    if(!permissionCheck(['announcement_create','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) 
     {
       DB::beginTransaction();
@@ -329,6 +345,9 @@ class AnnouncementsContoller extends Controller
   */
   public function change_status(Request $request)
   {
+    if(!permissionCheck(['announcement_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',

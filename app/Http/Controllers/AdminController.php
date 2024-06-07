@@ -22,6 +22,7 @@ use App\CourseUser;
 use App\Terms;
 use App\RoutineModel;
 use App\RoutineHeaderModel;
+use App\ExaminationModel;
 
 
 
@@ -35,7 +36,10 @@ class AdminController extends Controller
 {
     public function __construct()
     {
+
+
         return $this->middleware('auth');
+       
     }
     /**
      * Display a listing of the resource.
@@ -174,6 +178,7 @@ class AdminController extends Controller
         }
         elseif(Auth::User()->user_type == 's' || Auth::User()->is_student_view == 'y' )
         {
+           
             $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
@@ -227,7 +232,7 @@ class AdminController extends Controller
             ->where('date',date('Y-m-d'))
            
             ->get();
-
+            //echo $this->data['today_class'];dd();
             //dd($this->data['today_class']->toArray());
 
 
@@ -316,6 +321,7 @@ class AdminController extends Controller
             $this->data['active_programmes'] = count(ProgramModel::getClientProgram());
             $this->data['active_courses'] = count(Course::getClientCourse());
             $this->data['active_terms'] = Terms::getClientTermsCount();
+            $this->data['active_examination'] = ExaminationModel::getClientExaminationCount(Auth::User()->client_id);
 
             $this->data['new_active_terms'] = Terms::where('is_admission','y')->first();
 
@@ -327,10 +333,12 @@ class AdminController extends Controller
                       ->join('users as u','u.id','ca.created_by')
                       ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
                       ->leftJoin('courses as c','c.id','ca.course_id')
+                      ->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','c.mst_courses_id')
+			          ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                       ->leftJoin('adm_mst_program as p','p.program_id','ca.program_id')
                       ->where('ca.client_id', Auth::User()->client_id)
                      
-                      ->select('ca.*','s.name as section_name','c.title as c_title','p.name as p_name','ca.is_active')
+                      ->select('ca.*','s.name as section_name','c.title as c_title','up.name as p_name','ca.is_active')
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
                       ->orderBy('ca.publish_on', 'desc')
                     ->get();
@@ -356,13 +364,11 @@ class AdminController extends Controller
         {
             $categories[] = Carbon::createFromFormat('Y-m-d',$start_date)->format('d/m');
             $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type',1)->count();
+            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->count();
             $start_date = Carbon::createFromFormat('Y-m-d', $start_date)->addDays(1)->format('Y-m-d');
-
-
         }
         $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type',1)->count();
+            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->count();
         $categories[] = Carbon::createFromFormat('Y-m-d',$end_date)->format('d/m');
 
         $this->data['lineChart'] = array(

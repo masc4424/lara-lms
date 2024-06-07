@@ -93,8 +93,10 @@ class SheetMatrixController extends Controller
       ->make(true);
 
       } else {
+        if(!permissionCheck(['seat_matrix', 'All Permission'])){
+          return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
         $this->data['order'] =  0;
-
         return view(view_admin.'.sheet_matrix.index',$this->data);
 
       }

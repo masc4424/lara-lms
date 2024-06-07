@@ -87,7 +87,7 @@ class AssignExamTeacherModel extends Model
 
 
     	$sql =$sql->groupBy('adm_tran_assign_exam_teacher.assign_exam_teacher_id')
-    	->select('adm_tran_assign_exam_teacher.assign_exam_teacher_id','roles.detail as role_name','u.fname','u.lname','u.email','u.id','aets.assign_exam_teacher_student_id',DB::raw('sum(IF(aets.assign_exam_teacher_student_id,1,0)) as student_count'));
+    	->select('adm_tran_assign_exam_teacher.assign_exam_teacher_id','roles.name as role_name','u.fname','u.lname','u.email','u.id','aets.assign_exam_teacher_student_id',DB::raw('sum(IF(aets.assign_exam_teacher_student_id,1,0)) as student_count'));
 
         if($teacher_id)
         {

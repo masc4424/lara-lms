@@ -25,7 +25,7 @@
     <div class="form-group">
       <label for="publish_on" class="form-label">Publish on <span class="text-danger">*</span></label>
       <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-        <input type="text" id="publish_on" name="publish_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->publish_on)) : ''}}" autocomplete="off" data-input>
+        <input type="text" id="publish_on" name="publish_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->publish_on)) :  date('d-m-Y')}}" autocomplete="off" data-input>
         <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
       </div>
     </div>
@@ -42,11 +42,21 @@
   <div class="col-sm-4 mb-3">
     <div class="form-group">
       <label for="publish_on" class="form-label">Upload File</label>
+
+      @if(isset($row) && $row->announcement_file!="")
+      <a href="{{route('course.announcement_download_pdf_file',$row->announcements_id)}}" class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
+        <i class="ti ti-download"></i>
+      </a>
+      @endif
+
       <div class="input-group">
         <input type="file" class="form-control" id="inputGroupFile04" name="announcement_file" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
+
       </div>
+
+      
+
     </div>
-  </div>
 </div>
 
 

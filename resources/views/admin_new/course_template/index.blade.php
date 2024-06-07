@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_title', __('adminstaticword.Curriculum'))
 @section('parent_url', __('#'))
-@section('title', __('adminstaticword.Course').' '.__('adminstaticword.Templates'))
+@section('title', __('adminstaticword.Course').' '.__('adminstaticword.Plan').' '.__('adminstaticword.Template'))
 @section('body')
 
 @if(Session::has('success'))
@@ -25,7 +25,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Course')}} {{__('adminstaticword.Templates')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.Course')}} {{__('adminstaticword.Plan')}} {{__('adminstaticword.Template')}}</h5>
       @if(permissionCheck(['course_template_create','All Permission']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('coursetemplate.create_step1')}}" data-title="{{ __('adminstaticword.New') }} {{__('adminstaticword.Template')}}">
         <i class="ti ti-plus me-1"></i>{{__('adminstaticword.Template')}}
@@ -71,7 +71,7 @@
   </div>
 </div>
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('coursetemplate.index')}}" data-page="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Templates') }}">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('coursetemplate.index')}}" data-page="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Plan') }} {{ __('adminstaticword.Templates') }}">
     <table class="datatables-ajax table">
       <thead>
         <tr>

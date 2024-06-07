@@ -21,7 +21,7 @@ $client_info = App\ClientModel::getPerInfo();
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/icon" href="{{ asset('images/favicon/'.$gsetting->favicon) }}"> <!-- favicon-icon -->
+    <link rel="icon" type="image/icon" href="@if($client_info->fav_icon) {{ url('lms_media/client_logo/'.$client_info->fav_icon) }} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon -->
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -116,6 +116,9 @@ $client_info = App\ClientModel::getPerInfo();
   width: 40px;
   height: auto;
 }
+.pr-g-list .card-datatable.table-responsive {
+    min-height: 751px;
+}
     </style>
     @yield('stylesheets')
   </head>
@@ -129,15 +132,7 @@ $client_info = App\ClientModel::getPerInfo();
           <div class="app-brand demo">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
-
-                @if($client_info->logo_2)
-
-                <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
-
-                @else
-                <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
-
-                @endif
+                <img title="{{ $project_title }}" src="@if($client_info->logomark) {{ url('lms_media/client_logo/'.$client_info->logomark) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
               </span>
               <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
@@ -148,7 +143,7 @@ $client_info = App\ClientModel::getPerInfo();
             </a>
           </div>
 
-          <div class="menu-inner-shadow"></div>
+          <!-- <div class="menu-inner-shadow"></div> -->
 
           <!-- Left side column. contains the logo and sidebar -->
           @include(view_admin.'.layouts.sidebar')
@@ -639,6 +634,7 @@ $client_info = App\ClientModel::getPerInfo();
     <!-- endbuild -->
 
     <!-- Vendors JS -->
+    <script src='{{asset(theme."assets/vendor/libs/block-ui/block-ui.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/apex-charts/apexcharts.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/chartjs/chartjs.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/swiper/swiper.js")}}'></script>
@@ -660,7 +656,12 @@ $client_info = App\ClientModel::getPerInfo();
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
-    <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
+    <script>
+      var APP_URL = {!! json_encode(url('/')) !!};
+      var APP_ROUTES = {
+        'accountLevel': '{{ route("academic_structure.level.index","id") }}',
+      };
+    </script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     @yield('scripts')
   </body>

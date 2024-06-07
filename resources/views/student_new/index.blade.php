@@ -71,6 +71,18 @@ use Carbon\Carbon;
         <div class="card">
             <h5 class="card-header">Your Classes</h5>
             <div class="table-responsive text-nowrap">
+
+             
+
+              @if ($errors->has('errorTeacherJoin'))
+              <div class="card-body">
+                  <div class="alert alert-warning">
+                      {{ $errors->first('errorTeacherJoin') }}
+                  </div>
+              </div>
+              @endif
+
+
               <table class="table">
                 <thead>
                   <tr>
@@ -144,8 +156,11 @@ use Carbon\Carbon;
                       @else
 
                      <td>
-                      
+                      @if(($current_time > $end_time))
                         <span class="text-warning">No Mark</span>
+                      @else
+                        <span class="btn btn-primary waves-effect waves-light disabled">Join Now</span>
+                      @endif
                       </td>
                     @endif
 
@@ -258,7 +273,8 @@ use Carbon\Carbon;
               @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
               <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
               @else
-              <img class="img-fluid h-100 w-100" src="{{ Avatar::create($value->title)->toBase64() }}" alt="{{$value->title}}"/>
+             {{-- <img class="img-fluid h-100 w-100" src="{{ Avatar::create($value->title)->toBase64() }}" alt="{{$value->title}}"/>  !--}}
+              <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course_default_image/default_cover_image.png" alt="course default image">
               @endif
             </a>
           </div>

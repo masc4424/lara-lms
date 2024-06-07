@@ -1,6 +1,6 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_url', route('coursetemplate.index'))
-@section('parent_title', __('adminstaticword.Course').' '.__('adminstaticword.Templates'))
+@section('parent_title', __('adminstaticword.Course').' '.__('adminstaticword.Plan').' '.__('adminstaticword.Templates'))
 @section('title', $title)
 @section('stylesheets')
 <style>
@@ -77,7 +77,7 @@
     <div class="card">
       <div class="card-body">
         <div class="row">
-          <div class="mb-1 col-lg-8 col-xl-10 col-12 mb-0">
+          <div class="mb-1 col-sm-9 mb-0 pe-0">
             <label class="form-label" for="form-repeater-0">Tag for level 1</label>
             <input type="text" id="form-repeater-0" class="form-control" placeholder="{{ __('adminstaticword.Course') }}" disabled>
           </div>
@@ -88,12 +88,12 @@
           @foreach($levels as $key => $level)
           <div class="repeater" data-repeater-item data-row="{{$key+2}}">
             <div class="row">
-              <div class="mb-1 col-lg-8 col-xl-10 col-12 mb-0 pl-n" style="--depth:{{$key+2}}">
+              <div class="mb-1 col-sm-9 mb-0 pe-0 pl-n" style="--depth:{{$key+2}}">
                 <label class="form-label" for="form-repeater-{{$key+1}}">Tag for level {{$key+2}}</label>
                 <input type="text" id="form-repeater-{{$key+1}}" name="level" class="form-control" placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" value="{{$level->name}}">
               </div>
-              <div class="mb-1 col-lg-4 col-xl-2 col-12 d-flex align-items-center mb-0">
-                <button class="btn btn-label-danger mt-4 waves-effect" type="button" data-repeater-delete="">
+              <div class="mb-1 col-sm-3 align-items-center mb-0">
+                <button class="btn btn-label-danger mt-4 waves-effect float-end" type="button" data-repeater-delete="">
                   <i class="ti ti-x ti-xs me-1"></i>
                   <span class="align-middle">Remove</span>
                 </button>
@@ -105,12 +105,12 @@
           @else
           <div class="repeater" data-repeater-item data-row="2">
             <div class="row">
-              <div class="mb-1 col-lg-8 col-xl-10 col-12 mb-0 pl-n" style="--depth:2">
+              <div class="mb-1 col-sm-9 mb-0 pe-0 pl-n" style="--depth:2">
                 <label class="form-label" for="form-repeater-1">Tag for level 2</label>
                 <input type="text" id="form-repeater-1" name="level" class="form-control" placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" required>
               </div>
-              <div class="mb-1 col-lg-4 col-xl-2 col-12 d-flex align-items-center mb-0">
-                <button class="btn btn-label-danger mt-4 waves-effect" type="button" data-repeater-delete="">
+              <div class="mb-1 col-sm-3 align-items-center mb-0">
+                <button class="btn btn-label-danger mt-4 waves-effect float-end" type="button" data-repeater-delete="">
                   <i class="ti ti-x ti-xs me-1"></i>
                   <span class="align-middle">Remove</span>
                 </button>

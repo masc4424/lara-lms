@@ -51,6 +51,7 @@ class ClientController extends Controller
   public function index(Request $request)
   {
 
+
     // if(!(Gate::check('All Permission') || Gate::check('client.index')))
     // {
 
@@ -263,11 +264,10 @@ class ClientController extends Controller
   public function create(Request $request)
   {
 
-    // $this->data['cities'] = Allcity::all();
-    // $this->data['states'] = Allstate::all();
-    // $this->data['countries'] = Allcountry::all();
+
 
     if($request->isMethod('post')) {
+
 
       $rules = [
         'name' => 'required|max:30',
@@ -569,6 +569,12 @@ class ClientController extends Controller
           'completed_step' =>1,
           'created_by'=>Auth::User()->id,
           'copyright'=>$request->input('copyright'),
+
+
+          'width_demo_data'=>$request->input('width_demo_data') == 1 ? 'y' : 'n',
+
+          'release_status'=>$request->input('release_status') == 1 ? 'y' : 'n',
+
           // 'primary_color'=>$request->input('primary_color'),
           // 'secondary_color'=>$request->input('secondary_color'),
           
@@ -626,6 +632,8 @@ class ClientController extends Controller
         }
       }
       catch(\Throwable  $e){ //dd($e->getMessage());
+
+       
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('client.index'));
@@ -931,7 +939,7 @@ class ClientController extends Controller
           else
           {
             if($request->package_option ==3){
-              Session::flash('success',trans('flash.AddedSuccessfully'));
+              Session::flash('success',trans('flash.AddedSuccessfully',['title'=>$this->data['client_per_info']->name]));
               return redirect(Route('client.accessPermission',$client_id));
             }else{
               

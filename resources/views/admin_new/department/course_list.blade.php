@@ -24,7 +24,11 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Courses')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.Courses')}}
+
+        {{$program_name}}
+
+      </h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
 
          <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
@@ -57,6 +61,66 @@
         <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle<?=$i?>" style="">
           <div class="accordion-body">
 
+            <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
+              <tbody>
+                <tr>
+                  <td width="10%" class="text-center" rowspan="2"><b>SI No</b></td>
+                  <td width="15%" class="text-center" rowspan="2"><b>Category Index</b></td>
+                  <td width="15%" class="text-center" rowspan="2"><b>Paper code</b></td>
+                  <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
+                  <td class="text-center" colspan="4"><b>Periods per week</b></td>
+                  <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
+                </tr>
+                <tr>
+                  <td class="text-center"><b>L</b></td>
+                  <td class="text-center"><b>T</b></td>
+                  <td class="text-center"><b>P</b></td>
+                  <td class="text-center"><b>Total</b></td>
+                </tr>
+                @php
+                $t=0;
+                $ct=0;
+
+                @endphp
+
+
+
+
+                @foreach($value as $course)
+                <tr>
+                  <td class="text-center">{{$j}}</td>
+                  <td class="text-center">{{$course->course_type_name}}</td>
+                  <td class="text-center">{{$course->course_code}}</td>
+                  <td class="text-center">{{$course->course_name}}</td>
+                  <td class="text-center">{{$course->l}}</td>
+                  <td class="text-center">{{$course->p}}</td>
+                  <td class="text-center">{{$course->t}}</td>
+                  @php
+                  $t = $t+$course->l+$course->p+$course->t;
+                  $ct = $ct+$course->course_credits;
+                  @endphp
+                  <td class="text-center">{{$course->l+$course->p+$course->t}}</td>
+                  <td class="text-center">{{$course->course_credits}}</td>
+                </tr>
+                <?php $j++ ?>
+                @endforeach
+
+                         
+
+
+
+                <tr>
+                  <td class="text-center"  colspan="7"><b>TOTAL</b></td>
+                  <td class="text-center"><b>{{$t}}</b></td>
+                  <td class="text-center"><b>{{$ct}}</b></td>
+                </tr> 
+              </tbody>
+            </table>
+
+
+
+
+          {{--
           @foreach($value as $course)
             <div class="demo-inline-spacing mt-3">
               <div class="list-group">
@@ -74,9 +138,9 @@
                 </a>
               </div>
             </div>
-            <?php $j++ ?>
+            <?php //$j++ ?>
           @endforeach
-              
+          !--}}  
 
           </div>
         </div>

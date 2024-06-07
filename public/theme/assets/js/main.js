@@ -433,7 +433,7 @@ if (document.getElementById('layout-menu')) {
     initCkeditor('detail');
   }
 
-  $('form').submit(function () {
+  $('form:not(".submit-no-disable")').submit(function () {
     if ($(this).valid()) {
       $(':submit').attr('disabled', 'disabled');
     }
@@ -451,26 +451,58 @@ if (document.getElementById('layout-menu')) {
     return dv.textContent || dv.innerText || "";  
   }
 
+  $.validator.addMethod("ckeditorQuestionOptionRequired", function(value, element) {
+    var valid = true;
+    $('textarea[name="option[]"]').each(function() {
+      var idname = $(this).attr('id');
+      var editor = CKEDITOR.instances[idname];
+      if(typeof editor == 'undefined')
+      {
+        var ckValue = $(this).val();
+        if(ckValue == '') {
+          valid = false;
+        }
+      }
+      else
+      {
+        var ckValue = GetTextFromHtml(editor.getData()).replace(/<[^>]*>/gi, '').trim();
+        if (ckValue.length === 0) {
+          $('#cke_'+idname).addClass('form-control is-invalid');
+          editor.focus();
+          valid = false;
+        } else {
+          $('#cke_'+idname).removeClass('form-control is-invalid');
+          $(element).val(editor.getData());
+        }
+      }
+    });
+    return valid;
+  }, "All options are mandatory.");
+
   $.validator.addMethod("ckrequired", function (value, element) {  
     var idname = $(element).attr('id');  
     var editor = CKEDITOR.instances[idname];  
     var ckValue = GetTextFromHtml(editor.getData()).replace(/<[^>]*>/gi, '').trim();  
     if (ckValue.length === 0) {  
     //if empty or trimmed value then remove extra spacing to current control  
-            $(element).val(ckValue);  
-        } else {  
-    //If not empty then leave the value as it is  
-            $(element).val(editor.getData());  
-        }  
-        return $(element).val().length > 0;  
+      $(element).val(ckValue); 
+      $('#cke_'+idname).addClass('form-control is-invalid');
+      editor.focus();
+    } else {  
+    //If not empty then leave the value as it is 
+      $('#cke_'+idname).removeClass('form-control is-invalid');
+      $(element).val(editor.getData());  
+    }  
+    return $(element).val().length > 0;  
   }, "This field is required");
 
   $(document).on('change', 'select#academic_group_id', function() {
+    $("#exporttemplate").addClass('disablehref');
     var levelSelector = $('select#academic_struct_id');
     var id =$(this).val();
     if(id) 
     {
-      var ajaxUrl = APP_URL+"/academic-structure/level/"+id;
+      var ajaxUrl = APP_ROUTES.accountLevel.replace("id", id);
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -485,9 +517,11 @@ if (document.getElementById('layout-menu')) {
           levelSelector.html(html);
         }
       });
+      $("#exporttemplate").removeClass('disablehref');
     }
     else
     {
+      $("#exporttemplate").addClass('disablehref');
       levelSelector.empty();
     }
   })
@@ -1024,6 +1058,7 @@ function loadDT(table_id, config)
         "Cache-Control": "max-age=300"
       }
     },
+    lengthMenu: [10, 25, 50, 100, 200, 300, 400, 500],
     processing    : true,
     serverSide    : true,
     //stateSave     : true,
@@ -1069,6 +1104,37 @@ function loadDT(table_id, config)
           $(".create-button").addClass('d-none')
         }
       }
+      const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+      });
+    },
+  });
+}
+
+function loadStaticDT(table_id, config)
+{
+  if(typeof config.select === "undefined") config.select = [];
+  if(typeof config.searching === "undefined") config.searching = true;
+  if(typeof config.info === "undefined") config.info = true;
+  if(typeof config.paging === "undefined") config.paging = true;
+  if(typeof config.lengthChange === "undefined") config.lengthChange = true;
+  if(typeof config.scrollY === "undefined") config.scrollY = false;
+  
+  dtTable = $(table_id).dataTable({
+    scrollX       : true,
+    scrollY       : config.scrollY,
+    paging        : config.paging,
+    lengthChange  : config.lengthChange,
+    searchDelay   : 100,
+    searching     : config.searching,        
+    order         : config.order,
+    language      : config.language,
+    columnDefs    : config.columnDefs,
+    select        : config.select,
+    info          : config.info,
+    bDestroy      : true,
+    fnDrawCallback: function (settings) {
       const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
       tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
@@ -1313,7 +1379,7 @@ function loadDateRangePicker()
       $(this).daterangepicker({
         opens: isRtl ? 'left' : 'right',
         "dateLimit": {
-          "day": 14
+          "day": 30
         },
         locale: {
           format: 'DD-M-YYYY',
@@ -1322,7 +1388,21 @@ function loadDateRangePicker()
         ranges: {
           'Last 7 Days': [moment().subtract(6, 'days'), moment()],
           'Last 14 Days': [moment().subtract(13, 'days'), moment()],
-       }
+          'This Month': [moment().startOf('month'), moment().endOf('month')],
+          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+        }
+      }).on('change', function(ev) {
+        $('.card-daterangepickr').block({
+          message: '<div class="spinner-border text-white" role="status"></div>',
+          timeout: 1000,
+          css: {
+            backgroundColor: 'transparent',
+            border: '0'
+          },
+          overlayCSS: {
+            opacity: 0.5
+          }
+        });
       });
     })
   }
@@ -1334,9 +1414,11 @@ function loadTimePicker()
   if(timepicker.length>0)
   {
     timepicker.each(function() {
-      $(this).timepicker({
+      $(this).flatpickr({
+        enableTime: true,
+        noCalendar: true,
         orientation: isRtl ? 'r' : 'l',
-        timeFormat: 'h:i A',
+        dateFormat: "h:i K",
       });
     })
   }
@@ -1393,7 +1475,7 @@ function ajaxError(msg) {
     html += '</div>';
     return html;
   }
-  elseif(typeof msg == 'string')
+  else if(typeof msg == 'string')
   {
     return msg;
   }

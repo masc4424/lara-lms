@@ -70,74 +70,52 @@ class ScheduleExamSetupController extends Controller
 
 	public function index(Request $request)
 	{
-
-
-    if ($request->ajax()) {
+    if ($request->ajax()) 
+    {
       $current_datetime = date('Y-m-d H:i:s');
-
       $exam_schedule = ExamScheduleDetailsModel::join('adm_tran_examination_schedule AS es', 'adm_tran_examination_schedule_details.examination_schedule_id', 'es.examination_schedule_id');
       $exam_schedule = $exam_schedule->join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id');
       $exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
-      
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_examination_configuration as ec','ec.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id');
-
       $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','p.name as program_name','dt.name as degree_type','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id');
-
       $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]); 
-
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
       if($loginrole->show_partial_data == 'y')
       {
         $exam_schedule = $exam_schedule->join('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');
-
         $exam_schedule = $exam_schedule->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id');
-
         $exam_schedule = $exam_schedule->where('aet.teacher_id',Auth::user()->id);
-
       }
-
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
-      
-    
-
-    return DataTables::of($exam_schedule)
-      ->addIndexColumn()
-      ->addColumn('add_exam', function($row){
-
-        $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
-        if($row->is_examination_paper_generate == 'on') {
-          $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
-        }
-        return $btn;
-      })
-
-      ->addColumn('schedule_on', function($row){
+      return DataTables::of($exam_schedule)
+        ->addIndexColumn()
+        ->addColumn('add_exam', function($row){
+          $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+          if($row->is_examination_paper_generate == 'on') {
+            $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+          }
+          return $btn;
+        })
+        ->addColumn('schedule_on', function($row){
           $btn = '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
           return $btn;
         })
-
-      ->addColumn('status', function($row){
-        $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
-        return $btn;
-
-      })
-
-      ->addColumn('action', function($row){
+        ->addColumn('status', function($row){
+          $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+          return $btn;
+        })
+        ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
-                        
-                        
                         $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_details_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                         <div class="dropdown-divider"></div>';
-                        
-                        
-                          $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_details_id.'" data-title="'.$row->name.'" action="'.route("exam_schedule.delete",$row->examination_schedule_details_id).'" method="post">
-                          '.csrf_field().'
-                          <button type="submit" class="dropdown-item text-danger">Delete</button>
-                          </form>';
+                        $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_details_id.'" data-title="'.$row->name.'" action="'.route("exam_schedule.delete",$row->examination_schedule_details_id).'" method="post">
+                        '.csrf_field().'
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>';
                       $btn.= '</div>
                     </div>';
             if($row->exam_id > 0){
@@ -145,41 +123,32 @@ class ScheduleExamSetupController extends Controller
             } else {
               $btn.= '<a href="'.route('schedule_exam_setup.create',[$row->examination_schedule_details_id,'exam']).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-plus"></i></a>';
             }
-            
           return $btn;
         })
-      
-      
-      ->rawColumns(['add_exam','schedule_on','status','action'])
-      ->make(true);
-
+        ->rawColumns(['add_exam','schedule_on','status','action'])
+        ->make(true);
       } else {
+        if(!permissionCheck(['schedule_exam_centre', 'All Permission'])){
+          return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
         $this->data['order'] =  0;
         $this->data['dt_ajax_url'] = route('schedule_exam_setup.getAjax');        
-
         $this->data['count_details'] = ExaminationModel::where('status','on')->select('exam_type',DB::raw('count(exam_type) as count_details'))->groupBy('exam_type')->orderByRaw( "FIELD(exam_type,'e','q','a')")->get();
-
         $this->data['exam_schedule_ajax_url'] = route('exam_setup.schedule_exam');
         $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
-
         $this->data['courses'] = Course::getClientCourse();
-
         return view(view_admin.'.schedule_exam.index',$this->data);
-
       }
 		
 	  }
 
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {
-    if(!permissionCheck(['exam_setup','All Permission'])){
+    if(!permissionCheck(['schedule_exam_centre','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-
     $this->data['exam_data'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->where('ec.examination_schedule_details_id', $examination_schedule_details_id)->first('adm_tran_examination.examination_id');
-   
     if ($request->ajax()) {
-      
       $current_datetime = date('Y-m-d H:i:s');
       $examType = $request->exam_type;
       $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
@@ -255,7 +224,7 @@ class ScheduleExamSetupController extends Controller
 
                 $btn = '';
 
-                $btn = ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+                $btn = ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
                 
                 return $btn;
               })
@@ -697,7 +666,7 @@ class ScheduleExamSetupController extends Controller
       }
       catch(\Throwable  $e){
 
-     
+        dd($e);
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
@@ -1527,6 +1496,8 @@ class ScheduleExamSetupController extends Controller
   /* Assign Teacher to exam */
   public function assignTeacherExam(Request $request,$examination_id)
   {
+
+   
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
     $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
     $this->data['teacher_info'] = AssignExamTeacherModel::getPreExamAssignedUserCount($examination_id);
@@ -3836,7 +3807,7 @@ class ScheduleExamSetupController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+        
 
         
         DB::rollback(); 

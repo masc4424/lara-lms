@@ -15,6 +15,7 @@ $(function () {
         {data: 'term_serial_id', name: 'term_serial_id', width: '13%'},
         {data: 'term_name', name: 'term_name', width: '20%'},
         {data: 'expires_on', name: 'expires_on', width: '15%'},
+        {data: 'semester_type', name: 'semester_type', width: '15%'},
         {data: 'is_admission', name: 'is_admission', width: '25%'},
         {data: 'is_active', name: 'is_active', width: '10%'},
 
@@ -36,7 +37,7 @@ $(function () {
         },
 
         {
-          targets: 4,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_admission'];
             var $status = {
@@ -53,7 +54,7 @@ $(function () {
         },
 
         {
-          targets: 5,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -70,7 +71,7 @@ $(function () {
         },
         
         { 
-          targets: 6, 
+          targets: 7, 
           orderable:  false
         }
       ],
@@ -151,8 +152,35 @@ $(function () {
         }
       });
     }   
-  })
+  });
   
+  $(document).on('click', '.auto-assign-active-course', function() {
+    var id = $(this).data('id'),
+        ajaxUpdateStatusUrl = $(this).data('action');
+    if(id)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateStatusUrl,
+        dataType : "json",
+        data: {id:id},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {

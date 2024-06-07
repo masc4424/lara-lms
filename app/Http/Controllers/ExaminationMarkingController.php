@@ -67,6 +67,8 @@ class ExaminationMarkingController extends Controller
             'ess.full_name AS student_name'
         )
         ->first();
+
+        
         $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
         ->select(
           'ecd.examination_configuration_details_id',
