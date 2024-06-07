@@ -159,7 +159,7 @@ $(function () {
   const fileInput = document.querySelector('.account-file-input'),
     resetFileInput = document.querySelector('.account-image-reset');
 
-  if (accountUserImage) {
+  if (accountUserImage.length>0) {
     const resetImage = accountUserImage.src;
     fileInput.onchange = () => {
       if (fileInput.files[0]) {
