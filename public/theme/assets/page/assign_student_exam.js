@@ -102,6 +102,20 @@ $(function () {
     btnEnableDisable(currentTab);
   });
 
+  $(document).on('click', '#search', function() {
+
+    config2.data = {
+      //term_id : $('#term_id').val(),
+      course_id : $('#course_id').val(),
+      section_id : $('#section_id').val(),
+      //course_type : $('#course_type').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table2, config2);
+  });
+
+
+
   // Change Status
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id');
