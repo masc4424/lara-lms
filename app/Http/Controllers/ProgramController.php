@@ -37,20 +37,28 @@ class ProgramController extends Controller
     if ($request->ajax()) {
       try
       {
-        $programs = ProgramModel::leftJoin('adm_mst_semester_type as em','em.semester_type_id','adm_mst_program.semester_type_id')
-                                
-                                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_program.academic_struct_id')
-                                ->where('adm_mst_program.client_id', '=' , Auth::User()->client_id);
+        $programs = DB::table('adm_mst_program as p1')->leftJoin('adm_mst_semester_type as em','em.semester_type_id','p1.semester_type_id')
+                                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','p1.academic_struct_id')
+                                ->leftJoin('adm_mst_program as p2','p2.program_id','p1.promote_from_id')
+                                ->where('p1.client_id', '=' , Auth::User()->client_id);
                                 if($request->name)
                                 {
-                                  $programs = $programs->where('adm_mst_program.name','like','%'.$request->name.'%');
+                                  $programs = $programs->where('p1.name','like','%'.$request->name.'%');
                                 }
                                 if($request->status!='')
                                 {
-                                  $programs = $programs->where('adm_mst_program.is_active',$request->status);
+                                  $programs = $programs->where('p1.is_active',$request->status);
                                 }
-                                $programs = $programs->select(['adm_mst_program.program_id','adm_mst_program.name', 'as.name as department', 'adm_mst_program.is_active',  'em.name as terms'])
-                                ->groupBy('adm_mst_program.program_id');
+                                $programs = $programs->select(
+                                  [
+                                    'p1.program_id',
+                                    'p1.name',
+                                    'as.name as account_name',
+                                    'p1.is_active',
+                                    'em.name as semester_type',
+                                    'p2.name as promote_from'
+                                  ])
+                                ->groupBy('p1.program_id');
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -120,8 +128,9 @@ class ProgramController extends Controller
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
-        'academic_group_id' => 'required',
-        'academic_struct_id' => 'required'
+        'semester_type_id' => 'required',
+        'academic_struct_id' => 'required',
+        'promote_from_id' => 'required'
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -136,9 +145,9 @@ class ProgramController extends Controller
             'name'        => $request->name,
             'semester_type_id'=>$request->semester_type_id,
             'description' => ($request->description ? $request->description : NULL),
-            'academic_group_id' => $request->academic_group_id,
+            //'academic_group_id' => $request->account_id,
             'academic_struct_id' => $request->academic_struct_id,
-            'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
+            'promote_from_id' => $request->promote_from_id,
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
             'created_by'  => Auth::User()->id
@@ -179,6 +188,12 @@ class ProgramController extends Controller
 
       $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
+      $this->data['semester'] = ProgramModel::getClientProgram();
+
+      $this->data['account'] = AcademicStructModel::get_acccount_structure();
+
+      // dd($this->data['academic_structure']);
+
       
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $formHtml = view(view_admin.'.course_program.form', $this->data)->render();;
@@ -201,8 +216,9 @@ class ProgramController extends Controller
     if($request->isMethod('post')) {
       $rule  =  array(
         'name' => 'required',
-        'academic_group_id' => 'required',
-        'academic_struct_id' => 'required'
+        'semester_type_id' => 'required',
+        'academic_struct_id' => 'required',
+        'promote_from_id' => 'required'
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -218,12 +234,12 @@ class ProgramController extends Controller
             'name'        => $request->name,
             'semester_type_id'=>$request->semester_type_id,
             'description' => ($request->description ? $request->description : NULL),
-            'academic_group_id' => $request->academic_group_id,
+            //'academic_group_id' => $request->account_id,
             'academic_struct_id' => $request->academic_struct_id,
-            'degree_type_id' => ($request->degree_type_id ? $request->degree_type_id : NULL),
+            'promote_from_id' => $request->promote_from_id,
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
-            'updated_by'  => Auth::User()->id
+            'created_by'  => Auth::User()->id
           );
           if($setting->number_of_specialization_course)
           {
@@ -258,6 +274,10 @@ class ProgramController extends Controller
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
       $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+       $this->data['semester'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->whereNotIn('program_id',[$this->data['row']->program_id])->get();
+
+      $this->data['account'] = AcademicStructModel::get_acccount_structure();
 
 
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();

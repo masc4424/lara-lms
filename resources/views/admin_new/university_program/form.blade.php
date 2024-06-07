@@ -16,11 +16,11 @@
   <div class="col-md-6 mb-2">
     <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Department') }} <span class="text-danger">*</span></label>
     <div class="form-group">
-      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
-        <option value="">Select a level</option>
-        @if(isset($row) && $row->academic_struct_id)
-        @foreach($academic_structure as $struct)
-          <option value="{{$struct->academic_struct_id}}" {{($row->academic_struct_id == $struct->academic_struct_id) ? 'selected="selected"' : ''}}>{{$struct->struct_name}}</option>
+      <select id="department_id" name="department_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Department') }}">
+        <option value="">Select {{ __('adminstaticword.Department') }}</option>
+        @if(isset($department))
+        @foreach($department as $value)
+          <option value="{{$value->department_id}}"{{(isset($row) && ($value->department_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$value->department_name}}</option>
         @endforeach
         @endif
       </select>
@@ -29,8 +29,8 @@
   
   <div class="col-md-6">
     <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Code') }}  <span class="text-danger">*</span></label>
-      <input type="text" id="code" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.code') }}" name="code" @if(!empty($row->code)) value="{{$row->code}}" @endif />
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} {{ __('adminstaticword.ID') }} <span class="text-danger">*</span></label>
+      <input type="text" id="code" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Program') }} {{ __('adminstaticword.ID') }}" name="code" @if(!empty($row->code)) value="{{$row->code}}" @endif />
     </div>
   </div>
 
@@ -91,10 +91,10 @@
 
   <div class="col-md-6">
     <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Degree_Type') }} </label>
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Degree') }}  <span class="text-danger">*</span></label>
       <div class="form-group">
-        <select id="degree_type_id" name="degree_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Degree_Type') }}" >
-          <option value="">Select {{ __('adminstaticword.Degree_Type') }}</option>
+        <select id="degree_type_id" name="degree_type_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Degree') }}" >
+          <option value="">Select {{ __('adminstaticword.Degree') }}</option>
           @foreach($degree_types as $value)
           <option value="{{$value->degree_type_id}}" {{(isset($row) && ($value->degree_type_id==$row->degree_type_id)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
           @endforeach
@@ -109,7 +109,15 @@
    <div class="col-md-6">
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Duration') }}  <span class="text-danger">*</span></label>
-      <input type="text" id="duration" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Duration') }}" name="duration" @if(!empty($row->duration)) value="{{$row->duration}}" @endif />
+
+        <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Duration') }}" >
+          <option value="">Select {{ __('adminstaticword.Duration') }}</option>
+          @foreach($duration as $value)
+          <option value="{{$value->program_id}}" {{(isset($row) && ($value->program_id==$row->duration)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+          @endforeach
+        </select>
+
+
     </div>
   </div>
 </div>
