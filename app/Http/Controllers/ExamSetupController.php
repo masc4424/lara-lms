@@ -61,6 +61,8 @@ use App\AcademicStructModel;
 use App\StudentExaminationModel;
 
 
+
+
 class ExamSetupController extends Controller
 {
   
@@ -1247,20 +1249,14 @@ class ExamSetupController extends Controller
   public function assignStudentExam(Request $request,$examination_id)
   {
 
-
-
     //$this->data['batch']=SectionModel::where('is_active','y')->get();
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
-
-
 
     //$course = Course::get();
 
     $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
 
     //dd($this->data['course_list']);
-
-
 
 
     if($request->isMethod('post')) {
@@ -1423,6 +1419,9 @@ class ExamSetupController extends Controller
    
     $this->data['dt_ajax_url'] = route('exam_setup.getSssignStudentExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
+
+    
+    $this->data['section_list'] = SectionModel::getClientSection();
    
     return view(view_admin.'.exam_setup.assign_student_exam',$this->data);
   }
@@ -1484,6 +1483,8 @@ class ExamSetupController extends Controller
 
   public function newSssignStudentExamAjax(Request $request,$examination_id)
   {
+
+
   	if($request->ajax()) {
 
       $questions = new ExaminationModel;
@@ -1503,6 +1504,15 @@ class ExamSetupController extends Controller
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
 
       $questions = $questions->where('u.client_id',Auth::User()->client_id);
+
+      if($request->input('course_id'))
+      {
+        $questions = $questions->where('cst.course_id',$request->input('course_id'));
+      }
+      if($request->input('section_id'))
+      {
+        $questions = $questions->where('cst.section_id',$request->input('section_id'));
+      }
 
       $questions = $questions->whereNull('aes.student_id');
       $questions = $questions->groupBy('u.id');
