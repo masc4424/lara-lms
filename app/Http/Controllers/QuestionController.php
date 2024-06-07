@@ -669,14 +669,7 @@ class QuestionController extends Controller
               break;
 
               case 2:
-                if($is_correct ==1)
-                {
-                  $correct_array[0] ='on';  
-                }
-                else
-                {
-                  $correct_array[$key] = isset($is_correct[$key+1]) ? 'on' : 'off';
-                }
+                $correct_array[$key] = isset($is_correct[$key]) ? 'on' : 'off';
               break;
                 
               default:
@@ -913,7 +906,7 @@ class QuestionController extends Controller
 
 
 
-         $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
+         $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
 
         /* check contain allready exit */
         $paragraph_contain_id = null;
@@ -1044,14 +1037,7 @@ class QuestionController extends Controller
               break;
 
               case 2:
-                if($is_correct ==1)
-                {
-                  $correct_array[0] ='on';  
-                }
-                else
-                {
-                  $correct_array[$key] = isset($is_correct[$key+1]) ? 'on' : 'off';
-                }
+                $correct_array[$key] = isset($is_correct[$key]) ? 'on' : 'off';
                 
               break;
                 
