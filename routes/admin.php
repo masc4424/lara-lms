@@ -197,6 +197,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
         /*User*/
+        Route::any('edit-profile','UserController@edit_profile')->name('user.edit_profile');
         Route::any('my-profile','UserController@my_profile')->name('user.my_profile');
         Route::any('my-security','UserController@my_security')->name('user.my_security');
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
