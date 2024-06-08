@@ -15,7 +15,7 @@
     </div>
     <div class="flex-wrap my-4">
       @if(($row->suppot_user_type !='c'))
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 mb-3">
         <div class="avatar">
           <div class="avatar-initial rounded bg-label-primary">
             <i class="ti ti-stack-2 ti-md"></i>
@@ -27,7 +27,7 @@
         </div>
       </div>
       @endif
-      <div class="d-flex align-items-center gap-2 mt-3">
+      <div class="d-flex align-items-center gap-2">
         <div class="avatar">
           <div class="avatar-initial rounded bg-label-primary">
             <i class="ti ti-briefcase ti-md"></i>

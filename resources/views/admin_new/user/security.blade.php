@@ -35,98 +35,113 @@
 @endif
 
 <div class="row">
-  <div class="col-12">
-    <ul class="nav nav-pills" role="tablist">
-      <li class="nav-item" role="presentation">
-        <a class="nav-link" 
-          href="{{$route_profile}}" 
-          aria-selected="true">
-          <i class="tf-icons ti ti-users ti-xs me-1"></i>
-          {{ __('adminstaticword.Account') }}
-        </a>
-      </li>
-      @if(isset($course_details))
-      <li class="nav-item me-2" role="presentation">
-        <a class="nav-link" 
-          href="{{$course_details}}" 
-          aria-selected="true" 
-          tabindex="-1">
-          <i class="tf-icons ti ti-book ti-xs me-1"></i>
-          {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}
-        </a>
-      </li>
-      @endif
-      <li class="nav-item" role="presentation">
-        <a class="nav-link active" 
-          href="javascript:void(0);" 
-          aria-selected="true" 
-          tabindex="-1">
-          <i class="tf-icons ti ti-lock ti-xs me-1"></i>
-          {{ __('adminstaticword.Security') }}
-        </a>
-      </li>
-    </ul>
+  <!-- User-detail Sidebar -->
+  <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
+    {!! $profile_leftbar !!}
   </div>
-</div>
+  <!--/ User Sidebar -->
 
-<div class="row">
-  <div class="col-12">
-    <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
-      {{ csrf_field() }}
-      <div class="card mt-3">
-        <div class="card-body">
-          <div class="col-12">
-            <h6 class="mt-2 mb-4">Change Password</h6>
-            <hr class="mt-2" />
-          </div>
-          <div class="row">
-            <div class="mb-3 col-md-6 form-password-toggle">
-              <label class="form-label" for="newPassword">New Password</label>
-              <div class="form-group">
-                <div class="input-group input-group-merge">
-                  <input
-                    class="form-control"
-                    type="password"
-                    id="newPassword"
-                    name="new_password"
-                    placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" />
-                  <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mb-3 col-md-6 form-password-toggle">
-              <label class="form-label" for="confirmPassword">Confirm New Password</label>
-              <div class="form-group">
-                <div class="input-group input-group-merge">
-                  <input
-                    class="form-control"
-                    type="password"
-                    name="confirm_password"
-                    id="confirmPassword"
-                    placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" />
-                  <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
-                </div>
-              </div>
-            </div>
-            <div class="col-12 mb-4">
-              <h6>Password Requirements:</h6>
-              <ul class="ps-3 mb-0">
-                <li class="mb-1">Minimum 8 characters long - the more, the better</li>
-                <li class="mb-1">At least one lowercase character</li>
-                <li>At least one number, symbol, or whitespace character</li>
-              </ul>
-            </div>
-            <div>
-              <button type="submit" class="btn btn-primary me-2">Save changes</button>
-              <button type="reset" class="btn btn-label-secondary">Cancel</button>
-            </div>
-          </div>
-        </div>
+  <!-- User Content -->
+  <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
+    <div class="row">
+      <div class="col-12">
+        <ul class="nav nav-pills" role="tablist">
+          <li class="nav-item" role="presentation">
+            <a class="nav-link" 
+              href="{{$route_profile}}" 
+              aria-selected="true">
+              <i class="tf-icons ti ti-users ti-xs me-1"></i>
+              {{ __('adminstaticword.Account') }}
+            </a>
+          </li>
+          @if(isset($course_details))
+          <li class="nav-item me-2" role="presentation">
+            <a class="nav-link" 
+              href="{{$course_details}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti ti-book ti-xs me-1"></i>
+              {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}
+            </a>
+          </li>
+          @endif
+          <li class="nav-item" role="presentation">
+            <a class="nav-link active" 
+              href="javascript:void(0);" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti ti-lock ti-xs me-1"></i>
+              {{ __('adminstaticword.Security') }}
+            </a>
+          </li>
+        </ul>
       </div>
-    </form>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <form id="validation-form-1" class="g-3" method="post" enctype="multipart/form-data">
+          {{ csrf_field() }}
+          <div class="card mt-3">
+            <div class="card-body">
+              <div class="col-12">
+                <h6 class="mt-2 mb-4">Change Password</h6>
+                <hr class="mt-2" />
+              </div>
+              <div class="row">
+                <div class="mb-3 col-md-6 form-password-toggle">
+                  <label class="form-label" for="newPassword">New Password</label>
+                  <div class="form-group">
+                    <div class="input-group input-group-merge">
+                      <input
+                        class="form-control"
+                        type="password"
+                        id="newPassword"
+                        name="new_password"
+                        placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" />
+                      <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-3 col-md-6 form-password-toggle">
+                  <label class="form-label" for="confirmPassword">Confirm New Password</label>
+                  <div class="form-group">
+                    <div class="input-group input-group-merge">
+                      <input
+                        class="form-control"
+                        type="password"
+                        name="confirm_password"
+                        id="confirmPassword"
+                        placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" />
+                      <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 mb-4">
+                  <h6>Password Requirements:</h6>
+                  <ul class="ps-3 mb-0">
+                    <li class="mb-1">Minimum 8 characters long - the more, the better</li>
+                    <li class="mb-1">At least one lowercase character</li>
+                    <li>At least one number, symbol, or whitespace character</li>
+                  </ul>
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-primary me-2">Save changes</button>
+                  <button type="reset" class="btn btn-label-secondary">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
+  <!--/ User Content -->
 </div>
+
+
+
+
 @endsection
 
 @section('scripts')
