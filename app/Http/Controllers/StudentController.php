@@ -656,163 +656,39 @@ class StudentController extends Controller
      */
     public function profile(Request $request, $id)
     {
-      if($request->isMethod('post')) {
-        $user = User::where('id', $id)->first();
-        $data = [
-          'fname' => 'required',
-          'lname' => 'required',
-          'email'=>'required',
-          'mobile' => 'required|regex:/[0-9]{9}/',
-          'dob'=>'required'
-        ];
-        $validator = Validator::make($request->all(),$data, []);
-
-        if($validator->fails()) {
-          return back()->withErrors($validator)->withInput();
-        }
-        DB::beginTransaction();
-        try {
-          $input = $request->all();
-          $insertData['fname'] = $request->fname;
-          $insertData['mname'] = $request->middle_name;
-          $insertData['lname'] = $request->lname;
-
-          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
-
-          $insertData['email'] = $request->email;
-          $insertData['mobile'] = $request->mobile;
-          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-          $insertData['gender_id'] = $request->gender;
-
-          $insertData['address'] = $request->address;
-          $insertData['country_id'] = $request->country_id;
-          $insertData['state_id'] = $request->state_id;
-          $insertData['city_id'] = $request->city_id;
-          $insertData['pin_code'] = $request->pin_code;
-          
-          $insertData['raddress'] = $request->raddress;
-          $insertData['rcountry_id'] = $request->rcountry_id;
-          $insertData['rstate_id'] = $request->rstate_id;
-          $insertData['rcity_id'] = $request->rcity_id;
-          $insertData['rpin_code'] = $request->rpin_code;
-          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
-          $insertData['client_id'] = Auth::user()->client_id;
-          //$insertData['status'] = isset($request->status) ? 1 : 0;
-          //$insertData['verified'] = isset($request->verified) ? 1 : 0;
-          $insertData['detail'] = $request->detail;
-          $isUpdate = $user->where('id',$id)->update($insertData);
-          $insertId = $id;
-          $role_array = $request->input('role');
-          ModelHasRolesModel::where('model_id',$insertId)->where('role_id','!=',$user->role)->delete();
-          if($request->input('role'))
-          {
-            foreach ($role_array as $key => $value) {
-              /*Assign role*/
-              ModelHasRolesModel::insert(['role_id'=>$value,'model_type'=>'App\User','model_id'=>$insertId]);
-            }
-          }
-
-          if($request->file('user_img')) {
-            $file = $request->file('user_img');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/profile_img/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($user->user_img)){
-              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-              }
-            }
-            //Update DB Data
-            $update_data = array(
-              'user_img' => $filename,
-              'updated_by' => Auth::user()->id
-            );
-            //Update Query
-            $user->where('id',$id)->update($update_data);
-          }
-          $program_students = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->get();
-          if($request->university_program_id != $request->hidden_university_program_id)
-          {
-            ProgramStudentModel::where('university_program_id',$request->hidden_university_program_id)->where('user_id',$id)->delete();
-            $subinput = array(
-            'university_program_id'  => $request->university_program_id,
-            'user_id'     => $id,
-            'roll_no'=>$request->roll_no,
-            'client_id'   => Auth::User()->client_id,
-            'is_active'   => 'y',
-            'created_by'  => Auth::User()->id
-            );
-            ProgramStudentModel::insert($subinput);
-            $activeSessionid = SessionModel::where('is_active_admission_session','y')->first()->session_id;
-            //CourseStudentModel::where()->where()->delete();
-            if($request->hidden_university_program_id)
-            {
-              CourseStudentModel::deleteStudentCourse($id,$request->hidden_university_program_id,$activeSessionid);
-            }
-            CourseStudentModel::insertStudentCourse($id,$request->university_program_id,$activeSessionid);
-          }
-          else
-          {
-            ProgramStudentModel::where('university_program_id',$request->hidden_university_program_id)->where('user_id',$id)->update(['roll_no'=>$request->roll_no]);
-          }
-          if($isUpdate)
-          {
-            DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
-            return redirect()->route('student.profile', $id);
-            // Session::flash('success', trans('flash.AddedSuccessfully'));
-            // return redirect()->route('student.assigned_program',$id);
-          }
-          else
-          {
-            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-            DB::rollback();
-            return back()->withInput();
-          }
-
-        }
-        catch(Exception $e) {
-        
-          DB::rollback(); 
-          return back();
-        }
-      } else {
-        $this->data['cities'] = City::all();
-        $this->data['states'] = State::all();
-        $this->data['countries'] = Country::all();
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
-        $this->data['programs'] = UniversityProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
-        $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
-        $this->data['row'] = $this->data['user'] = User::findorfail($id);
-        $this->data['user_roles'] = array();
-        $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
-        if($user_role)
-        {
-          $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
-        }        
-        $this->data['title'] = $this->data['row']->full_name;
-        $this->data['parent_title'] = __('adminstaticword.Student');
-        $this->data['route_list'] = route('student.index');
-        $this->data['route_delete'] = route('student.delete', $id);
-        $this->data['route_security'] = route('student.security', $id);
-        $this->data['course_details'] = route('student.course_details', $id);
-        $this->data['is_student'] = true;
-        $this->data['required_role'] = false;
-        $this->data['is_teacher'] = true;
-        $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
-        $this->data['account_role_url'] = route('user.assignNewRole', $id);
-        $this->data['gender_list'] = GenderModel::getClientGender();
-        return view(view_admin.'.user.profile',$this->data);
-        //return view('admin.student.edit',$this->data);
-      }
-
+      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+            ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+            ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+            ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+            ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->where('users.id',$id)
+            ->where('ps.is_active','y'); 
+      $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                    ->first();
+      $this->data['row'] = $user; 
+      $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                ->pluck('cr.role_name');
+      $this->data['roles'] = 'N/A';
+      if($account_role) {
+        $this->data['roles'] = implode(', ', $account_role->toArray());
+      }    
+      $this->data['title'] = $this->data['row']->full_name;
+      $this->data['parent_title'] = __('adminstaticword.Student');
+      $this->data['route_list'] = route('student.index');
+      $this->data['route_edit'] = route('student.edit', $id);
+      $this->data['route_delete'] = route('student.delete', $id);
+      $this->data['route_security'] = route('student.security', $id);
+      $this->data['course_details'] = route('student.course_details', $id);
+      $this->data['is_student'] = true;
+      $this->data['required_role'] = false;
+      $this->data['is_teacher'] = true;
+      $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
+      $this->data['account_role_url'] = route('user.assignNewRole', $id);
+      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+      return view(view_admin.'.user.profile',$this->data);
     }
 
     /**
@@ -860,14 +736,34 @@ class StudentController extends Controller
           return back();
         }
       } else {
-        $this->data['row'] = User::findorfail($id);
+        $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+            ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+            ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+            ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+            ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->where('users.id',$id)
+            ->where('ps.is_active','y');  
+            $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                          ->first();
+        $this->data['row'] = $user; 
+        $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                  ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                  ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                  ->pluck('cr.role_name');
+        $this->data['roles'] = 'N/A';
+        if($account_role) {
+          $this->data['roles'] = implode(', ', $account_role->toArray());
+        } 
         $this->data['title'] = $this->data['row']->full_name;
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
+        $this->data['route_edit'] = route('student.edit', $id);
         $this->data['route_profile'] = route('student.profile', $id);
         $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
         return view(view_admin.'.user.security',$this->data);
       }
     }
@@ -1113,18 +1009,35 @@ class StudentController extends Controller
 
         }
 
-
-
-
-        $this->data['row'] = User::findorfail($id);
+        $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+            ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+            ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+            ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+            ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->where('users.id',$id)
+            ->where('ps.is_active','y');  
+            $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                          ->first();
+        $this->data['row'] = $user; 
+        $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                  ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                  ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                  ->pluck('cr.role_name');
+        $this->data['roles'] = 'N/A';
+        if($account_role) {
+          $this->data['roles'] = implode(', ', $account_role->toArray());
+        }
         $this->data['title'] = $this->data['row']->full_name;
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
+        $this->data['route_edit'] = route('student.edit', $id);
         $this->data['route_profile'] = route('student.profile', $id);
         $this->data['course_details'] = route('student.course_details', $id);
         $this->data['route_security'] = route('student.security', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
         return view(view_admin.'.user.course_details',$this->data);
       
     }
