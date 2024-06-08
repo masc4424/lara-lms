@@ -195,6 +195,7 @@ class OnlineExaminationController extends Controller
         'exam_id'           =>  $exam_session['examination_id'],
         'profile_image'     =>  $profile_image
       ];
+      dd($post_data);
       //$response = Http::post($proctoring_api_url,$post_data);
       //$response_object = json_decode($response->getBody()->getContents());
     }
