@@ -122,7 +122,7 @@
                                   @endphp
                                 @endif
                                 
-                                <div class="form-check custom-option custom-option-basic me-2 {{$checked}}">
+                                <div class="form-check custom-option custom-option-basic me-2 mb-2 {{$checked}}">
                                   <label class="form-check-label custom-option-content" for="switchAccount{{$j}}" style="padding: 0.2em;padding-left: 2.77em;padding-right: 1em;">
                                     <input name="customRadioTemp" class="form-check-input switch_account" type="radio" value="" id="switchAccount{{$j}}" data-role="{{$role['role_id']}}" data-struct_id="{{$account[$i]['academic_struct_id']}}" data-group_id="{{$account[$i]['academic_group_id']}}" {{$checked}}>
                                     <span class="custom-option-header">
