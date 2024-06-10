@@ -25,6 +25,7 @@ onlineExam = new function() {
     examTimerContainer:$("#exam_timer_container"),
     examTimer: $('#exam_timer'),
     pauseTime: $('#pause_time'),
+    leaveTime: $('#leave_exam'),
     qtnWrapper: $('.question-wrapper'),
     qtnGroupTab:$('a[data-toggle="tab"]'),
     qtnOverviewSection: $('.exam-question-overview-section'),
@@ -756,6 +757,13 @@ onlineExam.htmlElement.pauseTime.on('click',function() {
       }
     }
   })
+})
+
+//leaveExam
+onlineExam.htmlElement.leaveTime.on('click',function() { 
+  sessionStorage.setItem("isExamStart", "n");
+  window.location.href = onlineExam.examRoute;
+
 })
 
 //Submit Section

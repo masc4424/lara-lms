@@ -192,7 +192,7 @@ $met = App\Setting::first();
               <!-- /Login card -->
 
               <div class="d-flex mt-5 justify-content-center log-app-icon">
-                <img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" />
+                <a href="https://play.google.com/store/apps/details?id=com.app.arivoolms&pli=1"><img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" /></a>
                 <img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/>
               </div>
 
