@@ -186,7 +186,6 @@ class OnlineExaminationController extends Controller
       {
         $profile_image = Avatar::create(Auth::user()->fname)->toBase64();
       }
-      //Need to receive from AI Team
       $proctoring_api_url = 'https://ai-proctoring.arivoo.in/validate_user'; // Example
       $post_data = [
         'app_client_id'     =>  (string)$client->id,
