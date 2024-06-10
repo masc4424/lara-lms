@@ -418,6 +418,8 @@ $(function () {
 
     var child_id_val = 'label_'+row+'_'+child;
 
+    var urlLike = $(this).attr('next-url');
+
 
     /*Empty child label option*/
 
@@ -432,7 +434,7 @@ $(function () {
       /*fource brack*/
     }
    
-    var urlLike = "{{route('ajax.getCourseStructChildOpt')}}";
+    //var urlLike = "{{route('ajax.getCourseStructChildOpt')}}";alert(urlLike);
     $.ajax({
       headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

@@ -31,14 +31,13 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
 <script src="{{ url('js/tinymce.min.js')}}"></script>
 <script src="{{ url('js/protip.js') }}"></script> <!-- protip js -->
 <script src="{{ url('js/select2.min.js') }}"></script> <!-- select2 -->
-<script src="{{ URL::asset('js/pace.min.js') }}"></script>
 <script src="{{ url('js/custom-js.js')}}"></script>
 
 <script src="{{ asset('js/share.js') }}"></script>
 
 <script src='https://www.google.com/recaptcha/api.js'></script>
 <script src="{{ url('js/sweetalert2@9.js')}}"></script>
-
+<script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
 
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gsetting->google_ana }}"></script>
 
