@@ -1162,7 +1162,12 @@ return [
     'all_assign_courses_are_active' => 'All assign courses are active.',
     'teacher_specific_content' => 'Teacher Specific Content',
 
-    'Promote' => 'Promote'
+    'Promote' => 'Promote',
+    'Proctoring' => 'Proctoring',
+    'Response' => 'Response',
+    'Need_to_process' => 'Need to process',
+    'is_proctoring_exam' => 'Is proctoring exam'
+    
  
 
 
