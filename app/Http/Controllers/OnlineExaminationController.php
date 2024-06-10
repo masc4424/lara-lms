@@ -172,7 +172,7 @@ class OnlineExaminationController extends Controller
     if(empty($examination_questions)) {
       return redirect()->route($this->route_exam);
     }
-    if(Auth::user()->user_type == 's' && $exam_session['is_proctoring_exam'] == 'y') {
+    if(Auth::user()->user_type) {
       $client = Client::find(2);
       $user_image = NULL;
       if(!empty($user_image) && file_exists(AWS_PATH.'/profile_img/'.$user_image))
@@ -187,17 +187,15 @@ class OnlineExaminationController extends Controller
         $profile_image = Avatar::create(Auth::user()->fname)->toBase64();
       }
       //Need to receive from AI Team
-      $proctoring_api_url = 'https://ai-proctoring.arivoo.in/api/student_details'; // Example
+      $proctoring_api_url = 'https://ai-proctoring.arivoo.in/validate_user'; // Example
       $post_data = [
-        'app_client_id'     =>  $client->id,
-        'app_client_secret' =>  $client->secret,
-        'user_id'           =>  $student_id,
-        'exam_id'           =>  $exam_session['examination_id'],
-        'profile_image'     =>  $profile_image
+        'app_client_id'     =>  (string)$client->id,
+        'app_client_secret' =>  (string)$client->secret,
+        'user_id'           =>  (string)$student_id,
+        'exam_id'           =>  (string)$exam_session['examination_id'],
+        'base64_img'        =>  $profile_image
       ];
-      dd($post_data);
-      //$response = Http::post($proctoring_api_url,$post_data);
-      //$response_object = json_decode($response->getBody()->getContents());
+      $response = Http::sendRawData($proctoring_api_url,$post_data);
     }
 
     $all_question_one_file_upload = AssignExamStudentModel::where('examination_id', '=', $exam_session['examination_id'])->where('student_id', '=', $student_id)->first(['all_question_one_file_upload'])->all_question_one_file_upload;
@@ -350,7 +348,10 @@ class OnlineExaminationController extends Controller
       'total_questions' => $total_questions, 
       'duration' => $duration_in_minutes.':'.$duration_in_seconds, 
       'is_paused' => $current_exam->is_paused, 
-      'time_elapsed' => $current_exam->time_elapsed
+      'time_elapsed' => $current_exam->time_elapsed,
+      'route_exam'   => route($this->route_exam),
+      'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
+      'is_proctoring_exam' => $current_exam->is_proctoring_exam
     ]);
     return redirect()->route('myexams.start');
   }
@@ -393,7 +394,10 @@ class OnlineExaminationController extends Controller
       'total_questions' => $total_questions, 
       'duration' => $duration_in_minutes.':'.$duration_in_seconds, 
       'is_paused' => $current_exam->is_paused, 
-      'time_elapsed' => $current_exam->time_elapsed
+      'time_elapsed' => $current_exam->time_elapsed,
+      'route_exam'   => route($this->route_exam),
+      'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
+      'is_proctoring_exam' => $current_exam->is_proctoring_exam
     ]);
     StudentExaminationModel::init_student_exam($student_id,$examination_id);
     return redirect()->route('myexams.start');
@@ -476,12 +480,28 @@ class OnlineExaminationController extends Controller
     }
   }
 
+  public function proctoring_feedback(Request $request)
+  {
+    $exam_session = Session::get('exam_session');
+    $student_id = Auth::user()->id;
+    $examination_id = $exam_session['examination_id'];
+    $proctoring_feedback = DB::select("call proctoring_feedback($student_id,$examination_id)");
+    $data['response_message'] = $proctoring_feedback[0]->respone_value;
+    return Response::json($data);
+  }
+
   public function end_exam()
   {
     $current_datetime = date('Y-m-d H:i:s');
     $exam_session = Session::get('exam_session');
     $examination_id = $exam_session['examination_id'];
     $assign_exam_student_id = $exam_session['assign_exam_student_id'];
+
+    if(Auth::user()->user_type) {
+      //Need to receive from AI Team
+      $proctoring_api_url = 'https://ai-proctoring.arivoo.in/examStatusStop'; // Example
+      $response = Http::get($proctoring_api_url);
+    }
     AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['end_at'=>$current_datetime]);
     $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)->first(['result_publish_type'])->result_publish_type;
     if($result_publish_type == 'i') {
@@ -541,10 +561,4 @@ class OnlineExaminationController extends Controller
 		AssignExamStudentModel::insert($assign_exam_data);
 		return true;
 	}
-
-  public function proctoring_feedback(Request $request)
-  {
-    $feedback = DB::select("call proctoring_feedback(263,1)");
-    dd($feedback);
-  }
 }
