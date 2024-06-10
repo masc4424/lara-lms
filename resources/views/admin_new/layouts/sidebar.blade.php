@@ -281,7 +281,7 @@
 
   <!-- User -->
   @if(permissionCheck(['question.index','library','exam_template','exam_setup','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -312,27 +312,27 @@
       @endif
 
       
-      <li class="menu-item {{ Nav::hasSegment(['proctoring'], 1, 'active open') }}">
+      <li class="menu-item {{ Nav::hasSegment(['proctoring_list','proctoring_action_value','proctoring_response_value'], 1, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">{{ __('adminstaticword.Proctoring') }} {{ __('adminstaticword.Exam') }}</div>
         </a>
         <ul class="menu-sub">
-         {{-- @if(permissionCheck(['exam_schedule','All Permission'])) !--}}
-          <li class="menu-item {{ Nav::hasSegment('proctoring') }}">
+         {{-- @if(permissionCheck(['proctoring_list','All Permission'])) !--}}
+          <li class="menu-item {{ Nav::hasSegment('proctoring_list') }}">
             <a href="{{route('proctoring')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.list') }}">{{ __('adminstaticword.list') }}</div>
             </a>
           </li>
           {{-- @endif !--}}
           {{-- @if(permissionCheck(['venue_list','All Permission'])) !--}}
-          <li class="menu-item {{ Nav::hasSegment('venue') }}">
+          <li class="menu-item {{ Nav::hasSegment('proctoring_action_value') }}">
             <a href="{{route('proctoring.proctoring_action_value')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Action') }} {{ __('adminstaticword.Value') }}">{{ __('adminstaticword.Action') }} {{ __('adminstaticword.Value') }}</div>
             </a>
           </li>
          {{--   @endif !--}}
          {{--   @if(permissionCheck(['venue_list','All Permission'])) !--}}
-          <li class="menu-item {{ Nav::hasSegment('exam_venue') }}">
+          <li class="menu-item {{ Nav::hasSegment('proctoring_response_value') }}">
             <a href="{{route('proctoring.proctoring_response_value')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Response') }} {{ __('adminstaticword.Value') }}">{{ __('adminstaticword.Response') }} {{ __('adminstaticword.Value') }} </div>
             </a>
