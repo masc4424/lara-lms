@@ -174,7 +174,7 @@ class OnlineExaminationController extends Controller
     }
     if(Auth::user()->user_type) {
       $client = Client::find(2);
-      $user_image = NULL;
+      $user_image = Auth::User()->user_img;
       if(!empty($user_image) && file_exists(AWS_PATH.'/profile_img/'.$user_image))
       {
         $path = AWS_PATH.'/profile_img/'.$user_image;
