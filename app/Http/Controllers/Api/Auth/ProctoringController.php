@@ -55,10 +55,11 @@ class ProctoringController extends BaseController
 							'client_id'							=>	$user->client_id
 						];
 						$api_response_id = DB::table('proc_tran_api_response')->insertGetId($input_data);
+						DB::select("call proctoring_response_opt($request->user_id,$request->exam_id)");
 						return $this->sendResponse('','', 'array');
 					}
 					catch(\Swift_TransportException $e){
-						return $this->sendError('API fields issue', 400);
+						return $this->sendError('Procedure call failed', 400);
 					}
 				}
 				else
