@@ -638,6 +638,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
         });
 
+
+        Route::prefix('student-registration')->group(function (){
+            Route::any('/','StudentRegistrationController@index')->name('student-registration.index');
+            Route::any('/register-student','StudentRegistrationController@registerStudent')->name('student-registration.register_student');
+            Route::any('/temp-student-registration','StudentRegistrationController@tempStudentRegistration')->name('student-registration.temp_student_registration');
+        });
+
         Route::prefix('course-mgt')->group(function (){
             Route::any('/','CourseController@index')->name('course.index');
             Route::any('/choose-term','CourseController@chooseTerm')->name('course.choose_term');
@@ -716,6 +723,15 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/destroy/{id}','CourseController@destroy')->name('course.destroy');
             Route::post('/change-status','CourseController@change_status')->name('course.change_status');
             Route::get('/get-courses/{term_id}','CourseController@getcoursesbyterm')->name('coursesbyterm');
+
+
+
+
+            Route::prefix('assign-students-new-course')->group(function (){
+                Route::any('/{id}','CourseController@assignStudentNewCourse')->name('course.assignStudentNewCourse');
+            });
+
+
         });
 
         /* Course Structure */
