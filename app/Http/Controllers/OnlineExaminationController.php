@@ -541,4 +541,10 @@ class OnlineExaminationController extends Controller
 		AssignExamStudentModel::insert($assign_exam_data);
 		return true;
 	}
+
+  public function proctoring_feedback(Request $request)
+  {
+    $feedback = DB::select("call proctoring_feedback(263,1)");
+    dd($feedback);
+  }
 }
