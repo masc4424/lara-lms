@@ -1163,8 +1163,16 @@ return [
     'teacher_specific_content' => 'Teacher Specific Content',
 
     'Promote' => 'Promote',
+
     'Progress' => 'Progress',
     'Administrator' => 'Administrator',
+
+    'Proctoring' => 'Proctoring',
+    'Response' => 'Response',
+    'Need_to_process' => 'Need to process',
+    'is_proctoring_exam' => 'Is proctoring exam'
+    
+
  
 
 

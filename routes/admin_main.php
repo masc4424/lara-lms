@@ -300,3 +300,7 @@ use App\Course;
 
         Route::get('rejected/courses', 'CourseReviewController@rejected')->name('courses.reject');
         Route::get('rejected/view/{id}', 'CourseReviewController@rejectedview')->name('courses.view');
+
+        // Route::prefix('settings')->group(function (){
+        //     Route::get('/', 'ClientSettingsValueController@index')->name('settings.index');
+        // });
