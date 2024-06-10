@@ -132,7 +132,7 @@ $(function () {
     }   
   })
 
-        url: ajaxUpdateStatusUrl,
+/*
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id'),
         status = $(this).data('inverse-status'),
@@ -161,8 +161,7 @@ $(function () {
       });
     }   
   })
-
-        url: ajaxUpdateStatusUrl,
+*/
 
   $(document).on('click', '.change-admission', function() {
     var id = $(this).data('id'),
@@ -310,7 +309,7 @@ $(function () {
   });
 
   // Get Form
-  $(document).on('click', '.form-open', function() {
+  $(document).on('click', '.response-form-open', function() {
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
     $.ajax({
