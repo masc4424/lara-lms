@@ -513,6 +513,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::post('/pause-exam', 'OnlineExaminationController@pause_exam')->name('myexams.pauseexam');
     Route::post('/mark-review', 'OnlineExaminationController@mark_review')->name('myexams.markreview');
     Route::post('/upload-answer-file', 'OnlineExaminationController@save_answer_file')->name('myexams.upload_answer_file');
+    Route::get('/get-proctoring-feedback','OnlineExaminationController@proctoring_feedback')->name('myexams.proctoring_feedback');
     Route::get('/end-exam', 'OnlineExaminationController@end_exam')->name('myexams.end');
 
     Route::any('/evaluation-marking/{id}','ExaminationMarkingController@evaluation_marking')->name('examination.evaluation_marking');
