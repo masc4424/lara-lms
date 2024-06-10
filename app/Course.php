@@ -82,11 +82,13 @@ class Course extends Model
 
     public Static function getInfo($id=null)
     {
-        $result =  Course::where('is_active','y')->where('client_id',Auth::User()->client_id);
+
+        $result =  Course::join('adm_trn_term as t','t.term_id','courses.term_id')->where('courses.is_active','y')->where('courses.client_id',Auth::User()->client_id)->where('t.is_active','y');
+
         if($id != null)
         {
-          $result = $result->where('id',$id);  
-          $result = $result->select('id as id','title')->first(); 
+          $result = $result->where('courses.id',$id);  
+          $result = $result->select('courses.id as id','courses.title')->first(); 
         }
         else
         {
