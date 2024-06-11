@@ -7,6 +7,7 @@ onlineExam = new function() {
   this.examId = $('#exam_panel').data('exam-id'),
   this.examConfig = $('#exam_panel').data('exam-type'),
   this.examPaused = $('#exam_panel').data('paused'),
+  this.examProctoring = 'y',
   this.examRoute = $('#exam_panel').data('exam-route'),
   this.isNavigation = $('#exam_panel').data('qnavigation'),
   this.qtnCurrent = '';
@@ -24,6 +25,7 @@ onlineExam = new function() {
     examTimerContainer:$("#exam_timer_container"),
     examTimer: $('#exam_timer'),
     pauseTime: $('#pause_time'),
+    leaveTime: $('#leave_exam'),
     qtnWrapper: $('.question-wrapper'),
     qtnGroupTab:$('a[data-toggle="tab"]'),
     qtnOverviewSection: $('.exam-question-overview-section'),
@@ -97,10 +99,12 @@ onlineExam = new function() {
       onlineExam.startTimer();
       onlineExam.startSectionalTimer();
       onlineExam.checkVisitedQuestion();
+      onlineExam.examProctoring();
     }
     else {
       onlineExam.startTimer();
       onlineExam.checkVisitedQuestion();
+      onlineExam.examProctoring();
     }
   }
 
@@ -538,38 +542,54 @@ onlineExam = new function() {
 
   this.examProcess = function (){
     $.ajax({
-        url: APP_URL+'/end-exam',
+      url: APP_URL+'/end-exam',
+      headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+      type: 'GET',
+      dataType: 'JSON',
+      success: function (data) {
+        if(data.publish_type == "ba"){
+            Swal.fire({
+              title: 'Success!',text: data.message, icon: 'success',showCancelButton: false,confirmButtonText: 'Back',cancelButtonText: 'No'
+            }).then((result) => {
+              /* Read more about isConfirmed, isDenied below */
+              if (result.isConfirmed) {
+                window.location.href = data.redirect_url;
+              }
+            })
+
+            var timeleft = 10;
+            var redirectTimer = setInterval(function(){
+              if(timeleft <= 0){
+                clearInterval(redirectTimer);
+                window.location.href = data.redirect_url;
+              }
+              timeleft -= 1;
+            }, 1000);
+
+            
+        } else {
+          window.location.href = data.redirect_url;
+        }
+      }
+    })
+  }
+
+  this.examProctoring = function () {
+    onlineExam.interval = setInterval(function() {
+      $.ajax({
+        url: APP_URL+'/get-proctoring-feedback',
         headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
         type: 'GET',
         dataType: 'JSON',
         success: function (data) {
-          if(data.publish_type == "ba"){
-              Swal.fire({
-                title: 'Success!',text: data.message, icon: 'success',showCancelButton: false,confirmButtonText: 'Back',cancelButtonText: 'No'
-              }).then((result) => {
-                /* Read more about isConfirmed, isDenied below */
-                if (result.isConfirmed) {
-                  window.location.href = data.redirect_url;
-                }
-              })
-
-              var timeleft = 10;
-              var redirectTimer = setInterval(function(){
-                if(timeleft <= 0){
-                  clearInterval(redirectTimer);
-                  window.location.href = data.redirect_url;
-                }
-                timeleft -= 1;
-              }, 1000);
-
-              
-          } else {
-            window.location.href = data.redirect_url;
+          if(data.response_message)
+          {
+            toastr.error(data.response_message);
           }
         }
       })
+    }, 5000);
   }
-
 
 }
 
@@ -737,6 +757,13 @@ onlineExam.htmlElement.pauseTime.on('click',function() {
       }
     }
   })
+})
+
+//leaveExam
+onlineExam.htmlElement.leaveTime.on('click',function() { 
+  sessionStorage.setItem("isExamStart", "n");
+  window.location.href = onlineExam.examRoute;
+
 })
 
 //Submit Section

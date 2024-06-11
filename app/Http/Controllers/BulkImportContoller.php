@@ -778,7 +778,7 @@ class BulkImportContoller extends Controller
       "file_name"=>$uploaded_file_name,
       "status"=>$status,
       "academic_group_id"=>Auth::User()->academic_group_id,
-      "academic_struct_id"=>Auth::User()->last_login_auth_struct,
+      "academic_struct_id"=>Auth::User()->last_login_auth_struct ? Auth::User()->last_login_auth_struct :Auth::User()->academic_struct_id,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);

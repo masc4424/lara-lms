@@ -73,6 +73,12 @@ Route::prefix('arivoo')->group(function (){
 
 });
 
+Route::prefix('arivoo-ai')->group(function () {
+	Route::post('proctoringResponse', 'Api\Auth\ProctoringController@proctoringResponse');
+});
+
+
+
 
 
 
