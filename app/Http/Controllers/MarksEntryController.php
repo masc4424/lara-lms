@@ -118,7 +118,7 @@ class MarksEntryController extends Controller
       $sql = 'SELECT t1.*, t2.* FROM  (
 
     SELECT
-        adm_tran_exam_schedule_foil123.exam_schedule_foil_id,
+        adm_tran_exam_schedule_foil.exam_schedule_foil_id,
         v.name AS venue_name,
         c.title AS course_name,
         adm_tran_exam_schedule_foil.foil_no,
@@ -196,7 +196,7 @@ class MarksEntryController extends Controller
      ) as t2 ON t1.examination_schedule_details_id = t2.examination_schedule_details_id AND t1.registration_no = t2.registration_no;';
 
       $result =  DB::select($sql);
-      dd($result);
+   
       $this->data['present_student'] =  $result;
       $this->data['order'] =  0;
       $this->data['foil_id'] =$foil_id;

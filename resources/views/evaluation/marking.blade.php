@@ -6,6 +6,8 @@
 @section('question_paper_set', $exam_summary->question_paper_set)
 @section('student_name', $exam_summary->student_name)
 @section('stylesheets')
+
+
 <link rel="stylesheet" href='{{asset(theme."assets/page/common/annotation/css/main.css")}}' />
 <style>
 .accordion:not(.accordion-bordered) > .card:not(:last-of-type) {
@@ -207,6 +209,11 @@
         <div class="accordion accordian-marking mt-2" id="accordionExample">
           @php $bc = 0; $qc = 0; @endphp
           @foreach($question_groups as $key => $value)
+
+    
+
+@if(isset($value->questions))
+
           <div class="card accordion-item border-bottom @if($key==0) active @endif">
             <h2 class="accordion-header" id="headingOne">
               <button type="button" class="accordion-button @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="true" aria-controls="accordion{{$value->examination_configuration_details_id}}">
@@ -226,6 +233,7 @@
                       <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary @if($bc==1) btn-primary @endif waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
                     </div>
                     @endforeach
+
                   </div> <!-- end slider -->
                 </div> <!-- end content -->
                 @foreach($value->questions as $key => $question)
@@ -250,7 +258,13 @@
               </div>
             </div>
           </div>
+
+          @endif
+
+
           @endforeach
+
+        
         </div>
       </div>
       <form class="" id="validation-form" method="post" action="{{route('examination.save_evaluation')}}" enctype="multipart/form-data">
