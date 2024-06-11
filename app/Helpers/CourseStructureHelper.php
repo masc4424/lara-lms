@@ -4,6 +4,7 @@ namespace App\Helpers;
 
 use App\CourseTemplateModel;
 
+
 class CourseStructureHelper
 {
     static $html = '';
@@ -266,4 +267,6 @@ class CourseStructureHelper
 
         }
     }
+
+    
 }
