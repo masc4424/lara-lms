@@ -34,7 +34,7 @@
   </li>
   @endif
   <!-- Setup -->
-  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','All Permission']))
+  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','client_settings','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['setup'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -61,10 +61,10 @@
       @endif
       <!-- Configuration Checklist -->
    {{--   @if(permissionCheck(['settings','All Permission']))
- !--}}     <li class="menu-item {{ Nav::hasSegment('settings', 2, 'active open') }}">
+ !--}}     <li class="menu-item {{ Nav::hasSegment('client_settings', 2, 'active open') }}">
         <a href="{{route('client_settings.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-list-check"></i>
-          <div data-i18n="{{ __('adminstaticword.Settings') }}">{{ __('adminstaticword.Settings') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Settings') }}">{{ __('adminstaticword.Settings') }} {{ __('adminstaticword.Variable') }}</div>
         </a>
       </li>
     {{--  @endif

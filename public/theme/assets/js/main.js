@@ -466,7 +466,7 @@ if (document.getElementById('layout-menu')) {
       else
       {
         var ckValue = GetTextFromHtml(editor.getData()).replace(/<[^>]*>/gi, '').trim();
-        if (ckValue.length === 0) {
+        if ($(element).val().length==0) {
           $('#cke_'+idname).addClass('form-control is-invalid');
           editor.focus();
           valid = false;
@@ -482,10 +482,9 @@ if (document.getElementById('layout-menu')) {
   $.validator.addMethod("ckrequired", function (value, element) {  
     var idname = $(element).attr('id');  
     var editor = CKEDITOR.instances[idname];  
-    var ckValue = GetTextFromHtml(editor.getData()).replace(/<[^>]*>/gi, '').trim();  
-    if (ckValue.length === 0) {  
+    if ($(element).val().length==0) {  
     //if empty or trimmed value then remove extra spacing to current control  
-      $(element).val(ckValue); 
+      $(element).val(''); 
       $('#cke_'+idname).addClass('form-control is-invalid');
       editor.focus();
     } else {  
@@ -493,7 +492,7 @@ if (document.getElementById('layout-menu')) {
       $('#cke_'+idname).removeClass('form-control is-invalid');
       $(element).val(editor.getData());  
     }  
-    return $(element).val().length > 0;  
+    return $(element).val() !== "";  
   }, "This field is required");
 
   $(document).on('change', 'select#academic_group_id', function() {
