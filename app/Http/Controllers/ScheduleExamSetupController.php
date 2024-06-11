@@ -144,12 +144,14 @@ class ScheduleExamSetupController extends Controller
 
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {
+
     if(!permissionCheck(['schedule_exam_centre','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     $this->data['exam_data'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->where('ec.examination_schedule_details_id', $examination_schedule_details_id)->first('adm_tran_examination.examination_id');
+
     if ($request->ajax()) {
-      $current_datetime = date('Y-m-d H:i:s');
+   
       $examType = $request->exam_type;
       $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
           ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
@@ -168,6 +170,7 @@ class ScheduleExamSetupController extends Controller
           ->where('adm_tran_examination.exam_type',$examType)
           ->where('adm_tran_examination.client_id',Auth::User()->client_id)
           ->where('ec.examination_schedule_details_id',$examination_schedule_details_id);
+
 
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
       if($loginrole->show_partial_data == 'y')

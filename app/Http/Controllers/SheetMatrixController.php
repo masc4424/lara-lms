@@ -42,9 +42,11 @@ class SheetMatrixController extends Controller
 {
   public function index(Request $request)
   { 
+
+
     if ($request->ajax())
     {
-      $current_datetime = date('Y-m-d H:i:s');
+     
       $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student,count(aes.assign_exam_student_id) as present_student,v.name as venue_name,c.title as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title 
       FROM
       `adm_tran_exam_schedule_foil`
@@ -67,6 +69,7 @@ class SheetMatrixController extends Controller
     WHERE
         `es`.`client_id` = '.Auth::user()->client_id.'
         GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id;';
+
 
     $result =  DB::select($sql);
       
@@ -103,7 +106,7 @@ class SheetMatrixController extends Controller
   }
 
 
-     public function create(Request $request, $id)
+    public function create(Request $request, $id)
     {
       if($request->isMethod('post')) {
         $data = [
