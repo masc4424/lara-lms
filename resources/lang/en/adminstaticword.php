@@ -1170,7 +1170,8 @@ return [
     'Proctoring' => 'Proctoring',
     'Response' => 'Response',
     'Need_to_process' => 'Need to process',
-    'is_proctoring_exam' => 'Is proctoring exam'
+    'is_proctoring_exam' => 'Is proctoring exam',
+    'Variable' => 'Variable'
     
 
  

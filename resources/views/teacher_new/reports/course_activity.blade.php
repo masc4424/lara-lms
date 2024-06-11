@@ -83,7 +83,8 @@
                   @if(!empty($r_data->student_image))
                   <img src="{{AWS_PATH_SHOW}}/profile_img/{{$r_data->student_image}}" alt="Avatar" class="rounded-circle">
                   @else
-                  <span class="avatar-initial rounded-circle bg-label-success">{{strtoupper($r_data->student_short_name)}}</span>
+                  {!! default_user_profile_image($r_data->student_short_name,'avatar-initial rounded-circle bg-label-success') !!}
+                {{--  <span class="avatar-initial rounded-circle bg-label-success">{{strtoupper($r_data->student_short_name)}}</span>  !--}}
                   @endif
                 </div>
               </div>
