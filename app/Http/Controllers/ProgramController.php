@@ -130,14 +130,11 @@ class ProgramController extends Controller
         'name' => 'required',
         'semester_type_id' => 'required',
         'academic_struct_id' => 'required',
-        'promote_from_id' => 'required'
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
-        return back()->withErrors($validator)->withInput();
+        return \Response::json(['errors'=>$validator->errors()]);
       } else {
-
-
         DB::beginTransaction();
         try {
           $setting = Setting::first();
@@ -218,11 +215,10 @@ class ProgramController extends Controller
         'name' => 'required',
         'semester_type_id' => 'required',
         'academic_struct_id' => 'required',
-        'promote_from_id' => 'required'
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
-        return response()->json(['status'=>0, 'message'=>$validator->errors()]);
+        return \Response::json(['errors'=>$validator->errors()]);
       } else {
         DB::beginTransaction();
         try {
