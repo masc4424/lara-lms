@@ -150,16 +150,11 @@ class StudentVenueController extends Controller
       {
         $this->data['schedule_list'] = ExamScheduleModel::all();
 
-        // $this->data['venue_details'] = DB::table('adm_tran_exam_schedule_venue as esv')
-        //           ->join('adm_tran_venue as tv', 'esv.venue_id', '=', 'tv.venue_id')
-        //           ->select('tv.name as venue_name', 'tv.code as venue_code', 'tv.total_capacity as venue_capacity')
-        //           ->where('esv.examination_schedule_details_id', '=', $id)
-        //           ->first();
-
+  
 
 
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
-        //$this->data['action'] = route('coursetemplate.edit', $id);
+        
         return view(view_admin.'.student_venue.assign_student_form', $this->data);
       }
   }

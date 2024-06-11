@@ -465,7 +465,7 @@ if (document.getElementById('layout-menu')) {
       }
       else
       {
-        var ckValue = GetTextFromHtml(editor.getData()).replace(/<[^>]*>/gi, '').trim();
+        var ckValue = editor.getData();
         if (ckValue.length === 0) {
           $('#cke_'+idname).addClass('form-control is-invalid');
           editor.focus();
@@ -483,9 +483,9 @@ if (document.getElementById('layout-menu')) {
     var idname = $(element).attr('id');  
     var editor = CKEDITOR.instances[idname];  
     var ckValue = GetTextFromHtml(editor.getData()).replace(/<[^>]*>/gi, '').trim();  
-    if (ckValue.length === 0) {  
+    if ($(element).val() == '') {  
     //if empty or trimmed value then remove extra spacing to current control  
-      $(element).val(ckValue); 
+      $(element).val(''); 
       $('#cke_'+idname).addClass('form-control is-invalid');
       editor.focus();
     } else {  

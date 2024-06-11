@@ -275,3 +275,7 @@ li.section-group p {
 .form-check-inline {
   font-size: 0.8425rem;
 }
+
+div.dataTables_wrapper div.dataTables_filter input {
+  width: auto;
+}
