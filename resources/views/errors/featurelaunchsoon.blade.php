@@ -2,16 +2,16 @@
 
 @section('body')
 
-<div class="card d-flex align-items-center justify-content-center" style="width: 100%; height: 760px;">
+<div class="card d-flex align-items-center justify-content-center h-100">
     <div class="text-center">
-        <img src="{{ asset('images/errors/featurecommingsoon.png') }}" alt="Feature Coming Soon" style="max-width: 100%; max-height: 100%;">
+        <img class="img-fluid" src="{{ asset('images/errors/featurecommingsoon.png') }}" alt="Feature Coming Soon">
     </div>
-    <div class="text-center" style="font-size: x-large;">
+    <h3 class="text-center mb-0">
         {!! __('messages.features_launch_soon') !!}
-    </div>
-    <div class="text-center" style="font-size: medium;">
+    </h3>
+    <p class="text-center">
         {!! __('messages.features_launch_soon_2') !!}
-    </div>
+    </p>
 </div>
 
 
