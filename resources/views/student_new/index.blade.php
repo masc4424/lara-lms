@@ -1,11 +1,17 @@
 @extends(view_student.'/layouts.master')
-@section('title', __('adminstaticword.Dashboard'))
+
 @php
 use Carbon\Carbon;
 @endphp
 
 @section('body')
-
+@section('stylesheets')
+<style type="text">
+  .today-class {
+    font-size: 12px;
+}
+</style>
+@endsection
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -26,9 +32,13 @@ use Carbon\Carbon;
 @endif
 
 
-
 <div class="row">
   <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
+    <h5 class="card-header mb-3">
+       Welcome back {{Auth::User()['full_name']}}
+    </h5>
+
+
     <div class="row g-3">
       <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
@@ -37,7 +47,7 @@ use Carbon\Carbon;
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
                   <h4 class="mb-2">{{$attendance}}%</h4>
-                  <p class="mb-0 fw-medium text-body">Attendance</p>
+                  <p class="mb-0 fw-medium text-body">My Attendance</p>
                 </div>
                 <span class="badge bg-label-success rounded-circle p-2">
                   <i class="ti ti-school ti-sm"></i>
@@ -50,14 +60,14 @@ use Carbon\Carbon;
       <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="@if($acive_course_count > 0) {{route('student.course.index')}} @else javascript:void(0); @endif">
+            <a href="javascript:void(0);">
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
-                  <h4 class="mb-2">{{$acive_course_count}}</h4>
-                  <p class="mb-0 fw-medium text-body">Active Courses</p>
+                  <h5 class="mb-2 mb-3">{{ $user_details->program_name }}</h4>
+                  <p class="mb-0 fw-medium text-body">{{ $user_details->semester_name }}</p>
                 </div>
-                <span class="badge bg-label-success rounded-circle p-2">
-                  <i class="ti ti-book ti-sm"></i>
+                <span class="badge bg-label-primary rounded-circle p-2">
+                  <i class="ti ti-sm ti-calendar-plus"></i>
                 </span>
               </div>
             </a>
@@ -69,8 +79,8 @@ use Carbon\Carbon;
       <div class="col-12 col-xl-12 mb-4">
 
         <div class="card">
-            <h5 class="card-header">Your Classes</h5>
-            <div class="table-responsive text-nowrap">
+            <h5 class="card-header">Today's Classes</h5>
+            <div class="table-responsive text-nowrap mb-4 today-classes">
 
              
 
@@ -102,7 +112,7 @@ use Carbon\Carbon;
                   <tr>
                     <td>
                     <div>{{$value->title}}</div>
-                      <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
+                      <p class="text-xs">{{$value->p_name}} - {{$value->t_name}}</p>
                     </td>
 
                     @php
@@ -223,22 +233,25 @@ use Carbon\Carbon;
   </div>
   
   
-  <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
+  <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
     <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
-    <label><b>Upcoming Task</b></label>
+    <!-- <label class=" mb-2"><b>My Task</b></label> -->
+
+    <h5 class="card-header mb-3">My Task</h5>
+
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
     @foreach($upcoming_task as $key=>$value)
     <div class="card mt-2">   <!--text-center -->
       <div class="card-body">
         <h5 class="card-title">{{$value->name}}</h5>
-        <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
+        <h6 class="card-subtitle text-muted mb-4">{{$value->title}}</h6>
         @if($value->start_time)
           <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>
         @else
           <p>Due Date : </p>
         @endif
-        <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
+        <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 6px;">Check </a>
       </div>
     </div>
     @endforeach
@@ -259,16 +272,16 @@ use Carbon\Carbon;
 <div class="card mb-4">
   <div class="card-header d-flex flex-wrap justify-content-between gap-3">
     <div class="card-title mb-0 me-1">
-      <h5 class="mb-1">Ongoing Courses</h5>
-      <p class="text-muted mb-0">You have total {{count($upcoming_course)}} courses</p>
+      <h5 class="mb-1">My Courses</h5>
+   {{--   <p class="text-muted mb-0">You have total {{count($upcoming_course)}} courses</p>  !--}}
     </div>
   </div>
   <div class="card-body">
     <div class="row gy-4 mb-4">
       @foreach($upcoming_course as $key=>$value)
-      <div class="col-sm-6 col-lg-4">
+      <div class="col-sm-6 col-lg-3">
         <div class="card p-2 h-100 shadow-none border">
-          <div class="rounded-2 text-center mb-3 h-px-250">
+          <div class="rounded-2 text-center mb-3 h-px-180">
             <a href="{{route('student.course.content',$value->id)}}">
               @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
               <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
@@ -283,8 +296,13 @@ use Carbon\Carbon;
             </a>
           </div>
           <div class="card-body p-3 pt-2">
-            <a href="{{route('student.course.content',$value->id)}}" class="h5">{{$value->title}}</a>
-            <p class="mt-2">{{$value->course_code}}</p>
+            <a href="{{route('student.course.content',$value->id)}}" class="h6">
+
+              {{ str_limit($value->title, 25, '...') }}
+
+
+            </a>
+            <p class="mt-2 h6">{{$value->course_code}}</p>
             <p class="mt-2 mb-1">By - {{$value->instructors}}</p>
             @php
             $per = round($value->total_red_performance_percentage);

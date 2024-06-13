@@ -11,7 +11,7 @@
                 <option value="">Select Question Type</option>
                 
                 @foreach($question_type_option as $raw)
-                  <option value="{{$raw->question_type_id}}" >{{$raw->name}}</option>
+                  <option value="{{$raw->question_type_id}}" >{{ str_limit($raw->name, 45, '...') }}</option>
                 @endforeach
               </select>
             </div>
