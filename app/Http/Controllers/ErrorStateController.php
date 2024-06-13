@@ -28,7 +28,8 @@ class ErrorStateController extends Controller
 
     public function loginlimitreached()
     {
-        return view('errors.loginlimitreached');
+        $timeout = 15; 
+        return view('errors.loginlimitreached', compact('timeout'));
     }
 
     public function internalservererror()
