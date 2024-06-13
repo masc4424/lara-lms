@@ -8,8 +8,10 @@ return [
     'maintainance_message_1_1' => 'DD/MM/YYY from 00:00 AM to 00:00 PM.',
     'maintainance_message_2' => 'We\'ll be back soon, all spruced up! Got any questions? <br>',
     'maintainance_message_2_2' => 'Don\'t hesitate to ping our friendly support team.',
-    'session_timeout_message' => "Your session timed out, but don't worry! 😌<br>Simply hit 'Log In' to jump back in and pick up where you left off.",
-    'internal_server_error_message' => "Apologies, but our servers seem to be taking a coffee break  ☕  <br> We're on it, and things will be back to normal shortly. Thank you for your patience!"
+    'session_timeout_message_1' => "Your session timed out, but don't worry! 😌",
+    'session_timeout_message_2' => "Simply hit 'Log In' to jump back in and pick up where you left off.",
+    'internal_server_error_message_1' => "Apologies, but our servers seem to be taking a coffee break  ☕  ",
+    'internal_server_error_message_2' => "We're on it, and things will be back to normal shortly. Thank you for your patience!"
 ];
  
  
