@@ -1,46 +1,19 @@
 @extends('errors.layouts.master')
+
 @section('stylesheets')
-    <style type="text/css">
-        body {
-            background: var(--Light-Solid-Color-Extra-White, #FFF);
-        }
 
-        .container {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            text-align: center;
-            gap: 32px;
-        }
-
-        .demo {
-            width: 515px;
-            height: 329px;
-            flex-shrink: 0;
-        }
-
-        .message {
-            color: var(--Light-Typography-Color-Heading-Text, #4B465C);
-            font-family: "Public Sans";
-            font-size: 26px;
-            font-style: normal;
-            font-weight: 500;
-            line-height: 36px; /* 138.462% */
-        }
-
-        .btn {
-            margin-top: 20px;
-        }
-    </style>
 @endsection
 
 @section('body')
-    <div class="container">
-        <img class="demo" src="{{ asset('images/errors/internal_server_error.png') }}" alt="Internal Server Error">
-        <div class="message">
-            {!! __('messages.internal_server_error_message') !!}
-        </div>
+
+    <div class="d-flex flex-column align-items-center justify-content-center vh-100">
+        <img src="{{ asset('images/errors/internal_server_error.png') }}" alt="Internal Server Error" class="img-fluid w-50 mb-4">
+        <h4 class="text-center mt-3 mb-0">
+        {!! __('messages.internal_server_error_message_1') !!}
+        </h4>
+        <h4 class="text-center">
+            {!! __('messages.internal_server_error_message_2') !!}        
+        </h4>
+        <a href="{{ route('login') }}" class="btn btn-primary mt-3">Login</a>
     </div>
 @endsection
