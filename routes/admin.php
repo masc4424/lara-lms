@@ -730,6 +730,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::prefix('assign-students-new-course')->group(function (){
                 Route::any('/{id}','CourseController@assignStudentNewCourse')->name('course.assignStudentNewCourse');
             });
+            
+            Route::any('/assign-students','CourseController@assignStudentCourse')->name('course.assignStudentCourse');
 
 
         });

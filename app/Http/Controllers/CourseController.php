@@ -1452,7 +1452,7 @@ class CourseController extends Controller
 
 
 
-    if($request->isMethod('post')) {
+    /*if($request->isMethod('post')) {
 
       if($request->input('is_submit') == 'delete')
       {
@@ -1600,7 +1600,7 @@ class CourseController extends Controller
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('exam_setup.assignStudentExam',$examination_id));
       }
-    }
+    }*/
 
     $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
     $this->data['programs'] = ProgramModel::getClientProgram();
@@ -1612,5 +1612,74 @@ class CourseController extends Controller
     return view(view_admin.'.course.assign_student.assign-student-list',$this->data);
   }
 
+  public function assignStudentCourse(Request $request){
+    if ($request->ajax()) {
+      try
+      {
+        sleep(1);
+        $students =  ProgramStudentModel::join('adm_mst_program','adm_mst_program.program_id','adm_tran_program_student.program_id')                          
+                ->join('adm_mst_university_program as up','up.university_program_id','adm_tran_program_student.university_program_id')
+                ->join('adm_trn_term as t','t.term_id','adm_tran_program_student.term_id')                          
+                ->Join('users as u','adm_tran_program_student.user_id','u.id')
+                ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
+                ->where('adm_tran_program_student.is_active','y');
+        
+
+        if($request->term_id)
+        {
+          $students =$students->where('adm_tran_program_student.term_id',$request->term_id);
+        }
+
+        if($request->university_program_id)
+        {
+          $students =$students->where('adm_tran_program_student.university_program_id',$request->university_program_id);
+        }
+
+        if($request->program_id)
+        {
+          $students =$students->where('adm_tran_program_student.program_id',$request->program_id);
+        }
+        
+        $students = $students->select(['u.id as user_id','adm_tran_program_student.program_student_id', 'up.name as program_name','adm_mst_program.name as semester_name', 't.term_name', 'u.full_name','u.email']);
+
+        //dd($students);
+
+        if($request->input('search.value')){
+          $students = $students->get();
+        }
+       
+
+        return DataTables::of($students)
+            ->addIndexColumn()
+            
+            ->addColumn('action', function($row){
+              $btn = '';
+                
+                if(permissionCheck(['student_registration','All Permission'])) {
+                  $btn.= '<button data-id="'.$row->user_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
+                }
+              return $btn;
+            })
+            
+            ->rawColumns(['action'])
+            ->make(true);
+
+
+      }
+    catch(Exception $e)
+    {
+      return null;
+    }        
+    } else {
+      if(!permissionCheck(['student_registration','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
+      $this->data['programs'] = ProgramModel::getClientProgram();
+      $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
+      return view(view_admin.'.course.assign_student.assign_student',$this->data);
+    }
+  }
 
 }
