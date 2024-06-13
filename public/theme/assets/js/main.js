@@ -445,6 +445,11 @@ if (document.getElementById('layout-menu')) {
     });
   },5000);
 
+  let isExamStart = sessionStorage.getItem("isExamStart");
+  if(isExamStart == 'y') {
+    sessionStorage.setItem("isExamStart", "n");
+  }
+
   function GetTextFromHtml(html) {  
     var dv = document.createElement("DIV");  
     dv.innerHTML = html;  
