@@ -64,14 +64,24 @@ $(function () {
   }
 
   $(document).on('click', '#search', function() {
-    config.data = {
-      term_id : $('#term_id').val(),
-      university_program_id : $('#university_program_id').val(),
-      program_id : $('#program_id').val(),
-      //course_type : $('#course_type').val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
+
+    var university_program_id = $('#university_program_id').val();
+    var program_id = $('#program_id').val();
+    if(university_program_id != '' && program_id != ''){
+        config.data = {
+        term_id : $('#term_id').val(),
+        university_program_id : $('#university_program_id').val(),
+        program_id : $('#program_id').val(),
+        //course_type : $('#course_type').val(),
+        datatable:true
+      };
+      loadDT(dt_ajax_table, config);
+    } else {
+      toastr.error("Please select University Program and Program");
+    }
+    
+
+
   });
 
   // Change Status
@@ -135,6 +145,8 @@ $(document).on('change','.form-check-input', function() {
       val[i] = $(this).val();
     });
 
+
+    if(university_program_id != '' && program_id != ''){
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -157,6 +169,11 @@ $(document).on('change','.form-check-input', function() {
           toastr.error("Something went wrong! Please try again");
         }
       });
+    } else {
+      toastr.error("Please select University Program and Program");
+    }
+
+
   });
 
 
@@ -167,28 +184,33 @@ $(document).on('change','.form-check-input', function() {
     var program_id = $('#program_id').val();
     var term_id = $('#term_id').val();
 
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"post",
-      url: temp_register_url,
-      dataType : "json",
-      data: {university_program_id:university_program_id,program_id:program_id,term_id:term_id,student_id:student_id},
-      success:function(response){
-        console.log(response);
-        if(response.status) {
-          // console.log(response.action);
-          // toastr.success(response.message);
-          window.location.href = response.action;
-        } else { 
+    if(university_program_id != '' && program_id != ''){
+        $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: temp_register_url,
+        dataType : "json",
+        data: {university_program_id:university_program_id,program_id:program_id,term_id:term_id,student_id:student_id},
+        success:function(response){
+          console.log(response);
+          if(response.status) {
+            // console.log(response.action);
+            // toastr.success(response.message);
+            window.location.href = response.action;
+          } else { 
+            toastr.error("Something went wrong! Please try again");
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
         }
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        toastr.error("Something went wrong! Please try again");
-      }
-    });
+      });
+    } else {
+      toastr.error("Please select program and semester first");
+    }
+    
 
   })
 

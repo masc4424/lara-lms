@@ -161,127 +161,77 @@ class StudentRegistrationController extends Controller
 
   public function registerStudent(Request $request)
   { 
-    if ($request->ajax()) {
+    if ($request->post()) {
       try
       {
-        sleep(1);
-        $courses =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-                          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-                          ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                          ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                          ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-                          ->leftJoin('users as u','cu.user_id','u.id')
-                          ->where('courses.client_id', '=' , Auth::User()->client_id)
-                          ->where('adm_trn_term.is_active','y');
-        if($request->name)
-        {
-          $courses =$courses->where('courses.title','like','%'.$request->name.'%');
-        }
+        $student_registration_data = $request->input('student_registration_data');
+        
+        if(!empty($student_registration_data['temp_id'])){
+          foreach($student_registration_data['temp_id'] as $key => $value){
 
-        if($request->code)
-        {
-          $courses =$courses->where('courses.course_code','like','%'.$request->code.'%');
-        }
+            $student_program_data = TempStudentRegistrationModel::where('adm_trn_temp_student_registrations.temp_student_registration_id', $value)
+                                    ->join('adm_tran_program_student as ps', function($join) {
+                                      $join->on('ps.program_id', '=', 'adm_trn_temp_student_registrations.program_id');
+                                      $join->on('ps.university_program_id', '=', 'adm_trn_temp_student_registrations.university_program_id');
+                                      $join->on('ps.term_id', '=', 'adm_trn_temp_student_registrations.term_id');
+                                      $join->on('ps.user_id', '=', 'adm_trn_temp_student_registrations.user_id');
+                                    })
+                                    ->select(['ps.program_id','ps.university_program_id','ps.term_id','ps.user_id','ps.academic_struct_id','ps.roll_no','ps.program_student_id','ps.client_id'])
+                                    ->first();
+            //dd($student_program_data);
+            
 
-        if($request->term_id)
-        {
-          $courses =$courses->where('courses.term_id',$request->term_id);
-        }
+            $insert_data['university_program_id'] = $student_program_data->university_program_id;
+            $insert_data['program_id'] = $student_registration_data['program_id'][$key]; // Semester ID
+            $insert_data['term_id'] = $student_program_data->term_id;
+            $insert_data['user_id'] = $student_program_data->user_id;
+            $insert_data['academic_struct_id'] = $student_program_data->academic_struct_id;
+            $insert_data['roll_no'] = $student_program_data->roll_no;
+            $insert_data['client_id'] = $student_program_data->client_id;
+            $insert_data['created_at'] = date('Y-m-d H:i:s');
+            $insert_data['created_by'] = Auth::user()->id;
 
-        if($request->university_program_id)
-        {
-          $courses =$courses->where('up.university_program_id',$request->university_program_id);
-        }
+            $promoted = ProgramStudentModel::insert($insert_data);
 
-        if($request->program_id)
-        {
-          $courses =$courses->where('courses.program_id',$request->program_id);
-        }
-        if($request->course_type)
-        {
-          $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
-        }
-        $courses = $courses->select(['courses.id', 'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
-        ->groupBy('courses.id');
+            if($promoted){
+              TempStudentRegistrationModel::where('temp_student_registration_id', $value)->delete();
+              ProgramStudentModel::where('program_student_id', $student_program_data->program_student_id)->update(['is_active' => 'n']);
+            }
 
-        if($request->input('search.value')){
-          $courses = $courses->get();
-        }
-       
+          }
 
-        return DataTables::of($courses)
-            ->addIndexColumn()
-            ->addColumn('instructors', function($row){
-              if($row->instructors) {
-                $instructors = explode(',',$row->instructors);
-                $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
-                foreach($instructors as $value)
-                {
-                  $instructor = explode('-',$value);
-                  if(!empty($instructor[2]) && file_exists(AWS_PATH.'/profile_img/'.$instructor[2]))
-                  {
-                    $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
-                  }
-                  else
-                  {
-                    $shortname = strtoupper(substr($instructor[1], 0, 1));
-                    $image_path = Avatar::create($shortname)->toBase64();
-                  }
-                  $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
-                }
-                $btn .= '</div>';
-              } else {
-                $btn = '<a href="'.route('course.section',$row->id).'" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>';
-              }
-              return $btn;
-            })
-            ->addColumn('action', function($row){
-              $btn = '';
-              if(permissionCheck(['active_course_update','active_course_delete','All Permission'])) {
-                $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">';
-                          if(permissionCheck(['active_course_update','All Permission'])) {
-                            $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>';
-                          }
-                          $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
-                          if(permissionCheck(['active_course_delete','All Permission'])) {
-                            $btn.= '<div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->id).'" method="post">
-                            '.csrf_field().'
-                            <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>';
-                          }
-                        $btn.= '</div>
-                        </div>';
-                if(permissionCheck(['active_course_update','All Permission'])) {
-                  $btn.= '<a href="'.route("course.edit",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                }
-              }
-              return $btn;
-            })
+          return redirect()->route('student-registration.index')->with('success', 'Student registered successfully.');
 
-            ->addColumn('title_link', function($row){
-                
-                $btn= '<a href="'.route("course.content",$row->id).'"> '.$row->title.' </a>';
-                return $btn;
-            })
-            ->rawColumns(['instructors','action','programs','title_link'])
-            ->make(true);
+        } else {
 
-
+          return redirect()->back()->with('error', 'Please select atleast one student.');
+        }       
       }
-    catch(Exception $e)
-    {
-      return null;
-    }        
-    } else {
-      if(!permissionCheck(['active_course_list','All Permission']))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
+      catch(Exception $e)
+      {        
+        return null;
+      }        
+      } else {
+        if(!permissionCheck(['student_registration','All Permission']))
+        {
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+
+        $temp_student_registration = TempStudentRegistrationModel::getTempStudentRegistration();
+
+        $student_list_arr = array();
+
+        foreach($temp_student_registration as $key => $value){
+
+          $student_list_arr[$value->university_program_id][$value->program_id][] = $value;
+
+        }
+      $this->data['student_list_arr']=$student_list_arr;
+  
+      //dd($this->data['student_list_arr']);
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
       $this->data['programs'] = ProgramModel::getClientProgram();
+      //dd($this->data['programs']);
       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
       return view(view_admin.'.student_registration.register_student',$this->data);
     }

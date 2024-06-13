@@ -12,17 +12,32 @@
     <i class="ti ti-check ti-sm"></i>
   </span>
   <div class="d-flex flex-column ps-1">
-    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
-    @if(Session::has('success_details'))
+    <h5 class="alert-heading mb-2">Success</h5>
     <p class="mb-0 text-black-50">
-      {{Session::get('success_details')}}
+      {{Session::get('success')}}
     </p>
-    @php Session::forget('success_details'); @endphp
-    @endif
+    
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 </div>
 @php Session::forget('success'); @endphp
+@endif
+
+
+@if(Session::has('error'))
+<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-danger me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">Error</h5>    
+    <p class="mb-0 text-black-50">
+      {{Session::get('error')}}
+    </p>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('error'); @endphp
 @endif
 
 <div class="row">
@@ -33,13 +48,14 @@
       @if(permissionCheck(['student_registration']))
 
         <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-            <button href="javascript:void(0);" class="btn btn-label-primary waves-effect waves-light bulk-regBtn" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Terms') }}" disabled>
+            <button href="javascript:void(0);" class="btn btn-label-primary waves-effect waves-light bulk-regBtn" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.student') }} {{ __('adminstaticword.register') }}" disabled>
               {{__('adminstaticword.register')}}
             </button>
 
             <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light"  data-title="{{ __('adminstaticword.bulk_upload') }}">
               {{__('adminstaticword.bulk_upload')}}
             </a>
+            
           </div>
 
       @endif

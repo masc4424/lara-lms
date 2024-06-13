@@ -11,12 +11,12 @@ $(function () {
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
-      columns: [
-        {data: 'assign_exam_student_id', name: 'assign_exam_student_id', width: '5%'},
-        {data: 'name', name: 'name', width: '30%'},
-        {data: 'email', name: 'email', width: '40%'},
-        {data: 'mobile', name: 'mobile', width: '25%'},
-      ],
+      // columns: [
+      //   {data: 'assign_exam_student_id', name: 'assign_exam_student_id', width: '5%'},
+      //   {data: 'name', name: 'name', width: '30%'},
+      //   {data: 'email', name: 'email', width: '40%'},
+      //   {data: 'mobile', name: 'mobile', width: '25%'},
+      // ],
       columnDefs  : [
         {
           // For Checkboxes
@@ -46,12 +46,12 @@ $(function () {
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
-      columns: [
-        {data: 'user_id', name: 'user_id', width: '5%'},
-        {data: 'name', name: 'name', width: '30%'},
-        {data: 'email', name: 'email', width: '40%'},
-        {data: 'mobile', name: 'mobile', width: '25%'},
-      ],
+      // columns: [
+      //   {data: 'user_id', name: 'user_id', width: '5%'},
+      //   {data: 'name', name: 'name', width: '30%'},
+      //   {data: 'email', name: 'email', width: '40%'},
+      //   {data: 'mobile', name: 'mobile', width: '25%'},
+      // ],
       columnDefs  : [
         {
           // For Checkboxes
