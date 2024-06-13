@@ -621,11 +621,11 @@ $(document).ready(function() {
   $(".overview-toggle-btn").on('click',function() {
     if($(this).parent().hasClass('open')) {
       $(this).parent().removeClass("open")
-      $(this).parent().animate({"right":"-361px"})
+      $(this).parent().animate({"right":"-362px"})
       $(this).parent().parent().find(".exam-question-section").animate({"width":"99%"})
       $(this).find(".fa").removeClass("fa-chevron-right").addClass("fa-chevron-left")
     } else {
-      if(this.examConfig == 'nt') {
+      if(onlineExam.examConfig == 'ns') {
         var questionWrapperWidth = $('.question-wrapper').width();
       } else {
         var questionWrapperWidth = $("#subject-group-"+onlineExam.qtnCurrentGroup).find('.question-wrapper').width();
@@ -633,7 +633,7 @@ $(document).ready(function() {
       $(this).parent().addClass("open")
       $(this).parent().animate({"right":"0"})
       $(this).parent().parent().find(".exam-question-section").animate({"width": "1139px"})
-      $(this).parent().parent().find(".exam-question-section").animate({"width": (questionWrapperWidth-361)+"px"})
+      $(this).parent().parent().find(".exam-question-section").animate({"width": (questionWrapperWidth-362)+"px"})
       $(this).find(".fa").removeClass("fa-chevron-left").addClass("fa-chevron-right")
     }
   })
