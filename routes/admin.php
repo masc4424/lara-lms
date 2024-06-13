@@ -197,6 +197,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
         /*User*/
+        Route::any('edit-profile','UserController@edit_profile')->name('user.edit_profile');
         Route::any('my-profile','UserController@my_profile')->name('user.my_profile');
         Route::any('my-security','UserController@my_security')->name('user.my_security');
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
@@ -220,6 +221,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('delete-role/{id}','UserController@deleteRole')->name('user.deleteRole');
 
         });
+
+
 
 
         /*Student*/
@@ -407,6 +410,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::get('/','ExamSetupController@index')->name('exam_setup');
             Route::get('/getAjax','ExamSetupController@getAjax')->name('exam_setup.getAjax');
 
+            Route::any('/create-online/{type}','ExamSetupController@createOnline')->name('exam_setup.create-online');
+
             Route::any('/create/{type}','ExamSetupController@create')->name('exam_setup.create');
 
 
@@ -493,10 +498,35 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/assign_exam_teacher_student/{id}','ExamSetupController@assignExamTeacherStudent')->name('exam_setup.assignExamTeacherStudent');
 
             Route::any('/demo_exam/{id}','ExamSetupController@demoExam')->name('exam_setup.demoExam');
+
+
+
+
         });
 
+    //Route::prefix('proctoring_exam')->group(function (){
+        Route::get('/proctoring_list','ExamSetupController@proctoring_list')->name('proctoring');
 
 
+        Route::get('/proctoring_action_value','ExamSetupController@proctoring_action_value')->name('proctoring.proctoring_action_value');
+        Route::post('/action_value_delete/{id}','ExamSetupController@action_value_delete')->name('proctoring.action_value_delete');
+        Route::post('/change-status','ExamSetupController@change_status')->name('proctoring.change_status');
+        Route::any('/proctoring_create','ExamSetupController@proctoring_create')->name('proctoring.create');
+        Route::any('/proctoring_update/{action_id}','ExamSetupController@proctoring_update')->name('proctoring.proctoring_update');
+
+
+        Route::get('/proctoring_response_value','ExamSetupController@proctoring_response_value')->name('proctoring.proctoring_response_value');
+        Route::post('/response_value_delete/{id}','ExamSetupController@response_value_delete')->name('proctoring.response_value_delete');
+        Route::post('/response_change_status','ExamSetupController@response_change_status')->name('proctoring.response_change_status');
+        Route::any('/proctoring_response_create','ExamSetupController@proctoring_response_create')->name('proctoring.proctoring_response_create');
+        Route::any('/proctoring_response_update/{respone_value_id}','ExamSetupController@proctoring_response_update')->name('proctoring.proctoring_response_update');
+
+        Route::post('/change_is_proctoring_exam','ExamSetupController@change_is_proctoring_exam')->name('proctoring.change_is_proctoring_exam');
+
+        Route::post('/change_status_need_to_process','ExamSetupController@change_status_need_to_process')->name('proctoring.change_status_need_to_process');
+
+        Route::post('/response_change_status_need_to_process','ExamSetupController@response_change_status_need_to_process')->name('proctoring.response_change_status_need_to_process');
+    //});
     
         /* Schedule Exam */
 
@@ -1273,6 +1303,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/create','ResultTemplateController@create')->name('result_template.create');
             Route::any('/edit/{id}','ResultTemplateController@edit')->name('result_template.edit');
             Route::post('/change-status','UserController@change_status')->name('result_template.change_status');
+        });
+
+
+        Route::prefix('client_settings')->group(function (){
+            Route::any('/', 'ClientSettingsValueController@index')->name('client_settings.index');
         });
         
 

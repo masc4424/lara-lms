@@ -124,9 +124,13 @@ class CourseController extends Controller
         {
           $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
         }
-        $courses = $courses->select(['courses.id', 'p.name as p_name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
-        ->groupBy('courses.id')
-        ->get();
+        $courses = $courses->select(['courses.id', 'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        ->groupBy('courses.id');
+
+        if($request->input('search.value')){
+          $courses = $courses->get();
+        }
+       
 
         return DataTables::of($courses)
             ->addIndexColumn()
@@ -140,13 +144,16 @@ class CourseController extends Controller
                   if(!empty($instructor[2]) && file_exists(AWS_PATH.'/profile_img/'.$instructor[2]))
                   {
                     $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
+                    $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
                   }
                   else
                   {
                     $shortname = strtoupper(substr($instructor[1], 0, 1));
-                    $image_path = Avatar::create($shortname)->toBase64();
+                    //$image_path = Avatar::create($shortname)->toBase64();
+                    $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
+                    $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'">'.$image_path.'</div>';
                   }
-                  $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
+                  
                 }
                 $btn .= '</div>';
               } else {
@@ -1076,6 +1083,13 @@ class CourseController extends Controller
         $this->data['course_sections'] = $course_sections->get();
 
         $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();
+
+        $this->data['program_list'] = UniversityProgramModel::getClientProgram();
+        $this->data['section_list'] = SectionModel::getClientSection();
+
+
+
+
         $this->data['sid'] = $sid;
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
         $this->data['custom_js'] = 'course_assign_students.js';
@@ -1156,6 +1170,7 @@ class CourseController extends Controller
                         $join->on('adm_student.user_id','cs.user_id')
                         ->where('cs.course_id',$id);
                       })
+                      ->leftJoin('adm_mst_section as s','s.section_id','ps.section_id')
                       ->whereNull('cs.user_id')
                       ->where('c.id',$id)
                       ->where('users.client_id', Auth::User()->client_id)
@@ -1163,15 +1178,34 @@ class CourseController extends Controller
                       ->where('users.verified','1')
                     
                       ->where('users.is_deleted','n')
-                      ->where(['ps.term_id' => $course_details->term_id])
+                      ->where(['ps.term_id' => $course_details->term_id]);
+
+                      if($request->input('section_id'))
+                      {
+                        $students = $students->where('ps.section_id',$request->input('section_id'));
+                      }
+
+                      if($request->input('university_program_id'))
+                      {
+                        $students = $students->where('ps.university_program_id',$request->input('university_program_id'));
+                      }
+
+
 
                       
 
-                      ->select(['users.id as student_id','email','adm_student.system_generte_id as roll_no'])
-                      ->selectRaw("CONCAT(users.fname, ' ', users.lname) AS student_name")->get();
+                      $students = $students->select(['users.id as student_id','email','adm_student.system_generte_id as roll_no','up.name as program_name','s.name as section'])
+                      ->selectRaw("CONCAT(users.fname, ' ', users.lname) AS student_name");
+                      if($request->input('search.value'))
+                      {
+                        $students = $students->get();
+                      }
+                      
         return DataTables::of($students)
               ->addIndexColumn()
               ->make(true);
+
+
       }
     } else {
       $this->data['row'] = Course::find($id);

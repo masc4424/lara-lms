@@ -179,6 +179,24 @@ class AdminController extends Controller
         elseif(Auth::User()->user_type == 's' || Auth::User()->is_student_view == 'y' )
         {
            
+            $id = Auth::user()->id;
+            $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+                ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+                ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+                ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+                ->where('users.id',$id);
+            if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+            {
+              $user = $user->where('ps.is_active','y');
+            }  
+            $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                          ->first();
+
+            $this->data['user_details'] = $user;
+
+
             $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
@@ -254,6 +272,7 @@ class AdminController extends Controller
 
             ->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
+            
             ->get();
 
 

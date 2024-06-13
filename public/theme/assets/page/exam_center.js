@@ -21,6 +21,7 @@ $(function () {
         {data: 'assign_student', name: 'assign_student', width: '10%'},
         {data: 'schedule_exam', name: 'schedule_exam', width: '22%'},
         {data: 'assign_teacher', name: 'assign_teacher', width: '10%'},
+        {data: 'is_proctoring_exam', name: 'is_proctoring_exam', width: '10%'},
         {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},
         {data: 'off_line_paper_truck', name: 'off_line_paper_truck', width: '13%'},
         {data: 'action', name: 'action', width: '17%', orderable: false, searchable: false, className: "text-center"}
@@ -41,6 +42,22 @@ $(function () {
         {
           targets: 5,
           render: function (data, type, full, meta) {
+            var $status_number = full['is_proctoring_exam'];
+            var $status = {
+              'y': { title: 'YES', class: ' bg-label-success' },
+              'n': { title: 'No', class: ' bg-label-warning' }
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        {
+          targets: 6,
+          render: function (data, type, full, meta) {
             var $status_number = full['examination_step_complete'];
             var $status = {
               'on': { title: 'Generated', class: ' bg-label-success' },
@@ -57,7 +74,7 @@ $(function () {
         },
 
         {
-          targets: 6,
+          targets: 7,
           render: function (data, type, full, meta) {
             var $status_number = full['off_line_examination_paper_status'];
             var $status = {
@@ -77,7 +94,7 @@ $(function () {
         },
 
         { 
-          targets: 7, 
+          targets: 8, 
           orderable:  false
         }
       ],
@@ -205,6 +222,36 @@ $(function () {
         },
         type:"post",
         url: ajaxUpdateStatusUrl,
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  })
+
+  // Change Status
+  $(document).on('click', '.change-is_proctoring_exam', function() {
+    var id = $(this).data('id');
+    var status = $(this).data('inverse-status');
+    var ajaxFormUrl = $(this).data('action');
+    if(id && status)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxFormUrl,
         dataType : "json",
         data: {id:id,status:status},
         success:function(response){

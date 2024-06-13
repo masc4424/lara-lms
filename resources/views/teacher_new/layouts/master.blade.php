@@ -431,7 +431,10 @@ $client_info = App\ClientModel::getPerInfo();
                       @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
                       <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                       @else
-                      <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                   {{--   <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" /> !--}}
+
+                      {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
+
                       @endif
                     </div>
                   </a>
@@ -444,7 +447,9 @@ $client_info = App\ClientModel::getPerInfo();
                               @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
                               <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                               @else
-                              <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                          {{--    <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />  !--}}
+                              {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
+
                               @endif
                             </div>
                           </div>

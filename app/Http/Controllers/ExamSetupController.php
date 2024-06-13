@@ -59,6 +59,10 @@ use App\ClientRoleModel;
 use App\RoleModel;
 use App\AcademicStructModel;
 use App\StudentExaminationModel;
+use App\ProctoringActionValueModel;
+use App\ProctoringResponseValueModel;
+
+
 
 
 class ExamSetupController extends Controller
@@ -157,6 +161,19 @@ class ExamSetupController extends Controller
                 $btn = '<div>'.$row->name.'</div><small class="text-muted">'.__('adminstaticword.Duration').': '.$duration.'</div>';
                 return $btn;
               })
+              // ->addColumn('is_proctoring_exam', function($row){
+              //   $btn = '';
+              //   if($row->is_proctoring_exam == 'y')
+              //   {
+              //     $btn = "<span class='badge  bg-label-success'>YES</span>";
+              //   }
+              //   else
+              //   {
+              //     $btn = '<span class="badge  bg-label-danger">NO</span>';
+              //   }
+
+              //   return $btn;
+              // })
               ->addColumn('assign_student', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
@@ -384,12 +401,26 @@ class ExamSetupController extends Controller
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
                   }
+
+                  $btn .= '<div class="dropdown-divider"></div>
+
+                  <a href="javascript:;" class="dropdown-item text-primary change-is_proctoring_exam" data-id="'.$row->examination_id.'" data-action="'.route('proctoring.change_is_proctoring_exam').'" data-inverse-status="'.($row->is_proctoring_exam=='n' ? "y" : "n").'">'.($row->is_proctoring_exam=='n' ? "Set as Proctoring Exam" : "Remove Proctoring Exam").'</a>';
+
+
+
+
                   $btn .=   '</div>
                           </div>';
                   if($row->total_student_give_exam == 0)
                   {
                     $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
+
+
+
+
+
+
                   return $btn;
 
                 }
@@ -559,6 +590,7 @@ class ExamSetupController extends Controller
         'question_navigation' => 'required',
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'examination_name_id' => 'required',
       ]);
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -1247,20 +1279,14 @@ class ExamSetupController extends Controller
   public function assignStudentExam(Request $request,$examination_id)
   {
 
-
-
     //$this->data['batch']=SectionModel::where('is_active','y')->get();
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
-
-
 
     //$course = Course::get();
 
     $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
 
     //dd($this->data['course_list']);
-
-
 
 
     if($request->isMethod('post')) {
@@ -1423,6 +1449,9 @@ class ExamSetupController extends Controller
    
     $this->data['dt_ajax_url'] = route('exam_setup.getSssignStudentExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
+
+    
+    $this->data['section_list'] = SectionModel::getClientSection();
    
     return view(view_admin.'.exam_setup.assign_student_exam',$this->data);
   }
@@ -1484,6 +1513,8 @@ class ExamSetupController extends Controller
 
   public function newSssignStudentExamAjax(Request $request,$examination_id)
   {
+
+
   	if($request->ajax()) {
 
       $questions = new ExaminationModel;
@@ -1503,6 +1534,15 @@ class ExamSetupController extends Controller
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
 
       $questions = $questions->where('u.client_id',Auth::User()->client_id);
+
+      if($request->input('course_id'))
+      {
+        $questions = $questions->where('cst.course_id',$request->input('course_id'));
+      }
+      if($request->input('section_id'))
+      {
+        $questions = $questions->where('cst.section_id',$request->input('section_id'));
+      }
 
       $questions = $questions->whereNull('aes.student_id');
       $questions = $questions->groupBy('u.id');
@@ -4302,6 +4342,882 @@ class ExamSetupController extends Controller
       return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.RemoveAttendanceInCenter',$examination_id)]);
     }
     
+  }
+
+
+  public function proctoring_list(Request $request)
+  {
+
+    // if(!permissionCheck(['exam_setup','All Permission'])){
+    //   return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    // }
+
+    if ($request->ajax()) {
+
+      //dd('123');
+      
+      $current_datetime = date('Y-m-d H:i:s');
+      $examType = $request->exam_type;
+      $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+                                      ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('users','users.id','aet.teacher_id')
+                                      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
+                                        $join->on('aes1.examination_id','adm_tran_examination.examination_id')
+                                        ->on('users.id','aes1.student_id')
+                                        //->where('users.user_type','s')
+                                        ->whereNotNull('aes1.start_time');
+                                      })
+                                      ->leftJoin('adm_tran_question as q',function($join){
+                                        $join->on('q.question_id','eq.question_id')
+                                        ->where('q.question_type_id',6);
+                                      })
+                                      ->groupBy('adm_tran_examination.examination_id')
+                                      ->where('adm_tran_examination.exam_type',$examType)
+
+                                      ->where('ec.examination_schedule_id',null)
+                                      ->where('ec.examination_schedule_details_id',null)
+
+                                      ->where('adm_tran_examination.is_proctoring_exam','y')
+
+                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id);
+
+                                      if(Auth::User()->user_type != 'c' &&  RoleModel::where('name',Auth::User()->last_login_role)->first()->show_partial_data == 'y')
+                                      {
+                                        $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
+                                      }
+
+                                      if($request->exam_name)
+                                      {
+                                        $examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
+                                        ->whereNotNull('adm_tran_examination.name');
+                                      }
+
+
+
+                                      if($request->status){
+                                        if($request->status == 'on') {
+
+                                          $examinations = $examinations->where('adm_tran_examination.examination_step_complete','on');
+                                        } else {
+                                          $examinations = $examinations->where('adm_tran_examination.examination_step_complete','off');
+                                        }
+                                      }
+
+                                      if($request->sort_by){
+                                        if($request->sort_by == 'date_asc') {
+                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+                                        } else if($request->sort_by == 'date_dsc') {
+                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        } else {
+                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        }
+                                      }
+                                      else
+                                      {
+                                        $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+                                      }
+
+
+                                      $examinations = $examinations->select('adm_tran_examination.*')
+                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->get();
+
+  
+
+        return DataTables::of($examinations)
+              ->addIndexColumn()
+              ->addColumn('name', function($row){
+                $duration = !empty($row->duration) ? (int)$row->duration.' Mins' : '--';
+                $btn = '<div>'.$row->name.'</div><small class="text-muted">'.__('adminstaticword.Duration').': '.$duration.'</div>';
+                return $btn;
+              })
+              ->addColumn('assign_student', function($row){
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+                if($row->is_examination_paper_generate == 'on') {
+                  //$btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+                  $btn = ($row->total_student ? '<a href="#"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+                }
+                return $btn;
+              })
+              ->addColumn('schedule_exam', function($row){
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+                if($row->total_student) {
+                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+                }
+                return $btn;
+              })
+              ->addColumn('assign_teacher', function($row){
+
+                $btn = '';
+                if($row->des_question)
+                {
+
+                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+                  if($row->total_student && $row->start_time && $row->end_at) {
+                  $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+                  }
+
+
+                }
+          
+                return $btn;
+              })
+              ->addColumn('action', function($row){
+
+                if($row->exam_method == 'off')
+                {
+
+                  $btn = '<div class="d-inline-block">
+                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                  <div class="dropdown-menu dropdown-menu-end m-0">
+                  ';
+
+                  if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                  {
+
+                    if($row->off_line_examination_paper_status == 'c')
+                    {
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'rp']).'" class="text-primary dropdown-item">Select for Print Varification </a>'; 
+                    }
+                    else if($row->off_line_examination_paper_status == 'rp')
+                    {
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'wp']).'" class="text-primary dropdown-item">Complete To Print Varification</a>'; 
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+
+
+                      if($row->is_nat_exam_format == "y"){
+                        
+                        // PDF //
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
+
+                        // DOC // 
+
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2 </a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
+
+                      }
+                      else
+                      {
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
+
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
+                      }
+
+                    }
+                    else if($row->off_line_examination_paper_status == 'wp')
+                    {
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'p']).'" class="text-primary dropdown-item">Print Complete</a>'; 
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+                    }
+
+                  }
+                  else
+                  {
+                     $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">View Question Paper</a>';
+                  }
+
+                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                    <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                    '.csrf_field().'
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                    </form>';
+                  }
+
+                   $btn .=   '</div>
+                          </div>';
+
+                  if($row->off_line_examination_paper_status == 'i')
+                  {
+                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+                  else
+                  {
+                    if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                    {
+                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
+                  }
+
+                  return $btn;
+                }
+                else
+                {
+
+
+
+                  $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+                              <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
+                                '.csrf_field().'
+                                <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
+                              </form>';
+
+                  if($row->assigned_start_time && $row->assigned_end_time==NULL)
+                  {
+                    $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
+                  }
+
+                  if($row->require_attendance_in_centre=='y')
+                  {
+                    $btn.= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="'.route('exam_setup.AttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre").'">'.__("adminstaticword.attendance_in_centre").'</a>';
+                    $btn.= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="'.route('exam_setup.RemoveAttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'">'.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'</a>';
+                  }
+
+                  if($row->exam_method == 'on')
+                  {
+
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
+
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
+
+                  }
+                  else
+                  {
+                  
+                      if($row->is_nat_exam_format == "y"){
+                        
+                        // PDF //
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
+
+                        // DOC // 
+
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
+
+                      } else {
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
+
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
+                      }
+
+                  }               
+
+   
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
+                  
+
+
+                           
+                  if(5 == 6)
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                                <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>';
+                  }
+                  if($row->result_publish_type=='ba' && $row->result_process_status!='c')
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
+                  }
+                  $btn .=   '</div>
+                          </div>';
+                  if($row->total_student_give_exam == 0)
+                  {
+                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+                  return $btn;
+
+                }
+
+
+              })
+              ->rawColumns(['name','assign_student','schedule_exam','assign_teacher','action'])
+              ->make(true);
+    } else {
+      $this->data['order'] =  0;
+    //  $this->data['dt_ajax_url'] = route('exam_setup.getAjax');
+      $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Exam').'</a></div>';
+      $this->data['create_quiz_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','quiz').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Quiz').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Quiz').'</a></div>';
+      $this->data['create_assignment_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','assignment').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Assignment').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Assignment').'</a></div>';
+      $this->data['count_details'] = ExaminationModel::where('status','on')->select('exam_type',DB::raw('count(exam_type) as count_details'))->groupBy('exam_type')->orderByRaw( "FIELD(exam_type,'e','q','a')")->get();
+      $this->data['exam_schedule_ajax_url'] = route('exam_setup.schedule_exam');
+      $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
+
+      $this->data['courses'] = Course::getClientCourse();
+      return view(view_admin.'.proctoring_list.index',$this->data);
+    }
+    
+  }
+
+  public function proctoring_action_value(Request $request)
+  {
+    if($request->ajax()) {
+      try {
+          sleep(1);
+          $proctoring_action_value = ProctoringActionValueModel::where('proc_mst_action.client_id', '=' , Auth::User()->client_id);
+          $proctoring_action_value =$proctoring_action_value->get();
+          return DataTables::of($proctoring_action_value)
+            ->addIndexColumn()
+            ->addColumn('is_need_to_process', function($row){
+
+              if($row->is_need_to_process == 'y')
+              {
+                $is_need_to_process = '<span class="badge  bg-label-success">YES</span>';
+              }
+              else
+              {
+                $is_need_to_process = '<span class="badge  bg-label-danger">NO</span>';
+              }
+              
+
+
+              return $is_need_to_process;
+            })
+            ->addColumn('action', function($row){
+              $btn = '';
+            //  if(permissionCheck(['terms_update','terms_delete','All Permission'])) {
+                $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                          <div class="dropdown-menu dropdown-menu-end m-0">';
+                       //   if(permissionCheck(['terms_update','All Permission'])){
+                         //   $btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
+                         //   $btn .= '<div class="dropdown-divider"></div>';
+                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->action_id.'" data-action="'.route('proctoring.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+
+                           $btn .= '<div class="dropdown-divider"></div>';
+                            $btn .= '<a href="javascript:;" class="dropdown-item change-status-need-to-process" data-id="'.$row->action_id.'" data-action="'.route('proctoring.change_status_need_to_process').'" data-inverse-status="'.($row->is_need_to_process=='n' ? "y" : "n").'">'.($row->is_need_to_process=='n' ? "Set as need to process" : "Cancel need to process").'</a>';
+                       //   }
+
+                         // $btn .= '<div class="dropdown-divider"></div>';
+                      //    $btn .= '<a href="'.route('terms.autoAssignActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.autoAssignActiveCourse',$row->term_id).'">Auto Assign Active Course</a>';
+                          //$btn .= '<div class="dropdown-divider"></div>';
+
+
+                       //   if(permissionCheck(['terms_delete','All Permission'])){
+                            $btn .= '<div class="dropdown-divider"></div>
+                                  <form class="form-delete" id="form_delete_'.$row->action_id.'" data-title="'.$row->value.'" action="'.route("proctoring.action_value_delete",$row->action_id).'" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                  </form>';
+                        //  }
+                $btn .= '</div>
+                        </div>';
+             //   if(permissionCheck(['terms_update','All Permission'])){
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("proctoring.proctoring_update",$row->action_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Term').'"><i class="text-primary ti ti-pencil"></i></a>';
+              //  }
+            //  }
+              return $btn;
+            })
+            ->rawColumns(['action','is_need_to_process'])
+            ->make(true);
+
+      }
+      //catch exception
+      catch(Exception $e) {
+        return null;
+
+        //echo 'Message: ' .$e->getMessage();
+      }
+    } else {
+        // if(!permissionCheck(['term_list','All Permission']))
+        // {
+        //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        // }
+        //$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+        $this->data['proctoring_action_value'] = ProctoringActionValueModel::where('client_id',Auth::user()->client_id)->get();
+
+
+        return view(view_admin.'.proctoring_list.proctoring_action_value', $this->data);
+    }      
+  }
+
+  public function action_value_delete(Request $request, $action_id)
+  {
+    // if(!permissionCheck(['terms_delete','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+          $data = ProctoringActionValueModel::findOrFail($action_id);
+          $old_data = $data;
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Value')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->value])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
+
+  public function change_status(Request $request)
+  {
+    // if(!permissionCheck(['terms_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = ProctoringActionValueModel::where('action_id', $request->id)->firstOrFail();
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Value'),'title'=>$data->value];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+  public function proctoring_create(Request $request)
+  {
+    // if(!permissionCheck(['terms_create','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->isMethod('post')) { 
+      
+      $rule  =  array(
+        'value' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+
+          $input = array(
+            'value'           => $request->value,
+            'client_id'           => Auth::User()->client_id,
+            'created_by'          => Auth::User()->id 
+          );
+          $insertId = ProctoringActionValueModel::insertGetId($input);
+      
+          //$data->save();
+          DB::commit();
+
+
+          
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Action'). ' ' .__('adminstaticword.Value')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->value])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $formHtml = view(view_admin.'.proctoring_list.form')->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('proctoring.create')]);
+    }
+  }
+
+  public function proctoring_update(Request $request, $action_id)
+  {
+    // if(!permissionCheck(['terms_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'value' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $data = ProctoringActionValueModel::where('action_id', $action_id)->firstOrFail();
+          $input = array(
+            'value'               => $request->value,
+            'updated_by'          => Auth::User()->id 
+          );
+          $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Action'). ' ' .__('adminstaticword.Value')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->value])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $action_id = $action_id;
+
+      $this->data['row'] = ProctoringActionValueModel::findOrFail($action_id);
+
+
+      $formHtml = view(view_admin.'.proctoring_list.form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('proctoring.proctoring_update', $action_id)]);
+    }
+  }
+
+
+
+  public function proctoring_response_value(Request $request)
+  {
+    if($request->ajax()) {
+      try {
+          sleep(1);
+          $proctoring_response_value = ProctoringResponseValueModel::where('proc_mst_respone_value.client_id', '=' , Auth::User()->client_id);
+          $proctoring_response_value =$proctoring_response_value->get();
+          return DataTables::of($proctoring_response_value)
+            ->addIndexColumn()
+            ->addColumn('is_need_to_process', function($row){
+
+              if($row->is_need_to_process == 'y')
+              {
+                $is_need_to_process = '<span class="badge  bg-label-success">YES</span>';
+              }
+              else
+              {
+                $is_need_to_process = '<span class="badge  bg-label-danger">NO</span>';
+              }
+              
+
+
+              return $is_need_to_process;
+            })
+            ->addColumn('action', function($row){
+              $btn = '';
+              if(permissionCheck(['terms_update','terms_delete','All Permission'])) {
+                $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                          <div class="dropdown-menu dropdown-menu-end m-0">';
+                       //   if(permissionCheck(['terms_update','All Permission'])){
+                         //   $btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
+                         //   $btn .= '<div class="dropdown-divider"></div>';
+                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->respone_value_id.'" data-action="'.route('proctoring.response_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+
+
+                            $btn .= '<div class="dropdown-divider"></div>';
+                            $btn .= '<a href="javascript:;" class="dropdown-item response-change-status-need-to-process" data-id="'.$row->respone_value_id.'" data-action="'.route('proctoring.response_change_status_need_to_process').'" data-inverse-status="'.($row->is_need_to_process=='n' ? "y" : "n").'">'.($row->is_need_to_process=='n' ? "Set as need to process" : "Cancel need to process").'</a>';
+
+
+                       //   }
+
+                         // $btn .= '<div class="dropdown-divider"></div>';
+                      //    $btn .= '<a href="'.route('terms.autoAssignActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.autoAssignActiveCourse',$row->term_id).'">Auto Assign Active Course</a>';
+                          //$btn .= '<div class="dropdown-divider"></div>';
+
+
+                          if(permissionCheck(['terms_delete','All Permission'])){
+                            $btn .= '<div class="dropdown-divider"></div>
+                                  <form class="form-delete" id="form_delete_'.$row->respone_value_id.'" data-title="'.$row->value.'" action="'.route("proctoring.response_value_delete",$row->respone_value_id).'" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                  </form>';
+                          }
+                $btn .= '</div>
+                        </div>';
+                if(permissionCheck(['terms_update','All Permission'])){
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit response-form-open" data-action="'.route("proctoring.proctoring_response_update",$row->respone_value_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Value').'"><i class="text-primary ti ti-pencil"></i></a>';
+                }
+              }
+              return $btn;
+            })
+            ->rawColumns(['action','is_need_to_process'])
+            ->make(true);
+
+      }
+      //catch exception
+      catch(Exception $e) {
+        return null;
+
+        //echo 'Message: ' .$e->getMessage();
+      }
+    } else {
+        // if(!permissionCheck(['term_list','All Permission']))
+        // {
+        //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        // }
+
+        $this->data['proctoring_response_value'] = ProctoringResponseValueModel::where('client_id',Auth::user()->client_id)->get();
+
+
+        return view(view_admin.'.proctoring_list.proctoring_response_value', $this->data);
+    }      
+  }
+
+  public function response_value_delete(Request $request, $respone_value_id)
+  {
+    // if(!permissionCheck(['terms_delete','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+          $data = ProctoringResponseValueModel::findOrFail($respone_value_id);
+          $old_data = $data;
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Value')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->value])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
+
+  public function response_change_status(Request $request)
+  {
+    // if(!permissionCheck(['terms_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = ProctoringResponseValueModel::where('respone_value_id', $request->id)->firstOrFail();
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Value'),'title'=>$data->value];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+  public function proctoring_response_create(Request $request)
+  {
+    // if(!permissionCheck(['terms_create','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->isMethod('post')) { 
+      
+      $rule  =  array(
+        'value' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+
+          $input = array(
+            'value'           => $request->value,
+            'client_id'           => Auth::User()->client_id,
+            'created_by'          => Auth::User()->id 
+          );
+          $insertId = ProctoringResponseValueModel::insertGetId($input);
+      
+          //$data->save();
+          DB::commit();
+
+
+          
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Response'). ' ' .__('adminstaticword.Value')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->value])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $formHtml = view(view_admin.'.proctoring_list.proctoring_response_form')->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('proctoring.proctoring_response_create')]);
+    }
+  }
+
+  public function proctoring_response_update(Request $request, $respone_value_id)
+  {
+    // if(!permissionCheck(['terms_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'value' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $data = ProctoringResponseValueModel::where('respone_value_id', $respone_value_id)->firstOrFail();
+          $input = array(
+            'value'               => $request->value,
+            'updated_by'          => Auth::User()->id 
+          );
+          $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Action'). ' ' .__('adminstaticword.Value')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->value])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+
+      $this->data['row'] = ProctoringResponseValueModel::findOrFail($respone_value_id);
+
+
+      $formHtml = view(view_admin.'.proctoring_list.proctoring_response_form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('proctoring.proctoring_response_update', $respone_value_id)]);
+    }
+  }
+
+  public function change_is_proctoring_exam(Request $request)
+  {
+    // if(!permissionCheck(['terms_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = ExaminationModel::where('examination_id', $request->id)->firstOrFail();
+              $data->is_proctoring_exam = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Proctoring').' '.__('adminstaticword.Status'),'title'=>$data->value];
+              return response()->json(['success' => ($data->is_proctoring_exam == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+  public function change_status_need_to_process(Request $request)
+  {
+    // if(!permissionCheck(['terms_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = ProctoringActionValueModel::where('action_id', $request->id)->firstOrFail();
+              $data->is_need_to_process = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Change'),'title'=>$data->value];
+              return response()->json(['success' => ($data->is_need_to_process == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+  public function response_change_status_need_to_process(Request $request)
+  {
+    // if(!permissionCheck(['terms_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = ProctoringResponseValueModel::where('respone_value_id', $request->id)->firstOrFail();
+              $data->is_need_to_process = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Status'),'title'=>$data->value];
+              return response()->json(['success' => ($data->is_need_to_process == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
   }
 
 

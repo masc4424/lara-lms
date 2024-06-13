@@ -95,18 +95,18 @@
 							</div>
 
 
-							<div class="row">
+							<div class="row d-none" >
 								<div class="col-md-6">
 									<div class="form-group mb-3">
 										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}}<span class="text-danger">*</span></label>
-										<input type="text" name="number_of_set" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" required >
+										<input type="text" name="number_of_set" value="1" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" required >
 									</div>
 								</div>
 
 								<div class="col-md-6">
 									<div class="form-group mb-3">
 										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.suffle_set')}}<span class="text-danger">*</span></label>
-										<input type="text" name="number_of_suffle_set" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" required >
+										<input type="text" name="number_of_suffle_set" value="1" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" required >
 									</div>
 								</div>
 							</div>
@@ -120,7 +120,7 @@
 									<input type="number" name="total_marks" value="" class="form-control" placeholder="" step="=2">
 								</div>
 							</div>
-							<div class="col-md-12">
+							<div class="col-md-12 d-none" >
 								<div class="form-group mb-3">
 									<div class="form-check form-check-inline">
 										<input class="form-check-input online_off_line_exam" type="radio" name="exam_method" id="online_exam" value="on" checked>
@@ -140,7 +140,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="row">
+							<div class="row d-none" >
 								<div class="col-md-6">
 									<div class="form-group mb-2">
 										<label class="form-label" for="examination_schedule_id">{{ __('adminstaticword.schedule') }}  <span class="text-danger"></span></label>
