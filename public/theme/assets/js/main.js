@@ -1035,11 +1035,6 @@ function initCkeditor(editor,height)
         }
     }
   });
-  // CKEDITOR.config.coreStyles_subscript = {
-  //     element: 'span',
-  //     attributes: { 'class': 'Subscript' },
-  //     overrides: 'sub'
-  // }
   if (CKEDITOR.env.ie && CKEDITOR.env.version == 8) {
     document.getElementById('ie8-warning').className = 'tip alert';
   }
