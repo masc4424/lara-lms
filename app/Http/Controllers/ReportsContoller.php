@@ -1683,27 +1683,41 @@ class ReportsContoller extends Controller
 
          $this->data['my_rank'] = $my_rank = $my_rank_sql[0];
 
+
+
         //dd($this->data['my_rank']); 
         /*Get persentage*/
         $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $my_rank->total_marks * 100) : 0; 
 
-        $get_persentage = round($get_persentage);
+        $get_persentage = round($get_persentage,1);
 
         /*Get Accuracy*/
         $get_accuracy = ($my_rank->total_question - $my_rank->not_attempted) ? ($my_rank->get_correct * 100) / ($my_rank->total_question - $my_rank->not_attempted)  : 0; 
 
+        $get_accuracy = round($get_accuracy,1);
+
         /*Correct Persentage*/
-        $correct_persentage = $my_rank->get_correct*100/$my_rank->total_question;
+        $correct_persentage = round(($my_rank->get_correct*100/$my_rank->total_question),1);
 
 
 
         /*In correct Persentage*/
-        $incorrect_persentage = $my_rank->get_incorrect*100/$my_rank->total_question;
+        $incorrect_persentage = round(($my_rank->get_incorrect*100/$my_rank->total_question),1);
 
 
         /*Not Attemp*/
 
-        $not_atm_persentage = $my_rank->not_attempted*100/$my_rank->total_question;
+
+
+
+        $not_atm_persentage = round(($my_rank->not_attempted*100/$my_rank->total_question),1);
+
+
+
+        /*percentile cal*/
+        $percentile_cal = (((count($this->data['Rank_list'])-$my_rank->student_rank)+1)/count($this->data['Rank_list']))*100;
+        //dd($percentile_cal);
+          
 
         $chartData = array(
           'analysisChart' => array(
@@ -1716,9 +1730,10 @@ class ReportsContoller extends Controller
           ),
 
           
+
         
           'percentileChart' => array(
-            'series' => [$get_persentage],
+            'series' => [$percentile_cal],
           )
         );
 
