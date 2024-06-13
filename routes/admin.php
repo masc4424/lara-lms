@@ -223,6 +223,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
 
+
+
         /*Student*/
         Route::prefix('user-student')->group(function (){
             Route::get('/','StudentController@index')->name('student.index');
