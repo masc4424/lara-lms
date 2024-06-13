@@ -10,7 +10,7 @@
 }
 </style>
 @php $nagative_marks = $exam_settings->negative_marks; @endphp
-<section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}">
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}"  data-proctoring="{{$exam_session['is_proctoring_exam']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
