@@ -1,7 +1,8 @@
 <?php
  
 return [
-    'login_limit_message' => 'Whoa, slow down there! 😅 You\'ve reached the login attempt limit.<br>Take a break and try again later after :timeout minutes.',
+    'login_limit_message1' => 'Whoa, slow down there! 😅 You\'ve reached the login attempt limit.',
+    'login_limit_message2' => 'Take a break and try again later after :timeout minutes.',
     'features_launch_soon' => 'Coming Soon !',
     'features_launch_soon_2' => 'Until then, keep creating awesome learning experiences.',
     'maintainance_message_1' => 'Heads up, we\'re giving our platform a little makeover on <br>',
