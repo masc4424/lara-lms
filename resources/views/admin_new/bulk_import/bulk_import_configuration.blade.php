@@ -48,7 +48,7 @@
    
     <div class="demo-inline-spacing">
      {{-- <button type="button" name="btn_rem" id="rem_qua" class="btn btn-warning waves-effect waves-light float-end mt-2" data-repeater-create=""><i class="ti ti-x ti-xs"></i><span class="align-middle">Remove</span></button> !--}}
-      <button type="button" name="btn_add" id="add_qua" class="btn btn-primary waves-effect waves-light float-end mt-2" data-repeater-create=""><i class="ti ti-plus me-1"></i><span class="align-middle">More</span></button>    
+      <button type="button" name="btn_add" id="add_qua" class="btn btn-primary waves-effect waves-light float-end mt-2" data-repeater-create=""><i class="ti ti-plus me-1"></i><span class="align-middle">{{ __('adminstaticword.More') }}</span></button>    
     </div>
     
 
@@ -144,7 +144,7 @@
 <div class="col-12">
              
               <div class="demo-inline-spacing"> 
-              <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit"> Save</button>&nbsp;
+              <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit"> {{ __('adminstaticword.Save') }}</button>&nbsp;
 
                 
               </div>

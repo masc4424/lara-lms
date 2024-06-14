@@ -47,7 +47,7 @@ use Carbon\Carbon;
             <a href="{{route('student.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$student}}</h4>
-                <p class="mb-0 fw-medium text-body">Students</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Student') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
@@ -66,7 +66,7 @@ use Carbon\Carbon;
             <a href="{{route('adminteacher.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$teachers}}</h4>
-                <p class="mb-0 fw-medium text-body">Teachers</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Teachers') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
@@ -104,7 +104,7 @@ use Carbon\Carbon;
             <a href="{{route('courseprogram.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$active_programmes}}</h4>
-                <p class="mb-0 fw-medium text-body">Active Programmes</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Programs') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-success rounded-pill">
@@ -123,7 +123,7 @@ use Carbon\Carbon;
             <a href="{{route('course.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$active_courses}}</h4>
-                <p class="mb-0 fw-medium text-body">Active Courses</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Courses') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-danger rounded-pill">

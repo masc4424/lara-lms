@@ -112,7 +112,7 @@
             </div>
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
-                <label for="announcement_file" class="form-label">Upload File</label>
+                <label for="announcement_file" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.File') }}</label>
 
                   @if(isset($row) && $row->announcement_file!="")
                   <a href="{{route('course.announcement_download_pdf_file',$row->announcements_id)}}" class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
@@ -143,7 +143,7 @@
         </button>
         @endif
         
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>
