@@ -56,8 +56,8 @@ document.addEventListener('DOMContentLoaded', function (e) {
               },
               stringLength: {
                 min: 8,
-                max: 12,
-                message: 'Password must be atleast 8 and not more than 12 characters'
+                /*max: 12,*/
+                message: 'Password must be atleast 8 '
               }
             }
           },

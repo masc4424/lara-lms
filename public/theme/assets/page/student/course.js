@@ -13,11 +13,14 @@ $(function () {
       },
       columns: [
         {data: 'id', width: '5%'},
-        {data: 'course_code', name: 'course_code', width: '15%'},
+       // {data: 'term_name', name: 'term_name', width: '15%'},
+        {data: 'program_name', name: 'program_name', width: '10%'},
+        {data: 'semester_name', name: 'semester_name', width: '10%'},
+        {data: 'course_code', name: 'course_code', width: '10%'},
         {data: 'title', name: 'title', width: '20%'},
-        {data: 'instructors', name: 'instructors', width: '25%'},
+        {data: 'instructors', name: 'instructors', width: '20%'},
         {data: 'progress', name: 'progress', width: '25%'},
-        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
@@ -201,6 +204,31 @@ $(function () {
     unhighlight: function (element, errorClass, validClass) {
       $(element).removeClass('is-invalid');
     }
+  });
+
+
+  $(document).on('change', '#university_program_id', function() {
+  config.data = {
+    university_program_id: $(this).val(),
+    datatable:true
+  };
+  loadDT(dt_ajax_table, config);
+  });
+  $(document).on('change', '#program_id', function() {
+  config.data = {
+    university_program_id: $('#university_program_id').val(),
+    program_id: $('#program_id').val(),
+    datatable:true
+  };
+  loadDT(dt_ajax_table, config);
+  });
+  $(document).on('change', '#course_id', function() {
+  config.data = {
+    course_id: $('#course_id').val(),
+    program_id: $('#program_id').val(),
+    datatable:true
+  };
+  loadDT(dt_ajax_table, config);
   });
 
   // Get Form

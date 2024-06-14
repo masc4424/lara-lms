@@ -182,7 +182,7 @@ $( document ).ready(function() {
         } else {
           var joinLink = APP_URL+"/teacher/routine/join-online-class/"+eventToUpdate.id;
         }
-        btnJoin.innerHTML = '<a href="'+joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2">Join</a>';
+        btnJoin.innerHTML = '<a href="'+joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" target="_blank">Join</a>';
       }
       eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' '+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')
       eventCenter.innerHTML = '';

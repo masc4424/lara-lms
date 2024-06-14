@@ -70,7 +70,7 @@ class StudentController extends Controller
       try
       {
         sleep(1);
-        $users = User::join('model_has_roles123 as mhr','mhr.model_id','users.id')
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
         ->join('adm_tran_program_student as ps','ps.user_id','users.id')
 
 
