@@ -689,7 +689,11 @@ class UserController extends Controller
     public function delete(Request $request, $id)
     {
       if(!permissionCheck(['staff.delete','All Permission'])) {
-        return response()->json(['error' => trans('flash.NoPermission')]);
+        if ($request->ajax()) {
+          return response()->json(['error' => trans('flash.NoPermission')]);
+        } else {
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
       }
       DB::beginTransaction();
       try {
@@ -704,7 +708,13 @@ class UserController extends Controller
         $data->is_deleted = 'y';
         $data->save();
         DB::commit();
-        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data->full_name])]);
+        if ($request->ajax()) {
+          return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> $data->full_name])]);
+        } else {
+          Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]));
+          Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
+          return redirect()->route('user.index');
+        }
       }   
       catch(Exception $e) {   
           DB::rollback(); 
