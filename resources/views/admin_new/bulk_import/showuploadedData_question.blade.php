@@ -58,9 +58,9 @@
         <thead>
           <tr>
             <th></th>
-            <th>Question</th>
+            <th>{{ __('adminstaticword.Question') }}</th>
 
-            <th>Question Type</th>
+            <th>{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Type') }}</th>
 
          
 
@@ -82,7 +82,7 @@
           @endif
 
 
-        <a href="{{ route('bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Cancel</a>
+        <a href="{{ route('bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.cancel") }}</a>
   </div>
 </form>
 @endsection

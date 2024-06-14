@@ -41,7 +41,7 @@
         @if(isset($row))
         <div class="card-body pb-0">
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
           
@@ -51,7 +51,7 @@
         <div class="card-body">
           @if(!isset($row))
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
           @endif
@@ -59,7 +59,7 @@
 
           <div class="row">
             <div class="col-md-12">
-              <label for="select2Basic" class="mt-2 mb-4 form-label">Question Type</label>
+              <label for="select2Basic" class="mt-2 mb-4 form-label">{{ __('adminstaticword.question_type') }}</label>
               <select name="c10" id="c10" class="form-select select2" data-allow-clear="true" required>
                 <option value="none" selected disabled hidden> 
                 Select a type of question
@@ -74,7 +74,7 @@
           
           <div class="row">
             <div class="col-md-12">
-              <label for="select2Basic" class="mt-2 mb-4 form-label">Question</label>
+              <label for="select2Basic" class="mt-2 mb-4 form-label">{{ __('adminstaticword.Question') }}</label>
                         
               <textarea id="c1" name="c1" rows="2" class="form-control text-editor clear_txt" placeholder="" required>{!! $row->c1 !!}</textarea>
             </div>
@@ -84,7 +84,7 @@
 
           <div class="row">
             <div class="col-md-12">
-              <label for="select2Basic" class="mt-2 mb-4 form-label">Answer Option</label>
+              <label for="select2Basic" class="mt-2 mb-4 form-label">{{ __('adminstaticword.Answer') }} {{ __('adminstaticword.option') }}</label>
               <div class="term-repeater">
                 <div data-repeater-list="group-a">
                   <div data-repeater-item>
@@ -175,7 +175,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) Save Changes @else Save @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

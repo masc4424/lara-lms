@@ -25,9 +25,9 @@ class ErrorStateController extends Controller
         $view = 'errors.featurelaunchsoon'; // Default view
 
         if ($userType == 's') {
-            $view = 'errors.featurelaunchsoon';
+            $view = 'errors.stu_error.featurelaunchsoon';
         } elseif ($userType == 't') {
-            $view = 'errors.featurelaunchsoon';
+            $view = 'errors.tech_error.featurelaunchsoon';
         }
 
         // Return view with appropriate data

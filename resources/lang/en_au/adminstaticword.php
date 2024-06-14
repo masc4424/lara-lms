@@ -1166,5 +1166,19 @@ return [
     'Progress' => 'Progress',
     'Administrator' => 'Administrator',
 
+    'Basic' => 'Basic',
+    'BasicInformation' => 'Basic Information',
+    'Sub_1' => 'Sub_1',
+    'Sub_2' => 'Sub_2',
+    'Sub_3' => 'Sub_3',
+    'Sub_4' => 'Sub_4',
+    'Sub_5' => 'Sub_5',
+    'Sub_6' => 'Sub_6',
+    'Sub_7' => 'Sub_7',
+    'DownloadTemplate' => 'Download Template',
+    'file' => 'file',
+    'Uploadyourzipfolder' => 'Upload your zip folder',
+    'Final' => 'Final',
+
 
 ];
