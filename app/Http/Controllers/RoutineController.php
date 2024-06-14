@@ -185,8 +185,6 @@ class RoutineController extends Controller
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
     if($request->isMethod('post')){
-
-    
       /*Validation*/
       $data = [
         'term_id'=>'required',
@@ -195,25 +193,20 @@ class RoutineController extends Controller
         'section_id'=>'required',
         'instructor_id'=>'required',
         'class_mode' => 'required',
+        'online_platform' => 'required_if:class_mode,on',
+        'class_joining_link' => 'required_if:online_platform,3',
         'start_date'=>'required',
         'begin_at'=>'required',
         'duration'=>'required'
       ];
-
-
       $validator = Validator::make($request->all(),$data, []);
-
-      $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->customRadioImage)->count();
-
-      if(($request->input('class_mode') != 'off') && ($omp_details_id == 0))
+      $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->online_platform)->count();
+      if(($request->input('class_mode') != 'off' && $request->input('online_platform') == '1') && ($omp_details_id == 0))
       {
-
         $validator->after(function ($validator){
         $validator->errors()->add('OMP', 'OMP details Missing');
         });
       }
-
-
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       }
@@ -227,27 +220,24 @@ class RoutineController extends Controller
 
         $omp_details_id = null;
 
-        if($request->input('class_mode') == 'off')
+        if($request->input('class_mode') == 'off' || $request->input('online_platform') == '3')
         {
-            $omp_details_id = null;
+          $omp_details_id = null;
         }
         else
         {
-          $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->customRadioImage)->first()->omp_details_id;
+          $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->online_platform)->first()->omp_details_id;
         }
-
-        
-          
         $saveData=[
           'routine_type'=>$request->class_mode,
+          'online_platform' => $request->online_platform,
           'routine_categories'=>'Classes',
-
           'term_id'=>$request->term_id,
-
           'program_id'=>$request->program_id,
           'course_id'=>$request->course_id,
           'section_id'=>$request->section_id,
           'user_id'=>$request->instructor_id,
+          'class_joining_link' => $request->class_joining_link,
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
           'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'end_date'=>$request->end_date ? Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
@@ -260,8 +250,6 @@ class RoutineController extends Controller
           'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id,
         ];
-
-
         if($request->isRepetition)
         {
           $saveData['sun']=$request->input('sun') == 'y' ? 'y' : 'n';
@@ -363,22 +351,18 @@ class RoutineController extends Controller
       /* Insert Routine data */
       DB::statement("
       INSERT INTO adm_tran_routine(
-
-
           routine_header_id
-
-
           ,routine_type
+          ,online_platform
           ,routine_categories
           ,program_id
           ,course_id
           ,section_id
           ,user_id
+          ,class_joining_link
           ,location
           ,description
           ,client_id
-
-
           ,date
           ,start_time
           ,end_time
@@ -387,18 +371,17 @@ class RoutineController extends Controller
      
       )
       SELECT t1.routine_header_id
-
       ,t1.routine_type
+      ,t1.online_platform
       ,t1.routine_categories
       ,t1.program_id
       ,t1.course_id
       ,t1.section_id
       ,t1.user_id
+      ,t1.class_joining_link
       ,t1.location
       ,t1.description
       ,t1.client_id
-
-
       ,t1.dt
       ,t1.start_time
       ,t1.end_time
@@ -406,20 +389,17 @@ class RoutineController extends Controller
       ( 
       SELECT 
           t1.routine_header_id
-          
-
-
           ,t1.routine_type
+          ,t1.online_platform
           ,t1.routine_categories
           ,t1.program_id
           ,t1.course_id
           ,t1.section_id
           ,t1.user_id
+          ,t1.class_joining_link
           ,t1.location
           ,t1.description
           ,t1.client_id
-
-
           ,date_add(start_date, interval (t2.id-1) day) as dt
           ,t1.start_time
           ,t1.end_time
@@ -449,45 +429,31 @@ class RoutineController extends Controller
 
   public function join_online_class(Request $request, $routine_id)
   {
-
     $routine_details = RoutineModel::join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
-    ->join('adm_tran_omp_details as od','od.omp_details_id','rh.omp_details_id')
-    ->join('adm_mst_omp as omp','omp.omp_id','od.omp_id')
+    ->leftJoin('adm_tran_omp_details as od','od.omp_details_id','rh.omp_details_id')
+    ->leftJoin('adm_mst_omp as omp','omp.omp_id','od.omp_id')
     ->where('adm_tran_routine.routine_id',$routine_id)
     ->select('adm_tran_routine.*','od.zoom_account_id','od.zoom_client_id','od.zoom_client_secret','od.omp_id','od.omp_details_id');
-    
-
     if($routine_details->count())
     {
-
       $routine_details= $routine_details->first();
-
       DB::beginTransaction();
       try 
       {
-
-        if($routine_details->omp_id == 1)
+        if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
         {
-
+          return redirect($routine_details->class_joining_link);
+        }
+        else if($routine_details->omp_id == 1)
+        {
           $insert_id=0;
           if(OMPRoutineModel::where('routine_id',$routine_id)->count() == 0)
           {
-
           $userSec = $routine_details->zoom_client_id.':'.$routine_details->zoom_client_secret;
-
-
           //$client_id_client_secret = base64_encode('zWMpxqFJSem6BT_4N6wp_Q:e0hUckMlohR2BSH8P8uMp9Fk5G4g4JeW');
-
           $client_id_client_secret = base64_encode($userSec);
-
-
           $this->data['meeting_details'] = array();
-
-          
-
-
           $curl = curl_init();
-
           curl_setopt_array($curl, array(
             CURLOPT_URL => 'https://zoom.us/oauth/token?grant_type=account_credentials&account_id='.$routine_details->zoom_account_id,
             CURLOPT_RETURNTRANSFER => true,
@@ -501,31 +467,15 @@ class RoutineController extends Controller
               'Authorization: Basic '.$client_id_client_secret,
             ),
           ));
-
           $response = curl_exec($curl);
-
-
-
           curl_close($curl);
-
           $response=$response_temp = json_decode($response);
-
           //dd($response);
-          
           if(isset($response->error))
           {
             return redirect()->back();
           }
-            
-          //dd($response);
-
-          //dd($response->access_token);
-
-          
-
           $curl = curl_init();
-
-
           curl_setopt_array($curl, array(
             CURLOPT_URL => 'https://api.zoom.us/v2/users/me/meetings',
             CURLOPT_RETURNTRANSFER => true,
@@ -541,108 +491,68 @@ class RoutineController extends Controller
               "start_time": "2023-07-10T11:00:00Z",
               "duration": "45",
               "timezone" : "Asia/Calcutta"
-             
-              
-              }',
+            }',
             CURLOPT_HTTPHEADER => array(
               'Content-Type: application/json',
               'Authorization: Bearer '.$response->access_token,
-              
             ),
           ));
-
           $response = curl_exec($curl);
-
           curl_close($curl);
-
           $response = json_decode($response);
-
           $omp_routine=[
-
             'omp_details_id'=>$routine_details->omp_details_id,
             'routine_id'=>$routine_details->routine_id,
-
-
             'access_token'=>$response_temp->access_token,
-
             'token_type'=>$response_temp->token_type,
             'expires_in'=>$response_temp->expires_in,
-
-
             'zoom_uuid'=>$response->uuid,
-
             'zoom_id'=>$response->id,
             'zoom_host_id'=>$response->host_id,
             'zoom_host_email'=>$response->host_email,
-
             'zoom_topic'=>$response->topic,
             'zoom_type'=>$response->type,
             'zoom_status'=>$response->status,
             'zoom_start_time'=>$response->start_time,
             'zoom_duration'=>$response->duration,
             'zoom_timezone'=>$response->timezone,
-            
             'zoom_created_at'=>$response->created_at,
             'zoom_start_url'=>$response->start_url,
             'zoom_join_url'=>$response->join_url,
-
             'zoom_password'=>$response->password,
             'zoom_h323_password'=>$response->h323_password,
             'zoom_pstn_password'=>$response->pstn_password,
             'zoom_encrypted_password'=>$response->encrypted_password,
-
           ];
-
             $insert_id = OMPRoutineModel::insertGetId($omp_routine);
           }
-          
-
           if($insert_id)
           {
             DB::commit();
-
-           
           }
         }
         else
         {
-
           Session::flash('delete', "Some problem Try Again");
-
           return back()->withInput();
-
         }  
       }
       catch(Exception $e) {
         DB::rollback(); 
         return back();
-      } 
-
-
+      }
     }  
     else
     {
-
-
-
-
       Session::flash('delete', "Some problem Try Again");
-     
       return back()->withInput();
     }
-
     $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$routine_id)->first();
-
     //dd($this->data['routine_details_info']);
-
-      $this->data['title'] = __('adminstaticword.OnlineClass');
-          $this->data['parent_title'] = __('adminstaticword.Routine');
-          $this->data['route_list'] = route('routine.index');
-          
-
-    return view(view_admin.'.routine.join_online_class',$this->data);
-
-      
+    $this->data['title'] = __('adminstaticword.OnlineClass');
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_admin.'.routine.join_online_class',$this->data);  
   }
 
   public function routeSchedule(Request $request)
