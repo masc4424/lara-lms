@@ -11,6 +11,8 @@ use Auth;
 use App\Course;
 use App\CoursePageModel;
 use Avatar;
+use App\UniversityProgramModel;
+use App\ProgramModel;
 
 
 
@@ -56,6 +58,8 @@ class CourseController extends Controller
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
 
     $courses = DB::table('adm_tran_course_student as course_students')->select(
+
+        'adm_trn_term.term_name','p.name as semester_name','up.name as program_name',
         
         'courses.*',
       
@@ -84,6 +88,14 @@ class CourseController extends Controller
     ->leftJoin('users as u','cu.user_id','u.id')
     // -----For instructor----- // 
 
+    // ----- For Term,Program,Semester
+    ->join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+    ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+    ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+    ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+
+
+
     ->whereNotNull('course_contents.course_content_id')
 
 
@@ -100,11 +112,30 @@ class CourseController extends Controller
                     $courses->where('courses.title', 'like', $request->course_name.'%');
                   }
                   
-              
+    $courses->orderBy('adm_trn_term.is_active', 'DESC');
+    $courses->orderBy('p.program_id', 'DESC');
+    $courses->orderBy('up.name', 'ASC');
+    if($request->university_program_id)
+    {
+      $courses = $courses->where('up.university_program_id',$request->university_program_id);
+    }
+    
+    if($request->program_id)
+    {
+      $courses = $courses->where('p.program_id',$request->program_id);
+    }
+
+    // if($request->course_id)
+    // {
+    //   $courses = $courses->where('p.program_id',$request->course_id);
+    // }
+
+
+
     $courses = $courses->groupBy('course_students.course_student_id')
     ->get();
     
-    //dd($courses);
+   // dd($request->programs_id);
 
 
       return DataTables::of($courses)
@@ -194,7 +225,26 @@ class CourseController extends Controller
             ->rawColumns(['instructors','action','progress'])
             ->make(true);
     } else {
-    return view(view_student.'.course.index');
+
+    $this->data['programs'] = UniversityProgramModel::getClientProgram();
+    $this->data['semester'] = ProgramModel::getClientProgram();
+    //$this->data['courses'] = Course::getClientCourse();
+
+    $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+                          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                          ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                          ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                          ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                          //->leftJoin('users as u','cu.user_id','u.id')
+                          ->where('courses.client_id', '=' , Auth::User()->client_id)
+                          ->where('adm_trn_term.is_active','y')->select(['courses.id','course_code', 'title'])->groupBy('courses.id')->get();
+
+    // echo "<pre>";
+    // print_r($courses);
+    // echo "</pre>";
+    // dd();
+
+    return view(view_student.'.course.index', $this->data);
     }
   }
 
