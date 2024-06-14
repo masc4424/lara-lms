@@ -34,7 +34,8 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
 
 
-    
+    Route::any('/getsemesterbyprogram','CourseController@getsemesterbyprogram')->name('student.course.getsemesterbyprogram');
+    Route::any('/getcoursebysemester','CourseController@getcoursebysemester')->name('student.course.getcoursebysemester');
     
     
     

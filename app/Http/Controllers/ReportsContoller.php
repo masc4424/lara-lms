@@ -1715,7 +1715,7 @@ class ReportsContoller extends Controller
 
 
         /*percentile cal*/
-        $percentile_cal = (((count($this->data['Rank_list'])-$my_rank->student_rank)+1)/count($this->data['Rank_list']))*100;
+        $percentile_cal = round((((count($this->data['Rank_list'])-$my_rank->student_rank)+1)/count($this->data['Rank_list']))*100,2);
         //dd($percentile_cal);
           
 

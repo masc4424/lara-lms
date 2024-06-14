@@ -3,6 +3,7 @@
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
+  var validateForm = false;
 
   if ($(dt_ajax_table).length>0) {
     var config = {
@@ -159,7 +160,7 @@ $(function () {
   const fileInput = document.querySelector('.account-file-input'),
     resetFileInput = document.querySelector('.account-image-reset');
 
-  if (accountUserImage.length>0) {
+  if (accountUserImage) {
     const resetImage = accountUserImage.src;
     fileInput.onchange = () => {
       if (fileInput.files[0]) {
@@ -177,7 +178,33 @@ $(function () {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
-      return true;
+      if($(form).attr('id') == 'validation-form-2' && validateForm == false)
+      {
+        Swal.fire({
+          title: "Are you sure you want to delete your account?",
+          text: 'Once you delete your account, there is no going back. Please be certain.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes',
+          cancelButtonText: 'No',
+          customClass: {
+            confirmButton: 'btn btn-primary me-3',
+            cancelButton: 'btn btn-label-secondary'
+          },
+          buttonsStyling: false
+        }).then(function (result) {
+          if (result.value) {
+            validateForm = true;
+            $(form).submit();
+          } else {
+            $('button[type="submit"]').prop('disabled', false);
+          }
+        });
+      }
+      else
+      {
+        return true;
+      }
     }
   });
 
