@@ -675,6 +675,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('course-mgt')->group(function (){
             Route::any('/','CourseController@index')->name('course.index');
+            Route::any('/elective','CourseController@index')->name('course.elective');
             Route::any('/choose-term','CourseController@chooseTerm')->name('course.choose_term');
             Route::any('/create_active_course/{term}/{program_id?}','CourseController@createActiveCourse')->name('course.create_active_course');
             Route::any('/assign_active_course/{term}','CourseController@assignActiveCourse')->name('course.assign_active_course');

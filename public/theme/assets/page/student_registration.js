@@ -13,9 +13,12 @@ $(function () {
       data: {
         term_id : $('#term_id').val()
       },
+
+
       columns: [
         {data: 'user_id', width: '5%'},
         {data: 'full_name', name: 'full_name', width: '15%'},
+        {data: 'status', name: 'status', width: '8%'},
         {data: 'program_name', name: 'program_name', width: '17%'},
         {data: 'semester_name', name: 'semester_name', width: '12%'},
         {data: 'email', name: 'email', width: '12%'},
@@ -27,7 +30,12 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.user_id+'">';
+            if(full.ps_program_student_id > 0){
+              return '<input type="checkbox" class="dt-checkboxes form-check-input" disabled>';
+            } else {
+              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.user_id+'">';
+            }
+            
           },
           checkboxes: {
             selectRow: false,
@@ -51,7 +59,7 @@ $(function () {
           }
         },*/
         { 
-          targets: 5, 
+          targets: 6, 
           orderable:  false
         }
       ],

@@ -38,6 +38,12 @@
       <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-primary waves-effect waves-light">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
       </a>
+
+      <a href="" class="btn btn-primary waves-effect waves-light">
+        <i class="ti ti-plus me-1"></i> {{ __("adminstaticword.bulk_upload") }} {{ __("adminstaticword.Students") }}
+      </a>
+
+
     </div>
   </div>
   <div class="card">
