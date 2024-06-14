@@ -499,7 +499,7 @@ class OnlineExaminationController extends Controller
     $examination_id = $exam_session['examination_id'];
     $assign_exam_student_id = $exam_session['assign_exam_student_id'];
 
-    if(Auth::user()->user_type) {
+    if(Auth::user()->user_type && $exam_session['is_proctoring_exam']=='y') {
       //Need to receive from AI Team
       $proctoring_api_url = 'https://ai-proctoring.arivoo.in/examStatusStop'; // Example
       $response = Http::get($proctoring_api_url);
