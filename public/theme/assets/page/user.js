@@ -361,6 +361,42 @@ $(function () {
     }
   });
 
+  $('#validation-form-3').validate({
+    rules: {
+      new_password: {
+          required: true,
+          minlength: 8,
+          pattern: /(?=.*[a-z])(?=.*[0-9!@#$%^&*(),.?":{}|<>])/
+      },
+      confirm_password: {
+          required: true,
+          equalTo: "#newPassword"
+      }
+    },
+    
+    messages: {
+      new_password: {
+          required: "New Password is required.",
+          minlength: "Password must be at least 8 characters long.",
+          pattern: "Password must contain at least one lowercase character and one number or special character."
+      },
+      confirm_password: {
+          required: "Please confirm your password.",
+          equalTo: "Passwords do not match."
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
 
   $('#validation-form').validate({
     rules: {
