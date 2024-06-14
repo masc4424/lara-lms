@@ -53,9 +53,13 @@
                 <i class="ti ti-download me-1"></i>Download Report
                 </a> 
 
+
+                @if($exam_per_info->exam_review_by_student== 'y')
+
                 <a id="view-exam-paper" href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open">
                   View Exam Paper
                 </a>
+                @endif
                 
               </div>
             </div>
