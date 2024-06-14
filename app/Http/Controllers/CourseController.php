@@ -82,8 +82,9 @@ class CourseController extends Controller
    * @return \Illuminate\Http\Response
    */
 
-  public function index(Request $request)
+  public function index(Request $request, $param = null)
   { 
+    $this->data['segment'] = request()->segment(2);
     if ($request->ajax()) {
       try
       {
@@ -120,9 +121,11 @@ class CourseController extends Controller
         {
           $courses =$courses->where('courses.program_id',$request->program_id);
         }
-        if($request->course_type)
+        if($this->data['segment'] == "elective")
         {
-          $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
+          $courses =$courses->where('is_elective_course','like','%y%');
+        } else {
+          $courses =$courses->where('is_elective_course','like','%n%');
         }
         $courses = $courses->select(['courses.id', 'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
         ->groupBy('courses.id');
@@ -171,7 +174,7 @@ class CourseController extends Controller
                           $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
 
                           // Assign Students//
-                          $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.assignStudentNewCourse', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
+                          $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
 
 
                           if(permissionCheck(['active_course_delete','All Permission'])) {

@@ -95,7 +95,7 @@ class StudentRegistrationController extends Controller
             WITH RECURSIVE ParentHierarchy AS (
                 SELECT program_id, promote_from_id
                 FROM adm_mst_program
-                WHERE program_id = ?
+                WHERE promote_from_id = ?
                 UNION ALL
                 SELECT t.program_id, t.promote_from_id
                 FROM adm_mst_program as t
@@ -117,7 +117,7 @@ class StudentRegistrationController extends Controller
         } else {
             $promoteFromId = null;
         }
-        dd($promoteFromId);
+        //dd($promoteFromId);
 
 
         $students = 'SELECT
