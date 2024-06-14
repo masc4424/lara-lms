@@ -84,17 +84,12 @@
             <div class="col-12">
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                 <h5 class="card-header">Roles & Account</h5>
-
                 <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{$account_role_url}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Account') }}">
                   <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Account") }}
                 </a>
-
               </div>
             </div>
           </div>
-
-
-
         <div class="card-datatable table-responsive">
           <table class="datatables-ajax-a table">
             <thead>
@@ -112,12 +107,6 @@
     <div class="card mt-3">
       <h5 class="card-header">Delete Account</h5>
       <div class="card-body">
-        <div class="mb-3 col-12 mb-0">
-          <div class="alert alert-warning">
-            <h5 class="alert-heading mb-1">Are you sure you want to delete your account?</h5>
-            <p class="mb-0">Once you delete your account, there is no going back. Please be certain.</p>
-          </div>
-        </div>
         <form id="validation-form-2" class="g-3" action="{{$route_delete}}" method="post">
           {{ csrf_field() }}
           <div class="form-group mb-4">
