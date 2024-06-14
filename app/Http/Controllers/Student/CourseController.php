@@ -13,6 +13,7 @@ use App\CoursePageModel;
 use Avatar;
 use App\UniversityProgramModel;
 use App\ProgramModel;
+use App\Models\UniversityProgramCourseModel;
 
 
 
@@ -125,10 +126,10 @@ class CourseController extends Controller
       $courses = $courses->where('p.program_id',$request->program_id);
     }
 
-    // if($request->course_id)
-    // {
-    //   $courses = $courses->where('p.program_id',$request->course_id);
-    // }
+    if($request->course_id)
+    {
+      $courses = $courses->where('courses.mst_courses_id',$request->course_id);
+    }
 
 
 
@@ -317,6 +318,28 @@ class CourseController extends Controller
     $this->data['parent_title'] = __('adminstaticword.Pages');
     $this->data['route_list'] = route('student.course.page',$request->course_id);
     return view(view_student.'.course.viewpage', $this->data);
+  }
+
+  public function getsemesterbyprogram(Request $request)
+  {
+    $programName = UniversityProgramCourseModel::join('adm_mst_program as amp', 'amp.program_id', '=', 'adm_mst_university_program_course.program_id')
+    ->join('adm_mst_university_program as amup', 'amup.university_program_id', '=', 'adm_mst_university_program_course.university_program_id')
+    ->select('amup.name as program_name', 'amp.name as title', 'amp.program_id')
+    ->where('adm_mst_university_program_course.university_program_id', $request->university_program_id)
+    ->groupBy('amp.program_id')
+    ->get();
+    return response()->json($programName);
+  }
+
+  public function getcoursebysemester(Request $request)
+  {
+    $courses = UniversityProgramCourseModel::join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'adm_mst_university_program_course.mst_courses_id')
+    ->select('amc.mst_courses_id as course_id', 'amc.name as course_name')
+    ->where('adm_mst_university_program_course.program_id', $request->program_id)
+    ->where('adm_mst_university_program_course.university_program_id', $request->university_program_id)
+    ->groupBy('amc.mst_courses_id')
+    ->get();
+    return response()->json($courses);
   }
 
 }
