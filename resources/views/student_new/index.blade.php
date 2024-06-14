@@ -1,5 +1,4 @@
 @extends(view_student.'/layouts.master')
-
 @php
 use Carbon\Carbon;
 @endphp

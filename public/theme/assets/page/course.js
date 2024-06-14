@@ -290,6 +290,25 @@ $(function () {
     });    
   });
 
+  $(document).on('change','.form-check-input', function() {
+    if($('input.dt-checkboxes:checked').length>0) {
+      
+      $('.bulk-assign').prop('disabled', false);
+    } else{
+      $('.bulk-assign').prop('disabled', true);
+    }
+
+  });
+
+
+  $('.bulk-assign').on('click', function(){
+    var val = [];
+    $('.dt-checkboxes:checkbox:checked').each(function(i){
+      val[i] = $(this).val();
+    });
+    window.location.href = response.action;
+  });
+
 });
 
 loadSelect2();
