@@ -193,7 +193,12 @@
             }
             else
             {
-                $img = Avatar::create($short_name)->toBase64();
+                // $img = Avatar::create($short_name)->toBase64();
+                // $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="uploadedAvatar">';
+               // $img = AWS_PATH_SHOW . '/default_image/user.png';
+
+                $img = url('images/default/user.png');
+
                 $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="uploadedAvatar">';
             }
             return $html;
@@ -216,7 +221,8 @@
             }
             else
             {
-                $img = AWS_PATH_SHOW . '/course_default_image/default_cover_image.png';
+                //$img = AWS_PATH_SHOW . '/default_image/default_cover_image.png';
+                $img = url('images/default/default_cover_image.png');
                 $html .= '<img src="'.$img.'" alt="user-avatar" class="'.$external_class.' rounded" id="uploadedAvatar">';
             }
             return $html;
