@@ -75,12 +75,53 @@
 
 <!-- ====================== -->
 
+@php
+ // echo "<pre>";
+ //   print_r($programs);
+ //echo "</pre>";
+@endphp
+
+<div class="row g-2 mt-2">
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi">
+        <option value="">Select Program</option>
+         @foreach ($programs as $program)
+          <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+          @endforeach
+      </select>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="program_id" name="program_id" class="form-select select2 filter_multi">
+        <option value="">Select Semester</option>
+        @foreach ($semester as $semester)
+        <option value="{{ $semester->program_id }}">{{ $semester->name }}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="course_id" name="course_id" class="form-select select2 filter_multi">
+        <option value="">All Courses</option>
+        @foreach ($courses as $course)
+        <option value="{{ $course->id }}">{{ $course->title }}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+</div>
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
         <tr>
           <th></th>
+         {{-- <th>{{ __('adminstaticword.Term') }}</th>  !--}}
+          <th>{{ __('adminstaticword.Program') }}</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Instructors') }}</th>
@@ -99,6 +140,10 @@
 var page = "{{__('adminstaticword.Course')}}",
     ajaxUrl = "{{route('student.course.index')}}",
     ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
+
+
+
+
 </script>
 <script src='{{asset(theme."assets/page/student/course.js?v=".time())}}'></script>
 @endsection

@@ -194,6 +194,8 @@ class AdminController extends Controller
             $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
                           ->first();
 
+                         // echo "<pre>";print_r($user);dd();
+
             $this->data['user_details'] = $user;
 
 
@@ -328,7 +330,7 @@ class AdminController extends Controller
                
 
 
-
+            $this->data['title'] = __('adminstaticword.Dashboard');
             return view(view_student.'.index',$this->data);
         }
         else
