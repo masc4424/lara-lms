@@ -83,6 +83,11 @@ $(function () {
     ($(this).is(':checked')) ? $('.repetition_week').attr('checked', 'checked') : $('.repetition_week').attr('checked', '');
   });
 
+  $('input[name="online_platform"]').on('change', function (e) {
+    var cm = $('input[name="online_platform"]:checked').val();
+    (cm=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
+  })
+
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
     filterColumn($(this).attr('data-column'), $(this).val());

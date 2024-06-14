@@ -156,23 +156,20 @@ class RoutineContoller extends Controller
 
     public function join_online_class(Request $request, $id)
     {
-
-      
+      $routine_details = RoutineModel::find($id);
       $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
-
-      //dd($this->data['routine_details_info']);
+      if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
+      {
+        return redirect($routine_details->class_joining_link);
+      }
 
       if(empty($this->data['routine_details_info']))
       {
           return redirect(Route('admin.index'))->withErrors(['errorTeacherJoin' => 'Please wait patiently for the teacher to join the Zoom call and please try again in a few seconds.']);
       }
-
-
       $this->data['title'] = __('adminstaticword.OnlineClass');
       $this->data['parent_title'] = __('adminstaticword.Routine');
       $this->data['route_list'] = route('routine.index');
-
-
       return view(view_student.'.routine.join_online_class',$this->data);
       
     }

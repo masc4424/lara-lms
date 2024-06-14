@@ -1165,6 +1165,7 @@ return [
     'Promote' => 'Promote',
     'Progress' => 'Progress',
     'Administrator' => 'Administrator',
+    'class_joining_link' => 'Class joining link',
 
 
 ];

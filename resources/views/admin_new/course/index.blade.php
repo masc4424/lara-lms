@@ -25,16 +25,68 @@
 @php Session::forget('success'); @endphp
 @endif
 
+
+<!-- New implement -->
+<div class="col-xl-12">
+  <div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs nav-fill" role="tablist">
+      
+      <li class="nav-item">
+        <a href="" class="nav-link {{ Nav::isResource('course-mgt') }}" role="tab">
+          Core
+        </a>
+      </li>
+      </li>
+      <li class="nav-item">
+        <a href="" class="nav-link {{ Nav::isResource('course-mgt/students') }}" role="tab">
+          Electives
+        </a>
+      </li>
+
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">       
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">       
+      </li>
+      
+
+      
+    </ul>
+  </div>
+</div>
+<!-- New implement -->
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Active')}} {{ __("adminstaticword.Course") }}</h5>
 
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
       @if(permissionCheck(['active_course_create']))
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Terms') }}">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open mt-2" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Terms') }}">
         <i class="ti ti-plus me-1"></i>{{__('adminstaticword.Active')}} {{ __("adminstaticword.Course") }}
       </a>
-      @endif
+      @endif  
+
+      <button href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-2 bulk-assign" data-action="{{route('course.choose_term')}}"  data-title="{{__('adminstaticword.Assign')}} {{ __("adminstaticword.Student") }}" disabled>
+        Assign {{ __("adminstaticword.Student") }}
+      </button>  
+      </div> 
 
     </div>
   </div>

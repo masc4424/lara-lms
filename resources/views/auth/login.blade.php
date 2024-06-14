@@ -130,7 +130,7 @@ $met = App\Setting::first();
                         name="email"
                         placeholder="Enter your email"
                         value="{{old('email')}}"
-                        maxlength="65"
+                       
                         autofocus />
                     </div>
                     <div class="mb-3 form-password-toggle">
@@ -142,7 +142,7 @@ $met = App\Setting::first();
                           class="form-control"
                           name="password"
                           placeholder="Enter your password"
-                          maxlength="13"
+                         
                           aria-describedby="password" />
                         <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
                       </div>
