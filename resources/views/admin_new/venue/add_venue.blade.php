@@ -190,17 +190,17 @@
             </div>
 
             
-            <label class="form-check-label">Is Active</label>
+            <label class="form-check-label">{{ __('adminstaticword.Is') }} {{ __('adminstaticword.Active') }}</label>
 
             <div class="col mt-2">
               <div class="form-check form-check-inline">
                 <input name="is_active" class="form-check-input" type="radio" value="y" checked="">
-                <label class="form-check-label" for="collapsible-address-type-home">Yes</label>
+                <label class="form-check-label" for="collapsible-address-type-home">{{ __('adminstaticword.Yes') }}</label>
               </div>
               <div class="form-check form-check-inline">
                 <input name="is_active" class="form-check-input" type="radio" value="n">
                 <label class="form-check-label" for="collapsible-address-type-office">
-                  No
+                  {{ __('adminstaticword.No') }}
                 </label>
               </div>
             </div>
@@ -212,9 +212,9 @@
 
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
-          @if(!empty($row)) Save Changes @else Save @endif
+          @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

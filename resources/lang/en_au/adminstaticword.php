@@ -1005,7 +1005,7 @@ return [
     'Label_name' => "Label Name",
     'view_full_page' => 'View Full Page',
     'number'=>'Number',
-    'Acadamic' => 'Acadamic',
+    'Academic' => 'Academic',
 
 
 
@@ -1165,6 +1165,12 @@ return [
     'Promote' => 'Promote',
     'Progress' => 'Progress',
     'Administrator' => 'Administrator',
+
+    //sampurna
+    "RolesAndAccount" => "Roles & Account",
+    "ChooseAccount" => "Choose an account",
+    "BackClient" => "Back to Client",
+
 
 
 ];

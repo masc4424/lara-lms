@@ -52,7 +52,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search
+          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
         </button>
       </h2>
       <div
@@ -78,7 +78,7 @@
             <a href="" class="btn btn-label-primary waves-effect">
               Reset
             </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
           </div>
         </div>
       </div>
@@ -119,7 +119,7 @@
               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
               <div class="dropdown-menu dropdown-menu-end m-0">
-                <a href="{{route('venue_foil.venue_foil_assign_student',$value->exam_schedule_foil_id)}}" class="dropdown-item change-status">View</a>                
+                <a href="{{route('venue_foil.venue_foil_assign_student',$value->exam_schedule_foil_id)}}" class="dropdown-item change-status">{{ __('adminstaticword.View') }}</a>                
 
               </div>
             </div>

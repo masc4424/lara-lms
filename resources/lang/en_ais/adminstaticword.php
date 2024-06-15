@@ -64,7 +64,7 @@ return [
     'Language' => 'Language',
     'ContactUs' => 'Contact Us',
     'Home' => 'Home',
-    'User' => 'User',
+    //'User' => 'User',
     'Users'=> 'Users',
     'Moreinfo' => 'More info',
     'LatestUsers' => 'Latest Users',
@@ -1005,8 +1005,7 @@ return [
     'Label_name' => "Label Name",
     'view_full_page' => 'View Full Page',
     'number'=>'Number',
-    'Acadamic' => 'Acadamic',
-
+    'Academic' => 'Academic',
 
 
     //Aivie Ladge-webel
@@ -1165,6 +1164,10 @@ return [
     'Progress' => 'Progress',
     'Administrator' => 'Administrator',
 
+    //sampurna
+    "RolesAndAccount" => "Roles & Account",
+    "ChooseAccount" => "Choose an account",
+    "BackClient" => "Back to Client",
 
 
 

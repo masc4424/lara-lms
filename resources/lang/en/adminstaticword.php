@@ -1005,8 +1005,7 @@ return [
     'Label_name' => "Label Name",
     'view_full_page' => 'View Full Page',
     'number'=>'Number',
-    'Acadamic' => 'Acadamic',
-
+    'Academic' => 'Academic',
 
 
     //Aivie Ladge-webel
@@ -1171,10 +1170,13 @@ return [
     'Response' => 'Response',
     'Need_to_process' => 'Need to process',
     'is_proctoring_exam' => 'Is proctoring exam',
-    'Variable' => 'Variable'
+    'Variable' => 'Variable',
     
+    //sampurna
+    "RolesAndAccount" => "Roles & Account",
+    "ChooseAccount" => "Choose an account",
+    "BackClient" => "Back to Client",
 
- 
 
 
 ];
