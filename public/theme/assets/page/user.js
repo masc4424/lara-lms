@@ -371,7 +371,10 @@ $(function () {
       confirm_password: {
           required: true,
           equalTo: "#newPassword"
-      }
+      },
+      current_password: {
+        required: true,
+      },
     },
     
     messages: {
@@ -383,7 +386,10 @@ $(function () {
       confirm_password: {
           required: "Please confirm your new password.",
           equalTo: "The new password and its confirm are not the same"
-      }
+      },
+      current_password: {
+        required: "Please enter Your Current Password",
+      },
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -400,33 +406,8 @@ $(function () {
 
   $('#validation-form').validate({
     rules: {
-      current_password: {
-        required: true,
-      },
-      new_password: {
-        required: true,
-        minlength: 8,
-        pattern: /(?=.*[a-z])(?=.*[0-9!@#$%^&*(),.?":{}|<>])/
-      },
-      confirm_password: {
-        required: true,
-        equalTo: "#newPassword"
-      }
     },
-    messages: {
-      current_password: {
-        required: "Please enter Your Current Password",
-      },
-      new_password: {
-        required: "Please enter new password",
-        minlength: "Password must be at least 8 characters long.",
-        pattern: "Password must contain at least one lowercase character and one number or special character."
-      },
-      confirm_password: {
-        required: "Please confirm your new password.",
-        equalTo: "The new password and its confirm are not the same"
-      }
-    },
+    messages: {},
     errorElement: 'span',
     errorPlacement: function (error, element) {
       error.addClass('invalid-feedback');
