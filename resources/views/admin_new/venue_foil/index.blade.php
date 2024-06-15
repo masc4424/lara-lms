@@ -66,7 +66,7 @@
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div> !--}}
             <div class="col-md-6 mb-4">
-              <select id="schedule_id" name="schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }}" required>
+              <select id="schedule_id" name="schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedule') }}" required>
                 <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }}</option>
                 @foreach($schedule as $val)
                 <option value="{{$val->examination_schedule_id}}">{{$val->schedule_title}}</option>
