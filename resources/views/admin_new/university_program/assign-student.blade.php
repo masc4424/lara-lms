@@ -35,13 +35,13 @@
             <ul class="nav nav-pills nav-fill" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#examination_list" data-exam-type="e" aria-controls="examination_list" aria-selected="true">
-                        Assigned Student
+                        {{ __('adminstaticword.assign') }} {{ __('adminstaticword.student') }}
                         <!-- <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger ms-1">12</span> -->
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#quiz_list" data-exam-type="q" aria-controls="quiz_list" aria-selected="false" tabindex="-1">
-                        Student
+                        {{ __('adminstaticword.student') }}
                         <!-- <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger ms-1">1</span> -->
                     </button>
                 </li>
@@ -58,7 +58,7 @@
                     <div class="card accordion-item">
                         <h2 class="accordion-header" id="headingTwo">
                             <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
-                                Advance Search
+                                {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
                             </button>
                         </h2>
                         <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
@@ -67,8 +67,8 @@
 
 
                                     <div class="col-md-3">
-                                        <select id="active_term_id" name="active_term_id" class="form-select select2 term_search" data-allow-clear="true" data-placeholder="Search by term" style="width:100%">
-                                            <option value="">Select Term</option>
+                                        <select id="active_term_id" name="active_term_id" class="form-select select2 term_search" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} by term" style="width:100%">
+                                            <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
                                             @foreach($active_term as $value)
                                             <option value="{{$value->term_id}}">{{$value->term_name}}</option>
                                             @endforeach
@@ -79,7 +79,7 @@
                                     <a href="" class="btn btn-label-primary waves-effect">
                                         Reset
                                     </a>
-                                    <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+                                    <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
                                 </div>
                             </div>
                         </div>
@@ -94,7 +94,7 @@
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>Student Name</th>
+                                <th>{{ __('adminstaticword.student') }} {{ __('adminstaticword.Name') }}</th>
                                 <th>Email ID</th>
                             </tr>
                         </thead>

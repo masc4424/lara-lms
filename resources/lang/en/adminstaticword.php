@@ -1008,6 +1008,7 @@ return [
     'Acadamic' => 'Acadamic',
     'Viewed' => 'Viewed',
 
+    'Academic' => 'Academic',
 
 
     //Aivie Ladge-webel
@@ -1214,6 +1215,12 @@ return [
     'Final' => 'Final',
     'Searchbycontent' => 'Search by content',
     'HalfYearlyExamination' => 'Half Yearly Examination',
+    
+    //sampurna
+    "RolesAndAccount" => "Roles & Account",
+    "ChooseAccount" => "Choose an account",
+    "BackClient" => "Back to Client",
+
 
 
 

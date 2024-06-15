@@ -1005,7 +1005,7 @@ return [
     'Label_name' => "Label Name",
     'view_full_page' => 'View Full Page',
     'number'=>'Number',
-    'Acadamic' => 'Acadamic',
+    'Academic' => 'Academic',
 
 
 
@@ -1275,6 +1275,10 @@ return [
     'your_bulk_actions_at_one_place' => 'Your bulk actions at one place',
     'modules' => 'Modules',
     'Action1' => 'Action'
+    //sampurna
+    "RolesAndAccount" => "Roles & Account",
+    "ChooseAccount" => "Choose an account",
+    "BackClient" => "Back to Client",
 
 
 

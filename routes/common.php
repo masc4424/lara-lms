@@ -528,3 +528,4 @@ Route::get('/internet-connection-error', 'ErrorStateController@internetconnectio
 Route::get('/session-timeout', 'ErrorStateController@sessiontimeout')->name('errors.sessiontimeout');
 Route::get('/login-limit-reached', 'ErrorStateController@loginlimitreached')->name('errors.loginlimitreached');
 Route::get('/internal-server-error', 'ErrorStateController@internalservererror')->name('errors.internalservererror');
+Route::get('/404-error', 'ErrorStateController@error404')->name('errors.404error');
