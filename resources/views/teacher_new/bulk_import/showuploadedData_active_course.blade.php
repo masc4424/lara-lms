@@ -58,11 +58,11 @@
         <thead>
           <tr>
             <th></th>
-            <th>Term</th>
+            <th>{{ __('adminstaticword.Term') }}</th>
 
-           <th>Program</th>
+           <th>{{ __('adminstaticword.Program') }}</th>
 
-           <th>Course Code</th>
+           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.code') }}</th>
 
            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
 
@@ -82,7 +82,7 @@
           </button>
           @endif
 
-        <a href="{{ route('teacher.bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Cancel</a>
+        <a href="{{ route('teacher.bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.cancel") }}</a>
   </div>
 
 </form>
