@@ -388,7 +388,7 @@ $(function () {
           equalTo: "The new password and its confirm are not the same"
       },
       current_password: {
-        required: "Please enter Your Current Password",
+        required: "Please enter your current password",
       },
     },
     errorElement: 'span',

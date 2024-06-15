@@ -516,6 +516,40 @@ class CourseContentController extends Controller
     }
   }
 
+  public function get_course_structure(Request $request)
+  {
+    $id = $request->id;
+    $course = Course::find($id);
+    $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
+                                        ->where('course_id', '=' ,$id)
+                                        ->get(
+                                              [
+                                                'adm_tran_course_structure.course_structure_id',
+                                                'adm_tran_course_structure.course_template_id',
+                                                'adm_tran_course_template.parent_course_template_id',
+                                                'adm_tran_course_structure.course_id',
+                                                'adm_tran_course_structure.parent_course_structure_id',
+                                                'adm_tran_course_structure.title',
+                                                'adm_tran_course_structure.is_active',
+                                                'adm_tran_course_template.is_leaf_node',
+                                              ]
+                                            );
+    $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+                                                  ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                  ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                  ->where('adm_tran_course_structure.course_id', '=' ,$id)
+                                                  ->where('term_id', '=', $course->term_id)->get(
+                                                    [
+                                                      'adm_tran_course_structure_content_session.course_structure_content_session_id',
+                                                      'adm_tran_course_structure_content_session.course_structure_id',
+                                                      'adm_tran_course_content.media_type_id',
+                                                      'adm_tran_course_content.media_title',
+                                                      'adm_mst_media_type.icon'
+                                                    ]);
+    $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op');
+    return \Response::json(['html'=>$structure_hierarchy]);
+  }
+
   public function copy_content(Request $request)
   {
     if($request->isMethod('post')) { 
@@ -523,6 +557,16 @@ class CourseContentController extends Controller
       return redirect()->route('course.copy_content');
     } else {
       $this->data['copy_content_id'] = Session::get('copy_content_id');
+      $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+                        ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                        ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                        ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                        ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                        ->leftJoin('users as u','cu.user_id','u.id')
+                        ->where('courses.client_id', '=' , Auth::User()->client_id)
+                        ->where('adm_trn_term.is_active','y')
+                        ->select(['courses.id', 'course_code', 'title'])
+                        ->get();
       return view(view_admin.'.course.copy_move_content', $this->data);
     }
   }

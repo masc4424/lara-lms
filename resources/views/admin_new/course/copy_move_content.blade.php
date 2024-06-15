@@ -49,8 +49,11 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }}  <span class="text-danger">*</span></label>
-                <select id="gender" name="gender" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}">
+                <select id="active_course" name="active_course" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
+                  @foreach($courses as $course)
+                  <option value="{{$course->id}}">{{$course->title}} ({{$course->course_code}})</option>
+                  @endforeach
                 </select>
               </div>
             </div>
@@ -59,19 +62,48 @@
       </div>
       <h6>Choose Location</h6>
       <div class="card">
-        <div class="card-body">
-          
-        </div>
+        <div class="card-body" id="structure_hierarchy"></div>
       </div>
       <div class="col-12">
+        <div class="float-end">
         <button class="btn btn-primary mt-3 waves-effect waves-light" type="submit">
           {{ __('adminstaticword.Submit') }}
         </button>
-        <a href="#" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect">Cancel</a>
+        <a href="#" class="btn btn-label-secondary cancel-subscription mt-3 waves-effect">Cancel</a>
+        </div>
       </div>
     </form>
   </div>
 </div>
-
-
+@endsection
+@section('scripts')
+<script>
+  $(function () {
+    loadSelect2();
+    $('#active_course').on('change', function() {
+      var courseId = $(this).val();
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"get",
+        url: "{{route('course.get_course_structure')}}",
+        data:{id:courseId},
+        dataType : "json",
+        beforeSend:function(){ 
+        },
+        success:function(data){
+          if(data.error) {
+            toastr.error(data.error);
+          } else {
+            $('#structure_hierarchy').html(data.html);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }) 
+  })
+</script>
 @endsection
