@@ -556,7 +556,11 @@ class CourseContentController extends Controller
       Session::put('copy_content_id',$request->content_id);
       return redirect()->route('course.copy_content');
     } else {
-      $this->data['copy_content_id'] = Session::get('copy_content_id');
+      $copy_content_id = Session::get('copy_content_id');
+      $this->data['contents'] = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                    ->whereIn('adm_tran_course_structure_content_session.course_structure_content_session_id',$copy_content_id)
+                    ->selectRaw("GROUP_CONCAT(distinct(adm_tran_course_content.media_title) SEPARATOR  ',') as media_title")
+                    ->first();
       $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
