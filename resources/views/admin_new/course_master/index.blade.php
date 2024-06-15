@@ -82,7 +82,7 @@
             </div>
 
             <div class="col-md-4 mb-4">
-               <select id="course_type" name="course_type" class="form-select">
+               <select id="course_type" name="course_type" class="form-select select2">
                 <option value="">Course Type</option>
             
                 <option value="y">Elective Course</option>

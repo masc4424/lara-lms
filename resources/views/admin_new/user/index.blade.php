@@ -105,7 +105,7 @@
             </div>
 
             <div class="col-md-3 mb-4">
-              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="Role">
+              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="All Roles">
                 <option value="">role</option>
                 @foreach($role as $key=>$value)
                 <option value="{{$value->id}}">{{$value->name}}</option>
@@ -114,7 +114,7 @@
             </div>
 
             <div class="col-md-3 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
                 <option value="">Status</option>
                 <option value="1">Active</option>
                 <option value="0">Inactive</option>
