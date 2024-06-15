@@ -16,7 +16,7 @@
 
       @if($row->announcement_file!="")
       <a url="{{AWS_PATH_SHOW}}/announcements/{{$row->announcement_file}}" id="downloadLink" class="btn btn-primary waves-effect waves-light" target="_blank">
-        <i class="ti ti-download me-1"></i>Download Attachment
+        <i class="ti ti-download me-1"></i>{{ __('adminstaticword.Download') }} {{ __('adminstaticword.Attachment') }}
       </a>
       @endif
 

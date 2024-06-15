@@ -1166,5 +1166,28 @@ return [
     'Progress' => 'Progress',
     'Administrator' => 'Administrator',
 
+    'SortBy' => 'Sort By',
+    'Relevance' => 'Relevance',
+    'OldToRecent' => 'Old to Recent',
+    'RecentToOld' => 'Recent to Old',
+    'SectionsInvolved' => 'Sections Involved',
+    'Attachment' => 'Attachment',
+    'Attendence' => 'Attendence',
+    'Basic' => 'Basic',
+    'select_a_term' => 'Select a Term',
+    'select_a_program' => 'Select a Program',
+    'select_a_course_name' => 'Select a Course Name',
+    'select_a_level' => 'Select a level',
+    'select_a_template' => 'Select a template',
+    'DD-MM-YYYY' => 'DD-MM-YYYY',
+    'select_a_type_of_question' => 'Select a type of question',
+    'sr' => 'Sr',
+    'file' => 'file',
+    'select_question_type' => 'Select Question Type',
+    'your_bulk_actions_at_one_place' => 'Your bulk actions at one place',
+    'modules' => 'Modules',
+    'Action1' => 'Action'
+
+
 
 ];

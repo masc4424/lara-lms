@@ -25,8 +25,8 @@
                   <div class="col-md-6 mb-2">
                     <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
                     <div class="form-group">
-                      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
-                        <option value="">Select a level</option>
+                      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.select_a_level') }}">
+                        <option value="">{{ __('adminstaticword.select_a_level') }}</option>
                         @if(isset($row) && $row->academic_struct_id)
                         @foreach($academic_structure as $struct)
                           <option value="{{$struct->academic_struct_id}}" {{($row->academic_struct_id == $struct->academic_struct_id) ? 'selected="selected"' : ''}}>{{$struct->struct_name}}</option>
@@ -45,8 +45,8 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">             
                  <div class="mb-3">
-                    <label for="formFile" class="form-label">Download Template</label>
-                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('teacher.blukexport.getexporturl')}}" href="{{route('teacher.blukexport.export',['staff'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+                    <label for="formFile" class="form-label">{{ __('adminstaticword.Download') }} {{ __('adminstaticword.Template') }}</label>
+                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('teacher.blukexport.getexporturl')}}" href="{{route('teacher.blukexport.export',['staff'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.Download') }} {{ __('adminstaticword.Template') }}</a>
                 </div>
               </div>
             </div>
@@ -56,8 +56,8 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">             
                <div class="mb-3">
-                  <label for="formFile" class="form-label">Download Template</label>
-                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('teacher.blukexport.getexporturl')}}" href="{{route('teacher.blukexport.export',['teacher','teacher'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+                  <label for="formFile" class="form-label">{{ __('adminstaticword.Download') }} {{ __('adminstaticword.Template') }}</label>
+                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('teacher.blukexport.getexporturl')}}" href="{{route('teacher.blukexport.export',['teacher','teacher'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.Download') }} {{ __('adminstaticword.Template') }}</a>
                 </div>
               </div>
             </div>
@@ -67,7 +67,7 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">
                 <div class="mb-3">
-                    <label for="formFile" class="form-label">Upload file</label>
+                    <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.file') }}</label>
                     <input class="form-control btn btn-outline-info waves-effect"  type="file" id="formFile" name="formFile" required>
                 </div>
               </div>
