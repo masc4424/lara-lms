@@ -60,7 +60,7 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
           <div class="row g-4">
                     
             <!-- Store Details Tab -->
-            <form id="msform" action="{{ route('client.user',$client_per_info->client_id) }}" method="POST" enctype="multipart/form-data" autocomplete="off">
+            <form id="validation-form" action="{{ route('client.user',$client_per_info->client_id) }}" method="POST" enctype="multipart/form-data" autocomplete="off">
               {{ csrf_field() }}
                               
                 <div class="row mb-3 g-3">
@@ -90,9 +90,12 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                     <input value="{{$username}}" required name="username" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.username') }}" autocomplete="false"/>
                   </div>
 
-                  <div class="col-12 col-md-6">
+                  <div class="col-12 col-md-6 form-password-toggle">
                     <label  class="form-label mb-0" for="password">{{ __('adminstaticword.Password') }}: @if(is_null($user_info)) <sup class="redstar">*</sup> @endif </label>
-                    <input type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control" autocomplete="new-password" @if(is_null($user_info)) required @endif>
+                    <div class="input-group input-group-merge">
+                      <input type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control" autocomplete="new-password" @if(is_null($user_info)) required @endif>
+                      <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                    </div>
                   </div> 
 
                   <div class="col-12 col-md-6">
