@@ -151,9 +151,9 @@
 										<thead>
 											<tr>
 												<th style="width:5%"></th>
-												<th style="width:45%">Left Column Value</th>
+												<th style="width:45%">{{ __('adminstaticword.LeftColumnValue') }}</th>
 												<th style="width:5%"></th>
-												<th style="width:45%">Right Column Value</th>
+												<th style="width:45%">{{ __('adminstaticword.RightColumnValue') }}</th>
 											</tr>
 										</thead>
 										<tbody>

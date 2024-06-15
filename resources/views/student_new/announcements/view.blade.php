@@ -11,7 +11,7 @@
 
       @if($row->announcement_file!="")
       <a href="{{route('student.announcement.download',$row->announcements_id)}}" class="btn btn-primary waves-effect waves-light" target="_blank">
-        <i class="ti ti-download me-1"></i>Download Attachment
+        <i class="ti ti-download me-1"></i>{{ __('adminstaticword.Download') }} Attachment
       </a>
       @endif
 

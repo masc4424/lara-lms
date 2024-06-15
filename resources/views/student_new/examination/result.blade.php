@@ -31,30 +31,30 @@
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="me-4">
-                    <h5 class="mb-0"> My Result <span class="badge {{$exam_info->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$exam_info->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.My') }} {{ __('adminstaticword.Result') }} <span class="badge {{$exam_info->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$exam_info->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
                   </div>
                   <div class="me-4">
 
 
-                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}<sub>/{{count($Rank_list)}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.My') }} {{ __('adminstaticword.Rank') }} <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}<sub>/{{count($Rank_list)}}</sub></span> </h5>
                   </div>
                   <div class="me-4">
 
-                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.Score') }} <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$total_marks}}</sub></span> </h5>
                   </div>
                   <div>
                     
-                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.HighestScore') }} <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$total_marks}}</sub></span> </h5>
                   </div>
                 </div>
 
               
                 <a href="javascript:void(0);" id="exam_result_show" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
-                <i class="ti ti-download me-1"></i>Download Report
+                <i class="ti ti-download me-1"></i>{{ __('frontstaticword.Download') }} {{ __('frontstaticword.Report') }}
                 </a> 
 
                 <a id="view-exam-paper" href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open">
-                  View Exam Paper
+                {{ __('adminstaticword.View') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }}
                 </a>
                 
               </div>
@@ -64,13 +64,13 @@
             <table class="table">
               <thead>
                 <tr>
-                  <th class="border-bottom">Passing Marks</th>
-                  <th class="border-bottom">Attempted</th>
-                  <th class="border-bottom">Correct</th>
-                  <th class="border-bottom">Partially Correct</th>
-                  <th class="border-bottom">Incorrect</th>
-                  <th class="border-bottom">Not Attempted</th>
-                  {{-- <th class="border-bottom">Time Taken</th> !--}}
+                  <th class="border-bottom">{{ __('adminstaticword.PassingMarks') }}</th>
+                  <th class="border-bottom">{{ __('adminstaticword.Attempted') }}</th>
+                  <th class="border-bottom">{{ __('adminstaticword.Correct') }}</th>
+                  <th class="border-bottom">{{ __('adminstaticword.Partially') }} {{ __('adminstaticword.Correct') }}</th>
+                  <th class="border-bottom">{{ __('frontstaticword.Incorrect') }}</th>
+                  <th class="border-bottom">{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Attempted') }}</th>
+                  {{-- <th class="border-bottom">{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Taken') }}</th> !--}}
                 </tr>
               </thead>
               <tbody>
@@ -95,7 +95,7 @@
               <div class="card">
                 <div class="card-header d-flex align-items-center justify-content-between">
                   <div>
-                    <h5 class="card-title mb-0">My Response Analysis</h5>
+                    <h5 class="card-title mb-0">{{ __('adminstaticword.My') }} {{ __('frontstaticword.Response') }} {{ __('adminstaticword.Analysis') }}</h5>
                   </div>
                 </div>
                 <div class="card-body">
@@ -107,7 +107,7 @@
               <div class="card">
                 <div class="card-header d-flex align-items-center justify-content-between">
                   <div>
-                    <h5 class="card-title mb-0">Accuracy</h5>
+                    <h5 class="card-title mb-0">{{ __('adminstaticword.Accuracy') }}</h5>
                   </div>
                 </div>
                 <div class="card-body">
@@ -118,7 +118,7 @@
               <div class="card mt-2">
                 <div class="card-header d-flex align-items-center justify-content-between">
                   <div>
-                    <h5 class="card-title mb-0">percentile</h5>
+                    <h5 class="card-title mb-0">{{ __('adminstaticword.percentile') }}</h5>
                   </div>
                 </div>
                 <div class="card-body">
@@ -135,21 +135,21 @@
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="me-4">
                     {{--
-                    <h5 class="mb-0"> My Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.My') }} {{ __('adminstaticword.Result') }} <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
                     !--}}
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}</span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.My') }} {{ __('adminstaticword.Rank') }} <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}</span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.My') }} {{ __('adminstaticword.Score') }} <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                   <div>
-                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.HighestScore') }} <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
                 <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
-                  <i class="ti ti-download me-1"></i>Download Report
+                  <i class="ti ti-download me-1"></i>{{ __('frontstaticword.Download') }} {{ __('frontstaticword.Report') }}
                 </a>
               </div>
             </div>
@@ -158,9 +158,9 @@
             <table class="datatables table">
               <thead>
                 <tr>
-                  <th>Rank</th>
-                  <th>Student</th>
-                  <th>Score</th>
+                  <th>{{ __('adminstaticword.Rank') }}</th>
+                  <th>{{ __('adminstaticword.Student') }}</th>
+                  <th>{{ __('adminstaticword.Score') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -207,7 +207,7 @@
           <th>{{ __('adminstaticword.Section') }}</th>
           <th>{{ __('adminstaticword.YourScore') }}</th>
           <th>{{ __('adminstaticword.Correct') }}</th>
-          <th class="border-bottom">Partially Correct</th>
+          <th class="border-bottom">{{ __('adminstaticword.Partially') }} {{ __('adminstaticword.Correct') }}</th>
           <th>{{ __('adminstaticword.In') }} {{ __('adminstaticword.Correct') }}</th>
           <th>{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Attempted') }}</th>
           {{-- <th>{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Taken') }}</th> !--}}
@@ -228,9 +228,9 @@
               {{-- <td><b>23/</b>90 min</td> !--}}
               {{-- 
               @if($value->pass_marks <= $value->get_marks)
-              <td class="text-center"><sapan class="text-success">Pass</sapan></td>
+              <td class="text-center"><sapan class="text-success">{{ __('adminstaticword.Pass') }}</sapan></td>
               @else
-              <td class="text-center"><sapan class="text-danger">Faild</sapan></td>
+              <td class="text-center"><sapan class="text-danger">{{ __('adminstaticword.Faild') }}</sapan></td>
               @endif
               !--}}
               </tr>
@@ -240,7 +240,7 @@
     </table>
   </div>
   @else
-    <p class="p-5 text-danger">Result Not to Publish</p>
+    <p class="p-5 text-danger">{{ __('adminstaticword.Result') }} {{ __('adminstaticword.Not') }} {{ __('adminstaticword.to') }} {{ __('adminstaticword.Publish') }}</p>
   @endif
 </div>
 

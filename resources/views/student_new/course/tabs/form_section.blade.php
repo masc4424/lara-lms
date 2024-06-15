@@ -7,8 +7,8 @@
           <div class="form-group">
             <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }}<span class="text-danger">*</span></label>
             <div class="form-group">
-              <select id="section_id{{$row}}" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a section">
-                <option value="">Select a section</option>
+              <select id="section_id{{$row}}" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} a section">
+                <option value="">{{ __('adminstaticword.Select') }} a section</option>
                 @foreach($sections as $section)
                 <option value="{{$section->section_id}}">{{$section->name}}</option>
                 @endforeach
@@ -29,9 +29,9 @@
       </div>
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-          Save
+        {{ __('adminstaticword.Save') }}
         </button>
-        <a href="{{route('course.section', $id)}}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{route('course.section', $id)}}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.Cancel') }}</a>
       </div>
     </div>
   </div>
