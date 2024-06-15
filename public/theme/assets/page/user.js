@@ -376,13 +376,13 @@ $(function () {
     
     messages: {
       new_password: {
-          required: "New Password is required.",
+          required: "Please enter new password",
           minlength: "Password must be at least 8 characters long.",
           pattern: "Password must contain at least one lowercase character and one number or special character."
       },
       confirm_password: {
-          required: "Please confirm your password.",
-          equalTo: "Passwords do not match."
+          required: "Please confirm your new password.",
+          equalTo: "The new password and its confirm are not the same"
       }
     },
     errorElement: 'span',
