@@ -39,7 +39,7 @@
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
       </a>
 
-      <a href="" class="btn btn-primary waves-effect waves-light">
+      <a href="javascript:void(0);" data-action="{{ route('course.bulk_upload_by_section',[$row->id, $active_section->section_id]) }}" class="btn btn-primary waves-effect waves-light form-open">
         <i class="ti ti-plus me-1"></i> {{ __("adminstaticword.bulk_upload") }} {{ __("adminstaticword.Students") }}
       </a>
 
