@@ -33,8 +33,8 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.course')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Programme">
-        <option value="">Programme</option>
+      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programme')}}">
+        <option value="">{{__('adminstaticword.Programme')}}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
         @endforeach
@@ -43,8 +43,8 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
-        <option value="">Term</option>
+      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
+        <option value="">{{__('adminstaticword.Term')}}</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
         @endforeach
@@ -53,21 +53,21 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course">
-        <option value="">Course</option>
+      <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}">
+        <option value="">{{__('adminstaticword.Course')}}</option>
       </select>
     </div>
   </div>
   <div class="col-md-2 mb-3">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
+      <i class="ti ti-eye me-1"></i>{{__('adminstaticword.ShowReport')}}
     </button>
   </div>
   @if($course_id)
   <div class="col-md-3 offset-md-1 mb-3">
     <div class="form-group float-end">
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open"  data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}" id="button_course_performance">
-        <i class="ti ti-download me-1"></i>Download Report
+        <i class="ti ti-download me-1"></i>{{__('adminstaticword.DownloadReport')}}
       </a>
     </div>
   </div>
@@ -86,7 +86,7 @@
         <div class="card">
           <div class="card-header d-flex align-items-center justify-content-between">
             <div>
-              <h5 class="card-title mb-0">My Response Analysis</h5>
+              <h5 class="card-title mb-0">{{__('adminstaticword.My')}} {{ __('frontstaticword.Response') }} {{ __('adminstaticword.Analysis') }}</h5>
             </div>
           </div>
           <div class="card-body">
@@ -98,7 +98,7 @@
         <div class="card">
           <div class="card-header d-flex align-items-center justify-content-between">
             <div>
-              <h5 class="card-title mb-0">Accuracy</h5>
+              <h5 class="card-title mb-0">{{ __('adminstaticword.Accuracy') }}</h5>
             </div>
           </div>
           <div class="card-body">
@@ -109,7 +109,7 @@
         <div class="card mt-3">
           <div class="card-header d-flex align-items-center justify-content-between">
             <div>
-              <h5 class="card-title mb-0">percentile</h5>
+              <h5 class="card-title mb-0">{{ __('adminstaticword.percentile') }}</h5>
             </div>
           </div>
           <div class="card-body">
@@ -125,8 +125,8 @@
     <table class="datatables-basic table">
       <thead>
         <tr>
-          <th>Course (Exams, Quizzes & Assignments)</th>
-          <th>Score</th>  
+          <th>{{ __('adminstaticword.Course2') }}</th>
+          <th>{{ __('adminstaticword.Score') }}</th>  
         </tr>
       </thead>
       <tbody>
@@ -144,8 +144,8 @@
 @else
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
-    <h5 class="card-title">No course report lined up!</h5>
-    <p class="card-text">Please select a Programme, Term & Course to view your exam reports !</p>
+    <h5 class="card-title">{{ __('adminstaticword.Nocoursereportlinedup') }}</h5>
+    <p class="card-text">{{ __('adminstaticword.examreports') }}</p>
   </div>
 </div>
 @endif

@@ -118,7 +118,7 @@ $met = App\Setting::first();
               <nav aria-label="breadcrumb" class="dashboard-hide">
                 <ol class="breadcrumb">
                   <li class="breadcrumb-item">
-                    <a href="{{route('admin.index')}}">Home</a>
+                    <a href="{{route('admin.index')}}">{{ __('adminstaticword.Home') }}</a>
                   </li>
                   @if(View::hasSection('parent_title'))
                   <li class="breadcrumb-item">

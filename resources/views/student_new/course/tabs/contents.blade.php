@@ -31,7 +31,7 @@
       @if($template->parent_course_template_id == 0)
       <div class="search-container w-100">
         <!-- <i class="ti ti-search ti-md me-2"></i> -->
-        <input type="search" id="html5-search-input" class="form-control search-content" placeholder="Search by content" aria-label="Search..." aria-describedby="basic-addon-search31">
+        <input type="search" id="html5-search-input" class="form-control search-content" placeholder="{{ __('adminstaticword.Searchbycontent') }}" aria-label="Search..." aria-describedby="basic-addon-search31">
       </div>
       <!-- <div class="input-group input-group-merge">
         <span class="input-group-text" id="basic-addon-search31"><i class="ti ti-search"></i></span>

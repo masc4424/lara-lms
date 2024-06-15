@@ -44,7 +44,7 @@
       <div class="card mt-3">
         <div class="card-body">
           <div class="col-12">
-            <h6>Profile Details</h6>
+            <h6>{{__('adminstaticword.Profile')}} {{__('adminstaticword.details')}}</h6>
           </div>
           <div class="d-flex align-items-start align-items-sm-center gap-4">
             @if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img))
@@ -64,7 +64,7 @@
                 <i class="ti ti-refresh-dot d-block d-sm-none"></i>
                 <span class="d-none d-sm-block">Reset</span>
               </button>
-              <div class="text-muted">Allowed JPG, GIF or PNG. Max size of 800K</div>
+              <div class="text-muted">{{__('adminstaticword.filetype')}}</div>
             </div>
           </div>
         </div>
@@ -95,8 +95,8 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  </label>
-                <select id="gender" name="gender" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
-                  <option value="">Select</option>
+                <select id="gender" name="gender" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}}">
+                  <option value="">{{__('adminstaticword.Select')}}</option>
                   @foreach(GenderHelper::get() as  $gender)
                   <option value="{{$gender->gender_id}}" {{(isset($row) && ($row->gender_id==$gender->gender_id)) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
                   @endforeach
@@ -242,10 +242,10 @@
         <div class="card-body">
           <div class="col-12">
             <h6 class="mt-2 mb-4">
-              Residential Address
+              {{__('adminstaticword.ResidentialAddress')}}
               <div class="form-check form-check-inline mb-3 float-end">
                 <input class="form-check-input selectModule" type="checkbox" id="copy_element" value="1">
-                <label class="form-check-label" for="copy_element">Same As Local Address</label>
+                <label class="form-check-label" for="copy_element">{{__('adminstaticword.SameAsLocalAddress')}}</label>
               </div>
             </h6>
             <hr class="mt-2" />
@@ -254,7 +254,7 @@
           <div class="col-md-12">
             <div class="form-group mb-3">
               <label class="form-label" for="Address">{{ __('adminstaticword.Address') }}</label>
-              <textarea rows="3" class="form-control" placeholder="Please provide a address" id="raddress" name="raddress">@if(!empty($row->raddress)) {{$row->raddress}} @endif</textarea>
+              <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Pleaseprovideaddress') }}" id="raddress" name="raddress">@if(!empty($row->raddress)) {{$row->raddress}} @endif</textarea>
             </div>
           </div>
 
@@ -304,8 +304,8 @@
             </div>
           </div>
           <div class="mt-2">
-            <button type="submit" class="btn btn-primary me-2 waves-effect waves-light">Save changes</button>
-            <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 waves-effect">Cancel</a>
+            <button type="submit" class="btn btn-primary me-2 waves-effect waves-light">{{ __('adminstaticword.Savechanges') }}Save changes</button>
+            <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 waves-effect">{{ __('adminstaticword.cancel') }}</a>
           </div>
         </div>
       </div>

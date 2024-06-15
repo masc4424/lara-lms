@@ -34,7 +34,7 @@
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Programme">
-        <option value="">Programme</option>
+        <option value="">{{__('adminstaticword.Programme')}}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
         @endforeach
@@ -44,7 +44,7 @@
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="Term">
-        <option value="">Term</option>
+        <option value="">{{__('adminstaticword.Term')}}</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
         @endforeach
@@ -53,7 +53,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
+      <i class="ti ti-eye me-1"></i>{{__('adminstaticword.ShowReport')}}
     </button>
   </div>
 </form>
@@ -75,10 +75,10 @@
     <table class="datatables-basic table">
       <thead>
         <tr>
-          <th>Course</th>
-          <th>Class Attended</th>
-          <th>Attendance</th>
-          <th>Required Attendance</th>
+          <th>{{__('adminstaticword.Course')}}</th>
+          <th>{{__('adminstaticword.Class')}} {{__('adminstaticword.Attended')}}</th>
+          <th>{{__('adminstaticword.Attendance')}}</th>
+          <th>{{__('adminstaticword.Required')}} {{__('adminstaticword.Attendance')}}</th>
         </tr>
       </thead>
       <tbody>
@@ -112,8 +112,8 @@
 @else
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
-    <h5 class="card-title">No attendance report lined up!</h5>
-    <p class="card-text">Please select a Programme & Term to view your attendance reports !</p>
+    <h5 class="card-title">{{__('adminstaticword.attendancereport')}}</h5>
+    <p class="card-text">{{__('adminstaticword.attendancereports')}}</p>
   </div>
 </div>
 @endif

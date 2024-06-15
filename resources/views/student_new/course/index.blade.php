@@ -35,7 +35,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search
+          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
         </button>
       </h2>
       <div
@@ -48,21 +48,21 @@
           <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <input type="search" class="form-control" placeholder="Course Code" name="course_code" id="course_code" aria-controls="DataTables_Table_0" maxlength="30">
+                <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}" name="course_code" id="course_code" aria-controls="DataTables_Table_0" maxlength="30">
               </div>
             </div>
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <input type="search" class="form-control" placeholder="Course Name" name="course_name" id="course_name" aria-controls="DataTables_Table_0" maxlength="30">
+                <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}" name="course_name" id="course_name" aria-controls="DataTables_Table_0" maxlength="30">
               </div>
             </div>
             
             <div class="col-md-2 mb-3">
               <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
-                <i class="ti ti-eye me-1"></i>Search
+                <i class="ti ti-eye me-1"></i>{{ __('adminstaticword.Search') }}
               </button>
               <a href="" class="btn btn-label-primary waves-effect">
-              Reset
+              {{ __('adminstaticword.Reset') }}
               </a>
             </div>
           </form>

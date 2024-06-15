@@ -46,7 +46,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search
+          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
         </button>
       </h2>
       <div
@@ -62,9 +62,9 @@
               <div class="form-group">
                 <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="Category">
                   {{--<option value="">Category</option>!--}}
-                  <option value="e">Examination</option>
-                  <option value="q">Quiz</option>
-                  <option value="a">Assignment</option>
+                  <option value="e">{{ __('adminstaticword.Examination') }}</option>
+                  <option value="q">{{ __('adminstaticword.Quiz') }}</option>
+                  <option value="a">{{ __('adminstaticword.Assignment') }}</option>
                 </select>
               </div>
             </div>
@@ -73,8 +73,8 @@
             {{--
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <select id="exam_id" name="exam_id" class="form-select select2" data-placeholder="Exam">
-                  <option value="">Exam</option>
+                <select id="exam_id" name="exam_id" class="form-select select2" data-placeholder="{{ __('adminstaticword.Exam') }}">
+                  <option value="">{{ __('adminstaticword.Exam') }}</option>
                   @if(isset($exams) && count($exams) > 0)
                   @foreach($exams as $key => $val)
                   <option value="{{$key}}">{{$val}}</option>
@@ -87,9 +87,9 @@
 
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <select id="exam_status" name="exam_status" class="form-select select2 filter_multi" data-placeholder="Status">
-                  <option value="">Status</option>
-                  <option value="completed">Completed</option>
+                <select id="exam_status" name="exam_status" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.Status') }}">
+                  <option value="">{{ __('adminstaticword.Status') }}</option>
+                  <option value="completed">{{ __('adminstaticword.Completed') }}</option>
                   <option value="upcoming">Upcoming</option>
                   <option value="expired">Expired</option>
                   <option value="yet_to_start">Yet to start</option>
@@ -100,10 +100,10 @@
             
             <div class="col-md-2 mb-3">
               <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
-                <i class="ti ti-eye me-1"></i>Search
+                <i class="ti ti-eye me-1"></i>{{ __('adminstaticword.Search') }}
               </button>
               <a href="" class="btn btn-label-primary waves-effect">
-              Reset
+              {{ __('adminstaticword.Reset') }}
               </a>
             </div>
           </form>

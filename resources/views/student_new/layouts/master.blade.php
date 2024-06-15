@@ -160,7 +160,7 @@ $client_info = App\ClientModel::getPerInfo();
                 <div class="nav-item navbar-search-wrapper mb-0">
                   <a class="nav-item nav-link search-toggler d-flex align-items-center px-0" href="javascript:void(0);">
                     <i class="ti ti-search ti-md me-2"></i>
-                    <span class="d-none d-md-inline-block text-muted">Search ...</span>
+                    <span class="d-none d-md-inline-block text-muted">{{ __('adminstaticword.search') }}</span>
                   </a>
                 </div>
               </div>
@@ -443,7 +443,7 @@ $client_info = App\ClientModel::getPerInfo();
                           </div>
                           <div class="flex-grow-1">
                             <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                            <small class="text-muted">Student</small>
+                            <small class="text-muted">{{ __('adminstaticword.Student') }}</small>
                           </div>
                         </div>
                       </a>
@@ -454,13 +454,13 @@ $client_info = App\ClientModel::getPerInfo();
                     <li>
                       <a class="dropdown-item" href="{{route('user.my_profile')}}">
                         <i class="ti ti-user-check me-2 ti-sm"></i>
-                        <span class="align-middle">My Profile</span>
+                        <span class="align-middle">{{ __('adminstaticword.MyProfile') }}</span>
                       </a>
                     </li>
                     <li>
                       <a class="dropdown-item" href="{{route('user.my_security')}}">
                         <i class="ti ti-lock me-2 ti-sm"></i>
-                        <span class="align-middle">Security</span>
+                        <span class="align-middle">{{ __('adminstaticword.Security') }}</span>
                       </a>
                     </li>
                     <li>
@@ -469,7 +469,7 @@ $client_info = App\ClientModel::getPerInfo();
                     <li>
                       <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                         <i class="ti ti-logout me-2 ti-sm"></i>
-                        <span class="align-middle">Log Out</span>
+                        <span class="align-middle">{{ __('adminstaticword.LogOut') }}</span>
                       </a>
                       <form id="logout-form" action="{{ route('logout') }}" method="POST">
                         @csrf
@@ -491,7 +491,7 @@ $client_info = App\ClientModel::getPerInfo();
               <input
                 type="text"
                 class="form-control search-input container-xxl border-0"
-                placeholder="Search..."
+                placeholder="{{ __('adminstaticword.search') }}"
                 aria-label="Search..." />
               <i class="ti ti-x ti-sm search-toggler cursor-pointer"></i>
             </div>
@@ -508,7 +508,7 @@ $client_info = App\ClientModel::getPerInfo();
               <nav aria-label="breadcrumb" class="dashboard-hide">
                 <ol class="breadcrumb">
                   <li class="breadcrumb-item">
-                    <a href="{{route('admin.index')}}">Home</a>
+                    <a href="{{route('admin.index')}}">{{ __('adminstaticword.Home') }}</a>
                   </li>
                   @if(View::hasSection('parent_title'))
                   <li class="breadcrumb-item">
