@@ -8,6 +8,7 @@ use App\Helpers\CourseStructureHelper;
 use Validator;
 use Auth;
 use DB;
+use Session;
 use App\Course;
 use App\CourseTemplateModel;
 use App\CourseStructureContentSessionModel;
@@ -153,7 +154,19 @@ class CourseContentController extends Controller
                         }
                         else 
                         {
-                          $html .=  '<a href="javascript:void(0);" 
+                          $html .=  '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger">Copy</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("course.move_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger">Move</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <a href="javascript:void(0);" 
                           class="form-open dropdown-item" 
                           data-action="'.route('course.content_data',[$id,$course_structure_id,$content->course_structure_content_session_id]).'"
                           data-template-id="'.$template->course_template_id.'" 
@@ -500,6 +513,17 @@ class CourseContentController extends Controller
 					DB::rollback(); 
 					return back();
 			}
+    }
+  }
+
+  public function copy_content(Request $request)
+  {
+    if($request->isMethod('post')) { 
+      Session::put('copy_content_id',$request->content_id);
+      return redirect()->route('course.copy_content');
+    } else {
+      $this->data['copy_content_id'] = Session::get('copy_content_id');
+      return view(view_admin.'.course.copy_move_content', $this->data);
     }
   }
 

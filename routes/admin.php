@@ -697,6 +697,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/data/{id}/{sid}/{cid?}','CourseContentController@content_data')->name('course.content_data');
                 Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('course.view_content');
                 Route::any('delete/{id}/{content_session_id}','CourseContentController@delete_content')->name('course.delete_content');
+                Route::any('copy-content','CourseContentController@copy_content')->name('course.copy_content');
+                Route::any('move-content','CourseContentController@move_content')->name('course.move_content');
                 Route::post('/change-content-status','CourseContentController@change_content_status')->name('course.content_change_status');
             });
 
