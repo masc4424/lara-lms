@@ -1195,11 +1195,7 @@ return [
     'select_question_type' => 'Select Question Type',
     'your_bulk_actions_at_one_place' => 'Your bulk actions at one place',
     'modules' => 'Modules',
-    'Action1' => 'Action'
-    
-    //Mousumi - Student_new
-
- 
+    'Action1' => 'Action',
     'Basci' => 'Basic',
     'BasicInformation' => 'Basic Information',
     'Sub_1' => 'Sub_1',
@@ -1224,7 +1220,7 @@ return [
 
 
 
-
+    //Mousumi - Student_new
 
     'Involved' => 'Involved',
     'Attachment' => 'Attachment',
