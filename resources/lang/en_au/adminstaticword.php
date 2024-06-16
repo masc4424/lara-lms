@@ -1296,7 +1296,7 @@ return [
     'Mark' => 'Mark',
     'Mathematices' => 'Mathematices',
     'Today' => 'Today',
-    'Attendence' => 'Attendence'
+    'Attendence' => 'Attendence',
 
 
 ];
