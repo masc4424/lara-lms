@@ -18,7 +18,7 @@
               </div>
               @switch($question->question_type)
                 @case('mcq')
-                  <p class="mt-4">{{ __('adminstaticword.Select') }} any one of the following-  </p>
+                  <p class="mt-4">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.anyoneofthefollowing') }}-  </p>
                   <div class="w-100">
                     @for($i=1;$i<=$question->maxoption;$i++)
                     @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $option_checked = 'option_checked_'.$i; $option_total = 'option_total_'.$i; $option_user = 'option_user_'.$i; @endphp
@@ -79,7 +79,7 @@
                   </div>
                   @break
                 @case('msq')
-                  <p class="mt-4">{{ __('adminstaticword.Select') }} one or more options- </p>
+                  <p class="mt-4">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.oneormoreoptions') }}- </p>
                   <div class="w-100">
                     @for($i=1;$i<=$question->maxoption;$i++)
                     @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $option_checked = 'option_checked_'.$i; $option_total = 'option_total_'.$i; $option_user = 'option_user_'.$i; @endphp

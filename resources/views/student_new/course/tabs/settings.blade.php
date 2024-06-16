@@ -20,9 +20,9 @@
           <div class="col-md-3">
             <a href="javascript:void(0);" class="form-group mb-3 float-end change-status" data-id="{{$row->id}}" data-inverse-status="{{($row->is_active=='n' ? 'y' : 'n')}}">
               @if($row->is_active == 'y')
-              <span class="badge bg-label-success">Published</span>
+              <span class="badge bg-label-success">{{ __('adminstaticword.Published') }}</span>
               @else
-              <span class="badge bg-label-danger">Unpublished</span>
+              <span class="badge bg-label-danger">{{ __('adminstaticword.Unpublished') }}</span>
               @endif
             </a>
           </div>
@@ -51,7 +51,7 @@
           <div class="col mb-3">
             <div class="form-group">
               <label for="course_credits" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Credits') }} <span class="text-danger">*</span></label>
-              <input type="text" id="course_credits" name="course_credits" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.course') }} credits" value="{{isset($row) ? $row->course_credits : ''}}">
+              <input type="text" id="course_credits" name="course_credits" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.credits') }}" value="{{isset($row) ? $row->course_credits : ''}}">
             </div>
           </div>
         </div>
@@ -64,8 +64,8 @@
                   <div class="col-md-6 mb-2">
                     <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Group') }} <span class="text-danger">*</span></label>
                     <div class="form-group">
-                      <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} a group">
-                        <option value="">{{ __('adminstaticword.Select') }} a group</option>
+                      <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.agroup') }}">
+                        <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.agroup') }}</option>
                         @foreach($academic_structure_group as $group)
                         <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
                         @endforeach
@@ -94,8 +94,8 @@
           <div class="col mb-0">
             <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Template') }} <span class="text-danger">*</span></label>
             <div class="form-group mb-2">
-              <select id="course_template_header_id" name="course_template_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} a template" disabled>
-                <option value="">{{ __('adminstaticword.Select') }} a template</option>
+              <select id="course_template_header_id" name="course_template_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.atemplate') }}" disabled>
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.atemplate') }}</option>
                 @foreach($templates as $template)
                 <option value="{{$template->course_template_header_id}}" {{(isset($row) && ($template->course_template_header_id==$row->course_template_header_id)) ? 'selected="selected"' : ''}}>{{$template->name}}</option>
                 @endforeach
