@@ -68,12 +68,12 @@
    <div class="container-xxl flex-grow-1 container-p-y">
       
 
-              <h5 class="mb-4">Mark {{ __('adminstaticword.Attendance') }}</h5>
+              <h5 class="mb-4">{{ __('adminstaticword.Mark') }} {{ __('adminstaticword.Attendance') }}</h5>
 
               <!-- Responsive Table -->
 
               <div class="card-header d-flex justify-content-between align-items-center">
-                <h6 class="card-title m-0">Mathematices(Today)</h6>
+                <h6 class="card-title m-0">{{ __('adminstaticword.Mathematices') }}({{ __('adminstaticword.Today') }})</h6>
                 <h7 class="m-0 badge bg-label-info"><a href=" javascript:void(0)">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : 56</a></h7>
               </div>
 
@@ -118,7 +118,7 @@
                     <thead>
                       <tr class="text-nowrap">
                         <th style="width:65%">{{ __('adminstaticword.Student') }}</th>
-                        <th style="text-align: center;">Attendence</th>
+                        <th style="text-align: center;">{{ __('adminstaticword.Attendence') }}</th>
                       </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">

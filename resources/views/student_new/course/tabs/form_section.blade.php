@@ -7,7 +7,7 @@
           <div class="form-group">
             <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }}<span class="text-danger">*</span></label>
             <div class="form-group">
-              <select id="section_id{{$row}}" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} a section">
+              <select id="section_id{{$row}}" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.asection') }}">
                 <option value="">{{ __('adminstaticword.Select') }} a section</option>
                 @foreach($sections as $section)
                 <option value="{{$section->section_id}}">{{$section->name}}</option>

@@ -60,7 +60,7 @@
             
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="Category">
+                <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.category') }}">
                   {{--<option value="">Category</option>!--}}
                   <option value="e">{{ __('adminstaticword.Examination') }}</option>
                   <option value="q">{{ __('adminstaticword.Quiz') }}</option>
@@ -90,9 +90,9 @@
                 <select id="exam_status" name="exam_status" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.Status') }}">
                   <option value="">{{ __('adminstaticword.Status') }}</option>
                   <option value="completed">{{ __('adminstaticword.Completed') }}</option>
-                  <option value="upcoming">Upcoming</option>
-                  <option value="expired">Expired</option>
-                  <option value="yet_to_start">Yet to start</option>
+                  <option value="upcoming">{{ __('adminstaticword.Upcoming') }}</option>
+                  <option value="expired">{{ __('adminstaticword.Expired') }}</option>
+                  <option value="yet_to_start">{{ __('adminstaticword.Yettostart') }}</option>
                 </select>
               </div>
             </div>
