@@ -1,0 +1,2 @@
+1.Show Commited File details
+-> git diff-tree --no-commit-id --name-only -r HEAD 

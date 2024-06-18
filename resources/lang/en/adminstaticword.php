@@ -1171,9 +1171,19 @@ return [
     'Response' => 'Response',
     'Need_to_process' => 'Need to process',
     'is_proctoring_exam' => 'Is proctoring exam',
-    'Variable' => 'Variable'
+    'Variable' => 'Variable',
     
 
+    'student_registration' => 'Student Registration',
+    'register' => 'Register',
+    'bulk_upload' => "Bulk Upload",
+    'select' => "Select",
+    'Separation' => "Separation",
+    'Common'=>'Common',
+    'Unique' =>'Unique',
+    'System' => 'System',
+    'Generated' => 'Generated',
+    'Custom' => 'Custom'
  
 
 

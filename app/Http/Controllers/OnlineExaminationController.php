@@ -172,7 +172,7 @@ class OnlineExaminationController extends Controller
     if(empty($examination_questions)) {
       return redirect()->route($this->route_exam);
     }
-    if(Auth::user()->user_type) {
+    if(Auth::user()->user_type && $exam_session['is_proctoring_exam']=='y') {
       $client = Client::find(2);
       $user_image = Auth::User()->user_img;
       if(!empty($user_image) && file_exists(AWS_PATH.'/profile_img/'.$user_image))
@@ -196,7 +196,6 @@ class OnlineExaminationController extends Controller
       ];
       $response = Http::sendRawData($proctoring_api_url,$post_data);
     }
-
     $all_question_one_file_upload = AssignExamStudentModel::where('examination_id', '=', $exam_session['examination_id'])->where('student_id', '=', $student_id)->first(['all_question_one_file_upload'])->all_question_one_file_upload;
     if($exam_settings->exam_template_type != 'ns') 
     {
@@ -482,10 +481,14 @@ class OnlineExaminationController extends Controller
   public function proctoring_feedback(Request $request)
   {
     $exam_session = Session::get('exam_session');
-    $student_id = Auth::user()->id;
-    $examination_id = $exam_session['examination_id'];
-    $proctoring_feedback = DB::select("call proctoring_feedback($student_id,$examination_id)");
-    $data['response_message'] = $proctoring_feedback[0]->respone_value;
+    $data['response_message'] = NULL;
+    if(Auth::user()->user_type && $exam_session['is_proctoring_exam']=='y')
+    {
+      $student_id = Auth::user()->id;
+      $examination_id = $exam_session['examination_id'];
+      $proctoring_feedback = DB::select("call proctoring_feedback($student_id,$examination_id)");
+      $data['response_message'] = $proctoring_feedback[0]->respone_value;
+    }
     return Response::json($data);
   }
 
@@ -496,7 +499,7 @@ class OnlineExaminationController extends Controller
     $examination_id = $exam_session['examination_id'];
     $assign_exam_student_id = $exam_session['assign_exam_student_id'];
 
-    if(Auth::user()->user_type) {
+    if(Auth::user()->user_type && $exam_session['is_proctoring_exam']=='y') {
       //Need to receive from AI Team
       $proctoring_api_url = 'https://ai-proctoring.arivoo.in/examStatusStop'; // Example
       $response = Http::get($proctoring_api_url);

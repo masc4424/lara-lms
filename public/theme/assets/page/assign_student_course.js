@@ -1,0 +1,220 @@
+'use strict';
+
+//Datatable
+$(function () {
+  var dt_ajax_table = '.datatables-ajax';
+
+  if (dt_ajax_table.length>0) {
+    var config = {
+      url: ajaxUrl,
+      language: {
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+      },
+      data: {
+        term_id : $('#term_id').val()
+      },
+      columns: [
+        {data: 'user_id', width: '5%'},
+        {data: 'full_name', name: 'full_name', width: '15%'},
+        {data: 'program_name', name: 'program_name', width: '17%'},
+        {data: 'semester_name', name: 'semester_name', width: '12%'},
+        {data: 'email', name: 'email', width: '12%'},
+        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+      ],
+      columnDefs: [
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.user_id+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        /*{
+          targets: 5,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Published', class: ' bg-label-success' },
+              'n': { title: 'Unpublished', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },*/
+        { 
+          targets: 5, 
+          orderable:  false
+        }
+      ],
+      order: [],
+      select:{
+        style:"multi",
+      }
+    };
+    loadDT(dt_ajax_table, config);
+  }
+
+  $(document).on('click', '#search', function() {
+
+    var university_program_id = $('#university_program_id').val();
+    var program_id = $('#program_id').val();
+    if(university_program_id != '' && program_id != ''){
+        config.data = {
+        term_id : $('#term_id').val(),
+        university_program_id : $('#university_program_id').val(),
+        program_id : $('#program_id').val(),
+        //course_type : $('#course_type').val(),
+        datatable:true
+      };
+      loadDT(dt_ajax_table, config);
+    } else {
+      toastr.error("Please select University Program and Program");
+    }
+    
+
+
+  });
+
+  // Change Status
+  $(document).on('click', '.change-status', function() {
+    var id = $(this).data('id');
+    var status = $(this).data('inverse-status');
+    if(id && status)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateStatusUrl,
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  })
+
+  // on key up from input field
+  $('input.dt-input').on('keyup', function () {
+    filterColumn($(this).attr('data-column'), $(this).val());
+  });
+
+  // Filter form control to default size
+  // ? setTimeout used for multilingual table initialization
+  setTimeout(() => {
+    $('.dataTables_filter .form-control').removeClass('form-control-sm');
+    $('.dataTables_length .form-select').removeClass('form-select-sm');
+  }, 200);
+
+
+$(document).on('change','.form-check-input', function() {
+    if($('input.dt-checkboxes:checked').length>0) {
+      
+      $('.bulk-regBtn').prop('disabled', false);
+    } else{
+      $('.bulk-regBtn').prop('disabled', true);
+    }
+
+  });
+
+  $('.bulk-regBtn').on('click', function(){
+    var val = [];
+    var university_program_id = $('#university_program_id').val();
+    var program_id = $('#program_id').val();
+    var term_id = $('#term_id').val();
+    $('.dt-checkboxes:checkbox:checked').each(function(i){
+      val[i] = $(this).val();
+    });
+
+
+    if(university_program_id != '' && program_id != ''){
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: temp_register_url,
+        dataType : "json",
+        data: {university_program_id:university_program_id,program_id:program_id,term_id:term_id,student_id:val},
+        success:function(response){
+          console.log(response);
+          if(response.status) {
+            // console.log(response.action);
+            // toastr.success(response.message);
+            window.location.href = response.action;
+          } else { 
+            toastr.error("Something went wrong! Please try again");
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    } else {
+      toastr.error("Please select University Program and Program");
+    }
+
+
+  });
+
+
+  $(document).on('click', '.st_register', function() {
+    var student_id = [];
+    student_id[0] = $(this).data('id');
+    var university_program_id = $('#university_program_id').val();
+    var program_id = $('#program_id').val();
+    var term_id = $('#term_id').val();
+
+    if(university_program_id != '' && program_id != ''){
+        $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: temp_register_url,
+        dataType : "json",
+        data: {university_program_id:university_program_id,program_id:program_id,term_id:term_id,student_id:student_id},
+        success:function(response){
+          console.log(response);
+          if(response.status) {
+            // console.log(response.action);
+            // toastr.success(response.message);
+            window.location.href = response.action;
+          } else { 
+            toastr.error("Something went wrong! Please try again");
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    } else {
+      toastr.error("Please select program and semester first");
+    }
+    
+
+  })
+
+
+});
+
+loadSelect2();

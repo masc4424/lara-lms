@@ -13,11 +13,14 @@ $(function () {
       },
       columns: [
         {data: 'id', width: '5%'},
-        {data: 'course_code', name: 'course_code', width: '15%'},
+       // {data: 'term_name', name: 'term_name', width: '15%'},
+        {data: 'program_name', name: 'program_name', width: '10%'},
+        {data: 'semester_name', name: 'semester_name', width: '10%'},
+        {data: 'course_code', name: 'course_code', width: '10%'},
         {data: 'title', name: 'title', width: '20%'},
-        {data: 'instructors', name: 'instructors', width: '25%'},
+        {data: 'instructors', name: 'instructors', width: '20%'},
         {data: 'progress', name: 'progress', width: '25%'},
-        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
@@ -203,6 +206,31 @@ $(function () {
     }
   });
 
+
+  // $(document).on('change', '#university_program_id', function() {
+  // config.data = {
+  //   university_program_id: $(this).val(),
+  //   datatable:true
+  // };
+  // loadDT(dt_ajax_table, config);
+  // });
+  // $(document).on('change', '#program_id', function() {
+  // config.data = {
+  //   university_program_id: $('#university_program_id').val(),
+  //   program_id: $('#program_id').val(),
+  //   datatable:true
+  // };
+  // loadDT(dt_ajax_table, config);
+  // });
+  // $(document).on('change', '#course_id', function() {
+  // config.data = {
+  //   course_id: $('#course_id').val(),
+  //   program_id: $('#program_id').val(),
+  //   datatable:true
+  // };
+  // loadDT(dt_ajax_table, config);
+  // });
+
   // Get Form
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
@@ -286,16 +314,86 @@ $(function () {
   });
 
   $(document).on('click','#filter', function(){
-    course_code = $('#course_code').val();
-    course_name = $('#course_name').val();
+    var course_code = $('#course_code').val();
+    var course_name = $('#course_name').val();
+    var university_program_id = $('#university_program_id').val();
+    var program_id = $('#program_id').val();
+    var course_id = $('#course_id').val();
 
     config.data = {
       course_code: course_code,
       course_name: course_name,
+      university_program_id: university_program_id,
+      program_id: program_id,
+      course_id: course_id,
       datatable:true
     };
     loadDT(dt_ajax_table, config);
 
   });
 
+  $('#program_id').on('change',function(){
+
+    $('#course_id').empty();
+    $('#course_id').append('<option value="">Select Course</option>');
+
+    var program_id = $('#program_id').val();
+    var university_program_id = $('#university_program_id').val();
+    var urlLike = $('#program_id').data('action');
+    if(program_id)
+    {
+
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"GET",
+
+        url: urlLike,
+        data: {program_id : program_id,university_program_id:university_program_id},
+        success:function(data){   
+       
+          $.each(data, function(id, returdata) {
+            $('#course_id').append('<option value="'+returdata['course_id']+'">'+returdata['course_name']+'</option>');
+          });
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+
+    }
+
+  });
+  $('#university_program_id').on('change',function(){
+
+    $('#program_id').empty();
+    $('#program_id').append('<option value="">Select Semester</option>');
+
+    var university_program_id = $('#university_program_id').val();
+    var urlLike = $('#university_program_id').data('action');
+    if(university_program_id)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"POST",
+        dataType : "json",
+        url: urlLike,
+        data: {university_program_id : university_program_id},
+        success:function(data){   
+       
+          $.each(data, function(id, returndata) {
+            $('#program_id').append('<option value="'+ returndata['program_id'] +'">'+ returndata['title'] +'</option>');
+          });
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+
+    }
+
+  });
 });

@@ -519,115 +519,157 @@ $(function () {
         submitButton: new FormValidation.plugins.SubmitButton()
       }
     }).on('core.form.valid', function () {
-      $.validator.setDefaults({
-        submitHandler: function(form, event){
-          for(var instanceName in CKEDITOR.instances) {
-            CKEDITOR.instances[ instanceName ].updateElement();
-          }
-          $.ajax({
-            headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            type:"POST",
-            url: routeStoreQuestion,
-            data: $('#wizard-validation-form').serialize(),
-            success:function(data){
-              var selectedCat = $('input[name="categories"]:checked').val();
-              if($.isEmptyObject(data.errors)) {
-                $('#paragraph_contain_id').val(data.paragraph_contain_id);
-                // $('#question_type_id').change();
-                //Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'});
-                Swal.fire({
-                  title: "Success",
-                  text:  "Question Updated Successfully",
-                  icon: 'success',
-                  customClass: {
-                    confirmButton: 'btn btn-primary'
-                  },
-                  buttonsStyling: false
-                }).then(function (result) {
-                  if (result.value) {
-                    if(data.sourse_from_url) {
-                      window.location.href = data.sourse_from_url;
-                    } else {
-                      location.reload();
-                    }
-                  }
-                });;
-              }
-              else
-              {
-                //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
-                Swal.fire({
-                  title: 'Warning',
-                  html:  ajaxError(data.errors),
-                  icon: 'warning',
-                  customClass: {
-                    confirmButton: 'btn btn-primary'
-                  },
-                  buttonsStyling: false
-                }).then(function (result) {
-                  if (result.value) {
-                    $('#submit').attr('disabled',false);
-                  }
-                });
-              }
-            },
-            error: function(XMLHttpRequest, textStatus, errorThrown) {
-              console.log(XMLHttpRequest);
-            }
-          });
-        }
-      });
-
-      $('#wizard-validation-form').validate({
-        ignore: [],  
-        rules: {
-          question_txt: {
-            ckrequired: true,
-          },
-          'option[]': {
-            ckeditorQuestionOptionRequired:true,
-          },
-          'option[0]': {
-            required:true,
-          },
-          is_correct: {
-            required:true,
-          },
-          'is_correct[]': {
-            required:true,
-            minlength: 2
-          },
-        },
-        messages: {
-          'option[0]': {
-            required:"Please choose one correct option",
-          },
-          is_correct: {
-            required:"Please choose atleast one correct option",
-          },
-          'is_correct[]': {
-            required:"Please choose atleast two correct option",
-            minlength: "Please choose atleast two correct option",
-          },
-        },
-        errorElement: 'span',
-        errorPlacement: function (error, element) {
-          if (element.attr("name") == "option[]") {
-            $('.invalid-options').html(error);
+      var valid = true;
+      var idname = $('textarea[name="question_txt"]').attr('id');
+      var errorObject = $('textarea[name="question_txt"]').closest('.wizerd-input');
+      var editor = CKEDITOR.instances[idname];
+      var ckValue = editor.getData();
+      if (ckValue.length === 0) {
+        $('#cke_'+idname).addClass('form-control is-invalid');
+        editor.focus();
+        $('#question_txt-error').remove();
+        errorObject.append('<span id="question_txt-error" class="error invalid-feedback">Please enter a question</span>');
+        valid = false;
+      } else {
+        $('#cke_'+idname).removeClass('form-control is-invalid');
+        $('#question_txt-error').remove();
+      }
+      $('textarea[name="option[]"]').each(function(index) {
+        var optionIndex = Number(index) + 1;
+        var idname = $(this).attr('id');
+        var errorObject = $(this).closest('.wizerd-input');
+        var editor = CKEDITOR.instances[idname];
+        if(typeof editor == 'undefined')
+        {
+          var ckValue = $(this).val();
+          if(ckValue == '') {
+            $('#'+idname).addClass('form-control is-invalid');
+            $('#'+idname+'-error').remove();
+            errorObject.append('<span id="'+idname+'-error" class="error invalid-feedback">Please enter option '+optionIndex+'</span>');
+            valid = false;
           } else {
-            error.addClass('invalid-feedback');
-            element.closest('.wizerd-input').append(error);
+            $('#'+idname).removeClass('form-control is-invalid');
+            $('#'+idname+'-error').remove();
           }
-        },
-        highlight: function (element, errorClass, validClass) {
-          $(element).addClass('is-invalid');
-        },
-        unhighlight: function (element, errorClass, validClass) {
-          $(element).removeClass('is-invalid');
+        }
+        else
+        {
+          var ckValue = editor.getData();
+          if (ckValue.length === 0) {
+            $('#cke_'+idname).addClass('form-control is-invalid');
+            editor.focus();
+            $('#'+idname+'-error').remove();
+            errorObject.append('<span id="'+idname+'-error" class="error invalid-feedback">Please enter option '+optionIndex+'</span>');
+            valid = false;
+          } else {
+            $('#cke_'+idname).removeClass('form-control is-invalid');
+            $('#'+idname+'-error').remove();
+          }
         }
       });
+      if($('input[name="option[0]"]').length>0)
+      {
+        var errorObject = $("input[name='option[0]']").closest('.wizerd-input');
+        if(!$("input[name='option[0]']").is(":checked")) {
+          $("input[name='option[0]']").focus();
+          $('#true-false-error').remove();
+          errorObject.append('<span id="true-false-error" class="error invalid-feedback">Please choose one correct option</span>');
+          valid = false;
+        } else {
+          $('#true-false-error').remove();
+        }
+      }
+      if($('input[name="is_correct"]').length>0)
+      {
+        var errorObject = $("input[name='is_correct']:first").closest('.wizerd-input');
+        if(!$("input[name='is_correct']").is(":checked")) {
+          $("input[name='is_correct']").focus();
+          $('#is_correct-error').remove();
+          errorObject.append('<span id="is_correct-error" class="error invalid-feedback">Please choose one correct option</span>');
+          valid = false;
+        } else {
+          $('#is_correct-error').remove();
+        }
+      }
+
+      if($('input[name="is_correct[]"]').length>0)
+      {
+        var errorObject = $("input[name='is_correct[]']:first").closest('.wizerd-input');
+        if(!$("input[name='is_correct[]']").is(":checked") || $("input[name='is_correct[]']:checked").length<2) {
+          $("input[name='is_correct[]']").focus();
+          $('#is_correct-error').remove();
+          errorObject.append('<span id="is_correct-error" class="error invalid-feedback">Please choose atleast two correct option</span>');
+          valid = false;
+        } else {
+          $('#is_correct-error').remove();
+        }
+      }
+      if(valid == true)
+      {
+        for(var instanceName in CKEDITOR.instances) {
+          CKEDITOR.instances[ instanceName ].updateElement();
+        }
+        $.ajax({
+          headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          type:"POST",
+          url: routeStoreQuestion,
+          data: $('#wizard-validation-form').serialize(),
+          success:function(data){
+            var selectedCat = $('input[name="categories"]:checked').val();
+            if($.isEmptyObject(data.errors)) {
+              $('#paragraph_contain_id').val(data.paragraph_contain_id);
+              // $('#question_type_id').change();
+              //Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'});
+              Swal.fire({
+                title: "Success",
+                text:  "Question Updated Successfully",
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(function (result) {
+                if (result.value) {
+                  if(data.sourse_from_url) {
+                    window.location.href = data.sourse_from_url;
+                  } else {
+                    location.reload();
+                  }
+                }
+              });;
+            }
+            else
+            {
+              //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
+              Swal.fire({
+                title: 'Warning',
+                html:  ajaxError(data.errors),
+                icon: 'warning',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(function (result) {
+                if (result.value) {
+                  $('#submit').attr('disabled',false);
+                }
+              });
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            console.log(XMLHttpRequest);
+          }
+        });
+      }
+
+      // You can submit the form
+      // wizardValidationForm.submit()
+      // or send the form data to server via an Ajax request
+      // To make the demo simple, I just placed an alert
+      //alert('Submitted..!!');
+
       // You can submit the form
       // wizardValidationForm.submit()
       // or send the form data to server via an Ajax request

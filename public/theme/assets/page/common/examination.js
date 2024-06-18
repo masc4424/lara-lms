@@ -7,7 +7,7 @@ onlineExam = new function() {
   this.examId = $('#exam_panel').data('exam-id'),
   this.examConfig = $('#exam_panel').data('exam-type'),
   this.examPaused = $('#exam_panel').data('paused'),
-  this.examProctoring = 'y',
+  this.examProctoring = $('#exam_panel').data('proctoring'),
   this.examRoute = $('#exam_panel').data('exam-route'),
   this.isNavigation = $('#exam_panel').data('qnavigation'),
   this.qtnCurrent = '';
@@ -19,6 +19,7 @@ onlineExam = new function() {
   this.btnSaveSection = '.btn-save-section',
   this.interval = '';
   this.sectionalInterval = '';
+  this.proctoringInterval = '';
 
   this.htmlElement = {
 		examInstruction: $('.exam-instruction'),
@@ -99,16 +100,17 @@ onlineExam = new function() {
       onlineExam.startTimer();
       onlineExam.startSectionalTimer();
       onlineExam.checkVisitedQuestion();
-      onlineExam.examProctoring();
+      onlineExam.proctoringExam();
     }
     else {
       onlineExam.startTimer();
       onlineExam.checkVisitedQuestion();
-      onlineExam.examProctoring();
+      onlineExam.proctoringExam();
     }
   }
 
   this.startTimer = function () {
+    let isExamStart = sessionStorage.getItem("isExamStart");
     if(this.htmlElement.examTimer.length>0)
     {
       var fulltime = this.htmlElement.examTimer.html(); //This value will come from ajax
@@ -134,7 +136,7 @@ onlineExam = new function() {
         } else {
           minutes = minutes;
         }
-        if (minutes < 0) clearInterval(onlineExam.interval);
+        if(minutes < 0 || isExamStart == 'n') clearInterval(onlineExam.interval);
         seconds = (seconds < 0) ? 59 : seconds;
         seconds = (seconds < 10) ? '0' + seconds : seconds;
         //minutes = (minutes < 10) ?  minutes : minutes;
@@ -144,6 +146,7 @@ onlineExam = new function() {
   }
 
   this.startSectionalTimer = function () {
+    let isExamStart = sessionStorage.getItem("isExamStart");
     this.qtnCurrentGroup = $('.exam_question_container.active').data('question-group');
     var fulltime =  $('#exam_timer_'+this.qtnCurrentGroup).html(); //This value will come from ajax
     var timer = fulltime.split(':');
@@ -157,7 +160,7 @@ onlineExam = new function() {
     onlineExam.sectionalInterval = setInterval(function() {
       --seconds;
       minutes = (seconds < 0) ? --minutes : minutes;
-      if (minutes < 0) clearInterval(onlineExam.sectionalInterval);
+      if (minutes < 0 || isExamStart == 'n') clearInterval(onlineExam.sectionalInterval);
       seconds = (seconds < 0) ? 59 : seconds;
       seconds = (seconds < 10) ? '0' + seconds : seconds;
       //minutes = (minutes < 10) ?  minutes : minutes;
@@ -574,21 +577,30 @@ onlineExam = new function() {
     })
   }
 
-  this.examProctoring = function () {
-    onlineExam.interval = setInterval(function() {
-      $.ajax({
-        url: APP_URL+'/get-proctoring-feedback',
-        headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
-        type: 'GET',
-        dataType: 'JSON',
-        success: function (data) {
-          if(data.response_message)
-          {
-            toastr.error(data.response_message);
-          }
+  this.proctoringExam = function () {
+    if(this.examProctoring=='y')
+    {
+      let isExamStart = sessionStorage.getItem("isExamStart");
+      onlineExam.proctoringInterval = setInterval(function() {
+        if(isExamStart == 'n') {
+          clearInterval(onlineExam.proctoringInterval);
+          return false;
+        } else {
+          $.ajax({
+            url: APP_URL+'/get-proctoring-feedback',
+            headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+            type: 'GET',
+            dataType: 'JSON',
+            success: function (data) {
+              if(data.response_message)
+              {
+                toastr.error(data.response_message);
+              }
+            }
+          })
         }
-      })
-    }, 5000);
+      }, 5000);
+    }
   }
 
 }
@@ -609,11 +621,11 @@ $(document).ready(function() {
   $(".overview-toggle-btn").on('click',function() {
     if($(this).parent().hasClass('open')) {
       $(this).parent().removeClass("open")
-      $(this).parent().animate({"right":"-361px"})
+      $(this).parent().animate({"right":"-362px"})
       $(this).parent().parent().find(".exam-question-section").animate({"width":"99%"})
       $(this).find(".fa").removeClass("fa-chevron-right").addClass("fa-chevron-left")
     } else {
-      if(this.examConfig == 'nt') {
+      if(onlineExam.examConfig == 'ns') {
         var questionWrapperWidth = $('.question-wrapper').width();
       } else {
         var questionWrapperWidth = $("#subject-group-"+onlineExam.qtnCurrentGroup).find('.question-wrapper').width();
@@ -621,7 +633,7 @@ $(document).ready(function() {
       $(this).parent().addClass("open")
       $(this).parent().animate({"right":"0"})
       $(this).parent().parent().find(".exam-question-section").animate({"width": "1139px"})
-      $(this).parent().parent().find(".exam-question-section").animate({"width": (questionWrapperWidth-361)+"px"})
+      $(this).parent().parent().find(".exam-question-section").animate({"width": (questionWrapperWidth-362)+"px"})
       $(this).find(".fa").removeClass("fa-chevron-left").addClass("fa-chevron-right")
     }
   })

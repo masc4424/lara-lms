@@ -117,7 +117,7 @@
          
           <div class="row">
             <div class="col-md-3">
-              <div class="form-group mb-4">
+              <div class="form-group  form-control mb-2">
                 <div class="form-check form-check-inline mt-1">
                   <input class="form-check-input" type="radio" name="class_mode" id="offline" value="off" {{ (old('class_mode') == 'off' || old('class_mode') === null) ? 'checked' : '' }}>
                   <label class="form-check-label" for="offline">Offline</label>
@@ -128,8 +128,20 @@
                 </div>
               </div>
             </div>
+            <div class="col-md-4 online-fields {{(old('class_mode') == 'on') ? '' : 'd-none'}}">
+              <div class="form-group form-control">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="online_platform" id="inlineRadio1" value="1" {{(old('online_platform') == '1' || old('online_platform') === null) ? 'checked' : ''}}>
+                  <label class="form-check-label" for="inlineRadio1">Zoom</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="online_platform" id="inlineRadio2" value="3"  {{(old('online_platform') == '1') ? 'checked' : ''}}>
+                  <label class="form-check-label" for="inlineRadio2">Custom</label>
+                </div>
+              </div>
+            </div>
             <div class="col-md-2">
-              <label class="switch">
+              <label class="align-items-md-center switch">
                 <input type="checkbox" class="switch-input" name="isRepetition" id="isRepetition" value="1" {{(old('isRepetition') == '1') ? 'checked' : ''}}>
                 <span class="switch-label px-0">Repetitions</span>
                 <span class="switch-toggle-slider mx-1">
@@ -138,43 +150,6 @@
                 </span>
               </label>
             </div>
-          </div>
-
-          <div class="row online-fields {{(old('class_mode') == 'on') ? '' : 'd-none'}}">
-            <div class="col-md-1 mb-md-0 mb-2">
-              <div class="form-check custom-option custom-option-image custom-option-image-radio mb-3 checked">
-                <label class="form-check-label custom-option-content" for="customRadioImg1">
-                  <span class="custom-option-body">
-                    <img class="h-px-50" src="{{ asset('images/videocall/zoom.svg') }}" alt="radioImg">
-                  </span>
-                </label>
-                <input name="customRadioImage" class="form-check-input" type="radio" value="1" id="customRadioImg1" checked="">
-              </div>
-            </div>
-
-            {{-- 
-            <div class="col-md-1 mb-md-0 mb-2">
-              <div class="form-check custom-option custom-option-image custom-option-image-radio">
-                <label class="form-check-label custom-option-content" for="customRadioImg2">
-                  <span class="custom-option-body">
-                    <img class="h-px-50 p-3" src="{{ asset('images/videocall/teams.svg') }}" alt="radioImg">
-                  </span>
-                </label>
-                <input name="customRadioImage" class="form-check-input" type="radio" value="customRadioImg2" id="customRadioImg2">
-              </div>
-            </div>
-            <div class="col-md-1">
-              <div class="form-check custom-option custom-option-image custom-option-image-radio">
-                <label class="form-check-label custom-option-content" for="customRadioImg3">
-                  <span class="custom-option-body h-px-100">
-                    <img class="h-px-50 p-1" src="{{ asset('images/videocall/google-meet.svg') }}" alt="radioImg">
-                  </span>
-                </label>
-                <input name="customRadioImage" class="form-check-input" type="radio" value="customRadioImg3" id="customRadioImg3">
-              </div>
-            </div>
-
-            !--}}
           </div>
 
           <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
@@ -221,19 +196,30 @@
           </div>
 
           <div class="row">
-            <div class="col-md mb-md-0 mb-2">
+            <div class="col-md mb-md-0">
               <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
-              <div class="form-group">
+              <div class="form-group mb-2">
                 <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
               </div>
             </div>
-            <div class="col-md mb-md-0 mb-2">
+            <div class="col-md mb-md-0">
               <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
-              <div class="form-group">
+              <div class="form-group mb-2">
                 <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="60">
               </div>
             </div>
           </div>
+
+          <div class="row custom-platform {{(old('online_platform') != '3') ? 'd-none' : ''}}">
+            <div class="col-md mb-md-0 mb-2">
+              <label for="duration" class="form-label">{{ __('adminstaticword.class_joining_link') }} <span class="text-danger">*</span></label>
+              <div class="form-group">
+                <input type="text" id="class_joining_link" name="class_joining_link" class="form-control" value="{{ old('class_joining_link') }}">
+              </div>
+            </div>
+          </div>
+
+          
 
           <div class="row">
             <div class="col-md mb-md-0 mt-2 mb-3 offline-fields {{(old('class_mode') == 'on') ? 'd-none' : ''}}">

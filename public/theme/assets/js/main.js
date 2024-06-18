@@ -445,6 +445,11 @@ if (document.getElementById('layout-menu')) {
     });
   },5000);
 
+  let isExamStart = sessionStorage.getItem("isExamStart");
+  if(isExamStart == 'y') {
+    sessionStorage.setItem("isExamStart", "n");
+  }
+
   function GetTextFromHtml(html) {  
     var dv = document.createElement("DIV");  
     dv.innerHTML = html;  
@@ -1009,7 +1014,7 @@ function initCkeditor(editor,height)
       { name: 'editing', groups: [ 'find', 'selection', 'spellchecker' ] },
       { name: 'forms' },
       { name: 'basicstyles', groups: [ 'basicstyles', 'cleanup' ] },
-      { name: 'paragraph', groups: [ 'list', 'indent', 'blocks', 'align'] },
+      { name: 'paragraph', groups: [ 'list', 'indent', 'Outdent', 'blocks', 'align'] },
       { name: 'links' },
       { name: 'insert' },
       '/',
@@ -1018,7 +1023,7 @@ function initCkeditor(editor,height)
       { name: 'tools' },
       { name: 'others' },
     ],
-    //removeButtons: 'Source',
+    removeButtons: '',
     removeDialogTabs: 'image:Link;image:advanced',
     allowedContent:true,
     image_previewText:CKEDITOR.tools.repeat(' ',1),
@@ -1030,11 +1035,17 @@ function initCkeditor(editor,height)
         }
     }
   });
-  // CKEDITOR.config.coreStyles_subscript = {
-  //     element: 'span',
-  //     attributes: { 'class': 'Subscript' },
-  //     overrides: 'sub'
-  // }
+  CKEDITOR.config.coreStyles_subscript = {
+    element: 'sub',
+    attributes: { 'class': 'Subscript' },
+    overrides: 'sub'
+  };
+
+  CKEDITOR.config.coreStyles_superscript = {
+      element: 'sup',
+      attributes: { 'class': 'Superscript' },
+      overrides: 'sup'
+  };
   if (CKEDITOR.env.ie && CKEDITOR.env.version == 8) {
     document.getElementById('ie8-warning').className = 'tip alert';
   }
