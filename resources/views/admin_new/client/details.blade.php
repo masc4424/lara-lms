@@ -170,28 +170,41 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
             </div>
           
             <div class="col-12 col-md-6">
-              <label class="form-label mb-0" for="primary_color">{{ __('adminstaticword.primary_color') }}</label>
-              <p class="text-dark">{{$client_per_info->primary_color}}</p>
-            </div>
-
-            <div class="col-12 col-md-6">
-              <label class="form-label mb-0" for="secondary_color">{{ __('adminstaticword.secondary_color') }}</label>
-              <p class="text-dark">{{$client_per_info->secondary_color}}</p>
-            </div>
-
-            <div class="col-12 col-md-6">
-              <label class="form-label mb-0" for="logo1">{{ __('adminstaticword.logo1') }}:</label><br>
-              @if($client_per_info->logo_1!='')
-                <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_1}}" style="max-height:100px;" alt="logo">
+              <label class="form-label mb-0" for="logomark">{{ __('adminstaticword.Logomark') }}:</label><br>
+              @if(!empty($client_per_info->logomark) && file_exists(AWS_PATH.'/client_logo/'.$client_per_info->logomark))
+                  <img src="{{ AWS_PATH_SHOW }}/client_logo/{{ $client_per_info->logomark }}" style="max-height:100px;" alt="logomark">
+              @else
+                  <p class="text-dark">{{ __('adminstaticword.nofile') }}</p>
               @endif
             </div>
-
+          
             <div class="col-12 col-md-6">
               <label class="form-label mb-0" for="logo2">{{ __('adminstaticword.logo2') }}:</label><br>
-              @if($client_per_info->logo_2!='')
-                <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_2}}" style="max-height:100px;" alt="logo">
+              @if(!empty($client_per_info->logo_2) && file_exists(AWS_PATH.'/client_logo/'.$client_per_info->logo_2))
+                  <img src="{{ AWS_PATH_SHOW }}/client_logo/{{ $client_per_info->logo_2 }}" style="max-height:100px;" alt="logo2">
+              @else
+                  <p class="text-dark">{{ __('adminstaticword.nofile') }}</p>
               @endif
             </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label mb-0" for="full_logo">{{ __('adminstaticword.Full_Logo') }}:</label><br>
+              @if(!empty($client_per_info->full_logo) && file_exists(AWS_PATH.'/client_logo/'.$client_per_info->full_logo))
+                  <img src="{{ AWS_PATH_SHOW }}/client_logo/{{ $client_per_info->full_logo }}" style="max-height:100px;" alt="full_logo">
+              @else
+                  <p class="text-dark">{{ __('adminstaticword.nofile') }}</p>
+              @endif
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label mb-0" for="fav_icon">{{ __('adminstaticword.Fav_Icon') }}:</label><br>
+              @if(!empty($client_per_info->fav_icon) && file_exists(AWS_PATH.'/client_logo/'.$client_per_info->fav_icon))
+                  <img src="{{ AWS_PATH_SHOW }}/client_logo/{{ $client_per_info->fav_icon }}" style="max-height:100px;" alt="fav_icon">
+              @else
+                  <p class="text-dark">{{ __('adminstaticword.nofile') }}</p>
+              @endif
+            </div>
+          
           </div>  
           <br>
           <div class="d-flex justify-content-between gap-3 mb-2">
