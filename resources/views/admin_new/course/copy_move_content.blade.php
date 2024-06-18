@@ -9,6 +9,30 @@
 @endsection
 @section('title','Copy Content')
 @section('body')
+<style>
+.accordion-button::before {
+    flex-shrink: 0;
+    width: var(--bs-accordion-btn-icon-width);
+    height: var(--bs-accordion-btn-icon-width);
+    content: "";
+    margin-right:5px;
+    background-image: var(--bs-accordion-btn-icon);
+    background-repeat: no-repeat;
+    background-size: var(--bs-accordion-btn-icon-width);
+    transition: var(--bs-accordion-btn-icon-transition);
+}
+.accordion-button:not(.collapsed)::before {
+    background-image: var(--bs-accordion-btn-active-icon);
+    transform: var(--bs-accordion-btn-icon-transform);
+}
+.accordion-button::after {
+  display:none
+}
+.accordion.accordion-without-arrow .accordion-button::before {
+  background-image: none !important;
+  width: 0px;
+}
+</style>
 
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -64,14 +88,6 @@
       <div class="card">
         <div class="card-body" id="structure_hierarchy"></div>
       </div>
-      <div class="col-12">
-        <div class="float-end">
-        <button class="btn btn-primary mt-3 waves-effect waves-light" type="submit">
-          {{ __('adminstaticword.Submit') }}
-        </button>
-        <a href="#" class="btn btn-label-secondary cancel-subscription mt-3 waves-effect">Cancel</a>
-        </div>
-      </div>
     </form>
   </div>
 </div>
@@ -82,28 +98,64 @@
     loadSelect2();
     $('#active_course').on('change', function() {
       var courseId = $(this).val();
+      var courseStructureId = '';
+      get_course_structure(courseId,courseStructureId);
+    }) 
+    $(document).on('click', '.paste-content', function () {
+      var courseId = $('#active_course').val();
+      var courseStructureId = $(this).data('course-structure-id');
+      var parentCourseStructureId = $(this).data('parent-course-structure-id');
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         type:"get",
-        url: "{{route('course.get_course_structure')}}",
-        data:{id:courseId},
+        url: "{{route('course.paste_content')}}",
+        data:{course_structure_id:courseStructureId},
         dataType : "json",
         beforeSend:function(){ 
         },
-        success:function(data){
-          if(data.error) {
-            toastr.error(data.error);
+        success:function(response){
+          if(response.errors) {
+            toastr.error(response.errors);
           } else {
-            $('#structure_hierarchy').html(data.html);
+            toastr.success(response.success);
+            get_course_structure(courseId,parentCourseStructureId);
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
         }
       });
-    }) 
+    })
   })
+  function get_course_structure(courseId,courseStructureId)
+  {
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: "{{route('course.get_course_structure')}}",
+      data:{id:courseId,course_structure_id:courseStructureId},
+      dataType : "json",
+      beforeSend:function(){ 
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+        } else {
+          if(courseStructureId) {
+            $('#structure_hierarchy').find('#course_structure'+courseStructureId).html(data.html);
+          } else {
+            $('#structure_hierarchy').html(data.html);
+          }
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  }
 </script>
 @endsection

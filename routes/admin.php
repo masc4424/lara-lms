@@ -700,6 +700,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('get-course-structure','CourseContentController@get_course_structure')->name('course.get_course_structure');
                 Route::any('copy-content','CourseContentController@copy_content')->name('course.copy_content');
                 Route::any('move-content','CourseContentController@move_content')->name('course.move_content');
+                Route::any('paste-content','CourseContentController@paste_content')->name('course.paste_content');
                 Route::post('/change-content-status','CourseContentController@change_content_status')->name('course.content_change_status');
             });
 

@@ -68,21 +68,24 @@ class CourseStructureHelper
                 }
             }
             if (isset($branch[$parentId])) {
-                CourseStructureHelper::$html .= '<div class="accordion">';
+                CourseStructureHelper::$html .= '<div class="accordion" id="course_structure'.$parentId.'">';
                 foreach ($branch[$parentId] as $keyBranch => $itemBranch) {
+                    $accordion_button = ($itemBranch["is_leaf_node"]=='y') ? '' : 'collapsed';
+                    $accordion_collapse = ($itemBranch["is_leaf_node"]=='y') ? 'show' : '';
                     CourseStructureHelper::$html .= '<div class="card accordion-item border">
-                                                        <div class="accordion-header d-flex align-items-center">';
+                                                        <div class="accordion-header d-flex align-items-center">
+                                                            <button type="button" class="accordion-button '.$accordion_button.'" data-bs-toggle="collapse" data-bs-target="#collapse'.$itemBranch['course_structure_id'].'" aria-expanded="true">
+                                                                '.$itemBranch['title'].'
+                                                            </button>';
                                                             if($itemBranch["is_leaf_node"]=='y')
                                                             {
-                                                                CourseStructureHelper::$html .= '<div class="form-check ms-3">
-                                                                                                        <input class="form-check-input" type="checkbox" name="course_structure_id[]" value="'.$itemBranch['course_structure_id'].'">
-                                                                                                </div>';
+                                                                CourseStructureHelper::$html .= '<button type="button" class="btn btn-label-primary btn-sm me-3 w-20 paste-content" data-course-structure-id="'.$itemBranch["course_structure_id"].'" data-parent-course-structure-id="'.$itemBranch["parent_course_structure_id"].'">
+                                                                                                    <i class="ti ti-clipboard me-1"></i>
+                                                                                                    Paste
+                                                                                                </button>';
                                                             }
-                    CourseStructureHelper::$html .= '       <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapse'.$itemBranch['course_structure_id'].'" aria-expanded="true">
-                                                                '.$itemBranch['title'].'
-                                                            </button>
-                                                        </div>
-                                                        <div id="collapse'.$itemBranch['course_structure_id'].'" class="accordion-collapse collapse">
+                    CourseStructureHelper::$html .= '   </div>
+                                                        <div id="collapse'.$itemBranch['course_structure_id'].'" class="accordion-collapse collapse '.$accordion_collapse.'">
                                                         <div class="accordion-body">';
                     if($itemBranch["is_leaf_node"]=='y')
                     {
@@ -93,7 +96,7 @@ class CourseStructureHelper
                                 CourseStructureHelper::$html .= '<div class="card accordion-item border">
                                                                     <h2 class="accordion-header d-flex align-items-center">
                                                                     <i class="ti ti-grip-vertical ti-sm ms-3"></i>
-                                                                    <a class="accordion-button px-2 collapsed text-primary" href="http://arivoo-local.adamastech.in/course-mgt/contents/view/24/31">
+                                                                    <a class="accordion-button px-2 collapsed text-primary" href="'.route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]).'">
                                                                     <i class="ti ti-'.$content['icon'].' ti-sm me-1"></i>
                                                                     '.$content['media_title'].'
                                                                     </a></h2>
