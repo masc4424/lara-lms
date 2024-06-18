@@ -180,9 +180,5 @@
       routeStoreQuestion = "{{ route('question.updatestore',[$question_header->question_id,$sourse_from_id]) }}",
       routeAutoloadQuestionTemplate = "{{route('ajax.getQuestionEditTemplate',$question_header->question_id )}}";
 </script>
-<script src='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.js")}}'></script>
-<script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/bundle/popular.min.js")}}'></script>
-<script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
-<script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-auto-focus/index.min.js")}}'></script>
 <script src='{{asset(theme."assets/page/question_update.js?v=".time())}}'></script>
 @endsection

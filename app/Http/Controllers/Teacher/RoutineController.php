@@ -161,8 +161,8 @@ class RoutineController extends Controller
   {
 
     $routine_details = RoutineModel::join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
-    ->join('adm_tran_omp_details as od','od.omp_details_id','rh.omp_details_id')
-    ->join('adm_mst_omp as omp','omp.omp_id','od.omp_id')
+    ->leftJoin('adm_tran_omp_details as od','od.omp_details_id','rh.omp_details_id')
+    ->leftJoin('adm_mst_omp as omp','omp.omp_id','od.omp_id')
     ->where('adm_tran_routine.routine_id',$routine_id)
     ->select('adm_tran_routine.*','od.zoom_account_id','od.zoom_client_id','od.zoom_client_secret','od.omp_id','od.omp_details_id');
     
@@ -175,8 +175,11 @@ class RoutineController extends Controller
       DB::beginTransaction();
       try 
       {
-
-        if($routine_details->omp_id == 1)
+        if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
+        {
+          return redirect($routine_details->class_joining_link);
+        }
+        else if($routine_details->omp_id == 1)
         {
 
           $insert_id=0;

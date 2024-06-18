@@ -82,8 +82,9 @@ class CourseController extends Controller
    * @return \Illuminate\Http\Response
    */
 
-  public function index(Request $request)
+  public function index(Request $request, $param = null)
   { 
+    $this->data['segment'] = request()->segment(2);
     if ($request->ajax()) {
       try
       {
@@ -120,9 +121,11 @@ class CourseController extends Controller
         {
           $courses =$courses->where('courses.program_id',$request->program_id);
         }
-        if($request->course_type)
+        if($this->data['segment'] == "elective")
         {
-          $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
+          $courses =$courses->where('is_elective_course','like','%y%');
+        } else {
+          $courses =$courses->where('is_elective_course','like','%n%');
         }
         $courses = $courses->select(['courses.id', 'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
         ->groupBy('courses.id');
@@ -170,7 +173,13 @@ class CourseController extends Controller
                           if(permissionCheck(['active_course_update','All Permission'])) {
                             $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>';
                           }
+
                           $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
+
+                          // Assign Students//
+                          $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
+
+
                           if(permissionCheck(['active_course_delete','All Permission'])) {
                             $btn.= '<div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->id).'" method="post">
@@ -822,7 +831,7 @@ class CourseController extends Controller
             if(!isset($request->featured)) {
               $input['featured'] = 0;
             }
-            $input['is_teacher_specific_content'] = (!empty($request->input('is_teacher_specific_content')) && $request->input('is_teacher_specific_content')=='on') ?'y':'n';
+           
             $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
             $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
             $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
@@ -836,6 +845,9 @@ class CourseController extends Controller
             $input['course_type_id'] = $request->input('course_type_id');
 
             $input['award_id'] = $request->input('award_id');
+            $input['contain_seperation'] = $request->input('contain_seperation');
+
+            //dd($input);
             
             $data = Course::findOrFail($id);
             // Start Preview limages//
@@ -1008,10 +1020,12 @@ class CourseController extends Controller
 
   public function student(Request $request, $id)
   {
+
+
     $this->data['row'] = Course::find($id);
     $course_sections = DB::table('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                                    ->join('users','users.id','cu.user_id')
+                                    ->leftJoin('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
                                     ->where('cu.course_id',$id)
                                     ->groupBy('cu.section_id')
@@ -1432,4 +1446,99 @@ class CourseController extends Controller
                                     ->pluck('sec.name','cu.section_id')->all();
       return response()->json($course_sections);
     }
+
+
+
+  public function assignStudentNewCourse(Request $request,$id)
+  { 
+
+    $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
+    $this->data['programs'] = ProgramModel::getClientProgram();
+
+    $this->data['is_new'] =  'new';
+    $this->data['dt_ajax_url'] = "";
+    $this->data['dt_ajax_url_new'] = "";
+   
+    return view(view_admin.'.course.assign_student.assign-student-list',$this->data);
+  }
+
+  public function assignStudentCourse(Request $request){
+    if ($request->ajax()) {
+      try
+      {
+        sleep(1);
+        $students =  ProgramStudentModel::join('adm_mst_program','adm_mst_program.program_id','adm_tran_program_student.program_id')                          
+                ->join('adm_mst_university_program as up','up.university_program_id','adm_tran_program_student.university_program_id')
+                ->join('adm_trn_term as t','t.term_id','adm_tran_program_student.term_id')                          
+                ->Join('users as u','adm_tran_program_student.user_id','u.id')
+                ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
+                ->where('adm_tran_program_student.is_active','y');
+        
+
+        if($request->term_id)
+        {
+          $students =$students->where('adm_tran_program_student.term_id',$request->term_id);
+        }
+
+        if($request->university_program_id)
+        {
+          $students =$students->where('adm_tran_program_student.university_program_id',$request->university_program_id);
+        }
+
+        if($request->program_id)
+        {
+          $students =$students->where('adm_tran_program_student.program_id',$request->program_id);
+        }
+        
+        $students = $students->select(['u.id as user_id','adm_tran_program_student.program_student_id', 'up.name as program_name','adm_mst_program.name as semester_name', 't.term_name', 'u.full_name','u.email']);
+
+        //dd($students);
+
+        if($request->input('search.value')){
+          $students = $students->get();
+        }
+       
+
+        return DataTables::of($students)
+            ->addIndexColumn()
+            
+            ->addColumn('action', function($row){
+              $btn = '';
+                
+                if(permissionCheck(['student_registration','All Permission'])) {
+                  $btn.= '<button data-id="'.$row->user_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
+                }
+              return $btn;
+            })
+            
+            ->rawColumns(['action'])
+            ->make(true);
+
+
+      }
+    catch(Exception $e)
+    {
+      return null;
+    }        
+    } else {
+      if(!permissionCheck(['student_registration','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
+      $this->data['programs'] = ProgramModel::getClientProgram();
+      $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
+      return view(view_admin.'.course.assign_student.assign_student',$this->data);
+    }
+  }
+
+  public function bulk_upload_by_section(Request $request) 
+  {
+    
+    $formHtml = view(view_admin.'.bulk_import.bulk-assign-student-new-course-form')->render();
+		return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff')]);
+  }
+
+
+
 }
