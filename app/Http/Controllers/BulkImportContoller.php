@@ -33,6 +33,7 @@ use App\Bulkimportdetail;
 use App\Exports\UserExport;
 use App\Exports\TeacherExport;
 use App\Exports\StudentExport;
+use App\Exports\CourseStudentExport;
 use App\Exports\ProgramExport;
 use App\Exports\SemesterExport;
 use App\Exports\courseMasterExport;
@@ -771,6 +772,24 @@ class BulkImportContoller extends Controller
       'client_id'=>$client_id);
 
     }
+    else if($slug = "course_student"){
+
+      $course_id = $request->input('course_id');
+      $section_id = $request->input('section_id');
+      $course_data = DB::table('courses')->where('id',$course_id)->first();
+
+
+      $header_data=array("module_name"=>$module_name,
+      "file_name"=>$uploaded_file_name,
+      "status"=>$status,
+      "academic_group_id"=> $course_data->academic_group_id,
+      "academic_struct_id"=> $course_data->academic_struct_id,
+      "course_id"=>$course_id,
+      "section_id"=>$section_id,
+      "created_by"=>$created_by,
+      "updated_by"=>$updated_by,
+      'client_id'=>$client_id);
+    }
     else
     {
       
@@ -787,6 +806,7 @@ class BulkImportContoller extends Controller
    
 
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
+    
 
     if($slug == 'question')
     {
@@ -895,6 +915,11 @@ class BulkImportContoller extends Controller
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Answer sheet upload']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
     elseif($slug == 'question_paper_upload' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question Paper upload']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+
+    elseif($slug == 'course_student' )
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question Paper upload']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
@@ -1339,6 +1364,19 @@ class BulkImportContoller extends Controller
             'c2' => 'Student Mail ID',
             'c3' => 'Student Name',
             'c4' => 'Marks'
+          );
+      }
+
+      elseif($slug == 'course_student')
+      {
+          $field_name = array(
+            'c1' => 'Student Name',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Roll',
+            'c4' => 'Course',
+            'c5' => 'Section',
+            'c6' => 'Unique ID',
+            'c7' => 'Is Allocate'
           );
       }
       
@@ -1867,6 +1905,18 @@ class BulkImportContoller extends Controller
         $file_name="question_paper_upload_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role,'parm_2'=>$_REQUEST['semester_id'],'parm_3'=>$_REQUEST['program_id']]);
         return Excel::download(new QuestionPaperUploadExport($role,$_REQUEST['semester_id'],$_REQUEST['program_id']), $file_name);
+      }
+
+      else if($slug=='course_student'){
+        $course_id = $id1;
+        $section_id = $id2;
+
+        $file_name="course_student_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new CourseStudentExport($role, $course_id, $section_id), $file_name);
+
+
+
       }
   }
 
@@ -2806,6 +2856,15 @@ class BulkImportContoller extends Controller
           ]
         );
       }
+  }
+
+
+
+
+  public function blukImportStudentCourse(Request $request) 
+  {
+    dd(111);
+        
   }
 
 }
