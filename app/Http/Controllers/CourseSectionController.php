@@ -26,13 +26,14 @@ use App\CourseUser;
 
 class CourseSectionController extends Controller
 {
+  
   public function section(Request $request, $id)
   {
 
     if($request->isMethod('post')) {
       $rule  =  array(
         'section_id' => 'required',
-        'teacher_id' => 'required|array',
+        //'teacher_id' => 'required|array',
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -54,19 +55,43 @@ class CourseSectionController extends Controller
                 CourseUser::whereClientId(Auth::user()->client_id)->whereCourseId($id)->whereSectionId($request->section_id)->whereUserId($availableTeacher)->delete();
               }
             }
-            foreach($request->teacher_id as $teacher_id)
+
+
+            if($request->teacher_id)
             {
-              if(!CourseUser::whereClientId(Auth::user()->client_id)->whereCourseId($id)->whereSectionId($request->section_id)->whereUserId($teacher_id)->exists())
+
+
+              foreach($request->teacher_id as $teacher_id)
               {
-                $input[] = array(
-                  'course_id'   => $id,
-                  'section_id'  => $request->section_id,
-                  'term_id'     => $course->term_id,
-                  'user_id'     => $teacher_id,
-                  'created_by'  => Auth::User()->id,
-                  'client_id'   => Auth::User()->client_id
-                );
+                if(!CourseUser::whereClientId(Auth::user()->client_id)->whereCourseId($id)->whereSectionId($request->section_id)->whereUserId($teacher_id)->exists())
+                {
+                  $input[] = array(
+                    'course_id'   => $id,
+                    'section_id'  => $request->section_id,
+                    'term_id'     => $course->term_id,
+                    'user_id'     => $teacher_id,
+                    'created_by'  => Auth::User()->id,
+                    'client_id'   => Auth::User()->client_id
+                  );
+                }
               }
+            }
+            else
+            {
+
+
+                if(!CourseUser::whereClientId(Auth::user()->client_id)->whereCourseId($id)->whereSectionId($request->section_id)->whereUserId($teacher_id)->exists())
+                {
+                  $input[] = array(
+                    'course_id'   => $id,
+                    'section_id'  => $request->section_id,
+                    'term_id'     => null,
+                    'user_id'     => $teacher_id,
+                    'created_by'  => Auth::User()->id,
+                    'client_id'   => Auth::User()->client_id
+                  );
+                }
+              
             }
             if($input) CourseUser::insert($input);
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
@@ -74,13 +99,30 @@ class CourseSectionController extends Controller
           } else {
             if(!CourseUser::whereClientId(Auth::user()->client_id)->whereCourseId($id)->whereSectionId($request->section_id)->exists())
             {
-              foreach($request->teacher_id as $teacher_id)
+
+              if($request->teacher_id)
+              {
+
+
+                foreach($request->teacher_id as $teacher_id)
+                {
+                  $input[] = array(
+                    'course_id'   => $id,
+                    'section_id'  => $request->section_id,
+                    'term_id'     => $course->term_id,
+                    'user_id'     => $teacher_id,
+                    'created_by'  => Auth::User()->id,
+                    'client_id'   => Auth::User()->client_id
+                  );
+                }
+              }
+              else
               {
                 $input[] = array(
                   'course_id'   => $id,
                   'section_id'  => $request->section_id,
                   'term_id'     => $course->term_id,
-                  'user_id'     => $teacher_id,
+                  'user_id'     => $request->teacher_id,
                   'created_by'  => Auth::User()->id,
                   'client_id'   => Auth::User()->client_id
                 );
@@ -94,6 +136,8 @@ class CourseSectionController extends Controller
           return redirect()->route('course.section', $id);
         }
         catch(Exception $e) {
+
+          dd($e);
           DB::rollback(); 
           return back();
         }
@@ -110,13 +154,15 @@ class CourseSectionController extends Controller
       }
       
       $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
       $this->data['course_users'] = DB::table('adm_trn_course_user as cu')
-                                      ->join('users','users.id','cu.user_id')
-                                      ->where('cu.client_id',Auth::user()->client_id)
-                                      ->where('cu.course_id',$id)
-                                      ->groupBy('cu.section_id')
-                                      ->select(['cu.course_user_id','cu.section_id'])
-                                      ->selectRaw("GROUP_CONCAT(cu.user_id SEPARATOR ',') as teacher_id")->get();
+        ->leftJoin('users','users.id','cu.user_id')
+        ->where('cu.client_id',Auth::user()->client_id)
+        ->where('cu.course_id',$id)
+        ->groupBy('cu.section_id')
+        ->select(['cu.course_user_id','cu.section_id'])
+        ->selectRaw("GROUP_CONCAT(cu.user_id SEPARATOR ',') as teacher_id")->get();
+
       $this->data['title'] = __('adminstaticword.Sections');
       $this->data['custom_js'] = 'course_sections.js';
       $this->data['tab_content'] = view(view_admin.'.course.tabs.sections', $this->data)->render();
@@ -173,4 +219,5 @@ class CourseSectionController extends Controller
       }
     }
   }
+
 }

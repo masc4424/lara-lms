@@ -831,7 +831,7 @@ class CourseController extends Controller
             if(!isset($request->featured)) {
               $input['featured'] = 0;
             }
-            $input['is_teacher_specific_content'] = (!empty($request->input('is_teacher_specific_content')) && $request->input('is_teacher_specific_content')=='on') ?'y':'n';
+           
             $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
             $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
             $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
@@ -845,6 +845,9 @@ class CourseController extends Controller
             $input['course_type_id'] = $request->input('course_type_id');
 
             $input['award_id'] = $request->input('award_id');
+            $input['contain_seperation'] = $request->input('contain_seperation');
+
+            //dd($input);
             
             $data = Course::findOrFail($id);
             // Start Preview limages//
@@ -1017,10 +1020,12 @@ class CourseController extends Controller
 
   public function student(Request $request, $id)
   {
+
+
     $this->data['row'] = Course::find($id);
     $course_sections = DB::table('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                                    ->join('users','users.id','cu.user_id')
+                                    ->leftJoin('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
                                     ->where('cu.course_id',$id)
                                     ->groupBy('cu.section_id')
