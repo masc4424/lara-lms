@@ -3,9 +3,9 @@
     <div class="customer-avatar-section">
       <div class="d-flex align-items-center flex-column">
         @if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img))
-          <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3" id="uploadedAvatar">
+          <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3">
         @else
-        {{-- <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3" id="uploadedAvatar"> !--}}
+        {{-- <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3"> !--}}
 
         {!! default_user_profile_image(Auth::User()["short_name"],'w-px-100 h-px-100 my-3') !!}
 

@@ -675,6 +675,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::prefix('course-mgt')->group(function (){
             Route::any('/','CourseController@index')->name('course.index');
+            Route::any('/elective','CourseController@index')->name('course.elective');
             Route::any('/choose-term','CourseController@chooseTerm')->name('course.choose_term');
             Route::any('/create_active_course/{term}/{program_id?}','CourseController@createActiveCourse')->name('course.create_active_course');
             Route::any('/assign_active_course/{term}','CourseController@assignActiveCourse')->name('course.assign_active_course');
@@ -696,6 +697,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/data/{id}/{sid}/{cid?}','CourseContentController@content_data')->name('course.content_data');
                 Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('course.view_content');
                 Route::any('delete/{id}/{content_session_id}','CourseContentController@delete_content')->name('course.delete_content');
+                Route::any('get-course-structure','CourseContentController@get_course_structure')->name('course.get_course_structure');
+                Route::any('copy-content','CourseContentController@copy_content')->name('course.copy_content');
+                Route::any('move-content','CourseContentController@move_content')->name('course.move_content');
+                Route::any('paste-content','CourseContentController@paste_content')->name('course.paste_content');
                 Route::post('/change-content-status','CourseContentController@change_content_status')->name('course.content_change_status');
             });
 
@@ -704,6 +709,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/{id}/assign-student/{sid}','CourseController@assign_students_by_section')->name('course.assign_students_by_section');
                 Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('course.remove_students_by_section');
                 Route::any('/{id}/section/{sid}','CourseController@section_student')->name('course.section_student');
+
+                Route::any('/{id}/bulk-assign-student/{sid}','CourseController@bulk_upload_by_section')->name('course.bulk_upload_by_section');
             });
 
             Route::prefix('pages')->group(function (){

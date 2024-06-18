@@ -111,6 +111,26 @@
 </div>
 
 
+<div class="row g-2">
+  <div class="col mb-0">
+    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.Create') }} {{ __('adminstaticword.By') }}<span class="text-danger">*</span></label>
+    <div class="form-group mb-2">
+
+      <div class="form-check form-check-inline mt-1">
+        <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_sys" value="s" checked }}>
+        <label class="form-check-label" for="common">{{ __('adminstaticword.System') }} {{ __('adminstaticword.Generated') }}</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_custom" value="c" >
+        <label class="form-check-label" for="unique">{{ __('adminstaticword.Custom') }}</label>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
 <div class="row">
   <div class="col mb-3">
     <div class="form-group">

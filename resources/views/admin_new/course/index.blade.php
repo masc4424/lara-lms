@@ -32,13 +32,13 @@
     <ul class="nav nav-tabs nav-fill" role="tablist">
       
       <li class="nav-item">
-        <a href="" class="nav-link {{ Nav::isResource('course-mgt') }}" role="tab">
+        <a href="{{route('course.index')}}" class="nav-link <?=$segment == "elective" ? "" : "active" ?>" role="tab">
           Core
         </a>
       </li>
       </li>
       <li class="nav-item">
-        <a href="" class="nav-link {{ Nav::isResource('course-mgt/students') }}" role="tab">
+        <a href="{{route('course.elective')}}" class="nav-link <?=$segment == "elective" ? "active" : "" ?>" role="tab">
           Electives
         </a>
       </li>
@@ -83,9 +83,9 @@
       </a>
       @endif  
 
-      <button href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-2 bulk-assign" data-action="{{route('course.choose_term')}}"  data-title="{{__('adminstaticword.Assign')}} {{ __("adminstaticword.Student") }}" disabled>
+      {{--<button href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-2 bulk-assign" data-action="{{route('course.choose_term')}}"  data-title="{{__('adminstaticword.Assign')}} {{ __("adminstaticword.Student") }}" disabled>
         Assign {{ __("adminstaticword.Student") }}
-      </button>  
+      </button>  --}}
       </div> 
 
     </div>
@@ -143,6 +143,8 @@
                 @endforeach
               </select>
             </div>
+
+            {{-- 
             <div class="col-md-3 mb-3">
               <select id="course_type" name="course_type" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} {{__('adminstaticword.Type')}}">
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} {{__('adminstaticword.Type')}}</option>
@@ -150,6 +152,8 @@
                 <option value="y">{{__('adminstaticword.Elective')}}</option>
               </select>
             </div>
+            --}}
+
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -186,7 +190,7 @@
 @section('scripts')
 <script>
 var page = "{{__('adminstaticword.Course')}}",
-    ajaxUrl = "{{route('course.index')}}",
+    ajaxUrl = "<?=$segment == "elective" ? route('course.elective') : route('course.index') ?>",
     ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
    
 </script>

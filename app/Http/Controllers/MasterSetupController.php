@@ -48,7 +48,11 @@ class MasterSetupController extends Controller
       $primary_key = app("App\\".$model_name)->getKeyName();
       if($header_code=='omp'){
         $results = app("App\\".$model_name)::get();
-      } else {
+      }
+      else if($header_code=='master_setup_section'){
+        $results = app("App\\".$model_name)::where('is_program_section','n')->get();
+      }
+       else {
         $results = [];
         if(permissionCheck([$header_code,'All Permission'])) {
           $results = app("App\\".$model_name)::where('client_id', Auth::user()->client_id);

@@ -10,6 +10,7 @@ return [
     'Assigned' => ':module Assigned',
     'Successfully' => ':module Successfully',
     'Done' => ':module Done',
+    'Copied' => ':module Copied',
 
     'AddedSuccessfully' => 'You have successfully added :title',
     'AddedOneOrMoreSuccessfully' => 'You have successfully added one or more :title',
@@ -18,6 +19,7 @@ return [
     'DeletedSuccessfully' => 'You have successfully deleted :title',
     'DeletedOneOrMoreSuccessfully' => 'You have successfully deleted one or more :title',
     'CompletedSuccessfully' => 'You have successfully completed :title',
+    'CopiedSuccessfully' => 'You have successfully copied :title',
     'StatusActive'        => ':module - :title is active',
     'StatusInactive'        => ':module - :title is inactive',
     'StatusPublished'        => ':module - :title published',

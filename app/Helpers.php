@@ -208,7 +208,7 @@
     }
 
 
-    function default_course_image($external_class = 'w-px-100 h-px-100 rounded')
+    function default_course_image($external_class = 'w-px-100 h-px-100 rounded', $id="uploadedAvatar2")
     {
         try
         {
@@ -217,13 +217,13 @@
             if(!empty($settings) && !empty($settings->course_default_image))
             {
                 $img = AWS_PATH_SHOW . '/course_default_image/' . $settings->course_default_image;
-                $html .= '<img src="'.$img.'" alt="course-avatar" class="'.$external_class.' rounded" id="uploadedAvatar">';
+                $html .= '<img src="'.$img.'" alt="course-avatar" class="'.$external_class.' rounded" id="'.$id.'">';
             }
             else
             {
                 //$img = AWS_PATH_SHOW . '/default_image/default_cover_image.png';
                 $img = url('images/default/default_cover_image.png');
-                $html .= '<img src="'.$img.'" alt="user-avatar" class="'.$external_class.' rounded" id="uploadedAvatar">';
+                $html .= '<img src="'.$img.'" alt="user-avatar" class="'.$external_class.' rounded" id="'.$id.'">';
             }
             return $html;
         }catch(\Exception $e){
