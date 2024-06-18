@@ -82,8 +82,9 @@ class CourseController extends Controller
    * @return \Illuminate\Http\Response
    */
 
-  public function index(Request $request)
+  public function index(Request $request, $param = null)
   { 
+    $this->data['segment'] = request()->segment(2);
     if ($request->ajax()) {
       try
       {
@@ -120,9 +121,11 @@ class CourseController extends Controller
         {
           $courses =$courses->where('courses.program_id',$request->program_id);
         }
-        if($request->course_type)
+        if($this->data['segment'] == "elective")
         {
-          $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
+          $courses =$courses->where('is_elective_course','like','%y%');
+        } else {
+          $courses =$courses->where('is_elective_course','like','%n%');
         }
         $courses = $courses->select(['courses.id', 'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
         ->groupBy('courses.id');
@@ -174,7 +177,7 @@ class CourseController extends Controller
                           $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
 
                           // Assign Students//
-                          $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.assignStudentNewCourse', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
+                          $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
 
 
                           if(permissionCheck(['active_course_delete','All Permission'])) {
@@ -828,7 +831,7 @@ class CourseController extends Controller
             if(!isset($request->featured)) {
               $input['featured'] = 0;
             }
-            $input['is_teacher_specific_content'] = (!empty($request->input('is_teacher_specific_content')) && $request->input('is_teacher_specific_content')=='on') ?'y':'n';
+           
             $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
             $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
             $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
@@ -842,6 +845,9 @@ class CourseController extends Controller
             $input['course_type_id'] = $request->input('course_type_id');
 
             $input['award_id'] = $request->input('award_id');
+            $input['contain_seperation'] = $request->input('contain_seperation');
+
+            //dd($input);
             
             $data = Course::findOrFail($id);
             // Start Preview limages//
@@ -1014,10 +1020,12 @@ class CourseController extends Controller
 
   public function student(Request $request, $id)
   {
+
+
     $this->data['row'] = Course::find($id);
     $course_sections = DB::table('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                                    ->join('users','users.id','cu.user_id')
+                                    ->leftJoin('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
                                     ->where('cu.course_id',$id)
                                     ->groupBy('cu.section_id')
@@ -1442,168 +1450,7 @@ class CourseController extends Controller
 
 
   public function assignStudentNewCourse(Request $request,$id)
-  {
-    //$this->data['batch']=SectionModel::where('is_active','y')->get();
-    //$this->data['per_info'] = ExaminationModel::getInfo($examination_id);
-
-    //$course = Course::get();
-
-    //$this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
-
-    //dd($this->data['course_list']);
-
-
-
-
-    /*if($request->isMethod('post')) {
-
-      if($request->input('is_submit') == 'delete')
-      {
-        $validator = Validator::make($request->all(), [
-    
-        'assign_exam_student_id'=>'required'
-      ]);
-      }
-      else
-      {
-        $validator = Validator::make($request->all(), [
-        //'batch' => 'required',
-        'student_id' => 'required',
-        
-      ]);
-
-      }
-
-      if ($validator->fails()) {
-
-        if($request->ajax())
-        {
-          return response()->json([
-
-            'error' => $validator->errors()->all()
-
-          ]);
-        }
-        else
-        {
-      
-          return redirect()
-          ->back()
-          ->withErrors($validator)
-          ->withInput();
-        }
-      }
-
-      
-     
-      try {
-
-
-        $saveData = array();
-        $insertId = 0;
-        $is_delete = 0;
-        $is_insert = 0;
-
-        //$batch_array = $request->input('batch');
-        $student_array = $request->input('student_id');
-        $assign_exam_student_id_array = $request->input('assign_exam_student_id');
-        DB::beginTransaction();
-        $saveData = array();
-
-
-        if($request->input('is_submit') == 'delete')
-        {
-
-            foreach ($assign_exam_student_id_array as $key => $value) {
-
-            $deleteData = [
-            'examination_id'=>$examination_id,
-            
-            'assign_exam_student_id'=>$value,
-            
-            ];
-            $is_delete = AssignExamStudentModel::where($deleteData)->delete();
-            
-          }
-
-             
-
-        }
-        else
-        {
-
-          foreach ($student_array as $key => $value) {
-
-            $saveData[] = [
-            'examination_id'=>$examination_id,
-            //'batch_id'=>$batch_array[$key],
-            'student_id'=>$value,
-            'client_id'=>Auth::User()->client_id,
-            'created_by'=>Auth::User()->id
-            ];
-          }    
-
-     
-
-          if(!empty($saveData))
-          {
-            $insertId = AssignExamStudentModel::insert($saveData); 
-          }
-        }
-
-        
-
-
-
-        if($insertId||$is_delete)
-        {
-
-
-         
-          DB::commit();
-
-          if($request->ajax())
-          {
-          return true;
-          }
-          else
-          {
-            if($is_delete==1)
-            {
-              //dd('deleted');
-              //Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Assigned')]));
-             // Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['per_info']->name]));
-              Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent') .' from '. __('adminstaticword.Assign_student')]));
-              return redirect(Route('exam_setup'));
-              //return redirect(Route('exam_setup.assignQuestionSelection',$per_info->examination_id));
-            }
-            else
-            {
-              //dd('not deleted');
-              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.ShowFilesstudent')]));
-              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent').' in '.$this->data['per_info']->name]));
-              //return redirect(Route('exam_setup.assignStudentExam',$examination_id));
-              return redirect(Route('exam_setup'));
-            }
-            
-          }
-        }
-     
-        else
-        {
-          Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup.assignStudentExam',$examination_id));
-        }
-
-      }
-      catch(\Throwable  $e){ 
-
-        DB::rollback(); 
-
-        Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup.assignStudentExam',$examination_id));
-      }
-    }*/
+  { 
 
     $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
     $this->data['programs'] = ProgramModel::getClientProgram();
@@ -1684,5 +1531,14 @@ class CourseController extends Controller
       return view(view_admin.'.course.assign_student.assign_student',$this->data);
     }
   }
+
+  public function bulk_upload_by_section(Request $request) 
+  {
+    
+    $formHtml = view(view_admin.'.bulk_import.bulk-assign-student-new-course-form')->render();
+		return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff')]);
+  }
+
+
 
 }

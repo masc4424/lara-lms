@@ -1178,6 +1178,12 @@ return [
     'register' => 'Register',
     'bulk_upload' => "Bulk Upload",
     'select' => "Select",
+    'Separation' => "Separation",
+    'Common'=>'Common',
+    'Unique' =>'Unique',
+    'System' => 'System',
+    'Generated' => 'Generated',
+    'Custom' => 'Custom'
  
 
 

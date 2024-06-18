@@ -8,6 +8,7 @@ use App\Helpers\CourseStructureHelper;
 use Validator;
 use Auth;
 use DB;
+use Session;
 use App\Course;
 use App\CourseTemplateModel;
 use App\CourseStructureContentSessionModel;
@@ -153,7 +154,19 @@ class CourseContentController extends Controller
                         }
                         else 
                         {
-                          $html .=  '<a href="javascript:void(0);" 
+                          $html .=  '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger">Copy</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("course.move_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger">Move</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <a href="javascript:void(0);" 
                           class="form-open dropdown-item" 
                           data-action="'.route('course.content_data',[$id,$course_structure_id,$content->course_structure_content_session_id]).'"
                           data-template-id="'.$template->course_template_id.'" 
@@ -500,6 +513,134 @@ class CourseContentController extends Controller
 					DB::rollback(); 
 					return back();
 			}
+    }
+  }
+
+  public function get_course_structure(Request $request)
+  {
+    $id = $request->id;
+    $course_structure_id = !empty($request->course_structure_id) ? $request->course_structure_id : 0;
+    $course = Course::find($id);
+    $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
+                                        ->where('course_id', '=' ,$id)
+                                        ->get(
+                                              [
+                                                'adm_tran_course_structure.course_structure_id',
+                                                'adm_tran_course_structure.course_template_id',
+                                                'adm_tran_course_template.parent_course_template_id',
+                                                'adm_tran_course_structure.course_id',
+                                                'adm_tran_course_structure.parent_course_structure_id',
+                                                'adm_tran_course_structure.title',
+                                                'adm_tran_course_structure.is_active',
+                                                'adm_tran_course_template.is_leaf_node',
+                                              ]
+                                            );
+    $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+                                                  ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                  ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                  ->where('adm_tran_course_structure.course_id', '=' ,$id)
+                                                  ->where('term_id', '=', $course->term_id)->get(
+                                                    [
+                                                      'adm_tran_course_structure_content_session.course_structure_content_session_id',
+                                                      'adm_tran_course_structure_content_session.course_structure_id',
+                                                      'adm_tran_course_content.media_type_id',
+                                                      'adm_tran_course_content.media_title',
+                                                      'adm_mst_media_type.icon'
+                                                    ]);
+    $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
+    return \Response::json(['html'=>$structure_hierarchy]);
+  }
+
+  public function copy_content(Request $request)
+  {
+    if($request->isMethod('post')) {
+      $validator = Validator::make($request->all(), [
+        'content_id' => 'required|array|min:1',
+      ]);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      DB::beginTransaction();
+      try {
+        $input_data = [];
+        foreach($request->content_id as $content_id)
+        {
+          $input_data[] = [
+            'course_structure_content_session_id' => $content_id,
+            'user_id' => Auth::User()->id,
+            'created_by' => Auth::User()->id
+          ];
+        }
+        DB::table('adm_trn_temp_copy_content')->insert($input_data);
+        DB::commit();
+        return redirect()->route('course.copy_content');
+      } catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+      return redirect()->route('course.copy_content');
+    } else {
+      $this->data['contents'] = DB::table('adm_tran_course_structure_content_session as cscs')
+                                  ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
+                                  ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
+                                  ->selectRaw("GROUP_CONCAT(distinct(cc.media_title) SEPARATOR  ',') as media_title")
+                                  ->first();
+      $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+                        ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                        ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                        ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                        ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                        ->leftJoin('users as u','cu.user_id','u.id')
+                        ->where('courses.client_id', '=' , Auth::User()->client_id)
+                        ->where('adm_trn_term.is_active','y')
+                        ->select(['courses.id', 'course_code', 'title'])
+                        ->get();
+      return view(view_admin.'.course.copy_move_content', $this->data);
+    }
+  }
+
+  public function paste_content(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'course_structure_id' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['errors'=>$validator->errors()]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $course_structure_id = $request->course_structure_id;
+              $contents = DB::table('adm_tran_course_structure_content_session as cscs')
+                                  ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
+                                  ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
+                                  ->selectRaw("GROUP_CONCAT(distinct(cc.media_title) SEPARATOR  ',') as media_title")
+                                  ->first();
+              DB::statement("INSERT INTO adm_tran_course_structure_content_session(
+                              course_structure_id,
+                              course_content_id,
+                              term_id,
+                              is_active,
+                              created_by
+                            )
+                            SELECT
+                              ".$course_structure_id." AS course_structure_id,
+                              cscs.course_content_id,
+                              cscs.term_id,
+                              cscs.is_active,
+                              ".Auth::user()->id." AS created_by
+                            FROM
+                              adm_tran_course_structure_content_session AS cscs
+                            JOIN adm_trn_temp_copy_content AS temp_cc ON temp_cc.course_structure_content_session_id = cscs.course_structure_content_session_id
+                            WHERE temp_cc.user_id = ".Auth::user()->id);
+              DB::commit();
+              return \Response::json(['status' => 'true', 'success'=> trans('flash.Copied',['module'=>__('adminstaticword.Content')]), 'success_details'=> trans('flash.CopiedSuccessfully',['title'=>$contents->media_title])]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
     }
   }
 

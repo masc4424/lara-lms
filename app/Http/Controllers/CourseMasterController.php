@@ -211,6 +211,7 @@ class CourseMasterController extends Controller
           $input['l'] = $request->input('Periods_per_week_L');
           $input['t'] = $request->input('Periods_per_week_T');
           $input['p'] = $request->input('Periods_per_week_P');
+          $input['section_create_methode'] = $request->input('section_create_methode');
 
 
 
@@ -301,7 +302,9 @@ class CourseMasterController extends Controller
           $input['t'] = $request->input('Periods_per_week_T');
           $input['p'] = $request->input('Periods_per_week_P');
 
-          
+          $input['section_create_methode'] = $request->input('section_create_methode');
+
+          //dd($input);
           $MstCourse->update($input);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$MstCourse->title])]);
