@@ -1274,7 +1274,7 @@ return [
     'select_question_type' => 'Select Question Type',
     'your_bulk_actions_at_one_place' => 'Your bulk actions at one place',
     'modules' => 'Modules',
-    'Action1' => 'Action'
+    'Action1' => 'Action',
     //sampurna
     "RolesAndAccount" => "Roles & Account",
     "ChooseAccount" => "Choose an account",
