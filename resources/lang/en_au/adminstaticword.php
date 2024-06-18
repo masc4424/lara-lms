@@ -1167,5 +1167,7 @@ return [
     'Administrator' => 'Administrator',
     'class_joining_link' => 'Class joining link',
 
+    'nofile' => 'No File Uploaded',
+
 
 ];

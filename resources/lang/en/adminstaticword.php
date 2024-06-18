@@ -1179,6 +1179,6 @@ return [
     'bulk_upload' => "Bulk Upload",
     'select' => "Select",
  
-
+    'nofile' => 'No File Uploaded',
 
 ];
