@@ -501,6 +501,9 @@ Route::get('/getAcademicStructureByProgram','AjaxController@getAcademicStructure
 Route::get('/examScheduleDetailsByexamSchedule','AjaxController@examScheduleDetailsByexamSchedule')->name('ajax.examScheduleDetailsByexamSchedule');
 Route::get('/examScheduleVenueByexamScheduleDetails','AjaxController@examScheduleVenueByexamScheduleDetails')->name('ajax.examScheduleVenueByexamScheduleDetails');
 
+Route::any('/get-course-by-program','AjaxController@getCourseByProgram')->name('ajax.getCourseByProgram');
+Route::any('/get-sectionList-by-course','AjaxController@getSectionsListByCourse')->name('ajax.getSectionsListByCourse');
+
 Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/pre-processing-exam/{slug}/{id}', 'OnlineExaminationController@pre_processing_exam')->name('myexams.preprocessing');
     Route::get('/exam-instruction', 'OnlineExaminationController@instruction')->name('myexams.instruction');
