@@ -191,6 +191,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::post('/change-status','TermsController@change_status')->name('terms.change_status');
                 Route::post('/change-admission','TermsController@change_admission')->name('terms.change_admission');
             });
+
+
+            Route::any('/programbyterm/{term_id}','TermsController@program_by_term')->name('terms.program_by_term');
+            Route::any('/coursewisestudents/{program_id}','TermsController@course_wise_students')->name('terms.course_wise_students');
+
+
+
         });
 
         
