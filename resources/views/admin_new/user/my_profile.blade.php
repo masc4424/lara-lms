@@ -46,12 +46,22 @@
     <div class="row">
       <div class="col-12">
         <ul class="nav nav-pills" role="tablist">
-          <li class="nav-item" role="presentation">
+       {{--   <li class="nav-item" role="presentation">
             <a class="nav-link active" 
               href="javascript:void(0);" 
               aria-selected="true">
               <i class="tf-icons ti ti-users ti-xs me-1"></i>
               {{ __('adminstaticword.Account') }}
+            </a>
+          </li> !--}}
+
+          <li class="nav-item" role="presentation">
+            <a class="nav-link active" 
+              href="javascript:void(0);" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
+              {{ __('adminstaticword.account_switch') }}
             </a>
           </li>
           <li class="nav-item" role="presentation">
@@ -63,19 +73,136 @@
               {{ __('adminstaticword.Security') }}
             </a>
           </li>
-          <li class="nav-item" role="presentation">
-            <a class="nav-link" 
+       {{--   <li class="nav-item" role="presentation">
+            <a class="nav-link active" 
               href="{{route('user.switchRoleAccount')}}" 
               aria-selected="true" 
               tabindex="-1">
               <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
               {{ __('adminstaticword.account_switch') }}
             </a>
-          </li>
+          </li> !--}}
         </ul>
       </div>
     </div>
+
+
+    <!-- Start Code for SWITH ROLE ACCOUNT -->
+
+    <div class="row">
+      <div class="col-12">
+        <div class="card mt-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <h6 class="mt-2 mb-4">Choose an account</h6>
+              @if(Auth::user()->user_type == "c" || Auth::user()->suppot_user_type == "c")
+              <div class="form-check">
+                <button name="default-radio-1" class="btn btn-primary switch_account me-1" type="button" value="" id="defaultRadio1" data-role="{{null}}" data-struct_id="{{null}}" data-group_id="{{null}}" >Back to Client</button>
+              </div>
+              @endif
+            </div>
+            <div class="row">
+              @if(isset($account_role) && !empty($account_role))
+                <?php $i = 0; ?>
+                @foreach($account_role as $key => $account)
+
+                
+                <ul class="list-group mb-3">
+
+                  <li class="list-group-item p-0">
+                    <div class="d-flex">
+                      <div class="flex-shrink-0 d-flex align-items-center">
+                        
+                      </div>
+                      <div class="flex-grow-1">
+                        <div class="row">
+                          <div class="col-md-12">
+                            <p class="me-3">
+                              <div class="form-check mt-3">
+                                
+                                <a href="javascript:void(0)" class="text-body">{{$account[$i]['account_name']}}({{$account[$i]['type_name']}})</a>
+                              </div>
+                            </p>
+                            
+                            <div class="text-muted mb-2 d-flex flex-wrap">
+                              <span class="me-4"></span>
+                              <span class="me-3">My Role</span><br>
+                              <?php $j = 0; $checked = ""; ?>
+                              @foreach($account as $role)
+                                @if(($role['unique_role_name'] == Auth::user()->last_login_role) && $role['academic_struct_id'] == Auth::user()->last_login_auth_struct) 
+                                  @php
+                                    $checked = "checked";
+                                  @endphp
+
+                                @else
+                                  @php
+                                    $checked = "";
+                                  @endphp
+                                @endif
+                                
+                                <div class="form-check custom-option custom-option-basic me-2 mb-2 {{$checked}}">
+                                  <label class="form-check-label custom-option-content" for="switchAccount{{$j}}" style="padding: 0.2em;padding-left: 2.77em;padding-right: 1em;">
+                                    <input name="customRadioTemp" class="form-check-input switch_account" type="radio" value="" id="switchAccount{{$j}}" data-role="{{$role['role_id']}}" data-struct_id="{{$account[$i]['academic_struct_id']}}" data-group_id="{{$account[$i]['academic_group_id']}}" {{$checked}}>
+                                    <span class="custom-option-header">
+                                      <span class="h6 mb-0">{{$role['role_name']}}</span>
+                                    </span>
+                                  </label>
+                                </div>
+
+
+                              {{--<input name="default-radio-1" class="form-check-input switch_account me-1" type="radio" value="" id="defaultRadio1" data-role="{{$role['role_id']}}" data-struct_id="{{$account[$i]['academic_struct_id']}}" data-group_id="{{$account[$i]['academic_group_id']}}" {{$checked}} >--}}
+
+                              <!-- <input name="default-radio-1" class="form-check-input switch_account me-1" type="radio" value="" id="defaultRadio1" data-role="{{$role['role_id']}}" data-struct_id="{{$account[$j]['academic_struct_id']}}" data-group_id="{{$account[$j]['academic_group_id']}}" {{$checked}} >
+
+                              <span class="badge bg-label-warning me-2">{{$role['role_name']}}</span> -->
+                              <?php $j++; ?>
+                              @endforeach
+                            </div>
+                            <div class="read-only-ratings mb-3" data-rateyo-read-only="true"></div>
+                          
+                            
+                          </div>
+                          <!-- <div class="col-md-4">
+                            <div class="text-md-end">
+                              <button type="button" class="btn btn-sm btn-label-success mt-md-3">
+                                Staff
+                              </button>
+                            </div>
+                          </div> -->
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+
+                </ul>
+                <?php //$i++; ?>
+                @endforeach
+              @endif
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--/ End Code for SWITH ROLE ACCOUNT -->
+
   </div>
   <!--/ User Content -->
 </div>
 @endsection
+
+<!-- Start Code for SWITH ROLE ACCOUNT -->
+@section('scripts')
+<script>
+var page = "{{ $title }}",
+    ajaxUrl = "{{ $route_list }}",
+    isStudent = "{{ $is_student }}",
+    ajaxUrlAccountRole  = "{{ $ajaxUrlAccountRole  }}",
+    switch_account_url  = "{{ isset($switch_account_url) && $switch_account_url != '' ? $switch_account_url : '';  }}",
+    requiredRole = "{{ $required_role }}";
+</script>
+<script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
+@endsection
+<!--/ End Code for SWITH ROLE ACCOUNT -->
