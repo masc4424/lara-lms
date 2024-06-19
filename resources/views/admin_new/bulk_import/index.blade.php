@@ -208,6 +208,32 @@
         @endif
 
 
+        @if(permissionCheck(['bulkimport_course_student','All Permission']))
+
+        <tr>
+          <td><div class="ms-4">Student Assign to New Course</div></td>
+          <td class="text-center">
+            
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_student')}}" data-title="Bulk Import - Student - Course"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','course_student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+            <a href="{{route('bulkimport.blukImportConfiguration','course_student')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            @endif
+
+          </td>
+          <td><b>Course</b></td>
+        </tr>
+
+        @endif
+
+
         {{-- It not need ,after will see 
 
         @if(permissionCheck(['bulkimport_Active_Course','All Permission']))

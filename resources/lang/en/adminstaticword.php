@@ -1184,7 +1184,10 @@ return [
     'System' => 'System',
     'Generated' => 'Generated',
     'Custom' => 'Custom',
+    'ShowFilescourse_student' => 'Student Assign to New Course',
+    'course_student' => 'Student Assign to New Course',
+    'roll_no' => 'Roll No.',
  
-    'nofile' => 'No File Uploaded',
+    'nofile' => 'No File Uploaded'
 
 ];
