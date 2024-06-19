@@ -11,6 +11,7 @@ return [
     'Successfully' => ':module Successfully',
     'Done' => ':module Done',
     'Copied' => ':module Copied',
+    'Moved' => ':module Moved',
 
     'AddedSuccessfully' => 'You have successfully added :title',
     'AddedOneOrMoreSuccessfully' => 'You have successfully added one or more :title',
@@ -20,6 +21,7 @@ return [
     'DeletedOneOrMoreSuccessfully' => 'You have successfully deleted one or more :title',
     'CompletedSuccessfully' => 'You have successfully completed :title',
     'CopiedSuccessfully' => 'You have successfully copied :title',
+    'MovedSuccessfully' => 'You have successfully moved :title',
     'StatusActive'        => ':module - :title is active',
     'StatusInactive'        => ':module - :title is inactive',
     'StatusPublished'        => ':module - :title published',
