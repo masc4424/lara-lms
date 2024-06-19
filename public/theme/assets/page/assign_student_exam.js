@@ -203,7 +203,7 @@ $(function () {
     });    
   });
 });
-
+loadSelect2();
 
 // get courses by term
 $(function () {
