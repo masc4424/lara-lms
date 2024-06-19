@@ -44,8 +44,8 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.exam')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="Programme">
-        <option value="">Programme</option>
+      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programme')}}">
+        <option value="">{{__('adminstaticword.Programme')}}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
         @endforeach
@@ -54,8 +54,8 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="Term">
-        <option value="">Term</option>
+      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
+        <option value="">{{__('adminstaticword.Term')}}</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
         @endforeach
@@ -64,15 +64,15 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course_id" name="course_id" class="form-select select2 filter_multi" data-next-id="exam_id" data-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-next-value="{{$exam_id}}"  data-allow-clear="true" data-placeholder="Course">
-        <option value="">Course</option>
+      <select id="course_id" name="course_id" class="form-select select2 filter_multi" data-next-id="exam_id" data-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-next-value="{{$exam_id}}"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}">
+        <option value="">{{__('adminstaticword.Course')}}</option>
       </select>
     </div>
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="exam_id" name="exam_id" class="form-select select2" data-allow-clear="true" data-placeholder="Exam">
-        <option value="">Select Exam</option>
+      <select id="exam_id" name="exam_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Exam')}}">
+        <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Exam')}}</option>
         @foreach($list_exam as $key=>$exam)
         <option value="{{$key}}" {{($key==$exam_id) ? 'selected' : ''}}>{{$exam}}</option>
         @endforeach
@@ -81,7 +81,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
+      <i class="ti ti-eye me-1"></i>{{__('adminstaticword.ShowReport')}}
     </button>
   </div>
 </form>
@@ -93,12 +93,12 @@
       <ul class="nav nav-tabs" role="tablist">
         <li class="nav-item" role="presentation">
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-top-home" aria-controls="navs-top-home" aria-selected="true">
-            Exam Summary
+          {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Summary') }}
           </button>
         </li>
         <li class="nav-item" role="presentation">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-top-profile" aria-controls="navs-top-profile" aria-selected="false" tabindex="-1">
-            Ranks
+          {{ __('adminstaticword.Ranks') }}
           </button>
         </li>
       </ul>
@@ -109,20 +109,20 @@
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="me-4">
-                    <h5 class="mb-0"> My Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
+                    <h5 class="mb-0"> {{__('adminstaticword.My')}} {{__('adminstaticword.Result')}} <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}<sub>/{{count($Rank_list)}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{__('adminstaticword.My')}} {{ __('adminstaticword.Rank') }} <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}<sub>/{{count($Rank_list)}}</sub></span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{__('adminstaticword.My')}} {{ __('adminstaticword.Score') }} <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                   <div>
-                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{__('adminstaticword.HighestScore')}} <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
                 <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" id="exam_summary" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
-                  <i class="ti ti-download me-1"></i>Download Report
+                  <i class="ti ti-download me-1"></i>{{__('adminstaticword.DownloadReport')}}
                 </a>
               </div>
             </div>
@@ -131,12 +131,12 @@
             <table class="table">
               <thead>
                 <tr>
-                  <th class="border-bottom">Passing Marks</th>
-                  <th class="border-bottom">Attempted</th>
-                  <th class="border-bottom">Correct</th>
-                  <th class="border-bottom">Partially Correct</th>
-                  <th class="border-bottom">Incorrect</th>
-                  <th class="border-bottom">Not Attempted</th>
+                  <th class="border-bottom">{{ __('adminstaticword.PassingMarks') }}</th>
+                  <th class="border-bottom">{{ __('adminstaticword.Attempted') }}</th>
+                  <th class="border-bottom">{{ __('adminstaticword.Correct') }}</th>
+                  <th class="border-bottom">{{ __('adminstaticword.Partially') }} {{ __('adminstaticword.Correct') }}</th>
+                  <th class="border-bottom">{{ __('frontstaticword.Incorrect') }}</th>
+                  <th class="border-bottom">{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Attempted') }}</th>
                   {{-- <th class="border-bottom">Time Taken</th> !--}}
                 </tr>
               </thead>
@@ -160,7 +160,7 @@
               <div class="card">
                 <div class="card-header d-flex align-items-center justify-content-between">
                   <div>
-                    <h5 class="card-title mb-0">My Response Analysis</h5>
+                    <h5 class="card-title mb-0">{{ __('adminstaticword.My') }} {{ __('frontstaticword.Response') }} {{ __('adminstaticword.Analysis') }}</h5>
                   </div>
                 </div>
                 <div class="card-body">
@@ -172,7 +172,7 @@
               <div class="card">
                 <div class="card-header d-flex align-items-center justify-content-between">
                   <div>
-                    <h5 class="card-title mb-0">Accuracy</h5>
+                    <h5 class="card-title mb-0">{{ __('adminstaticword.Accuracy') }}</h5>
                   </div>
                 </div>
                 <div class="card-body">
@@ -183,7 +183,7 @@
               <div class="card mt-2">
                 <div class="card-header d-flex align-items-center justify-content-between">
                   <div>
-                    <h5 class="card-title mb-0">Percentile</h5>
+                    <h5 class="card-title mb-0">{{ __('adminstaticword.percentile') }}</h5>
                   </div>
                 </div>
                 <div class="card-body">
@@ -226,9 +226,9 @@
                         {{-- <td><b>23/</b>90 min</td> !--}}
                         {{-- 
                         @if($value->pass_marks <= $value->get_marks)
-                        <td class="text-center"><sapan class="text-success">Pass</sapan></td>
+                        <td class="text-center"><sapan class="text-success">{{ __('adminstaticword.Pass') }}</sapan></td>
                         @else
-                        <td class="text-center"><sapan class="text-danger">Faild</sapan></td>
+                        <td class="text-center"><sapan class="text-danger">{{ __('adminstaticword.Faild') }}</sapan></td>
                         @endif
                         !--}}
                         </tr>
@@ -238,7 +238,7 @@
               </table>
             </div>
             @else
-              <p class="p-5 text-danger">Result Not to Publish</p>
+              <p class="p-5 text-danger">{{ __('adminstaticword.Result') }} {{ __('adminstaticword.Not') }} {{ __('adminstaticword.to') }} {{ __('adminstaticword.Publish') }}</p>
             @endif
           </div>
 
@@ -251,16 +251,16 @@
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="me-4">
-                    <h5 class="mb-0"> My Result <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.My') }} {{ __('adminstaticword.Result') }} <span class="badge {{$my_rank->pass_marks < $my_rank->get_marks ? 'bg-label-success' : 'bg-label-danger' }} ms-1">{{$my_rank->pass_marks < $my_rank->get_marks ? 'Pass' : 'Fail' }}</span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Rank <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}</span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.My') }} {{ __('adminstaticword.Rank') }} <span class="badge bg-label-primary ms-1">{{$my_rank->student_rank}}</span> </h5>
                   </div>
                   <div class="me-4">
-                    <h5 class="mb-0"> My Score <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.My') }} {{ __('adminstaticword.Score') }} <span class="badge bg-label-primary ms-1">{{$my_rank->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                   <div>
-                    <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
+                    <h5 class="mb-0"> {{ __('adminstaticword.HighestScore') }} <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
                 <!-- <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
@@ -273,9 +273,9 @@
             <table class="datatables table">
               <thead>
                 <tr>
-                  <th>Rank</th>
-                  <th>Student</th>
-                  <th>Score</th>
+                  <th>{{ __('adminstaticword.Rank') }}</th>
+                  <th>{{ __('adminstaticword.Student') }}</th>
+                  <th>{{ __('adminstaticword.Score') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -317,8 +317,8 @@
 @else
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
-    <h5 class="card-title">No exam report lined up!</h5>
-    <p class="card-text">Please select a Programme, Term, Course & Exam to view your exam reports !</p>
+    <h5 class="card-title">{{ __('adminstaticword.Noexamreportlinedup') }}</h5>
+    <p class="card-text">{{ __('adminstaticword.Examreports') }}</p>
   </div>
 </div>
 @endif

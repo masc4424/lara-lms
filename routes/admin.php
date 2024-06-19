@@ -201,8 +201,6 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
         
-
-
         /*User*/
         Route::any('edit-profile','UserController@edit_profile')->name('user.edit_profile');
         Route::any('my-profile','UserController@my_profile')->name('user.my_profile');

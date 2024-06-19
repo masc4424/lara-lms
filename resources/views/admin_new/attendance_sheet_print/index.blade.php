@@ -53,7 +53,7 @@
 						data-bs-target="#accordionTwo"
 						aria-expanded="true"
 						aria-controls="accordionTwo">
-						Advance Search
+						{{__('adminstaticword.Advance')}} {{__('adminstaticword.Search')}}
 					</button>
 					</h2>
 					<div
@@ -69,17 +69,17 @@
 								<select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
 									<option value="">Sort By</option>
 									<option value="id_desc">Relevance</option>
-									<option value="date_asc">Date (Old to Recent)</option>
-									<option value="date_desc">Date (Recent to Old)</option>
+									<option value="date_asc">{{__('adminstaticword.Date')}} (Old to Recent)</option>
+									<option value="date_desc">{{__('adminstaticword.Date')}} (Recent to Old)</option>
 								</select>
 								</div>
 
 								<div class="col-md-3">
 								<select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Status" style="width:100%">
 								
-									<option value="">All Status</option>
-									<option value="on">Generate</option>
-									<option value="off">In Progress</option>
+									<option value="">All {{__('adminstaticword.Status')}}</option>
+									<option value="on">{{__('adminstaticword.generate')}}</option>
+									<option value="off">{{__('adminstaticword.in_progress')}}</option>
 								</select>
 								</div>
 
@@ -98,7 +98,7 @@
 						<a href="" class="btn btn-label-primary waves-effect">
 							Reset
 						</a>
-						<button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+						<button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{__('adminstaticword.Search')}}</button>
 						</div>
 					</div>
 					</div>

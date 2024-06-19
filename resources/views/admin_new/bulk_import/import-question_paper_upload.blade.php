@@ -54,7 +54,7 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">             
                  <div class="mb-3">
-                    <label for="formFile" class="form-label">Download Template</label>
+                    <label for="formFile" class="form-label">Download Templateee</label>
                     <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['question_paper_upload','question_paper_upload'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
                 </div>
               </div>
@@ -86,7 +86,7 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">
                 <div class="mb-3">
-                    <label for="formFile" class="form-label">Upload your zip folder</label>
+                    <label for="formFile" class="form-label">Upload file</label>
                     <input class="form-control btn btn-outline-info waves-effect"  type="file" id="zipfolder" name="zipfolder" required>
                 </div>
               </div>

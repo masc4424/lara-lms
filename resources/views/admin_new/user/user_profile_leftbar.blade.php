@@ -54,9 +54,9 @@
         <li class="mb-3">
           <span class="fw-medium me-2">{{ __('adminstaticword.Status') }}:</span>
           @if($row->status)
-          <span class="badge bg-label-success">Active</span>
+          <span class="badge bg-label-success">{{ __('adminstaticword.Active') }}</span>
           @else
-          <span class="badge bg-label-danger">Inactive</span>
+          <span class="badge bg-label-danger">{{ __('adminstaticword.Deactive') }}</span>
           @endif
         </li>
         <li class="mb-3">

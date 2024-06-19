@@ -78,12 +78,12 @@
           <div class="card mt-3">
             <div class="card-body">
               <div class="col-12">
-                <h6 class="mt-2 mb-4">Change Password</h6>
+                <h6 class="mt-2 mb-4">{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Password') }}</h6>
                 <hr class="mt-2" />
               </div>
               <div class="row">
                 <div class="mb-3 col-md-6 form-password-toggle">
-                  <label class="form-label" for="currentPassword">Current Password</label>
+                  <label class="form-label" for="currentPassword">{{ __('adminstaticword.CurrentPassword') }}</label>
                   <div class="form-group">
                     <div class="input-group input-group-merge">
                       <input
@@ -100,7 +100,7 @@
               </div>
               <div class="row">
                 <div class="mb-3 col-md-6 form-password-toggle">
-                  <label class="form-label" for="newPassword">New Password</label>
+                  <label class="form-label" for="newPassword">{{ __('adminstaticword.NewPassword') }}</label>
                   <div class="form-group">
                     <div class="input-group input-group-merge">
                       <input
@@ -116,7 +116,7 @@
                 </div>
 
                 <div class="mb-3 col-md-6 form-password-toggle">
-                  <label class="form-label" for="confirmPassword">Confirm New Password</label>
+                  <label class="form-label" for="confirmPassword">{{ __('adminstaticword.ConfirmNewPassword') }}</label>
                   <div class="form-group">
                     <div class="input-group input-group-merge">
                       <input
@@ -131,16 +131,16 @@
                   </div>
                 </div>
                 <div class="col-12 mb-4">
-                  <h6>Password Requirements:</h6>
+                  <h6>{{ __('adminstaticword.PasswordRequirements') }}</h6>
                   <ul class="ps-3 mb-0">
-                    <li class="mb-1">Minimum 8 characters long - the more, the better</li>
-                    <li class="mb-1">At least one lowercase character</li>
-                    <li>At least one number, symbol, or whitespace character</li>
+                    <li class="mb-1">{{ __('adminstaticword.Minimumcharacters') }}</li>
+                    <li class="mb-1">{{ __('adminstaticword.Atleast') }}</li>
+                    <li>{{ __('adminstaticword.Atleastone') }}</li>
                   </ul>
                 </div>
                 <div>
-                  <button type="submit" class="btn btn-primary me-2">Save changes</button>
-                  <button type="reset" class="btn btn-label-secondary">Cancel</button>
+                  <button type="submit" class="btn btn-primary me-2">{{ __('adminstaticword.Savechanges') }}</button>
+                  <button type="reset" class="btn btn-label-secondary">{{ __('adminstaticword.cancel') }}</button>
                 </div>
               </div>
             </div>

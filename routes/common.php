@@ -524,3 +524,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/upload-evaluation-annotation','ExaminationMarkingController@upload_annotation')->name('examination.upload_annotation');
 });
 
+
+Route::get('/feature-launch-soon', 'ErrorStateController@featurelaunchsoon')->name('errors.featurelaunchsoon');
+Route::get('/lms-maintanance', 'ErrorStateController@lmsmaintanance')->name('errors.lmsmaintanance');
+Route::get('/internet-connection-error', 'ErrorStateController@internetconnectionerror')->name('errors.internetconnectionerror');
+Route::get('/session-timeout', 'ErrorStateController@sessiontimeout')->name('errors.sessiontimeout');
+Route::get('/login-limit-reached', 'ErrorStateController@loginlimitreached')->name('errors.loginlimitreached');
+Route::get('/internal-server-error', 'ErrorStateController@internalservererror')->name('errors.internalservererror');
+Route::get('/404-error', 'ErrorStateController@error404')->name('errors.404error');

@@ -80,7 +80,7 @@
           @endif
 
 
-        <a href="{{ route('bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Cancel</a>
+        <a href="{{ route('bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.cancel") }}</a>
   </div>
 
           

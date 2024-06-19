@@ -33,8 +33,8 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.term')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Programme">
-        <option value="">Programme</option>
+      <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programme')}}">
+        <option value="">{{__('adminstaticword.Programme')}}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
         @endforeach
@@ -43,8 +43,8 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="Term">
-        <option value="">Term</option>
+      <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
+        <option value="">{{__('adminstaticword.Term')}}</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
         @endforeach
@@ -53,7 +53,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
+      <i class="ti ti-eye me-1"></i>{{__('adminstaticword.ShowReport')}}
     </button>
   </div>
 </form>
@@ -90,13 +90,13 @@ $overall_percentage = $total_read_percentage * 100 / $total_percentage;
     <table class="datatables-basic table">
       <thead>
         <tr>
-          <th>Course</th>
-          <th>Progress</th>
-          <th>Content Viewed</th>
-          <th>Exams</th>
-          <th>Quizzes</th>
-          <th>Assignments</th>
-          <th>Actions</th>
+          <th>{{__('adminstaticword.Course')}}</th>
+          <th>{{__('adminstaticword.Progress')}}</th>
+          <th>{{__('adminstaticword.Content')}} {{__('adminstaticword.Viewed')}}</th>
+          <th>{{__('adminstaticword.Exams')}}</th>
+          <th>{{__('adminstaticword.Quizzes')}}</th>
+          <th>{{__('adminstaticword.Assignments')}}</th>
+          <th>{{__('adminstaticword.Action')}}</th>
         </tr>
       </thead>
       <tbody>
@@ -123,7 +123,7 @@ $overall_percentage = $total_read_percentage * 100 / $total_percentage;
           <td>{{$value->total_attemp_quize}}<sub>/{{$value->total_quize}}</sub></td>
           <td>{{$value->total_attemp_asessment}}<sub>/{{$value->total_asessment}}</sub></td>
          
-          <td><a href="{{route('student.course.content',$value->course_id)}}" class="btn btn-label-primary waves-effect">View Course</a></td>
+          <td><a href="{{route('student.course.content',$value->course_id)}}" class="btn btn-label-primary waves-effect">{{__('adminstaticword.View')}} {{__('adminstaticword.Course')}}</a></td>
         </tr>
         @endforeach
      
@@ -134,8 +134,8 @@ $overall_percentage = $total_read_percentage * 100 / $total_percentage;
 @else
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
-    <h5 class="card-title">No term report lined up!</h5>
-    <p class="card-text">Please select a Programme & Term to view your term reports !</p>
+    <h5 class="card-title">{{__('adminstaticword.Notermreportlinedup')}}</h5>
+    <p class="card-text">{{__('adminstaticword.termreports')}}</p>
   </div>
 </div>
 @endif

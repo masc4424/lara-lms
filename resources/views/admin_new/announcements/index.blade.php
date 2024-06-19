@@ -72,7 +72,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search
+          {{__('adminstaticword.Advance')}} {{__('adminstaticword.Search')}}
         </button>
       </h2>
       <div
@@ -105,7 +105,7 @@
             <a href="" class="btn btn-label-primary waves-effect">
               Reset
             </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{__('adminstaticword.Search')}}</button>
           </div>
         </div>
       </div>

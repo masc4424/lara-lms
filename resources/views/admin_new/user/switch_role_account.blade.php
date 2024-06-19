@@ -76,10 +76,10 @@
         <div class="card mt-3">
           <div class="card-body">
             <div class="d-flex justify-content-between">
-              <h6 class="mt-2 mb-4">Choose an account</h6>
+              <h6 class="mt-2 mb-4">{{ __('adminstaticword.ChooseAccount') }}</h6>
               @if(Auth::user()->user_type == "c" || Auth::user()->suppot_user_type == "c")
               <div class="form-check">
-                <button name="default-radio-1" class="btn btn-primary switch_account me-1" type="button" value="" id="defaultRadio1" data-role="{{null}}" data-struct_id="{{null}}" data-group_id="{{null}}" >Back to Client</button>
+                <button name="default-radio-1" class="btn btn-primary switch_account me-1" type="button" value="" id="defaultRadio1" data-role="{{null}}" data-struct_id="{{null}}" data-group_id="{{null}}" >{{ __('adminstaticword.BackClient') }}</button>
               </div>
               @endif
             </div>
@@ -108,7 +108,7 @@
                             
                             <div class="text-muted mb-2 d-flex flex-wrap">
                               <span class="me-4"></span>
-                              <span class="me-3">My Role</span><br>
+                              <span class="me-3">{{ __('adminstaticword.My') }} {{ __('adminstaticword.Role') }}</span><br>
                               <?php $j = 0; $checked = ""; ?>
                               @foreach($account as $role)
                                 @if(($role['unique_role_name'] == Auth::user()->last_login_role) && $role['academic_struct_id'] == Auth::user()->last_login_auth_struct) 

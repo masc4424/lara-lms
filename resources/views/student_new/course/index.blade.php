@@ -35,7 +35,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search
+          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
         </button>
       </h2>
       <div
@@ -48,44 +48,47 @@
           <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <input type="search" class="form-control" placeholder="Course Code" name="course_code" id="course_code" aria-controls="DataTables_Table_0" maxlength="30">
+                <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}" name="course_code" id="course_code" aria-controls="DataTables_Table_0" maxlength="30">
               </div>
             </div>
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <input type="search" class="form-control" placeholder="Course Name" name="course_name" id="course_name" aria-controls="DataTables_Table_0" maxlength="30">
+                <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}" name="course_name" id="course_name" aria-controls="DataTables_Table_0" maxlength="30">
               </div>
             </div>
             <div class="col-md-2 mb-3">
-            <div class="form-group">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getsemesterbyprogram')}}">
-                <option value="">Select Program</option>
-                 @foreach ($programs as $program)
-                  <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
-                  @endforeach
-              </select>
+              <div class="form-group">
+                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getsemesterbyprogram')}}">
+                  <option value="">Select Program</option>
+                  @foreach ($programs as $program)
+                    <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+                    @endforeach
+                </select>
+              </div>
             </div>
-          </div>
-          <div class="col-md-2 mb-3">
-            <div class="form-group">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getcoursebysemester')}}">
-                <option value="">Select Semester</option>
-                
-              </select>
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getcoursebysemester')}}">
+                  <option value="">Select Semester</option>
+                  
+                </select>
+              </div>
             </div>
-          </div>
-          <div class="col-md-2 mb-3">
-            <div class="form-group">
-              <select id="course_id" name="course_id" class="form-select select2 filter_multi">
-                <option value="">All Courses</option>
-                
-              </select>
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <select id="course_id" name="course_id" class="form-select select2 filter_multi">
+                  <option value="">All Courses</option>
+                  
+                </select>
+              </div>
             </div>
-          </div>
             
             <div class="justify-content-center mt-3 text-center">
+              <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
+                <i class="ti ti-eye me-1"></i>{{ __('adminstaticword.Search') }}
+              </button>
               <a href="" class="btn btn-label-primary waves-effect">
-              Reset
+              {{ __('adminstaticword.Reset') }}
               </a>
               <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
                 <i class="ti ti-eye me-1"></i>Search
