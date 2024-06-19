@@ -1167,6 +1167,9 @@ return [
     'register' => 'Register',
     'bulk_upload' => "Bulk Upload",
     'select' => "Select",
+    'ShowFilescourse_student' => 'Student Assign to New Course',
+    'course_student' => 'Student Assign to New Course',
+    'roll_no' => 'Roll No.'
  
 
 
