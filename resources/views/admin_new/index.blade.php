@@ -401,6 +401,9 @@ use Carbon\Carbon;
             }*/
           }
         ],
+        language: {
+          searchPlaceholder: "Search announcement"
+        }
       });
     }
 
