@@ -1337,6 +1337,7 @@ return [
     'Mathematices' => 'Mathematices',
     'Today' => 'Today',
     'Attendence' => 'Attendence',
+    'Examination_Enrollment' => 'Exam Enrollment',
 
 
 ];
