@@ -101,7 +101,7 @@ $client_info = App\ClientModel::getPerInfo();
 
     <style type="text/css">
       .app-brand-logo.demo img {
-  width: 40px;
+  width: 55px;
   height: auto;
 }
     </style>
@@ -116,17 +116,10 @@ $client_info = App\ClientModel::getPerInfo();
         <!-- Menu -->
 
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-          <div class="app-brand demo">
+          <div class="app-brand demo mt-4 mb-4">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
-                @if($client_info->logo_2)
-
-                <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
-
-                @else
-                <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
-
-                @endif
+                <img title="{{ $project_title }}" src="@if($client_info->logomark) {{ url('lms_media/client_logo/'.$client_info->logomark) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
               </span>
               <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
@@ -572,10 +565,12 @@ $client_info = App\ClientModel::getPerInfo();
                 <div
                   class="footer-container d-flex align-items-center justify-content-between py-2 flex-md-row flex-column">
                   <div>
-                    {{ $cpy_txt }}
+                    {{$cpy_txt}}
                   </div>
-                  <div class="d-none d-lg-inline-block">
-                    {{ $project_title }} @if(Auth::user()->role != 2) (version {{ env('APP_VERSION') }}) @endif
+                  <div class="d-none d-lg-inline-block app-brand-img footer">
+                    <a href="https://arivoo.in/" target="__blank">
+                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
+                    </a>
                   </div>
                 </div>
               </div>
