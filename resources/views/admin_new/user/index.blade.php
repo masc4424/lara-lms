@@ -114,7 +114,7 @@
             </div>
 
             <div class="col-md-3 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
                 <option value="">{{ __('adminstaticword.Status') }}</option>
                 <option value="1">{{ __('adminstaticword.Active') }}</option>
                 <option value="0">{{ __('adminstaticword.Deactive') }}</option>
