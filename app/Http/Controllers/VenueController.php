@@ -174,6 +174,11 @@ class VenueController extends Controller
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     if($request->isMethod('post')) {
+      $data = [
+        'venue_name' => 'required',
+        'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
+    ];
+    $validator = Validator::make($request->all(), $data, []);
         //dd($id);
         $adm_tran_venue = VenueModel::where('venue_id', $id)->first();
      
