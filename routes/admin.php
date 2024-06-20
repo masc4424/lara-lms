@@ -673,6 +673,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
             Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
             Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
+
+
+            Route::any('/student-auto-assign/{module?}/{id?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
+
+
         });
 
 

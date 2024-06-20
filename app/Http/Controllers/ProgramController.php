@@ -80,6 +80,8 @@ class ProgramController extends Controller
                             $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'">Assign Student</a>
                             <div class="dropdown-divider"></div>';
                             }
+
+                          
                             
                             if(permissionCheck(['semester_delete','All Permission'])){
                               $btn.= '<form class="form-delete" id="form_delete_'.$row->program_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->program_id).'" method="post">
