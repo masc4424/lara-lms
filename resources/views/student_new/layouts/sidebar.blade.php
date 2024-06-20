@@ -55,7 +55,7 @@
   <li class="menu-item {{ Nav::hasSegment(['reports'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
-      <div data-i18n="Reports & Analytics">Reports & Analytics</div>
+      <div data-i18n="{{ __('adminstaticword.ReportsAndAnalytics') }}">{{ __('adminstaticword.ReportsAndAnalytics') }}</div>
     </a>
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isRoute('student.reports.exam') }}">

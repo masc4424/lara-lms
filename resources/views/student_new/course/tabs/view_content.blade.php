@@ -30,7 +30,7 @@
               <img src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
             @elseif(in_array($ext,['pdf','txt']))
 
-              <a class="badge  bg-label-success pl-3 mb-2" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+              <a class="badge  bg-label-success pl-3 mb-2" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">{{ __('adminstaticword.View') }} <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
 
 
               <iframe id="courseContent" src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}#toolbar=0&navpanes=0&scrollbar=0" frameBorder="0" scrolling="auto" width="100%" height="800px"></iframe>
@@ -57,7 +57,7 @@
   </div>
   <div class="col-4">
     <div class="card mb-4">
-      <h5 class="card-header">Course Content</h5>
+      <h5 class="card-header">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Content') }}</h5>
       <div class="card-body">
         <div id="jstree-basic">
           {!!$structure_hierarchy!!}

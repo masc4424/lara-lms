@@ -501,6 +501,9 @@ Route::get('/getAcademicStructureByProgram','AjaxController@getAcademicStructure
 Route::get('/examScheduleDetailsByexamSchedule','AjaxController@examScheduleDetailsByexamSchedule')->name('ajax.examScheduleDetailsByexamSchedule');
 Route::get('/examScheduleVenueByexamScheduleDetails','AjaxController@examScheduleVenueByexamScheduleDetails')->name('ajax.examScheduleVenueByexamScheduleDetails');
 
+Route::any('/get-course-by-program','AjaxController@getCourseByProgram')->name('ajax.getCourseByProgram');
+Route::any('/get-sectionList-by-course','AjaxController@getSectionsListByCourse')->name('ajax.getSectionsListByCourse');
+
 Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/pre-processing-exam/{slug}/{id}', 'OnlineExaminationController@pre_processing_exam')->name('myexams.preprocessing');
     Route::get('/exam-instruction', 'OnlineExaminationController@instruction')->name('myexams.instruction');
@@ -521,3 +524,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/upload-evaluation-annotation','ExaminationMarkingController@upload_annotation')->name('examination.upload_annotation');
 });
 
+
+Route::get('/feature-launch-soon', 'ErrorStateController@featurelaunchsoon')->name('errors.featurelaunchsoon');
+Route::get('/lms-maintanance', 'ErrorStateController@lmsmaintanance')->name('errors.lmsmaintanance');
+Route::get('/internet-connection-error', 'ErrorStateController@internetconnectionerror')->name('errors.internetconnectionerror');
+Route::get('/session-timeout', 'ErrorStateController@sessiontimeout')->name('errors.sessiontimeout');
+Route::get('/login-limit-reached', 'ErrorStateController@loginlimitreached')->name('errors.loginlimitreached');
+Route::get('/internal-server-error', 'ErrorStateController@internalservererror')->name('errors.internalservererror');
+Route::get('/404-error', 'ErrorStateController@error404')->name('errors.404error');

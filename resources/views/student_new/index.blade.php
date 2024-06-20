@@ -46,7 +46,7 @@ use Carbon\Carbon;
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
                   <h4 class="mb-2">{{$attendance}}%</h4>
-                  <p class="mb-0 fw-medium text-body">My Attendance</p>
+                  <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Attendance') }}</p>
                 </div>
                 <span class="badge bg-label-success rounded-circle p-2">
                   <i class="ti ti-school ti-sm"></i>
@@ -59,11 +59,13 @@ use Carbon\Carbon;
       <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="javascript:void(0);">
+            <a href="{{route('student.course.index')}}">
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
-                  <h5 class="mb-2 mb-3">{{ $user_details->program_name }}</h4>
-                  <p class="mb-0 fw-medium text-body">{{ $user_details->semester_name }}</p>
+                  <!-- <h5 class="mb-2 mb-3">{{ $user_details->program_name }}</h4>
+                  <p class="mb-0 fw-medium text-body">{{ $user_details->semester_name }}</p> -->
+                  <h4 class="mb-2">{{$acive_course_count}}</h4>
+                  <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Courses') }} </p>
                 </div>
                 <span class="badge bg-label-primary rounded-circle p-2">
                   <i class="ti ti-sm ti-calendar-plus"></i>
@@ -78,8 +80,8 @@ use Carbon\Carbon;
       <div class="col-12 col-xl-12 mb-4">
 
         <div class="card">
-            <h5 class="card-header">Today's Classes</h5>
-            <div class="table-responsive text-nowrap mb-4 today-classes">
+            <h5 class="card-header">{{ __('adminstaticword.YourClasses') }}</h5>
+            <div class="table-responsive text-nowrap">
 
              
 
@@ -95,12 +97,12 @@ use Carbon\Carbon;
               <table class="table">
                 <thead>
                   <tr>
-                    <th>TITLE</th>
-                    <th>STATUS</th>
-                    <th>TIME</th>
-                    <th>SECTION</th>
-                    <th>Location</th>
-                    <th>ACTION</th>
+                    <th>{{ __('adminstaticword.TITLE') }}</th>
+                    <th>{{ __('adminstaticword.STATUS') }}</th>
+                    <th>{{ __('adminstaticword.TIME') }}</th>
+                    <th>{{ __('adminstaticword.SECTION') }}</th>
+                    <th>{{ __('adminstaticword.Location') }}</th>
+                    <th>{{ __('adminstaticword.ACTION') }}</th>
                     
                   </tr>
                 </thead>
@@ -123,16 +125,16 @@ use Carbon\Carbon;
                       @endphp
                       @if(($current_time > $start_time)&&($current_time < $end_time))
 
-                      <td><span class="badge bg-label-danger me-1">Ongoing</span></td>
+                      <td><span class="badge bg-label-danger me-1">{{ __('adminstaticword.Ongoing') }}</span></td>
 
                       @elseif(($current_time > $end_time))
 
-                      <td><span class="badge bg-label-success me-1">Finished</span></td>
+                      <td><span class="badge bg-label-success me-1">{{ __('adminstaticword.Finished') }}</span></td>
 
 
                       @elseif(($current_time < $start_time))
 
-                      <td><span class="badge bg-label-warning me-1">No Started</span></t9d>
+                      <td><span class="badge bg-label-warning me-1">{{ __('adminstaticword.NoStarted') }}</span></t9d>
                       @else
                       <td><span class="badge bg-label-info me-1">--</span></td>
 
@@ -140,7 +142,7 @@ use Carbon\Carbon;
                     @endif
                     <td>{{$value->start_time}} </td>
 
-                    <td><div>{{$value->se_name}}</div><small class="text-muted">Teacher : {{$value->instructor_full_name}}</small></td>
+                    <td><div>{{$value->se_name}}</div><small class="text-muted">{{ __('adminstaticword.Teacher') }} : {{$value->instructor_full_name}}</small></td>
                     <td>
                       @if($value->location != "")
                         {{$value->location}}
@@ -152,13 +154,13 @@ use Carbon\Carbon;
                     @if($value->attendence_type == 1)                     
                       
                     <td>
-                      <span class="text-info">Present</span>
+                      <span class="text-info">{{ __('adminstaticword.Present') }}</span>
                     </td>
                     @elseif($value->attendence_type == null)
                     @if(($current_time > $start_time) && ($current_time < $end_time) && ($value->routine_type == 'on'))
                       <td>
 
-                        <a class="btn btn-primary waves-effect waves-light " href="{{route('student.routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                        <a class="btn btn-primary waves-effect waves-light " href="{{route('student.routine.join_online_class',$value->routine_id)}}" style="float: right">{{ __('adminstaticword.Joinhere') }}</a>
 
                       </td>
 
@@ -166,9 +168,9 @@ use Carbon\Carbon;
 
                      <td>
                       @if(($current_time > $end_time))
-                        <span class="text-warning">No Mark</span>
+                        <span class="text-warning">{{ __('adminstaticword.NoMark') }}</span>
                       @else
-                        <span class="btn btn-primary waves-effect waves-light disabled">Join Now</span>
+                        <span class="btn btn-primary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
                       @endif
                       </td>
                     @endif
@@ -177,7 +179,7 @@ use Carbon\Carbon;
                     @else
 
                     <td>
-                      <span class="text-danger">Absent</span>
+                      <span class="text-danger">{{ __('adminstaticword.Absent') }}</span>
                     </td>
                     
                     @endif
@@ -188,7 +190,7 @@ use Carbon\Carbon;
                   @endforeach
                   @else
                   <tr>
-                  <td colspan="6"><p style="text-align: center;">No classes scheduled today.</td></p>
+                  <td colspan="6"><p style="text-align: center;">{{ __('adminstaticword.Noclassesscheduledtoday') }}</td></p>
                   </tr>
                   @endif
 
@@ -234,10 +236,7 @@ use Carbon\Carbon;
   
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
     <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
-    <!-- <label class=" mb-2"><b>My Task</b></label> -->
-
-    <h5 class="card-header mb-3">My Task</h5>
-
+    <label><b>{{ __('adminstaticword.UpcomingTask') }}</b></label>
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
     @foreach($upcoming_task as $key=>$value)
@@ -250,15 +249,15 @@ use Carbon\Carbon;
         @else
           <p>Due Date : </p>
         @endif
-        <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 6px;">Check </a>
+        <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">{{ __('adminstaticword.Check') }} </a>
       </div>
     </div>
     @endforeach
     @else
     <div class="card mt-2 text-center">
         <div class="card-body">
-          <h5 class="card-title">No tasks lined up!</h5>
-          <p class="card-text">You're all free</p>
+          <h5 class="card-title">{{ __('adminstaticword.Notaskslinedup') }}</h5>
+          <p class="card-text">{{ __('adminstaticword.Youareallfree') }}</p>
         </div>
     </div>
     @endif
@@ -271,8 +270,13 @@ use Carbon\Carbon;
 <div class="card mb-4">
   <div class="card-header d-flex flex-wrap justify-content-between gap-3">
     <div class="card-title mb-0 me-1">
+<<<<<<< HEAD
       <h5 class="mb-1">My Courses</h5>
    {{--   <p class="text-muted mb-0">You have total {{count($upcoming_course)}} courses</p>  !--}}
+=======
+      <h5 class="mb-1">{{ __('adminstaticword.Ongoing') }} {{ __('adminstaticword.Courses') }}</h5>
+      <p class="text-muted mb-0">{{ __('adminstaticword.Youhavetotal') }} {{count($upcoming_course)}} {{ __('adminstaticword.courses') }}</p>
+>>>>>>> arivoo-common
     </div>
   </div>
   <div class="card-body">

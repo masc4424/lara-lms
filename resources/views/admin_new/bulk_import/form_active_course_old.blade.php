@@ -31,7 +31,7 @@
         @if(isset($row))
         <div class="card-body pb-0">
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
           
@@ -41,7 +41,7 @@
         <div class="card-body">
           @if(!isset($row))
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
           @endif
@@ -95,8 +95,8 @@
                       <div class="col-md-6 mb-2">
                         <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
                         <div class="form-group">
-                          <select id="academic_struct_id_new" name="c6" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level" required>
-                            <option value="">Select a level</option>
+                          <select id="academic_struct_id_new" name="c6" class="form-select select2" data-allow-clear="true" data-placeholder="Select a {{ __('adminstaticword.level') }}" required>
+                            <option value="">Select a {{ __('adminstaticword.level') }}</option>
                                 @foreach($academic_structure as $struct)
                                   <option value="{{$struct->name}}" {{($row->c6 == $struct->name) ? 'selected="selected"' : ''}}>{{$struct->name}}</option>
                                 @endforeach
@@ -111,7 +111,7 @@
 
             <div class="col-md-12">
               <div class="form-group mb-3">
-                <label for="emailBackdrop" class="form-label">Template <span class="text-danger">*</span></label>
+                <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Template') }} <span class="text-danger">*</span></label>
                 <div class="form-group mb-2">
                   <select id="c7" name="c7" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" required>
                     <option value="">Select a template</option>

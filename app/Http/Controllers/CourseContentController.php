@@ -69,8 +69,11 @@ class CourseContentController extends Controller
           }
           
           $html .= '<div class="card accordion-item border">
-                        <h2 class="accordion-header d-flex align-items-center">
-                          <i class="ti ti-grip-vertical ti-sm ms-3"></i>
+                        <div class="accordion-header d-flex align-items-center">
+                          <i class="ti ti-grip-vertical ti-sm ms-2"></i>
+                          <div class="form-check ms-2">
+                            <input class="form-check-input content-checkbox" type="checkbox" name="multi_content_id[]" value="'.$content->course_structure_content_session_id.'" id="content_checkbox_'.$content->course_structure_content_session_id.'">
+                          </div>
                           <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" '.$target.'>
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
@@ -189,7 +192,7 @@ class CourseContentController extends Controller
 
                       $html .=  '</div>
                       </div>';
-            $html .= '</h2>
+            $html .= '</div>
             </div>';
           }
       }
@@ -543,10 +546,12 @@ class CourseContentController extends Controller
                                                     [
                                                       'adm_tran_course_structure_content_session.course_structure_content_session_id',
                                                       'adm_tran_course_structure_content_session.course_structure_id',
+                                                      'adm_tran_course_structure_content_session.is_recent',
                                                       'adm_tran_course_content.media_type_id',
                                                       'adm_tran_course_content.media_title',
                                                       'adm_mst_media_type.icon'
                                                     ]);
+    CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('is_recent','1')->update(['is_recent' => NULL]);
     $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
     return \Response::json(['html'=>$structure_hierarchy]);
   }
@@ -558,7 +563,11 @@ class CourseContentController extends Controller
         'content_id' => 'required|array|min:1',
       ]);
       if($validator->fails()) {
-        return back()->withErrors($validator)->withInput();
+        if($request->ajax()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+          return back()->withErrors($validator)->withInput();
+        }
       }
       DB::beginTransaction();
       try {
@@ -577,7 +586,11 @@ class CourseContentController extends Controller
         }
         DB::table('adm_trn_temp_copy_content')->insert($input_data);
         DB::commit();
-        return redirect()->route('course.copy_content');
+        if($request->ajax()) {
+          return \Response::json(['success'=> true, 'redirect_url' => route('course.copy_content')]);
+        } else {
+          return redirect()->route('course.copy_content');
+        }
       } catch(Exception $e) {
         DB::rollback(); 
         return back();
@@ -586,7 +599,7 @@ class CourseContentController extends Controller
       $this->data['contents'] = DB::table('adm_tran_course_structure_content_session as cscs')
                                   ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                   ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
-                                  ->selectRaw("GROUP_CONCAT(distinct(cc.media_title) SEPARATOR  ',') as media_title")
+                                  ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
                                   ->first();
       $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
@@ -599,7 +612,7 @@ class CourseContentController extends Controller
                         ->select(['courses.id', 'course_code', 'title'])
                         ->get();
       $this->data['title'] = 'Copy Content';
-      $this->data['action'] = 'move';
+      $this->data['action'] = 'copy';
       return view(view_admin.'.course.copy_move_content', $this->data);
     }
   }
@@ -611,7 +624,11 @@ class CourseContentController extends Controller
         'content_id' => 'required|array|min:1',
       ]);
       if($validator->fails()) {
-        return back()->withErrors($validator)->withInput();
+        if($request->ajax()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+          return back()->withErrors($validator)->withInput();
+        }
       }
       DB::beginTransaction();
       try {
@@ -630,7 +647,11 @@ class CourseContentController extends Controller
         }
         DB::table('adm_trn_temp_copy_content')->insert($input_data);
         DB::commit();
-        return redirect()->route('course.move_content');
+        if($request->ajax()) {
+          return \Response::json(['success'=> true, 'redirect_url' => route('course.move_content')]);
+        } else {
+          return redirect()->route('course.move_content');
+        }
       } catch(Exception $e) {
         DB::rollback(); 
         return back();
@@ -639,7 +660,7 @@ class CourseContentController extends Controller
       $this->data['contents'] = DB::table('adm_tran_course_structure_content_session as cscs')
                                   ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                   ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
-                                  ->selectRaw("GROUP_CONCAT(distinct(cc.media_title) SEPARATOR  ',') as media_title")
+                                  ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
                                   ->first();
       $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
@@ -673,20 +694,22 @@ class CourseContentController extends Controller
             $contents = DB::table('adm_tran_course_structure_content_session as cscs')
                                 ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                 ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
-                                ->selectRaw("GROUP_CONCAT(distinct(cc.media_title) SEPARATOR  ',') as media_title")
+                                ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
                                 ->first();
             DB::statement("INSERT INTO adm_tran_course_structure_content_session(
                             course_structure_id,
                             course_content_id,
                             term_id,
                             is_active,
+                            is_recent,
                             created_by
                           )
                           SELECT
                             ".$course_structure_id." AS course_structure_id,
                             cscs.course_content_id,
                             cscs.term_id,
-                            cscs.is_active,
+                            'n' as is_active,
+                            '1' as is_recent,
                             ".Auth::user()->id." AS created_by
                           FROM
                             adm_tran_course_structure_content_session AS cscs

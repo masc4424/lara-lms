@@ -32,7 +32,7 @@
           <div class="col-md-6 mt-2">
             <div class="exam-information text-center">
               <p>
-                <strong class="text-uppercase">Half Yearly Examination</strong>
+                <strong class="text-uppercase">{{ __('adminstaticword.HalfYearlyExamination') }}</strong>
               </p>
             </div>
           </div>
@@ -66,7 +66,7 @@
                       <div class="exam-question-section1">
                         <div class="card-header bg-white section-name">
                           <div class="pull-left">
-                            <h5 class="text-uppercase">{{-- {{$examination_question_group->group_name}}   !--}} Section 01</h5>
+                            <h5 class="text-uppercase">{{-- {{$examination_question_group->group_name}}   !--}} {{ __('adminstaticword.Section') }} 01</h5>
                           </div>
                           <div class="pull-right">
                           {{--    <button type="button" class="btn btn-primary btn-save-section btn-question-action" data-section="">{{ __('frontstaticword.SubmitSection') }}</button>  !--}}
@@ -81,18 +81,18 @@
                         <div class="exam_question_container  qtn-not-answered active" data-question-id="1" data-question-type="1" data-question-group="8">
                           <div class="card-header bg-white question-number">
                             <div class="question_number pull-left">
-                              <h5 class="question-heading text-uppercase">Question No: 1</h5>
-                              <div class="question"><p>An agreement made with an alien enemy is</p></div>
+                              <h5 class="question-heading text-uppercase">{{ __('adminstaticword.Question') }} {{ __('adminstaticword.No') }}: 1</h5>
+                              <div class="question"><p>{{ __('adminstaticword.agreement') }}</p></div>
                             </div>
                             <div class="pull-right">
-                              Marks <button type="button" class="btn btn-question-number-block btn-answered">+1</button>
+                            {{ __('adminstaticword.Marks') }} <button type="button" class="btn btn-question-number-block btn-answered">+1</button>
                             </div>
                             <div class="clearfix"></div>
                           </div>
                           <div class="card-text">                            
                               <div class="row">
                                 <div class="col-md-12">
-                                  <h5 class="response-text text-uppercase mt-3">Select your Response</h5>
+                                  <h5 class="response-text text-uppercase mt-3">{{ __('adminstaticword.Response') }}</h5>
                                     <div class="answer-block">
 
 
@@ -100,9 +100,9 @@
                                         <div class="d-flex">
                                           <div class="form-check answer-option-block col-sm-8">
                                             <input type="radio" class="answer-option form-check-input" id="answer_option21" name="answer_option[2]" value="35">
-                                            <label class="form-check-label" for="answer_option21"><b>A.</b> <span class="answer"><p>valid, d)voidable.</p></span></label>
+                                            <label class="form-check-label" for="answer_option21"><b>{{ __('adminstaticword.a') }}</b> <span class="answer"><p>{{ __('adminstaticword.valid') }}</p></span></label>
                                           </div>
-                                          <div class="col-sm-4 response-msg"><i class="fa fa-times-circle"></i> Your Response</div>
+                                          <div class="col-sm-4 response-msg"><i class="fa fa-times-circle"></i> {{ __('adminstaticword.YourResponse') }}</div>
                                         </div>
                                       </div>
 
@@ -110,7 +110,7 @@
                                         <div class="d-flex">
                                           <div class="form-check answer-option-block col-sm-8">
                                             <input type="radio" class="answer-option form-check-input" id="answer_option22" name="answer_option[2]" value="34">
-                                            <label class="form-check-label" for="answer_option22"><b>B.</b> <span class="answer"><p>unlawful because it becomes difficult to be performed</p></span></label>
+                                            <label class="form-check-label" for="answer_option22"><b>{{ __('adminstaticword.b') }}</b> <span class="answer"><p>{{ __('adminstaticword.unlawful') }}</p></span></label>
                                           </div>
                                           <div class="col-sm-4 response-msg"></div>
                                         </div>
@@ -120,9 +120,9 @@
                                         <div class="d-flex">
                                           <div class="form-check answer-option-block col-sm-8">
                                             <input type="radio" class="answer-option form-check-input" id="answer_option23" name="answer_option[2]" value="33">
-                                            <label class="form-check-label" for="answer_option23"><b>C.</b> <span class="answer"><p>unlawful on the ground of public policy</p></span></label>
+                                            <label class="form-check-label" for="answer_option23"><b>{{ __('adminstaticword.c') }}</b> <span class="answer"><p>{{ __('adminstaticword.unlawfulpublicpolicy') }}</p></span></label>
                                           </div>
-                                          <div class="col-sm-4 response-msg"><i class="fa fa-check-circle"></i> Correct Answer</div>
+                                          <div class="col-sm-4 response-msg"><i class="fa fa-check-circle"></i> {{ __('adminstaticword.Correct') }} {{ __('adminstaticword.Answer') }}</div>
                                         </div>
                                       </div>
 
@@ -138,18 +138,18 @@
                         <div class="exam_question_container  qtn-not-answered active" data-question-id="2" data-question-type="1" data-question-group="8">
                           <div class="card-header bg-white question-number">
                             <div class="question_number pull-left">
-                              <h5 class="question-heading text-uppercase">Question No: 2</h5>
-                              <div class="question"><p>A contract to pay B Rs. 10,000 if B s house is burnt – This is a</p></div>
+                              <h5 class="question-heading text-uppercase">{{ __('adminstaticword.Question') }} {{ __('adminstaticword.No') }}: 2</h5>
+                              <div class="question"><p>{{ __('adminstaticword.contractpay') }}</p></div>
                             </div>
                             <div class="pull-right">
-                            Marks <button type="button" class="btn btn-question-number-block btn-answered">+1</button>
+                            {{ __('adminstaticword.Marks') }} <button type="button" class="btn btn-question-number-block btn-answered">+1</button>
                             </div>
                             <div class="clearfix"></div>
                           </div>
                           <div class="card-text">
                               <div class="row">
                                 <div class="col-md-12">
-                                  <h5 class="response-text text-uppercase mt-3">Select your Response</h5>
+                                  <h5 class="response-text text-uppercase mt-3">{{ __('adminstaticword.Response') }}</h5>
                                     <div class="answer-block">
 
 
@@ -157,7 +157,7 @@
                                         <div class="d-flex">
                                           <div class="form-check answer-option-block col-sm-8">
                                             <input type="radio" class="answer-option form-check-input" id="answer_option31" name="answer_option[3]" value="40">
-                                            <label class="form-check-label" for="answer_option31"><b>A.</b> <span class="answer"><p>contract of guarantee.</p></span></label>
+                                            <label class="form-check-label" for="answer_option31"><b>{{ __('adminstaticword.a') }}</b> <span class="answer"><p>{{ __('adminstaticword.contractofguarantee') }}</p></span></label>
                                           </div>
                                         </div>
                                       </div>
@@ -166,9 +166,9 @@
                                         <div class="d-flex">
                                           <div class="form-check answer-option-block col-sm-8">
                                             <input type="radio" class="answer-option form-check-input" id="answer_option32" name="answer_option[3]" value="39">
-                                            <label class="form-check-label" for="answer_option32"><b>B.</b> <span class="answer"><p>contingent contract</p></span></label>
+                                            <label class="form-check-label" for="answer_option32"><b>{{ __('adminstaticword.b') }}</b> <span class="answer"><p>{{ __('adminstaticword.contingentcontract') }}</p></span></label>
                                           </div>
-                                          <div class="col-sm-4 response-msg"><i class="fa fa-times-circle"></i> Your Response</div>
+                                          <div class="col-sm-4 response-msg"><i class="fa fa-times-circle"></i> {{ __('adminstaticword.YourResponse') }}</div>
                                         </div>
                                       </div>
 
@@ -176,7 +176,7 @@
                                         <div class="d-flex">
                                           <div class="form-check answer-option-block col-sm-8">
                                             <input type="radio" class="answer-option form-check-input" id="answer_option33" name="answer_option[3]" value="38">
-                                            <label class="form-check-label" for="answer_option33"><b>C.</b> <span class="answer"><p>wagering agreement</p></span></label>
+                                            <label class="form-check-label" for="answer_option33"><b>{{ __('adminstaticword.c') }}</b> <span class="answer"><p>{{ __('adminstaticword.wageringagreement') }}</p></span></label>
                                           </div>
                                         </div>
                                       </div>
@@ -185,9 +185,9 @@
                                         <div class="d-flex">
                                           <div class="form-check answer-option-block col-sm-8">
                                             <input type="radio" class="answer-option form-check-input" id="answer_option34" name="answer_option[3]" value="37">
-                                            <label class="form-check-label" for="answer_option34"><b>D.</b> <span class="answer"><p>void</p></span></label>
+                                            <label class="form-check-label" for="answer_option34"><b>{{ __('adminstaticword.d') }}</b> <span class="answer"><p>{{ __('adminstaticword.void') }}</p></span></label>
                                           </div>
-                                          <div class="col-sm-4 response-msg"><i class="fa fa-check-circle"></i> Correct Answer</div>
+                                          <div class="col-sm-4 response-msg"><i class="fa fa-check-circle"></i> {{ __('adminstaticword.Correct') }} {{ __('adminstaticword.Answer') }}</div>
                                         </div>
                                       </div>
 
@@ -195,7 +195,7 @@
                                         <div class="d-flex">
                                           <div class="form-check answer-option-block col-sm-8">
                                             <input type="radio" class="answer-option form-check-input" id="answer_option35" name="answer_option[3]" value="36">
-                                            <label class="form-check-label" for="answer_option35"><b>E.</b> <span class="answer"><p>wagering agreement</p></span></label>
+                                            <label class="form-check-label" for="answer_option35"><b>{{ __('adminstaticword.e') }}</b> <span class="answer"><p>{{ __('adminstaticword.wageringagreement') }}</p></span></label>
                                           </div>
                                         </div>
                                       </div>

@@ -131,7 +131,7 @@
   <div class="row g-2">
     <div class="col offline-fields @if(isset($row->media_content) && $row->media_content) d-none @endif">
       <div class="form-group mb-3">
-        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.File') }}: <span class="text-danger">* </span> (File type allowed: MP4)</label>
+        <label for="formFile" class="form-label">Upload file: <span class="text-danger">* </span> (File type allowed: MP4)</label>
         <input class="form-control" type="file" id="formFile" name="media_path" accept="video/mp4" @if(isset($row->media_content) && $row->media_content) disabled="disabled" @endif>
       </div>
     </div>

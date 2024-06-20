@@ -100,7 +100,7 @@ $client_info = App\ClientModel::getPerInfo();
 
     <style type="text/css">
       .app-brand-logo.demo img {
-  width: 40px;
+  width: 55px;
   height: auto;
 }
     </style>
@@ -113,17 +113,10 @@ $client_info = App\ClientModel::getPerInfo();
         <!-- Menu -->
 
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-          <div class="app-brand demo">
+          <div class="app-brand demo mt-4 mb-4">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
-                @if($client_info->logo_2)
-
-                <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
-
-                @else
-                <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
-
-                @endif
+                <img title="{{ $project_title }}" src="@if($client_info->logomark) {{ url('lms_media/client_logo/'.$client_info->logomark) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
               </span>
               <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
@@ -160,7 +153,7 @@ $client_info = App\ClientModel::getPerInfo();
                 <div class="nav-item navbar-search-wrapper mb-0">
                   <a class="nav-item nav-link search-toggler d-flex align-items-center px-0" href="javascript:void(0);">
                     <i class="ti ti-search ti-md me-2"></i>
-                    <span class="d-none d-md-inline-block text-muted">Search ...</span>
+                    <span class="d-none d-md-inline-block text-muted">{{ __('adminstaticword.search') }}</span>
                   </a>
                 </div>
               </div>
@@ -443,7 +436,7 @@ $client_info = App\ClientModel::getPerInfo();
                           </div>
                           <div class="flex-grow-1">
                             <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                            <small class="text-muted">Student</small>
+                            <small class="text-muted">{{ __('adminstaticword.Student') }}</small>
                           </div>
                         </div>
                       </a>
@@ -454,13 +447,13 @@ $client_info = App\ClientModel::getPerInfo();
                     <li>
                       <a class="dropdown-item" href="{{route('user.my_profile')}}">
                         <i class="ti ti-user-check me-2 ti-sm"></i>
-                        <span class="align-middle">My Profile</span>
+                        <span class="align-middle">{{ __('adminstaticword.MyProfile') }}</span>
                       </a>
                     </li>
                     <li>
                       <a class="dropdown-item" href="{{route('user.my_security')}}">
                         <i class="ti ti-lock me-2 ti-sm"></i>
-                        <span class="align-middle">Security</span>
+                        <span class="align-middle">{{ __('adminstaticword.Security') }}</span>
                       </a>
                     </li>
                     <li>
@@ -469,7 +462,7 @@ $client_info = App\ClientModel::getPerInfo();
                     <li>
                       <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                         <i class="ti ti-logout me-2 ti-sm"></i>
-                        <span class="align-middle">Log Out</span>
+                        <span class="align-middle">{{ __('adminstaticword.LogOut') }}</span>
                       </a>
                       <form id="logout-form" action="{{ route('logout') }}" method="POST">
                         @csrf
@@ -478,7 +471,8 @@ $client_info = App\ClientModel::getPerInfo();
                   </ul>
                 </li>
                 <li>
-                    <a class="dropdown-item" href="{{route('chat')}}">
+                    {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
+                      <a class="dropdown-item" href="#">
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>
@@ -491,7 +485,7 @@ $client_info = App\ClientModel::getPerInfo();
               <input
                 type="text"
                 class="form-control search-input container-xxl border-0"
-                placeholder="Search..."
+                placeholder="{{ __('adminstaticword.search') }}"
                 aria-label="Search..." />
               <i class="ti ti-x ti-sm search-toggler cursor-pointer"></i>
             </div>
@@ -508,7 +502,7 @@ $client_info = App\ClientModel::getPerInfo();
               <nav aria-label="breadcrumb" class="dashboard-hide">
                 <ol class="breadcrumb">
                   <li class="breadcrumb-item">
-                    <a href="{{route('admin.index')}}">Home</a>
+                    <a href="{{route('admin.index')}}">{{ __('adminstaticword.Home') }}</a>
                   </li>
                   @if(View::hasSection('parent_title'))
                   <li class="breadcrumb-item">
@@ -552,10 +546,12 @@ $client_info = App\ClientModel::getPerInfo();
                 <div
                   class="footer-container d-flex align-items-center justify-content-between py-2 flex-md-row flex-column">
                   <div>
-                    {{ $cpy_txt }}
+                    {{$cpy_txt}}
                   </div>
-                  <div class="d-none d-lg-inline-block">
-                    {{ $project_title }} @if(Auth::user()->role != 2) (version {{ env('APP_VERSION') }}) @endif
+                  <div class="d-none d-lg-inline-block app-brand-img footer">
+                    <a href="https://arivoo.in/" target="__blank">
+                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
+                    </a>
                   </div>
                 </div>
               </div>

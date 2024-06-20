@@ -99,7 +99,12 @@
     $('#active_course').on('change', function() {
       var courseId = $(this).val();
       var courseStructureId = '';
-      get_course_structure(courseId,courseStructureId);
+      if(courseId) {
+        get_course_structure(courseId,courseStructureId,'');
+      } else {
+        toastr.error("Please select one course");
+      }
+      
     }) 
     $(document).on('click', '.paste-content', function () {
       var courseId = $('#active_course').val();
@@ -121,7 +126,7 @@
             toastr.error(response.errors);
           } else {
             toastr.success(response.success);
-            get_course_structure(courseId,parentCourseStructureId);
+            get_course_structure(courseId,parentCourseStructureId,action);
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -130,7 +135,7 @@
       });
     })
   })
-  function get_course_structure(courseId,courseStructureId)
+  function get_course_structure(courseId,courseStructureId,action)
   {
     $.ajax({
       headers: {
@@ -148,6 +153,12 @@
         } else {
           if(courseStructureId) {
             $('#structure_hierarchy').find('#course_structure'+courseStructureId).html(data.html);
+            $('.paste-content').remove();
+            if(action=='copy') {
+              $('.is_recent').html('<span class="badge bg-label-success me-3">Copied</span>')
+            } else if(action=='move') {
+              $('.is_recent').html('<span class="badge bg-label-success me-3">Moved</span>')
+            }
           } else {
             $('#structure_hierarchy').html(data.html);
           }

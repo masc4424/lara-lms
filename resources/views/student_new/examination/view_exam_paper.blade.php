@@ -56,7 +56,7 @@
             <div class="vertical-tabs paper-group">
               <ul class="nav nav-tabs mx-auto" role="tablist">
                 <li class="nav-item">
-                  <a class="nav-link section-indicator" href="javascript:void(0)"><i class="fa fa-tag" aria-hidden="true"></i> Sections</a>
+                  <a class="nav-link section-indicator" href="javascript:void(0)"><i class="fa fa-tag" aria-hidden="true"></i> {{ __('adminstaticword.Sections') }}</a>
                 </li>
                 @foreach($examination_question_groups as $group_key => $examination_question_group)
                 <li class="nav-item">
@@ -64,7 +64,7 @@
                 </li>
                 @endforeach
              {{--   <li class="nav-item">
-                  <a class="nav-link" data-toggle="tab" href="#subject-group-9" data-subject-group="9" role="tab" aria-controls="Section 02">Section 02</a>
+                  <a class="nav-link" data-toggle="tab" href="#subject-group-9" data-subject-group="9" role="tab" aria-controls="Section 02">{{ __('adminstaticword.Section') }} 02</a>
                 </li> !--}}               
               </ul>
               <div class="tab-content">
@@ -81,15 +81,15 @@
                           <div class="exam_question_btn_container exam-question-all-btn single-paper">
                             <div class="exam-question-all-btn-desc mb-3">
                               <div class="row">
-                                <div class="col-sm-6"><button type="button" class="btn btn-question-number-block-static btn-not-answered">0</button> Not Answered</div>
-                                <div class="col-sm-6"><button type="button" class="btn btn-question-number-block-static btn-current">0</button> Currently at</div>
+                                <div class="col-sm-6"><button type="button" class="btn btn-question-number-block-static btn-not-answered">0</button> {{ __('adminstaticword.Not') }} {{ __('frontstaticword.Marked') }}</div>
+                                <div class="col-sm-6"><button type="button" class="btn btn-question-number-block-static btn-current">0</button> {{ __('frontstaticword.Currently_at') }}</div>
                               </div>
                               <div class="row">
-                                <div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-answered">0</button> Answered</div>
-                                <div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-not-answered">0</button> Marked</div>
+                                <div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-answered">0</button> {{ __('frontstaticword.Answered') }}</div>
+                                <div class="col-sm-6 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-not-answered">0</button> {{ __('frontstaticword.Marked') }}</div>
                               </div>
                               <div class="row">
-                                <div class="col-sm-12 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-answered">0</button> Marked &amp; Answered</div>
+                                <div class="col-sm-12 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-answered">0</button> {{ __('frontstaticword.Marked') }} &amp; {{ __('frontstaticword.Answered') }}</div>
                               </div>
                             </div>
                            
@@ -97,7 +97,7 @@
                             @if($exam_settings->question_navigation=='y')
                             <div class="row question-navigation">
                               <div class="col-sm-12">
-                              <p class="text-uppercase">Section</p>
+                              <p class="text-uppercase">{{ __('adminstaticword.Section') }}</p>
                               <h5 class="text-uppercase">{{$examination_question_group->group_name}}</h5>
                               </div>
                             </div>

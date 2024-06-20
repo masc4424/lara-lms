@@ -35,7 +35,7 @@
     <div class="col mb-3">
       <div class="form-group">
         <label for="title" class="form-label">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-        <input type="text" id="title" name="media_title" class="form-control" placeholder="Enter the title" value="{{isset($row) ? $row->media_title : ''}}">
+        <input type="text" id="title" name="media_title" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.the') }} {{ __('adminstaticword.title') }}" value="{{isset($row) ? $row->media_title : ''}}">
       </div>
     </div>
   </div>
@@ -52,12 +52,12 @@
   <div class="row g-2">
     <div class="col-md-8">
       <div class="form-group mb-3">
-        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Document') }}: <span class="text-danger">* </span> (File type allowed: PDF, JPG / JPEG / PNG, TXT)</label>
+        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Document') }}: <span class="text-danger">* </span> ({{ __('adminstaticword.File') }} ({{ __('adminstaticword.type') }} {{ __('adminstaticword.allowed') }}: {{ __('adminstaticword.filetypes') }})</label>
         <input class="form-control" type="file" id="formFile" name="media_path" accept="image/*,.pdf,.txt">
       </div>
     </div>
     <div class="col-md-4">
-      <label for="formFile" class="form-label">Uploaded Document</label>
+      <label for="formFile" class="form-label">{{ __('adminstaticword.Uploaded') }} {{ __('adminstaticword.Document') }}</label>
       <div class="form-group mb-3 w-100">
       @php
       $file_name = '';
@@ -80,12 +80,12 @@
   <div class="row g-2">
     <div class="col">
       <div class="form-group mb-3">
-        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Video') }}: <span class="text-danger">* </span> (File type allowed: MP4)</label>
+        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Video') }}: <span class="text-danger">* </span> ({{ __('adminstaticword.File') }} ({{ __('adminstaticword.type') }} {{ __('adminstaticword.allowed') }}: {{ __('adminstaticword.MP4') }})</label>
         <input class="form-control" type="file" id="formFile" name="media_path" accept="mp4">
       </div>
     </div>
     <div class="col">
-      <label for="formFile" class="form-label">Uploaded Video</label>
+      <label for="formFile" class="form-label">{{ __('adminstaticword.Uploaded') }} {{ __('adminstaticword.Video') }}</label>
       @php
       $file_name = '';
       if(isset($row->media_path) && $row->media_path)
@@ -97,7 +97,7 @@
         { 
           $file_name = '<video class="w-100" controls>
             <source src="'.AWS_PATH_SHOW.'/'.$row->media_path.'" type="video/mp4">
-            Your browser does not support the video tag.
+            {{ __('adminstaticword.browserdoesnotsupport') }}
           </video>';
         }
       }
@@ -110,7 +110,7 @@
     <div class="col">
       <div class="form-group mb-3">
         <label class="form-label" for="detail">{{ __('adminstaticword.WebURL') }}</label>
-        <input type="text" id="media_content" name="media_content" class="form-control" placeholder="Enter web url" value="{{isset($row) ? $row->media_content : ''}}">
+        <input type="text" id="media_content" name="media_content" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.weburl') }}" value="{{isset($row) ? $row->media_content : ''}}">
       </div>
     </div>
   </div>
