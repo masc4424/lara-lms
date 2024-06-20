@@ -94,13 +94,16 @@ class CourseStructureHelper
                             if($content['course_structure_id'] == $itemBranch["course_structure_id"])
                             {
                                 CourseStructureHelper::$html .= '<div class="card accordion-item border">
-                                                                    <h2 class="accordion-header d-flex align-items-center">
+                                                                    <div class="accordion-header d-flex align-items-center">
                                                                     <i class="ti ti-grip-vertical ti-sm ms-3"></i>
                                                                     <a class="accordion-button px-2 collapsed text-primary" href="'.route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]).'">
                                                                     <i class="ti ti-'.$content['icon'].' ti-sm me-1"></i>
                                                                     '.$content['media_title'].'
-                                                                    </a></h2>
-                                                                </div>';
+                                                                    </a>';
+                                                                    if($content['is_recent']) {
+                                                                      CourseStructureHelper::$html .= '<div class="is_recent"></div>';
+                                                                    }
+                                CourseStructureHelper::$html .= '</div></div>';
                             }
                         }
                         CourseStructureHelper::$html .= '</div>';

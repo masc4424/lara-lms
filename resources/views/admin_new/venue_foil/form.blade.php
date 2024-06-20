@@ -19,7 +19,7 @@
             <label for="term_name" class="form-label">{{ __('adminstaticword.Number') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.Student') }} <span class="text-danger">*</span></label>
             <div class="form-group">
               
-              <input type="text" id="number_of_student" name="number_of_student" class="form-control" placeholder="Number of Student" value="" maxlength="50" required>
+              <input type="text" id="number_of_student" name="number_of_student" class="form-control" placeholder="{{ __('adminstaticword.Number') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.Student') }}" value="" maxlength="50" required>
             </div>
           </div>
         </div>

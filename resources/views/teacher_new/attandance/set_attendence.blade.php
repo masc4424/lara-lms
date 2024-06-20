@@ -33,7 +33,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{$routine_details->title}} [{{$routine_details->se_name}}] (Today)</h5>
-      <h7 class="m-0 badge bg-label-primary"><a href=" javascript:void(0)">Total Student : {{$course_student_count}}</a></h7>
+      <h7 class="m-0 badge bg-label-primary"><a href=" javascript:void(0)">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{$course_student_count}}</a></h7>
     </div>
   </div>
 </div>
@@ -48,7 +48,7 @@
             <span class="switch-on"></span>
             <span class="switch-off"></span>
           </span>
-          <span class="switch-label">All Present</span>
+          <span class="switch-label">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Present') }}</span>
         </label>
         <label class="switch">
           <input type="radio" class="switch-input all-absent" name="all_present_absent" value="0">
@@ -56,7 +56,7 @@
             <span class="switch-on"></span>
             <span class="switch-off"></span>
           </span>
-          <span class="switch-label">All Absent</span>
+          <span class="switch-label">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Absent') }}</span>
         </label> 
       </div>
     </div>
@@ -65,8 +65,8 @@
       <table class="table">
         <thead>
         <tr class="text-nowrap">
-          <th style="width:65%">Student</th>
-          <th style="text-align: center;">Attendence</th>
+          <th style="width:65%">{{ __('adminstaticword.Student') }}</th>
+          <th style="text-align: center;">{{ __('adminstaticword.Attendence') }}</th>
         </tr>
         </thead>
         <tbody class="table-border-bottom-0">
@@ -75,17 +75,17 @@
           <td>
             <div class="d-flex flex-column">
               <span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}}</span>
-              <small class="emp_post text-truncate text-muted">Student ID : {{$value->roll_no}}</small>
+              <small class="emp_post text-truncate text-muted">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.ID') }} : {{$value->roll_no}}</small>
             </div>
           </td>
           <td style="text-align: center;">
             <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
               <input type="radio" class="btn-check attendance present" name="attendance[{{$value->user_id}}]" id="attendance1{{$value->user_id}}" value="1" {{$value->attendence_type == 1 ? 'checked' :'' }}>
-              <label class="btn btn-outline-primary waves-effect" for="attendance1{{$value->user_id}}">Present</label>
+              <label class="btn btn-outline-primary waves-effect" for="attendance1{{$value->user_id}}">{{ __('adminstaticword.Present') }}</label>
 
 
               <input type="radio" class="btn-check attendance absent" name="attendance[{{$value->user_id}}]" id="attendance2{{$value->user_id}}" value="0" {{$value->attendence_type == 0 ? 'checked' :'' }}>
-              <label class="btn btn-outline-primary waves-effect" for="attendance2{{$value->user_id}}" >Absent</label>
+              <label class="btn btn-outline-primary waves-effect" for="attendance2{{$value->user_id}}" >{{ __('adminstaticword.Absent') }}</label>
             </div>
           </td>
         </tr>
@@ -96,9 +96,9 @@
   </div>
   <div class="col-12">
     <button type="submit" name="action" value="save" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-      Save
+    {{ __('adminstaticword.Save') }}
     </button>
-    <a href="{{ route('teacher.attandance_clear',$routine_id) }}" class="btn btn-label-primary me-2 mt-3 waves-effect float-end">Clear All</a>
+    <a href="{{ route('teacher.attandance_clear',$routine_id) }}" class="btn btn-label-primary me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.Clear') }} {{ __('adminstaticword.All') }}</a>
   </div>
 </form>
 

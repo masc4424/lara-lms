@@ -492,5 +492,44 @@ class CourseMasterController extends Controller
       return back()->with('delete',trans('flash.CannotDelete') );
     }
     return back()->with('delete','You cannot delete course');
-  }    
+  } 
+
+  public function autoStudentCourseAssign($module = null, $id = null){
+    $param['id'] = $id;
+    $result = Course::autoStudentCourseAssign($module, $param);
+    if($module == "student"){
+      if($result){
+        Session::flash('success',"Course Assigned Successfully");
+        return redirect()->route('student.index');
+      } else {
+        Session::flash('error',"Course has not been Assigned Successfully");
+        return redirect()->route('student.index');
+      }
+      
+    } 
+    else if($module == "term"){
+      if($result){
+        Session::flash('success',"Course Assigned Successfully");
+        return redirect()->route('instructor.index');
+      } else {
+        Session::flash('error',"Course has not been Assigned Successfully");
+        return redirect()->route('instructor.index');
+      }
+    }
+    else if($module == "semester"){
+      if($result){
+        Session::flash('success',"Course Assigned Successfully");
+        return redirect()->route('instructor.index');
+      } else {
+        Session::flash('error',"Course has not been Assigned Successfully");
+        return redirect()->route('instructor.index');
+      }
+    }
+
+
+
+
+  }
+
+
 }

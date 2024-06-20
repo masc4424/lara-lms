@@ -39,8 +39,8 @@
 <div class="row g-2">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course">
-        <option value="">Course</option>
+      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}">
+        <option value="">{{__('adminstaticword.Course')}}</option>
         @foreach($courses as $key=>$value)
         <option value="{{$value->id}}">{{$value->title}}</option>
         @endforeach
@@ -49,8 +49,8 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Teacher">
-        <option value="">Teacher</option>
+      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Teacher')}}">
+        <option value="">{{__('adminstaticword.Teacher')}}</option>
         @foreach($teachers as $teacher)
         <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>
         @endforeach
@@ -72,7 +72,7 @@
 
         <!-- Filter -->
         <div class="mb-3 ms-3">
-          <small class="text-small text-muted text-uppercase align-middle">Filter</small>
+          <small class="text-small text-muted text-uppercase align-middle">{{__('adminstaticword.Filter')}}</small>
         </div>
 
         <div class="form-check mb-2 ms-3">
@@ -82,7 +82,7 @@
             id="selectAll"
             data-value="all"
             checked />
-          <label class="form-check-label" for="selectAll">View All</label>
+          <label class="form-check-label" for="selectAll">{{__('adminstaticword.ViewAll')}}</label>
         </div>
 
         <div class="app-calendar-events-filter ms-3">
@@ -93,7 +93,7 @@
               id="select-onlineclasses"
               data-value="on_classes"
               checked />
-            <label class="form-check-label" for="select-classes">Online Class</label>
+            <label class="form-check-label" for="select-classes">{{__('adminstaticword.OnlineClass')}}</label>
           </div>
           <div class="form-check mb-2">
             <input
@@ -102,7 +102,7 @@
               id="select-offlineclasses"
               data-value="off_classes"
               checked />
-            <label class="form-check-label" for="select-classes">Offline Class</label>
+            <label class="form-check-label" for="select-classes">{{__('adminstaticword.OfflineClass')}}</label>
           </div>
           <div class="form-check form-check-success mb-2">
             <input
@@ -111,7 +111,7 @@
               id="select-onlineclasses"
               data-value="on_exam"
               checked />
-            <label class="form-check-label" for="select-classes">Examination</label>
+            <label class="form-check-label" for="select-classes">{{__('adminstaticword.Examination')}}</label>
           </div>
         </div>
       </div>
@@ -134,7 +134,7 @@
         id="addEventSidebar"
         aria-labelledby="addEventSidebarLabel">
         <div class="offcanvas-header my-1">
-          <h5 class="offcanvas-title" id="addEventSidebarLabel">My Calendar</h5>
+          <h5 class="offcanvas-title" id="addEventSidebarLabel">{{__('adminstaticword.My')}} {{__('adminstaticword.Calendar')}}</h5>
           <button
             type="button"
             class="btn-close text-reset"

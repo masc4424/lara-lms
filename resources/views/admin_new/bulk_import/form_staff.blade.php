@@ -37,7 +37,7 @@
         @if(isset($row))
         <div class="card-body pb-0">
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
           
@@ -47,7 +47,7 @@
         <div class="card-body">
           @if(!isset($row))
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
           @endif
@@ -74,8 +74,8 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <select id="c4" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="Select" required>
-                  <option value="">Select</option>
+                <select id="c4" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
                   @php $selected_gender = isset($row->c4) ? $row->c4 : old('gender'); @endphp
                   @foreach(GenderHelper::get() as  $gender)
                   <option value="{{$gender->name}}" {{($selected_gender==$gender->name) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
@@ -132,7 +132,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) Save Changes @else Save @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

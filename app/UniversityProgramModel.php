@@ -4,7 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use Auth;
-
+use DB;
 use App\Course;
 
 class UniversityProgramModel extends Model
@@ -67,6 +67,18 @@ class UniversityProgramModel extends Model
         ->where('p.is_active', '=' , 'y')
         ->where('cs.user_id', '=' , Auth::User()->id)
         ->get();
+    }
+
+    public static function getCourseByProgram($university_program_id){
+        $sql = DB::table('adm_mst_university_program_course as upc');
+        $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+        $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+        $sql = $sql->where('upc.university_program_id', $university_program_id);
+        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
+        $result = $sql->get();
+
+        return $result;
+
     }
 
 

@@ -6,7 +6,7 @@
   <div class="col mb-3">
     <div class="form-group">
       <label for="title" class="form-label">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-      <input type="text" id="title" name="title" class="form-control" placeholder="Enter the title" value="{{isset($row) ? $row->title : ''}}">
+      <input type="text" id="title" name="title" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} the {{ __('adminstaticword.title') }}" value="{{isset($row) ? $row->title : ''}}">
     </div>
   </div>
 </div>

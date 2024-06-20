@@ -1173,7 +1173,7 @@ class CourseController extends Controller
           ->rawColumns(['action'])
           ->make(true);
       } else {
-
+        
         $course_details= Course::find($id);
         $students = User::join('adm_student','adm_student.user_id','users.id')
                       ->join('adm_tran_program_student as ps','ps.user_id','adm_student.user_id')
@@ -1532,11 +1532,12 @@ class CourseController extends Controller
     }
   }
 
-  public function bulk_upload_by_section(Request $request) 
+  public function bulk_upload_by_section(Request $request, $c_id =null, $s_id =null) 
   {
-    
-    $formHtml = view(view_admin.'.bulk_import.bulk-assign-student-new-course-form')->render();
-		return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff')]);
+    $this->data['c_id'] = $c_id;
+    $this->data['s_id'] = $s_id;
+    $formHtml = view(view_admin.'.bulk_import.bulk-assign-student-new-course-form', $this->data)->render();
+		return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_student')]);
   }
 
 

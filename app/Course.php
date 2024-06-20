@@ -264,4 +264,34 @@ class Course extends Model
 
 
     }
+
+
+    public static function autoStudentCourseAssign($module = null, $params = array()){
+
+        $term_id = 0; $program_id = 0; $course_id = 0; $student_id = 0; $semester_id = 0; //(Sequence) //
+
+        if($module == "student"){
+            $student_id = $params['id'];
+            $fetcterm = DB::table('adm_tran_program_student')->where(['user_id' => $student_id, 'is_active' => 'y'])->first('term_id');
+            $term_id = $fetcterm->term_id;
+           // dd($term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id);            
+           $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+
+        } else if($module == "term"){
+            $term_id = $params['id'];
+            $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+        }
+
+        else if($module == "semester"){
+            $semester_id = $params['id'];
+            $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+        }
+
+        return $result;
+    }
+
+
+
+
+
 }

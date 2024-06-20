@@ -191,11 +191,16 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::post('/change-status','TermsController@change_status')->name('terms.change_status');
                 Route::post('/change-admission','TermsController@change_admission')->name('terms.change_admission');
             });
+
+
+            Route::any('/programbyterm/{term_id}','TermsController@program_by_term')->name('terms.program_by_term');
+            Route::any('/coursewisestudents/{program_id}','TermsController@course_wise_students')->name('terms.course_wise_students');
+
+
+
         });
 
         
-
-
         /*User*/
         Route::any('edit-profile','UserController@edit_profile')->name('user.edit_profile');
         Route::any('my-profile','UserController@my_profile')->name('user.my_profile');
@@ -456,6 +461,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             //Route::any('/delete_assign_student_exam/{id}','ExamSetupController@DeleteAssignStudentExam')->name('exam_setup.deleteAssignStudentExam');
 
+
+            Route::any('/student_reset_exam/{assign_exam_student_id}','ExamSetupController@student_reset_exam')->name('exam_setup.student_reset_exam');
+
+
             Route::any('/getSssignStudentExamAjax/{id}','ExamSetupController@getSssignStudentExamAjax')->name('exam_setup.getSssignStudentExamAjax');
 
             Route::any('/newSssignStudentExamAjax/{id}','ExamSetupController@newSssignStudentExamAjax')->name('exam_setup.newSssignStudentExamAjax');
@@ -664,6 +673,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
             Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
             Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
+
+
+            Route::any('/student-auto-assign/{module?}/{id?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
+
+
         });
 
 
@@ -964,6 +978,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/bulkEdit_course_master/{id}', 'BulkImportContoller@bulkEdit_course_master')->name('bulkimport.bulkEdit_course_master');
 
+            Route::any('/bulkEdit_course_student/{id}', 'BulkImportContoller@bulkEdit_course_student')->name('bulkimport.bulkEdit_course_student');
+
             Route::any('/bulkEdit_active_course/{id}', 'BulkImportContoller@bulkEdit_active_course')->name('bulkimport.bulkEdit_active_course');
 
             Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('bulkimport.blukImporTeacher');
@@ -1001,6 +1017,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/bulkEdit_class_attendance', 'BulkImportContoller@bulkEdit_class_attendance')->name('bulkimport.bulkEdit_class_attendance');
 
             Route::any('/get_semester_by_terms/{id}', 'BulkImportContoller@get_semester_by_terms')->name('bulkimport.get_semester_by_terms');
+
+            Route::any('/blukImportStudentCourse','BulkImportContoller@blukImportStudentCourse')->name('bulkimport.blukImportStudentCourse');
 
         });
 
