@@ -82,6 +82,7 @@ class VenueController extends Controller
     if($request->isMethod('post')) {
         $data = [
           'venue_name' => 'required',
+          'total_capacity' => 'required|numeric|digits_between:1,6',
         ];
         $validator = Validator::make($request->all(),$data, []);
         /*Check is name is quniue*/
@@ -168,6 +169,15 @@ class VenueController extends Controller
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     if($request->isMethod('post')) {
+      $data = [
+        'venue_name' => 'required',
+        'total_capacity' => 'required|numeric|digits_between:1,6'
+      ];
+      $validator = Validator::make($request->all(), $data, []);
+    
+    if ($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+    }
         //dd($id);
         $adm_tran_venue = VenueModel::where('venue_id', $id)->first();
      
