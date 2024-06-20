@@ -1485,7 +1485,7 @@ class ExamSetupController extends Controller
                     return $btn;
                 })
               ->addColumn('action', function($row){
-                  $btn = '<div class="d-inline-block">
+              /*    $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
                               <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->user_id.'" </a>
@@ -1494,6 +1494,15 @@ class ExamSetupController extends Controller
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>
+                            </div>
+                          </div>'; */
+
+                      $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+     
+                              <a href="'.route('exam_setup.student_reset_exam',['assign_exam_student_id'=>$row->assign_exam_student_id]).'" class="dropdown-item change-status" >Reset Exam</a>
+
                             </div>
                           </div>';
                   
@@ -5218,6 +5227,18 @@ class ExamSetupController extends Controller
           }
       }
     }
+  }
+
+
+  public function student_reset_exam(Request $request,$assign_exam_student_id)
+  {
+    AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+    ->update([
+        'total_time_elapsed' => \DB::raw('time_elapsed'),
+        'time_elapsed' => null,
+        'end_at' => null
+    ]);
+    return redirect()->back();
   }
 
 
