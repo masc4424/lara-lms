@@ -82,6 +82,8 @@ class VenueController extends Controller
     if($request->isMethod('post')) {
         $data = [
           'venue_name' => 'required',
+          'phone' => 'required|regex:/^[0-9]{10}$/',
+          'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
         ];
         $validator = Validator::make($request->all(),$data, []);
         /*Check is name is quniue*/
@@ -169,10 +171,25 @@ class VenueController extends Controller
     }
     if($request->isMethod('post')) {
         //dd($id);
+
         $adm_tran_venue = VenueModel::where('venue_id', $id)->first();
      
         DB::beginTransaction();
         try {
+
+          $data = [
+            'venue_name' => 'required',
+            'phone' => 'required|regex:/^[0-9]{10}$/',
+            'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
+            
+          ];
+
+          $validator = Validator::make($request->all(), $data, []);
+
+          if($validator->fails()) {
+              return back()->withErrors($validator)->withInput();
+          }
+
           $input = $request->all();
           $insertData['name'] = $request->venue_name;
           $insertData['code'] = $request->code;
