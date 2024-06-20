@@ -182,5 +182,5 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
       routeDownloadTemplate = "{{route('question.export')}}?",
       routeStoreQuestion = "{{route('question.store')}}";
 </script>
-<script src='{{asset(theme."assets/page/question_create_copy.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/question_create.js?v=".time())}}'></script>
 @endsection

@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{ route('bulkimport.index') }}">Bulk Action</a> 
+  <a href="{{ route('bulkimport.index') }}">{{ __('adminstaticword.BulkAction') }}</a> 
 </li>
 <li class="breadcrumb-item">
   <a href="{{ route('bulkimport.showimportdata',[$breadcrumbs->module_name,$breadcrumbs->bulk_import_header_id]) }}">{{$parent_title}}</a>
@@ -37,7 +37,7 @@
         @if(isset($row))
         <div class="card-body pb-0">
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
           
@@ -47,7 +47,7 @@
         <div class="card-body">
           @if(!isset($row))
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
           @endif
@@ -146,49 +146,49 @@
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Sub_1</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Sub_1') }}</label>
                 <input type="text" id="c12" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Sub_1" name="c12"  maxlength="c12" @if(!empty($row->c12)) value="{{$row->c12}}" @else value="{{old('c12')}}" @endif />
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Sub_2</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Sub_2') }}</label>
                 <input type="text" id="c13" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Sub_2" name="c13"  maxlength="c13" @if(!empty($row->c13)) value="{{$row->c13}}" @else value="{{old('c13')}}" @endif />
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Sub_3</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Sub_3') }}</label>
                 <input type="text" id="c14" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Sub_3" name="c14"  maxlength="c14" @if(!empty($row->c14)) value="{{$row->c14}}" @else value="{{old('c14')}}" @endif />
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Sub_4</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Sub_4') }}</label>
                 <input type="text" id="c15" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Sub_4" name="c15"  maxlength="c15" @if(!empty($row->c15)) value="{{$row->c15}}" @else value="{{old('c15')}}" @endif />
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Sub_5</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Sub_5') }}</label>
                 <input type="text" id="c16" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Sub_5" name="c16"  maxlength="c16" @if(!empty($row->c16)) value="{{$row->c16}}" @else value="{{old('c16')}}" @endif />
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Sub_6</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Sub_6') }}</label>
                 <input type="text" id="c17" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Sub_6" name="c17"  maxlength="c17" @if(!empty($row->c17)) value="{{$row->c17}}" @else value="{{old('c17')}}" @endif />
               </div>
             </div> 
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Sub_7</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Sub_7') }}</label>
                 <input type="text" id="c18" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Sub_7" name="c18"  maxlength="c18" @if(!empty($row->c18)) value="{{$row->c18}}" @else value="{{old('c18')}}" @endif />
               </div>
             </div>    
@@ -204,7 +204,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) Save Changes @else Save @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

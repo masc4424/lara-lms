@@ -1,7 +1,7 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{ route('teacher.bulkimport.index') }}">Bulk Action</a> 
+  <a href="{{ route('teacher.bulkimport.index') }}">{{ __('adminstaticword.BulkAction') }}</a> 
 </li>
 <li class="breadcrumb-item">
   <a href="{{ route('teacher.bulkimport.showimportdata',[$breadcrumbs->module_name,$breadcrumbs->bulk_import_header_id]) }}">{{$parent_title}}</a>
@@ -37,7 +37,7 @@
         @if(isset($row))
         <div class="card-body pb-0">
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}</h6>
             <hr class="mt-0" />
           </div>
           
@@ -47,7 +47,7 @@
         <div class="card-body">
           @if(!isset($row))
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}</h6>
             <hr class="mt-0" />
           </div>
           @endif
@@ -58,7 +58,7 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} </label>
 
                 <select id="c1" name="c1" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" >
-                  <option value="">Select a Term</option>
+                  <option value="">{{ __('adminstaticword.select_a_term') }}</option>
                   @foreach($term_list as $value)
                   <option value="{{$value->term_name}}" {{(isset($row) && ($value->term_name==$row->c1)) ? 'selected="selected"' : ''}}>{{$value->term_name}}</option>
                   @endforeach
@@ -74,7 +74,7 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
 
                 <select id="c2" name="c2" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" >
-                  <option value="">Select a Program</option>
+                  <option value="">{{ __('adminstaticword.select_a_program') }}</option>
                   @foreach($program_name as $pvalue)
                   <option value="{{$pvalue->name}}" {{(isset($row) && ($pvalue->name==$row->c2)) ? 'selected="selected"' : ''}}>{{$pvalue->name}}</option>
                   @endforeach
@@ -88,7 +88,7 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }} </label>
 
                 <select id="c3" name="c3" class="form-select select2" data-allow-clear="true" data-placeholder="Select term" >
-                  <option value="">Select a Course Name</option>
+                  <option value="">{{ __('adminstaticword.select_a_course_name') }}</option>
                   @foreach($course_code as $cvalue)
                   <option value="{{$cvalue->course_code}}" {{(isset($row) && ($cvalue->course_code==$row->c3)) ? 'selected="selected"' : ''}}>{{$cvalue->course_code}}</option>
                   @endforeach
@@ -103,9 +103,9 @@
 
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
-          @if(!empty($row)) Save Changes @else Save @endif
+          @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

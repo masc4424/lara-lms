@@ -5,10 +5,10 @@
         <div class="row">
 
           <div class="col-md-6 mb-2">
-            <label class="form-label" for="formValidationName"> Question Type <span class="text-danger">*</span> </label>
+            <label class="form-label" for="formValidationName"> {{ __('adminstaticword.question_type') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="question_type_id" name="question_type_id" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Type') }}" required>
-                <option value="">Select Question Type</option>
+                <option value="">{{ __('adminstaticword.select_question_type') }}</option>
                 
                 @foreach($question_type_option as $raw)
                   <option value="{{$raw->question_type_id}}" >{{$raw->name}}</option>
@@ -18,7 +18,7 @@
           </div>
 
           <div class="col-md-6 mb-2">
-             <label class="form-label" for="formValidationName"> Examination <span class="text-danger">*</span> </label>
+             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Examination') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Examination') }}" required>
                 <option value="">{{ __('adminstaticword.Examination') }}</option>
@@ -30,7 +30,7 @@
           </div>
 
           <div class="col-md-6 mb-2">
-             <label class="form-label" for="formValidationName"> Program <span class="text-danger">*</span> </label>
+             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Program') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="Program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" required>
                 <option value="">{{ __('adminstaticword.Examination') }}</option>
@@ -42,7 +42,7 @@
           </div>
 
           <div class="col-md-6 mb-2">
-            <label class="form-label" for="formValidationName"> Question Categories <span class="text-danger">*</span> </label>
+            <label class="form-label" for="formValidationName"> {{ __('adminstaticword.QuestionCategories') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="question_categories_id" name="question_categories_id" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.QuestionCategories') }}" required>
                 <option value="">{{ __('adminstaticword.QuestionCategories') }}</option>
@@ -54,9 +54,9 @@
           </div>
 
           <div class="col-md-6 mb-2">
-            <label class="form-label" for="formValidationName"> Difficulty <span class="text-danger">*</span> </label>
+            <label class="form-label" for="formValidationName"> {{ __('adminstaticword.difficulty') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="question_difficulty_id" name="question_difficulty_id" class="form-select" data-allow-clear="true" data-placeholder="Difficulty" required>
+              <select id="question_difficulty_id" name="question_difficulty_id" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.difficulty') }}" required>
                
                 @foreach($question_difficulty_option as $row)
                   <option value="{{$row->question_difficulty_id}}" >{{$row->name}}</option>
@@ -66,7 +66,7 @@
           </div>
 
           <div class="col-md-6 mb-2">
-            <label class="form-label" for="formValidationName"> Course <span class="text-danger">*</span> </label>
+            <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Course') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}"  required>
                 <option value="">{{ __('adminstaticword.Course') }}</option>
@@ -89,8 +89,8 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">             
                 <div class="mb-3">
-                  <label for="formFile" class="form-label">Download Template</label>
-                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('teacher.blukexport.getexporturl')}}" href="{{route('teacher.blukexport.export',['question','question'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+                  <label for="formFile" class="form-label">{{ __('adminstaticword.Download') }} {{ __('adminstaticword.Template') }}</label>
+                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('teacher.blukexport.getexporturl')}}" href="{{route('teacher.blukexport.export',['question','question'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.Download') }} {{ __('adminstaticword.Template') }}</a>
                 </div>
               </div>
             </div>
@@ -101,7 +101,7 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">
                 <div class="mb-3">
-                    <label for="formFile" class="form-label">Upload file</label>
+                    <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.file') }}</label>
                     <input class="form-control btn btn-outline-info waves-effect"  type="file" id="formFile" name="formFile" required>
                 </div>
               </div>

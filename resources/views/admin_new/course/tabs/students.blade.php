@@ -23,7 +23,7 @@
   </div>
 
   @if(!empty($active_section->section_id))
-  <form id="validation-form" method="post" action="{{route('course.remove_students_by_section',[$row->id, $active_section->section_id])}}">
+  <form id="validation-form1" method="post" action="{{route('course.remove_students_by_section',[$row->id, $active_section->section_id])}}">
   {{ csrf_field() }}
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
     <a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="{{$active_section->teachers}}" data-bs-original-title="Teachers" aria-describedby="popover841226">

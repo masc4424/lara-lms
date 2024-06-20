@@ -71,7 +71,7 @@
         <div class="accordion-body">
           <div class="row justify-content-center1">
             <div class="col-md-6 mb-4">
-              <label class="form-label" for="formValidationName">Schedule <span class="text-danger">*</span></label>
+              <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
               <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                 <option value="">Select</option>
                     @foreach($schedule_list as $schedule)
@@ -80,20 +80,20 @@
               </select>
             </div>
             <div class="col-md-6 mb-4">
-              <label class="form-label" for="formValidationName">Schedule Details<span class="text-danger">*</span></label>
+              <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Schedule') }}<span class="text-danger">*</span></label>
               <select id="examination_schedule_details_id" name="examination_schedule_details_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                 <option value="">Select</option>
               </select>
             </div>
 
             <div class="col-md-6 mb-4">
-              <label class="form-label" for="formValidationName">Venue<span class="text-danger">*</span></label>
+              <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }}<span class="text-danger">*</span></label>
               <select id="venue_id" name="venue_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                 <option value="">Select</option>
               </select>
             </div>
             <div class="col-md-6 mb-4">
-              <label class="form-label" for="formValidationName">Venue Foil<span class="text-danger">*</span></label>
+              <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}<span class="text-danger">*</span></label>
               <select id="foil_id" name="foil_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                 <option value="">Select</option>
               </select>
@@ -103,7 +103,7 @@
             <a href="" class="btn btn-label-primary waves-effect">
               Reset
             </a>
-            <button type="submit" name="print" id="print" class="btn btn-primary waves-effect waves-light m-1">Print</button>
+            <button type="submit" name="print" id="print" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Print') }}</button>
           </div>
         </div>
       </div>

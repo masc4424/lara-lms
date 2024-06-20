@@ -21,7 +21,7 @@
           <a href="javascript:void(0);" class="btn-icon item-edit" data-row="{{$row_key}}"><i class="text-primary ti ti-pencil"></i></a>
           <a href="javascript:void(0);" class="btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
           <div class="dropdown-menu dropdown-menu-end m-0">
-            <button type="submit" class="dropdown-item text-danger">Delete</button>
+            <button type="submit" class="dropdown-item text-danger">{{ __('adminstaticword.Delete') }}</button>
           </div>
         </div>
       </div>
@@ -31,8 +31,8 @@
           <div class="form-group">
             <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }}<span class="text-danger">*</span></label>
             <div class="form-group">
-              <select id="section_id{{$row_key}}" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a section" disabled>
-                <option value="">Select a section</option>
+              <select id="section_id{{$row_key}}" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} a section" disabled>
+                <option value="">{{ __('adminstaticword.Select') }} a section</option>
                 @foreach($sections as $section)
                 <option value="{{$section->section_id}}" {{($section->section_id==$course_user->section_id) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
                 @endforeach
@@ -53,9 +53,9 @@
       </div>
       <div class="col-12 d-none" id="action{{$row_key}}">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-          Update
+        {{ __('adminstaticword.Update') }}
         </button>
-        <a href="{{route('course.section', $row->id)}}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{route('course.section', $row->id)}}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.Cancel') }}</a>
       </div>
     </div>
   </div>

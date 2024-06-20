@@ -7,7 +7,7 @@
   <a href="{{ route('course.index') }}">{{__('adminstaticword.Active') .' '.__('adminstaticword.Course')}}</a>
 </li>
 @endsection
-@section('title','Copy Content')
+@section('title',$title)
 @section('body')
 <style>
 .accordion-button::before {
@@ -57,7 +57,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{$contents->media_title}} will be copied to</h5>
+      <h5 class="card-header">{{$contents->media_title}} will be {{($action=='move') ? 'moved' : 'copied'}} to</h5>
     </div>
   </div>
 </div>
@@ -99,19 +99,25 @@
     $('#active_course').on('change', function() {
       var courseId = $(this).val();
       var courseStructureId = '';
-      get_course_structure(courseId,courseStructureId);
+      if(courseId) {
+        get_course_structure(courseId,courseStructureId,'');
+      } else {
+        toastr.error("Please select one course");
+      }
+      
     }) 
     $(document).on('click', '.paste-content', function () {
       var courseId = $('#active_course').val();
       var courseStructureId = $(this).data('course-structure-id');
       var parentCourseStructureId = $(this).data('parent-course-structure-id');
+      var action = '{{$action}}';
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         type:"get",
         url: "{{route('course.paste_content')}}",
-        data:{course_structure_id:courseStructureId},
+        data:{course_structure_id:courseStructureId,action:action},
         dataType : "json",
         beforeSend:function(){ 
         },
@@ -120,7 +126,7 @@
             toastr.error(response.errors);
           } else {
             toastr.success(response.success);
-            get_course_structure(courseId,parentCourseStructureId);
+            get_course_structure(courseId,parentCourseStructureId,action);
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -129,7 +135,7 @@
       });
     })
   })
-  function get_course_structure(courseId,courseStructureId)
+  function get_course_structure(courseId,courseStructureId,action)
   {
     $.ajax({
       headers: {
@@ -147,6 +153,12 @@
         } else {
           if(courseStructureId) {
             $('#structure_hierarchy').find('#course_structure'+courseStructureId).html(data.html);
+            $('.paste-content').remove();
+            if(action=='copy') {
+              $('.is_recent').html('<span class="badge bg-label-success me-3">Copied</span>')
+            } else if(action=='move') {
+              $('.is_recent').html('<span class="badge bg-label-success me-3">Moved</span>')
+            }
           } else {
             $('#structure_hierarchy').html(data.html);
           }
