@@ -15,6 +15,8 @@ return [
     'internal_server_error_message_2' => "We're on it, and things will be back to normal shortly. Thank you for your patience!",
     '404_error_message_1' => "Page not found.",
     '404_error_message_2' => "Go to dashboard",
+    'internal_server_error_message_3' => 'Back to home',
+    '500_error_message' => 'Internal Server error',
 
 ];
  
