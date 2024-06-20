@@ -44,10 +44,11 @@
         <ul class="nav nav-pills" role="tablist">
           <li class="nav-item" role="presentation">
             <a class="nav-link" 
-              href="{{route('user.my_profile')}}" 
-              aria-selected="true">
-              <i class="tf-icons ti ti-users ti-xs me-1"></i>
-              {{ __('adminstaticword.Account') }}
+              href="{{route('user.switchRoleAccount')}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
+              {{ __('adminstaticword.account_switch') }}
             </a>
           </li>
           <li class="nav-item" role="presentation">
@@ -57,15 +58,6 @@
               tabindex="-1">
               <i class="tf-icons ti ti-lock ti-xs me-1"></i>
               {{ __('adminstaticword.Security') }}
-            </a>
-          </li>
-          <li class="nav-item" role="presentation">
-            <a class="nav-link" 
-              href="{{route('user.switchRoleAccount')}}" 
-              aria-selected="true" 
-              tabindex="-1">
-              <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
-              {{ __('adminstaticword.account_switch') }}
             </a>
           </li>
         </ul>

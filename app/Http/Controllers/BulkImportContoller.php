@@ -790,7 +790,7 @@ class BulkImportContoller extends Controller
       'client_id'=>$client_id);
 
     }
-    else if($slug = "course_student"){
+    else if($slug == "course_student"){
 
       $course_id = $request->input('course_id');
       $section_id = $request->input('section_id');

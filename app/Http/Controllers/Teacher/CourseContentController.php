@@ -75,7 +75,7 @@ class CourseContentController extends Controller
           $html .= '<div class="card accordion-item border">
                         <h2 class="accordion-header d-flex align-items-center">
                           <i class="ti ti-grip-vertical ti-sm ms-3"></i>
-                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'">
+                          <a class="accordion-button px-2 collapsed text-primary flex-grow-1 text-truncate me-3" href="'.$content_route.'">
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
                           </a>';            
@@ -186,7 +186,7 @@ class CourseContentController extends Controller
                         <i class="ti ti-grip-vertical ti-sm ms-3"></i>
                         <button
                           type="button"
-                          class="accordion-button px-2 radio-course-structure collapsed"
+                          class="accordion-button px-2 radio-course-structure collapsed flex-grow-1 text-truncate me-3"
                           data-bs-toggle="collapse"
                           data-bs-target="#collapse'.$structure->course_structure_id.'"
                           aria-expanded="true" 
