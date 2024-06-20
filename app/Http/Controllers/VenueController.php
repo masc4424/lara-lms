@@ -82,8 +82,13 @@ class VenueController extends Controller
     if($request->isMethod('post')) {
         $data = [
           'venue_name' => 'required',
+          'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
         ];
-        $validator = Validator::make($request->all(),$data, []);
+        $validator = Validator::make($request->all(),$data, [
+          'pin.required' => 'The pin code is required.',
+          'pin.digits' => 'The pin code must be exactly 6 digits.',
+          'pin.regex' => 'The pin code must contain only numbers.',
+        ]);
         /*Check is name is quniue*/
      /*   if(AcademicGroupModel::where('client_id',Auth::User()->client_id)->where('name',$request->name)->count())
         {
@@ -125,6 +130,7 @@ class VenueController extends Controller
 
 
             $insertId = $data->venue_id;
+            $insertedVenueName = $data->name;
             
             DB::commit();
 
@@ -133,7 +139,7 @@ class VenueController extends Controller
                 {
                   DB::commit();
                   Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Venue')]));
-                  Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
+                  Session::flash('success_details',trans('flash.AddedSuccessfully',['title' => $insertedVenueName]));
                   return redirect()->route('venue.index');
                   //return redirect()->route('student.assigned_program',$data->id);
                 }
