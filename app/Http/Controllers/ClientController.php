@@ -615,7 +615,7 @@ class ClientController extends Controller
           else
           {
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
-            Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => $saveData['name']]));
+            Session::flash('success_details', trans('flash.UpdatedSuccessfullyClientInfo', ['title' => $saveData['name']]));
             if(Auth::User()->role ==1)
             {
               return redirect(Route('client.package',$client_id));
@@ -763,7 +763,7 @@ class ClientController extends Controller
             else
             {
               Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
-              Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$this->data['client_per_info']->name]));
+              Session::flash('success_details',trans('flash.UpdatedSuccessfullyAccessCred',['title'=>$this->data['client_per_info']->name]));
               
               return redirect(Route('client.package',$client_id));
             }
@@ -834,7 +834,7 @@ class ClientController extends Controller
             else
             {
               Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
-              Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$this->data['client_per_info']->name]));
+              Session::flash('success_details',trans('flash.UpdatedSuccessfullyAccessCred',['title'=>$this->data['client_per_info']->name]));
               return redirect(Route('client.package',$client_id));
             }
           }
@@ -940,13 +940,13 @@ class ClientController extends Controller
           else
           {
             if($request->package_option ==3){
-              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Client')]));
-              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['client_per_info']->name]));
+              Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
+              Session::flash('success_details',trans('flash.UpdatedSuccessfullyPackage',['title'=>$this->data['client_per_info']->name]));
               return redirect(Route('client.accessPermission',$client_id));
             }else{
               
-              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Client')]));
-              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['client_per_info']->name]));
+              Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
+              Session::flash('success_details',trans('flash.UpdatedSuccessfullyPackage',['title'=>$this->data['client_per_info']->name]));
               return redirect(Route('client.view',$client_id));
             }
             
@@ -1088,7 +1088,7 @@ class ClientController extends Controller
           else
           {
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$this->data['client_per_info']->name]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfullyAccessPermission',['title'=>$this->data['client_per_info']->name]));
             return redirect(Route('client.view',$client_id));
           }
         }
