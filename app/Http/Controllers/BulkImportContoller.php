@@ -783,14 +783,14 @@ class BulkImportContoller extends Controller
       $header_data=array("module_name"=>$module_name,
       "file_name"=>$uploaded_file_name,
       "status"=>$status,
-      //"academic_group_id"=>$academic_group_id,
+      "academic_group_id"=>$academic_group_id,
       "academic_struct_id"=>$academic_struct_id,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
 
     }
-    else if($slug = "course_student"){
+    else if($slug == "course_student"){
 
       $course_id = $request->input('course_id');
       $section_id = $request->input('section_id');
@@ -800,7 +800,7 @@ class BulkImportContoller extends Controller
       $header_data=array("module_name"=>$module_name,
       "file_name"=>$uploaded_file_name,
       "status"=>$status,
-      //"academic_group_id"=> $course_data->academic_group_id,
+      "academic_group_id"=> $course_data->academic_group_id,
       "academic_struct_id"=> $course_data->academic_struct_id,
       "course_id"=>$course_id,
       "section_id"=>$section_id,
@@ -814,7 +814,7 @@ class BulkImportContoller extends Controller
       $header_data=array("module_name"=>$module_name,
       "file_name"=>$uploaded_file_name,
       "status"=>$status,
-      //"academic_group_id"=>Auth::User()->academic_group_id,
+      "academic_group_id"=>Auth::User()->academic_group_id,
       "academic_struct_id"=>Auth::User()->last_login_auth_struct ? Auth::User()->last_login_auth_struct :Auth::User()->academic_struct_id,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
