@@ -31,6 +31,9 @@ class ProgramExport implements FromCollection,WithHeadings,WithEvents
         ->select('t1.name')
         ->where('t1.client_id',$client_id)
         ->get();
+
+
+
              
         if(!empty($gender_rs))
         {
@@ -60,11 +63,28 @@ class ProgramExport implements FromCollection,WithHeadings,WithEvents
                $degree_types_arr[]=$value->name;
             }
         }
+
+
+        /*Get semester*/
+        /*Start Create Gender array for drop down */
+        $semester_details = DB::table('adm_mst_program as t1')
+        ->select('t1.name')
+        ->where('t1.client_id',$client_id)
+        ->get();
+
+        if(!empty($semester_details))
+        {
+            foreach($semester_details as $value)
+            { 
+               $semester_details_arr[]=$value->name;
+            }
+        }
         
 
         $selects=[ 
             ['columns_name'=>'B','options'=>$award_arr],
-            ['columns_name'=>'C','options'=>$degree_types_arr]
+            ['columns_name'=>'C','options'=>$degree_types_arr],
+            ['columns_name'=>'E','options'=>$semester_details_arr]
         ];
 
         $this->selects=$selects;
