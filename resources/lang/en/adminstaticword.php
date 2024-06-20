@@ -1368,5 +1368,8 @@ return [
     'Today' => 'Today',
     'Attendence' => 'Attendence',
     'Examination_Enrollment' => 'Exam Enrollment',
+ 
+    'nofile' => 'No File Uploaded',
+    'elective' => 'Elective'
 
 ];
