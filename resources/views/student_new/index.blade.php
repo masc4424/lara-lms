@@ -59,16 +59,13 @@ use Carbon\Carbon;
       <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="javascript:void(0);">
+            <a href="{{route('student.course.index')}}">
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
-<<<<<<< HEAD
-                  <h5 class="mb-2 mb-3">{{ $user_details->program_name }}</h4>
-                  <p class="mb-0 fw-medium text-body">{{ $user_details->semester_name }}</p>
-=======
+                  <!-- <h5 class="mb-2 mb-3">{{ $user_details->program_name }}</h4>
+                  <p class="mb-0 fw-medium text-body">{{ $user_details->semester_name }}</p> -->
                   <h4 class="mb-2">{{$acive_course_count}}</h4>
-                  <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Courses') }} </p>
->>>>>>> arivoo-common
+                  <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Courses') }} </p>
                 </div>
                 <span class="badge bg-label-primary rounded-circle p-2">
                   <i class="ti ti-sm ti-calendar-plus"></i>
@@ -83,13 +80,8 @@ use Carbon\Carbon;
       <div class="col-12 col-xl-12 mb-4">
 
         <div class="card">
-<<<<<<< HEAD
-            <h5 class="card-header">Today's Classes</h5>
-            <div class="table-responsive text-nowrap mb-4 today-classes">
-=======
             <h5 class="card-header">{{ __('adminstaticword.YourClasses') }}</h5>
             <div class="table-responsive text-nowrap">
->>>>>>> arivoo-common
 
              
 
@@ -244,14 +236,7 @@ use Carbon\Carbon;
   
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
     <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
-<<<<<<< HEAD
-    <!-- <label class=" mb-2"><b>My Task</b></label> -->
-
-    <h5 class="card-header mb-3">My Task</h5>
-
-=======
     <label><b>{{ __('adminstaticword.UpcomingTask') }}</b></label>
->>>>>>> arivoo-common
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
     @foreach($upcoming_task as $key=>$value)
@@ -264,11 +249,7 @@ use Carbon\Carbon;
         @else
           <p>Due Date : </p>
         @endif
-<<<<<<< HEAD
-        <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 6px;">Check </a>
-=======
         <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">{{ __('adminstaticword.Check') }} </a>
->>>>>>> arivoo-common
       </div>
     </div>
     @endforeach
