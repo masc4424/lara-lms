@@ -10,6 +10,6 @@
         <h4 class="text-center">
             {!! __('messages.internal_server_error_message_2') !!}        
         </h4>
-        <a href="{{route('admin.index')}}">{!! __('messages.internal_server_error_message_3') !!}</a>
+        <a href="{{route('admin.index')}}" class="btn btn-primary mt-3">{!! __('messages.internal_server_error_message_3') !!}</a>
     </div>
 @endsection
