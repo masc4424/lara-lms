@@ -186,7 +186,7 @@ class CourseContentController extends Controller
                         <i class="ti ti-grip-vertical ti-sm ms-3"></i>
                         <button
                           type="button"
-                          class="accordion-button px-2 radio-course-structure collapsed"
+                          class="accordion-button px-2 radio-course-structure collapsed flex-grow-1 text-truncate me-3"
                           data-bs-toggle="collapse"
                           data-bs-target="#collapse'.$structure->course_structure_id.'"
                           aria-expanded="true" 
