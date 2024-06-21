@@ -52,7 +52,7 @@ class CourseStructureHelper
         }
     }
 
-    public static function get_structure_hierarchy($templateHeaderId, array $structures, array $branch, array $contents, $user_type, $parentId=0, $templateId=0, $is_leaf_node='n') 
+    public static function get_structure_hierarchy_copy($templateHeaderId, array $structures, array $branch, array $contents, $user_type, $parentId=0, $templateId=0, $is_leaf_node='n') 
     {
         $route_view_content = 'course.view_content';
         if($user_type == 't') $route_view_content = 'teacher.course.view_content';
@@ -112,7 +112,7 @@ class CourseStructureHelper
                         }
                         CourseStructureHelper::$html .= '</div>';
                     }
-                    CourseStructureHelper::get_structure_hierarchy($templateHeaderId, $structures, $branch, $contents, $user_type, $itemBranch["course_structure_id"], $itemBranch['course_template_id'], $itemBranch["is_leaf_node"]);
+                    CourseStructureHelper::get_structure_hierarchy_copy($templateHeaderId, $structures, $branch, $contents, $user_type, $itemBranch["course_structure_id"], $itemBranch['course_template_id'], $itemBranch["is_leaf_node"]);
                     CourseStructureHelper::$html .= '</div></div></div>';
                 }
                 CourseStructureHelper::$html .= '</div>';

@@ -204,62 +204,64 @@ class CourseContentController extends Controller
         $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get('adm_tran_course_structure.*');
         foreach ($structures as $key => $structure) {
           $html .= '<div class="card accordion-item border">
-                      <h2 class="accordion-header d-flex align-items-center">
-                        <i class="ti ti-grip-vertical ti-sm ms-3"></i>
-                        <button
-                          type="button"
-                          class="accordion-button px-2 radio-course-structure collapsed"
-                          data-bs-toggle="collapse"
-                          data-bs-target="#collapse'.$structure->course_structure_id.'"
-                          aria-expanded="true" 
-                          data-id="courseStructure'.$structure->course_structure_id.'"
-                          data-course-id="'.$id.'"
-                          data-template-id="'.$structure->course_template_id.'" 
-                          data-struct-id="'.$structure->course_structure_id.'" 
-                          data-structure-name="'.$structure->title.'">
-                          '.$structure->title.'
-                        </button>';
-          if(!empty($child_template->course_template_id))
-          {
-            $html .= '<button
+                      <div class="accordion-header align-items-center d-flex justify-content-between">
+                        <div class="d-flex">
+                          <div class="align-content-center mb-1"><i class="ti ti-grip-vertical ti-sm ms-3"></i></div>
+                          <button
                             type="button"
-                            class="btn btn-label-primary btn-sm me-1 form-open w-20"
-                            data-action="'.route('course.content_structure',$id).'"
-                            data-template-id="'.$child_template->course_template_id.'" 
-                            data-parent-structure="'.$structure->course_structure_id.'" 
-                            data-parent-template-id="'.$parent_template->course_template_id.'"
-                            data-course-structure=""
-                            data-type=""
-                            data-title="'.__('adminstaticword.New').' '.$child_template->name.'">
-                            <i class="ti ti-plus me-1"></i>
-                            '.$child_template->name.'
-                          </button>';
-          }
-          else
-          {
-            $html .= '<button type="button"
-                        class="btn btn-label-primary btn-sm me-1 form-open"
-                        data-action="'.route('course.content_data',[$id,$structure->course_structure_id]).'"
-                        data-template-id="'.$parent_template->course_template_id.'" 
-                        data-parent-structure="'.$structure->course_structure_id.'" 
-                        data-parent-template-id="'.$parent_template->course_template_id.'"
-                        data-course-structure="'.$structure->course_structure_id.'"
-                        data-type="all"
-                        data-title="'.__('adminstaticword.New').' '.__('adminstaticword.Content').'">
-                        <i class="ti ti-plus me-1"></i>
-                        '.__('adminstaticword.Content').'
-                      </button>';
-          }
-
-          if($structure->is_active=='y')
-          {
-            $html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" data-id="'.$structure->course_structure_id.'" data-action="'.route('course.structure_change_status').'" data-inverse-status="n" data-parent-structure="'.$structure->course_structure_id.'" data-parent-template-id="'.$parent_template->course_template_id.'"><i class="ti ti-check"></i></button>';
-          }
-          else
-          {
-            $html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1 change-status" data-id="'.$structure->course_structure_id.'" data-action="'.route('course.structure_change_status').'" data-inverse-status="y" data-parent-structure="'.$structure->course_structure_id.'" data-parent-template-id="'.$parent_template->course_template_id.'"><i class="ti ti-ban"></i></button>';
-          }
-          $html .= '<div class="d-inline-block me-3">
+                            class="accordion-button fw-medium px-2 radio-course-structure collapsed"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapse'.$structure->course_structure_id.'"
+                            aria-expanded="true" 
+                            data-id="courseStructure'.$structure->course_structure_id.'"
+                            data-course-id="'.$id.'"
+                            data-template-id="'.$structure->course_template_id.'" 
+                            data-struct-id="'.$structure->course_structure_id.'" 
+                            data-structure-name="'.$structure->title.'">
+                            '.$structure->title.'
+                          </button>
+                          </div>
+                          <div class="d-flex">';
+                        if(!empty($child_template->course_template_id))
+                        {
+                          $html .= '<button
+                                          type="button"
+                                          class="btn btn-label-primary btn-sm me-1 form-open"
+                                          data-action="'.route('course.content_structure',$id).'"
+                                          data-template-id="'.$child_template->course_template_id.'" 
+                                          data-parent-structure="'.$structure->course_structure_id.'" 
+                                          data-parent-template-id="'.$parent_template->course_template_id.'"
+                                          data-course-structure=""
+                                          data-type=""
+                                          data-title="'.__('adminstaticword.New').' '.$child_template->name.'">
+                                          <i class="ti ti-plus me-1"></i>
+                                          '.$child_template->name.'
+                                        </button>';
+                        }
+                        else
+                        {
+                          $html .= '<button type="button"
+                                      class="btn btn-label-primary btn-sm me-1 form-open"
+                                      data-action="'.route('course.content_data',[$id,$structure->course_structure_id]).'"
+                                      data-template-id="'.$parent_template->course_template_id.'" 
+                                      data-parent-structure="'.$structure->course_structure_id.'" 
+                                      data-parent-template-id="'.$parent_template->course_template_id.'"
+                                      data-course-structure="'.$structure->course_structure_id.'"
+                                      data-type="all"
+                                      data-title="'.__('adminstaticword.New').' '.__('adminstaticword.Content').'">
+                                      <i class="ti ti-plus me-1"></i>
+                                      '.__('adminstaticword.Content').'
+                                    </button>';
+                        }
+                        if($structure->is_active=='y')
+                        {
+                          $html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" data-id="'.$structure->course_structure_id.'" data-action="'.route('course.structure_change_status').'" data-inverse-status="n" data-parent-structure="'.$structure->course_structure_id.'" data-parent-template-id="'.$parent_template->course_template_id.'"><i class="ti ti-check"></i></button>';
+                        }
+                        else
+                        {
+                          $html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1 change-status" data-id="'.$structure->course_structure_id.'" data-action="'.route('course.structure_change_status').'" data-inverse-status="y" data-parent-structure="'.$structure->course_structure_id.'" data-parent-template-id="'.$parent_template->course_template_id.'"><i class="ti ti-ban"></i></button>';
+                        }
+          $html .= '<div class="d-inline-block align-content-center me-3">
                       <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">
                         <a href="javascript:void(0);" 
@@ -281,7 +283,7 @@ class CourseContentController extends Controller
                       </div>
                     </div>';
           
-          $html .= '</h2>
+          $html .= '</div></div>
             <div id="collapse'.$structure->course_structure_id.'" class="accordion-collapse collapse">
               <div class="accordion-body">
                 <div class="accordion mt-3 '.(empty($child_template->course_template_id) ? 'accordion-without-arrow' : '') .'" id="courseStructure'.$structure->course_structure_id.'"></div>
@@ -551,7 +553,7 @@ class CourseContentController extends Controller
                                                       'adm_tran_course_content.media_title',
                                                       'adm_mst_media_type.icon'
                                                     ]);
-    $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
+    $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy_copy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
     return \Response::json(['html'=>$structure_hierarchy]);
   }
 
