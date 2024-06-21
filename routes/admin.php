@@ -698,6 +698,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/course-by-academic-structure','CourseController@getCoursesByAcademicStructure')->name('course.by_academic_structure');
             Route::any('/section-by-course','CourseController@getSectionsByCourse')->name('course.section_by_course');
 
+
+            Route::any('/settings_course_import_export/{id}','CourseController@settings_course_import_export')->name('course.settings_course_import_export');
+
+            Route::any('/settings_get_course_by_program','CourseController@settings_get_course_by_program')->name('course.settings_get_course_by_program');
+
+
             Route::prefix('contents')->group(function (){
                 Route::any('/{id}','CourseContentController@content')->name('course.content')->where('id', '[0-9]+');
                 Route::any('/structure/{id}/{sid?}','CourseContentController@content_structure')->name('course.content_structure');

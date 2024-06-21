@@ -887,6 +887,8 @@ class CourseController extends Controller
           }
         }
       } else {
+
+        $this->data['id'] = $id;
         $cor = Course::find($id);
 
      
@@ -1538,6 +1540,35 @@ class CourseController extends Controller
     $this->data['s_id'] = $s_id;
     $formHtml = view(view_admin.'.bulk_import.bulk-assign-student-new-course-form', $this->data)->render();
 		return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_student')]);
+  }
+
+  public function settings_course_import_export(Request $request, $id)
+  {
+    $this->data['id'] = $id;
+    $cor = Course::find($id);     
+    $this->data['row'] = $cor;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    //$this->data['programs'] = ProgramModel::getClientProgram();
+
+    $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
+    
+
+    $this->data['title'] = __('adminstaticword.Settings');
+    $this->data['custom_js'] = 'settings_course_import_export.js';
+    $this->data['tab_content'] = view(view_admin.'.course.tabs.course_import_export', $this->data)->render();
+    return view(view_admin.'.course.course_import_export', $this->data);
+  }
+
+  public function settings_get_course_by_program(Request $request)
+  {
+        $sql = DB::table('adm_mst_university_program_course as upc');
+        $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+        $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+        $sql = $sql->where('upc.university_program_id', $request['university_program_id']);
+        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
+        $result = $sql->get();
+
+        return $result;
   }
 
 

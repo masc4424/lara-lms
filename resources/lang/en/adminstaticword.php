@@ -1370,6 +1370,8 @@ return [
     'Examination_Enrollment' => 'Exam Enrollment',
  
     'nofile' => 'No File Uploaded',
-    'elective' => 'Elective'
+    'elective' => 'Elective',
+    'Export_to' => 'Export to',
+    'Cover' => 'Cover'
 
 ];
