@@ -84,6 +84,11 @@ class CourseContentController extends Controller
 
               $exam_status = getexaminationState($content->media_content);
 
+              if($exam_status)
+              {
+
+              
+
               //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
 
                 if($exam_status->exam_scheduled_status == 'yet_to_start'){
@@ -110,6 +115,7 @@ class CourseContentController extends Controller
                         $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
                 }
 
+                }
 
 
               
@@ -553,7 +559,9 @@ class CourseContentController extends Controller
                                                       'adm_tran_course_content.media_title',
                                                       'adm_mst_media_type.icon'
                                                     ]);
+
     $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy_copy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
+
     return \Response::json(['html'=>$structure_hierarchy]);
   }
 
