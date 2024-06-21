@@ -23,6 +23,10 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('validateOtp', 'Api\Auth\LoginController@verifyApi');
 	Route::post('resetPassword', 'Api\Auth\LoginController@resetApi');
 
+	/* Microsoft Authendication */
+	Route::get('auth/microsoft', 'Api\Auth\MicrosoftAuthController@redirectToProvider');
+	Route::get('auth/microsoft/callback', 'Api\Auth\MicrosoftAuthController@handleProviderCallback');
+
 	/* App Version */
 	Route::get('getAppVersion','Api\Auth\LoginController@getAppVersion');
 

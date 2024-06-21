@@ -551,7 +551,6 @@ class CourseContentController extends Controller
                                                       'adm_tran_course_content.media_title',
                                                       'adm_mst_media_type.icon'
                                                     ]);
-    CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('is_recent','1')->update(['is_recent' => NULL]);
     $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
     return \Response::json(['html'=>$structure_hierarchy]);
   }
@@ -571,6 +570,15 @@ class CourseContentController extends Controller
       }
       DB::beginTransaction();
       try {
+        CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('is_recent','1')->update(['is_recent' => NULL]);
+        $temp_course_structure_content_session_id = DB::table('adm_tran_course_structure_content_session AS cscs')
+                                                            ->join('adm_trn_temp_copy_content as temp_cc', 'temp_cc.course_structure_content_session_id', '=', 'cscs.course_structure_content_session_id')
+                                                            ->where('temp_cc.user_id', Auth::user()->id)
+                                                            ->where('temp_cc.action', 'm')
+                                                            ->pluck('cscs.course_structure_content_session_id');
+        if(!empty($temp_course_structure_content_session_id)) {
+          CourseStructureContentSessionModel::whereIn('course_structure_content_session_id', $temp_course_structure_content_session_id)->delete();
+        }
         $temp_copy_content = DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id);
         if($temp_copy_content->exists()) {
           DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id)->delete();
@@ -581,6 +589,7 @@ class CourseContentController extends Controller
           $input_data[] = [
             'course_structure_content_session_id' => $content_id,
             'user_id' => Auth::User()->id,
+            'action'  => 'c',
             'created_by' => Auth::User()->id
           ];
         }
@@ -610,6 +619,7 @@ class CourseContentController extends Controller
                         ->where('courses.client_id', '=' , Auth::User()->client_id)
                         ->where('adm_trn_term.is_active','y')
                         ->select(['courses.id', 'course_code', 'title'])
+                        ->groupBy('courses.id')
                         ->get();
       $this->data['title'] = 'Copy Content';
       $this->data['action'] = 'copy';
@@ -632,6 +642,15 @@ class CourseContentController extends Controller
       }
       DB::beginTransaction();
       try {
+        CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('is_recent','1')->update(['is_recent' => NULL]);
+        $temp_course_structure_content_session_id = DB::table('adm_tran_course_structure_content_session AS cscs')
+                                                            ->join('adm_trn_temp_copy_content as temp_cc', 'temp_cc.course_structure_content_session_id', '=', 'cscs.course_structure_content_session_id')
+                                                            ->where('temp_cc.user_id', Auth::user()->id)
+                                                            ->where('temp_cc.action', 'm')
+                                                            ->pluck('cscs.course_structure_content_session_id');
+        if(!empty($temp_course_structure_content_session_id)) {
+          CourseStructureContentSessionModel::whereIn('course_structure_content_session_id', $temp_course_structure_content_session_id)->delete();
+        }
         $temp_copy_content = DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id);
         if($temp_copy_content->exists()) {
           DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id)->delete();
@@ -642,6 +661,7 @@ class CourseContentController extends Controller
           $input_data[] = [
             'course_structure_content_session_id' => $content_id,
             'user_id' => Auth::User()->id,
+            'action'  => 'm',
             'created_by' => Auth::User()->id
           ];
         }
@@ -671,6 +691,7 @@ class CourseContentController extends Controller
                         ->where('courses.client_id', '=' , Auth::User()->client_id)
                         ->where('adm_trn_term.is_active','y')
                         ->select(['courses.id', 'course_code', 'title'])
+                        ->groupBy('courses.id')
                         ->get();
       $this->data['title'] = 'Move Content';
       $this->data['action'] = 'move';
@@ -717,16 +738,40 @@ class CourseContentController extends Controller
                           WHERE temp_cc.user_id = ".Auth::user()->id);
             DB::commit();
             if($request->action=='move') {
-              $temp_course_structure_content_session_id = DB::table('adm_tran_course_structure_content_session AS cscs')
-                                                            ->join('adm_trn_temp_copy_content as temp_cc', 'temp_cc.course_structure_content_session_id', '=', 'cscs.course_structure_content_session_id')
-                                                            ->where('temp_cc.user_id', Auth::user()->id)
-                                                            ->pluck('cscs.course_structure_content_session_id');
-              CourseStructureContentSessionModel::whereIn('course_structure_content_session_id', $temp_course_structure_content_session_id)->delete();
-
               return \Response::json(['status' => 'true', 'success'=> trans('flash.Moved',['module'=>__('adminstaticword.Content')]), 'success_details'=> trans('flash.MovedSuccessfully',['title'=>$contents->media_title])]);
             } else {
               return \Response::json(['status' => 'true', 'success'=> trans('flash.Copied',['module'=>__('adminstaticword.Content')]), 'success_details'=> trans('flash.CopiedSuccessfully',['title'=>$contents->media_title])]);
             }
+        }   
+        catch(Exception $e) {   
+            DB::rollback(); 
+            return back();
+        }
+      }
+    }
+  }
+
+  public function undo_content(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+        'action' => 'required',
+        'course_structure_id' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $course_structure_id = $request->course_structure_id;
+            $contents = DB::table('adm_tran_course_structure_content_session as cscs')
+                                ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
+                                ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
+                                ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
+                                ->first();
+            CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('course_structure_id', $course_structure_id)->where('is_recent','1')->delete();
+            DB::commit();
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Content')]), 'success_details'=> trans('flash.Deleted',['title'=>$contents->media_title])]);
         }   
         catch(Exception $e) {   
             DB::rollback(); 

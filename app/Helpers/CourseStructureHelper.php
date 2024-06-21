@@ -80,8 +80,12 @@ class CourseStructureHelper
                                                             if($itemBranch["is_leaf_node"]=='y')
                                                             {
                                                                 CourseStructureHelper::$html .= '<button type="button" class="btn btn-label-primary btn-sm me-3 w-20 paste-content" data-course-structure-id="'.$itemBranch["course_structure_id"].'" data-parent-course-structure-id="'.$itemBranch["parent_course_structure_id"].'">
-                                                                                                    <i class="ti ti-clipboard me-1"></i>
-                                                                                                    Paste
+                                                                                                    <i class="ti ti-clipboard-check me-1"></i>
+                                                                                                    Paste Here
+                                                                                                </button>
+                                                                                                <button type="button" class="btn btn-label-primary btn-sm me-3 w-20 undo-content d-none" data-course-structure-id="'.$itemBranch["course_structure_id"].'" data-parent-course-structure-id="'.$itemBranch["parent_course_structure_id"].'">
+                                                                                                    <i class="ti ti-arrow-back-up me-1"></i>
+                                                                                                    Undo
                                                                                                 </button>';
                                                             }
                     CourseStructureHelper::$html .= '   </div>
