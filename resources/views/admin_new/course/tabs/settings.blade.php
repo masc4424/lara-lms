@@ -11,7 +11,22 @@
   <div class="col-md-8">
 
     <div class="card">
-      <div class="card-body">
+      <div class="card-body pt-0">
+
+        <ul class="nav nav-tabs ml-4 mr-4 mb-4" role="tablist">
+          <li class="nav-item">
+            <a href="javascript:void(0)" class="nav-link active" role="tab">
+              Basic
+            </a>
+          </li>      
+          <li class="nav-item">
+            <a href="{{route('course.settings_course_import_export',$id)}}" class="nav-link" role="tab">
+              Import/Export Course
+            </a>
+          </li>
+        </ul>
+
+
 
         <div class="row">
           <div class="col-md-9">
