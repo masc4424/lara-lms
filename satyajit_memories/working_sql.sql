@@ -43,16 +43,16 @@ FROM
     JOIN adm_trn_course_user as cu on cu.course_id = c.id
     JOIN adm_mst_section as s on s.section_id = cu.section_id
     JOIN(
-        SELECT cu1.section_id,count(cu1.section_id) as number_section 
+        SELECT cu1.section_id,cu1.course_id,count(cu1.section_id) as number_section 
         from adm_trn_course_user as cu1 where cu1.term_id = var_term_id 
-        GROUP by cu1.section_id HAVING number_section > 1
-        )as t1 on t1.section_id = cu.section_id
+        GROUP by cu1.course_id HAVING number_section = 1
+        )as t1 on t1.section_id = cu.section_id and t1.course_id = c.id
         
     JOIN adm_tran_program_student as ps on ps.university_program_id=upc.university_program_id and ps.term_id = t.term_id and ps.program_id = c.program_id
     where t.term_id =var_term_id 
     and if(var_program_id > 1 , upc.university_program_id = var_program_id,1=1)
     and if(var_course_id > 1 , c.id = var_course_id,1=1)
-    and if(var_student_id > 1 , cu.user_id = var_student_id,1=1)
+    and if(var_student_id > 1 , ps.user_id = var_student_id,1=1)
     and if(var_semester_id > 1 , c.program_id = var_semester_id,1=1)
    
 

@@ -71,8 +71,8 @@
                   <tr>
                     <td width="10%" class="text-center"><b>SI No</b></td>
                     <td width="15%" class="text-center"><b>Course Name</b></td>
-                    <td width="15%" class="text-center"><b>Semester</b></td>
-                    <td width="15%" class="text-center"><b>Course Type</b></td>
+                    <!-- <td width="15%" class="text-center"><b>Semester</b></td>
+                    <td width="15%" class="text-center"><b>Course Type</b></td> -->
                     <td width="20%" class="text-center"><b>Allocated Student</b></td>
                     <td width="20%" class="text-center"><b>Unallocated Student</b></td>
                    
@@ -82,27 +82,23 @@
 
                   <tr>
                     <td>{{$j}}</td>
-                    <td>{{$course->course_name}}</td>
-                    <td>{{$course->p_name}}</td>
-                    <td>{{$course->course_type_name}}</td>
-                    <td></td>
-                    <td></td>
+                    <td>{{$course->title}}</td>
+                    <td>{{$course->course_n_student}}</td>
+                    <td>{{$course->unallocated_student}}</td>
+                    
                     <td class="text-center">
 
-
+                      @if(permissionCheck(['student_enroll','All Permission']))
                       <div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-
-                             <a href="" class="dropdown-item change-status">Re Allocate</a>                              
-
-
-                            </div>
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                          <div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="{{route('course.autoStudentCourseAssign', ['program_term_course', $course->university_program_id, $course->course_id, $course->term_id]) }}" class="dropdown-item change-status">Re Allocate</a>
                           </div>
+                        </div>
+                      @endif
+
                     </td>
-                  </tr>
-                  
-                
+                  </tr>                
               
               <?php $j++ ?>
             @endforeach
