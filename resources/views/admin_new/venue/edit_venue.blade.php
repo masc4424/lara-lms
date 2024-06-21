@@ -142,7 +142,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }} <span class="text-danger">*</span></label>
-                <input type="text" id="email" class="form-control" placeholder="{{ __('adminstaticword.Email') }} " name="email"
+                <input type="email" id="email" class="form-control" placeholder="{{ __('adminstaticword.Email') }} " name="email"
 
                 @if(!empty($row->email)) value="{{$row->email}}" @else value="{{old('email')}}" @endif
                  required />
@@ -151,7 +151,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Email') }}</label>
-                <input type="text" id="alternative_email" class="form-control" placeholder="{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Email') }}" name="alternative_email"
+                <input type="email" id="alternative_email" class="form-control" placeholder="{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Email') }}" name="alternative_email"
 
                 @if(!empty($row->alternative_email)) value="{{$row->alternative_email}}" @else value="{{old('alternative_email')}}" @endif
                  />

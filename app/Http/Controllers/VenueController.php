@@ -82,6 +82,8 @@ class VenueController extends Controller
     if($request->isMethod('post')) {
         $data = [
           'venue_name' => 'required',
+          'email' => 'required|email',
+          'alternative_email' => 'nullable|email',
         ];
         $validator = Validator::make($request->all(),$data, []);
         /*Check is name is quniue*/
@@ -169,6 +171,16 @@ class VenueController extends Controller
     }
     if($request->isMethod('post')) {
         //dd($id);
+        $data = [
+          'venue_name' => 'required',
+          'email' => 'required|email',
+          'alternative_email' => 'nullable|email',
+      ];
+      $validator = Validator::make($request->all(), $data, []);
+
+      if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+      }
         $adm_tran_venue = VenueModel::where('venue_id', $id)->first();
      
         DB::beginTransaction();
