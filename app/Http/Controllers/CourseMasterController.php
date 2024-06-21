@@ -510,19 +510,19 @@ class CourseMasterController extends Controller
     else if($module == "term"){
       if($result){
         Session::flash('success',"Course Assigned Successfully");
-        return redirect()->route('instructor.index');
+        return redirect()->route('terms.index');
       } else {
         Session::flash('error',"Course has not been Assigned Successfully");
-        return redirect()->route('instructor.index');
+        return redirect()->route('terms.index');
       }
     }
-    else if($module == "semester"){
+    else if($module == "program"){
       if($result){
         Session::flash('success',"Course Assigned Successfully");
-        return redirect()->route('instructor.index');
+        return redirect()->route('universityprogram.index');
       } else {
         Session::flash('error',"Course has not been Assigned Successfully");
-        return redirect()->route('instructor.index');
+        return redirect()->route('universityprogram.index');
       }
     }
 
