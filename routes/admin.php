@@ -194,7 +194,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
             Route::any('/programbyterm/{term_id}','TermsController@program_by_term')->name('terms.program_by_term');
-            Route::any('/coursewisestudents/{program_id}','TermsController@course_wise_students')->name('terms.course_wise_students');
+            Route::any('/coursewisestudents/{program_id}/{term_id}','TermsController@course_wise_students')->name('terms.course_wise_students');
 
 
 
@@ -675,7 +675,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
 
 
-            Route::any('/student-auto-assign/{module?}/{id?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
+            Route::any('/student-auto-assign/{module?}/{id?}/{id2?}/{id3?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
 
 
         });

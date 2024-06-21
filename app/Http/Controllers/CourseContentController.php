@@ -208,6 +208,7 @@ class CourseContentController extends Controller
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
         $html = '';
         $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get('adm_tran_course_structure.*');
+        //dd($structures);
         foreach ($structures as $key => $structure) {
           $html .= '<div class="card accordion-item border">
                       <div class="accordion-header align-items-center d-flex justify-content-between">
@@ -298,6 +299,8 @@ class CourseContentController extends Controller
           </div>';
         }
       }
+
+      
       return \Response::json(['html'=>$html]);
     } else {
       $this->data['row'] = Course::find($id);
@@ -311,6 +314,7 @@ class CourseContentController extends Controller
       }
       $this->data['templates'] = $templates->get();
       $this->data['custom_js'] = 'course_contents.js';
+      //dd($this->data);
       $this->data['tab_content'] = view(view_admin.'.course.tabs.contents', $this->data)->render();
       return view(view_admin.'.course.form', $this->data);
     }
