@@ -709,25 +709,7 @@ GROUP BY
         if(empty($term)){
           $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
         }
-        // $sql = 'SELECT
-        //         up.*
-        //         ,mc.mst_courses_id
-        //         ,mc.title
-        //         ,mc.course_name
-        //         ,upc.university_program_course_id
-        //         ,upc.alternative_course_id
-        //         ,p.name as p_name
-        //         ,amct.name as course_type_name
-        //     FROM
-        //         `adm_mst_university_program` as up
-        //         JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
-        //         JOIN adm_mst_courses as mc on upc.mst_courses_id = mc.mst_courses_id
-        //         JOIN adm_mst_program as p on p.program_id = upc.program_id
-        //         JOIN adm_mst_course_type as amct on amct.course_type_id = mc.course_type_id
-        //     WHERE
-        //         up.university_program_id ='.$program_id.' order By p.program_id;';
-
-        // $result = DB::select($sql);
+        
 
 
       $subQueryCourses = DB::table('courses as c')

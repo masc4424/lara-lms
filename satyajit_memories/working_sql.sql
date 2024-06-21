@@ -50,10 +50,10 @@ FROM
         
     JOIN adm_tran_program_student as ps on ps.university_program_id=upc.university_program_id and ps.term_id = t.term_id and ps.program_id = c.program_id
     where t.term_id =var_term_id 
-    and if(var_program_id > 1 , upc.university_program_id = var_program_id,1=1)
-    and if(var_course_id > 1 , c.id = var_course_id,1=1)
-    and if(var_student_id > 1 , ps.user_id = var_student_id,1=1)
-    and if(var_semester_id > 1 , c.program_id = var_semester_id,1=1)
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    and if(var_student_id > 0 , ps.user_id = var_student_id,1=1)
+    and if(var_semester_id > 0 , c.program_id = var_semester_id,1=1)
    
 
     union
@@ -95,10 +95,10 @@ FROM
      
     JOIN adm_tran_program_student as ps on ps.university_program_id=upc.university_program_id and ps.term_id = t.term_id and ps.program_id = c.program_id 
     where t.term_id =var_term_id 
-    and if(var_program_id > 1 , upc.university_program_id = var_program_id,1=1)
-    and if(var_course_id > 1 , c.id = var_course_id,1=1)
-    and if(var_student_id > 1 , cu.user_id = var_student_id,1=1)
-    and if(var_semester_id > 1 , c.program_id = var_semester_id,1=1)
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    and if(var_student_id > 0 , cu.user_id = var_student_id,1=1)
+    and if(var_semester_id > 0 , c.program_id = var_semester_id,1=1)
    
 
 
@@ -139,10 +139,10 @@ FROM
      
     JOIN adm_tran_program_student as ps on ps.university_program_id=upc.university_program_id and ps.term_id = t.term_id and ps.program_id = c.program_id  and ps.section_id = s.section_id
     where t.term_id =var_term_id 
-    and if(var_program_id > 1 , upc.university_program_id = var_program_id,1=1)
-    and if(var_course_id > 1 , c.id = var_course_id,1=1)
-    and if(var_student_id > 1 , cu.user_id = var_student_id,1=1)
-    and if(var_semester_id > 1 , c.program_id = var_semester_id,1=1)
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    and if(var_student_id > 0 , cu.user_id = var_student_id,1=1)
+    and if(var_semester_id > 0 , c.program_id = var_semester_id,1=1)
    
 ) as t2
 left join adm_tran_course_student as cs on t2.id = cs.course_id 
