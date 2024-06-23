@@ -105,12 +105,6 @@ return [
         'key' => env("Msg91_KEY"),
     ],
 
-    'microsoft' => [
-        'client_id' => env('OAUTH_APP_ID'),
-        'client_secret' => env('OAUTH_APP_SECRET'),
-        'redirect' => env('OAUTH_API_REDIRECT_URI'),
-    ],
-
 
 
 ];

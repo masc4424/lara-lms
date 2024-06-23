@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Api\BaseController;
-use Illuminate\Http\Request;  
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -17,67 +18,49 @@ use App\User;
 use App\Setting;
 use Validator;
 use Hash;
-use Socialite;
 
-class MicrosoftAuthController extends Controller
+class MicrosoftAuthController extends BaseController
 {
-    public function redirectToProvider()
-    {
-        return Socialite::driver('microsoft')->stateless()->redirect();
-    }
+	use IssueTokenTrait;
+	private $client;
 
-    public function handleProviderCallback()
-    {
-        try {
-					$microsoftUser = Socialite::driver('microsoft')->stateless()->user();
-					$authUser = User::where('email', $microsoftUser->getEmail())->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
-					if(isset($authUser) && $authUser->status == 0)
-					{
-						return $this->sendError('Blocked User', 401);
+	public function __construct(){
+		$this->client = Client::find(2);
+	}
+
+	public function mslogin(Request $request)
+	{
+		$validator = Validator::make($request->all(), [
+			'client_id' => 'required',
+			'client_secret' => 'required',
+			'access_token' => 'required'
+		]);
+		if($validator->fails()) 
+		{
+			return $this->sendError('Invalid Input', 403);
+		}
+		else 
+		{
+			try {
+				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
+				{
+					$response = Http::withToken($request->access_token)->get('https://graph.microsoft.com/v1.0/me');
+					$microsoftUser = $response->json();
+					if ($response->failed()) {
+						return $this->sendError('Invalid access token', 401);
 					}
-					else
-					{
-						if(isset($authUser))
-						{
-							if($authUser->email_verified_at != NULL)
-							{
-								$request->request->add(['user' => $authUser->toArray()]);
-								Token::where('user_id', $authUser->id)->delete();
-								RefreshToken::whereNotIn('access_token_id',function($query) {
-										$query->select('id as access_token_id')->from('oauth_access_tokens');
-								})->delete();
-								$token = $user->createToken('authToken')->plainTextToken;
-								//return $this->issueToken($request, 'password');  
-							}
-							else
-							{
-								return $this->sendError('Verify your email', 402);
-							}
-						}
-						else
-						{
-							return $this->sendError('Invalid User login', 401);
-						} 
-					}
-        } catch (Exception $e) {
-					return $this->sendError('Authentication failed', 401);
-        }
+					//return $this->sendResponse($microsoftUser,'', 'array');
+					//$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
+				}
+				else
+				{
+					return $this->sendError('Invalid Client ID or Secret', 401);
+				}
+			}
+			catch(Exception $e) {
+				return $this->sendError('Forbidden', 403);
+			}
+		}
+	}
 
-				
-
-        // $user = User::updateOrCreate(
-        //     ['email' => $microsoftUser->getEmail()],
-        //     [
-				// 			'name' => $microsoftUser->getName(),
-				// 			'email' => $microsoftUser->getEmail(),
-				// 			'provider' => 'microsoft',
-				// 			'provider_id' => $microsoftUser->getId(),
-				// 			'avatar' => $microsoftUser->getAvatar(),
-        //     ]
-        // );
-
-        // $token = $user->createToken('authToken')->plainTextToken;
-
-        // return response()->json(['token' => $token, 'user' => $user]);
-    }
 }
