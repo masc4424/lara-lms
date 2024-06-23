@@ -43,11 +43,12 @@
       <div class="col-12">
         <ul class="nav nav-pills" role="tablist">
           <li class="nav-item" role="presentation">
-            <a class="nav-link" 
-              href="{{route('user.my_profile')}}" 
-              aria-selected="true">
-              <i class="tf-icons ti ti-users ti-xs me-1"></i>
-              {{ __('adminstaticword.Account') }}
+            <a class="nav-link active" 
+              href="javascript:void(0);" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
+              {{ __('adminstaticword.account_switch') }}
             </a>
           </li>
           <li class="nav-item" role="presentation">
@@ -59,15 +60,6 @@
               {{ __('adminstaticword.Security') }}
             </a>
           </li>
-          <li class="nav-item" role="presentation">
-            <a class="nav-link active" 
-              href="javascript:void(0);" 
-              aria-selected="true" 
-              tabindex="-1">
-              <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
-              {{ __('adminstaticword.account_switch') }}
-            </a>
-          </li>
         </ul>
       </div>
     </div>
@@ -76,10 +68,10 @@
         <div class="card mt-3">
           <div class="card-body">
             <div class="d-flex justify-content-between">
-              <h6 class="mt-2 mb-4">Choose an account</h6>
+              <h6 class="mt-2 mb-4">{{ __('adminstaticword.ChooseAccount') }}</h6>
               @if(Auth::user()->user_type == "c" || Auth::user()->suppot_user_type == "c")
               <div class="form-check">
-                <button name="default-radio-1" class="btn btn-primary switch_account me-1" type="button" value="" id="defaultRadio1" data-role="{{null}}" data-struct_id="{{null}}" data-group_id="{{null}}" >Back to Client</button>
+                <button name="default-radio-1" class="btn btn-primary switch_account me-1" type="button" value="" id="defaultRadio1" data-role="{{null}}" data-struct_id="{{null}}" data-group_id="{{null}}" >{{ __('adminstaticword.BackClient') }}</button>
               </div>
               @endif
             </div>
@@ -108,7 +100,7 @@
                             
                             <div class="text-muted mb-2 d-flex flex-wrap">
                               <span class="me-4"></span>
-                              <span class="me-3">My Role</span><br>
+                              <span class="me-3">{{ __('adminstaticword.My') }} {{ __('adminstaticword.Role') }}</span><br>
                               <?php $j = 0; $checked = ""; ?>
                               @foreach($account as $role)
                                 @if(($role['unique_role_name'] == Auth::user()->last_login_role) && $role['academic_struct_id'] == Auth::user()->last_login_auth_struct) 

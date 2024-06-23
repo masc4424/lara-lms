@@ -45,13 +45,39 @@ class CourseAnnouncementController extends Controller
   public function index(Request $request, $id)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_tran_announcements as ca')
+      /*$pages = DB::table('adm_tran_announcements as ca')
                       ->join('users as u','u.id','ca.created_by')
                       ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
                       ->where('ca.client_id', Auth::User()->client_id)
                       ->where('ca.course_id', $id)
                       ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
+                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");*/
+
+      $pages = DB::table('adm_tran_announcements as ca')
+                      ->join('users as u', 'u.id', '=', 'ca.created_by')
+                      ->leftJoin('adm_mst_section as s', 's.section_id', '=', 'ca.section_id')
+                      ->where('ca.client_id', Auth::user()->client_id)
+                      ->where('ca.course_id', $id)
+                      ->where(function ($query) {
+                          $query->where('ca.created_by', Auth::user()->id)
+                                ->orWhere(function ($subQuery) {
+                                    $subQuery->where('ca.created_by', '!=', Auth::user()->id)
+                                            ->where('u.user_type', 'op');
+                                });
+                      })
+                      ->select([
+                          'ca.announcements_id',
+                          'ca.course_id',
+                          'ca.name as title',
+                          'ca.description',
+                          'ca.is_active',
+                          's.name as section_name'
+                      ])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
+                      //->get();
+
+      
+      
       // if(isset($request->sortby) && $request->sortby) {
       //   if($request->sortby == 'id_desc') {
       //     $pages = $pages->orderBy('cp.course_page_id', 'desc');

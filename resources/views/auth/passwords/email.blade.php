@@ -17,7 +17,7 @@ $met = App\Setting::first();
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/icon" href="{{ asset('images/favicon/'.$gsetting->favicon) }}"> <!-- favicon-icon -->
+    <link rel="icon" type="image/icon" href="{{ asset('images/logo/'.$gsetting->favicon) }}"> <!-- favicon-icon -->
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

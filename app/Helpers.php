@@ -180,7 +180,7 @@
 
     }
 
-    function default_user_profile_image($short_name,$external_class = 'w-px-100 h-px-100 rounded')
+    function default_user_profile_image($short_name,$external_class = 'w-px-100 h-px-100 rounded', $id="showAvatar")
     {
         try
         {
@@ -189,7 +189,7 @@
             if(!empty($settings) && !empty($settings->user_profile_default_image))
             {
                 $img = AWS_PATH_SHOW . '/user_profile_default_image/' . $settings->user_profile_default_image;
-                $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="uploadedAvatar">';
+                $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
             }
             else
             {
@@ -199,7 +199,7 @@
 
                 $img = url('images/default/user.png');
 
-                $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="uploadedAvatar">';
+                $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
             }
             return $html;
         }catch(\Exception $e){

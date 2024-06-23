@@ -69,8 +69,11 @@ class CourseContentController extends Controller
           }
           
           $html .= '<div class="card accordion-item border">
-                        <h2 class="accordion-header d-flex align-items-center">
-                          <i class="ti ti-grip-vertical ti-sm ms-3"></i>
+                        <div class="accordion-header d-flex align-items-center">
+                          <i class="ti ti-grip-vertical ti-sm ms-2"></i>
+                          <div class="form-check ms-2">
+                            <input class="form-check-input content-checkbox" type="checkbox" name="multi_content_id[]" value="'.$content->course_structure_content_session_id.'" id="content_checkbox_'.$content->course_structure_content_session_id.'">
+                          </div>
                           <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" '.$target.'>
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
@@ -80,6 +83,11 @@ class CourseContentController extends Controller
             {
 
               $exam_status = getexaminationState($content->media_content);
+
+              if($exam_status)
+              {
+
+              
 
               //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
 
@@ -107,6 +115,7 @@ class CourseContentController extends Controller
                         $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
                 }
 
+                }
 
 
               
@@ -189,7 +198,7 @@ class CourseContentController extends Controller
 
                       $html .=  '</div>
                       </div>';
-            $html .= '</h2>
+            $html .= '</div>
             </div>';
           }
       }
@@ -199,64 +208,67 @@ class CourseContentController extends Controller
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
         $html = '';
         $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get('adm_tran_course_structure.*');
+        //dd($structures);
         foreach ($structures as $key => $structure) {
           $html .= '<div class="card accordion-item border">
-                      <h2 class="accordion-header d-flex align-items-center">
-                        <i class="ti ti-grip-vertical ti-sm ms-3"></i>
-                        <button
-                          type="button"
-                          class="accordion-button px-2 radio-course-structure collapsed"
-                          data-bs-toggle="collapse"
-                          data-bs-target="#collapse'.$structure->course_structure_id.'"
-                          aria-expanded="true" 
-                          data-id="courseStructure'.$structure->course_structure_id.'"
-                          data-course-id="'.$id.'"
-                          data-template-id="'.$structure->course_template_id.'" 
-                          data-struct-id="'.$structure->course_structure_id.'" 
-                          data-structure-name="'.$structure->title.'">
-                          '.$structure->title.'
-                        </button>';
-          if(!empty($child_template->course_template_id))
-          {
-            $html .= '<button
+                      <div class="accordion-header align-items-center d-flex justify-content-between">
+                        <div class="d-flex">
+                          <div class="align-content-center mb-1"><i class="ti ti-grip-vertical ti-sm ms-3"></i></div>
+                          <button
                             type="button"
-                            class="btn btn-label-primary btn-sm me-1 form-open w-20"
-                            data-action="'.route('course.content_structure',$id).'"
-                            data-template-id="'.$child_template->course_template_id.'" 
-                            data-parent-structure="'.$structure->course_structure_id.'" 
-                            data-parent-template-id="'.$parent_template->course_template_id.'"
-                            data-course-structure=""
-                            data-type=""
-                            data-title="'.__('adminstaticword.New').' '.$child_template->name.'">
-                            <i class="ti ti-plus me-1"></i>
-                            '.$child_template->name.'
-                          </button>';
-          }
-          else
-          {
-            $html .= '<button type="button"
-                        class="btn btn-label-primary btn-sm me-1 form-open"
-                        data-action="'.route('course.content_data',[$id,$structure->course_structure_id]).'"
-                        data-template-id="'.$parent_template->course_template_id.'" 
-                        data-parent-structure="'.$structure->course_structure_id.'" 
-                        data-parent-template-id="'.$parent_template->course_template_id.'"
-                        data-course-structure="'.$structure->course_structure_id.'"
-                        data-type="all"
-                        data-title="'.__('adminstaticword.New').' '.__('adminstaticword.Content').'">
-                        <i class="ti ti-plus me-1"></i>
-                        '.__('adminstaticword.Content').'
-                      </button>';
-          }
-
-          if($structure->is_active=='y')
-          {
-            $html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" data-id="'.$structure->course_structure_id.'" data-action="'.route('course.structure_change_status').'" data-inverse-status="n" data-parent-structure="'.$structure->course_structure_id.'" data-parent-template-id="'.$parent_template->course_template_id.'"><i class="ti ti-check"></i></button>';
-          }
-          else
-          {
-            $html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1 change-status" data-id="'.$structure->course_structure_id.'" data-action="'.route('course.structure_change_status').'" data-inverse-status="y" data-parent-structure="'.$structure->course_structure_id.'" data-parent-template-id="'.$parent_template->course_template_id.'"><i class="ti ti-ban"></i></button>';
-          }
-          $html .= '<div class="d-inline-block me-3">
+                            class="accordion-button fw-medium px-2 radio-course-structure collapsed"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapse'.$structure->course_structure_id.'"
+                            aria-expanded="true" 
+                            data-id="courseStructure'.$structure->course_structure_id.'"
+                            data-course-id="'.$id.'"
+                            data-template-id="'.$structure->course_template_id.'" 
+                            data-struct-id="'.$structure->course_structure_id.'" 
+                            data-structure-name="'.$structure->title.'">
+                            '.$structure->title.'
+                          </button>
+                          </div>
+                          <div class="d-flex">';
+                        if(!empty($child_template->course_template_id))
+                        {
+                          $html .= '<button
+                                          type="button"
+                                          class="btn btn-label-primary btn-sm me-1 form-open"
+                                          data-action="'.route('course.content_structure',$id).'"
+                                          data-template-id="'.$child_template->course_template_id.'" 
+                                          data-parent-structure="'.$structure->course_structure_id.'" 
+                                          data-parent-template-id="'.$parent_template->course_template_id.'"
+                                          data-course-structure=""
+                                          data-type=""
+                                          data-title="'.__('adminstaticword.New').' '.$child_template->name.'">
+                                          <i class="ti ti-plus me-1"></i>
+                                          '.$child_template->name.'
+                                        </button>';
+                        }
+                        else
+                        {
+                          $html .= '<button type="button"
+                                      class="btn btn-label-primary btn-sm me-1 form-open"
+                                      data-action="'.route('course.content_data',[$id,$structure->course_structure_id]).'"
+                                      data-template-id="'.$parent_template->course_template_id.'" 
+                                      data-parent-structure="'.$structure->course_structure_id.'" 
+                                      data-parent-template-id="'.$parent_template->course_template_id.'"
+                                      data-course-structure="'.$structure->course_structure_id.'"
+                                      data-type="all"
+                                      data-title="'.__('adminstaticword.New').' '.__('adminstaticword.Content').'">
+                                      <i class="ti ti-plus me-1"></i>
+                                      '.__('adminstaticword.Content').'
+                                    </button>';
+                        }
+                        if($structure->is_active=='y')
+                        {
+                          $html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" data-id="'.$structure->course_structure_id.'" data-action="'.route('course.structure_change_status').'" data-inverse-status="n" data-parent-structure="'.$structure->course_structure_id.'" data-parent-template-id="'.$parent_template->course_template_id.'"><i class="ti ti-check"></i></button>';
+                        }
+                        else
+                        {
+                          $html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1 change-status" data-id="'.$structure->course_structure_id.'" data-action="'.route('course.structure_change_status').'" data-inverse-status="y" data-parent-structure="'.$structure->course_structure_id.'" data-parent-template-id="'.$parent_template->course_template_id.'"><i class="ti ti-ban"></i></button>';
+                        }
+          $html .= '<div class="d-inline-block align-content-center me-3">
                       <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">
                         <a href="javascript:void(0);" 
@@ -278,7 +290,7 @@ class CourseContentController extends Controller
                       </div>
                     </div>';
           
-          $html .= '</h2>
+          $html .= '</div></div>
             <div id="collapse'.$structure->course_structure_id.'" class="accordion-collapse collapse">
               <div class="accordion-body">
                 <div class="accordion mt-3 '.(empty($child_template->course_template_id) ? 'accordion-without-arrow' : '') .'" id="courseStructure'.$structure->course_structure_id.'"></div>
@@ -287,6 +299,8 @@ class CourseContentController extends Controller
           </div>';
         }
       }
+
+      
       return \Response::json(['html'=>$html]);
     } else {
       $this->data['row'] = Course::find($id);
@@ -300,6 +314,7 @@ class CourseContentController extends Controller
       }
       $this->data['templates'] = $templates->get();
       $this->data['custom_js'] = 'course_contents.js';
+      //dd($this->data);
       $this->data['tab_content'] = view(view_admin.'.course.tabs.contents', $this->data)->render();
       return view(view_admin.'.course.form', $this->data);
     }
@@ -543,11 +558,14 @@ class CourseContentController extends Controller
                                                     [
                                                       'adm_tran_course_structure_content_session.course_structure_content_session_id',
                                                       'adm_tran_course_structure_content_session.course_structure_id',
+                                                      'adm_tran_course_structure_content_session.is_recent',
                                                       'adm_tran_course_content.media_type_id',
                                                       'adm_tran_course_content.media_title',
                                                       'adm_mst_media_type.icon'
                                                     ]);
-    $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
+
+    $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy_copy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
+
     return \Response::json(['html'=>$structure_hierarchy]);
   }
 
@@ -558,10 +576,23 @@ class CourseContentController extends Controller
         'content_id' => 'required|array|min:1',
       ]);
       if($validator->fails()) {
-        return back()->withErrors($validator)->withInput();
+        if($request->ajax()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+          return back()->withErrors($validator)->withInput();
+        }
       }
       DB::beginTransaction();
       try {
+        CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('is_recent','1')->update(['is_recent' => NULL]);
+        $temp_course_structure_content_session_id = DB::table('adm_tran_course_structure_content_session AS cscs')
+                                                            ->join('adm_trn_temp_copy_content as temp_cc', 'temp_cc.course_structure_content_session_id', '=', 'cscs.course_structure_content_session_id')
+                                                            ->where('temp_cc.user_id', Auth::user()->id)
+                                                            ->where('temp_cc.action', 'm')
+                                                            ->pluck('cscs.course_structure_content_session_id');
+        if(!empty($temp_course_structure_content_session_id)) {
+          CourseStructureContentSessionModel::whereIn('course_structure_content_session_id', $temp_course_structure_content_session_id)->delete();
+        }
         $temp_copy_content = DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id);
         if($temp_copy_content->exists()) {
           DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id)->delete();
@@ -572,12 +603,17 @@ class CourseContentController extends Controller
           $input_data[] = [
             'course_structure_content_session_id' => $content_id,
             'user_id' => Auth::User()->id,
+            'action'  => 'c',
             'created_by' => Auth::User()->id
           ];
         }
         DB::table('adm_trn_temp_copy_content')->insert($input_data);
         DB::commit();
-        return redirect()->route('course.copy_content');
+        if($request->ajax()) {
+          return \Response::json(['success'=> true, 'redirect_url' => route('course.copy_content')]);
+        } else {
+          return redirect()->route('course.copy_content');
+        }
       } catch(Exception $e) {
         DB::rollback(); 
         return back();
@@ -586,7 +622,7 @@ class CourseContentController extends Controller
       $this->data['contents'] = DB::table('adm_tran_course_structure_content_session as cscs')
                                   ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                   ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
-                                  ->selectRaw("GROUP_CONCAT(distinct(cc.media_title) SEPARATOR  ',') as media_title")
+                                  ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
                                   ->first();
       $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
@@ -597,9 +633,10 @@ class CourseContentController extends Controller
                         ->where('courses.client_id', '=' , Auth::User()->client_id)
                         ->where('adm_trn_term.is_active','y')
                         ->select(['courses.id', 'course_code', 'title'])
+                        ->groupBy('courses.id')
                         ->get();
       $this->data['title'] = 'Copy Content';
-      $this->data['action'] = 'move';
+      $this->data['action'] = 'copy';
       return view(view_admin.'.course.copy_move_content', $this->data);
     }
   }
@@ -611,10 +648,23 @@ class CourseContentController extends Controller
         'content_id' => 'required|array|min:1',
       ]);
       if($validator->fails()) {
-        return back()->withErrors($validator)->withInput();
+        if($request->ajax()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+          return back()->withErrors($validator)->withInput();
+        }
       }
       DB::beginTransaction();
       try {
+        CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('is_recent','1')->update(['is_recent' => NULL]);
+        $temp_course_structure_content_session_id = DB::table('adm_tran_course_structure_content_session AS cscs')
+                                                            ->join('adm_trn_temp_copy_content as temp_cc', 'temp_cc.course_structure_content_session_id', '=', 'cscs.course_structure_content_session_id')
+                                                            ->where('temp_cc.user_id', Auth::user()->id)
+                                                            ->where('temp_cc.action', 'm')
+                                                            ->pluck('cscs.course_structure_content_session_id');
+        if(!empty($temp_course_structure_content_session_id)) {
+          CourseStructureContentSessionModel::whereIn('course_structure_content_session_id', $temp_course_structure_content_session_id)->delete();
+        }
         $temp_copy_content = DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id);
         if($temp_copy_content->exists()) {
           DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id)->delete();
@@ -625,12 +675,17 @@ class CourseContentController extends Controller
           $input_data[] = [
             'course_structure_content_session_id' => $content_id,
             'user_id' => Auth::User()->id,
+            'action'  => 'm',
             'created_by' => Auth::User()->id
           ];
         }
         DB::table('adm_trn_temp_copy_content')->insert($input_data);
         DB::commit();
-        return redirect()->route('course.move_content');
+        if($request->ajax()) {
+          return \Response::json(['success'=> true, 'redirect_url' => route('course.move_content')]);
+        } else {
+          return redirect()->route('course.move_content');
+        }
       } catch(Exception $e) {
         DB::rollback(); 
         return back();
@@ -639,7 +694,7 @@ class CourseContentController extends Controller
       $this->data['contents'] = DB::table('adm_tran_course_structure_content_session as cscs')
                                   ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                   ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
-                                  ->selectRaw("GROUP_CONCAT(distinct(cc.media_title) SEPARATOR  ',') as media_title")
+                                  ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
                                   ->first();
       $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
@@ -650,6 +705,7 @@ class CourseContentController extends Controller
                         ->where('courses.client_id', '=' , Auth::User()->client_id)
                         ->where('adm_trn_term.is_active','y')
                         ->select(['courses.id', 'course_code', 'title'])
+                        ->groupBy('courses.id')
                         ->get();
       $this->data['title'] = 'Move Content';
       $this->data['action'] = 'move';
@@ -673,20 +729,22 @@ class CourseContentController extends Controller
             $contents = DB::table('adm_tran_course_structure_content_session as cscs')
                                 ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                 ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
-                                ->selectRaw("GROUP_CONCAT(distinct(cc.media_title) SEPARATOR  ',') as media_title")
+                                ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
                                 ->first();
             DB::statement("INSERT INTO adm_tran_course_structure_content_session(
                             course_structure_id,
                             course_content_id,
                             term_id,
                             is_active,
+                            is_recent,
                             created_by
                           )
                           SELECT
                             ".$course_structure_id." AS course_structure_id,
                             cscs.course_content_id,
                             cscs.term_id,
-                            cscs.is_active,
+                            'n' as is_active,
+                            '1' as is_recent,
                             ".Auth::user()->id." AS created_by
                           FROM
                             adm_tran_course_structure_content_session AS cscs
@@ -694,16 +752,40 @@ class CourseContentController extends Controller
                           WHERE temp_cc.user_id = ".Auth::user()->id);
             DB::commit();
             if($request->action=='move') {
-              $temp_course_structure_content_session_id = DB::table('adm_tran_course_structure_content_session AS cscs')
-                                                            ->join('adm_trn_temp_copy_content as temp_cc', 'temp_cc.course_structure_content_session_id', '=', 'cscs.course_structure_content_session_id')
-                                                            ->where('temp_cc.user_id', Auth::user()->id)
-                                                            ->pluck('cscs.course_structure_content_session_id');
-              CourseStructureContentSessionModel::whereIn('course_structure_content_session_id', $temp_course_structure_content_session_id)->delete();
-
               return \Response::json(['status' => 'true', 'success'=> trans('flash.Moved',['module'=>__('adminstaticword.Content')]), 'success_details'=> trans('flash.MovedSuccessfully',['title'=>$contents->media_title])]);
             } else {
               return \Response::json(['status' => 'true', 'success'=> trans('flash.Copied',['module'=>__('adminstaticword.Content')]), 'success_details'=> trans('flash.CopiedSuccessfully',['title'=>$contents->media_title])]);
             }
+        }   
+        catch(Exception $e) {   
+            DB::rollback(); 
+            return back();
+        }
+      }
+    }
+  }
+
+  public function undo_content(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+        'action' => 'required',
+        'course_structure_id' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $course_structure_id = $request->course_structure_id;
+            $contents = DB::table('adm_tran_course_structure_content_session as cscs')
+                                ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
+                                ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
+                                ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
+                                ->first();
+            CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('course_structure_id', $course_structure_id)->where('is_recent','1')->delete();
+            DB::commit();
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Content')]), 'success_details'=> trans('flash.Deleted',['title'=>$contents->media_title])]);
         }   
         catch(Exception $e) {   
             DB::rollback(); 

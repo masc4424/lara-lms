@@ -34,7 +34,7 @@
             <div class="col-md-6">
               <div class="row m-2">
                 <div class="col-md-6">
-                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Program" style="width:100%">
+                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Program" style="width:100%">
                     <option value="">Select Program</option>
                     @foreach($program_list as $key=>$value)
                     <option value="{{$value->program_id}}" {{request()->program_id == $value->program_id ? 'selected' : ''}}>{{$value->name}}</option>
@@ -44,7 +44,7 @@
                 </div>
 
                 <div class="col-md-6">
-                  <select id="term_id" name="term_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Term" style="width:100%">
+                  <select id="term_id" name="term_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
                     <option value="">Select Term</option>
 
                     @foreach($term_list as $key=>$value)
@@ -64,7 +64,7 @@
 
                   
                 <div class="col-md-6">
-                  <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course" style="width:100%">
+                  <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Course" style="width:100%">
                     <option value="">Select Course</option>
 
                     @foreach($course_list as $key=>$value)
@@ -76,7 +76,7 @@
 
 
                 <div class="col-md-6">
-                  <select id="schedule_type" name="schedule_type" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Type" style="width:100%">
+                  <select id="schedule_type" name="schedule_type" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Type" style="width:100%">
                     <option value="">Schedule Type</option>
                     <option value="npt" {{request()->schedule_type == 'npt' ? 'selected' : ''}} >Time Doesn't Pause</option>
                     <option value="pt" {{request()->schedule_type == 'pt' ? 'selected' : ''}} >Time cant be Paused</option>
@@ -94,7 +94,7 @@
 
 
                 <div class="col-md-6">
-                  <select id="exam_template_type" name="exam_template_type" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Exam Type" style="width:100%">
+                  <select id="exam_template_type" name="exam_template_type" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Exam Type" style="width:100%">
                     <option value="">Exam Type</option>
                     <option value="ns" {{request()->exam_template_type == 'ns' ? 'selected' : ''}} >Non-Sectional</option>
                     <option value="snt" {{request()->exam_template_type == 'snt' ? 'selected' : ''}} >Sectional whith No Time Limit</option>

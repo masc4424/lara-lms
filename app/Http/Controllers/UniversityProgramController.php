@@ -76,8 +76,18 @@ class UniversityProgramController extends Controller
                               <div class="dropdown-divider"></div>';
                               }
 
-                              $btn.= '<a href="'.route('universityprogram.assignStudent',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.assignStudent',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'">Assign Student</a>
-                              <div class="dropdown-divider"></div>';
+                              // $btn.= '<a href="'.route('universityprogram.assignStudent',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.assignStudent',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'">Assign Student</a>
+                              // <div class="dropdown-divider"></div>';
+
+                              
+                              if(permissionCheck(['student_enroll','All Permission'])) {
+                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                              }
+
+                              if(permissionCheck(['student_enroll','All Permission'])) {
+                                $btn.= '<div class="dropdown-divider"></div>';
+                              }
+
 
                               $btn.= '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Course').'">Edit Course</a>
                               <div class="dropdown-divider"></div>';
