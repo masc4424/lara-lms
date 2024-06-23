@@ -1553,6 +1553,55 @@ class CourseController extends Controller
     $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
     
 
+    if($request->isMethod('post')) 
+    {
+
+      //dd($request->input());
+      $rule  =  array(
+        'import_type' => 'required',
+        'university_program_id' => 'required',
+        'course_id' => 'required',
+      );
+
+      $is_copy_quize_assessment = $request->input('formValidationCheckbox')=='no' ? 'y':'n';
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        if($request->ajax()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+          return back()->withErrors($validator)->withInput();
+        }
+      } 
+      else {
+        DB::beginTransaction();
+        try {
+
+          
+          
+          if($request->input('import_type')=='Import a course')
+          {
+            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'")');
+          }
+          else
+          {
+            $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'")');
+          }
+         
+
+          DB::commit();
+          
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Import & Export')]));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>'Import & Export']));
+          return back();
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    }
+
+
     $this->data['title'] = __('adminstaticword.Settings');
     $this->data['custom_js'] = 'settings_course_import_export.js';
     $this->data['tab_content'] = view(view_admin.'.course.tabs.course_import_export', $this->data)->render();
