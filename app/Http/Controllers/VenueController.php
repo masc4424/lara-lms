@@ -84,6 +84,8 @@ class VenueController extends Controller
           'venue_name' => 'required',
           'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
           'total_capacity' => 'required|numeric|digits_between:1,6',
+          'phone' => 'required|regex:/^[0-9]{10}$/',
+          'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
         ];
         $validator = Validator::make($request->all(),$data, [
           'pin.required' => 'The pin code is required.',
@@ -177,11 +179,6 @@ class VenueController extends Controller
     if($request->isMethod('post')) {
       $data = [
         'venue_name' => 'required',
-<<<<<<< HEAD
-        'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
-    ];
-    $validator = Validator::make($request->all(), $data, []);
-=======
         'total_capacity' => 'required|numeric|digits_between:1,6'
       ];
       $validator = Validator::make($request->all(), $data, []);
@@ -189,12 +186,26 @@ class VenueController extends Controller
     if ($validator->fails()) {
         return back()->withErrors($validator)->withInput();
     }
->>>>>>> moupriya-bug-fix-admin-595
         //dd($id);
+
         $adm_tran_venue = VenueModel::where('venue_id', $id)->first();
      
         DB::beginTransaction();
         try {
+
+          $data = [
+            'venue_name' => 'required',
+            'phone' => 'required|regex:/^[0-9]{10}$/',
+            'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
+            
+          ];
+
+          $validator = Validator::make($request->all(), $data, []);
+
+          if($validator->fails()) {
+              return back()->withErrors($validator)->withInput();
+          }
+
           $input = $request->all();
           $insertData['name'] = $request->venue_name;
           $insertData['code'] = $request->code;

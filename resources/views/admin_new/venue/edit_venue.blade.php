@@ -125,7 +125,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Phone') }} <span class="text-danger">*</span></label>
-                <input type="text" id="phone" class="form-control" placeholder="{{ __('adminstaticword.Phone') }}" name="phone"
+                <input type="text" id="phone" class="form-control" placeholder="{{ __('adminstaticword.Phone') }}" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 10)" maxlength="10" name="phone"
 
                 @if(!empty($row->phone)) value="{{$row->phone}}" @else value="{{old('phone')}}" @endif
                  required />
@@ -134,7 +134,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Phone') }}</label>
-                <input type="text" id="altenative_phone" class="form-control" placeholder="{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Phone') }}" name="altenative_phone"
+                <input type="text" id="altenative_phone" class="form-control" placeholder="{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Phone') }}" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 10)" maxlength="10" name="altenative_phone"
                 @if(!empty($row->altenative_phone)) value="{{$row->altenative_phone}}" @else value="{{old('altenative_phone')}}" @endif
                  />
               </div>
