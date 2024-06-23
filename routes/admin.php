@@ -578,6 +578,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         });
 
+        Route::prefix('assign_hod')->group(function (){
+            Route::get('/','ScheduleExamSetupController@assign_hod')->name('assign_hod');
+            Route::any('/allocatedpaperofhod', 'ScheduleExamSetupController@allocatedpaperofhod')->name('assign_hod.allocatedpaperofhod');
+
+            Route::any('/unallocatedpaperofhod', 'ScheduleExamSetupController@unallocatedpaperofhod')->name('assign_hod.unallocatedpaperofhod');
+        });
+
         Route::prefix('schedule-exam-setup-attendance')->group(function (){
             Route::get('/','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.attendance');
 

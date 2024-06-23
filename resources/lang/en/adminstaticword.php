@@ -1372,6 +1372,7 @@ return [
     'nofile' => 'No File Uploaded',
     'elective' => 'Elective',
     'Export_to' => 'Export to',
-    'Cover' => 'Cover'
+    'Cover' => 'Cover',
+    'HOD' => 'HOD'
 
 ];

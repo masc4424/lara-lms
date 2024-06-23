@@ -56,6 +56,7 @@ use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\ClientRoleModel;
 use App\RoleModel;
+use App\Models\ShedulePaperAllotHodModel;
 
 
 
@@ -4254,6 +4255,319 @@ class ScheduleExamSetupController extends Controller
 
   }
 
+  public function assign_hod(Request $request)
+  {
+      if($request->ajax())
+      {
+        try
+        {
+          sleep(1);
+          
+            $result = DB::table('adm_tran_examination_schedule_details as esd')
+                    ->join('adm_tran_examination_schedule_application as esa', 'esd.examination_schedule_id', '=', 'esa.examination_schedule_id')
+                    ->join('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
+                        $join->on('esac.courses_id', '=', 'esd.courses_id')
+                            ->on('esa.examination_schedule_application_id', '=', 'esac.examination_schedule_application_id');
+                    })
+                    ->select('esa.*')
+                    ->where('esd.examination_schedule_details_id', '=', 1)
+                    ->get();
+            return DataTables::of($result)
+            ->addIndexColumn()
+            ->addColumn('action', function($row){
+              $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                          <a href="'.route('student_venue.assign_student',$row->examination_schedule_application_id).'" class="dropdown-item change-status" data-action=>'."Assign Student".'</a>
+
+                          <div class="dropdown-divider"></div>
+
+                         <a href="'.route('student_venue.view_assign_student_details',$row->examination_schedule_application_id).'" class="dropdown-item change-status">'."View Details".'</a>
+
+                          
+
+                        </div>
+                      </div>';
+            //  $btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }
+      } 
+      else
+      {
+
+
+        $results = DB::table('users')
+        ->select('users.*')
+        ->join('model_has_roles as mhr', 'mhr.model_id', '=', 'users.id')
+        ->join('roles as r', 'r.id', '=', 'mhr.role_id')
+        ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+        ->where('users.is_deleted', 'n')
+        ->where('users.client_id', Auth::User()->client_id)
+        ->where('users.user_type', '!=', 'c')
+        ->where(function ($query) {
+            $query->where('cr.role_name', 'HOD')
+                  ->orWhere('cr.role_name', 'hod');
+        })
+        ->groupBy('users.id')
+        ->orderBy('users.fname', 'ASC')
+        ->get();
+
+        $this->data['client_result'] = $results;
+
+  
+
+
+        $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.HOD');
+        
+        return view(view_admin.'.assign_hod.assign_hod_form', $this->data);
+      }
+  }
+
+  public function allocatedpaperofhod(Request $request)
+  {
+
+   
+    if ($request->ajax()) {
+      try
+      {
+     /*   $examination_schedule_id = $request->es;
+        $examination_schedule_details_id =  $request->esd;
+        $examination_schedule_venue_id =  $request->esv;  
+        $result = DB::table('adm_tran_examination_schedule_application as esa')
+                    ->join('adm_tran_examination_schedule_applicnt_course as esac','esa.examination_schedule_application_id','esac.examination_schedule_application_id')
+                    ->join('adm_tran_exam_schedule_student as ess', function($join) {
+                      $join->on('esa.examination_schedule_id', '=', 'ess.examination_schedule_id');
+                      $join->on('esa.registration_no', '=', 'ess.registration_no');
+                    })
+                    ->join('adm_tran_examination_schedule_details as esd', function($join) use($examination_schedule_details_id) {
+                      $join->on('esd.courses_id', '=', 'esac.courses_id');
+                      $join->where('esd.examination_schedule_details_id', '=', $examination_schedule_details_id);
+                    })
+                    ->leftJoin('adm_mst_venue_selection as vs', function($join) {
+                      $join->on('vs.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id');
+                      $join->on('vs.registration_no', '=', 'esa.registration_no');
+                    })
+                    ->where('esa.examination_schedule_id','=', $examination_schedule_id)
+                    ->whereNotNull('vs.venue_selection_id')
+                    ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']); */
+
+        $result = DB::table('adm_tran_examination_schedule as es')
+        ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
+        ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
+            $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                 ->where('spah.user_id', '=', $request->hod_user_id);
+        })
+        ->whereNull('spah.shedule_paper_allot_hod_id')
+        ->get();
+
+        return DataTables::of($result)
+        ->addIndexColumn()
+        ->make(true);
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    }
+
+    if($request->isMethod('post')) {
+      //dd($request);
+
+      $rule  =  array(
+        'hod_user_id_remove' => 'required',
+        'examination_schedule_details_id'=>'required||array'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      } else {
+        DB::beginTransaction();
+        try {
+
+          $rand_number = rand();
+
+
+          //dd($request->input());
+
+          $student_array = $request->input('examination_schedule_details_id');
+          $hod_user_id_remove = $request->input('hod_user_id_remove');
+
+          foreach($student_array as $key=>$val)
+          {
+            $input = array(
+            /*  'examination_schedule_details_id' =>  $request->input('examination_schedule_details_id_remove'),
+              'exam_schedule_venue_id' => $request->input('examination_schedule_venue_remove'),
+              'examination_schedule_applicnt_course_id' => $user_id,
+              'transaction_id'=>$rand_number,
+              'is_auto_add_other_unallocated_paper'=>$request->input('is_same_value_op') == 'on' ? 'y':'n',
+              'oparation_value'=>'r',
+              'client_id' => Auth::User()->client_id,
+              'created_by' => Auth::User()->id */
+
+              'examination_schedule_details_id' =>  $val,
+              'user_id' => $hod_user_id_remove,
+              'client_id' => Auth::User()->client_id,
+              'created_by' => Auth::User()->id
+            );
+
+            //dd($input);
+
+            $data = ShedulePaperAllotHodModel::create($input);
+            $data->save();
+          }
+          DB::commit();
+
+         // dd(123);
+
+         //$createExamSheduleDetails = DB::select('call sp_venu_selection('.$rand_number.')');
+
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Paper')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Paper')]));
+          return redirect()->route('assign_hod');
+
+
+        }
+        catch(Exception $e) {
+
+          dd($e);
+          DB::rollback(); 
+          return back();
+        }
+      }
+
+
+
+    }
+
+
+  }
+  public function unallocatedpaperofhod(Request $request)
+  {
+
+   
+    if ($request->ajax()) {
+      try
+      {
+        // $examination_schedule_id = $request->es;
+        // $examination_schedule_details_id =  $request->esd;
+        // $examination_schedule_venue_id =  $request->esv;  
+        // $result = DB::table('adm_tran_examination_schedule_application as esa')
+        //             ->join('adm_tran_examination_schedule_applicnt_course as esac','esa.examination_schedule_application_id','esac.examination_schedule_application_id')
+        //             ->join('adm_tran_exam_schedule_student as ess', function($join) {
+        //               $join->on('esa.examination_schedule_id', '=', 'ess.examination_schedule_id');
+        //               $join->on('esa.registration_no', '=', 'ess.registration_no');
+        //             })
+        //             ->join('adm_tran_examination_schedule_details as esd', function($join) use($examination_schedule_details_id) {
+        //               $join->on('esd.courses_id', '=', 'esac.courses_id');
+        //               $join->where('esd.examination_schedule_details_id', '=', $examination_schedule_details_id);
+        //             })
+        //             ->leftJoin('adm_mst_venue_selection as vs', function($join) {
+        //               $join->on('vs.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id');
+        //               $join->on('vs.registration_no', '=', 'esa.registration_no');
+        //             })
+        //             ->where('esa.examination_schedule_id','=', $examination_schedule_id)
+        //             ->whereNotNull('vs.venue_selection_id')
+        //             ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']);
+
+        //dd($request);
+        $result = DB::table('adm_tran_examination_schedule as es')
+        ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
+        ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
+            $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+            ->where('spah.user_id', '=', $request->hod_user_id);
+        })
+        ->whereNotNull('spah.shedule_paper_allot_hod_id')
+        ->get();
+
+        return DataTables::of($result)
+        ->addIndexColumn()
+        ->make(true);
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    }
+
+    if($request->isMethod('post')) {
+      
+
+      $rule  =  array(
+        'hod_user_id_add' => 'required',
+        'examination_schedule_details_id'=>'required||array'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      } else {
+        DB::beginTransaction();
+        try {
+
+          $rand_number = rand();
+
+
+          //dd($request->input());
+
+          $student_array = $request->input('examination_schedule_details_id');
+          $hod_user_id_remove = $request->input('hod_user_id_remove');
+
+          foreach($student_array as $key=>$val)
+          {
+            /*
+            $input = array(
+             
+              'examination_schedule_details_id' =>  $val,
+              'user_id' => $hod_user_id_remove,
+              'client_id' => Auth::User()->client_id,
+              'created_by' => Auth::User()->id
+            );
+
+            //dd($input);
+
+            $data = VenueSelectionTempModel::create($input);
+            $data->save(); */
+
+            DB::table('shedule_paper_allot_hod')->where('examination_schedule_details_id', $val)->delete();
+
+          }
+          DB::commit();
+
+         // dd(123);
+
+         //$createExamSheduleDetails = DB::select('call sp_venu_selection('.$rand_number.')');
+
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Paper')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Paper')]));
+          return redirect()->route('assign_hod');
+
+
+        }
+        catch(Exception $e) {
+
+          dd($e);
+          DB::rollback(); 
+          return back();
+        }
+      }
+
+
+
+    }
+
+
+  }
 
 }
-
