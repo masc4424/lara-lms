@@ -142,7 +142,7 @@
               </div>
               <div class="col-12">
               <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-                  Save
+                  Remove
               </button>
               <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
               </div>
@@ -184,7 +184,7 @@
 
               <div class="col-12">
                 <button id="unallocate_remove_button" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-                  Remove
+                  Assigned
                 </button>
                 <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
               </div>

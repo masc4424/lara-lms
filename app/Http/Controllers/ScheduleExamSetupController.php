@@ -4263,15 +4263,16 @@ class ScheduleExamSetupController extends Controller
         {
           sleep(1);
           
-            $result = DB::table('adm_tran_examination_schedule_details as esd')
-                    ->join('adm_tran_examination_schedule_application as esa', 'esd.examination_schedule_id', '=', 'esa.examination_schedule_id')
-                    ->join('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
-                        $join->on('esac.courses_id', '=', 'esd.courses_id')
-                            ->on('esa.examination_schedule_application_id', '=', 'esac.examination_schedule_application_id');
-                    })
-                    ->select('esa.*')
-                    ->where('esd.examination_schedule_details_id', '=', 1)
-                    ->get();
+            $result = DB::table('adm_tran_examination_schedule as es')
+        ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
+        ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
+            $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                 ->where('spah.user_id', '=', $request->hod_user_id);
+        })
+        ->whereNull('spah.shedule_paper_allot_hod_id')
+        ->get();
             return DataTables::of($result)
             ->addIndexColumn()
             ->addColumn('action', function($row){
