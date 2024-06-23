@@ -1071,6 +1071,13 @@ class CourseController extends Controller
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
+                      ->where(function ($query) {
+                          $query->where('cp.created_by', Auth::user()->id)
+                                ->orWhere(function ($subQuery) {
+                                    $subQuery->where('cp.created_by', '!=', Auth::user()->id)
+                                            ->where('u.user_type', 'op');
+                                });
+                      })
                       ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
       if(isset($request->sortby) && $request->sortby) {
