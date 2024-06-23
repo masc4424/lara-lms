@@ -1,7 +1,7 @@
 @extends(view_student.'/layouts.master')
 @section('parent_url', route('examenrolment.show'))
-@section('parent_title', __('adminstaticword.Examination_ENROLMENT'))
-@section('title', __('adminstaticword.New').' '. __('adminstaticword.Examination_ENROLMENT'))
+@section('parent_title', __('adminstaticword.Examination_Enrollment'))
+@section('title', __('adminstaticword.New').' '. __('adminstaticword.Examination_Enrollment'))
 @section('stylesheets')
 <style>
 .btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
@@ -27,7 +27,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{__('adminstaticword.New')}} {{__('adminstaticword.Examination_ENROLMENT')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.New')}} {{__('adminstaticword.Examination_Enrollment')}}</h5>
     </div>
   </div>
 </div>
