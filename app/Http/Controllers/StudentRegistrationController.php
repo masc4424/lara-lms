@@ -264,22 +264,25 @@ class StudentRegistrationController extends Controller
                                     ->first();
             //dd($student_program_data);
             
+            if(isset($student_registration_data['program_id'][$key]) && !empty($student_registration_data['program_id'][$key])){
 
-            $insert_data['university_program_id'] = $student_program_data->university_program_id;
-            $insert_data['program_id'] = $student_registration_data['program_id'][$key]; // Semester ID
-            $insert_data['term_id'] = $student_program_data->term_id;
-            $insert_data['user_id'] = $student_program_data->user_id;
-            $insert_data['academic_struct_id'] = $student_program_data->academic_struct_id;
-            $insert_data['roll_no'] = $student_program_data->roll_no;
-            $insert_data['client_id'] = $student_program_data->client_id;
-            $insert_data['created_at'] = date('Y-m-d H:i:s');
-            $insert_data['created_by'] = Auth::user()->id;
+              $insert_data['university_program_id'] = $student_program_data->university_program_id;
+              $insert_data['program_id'] = $student_registration_data['program_id'][$key]; // Semester ID
+              $insert_data['term_id'] = $student_program_data->term_id;
+              $insert_data['user_id'] = $student_program_data->user_id;
+              $insert_data['academic_struct_id'] = $student_program_data->academic_struct_id;
+              $insert_data['roll_no'] = $student_program_data->roll_no;
+              $insert_data['client_id'] = $student_program_data->client_id;
+              $insert_data['created_at'] = date('Y-m-d H:i:s');
+              $insert_data['created_by'] = Auth::user()->id;
 
-            $promoted = ProgramStudentModel::insert($insert_data);
+              $promoted = ProgramStudentModel::insert($insert_data);
 
-            if($promoted){
-              TempStudentRegistrationModel::where('temp_student_registration_id', $value)->delete();
-              ProgramStudentModel::where('program_student_id', $student_program_data->program_student_id)->update(['is_active' => 'n']);
+              if($promoted){
+                TempStudentRegistrationModel::where('temp_student_registration_id', $value)->delete();
+                ProgramStudentModel::where('program_student_id', $student_program_data->program_student_id)->update(['is_active' => 'n']);
+              }
+
             }
 
           }
