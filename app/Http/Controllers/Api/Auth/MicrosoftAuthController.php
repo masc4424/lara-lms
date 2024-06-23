@@ -48,9 +48,42 @@ class MicrosoftAuthController extends BaseController
 					$microsoftUser = $response->json();
 					if ($response->failed()) {
 						return $this->sendError('Invalid access token', 401);
+					} else {
+						$authUser = User::where('email', $microsoftUser['mail'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
+						if(isset($authUser) && $authUser->status == 0)
+						{
+							return $this->sendError('Blocked User', 401);
+						}
+						else
+						{
+							if(isset($authUser))
+							{
+								if($authUser->email_verified_at != NULL)
+								{
+									$request->request->add(['user' => $authUser->toArray()]);
+									Token::where('user_id', $authUser->id)->delete();
+									RefreshToken::whereNotIn('access_token_id',function($query) {
+											$query->select('id as access_token_id')->from('oauth_access_tokens');
+									})->delete();
+									$access_token = $authUser->createToken('API Token')->accessToken;
+									$this->data = [
+										'token_type' => 'Bearer',
+										'expires_in' => '864000',
+										'access_token' => $access_token
+									];
+									return $this->sendResponse($this->data,'', 'array'); 
+								}
+								else
+								{
+									return $this->sendError('Verify your email', 402);
+								}
+							}
+							else
+							{
+								return $this->sendError('Invalid User login', 401);
+							} 
+						}
 					}
-					//return $this->sendResponse($microsoftUser,'', 'array');
-					//$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
 				}
 				else
 				{
