@@ -494,8 +494,10 @@ class CourseMasterController extends Controller
     return back()->with('delete','You cannot delete course');
   } 
 
-  public function autoStudentCourseAssign($module = null, $id = null){
+  public function autoStudentCourseAssign($module = null, $id = null, $course_id = null, $term_id = null){
     $param['id'] = $id;
+    $param['course_id'] = $course_id;
+    $param['term_id'] = $term_id;
     $result = Course::autoStudentCourseAssign($module, $param);
     if($module == "student"){
       if($result){
@@ -523,6 +525,26 @@ class CourseMasterController extends Controller
       } else {
         Session::flash('error',"Course has not been Assigned Successfully");
         return redirect()->route('universityprogram.index');
+      }
+    }
+
+    else if($module == "program_term"){
+      if($result){
+        Session::flash('success',"Course Assigned Successfully");
+        return redirect()->back();
+      } else {
+        Session::flash('error',"Course has not been Assigned Successfully");
+        return redirect()->back();
+      }
+    }
+
+    else if($module == "program_term_course"){
+      if($result){
+        Session::flash('success',"Course Assigned Successfully");
+        return redirect()->back();
+      } else {
+        Session::flash('error',"Course has not been Assigned Successfully");
+        return redirect()->back();
       }
     }
 

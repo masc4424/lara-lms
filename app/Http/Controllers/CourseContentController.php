@@ -84,6 +84,11 @@ class CourseContentController extends Controller
 
               $exam_status = getexaminationState($content->media_content);
 
+              if($exam_status)
+              {
+
+              
+
               //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
 
                 if($exam_status->exam_scheduled_status == 'yet_to_start'){
@@ -110,6 +115,7 @@ class CourseContentController extends Controller
                         $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
                 }
 
+                }
 
 
               
@@ -202,6 +208,7 @@ class CourseContentController extends Controller
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
         $html = '';
         $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get('adm_tran_course_structure.*');
+        //dd($structures);
         foreach ($structures as $key => $structure) {
           $html .= '<div class="card accordion-item border">
                       <div class="accordion-header align-items-center d-flex justify-content-between">
@@ -292,6 +299,8 @@ class CourseContentController extends Controller
           </div>';
         }
       }
+
+      
       return \Response::json(['html'=>$html]);
     } else {
       $this->data['row'] = Course::find($id);
@@ -305,6 +314,7 @@ class CourseContentController extends Controller
       }
       $this->data['templates'] = $templates->get();
       $this->data['custom_js'] = 'course_contents.js';
+      //dd($this->data);
       $this->data['tab_content'] = view(view_admin.'.course.tabs.contents', $this->data)->render();
       return view(view_admin.'.course.form', $this->data);
     }
@@ -553,7 +563,9 @@ class CourseContentController extends Controller
                                                       'adm_tran_course_content.media_title',
                                                       'adm_mst_media_type.icon'
                                                     ]);
+
     $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy_copy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
+
     return \Response::json(['html'=>$structure_hierarchy]);
   }
 
