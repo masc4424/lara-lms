@@ -50,7 +50,7 @@
         <a class="btn btn-label-secondary waves-effect waves-light"><i class="ti ti-arrow-left me-1"></i></a>
       </div>
       
-      <h5 class="card-header">{{__('adminstaticword.register')}} {{__('adminstaticword.student')}} (July 2024 - December 2024 )</h5>
+      <h5 class="card-header">{{__('adminstaticword.register')}} {{__('adminstaticword.student')}} </h5>
 
 
     {{-- 
