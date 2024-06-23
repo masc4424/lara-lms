@@ -16,6 +16,7 @@ $(function () {
         {data: 'name', name: 'name', width: '30%'},
         {data: 'email', name: 'email', width: '40%'},
         {data: 'mobile', name: 'mobile', width: '25%'},
+        {data: 'action', name: 'action', width: '25%'},
       ],
       columnDefs  : [
         {
@@ -203,7 +204,7 @@ $(function () {
     });    
   });
 });
-
+loadSelect2();
 
 // get courses by term
 $(function () {

@@ -81,7 +81,7 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">
                 <div class="mb-3">
-                    <label for="formFile" class="form-label">Upload your zip folder</label>
+                    <label for="formFile" class="form-label">{{ __('adminstaticword.Uploadyourzipfolder') }}</label>
                     <input class="form-control btn btn-outline-info waves-effect"  type="file" id="zipfolder" name="zipfolder" required>
                 </div>
               </div>

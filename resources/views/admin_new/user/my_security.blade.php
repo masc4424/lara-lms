@@ -44,10 +44,11 @@
         <ul class="nav nav-pills" role="tablist">
           <li class="nav-item" role="presentation">
             <a class="nav-link" 
-              href="{{route('user.my_profile')}}" 
-              aria-selected="true">
-              <i class="tf-icons ti ti-users ti-xs me-1"></i>
-              {{ __('adminstaticword.Account') }}
+              href="{{route('user.switchRoleAccount')}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
+              {{ __('adminstaticword.account_switch') }}
             </a>
           </li>
           <li class="nav-item" role="presentation">
@@ -57,15 +58,6 @@
               tabindex="-1">
               <i class="tf-icons ti ti-lock ti-xs me-1"></i>
               {{ __('adminstaticword.Security') }}
-            </a>
-          </li>
-          <li class="nav-item" role="presentation">
-            <a class="nav-link" 
-              href="{{route('user.switchRoleAccount')}}" 
-              aria-selected="true" 
-              tabindex="-1">
-              <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
-              {{ __('adminstaticword.account_switch') }}
             </a>
           </li>
         </ul>
@@ -78,12 +70,12 @@
           <div class="card mt-3">
             <div class="card-body">
               <div class="col-12">
-                <h6 class="mt-2 mb-4">Change Password</h6>
+                <h6 class="mt-2 mb-4">{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Password') }}</h6>
                 <hr class="mt-2" />
               </div>
               <div class="row">
                 <div class="mb-3 col-md-6 form-password-toggle">
-                  <label class="form-label" for="currentPassword">Current Password</label>
+                  <label class="form-label" for="currentPassword">{{ __('adminstaticword.CurrentPassword') }}</label>
                   <div class="form-group">
                     <div class="input-group input-group-merge">
                       <input
@@ -100,7 +92,7 @@
               </div>
               <div class="row">
                 <div class="mb-3 col-md-6 form-password-toggle">
-                  <label class="form-label" for="newPassword">New Password</label>
+                  <label class="form-label" for="newPassword">{{ __('adminstaticword.NewPassword') }}</label>
                   <div class="form-group">
                     <div class="input-group input-group-merge">
                       <input
@@ -116,7 +108,7 @@
                 </div>
 
                 <div class="mb-3 col-md-6 form-password-toggle">
-                  <label class="form-label" for="confirmPassword">Confirm New Password</label>
+                  <label class="form-label" for="confirmPassword">Confirm {{ __('adminstaticword.NewPassword') }}</label>
                   <div class="form-group">
                     <div class="input-group input-group-merge">
                       <input
@@ -131,7 +123,7 @@
                   </div>
                 </div>
                 <div class="col-12 mb-4">
-                  <h6>Password Requirements:</h6>
+                  <h6>{{ __('adminstaticword.Password') }} {{ __('adminstaticword.Requirements') }}:</h6>
                   <ul class="ps-3 mb-0">
                     <li class="mb-1">Minimum 8 characters long - the more, the better</li>
                     <li class="mb-1">At least one lowercase character</li>
@@ -139,8 +131,8 @@
                   </ul>
                 </div>
                 <div>
-                  <button type="submit" class="btn btn-primary me-2">Save changes</button>
-                  <button type="reset" class="btn btn-label-secondary">Cancel</button>
+                  <button type="submit" class="btn btn-primary me-2">{{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }}</button>
+                  <button type="reset" class="btn btn-label-secondary">{{ __('adminstaticword.cancel') }}</button>
                 </div>
               </div>
             </div>

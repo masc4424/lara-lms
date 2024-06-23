@@ -7,7 +7,7 @@
   <a href="{{ route('course.index') }}">{{__('adminstaticword.Active') .' '.__('adminstaticword.Course')}}</a>
 </li>
 @endsection
-@section('title','Copy Content')
+@section('title',$title)
 @section('body')
 <style>
 .accordion-button::before {
@@ -57,7 +57,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{$contents->media_title}} will be copied to</h5>
+      <h5 class="card-header">{{$contents->media_title}} will be {{($action=='move') ? 'moved' : 'copied'}} to</h5>
     </div>
   </div>
 </div>
@@ -86,7 +86,11 @@
       </div>
       <h6>Choose Location</h6>
       <div class="card">
-        <div class="card-body" id="structure_hierarchy"></div>
+        <div class="card-body" id="structure_hierarchy">
+          <div class="text-center">
+            <p class="card-text">Module will be visible once you select the course</p>
+          </div>
+        </div>
       </div>
     </form>
   </div>
@@ -99,19 +103,27 @@
     $('#active_course').on('change', function() {
       var courseId = $(this).val();
       var courseStructureId = '';
-      get_course_structure(courseId,courseStructureId);
+      var parentCourseStructureId = '';
+      if(courseId) {
+        get_course_structure(courseId,courseStructureId,parentCourseStructureId,'');
+      } else {
+        $('#structure_hierarchy').html('<div class="text-center"><p class="card-text">Module will be visible once you select the course</p></div>')
+        toastr.error("Please select one course");
+      }
+      
     }) 
     $(document).on('click', '.paste-content', function () {
       var courseId = $('#active_course').val();
       var courseStructureId = $(this).data('course-structure-id');
       var parentCourseStructureId = $(this).data('parent-course-structure-id');
+      var action = '{{$action}}';
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         type:"get",
         url: "{{route('course.paste_content')}}",
-        data:{course_structure_id:courseStructureId},
+        data:{course_structure_id:courseStructureId,action:action},
         dataType : "json",
         beforeSend:function(){ 
         },
@@ -120,7 +132,35 @@
             toastr.error(response.errors);
           } else {
             toastr.success(response.success);
-            get_course_structure(courseId,parentCourseStructureId);
+            get_course_structure(courseId,courseStructureId,parentCourseStructureId,action);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    })
+    $(document).on('click', '.undo-content', function () {
+      var courseId = $('#active_course').val();
+      var courseStructureId = $(this).data('course-structure-id');
+      var parentCourseStructureId = $(this).data('parent-course-structure-id');
+      var action = 'undo';
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"get",
+        url: "{{route('course.undo_content')}}",
+        data:{course_structure_id:courseStructureId,action:action},
+        dataType : "json",
+        beforeSend:function(){ 
+        },
+        success:function(response){
+          if(response.errors) {
+            toastr.error(response.errors);
+          } else {
+            toastr.success(response.success);
+            get_course_structure(courseId,courseStructureId,parentCourseStructureId,'undo');
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -129,7 +169,7 @@
       });
     })
   })
-  function get_course_structure(courseId,courseStructureId)
+  function get_course_structure(courseId,courseStructureId,parentCourseStructureId,action)
   {
     $.ajax({
       headers: {
@@ -137,7 +177,7 @@
       },
       type:"get",
       url: "{{route('course.get_course_structure')}}",
-      data:{id:courseId,course_structure_id:courseStructureId},
+      data:{id:courseId,course_structure_id:parentCourseStructureId},
       dataType : "json",
       beforeSend:function(){ 
       },
@@ -145,8 +185,22 @@
         if(data.error) {
           toastr.error(data.error);
         } else {
-          if(courseStructureId) {
-            $('#structure_hierarchy').find('#course_structure'+courseStructureId).html(data.html);
+          if(parentCourseStructureId) {
+            $('#structure_hierarchy').find('#course_structure'+parentCourseStructureId).html(data.html);
+            if(action=='copy') {
+              $('.paste-content').addClass('d-none');
+              $('.undo-content[data-course-structure-id="'+courseStructureId+'"]').removeClass('d-none');
+              $('.is_recent').html('<span class="badge bg-label-success me-3">Copied</span>')
+            } else if(action=='move') {
+              $('.paste-content').addClass('d-none');
+              $('.undo-content[data-course-structure-id="'+courseStructureId+'"]').removeClass('d-none');
+              $('.is_recent').html('<span class="badge bg-label-success me-3">Moved</span>')
+            }
+            else if(action=='undo') {
+              $('.paste-content').addClass('d-none');
+              $('.paste-content[data-course-structure-id="'+courseStructureId+'"]').removeClass('d-none');
+              $('.undo-content').addClass('d-none');
+            }
           } else {
             $('#structure_hierarchy').html(data.html);
           }

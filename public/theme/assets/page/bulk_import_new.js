@@ -456,3 +456,52 @@ $(function () {
   });
 
 
+  $(document).on('change','#university_program_id',function(){
+    var university_program_id=$(this).find(":selected").val();
+    var ajaxurl=$(this).data('url');
+    $.ajax({
+      url: ajaxurl,
+      data: {
+        university_program_id: university_program_id
+      },
+      headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+      type: 'post',
+      success: function(response) {
+        $('#program_course_id').html(response);
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+
+  });
+
+
+  $(document).on('change','#program_course_id',function(){
+    var program_course_id=$(this).find(":selected").val();
+    $('#course_id').val(program_course_id);
+    var ajaxurl=$(this).data('url');
+    $.ajax({
+      url: ajaxurl,
+      data: {
+        program_course_id: program_course_id
+      },
+      headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+      type: 'post',
+      success: function(response) {
+        $('#course_section_id').html(response);
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+
+  });
+
+  $(document).on('change','#course_section_id',function(){
+    var course_section_id=$(this).find(":selected").val();
+    $('#section_id').val(course_section_id);
+
+  });
+
+

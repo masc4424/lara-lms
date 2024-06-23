@@ -39,7 +39,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Class Attendance</h5>
+      <h5 class="card-header">{{ __('adminstaticword.Class') }} {{ __('adminstaticword.Attendance') }}</h5>
     </div>
   </div>
 </div>
@@ -51,7 +51,7 @@
       <div class="card">
         <div class="card-body">
           <div class="col-12">
-            <h6>Class Attendance</h6>
+            <h6>{{ __('adminstaticword.Class') }} {{ __('adminstaticword.Attendance') }}</h6>
             <hr class="mt-0" />
           </div>
           <div class="row">
@@ -102,7 +102,7 @@
             </div>
             <div class="col-12">
               <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
-                Submit
+              {{ __('adminstaticword.Submit') }}
               </button>
             </div>
 
@@ -124,7 +124,7 @@
                     <td>
                       <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="check1" name="option1" value="something" checked>
-                        <label class="form-check-label">Absent</label>
+                        <label class="form-check-label">{{ __('adminstaticword.Absent') }}</label>
                       </div>
                     </td>
                   </tr>
@@ -134,7 +134,7 @@
                     <td>
                       <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="check1" name="option1" value="something">
-                        <label class="form-check-label">Absent</label>
+                        <label class="form-check-label">{{ __('adminstaticword.Absent') }}</label>
                       </div>
                     </td>
                   </tr>
@@ -144,7 +144,7 @@
                     <td>
                       <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="check1" name="option1" value="something" checked>
-                        <label class="form-check-label">Absent</label>
+                        <label class="form-check-label">{{ __('adminstaticword.Absent') }}</label>
                       </div>
                     </td>
                   </tr>

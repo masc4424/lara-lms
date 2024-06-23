@@ -43,17 +43,42 @@ class CourseContentController extends Controller
 
       if($template && $template->is_leaf_node == 'y')
       {
-        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                      ->where('course_structure_id', '=' ,$course_structure_id)
-                                                      ->get([
-                                                          'adm_tran_course_structure_content_session.*',
-                                                          'adm_tran_course_content.media_type_id',
-                                                          'adm_tran_course_content.media_title',
-                                                          'adm_tran_course_content.media_content',
-                                                          'adm_tran_course_content.media_path',
-                                                          'adm_mst_media_type.code',
-                                                          'adm_mst_media_type.icon'
-                                                        ]);
+        
+        /*$contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+        ->where('course_structure_id', '=' ,$course_structure_id)
+        ->get([
+            'adm_tran_course_structure_content_session.*',
+            'adm_tran_course_content.media_type_id',
+            'adm_tran_course_content.media_title',
+            'adm_tran_course_content.media_content',
+            'adm_tran_course_content.media_path',
+            'adm_mst_media_type.code',
+            'adm_mst_media_type.icon'
+          ]);*/
+
+          $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+          ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
+          ->where('course_structure_id', $course_structure_id)
+          ->where(function ($query) {
+              $query->where('adm_tran_course_content.created_by', Auth::user()->id)
+                    ->orWhere(function ($subQuery) {
+                        $subQuery->where('adm_tran_course_content.created_by', '!=', Auth::user()->id)
+                                ->where('users.user_type', 'op');
+                    });
+          })
+          ->get([
+              'adm_tran_course_structure_content_session.*',
+              'adm_tran_course_content.media_type_id',
+              'adm_tran_course_content.media_title',
+              'adm_tran_course_content.media_content',
+              'adm_tran_course_content.media_path',
+              'adm_mst_media_type.code',
+              'adm_mst_media_type.icon'
+          ]);
+
+
+
         //dd($contents);
         $html  = '';
         foreach ($contents as $key => $content) 
@@ -75,7 +100,7 @@ class CourseContentController extends Controller
           $html .= '<div class="card accordion-item border">
                         <h2 class="accordion-header d-flex align-items-center">
                           <i class="ti ti-grip-vertical ti-sm ms-3"></i>
-                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'">
+                          <a class="accordion-button px-2 collapsed text-primary flex-grow-1 text-truncate me-3" href="'.$content_route.'">
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
                           </a>';            
@@ -176,17 +201,38 @@ class CourseContentController extends Controller
       }
       else
       {
+       
         $child_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
         $html = '';
-        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get('adm_tran_course_structure.*');
+        /*$structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
+        ->where('course_id', '=' ,$course->id);
+        $structures = $structures->where('parent_course_structure_id', '=' , $course_structure_id);
+
+        $structures = $structures->where('adm_tran_course_structure.created_by', '=' , Auth::user()->id);
+
+        $structures = $structures->get('adm_tran_course_structure.*');*/
+        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
+          ->where('course_id', $course->id)
+          ->where('parent_course_structure_id', $course_structure_id)
+          ->where(function ($query) {
+              $query->where('adm_tran_course_structure.created_by', Auth::user()->id)
+                    ->orWhere(function ($subQuery) {
+                        $subQuery->where('adm_tran_course_structure.created_by', '!=', Auth::user()->id)
+                                ->where('users.user_type', 'op');
+                    });
+          })
+          ->leftJoin('users', 'adm_tran_course_structure.created_by', '=', 'users.id') // Assuming you have a users table
+          ->get('adm_tran_course_structure.*');
+
+
         foreach ($structures as $key => $structure) {
           $html .= '<div class="card accordion-item border">
                       <h2 class="accordion-header d-flex align-items-center">
                         <i class="ti ti-grip-vertical ti-sm ms-3"></i>
                         <button
                           type="button"
-                          class="accordion-button px-2 radio-course-structure collapsed"
+                          class="accordion-button px-2 radio-course-structure collapsed flex-grow-1 text-truncate me-3"
                           data-bs-toggle="collapse"
                           data-bs-target="#collapse'.$structure->course_structure_id.'"
                           aria-expanded="true" 
@@ -283,6 +329,7 @@ class CourseContentController extends Controller
       }
       $this->data['templates'] = $templates->get();
       $this->data['custom_js'] = 'course_contents.js';
+      //dd($this->data);
       $this->data['tab_content'] = view(view_teacher.'.course.tabs.contents', $this->data)->render();
       return view(view_teacher.'.course.form', $this->data);
     }

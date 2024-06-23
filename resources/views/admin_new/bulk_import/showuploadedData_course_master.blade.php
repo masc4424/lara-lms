@@ -58,17 +58,17 @@
         <thead>
           <tr>
             <th></th>
-            <th>Course Title</th>
+            <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Title') }}</th>
 
-           <th>Course Code</th>
+           <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Code') }}</th>
 
-           <th>Course Credits</th>
+           <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Credits') }}</th>
 
-           <th>Template</th>
+           <th>{{ __('adminstaticword.Template') }}</th>
 
-           <th>Level</th>
+           <th>{{ __('adminstaticword.Level') }}</th>
 
-           <th>Course Type</th>
+           <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Type') }}</th>
 
            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
 
@@ -86,7 +86,7 @@
           </button>
           @endif
 
-        <a href="{{ route('bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Cancel</a>
+        <a href="{{ route('bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.cancel") }}</a>
   </div>
 </form>
 @endsection

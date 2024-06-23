@@ -113,7 +113,7 @@ $client_info = App\ClientModel::getPerInfo();
     </style>
     <style type="text/css">
       .app-brand-logo.demo img {
-  width: 40px;
+  width: 55px;
   height: auto;
 }
 .pr-g-list .card-datatable.table-responsive {
@@ -129,7 +129,7 @@ $client_info = App\ClientModel::getPerInfo();
         <!-- Menu -->
 
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-          <div class="app-brand demo">
+          <div class="app-brand demo mt-4 mb-4">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
                 <img title="{{ $project_title }}" src="@if($client_info->logomark) {{ url('lms_media/client_logo/'.$client_info->logomark) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
@@ -516,7 +516,8 @@ $client_info = App\ClientModel::getPerInfo();
                     </ul>
                   </li>
                   <li>
-                    <a class="dropdown-item" href="{{route('chat')}}">
+                   {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
+                    <a class="dropdown-item" href="#">
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>
@@ -593,10 +594,12 @@ $client_info = App\ClientModel::getPerInfo();
                 <div
                   class="footer-container d-flex align-items-center justify-content-between py-2 flex-md-row flex-column">
                   <div>
-                    Copyright © {{date('Y')}} {{$project_title}}
+                    {{$cpy_txt}}
                   </div>
                   <div class="d-none d-lg-inline-block app-brand-img footer">
-                    <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
+                    <a href="https://arivoo.in/" target="__blank">
+                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
+                    </a>
                   </div>
                 </div>
               </div>

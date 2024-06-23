@@ -58,12 +58,12 @@
         <thead>
           <tr>
             <th></th>
-            <th>Title</th>
+            <th>{{ __('adminstaticword.Title') }}</th>
 
-           <th>Holiday Type</th>
+           <th>{{ __('adminstaticword.Holiday') }} {{ __('adminstaticword.Type') }}</th>
 
-           <th>Starts On</th>
-           <th>Ends On</th>
+           <th>{{ __('adminstaticword.StartsOn') }}</th>
+           <th>{{ __('adminstaticword.EndsOn') }}</th>
 
            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
 
@@ -83,7 +83,7 @@
           @endif
 
 
-        <a href="{{ route('teacher.bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Cancel</a>
+        <a href="{{ route('teacher.bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __('adminstaticword.cancel') }}</a>
   </div>
 
           

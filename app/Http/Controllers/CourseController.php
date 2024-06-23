@@ -887,6 +887,8 @@ class CourseController extends Controller
           }
         }
       } else {
+
+        $this->data['id'] = $id;
         $cor = Course::find($id);
 
      
@@ -1173,7 +1175,7 @@ class CourseController extends Controller
           ->rawColumns(['action'])
           ->make(true);
       } else {
-
+        
         $course_details= Course::find($id);
         $students = User::join('adm_student','adm_student.user_id','users.id')
                       ->join('adm_tran_program_student as ps','ps.user_id','adm_student.user_id')
@@ -1532,11 +1534,90 @@ class CourseController extends Controller
     }
   }
 
-  public function bulk_upload_by_section(Request $request) 
+  public function bulk_upload_by_section(Request $request, $c_id =null, $s_id =null) 
   {
+    $this->data['c_id'] = $c_id;
+    $this->data['s_id'] = $s_id;
+    $formHtml = view(view_admin.'.bulk_import.bulk-assign-student-new-course-form', $this->data)->render();
+		return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_student')]);
+  }
+
+  public function settings_course_import_export(Request $request, $id)
+  {
+    $this->data['id'] = $id;
+    $cor = Course::find($id);     
+    $this->data['row'] = $cor;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    //$this->data['programs'] = ProgramModel::getClientProgram();
+
+    $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
     
-    $formHtml = view(view_admin.'.bulk_import.bulk-assign-student-new-course-form')->render();
-		return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff')]);
+
+    if($request->isMethod('post')) 
+    {
+
+      //dd($request->input());
+      $rule  =  array(
+        'import_type' => 'required',
+        'university_program_id' => 'required',
+        'course_id' => 'required',
+      );
+
+      $is_copy_quize_assessment = $request->input('formValidationCheckbox')=='no' ? 'y':'n';
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        if($request->ajax()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+          return back()->withErrors($validator)->withInput();
+        }
+      } 
+      else {
+        DB::beginTransaction();
+        try {
+
+          
+          
+          if($request->input('import_type')=='Import a course')
+          {
+            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'")');
+          }
+          else
+          {
+            $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'")');
+          }
+         
+
+          DB::commit();
+          
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Import & Export')]));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>'Import & Export']));
+          return back();
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    }
+
+
+    $this->data['title'] = __('adminstaticword.Settings');
+    $this->data['custom_js'] = 'settings_course_import_export.js';
+    $this->data['tab_content'] = view(view_admin.'.course.tabs.course_import_export', $this->data)->render();
+    return view(view_admin.'.course.course_import_export', $this->data);
+  }
+
+  public function settings_get_course_by_program(Request $request)
+  {
+        $sql = DB::table('adm_mst_university_program_course as upc');
+        $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+        $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+        $sql = $sql->where('upc.university_program_id', $request['university_program_id']);
+        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
+        $result = $sql->get();
+
+        return $result;
   }
 
 

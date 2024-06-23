@@ -52,7 +52,7 @@ class CourseStructureHelper
         }
     }
 
-    public static function get_structure_hierarchy($templateHeaderId, array $structures, array $branch, array $contents, $user_type, $parentId=0, $templateId=0, $is_leaf_node='n') 
+    public static function get_structure_hierarchy_copy($templateHeaderId, array $structures, array $branch, array $contents, $user_type, $parentId=0, $templateId=0, $is_leaf_node='n') 
     {
         $route_view_content = 'course.view_content';
         if($user_type == 't') $route_view_content = 'teacher.course.view_content';
@@ -80,8 +80,12 @@ class CourseStructureHelper
                                                             if($itemBranch["is_leaf_node"]=='y')
                                                             {
                                                                 CourseStructureHelper::$html .= '<button type="button" class="btn btn-label-primary btn-sm me-3 w-20 paste-content" data-course-structure-id="'.$itemBranch["course_structure_id"].'" data-parent-course-structure-id="'.$itemBranch["parent_course_structure_id"].'">
-                                                                                                    <i class="ti ti-clipboard me-1"></i>
-                                                                                                    Paste
+                                                                                                    <i class="ti ti-clipboard-check me-1"></i>
+                                                                                                    Paste Here
+                                                                                                </button>
+                                                                                                <button type="button" class="btn btn-label-primary btn-sm me-3 w-20 undo-content d-none" data-course-structure-id="'.$itemBranch["course_structure_id"].'" data-parent-course-structure-id="'.$itemBranch["parent_course_structure_id"].'">
+                                                                                                    <i class="ti ti-arrow-back-up me-1"></i>
+                                                                                                    Undo
                                                                                                 </button>';
                                                             }
                     CourseStructureHelper::$html .= '   </div>
@@ -94,18 +98,21 @@ class CourseStructureHelper
                             if($content['course_structure_id'] == $itemBranch["course_structure_id"])
                             {
                                 CourseStructureHelper::$html .= '<div class="card accordion-item border">
-                                                                    <h2 class="accordion-header d-flex align-items-center">
+                                                                    <div class="accordion-header d-flex align-items-center">
                                                                     <i class="ti ti-grip-vertical ti-sm ms-3"></i>
                                                                     <a class="accordion-button px-2 collapsed text-primary" href="'.route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]).'">
                                                                     <i class="ti ti-'.$content['icon'].' ti-sm me-1"></i>
                                                                     '.$content['media_title'].'
-                                                                    </a></h2>
-                                                                </div>';
+                                                                    </a>';
+                                                                    if($content['is_recent']) {
+                                                                      CourseStructureHelper::$html .= '<div class="is_recent"></div>';
+                                                                    }
+                                CourseStructureHelper::$html .= '</div></div>';
                             }
                         }
                         CourseStructureHelper::$html .= '</div>';
                     }
-                    CourseStructureHelper::get_structure_hierarchy($templateHeaderId, $structures, $branch, $contents, $user_type, $itemBranch["course_structure_id"], $itemBranch['course_template_id'], $itemBranch["is_leaf_node"]);
+                    CourseStructureHelper::get_structure_hierarchy_copy($templateHeaderId, $structures, $branch, $contents, $user_type, $itemBranch["course_structure_id"], $itemBranch['course_template_id'], $itemBranch["is_leaf_node"]);
                     CourseStructureHelper::$html .= '</div></div></div>';
                 }
                 CourseStructureHelper::$html .= '</div>';
