@@ -17,6 +17,11 @@ return [
     'AddedOneOrMoreSuccessfully' => 'You have successfully added one or more :title',
     'AssignedSuccessfully'    => 'You have successfully assigned :nos student(s)',
     'UpdatedSuccessfully' => 'You have successfully updated :title',
+    'UpdatedSuccessfullyClientInfo' => 'You have successfully updated Client Information for :title',
+    'UpdatedSuccessfullyAccessCred' => 'You have successfully updated Access Credentials for :title',
+    'UpdatedSuccessfullyPackage' => 'You have successfully updated Client Package for :title',
+    'UpdatedSuccessfullyAccessPermission' => 'You have successfully updated Access Permissions for :title',
+
     'DeletedSuccessfully' => 'You have successfully deleted :title',
     'DeletedOneOrMoreSuccessfully' => 'You have successfully deleted one or more :title',
     'CompletedSuccessfully' => 'You have successfully completed :title',

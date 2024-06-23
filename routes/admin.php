@@ -194,7 +194,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
             Route::any('/programbyterm/{term_id}','TermsController@program_by_term')->name('terms.program_by_term');
-            Route::any('/coursewisestudents/{program_id}','TermsController@course_wise_students')->name('terms.course_wise_students');
+            Route::any('/coursewisestudents/{program_id}/{term_id}','TermsController@course_wise_students')->name('terms.course_wise_students');
 
 
 
@@ -578,6 +578,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         });
 
+        Route::prefix('assign_hod')->group(function (){
+            Route::get('/','ScheduleExamSetupController@assign_hod')->name('assign_hod');
+            Route::any('/allocatedpaperofhod', 'ScheduleExamSetupController@allocatedpaperofhod')->name('assign_hod.allocatedpaperofhod');
+
+            Route::any('/unallocatedpaperofhod', 'ScheduleExamSetupController@unallocatedpaperofhod')->name('assign_hod.unallocatedpaperofhod');
+        });
+
         Route::prefix('schedule-exam-setup-attendance')->group(function (){
             Route::get('/','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.attendance');
 
@@ -675,7 +682,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
 
 
-            Route::any('/student-auto-assign/{module?}/{id?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
+            Route::any('/student-auto-assign/{module?}/{id?}/{id2?}/{id3?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
 
 
         });
@@ -703,6 +710,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/course-by-academic-structure','CourseController@getCoursesByAcademicStructure')->name('course.by_academic_structure');
             Route::any('/section-by-course','CourseController@getSectionsByCourse')->name('course.section_by_course');
 
+
+            Route::any('/settings_course_import_export/{id}','CourseController@settings_course_import_export')->name('course.settings_course_import_export');
+
+            Route::any('/settings_get_course_by_program','CourseController@settings_get_course_by_program')->name('course.settings_get_course_by_program');
+
+
             Route::prefix('contents')->group(function (){
                 Route::any('/{id}','CourseContentController@content')->name('course.content')->where('id', '[0-9]+');
                 Route::any('/structure/{id}/{sid?}','CourseContentController@content_structure')->name('course.content_structure');
@@ -715,6 +728,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('copy-content','CourseContentController@copy_content')->name('course.copy_content');
                 Route::any('move-content','CourseContentController@move_content')->name('course.move_content');
                 Route::any('paste-content','CourseContentController@paste_content')->name('course.paste_content');
+                Route::any('undo-content','CourseContentController@undo_content')->name('course.undo_content');
                 Route::post('/change-content-status','CourseContentController@change_content_status')->name('course.content_change_status');
             });
 
