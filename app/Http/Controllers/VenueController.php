@@ -85,6 +85,7 @@ class VenueController extends Controller
           'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
           'total_capacity' => 'required|numeric|digits_between:1,6',
           'phone' => 'required|regex:/^[0-9]{10}$/',
+          'email' => 'required|email',
           'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
         ];
         $validator = Validator::make($request->all(),$data, [
@@ -179,13 +180,21 @@ class VenueController extends Controller
     if($request->isMethod('post')) {
       $data = [
         'venue_name' => 'required',
-        'total_capacity' => 'required|numeric|digits_between:1,6'
+        'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
+        'total_capacity' => 'required|numeric|digits_between:1,6',
+        'phone' => 'required|regex:/^[0-9]{10}$/',
+        'email' => 'required|email',
+        'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
       ];
-      $validator = Validator::make($request->all(), $data, []);
+      $validator = Validator::make($request->all(),$data, [
+        'pin.required' => 'The pin code is required.',
+        'pin.digits' => 'The pin code must be exactly 6 digits.',
+        'pin.regex' => 'The pin code must contain only numbers.',
+      ]);
     
-    if ($validator->fails()) {
-        return back()->withErrors($validator)->withInput();
-    }
+      if ($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+      }
         //dd($id);
 
         $adm_tran_venue = VenueModel::where('venue_id', $id)->first();
