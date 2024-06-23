@@ -287,13 +287,12 @@ GROUP BY
 	public function autoAssignActiveCourse(Request $request,$term_id)
 	{
 		try {
-				$return_auto_assign_active_course = Terms::autoAssignActiveCourse($term_id,Auth::user()->client_id,Auth::user()->id);
+				//$return_auto_assign_active_course = Terms::autoAssignActiveCourse($term_id,Auth::user()->client_id,Auth::user()->id);
 
-				if(isset($return_auto_assign_active_course))
-				{
-					Session::flash('success',__('adminstaticword.all_assign_courses_are_active'));
-		            return redirect()->route('course.index');
-				}
+        $result = DB::select('call 	termCreateActiveCourse('.$term_id.')');
+				
+        Session::flash('success',__('adminstaticword.all_assign_courses_are_active'));
+        return redirect()->route('course.index');
 			}
 			catch(Exception $e) {
 				DB::rollback(); 
@@ -607,19 +606,40 @@ GROUP BY
     {
       try
       {
-        $programs = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+        ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')
+
+        
+
+        ->Join('adm_tran_program_student as ps',function($join) use($term_id) { $join->on('ps.university_program_id', 'adm_mst_university_program.university_program_id')->where('ps.term_id', $term_id);} )
         ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
-        ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
-                                ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
-                                if($request->name)
-                                {
-                                  $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
-                                }
-                                if($request->status!='')
-                                {
-                                  $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
-                                }
-                                $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration']);
+        ->LeftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
+        
+
+          ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
+          ->where('c.term_id', '=' , $term_id)
+          ->groupBy('adm_mst_university_program.university_program_id');
+
+          if($request->name)
+          {
+            $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
+          }
+          if($request->status!='')
+          {
+            $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
+          }
+          $programs = $programs ->select([
+        'adm_mst_university_program.university_program_id',
+        'adm_mst_university_program.name',
+        'as.name as department',
+        'adm_mst_university_program.is_active',
+        'a.name as award_name',
+        'amp.name as duration',
+        'c.term_id',
+        DB::raw('count(DISTINCT ps.user_id) as number_student')
+    ]);
+          //->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration,DB::raw(count("ps.user_id") as number_student)']);
 
                 //  dd($programs->get());
         return DataTables::of($programs)
@@ -629,7 +649,7 @@ GROUP BY
                 return $name;
               })
                ->addColumn('no_of_student', function($row){
-                $name = '0';
+                $name = $row->number_student;
                 return $name;
               })
               ->addColumn('action', function($row){
@@ -637,8 +657,16 @@ GROUP BY
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                             $btn.= '<a href="" class="dropdown-item change-status">Assign Student in core curse</a>
-                              <div class="dropdown-divider"></div>';
+                             /*$btn.= '<a href="" class="dropdown-item change-status">Assign Student in core curse</a>
+                              <div class="dropdown-divider"></div>';*/
+
+                              if(permissionCheck(['student_enroll','All Permission'])) {
+                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                              }
+
+                              if(permissionCheck(['student_enroll','All Permission'])) {
+                                $btn.= '<div class="dropdown-divider"></div>';
+                              }
                	
                               
                              $btn.= '<a href="" class="dropdown-item change-status">View Student</a>
@@ -649,7 +677,7 @@ GROUP BY
                               <div class="dropdown-divider"></div>'; 
 
 
-                              $btn.= '<a href="'.route('terms.course_wise_students',$row->university_program_id).'" class="dropdown-item change-status">Course wise student</a>';
+                              $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Course wise student</a>';
 
                               
 
@@ -674,36 +702,57 @@ GROUP BY
     }
   }
 
-  public function course_wise_students(Request $request, $program_id = null){
+  public function course_wise_students(Request $request, $program_id = null, $term_id = null){
 
     try{
         $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
         if(empty($term)){
           $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
         }
-        $sql = 'SELECT
-                up.*
-                ,mc.mst_courses_id
-                ,mc.title
-                ,mc.course_name
-                ,upc.university_program_course_id
-                ,upc.alternative_course_id
-                ,p.name as p_name
-                ,amct.name as course_type_name
-            FROM
-                `adm_mst_university_program` as up
-                JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
-                JOIN adm_mst_courses as mc on upc.mst_courses_id = mc.mst_courses_id
-                JOIN adm_mst_program as p on p.program_id = upc.program_id
-                JOIN adm_mst_course_type as amct on amct.course_type_id = mc.course_type_id
-            WHERE
-                up.university_program_id ='.$program_id.' order By p.program_id;';
+        
 
-        $result = DB::select($sql);
+
+      $subQueryCourses = DB::table('courses as c')
+      ->leftJoin('adm_tran_course_student as cs', 'c.id', '=', 'cs.course_id')
+      ->select('c.id', 'c.term_id', 'c.mst_courses_id', 'c.title', DB::raw('COUNT(DISTINCT cs.user_id) AS course_n_student'))
+      ->groupBy('c.id');
+
+      $query = DB::table('adm_mst_university_program')
+      ->join('adm_tran_academic_struct as as', 'as.academic_struct_id', '=', 'adm_mst_university_program.academic_struct_id')
+      ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'adm_mst_university_program.university_program_id')
+      ->joinSub($subQueryCourses, 'c', function ($join) {
+          $join->on('c.mst_courses_id', '=', 'upc.mst_courses_id');
+      })
+      ->join('adm_tran_program_student as ps', function ($join) use($term_id) {
+          $join->on('ps.university_program_id', '=', 'adm_mst_university_program.university_program_id')
+              ->where('ps.term_id', '=', $term_id);
+      })
+      ->leftJoin('adm_mst_award as a', 'a.award_id', '=', 'adm_mst_university_program.award_id')
+      ->leftJoin('adm_mst_program as amp', 'amp.program_id', '=', 'adm_mst_university_program.duration')
+      ->where('adm_mst_university_program.client_id', Auth::user()->client_id)
+      ->where('c.term_id', $term_id)
+      ->groupBy('c.id')
+      ->select(
+          'adm_mst_university_program.university_program_id',
+          'c.id as course_id',
+          'c.term_id',
+          'adm_mst_university_program.name',
+          'as.name as department',
+          'adm_mst_university_program.is_active',
+          'a.name as award_name',
+          'amp.name as duration',
+          DB::raw('COUNT(DISTINCT ps.user_id) AS number_student'),
+          'c.course_n_student',
+          DB::raw('COALESCE(COUNT(DISTINCT ps.user_id), 0) - COALESCE(c.course_n_student, 0) AS unallocated_student'),
+          'c.title'
+      )
+      ->get();
+
+      //dd($query);
 
        
 
-        $this->data['course_list'] = $result;
+        $this->data['course_list'] = $query;
         $this->data['program_id'] = $program_id;
       }
       catch(Exception $e)

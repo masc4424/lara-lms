@@ -270,13 +270,8 @@ use Carbon\Carbon;
 <div class="card mb-4">
   <div class="card-header d-flex flex-wrap justify-content-between gap-3">
     <div class="card-title mb-0 me-1">
-<<<<<<< HEAD
-      <h5 class="mb-1">My Courses</h5>
-   {{--   <p class="text-muted mb-0">You have total {{count($upcoming_course)}} courses</p>  !--}}
-=======
       <h5 class="mb-1">{{ __('adminstaticword.Ongoing') }} {{ __('adminstaticword.Courses') }}</h5>
       <p class="text-muted mb-0">{{ __('adminstaticword.Youhavetotal') }} {{count($upcoming_course)}} {{ __('adminstaticword.courses') }}</p>
->>>>>>> arivoo-common
     </div>
   </div>
   <div class="card-body">
