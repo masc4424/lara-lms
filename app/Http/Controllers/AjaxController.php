@@ -38,6 +38,7 @@ use App\AcademicStructModel;
 use App\ProgramModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
+use App\UniversityProgramModel;
 
 
 class AjaxController extends Controller
@@ -1580,6 +1581,46 @@ class AjaxController extends Controller
         $schedule_venue = $schedule_venue->pluck('v.name as venue_name','esv.exam_schedule_venue_id')->all();
         return response()->json($schedule_venue);
     }
+
+
+    
+    public function getCourseByProgram(Request $request)
+    {
+        $university_program_id = $request['university_program_id'];
+
+        $course = UniversityProgramModel::getCourseByProgram($university_program_id);
+        $html = '<option value="">Select Course</option>';
+        if($course){
+            foreach($course as $key => $value){
+                $html .= '<option value="'.$value->course_id.'">'.$value->course_name.'</option>';  
+            }
+        }
+        
+        return response()->json($html);
+    }
+
+    public function getSectionsListByCourse(Request $request)
+    {
+        $program_course_id = $request['program_course_id'];
+
+        $section = DB::table('adm_trn_course_user as cu');
+        $section = $section->join('adm_mst_section','cu.section_id','adm_mst_section.section_id');
+        $section = $section->where('cu.course_id', $program_course_id);
+        $section = $section->groupBy('adm_mst_section.section_id');
+        $section = $section->select('adm_mst_section.name','adm_mst_section.section_id');
+        $section = $section->get();
+
+        $html = '<option value="">Select Section</option>';
+        if($section){
+            foreach($section as $key => $value){
+                $html .= '<option value="'.$value->section_id.'">'.$value->name.'</option>';  
+            }
+        }
+        
+        return response()->json($html);
+        
+    }
+
     
 } 
 

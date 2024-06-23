@@ -1,0 +1,203 @@
+@extends(view_admin.'/layouts.master')
+
+
+@section('title', $title)
+@section('stylesheets')
+<style>
+.switch .switch-input:checked ~ .switch-toggle-slider::after {
+    left: 3.15rem;
+}
+</style>
+@endsection
+
+
+@section('body')
+
+
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+
+  <div class="col-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
+      <h5 class="card-header title">{{__('adminstaticword.Assign')}} {{__('adminstaticword.HOD')}}</h5>
+    </div>
+  </div>
+  <div class="col-12 mb-4">
+    <div class="card">
+      <div class="card-header">
+        <div class="row">
+          <div class="col-4">
+            <div>
+              <label class="form-label" for="basic-default-fullname">{{__('adminstaticword.select')}} {{__('adminstaticword.HOD')}}</label>
+                <select id="hod_user_id" class="form-select select2 filter_data" name="hod_user_id" data-next-id="examination_schedule_details" data-next-url="{{route('ajax.examScheduleDetailsByexamSchedule')}}" data-next-value="" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Schedule')}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
+                  @foreach($client_result as $schedule)
+                  <option value="{{$schedule->id}}">{{$schedule->fname}}</option>
+                  @endforeach
+              </select>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="justify-content-center mt-3">
+              <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+  
+  <div class="row search-data">
+    <div class="col">
+      <div class="card mb-3">
+        <div class="card-header pt-2">
+          <ul class="nav nav-tabs nav-fill" role="tablist">
+            <li class="nav-item">
+              <button
+                class="nav-link active"
+                data-bs-toggle="tab"
+                data-bs-target="#form-tabs-personal"
+                data-type="unallocated"
+                role="tab"
+                aria-selected="true">
+                Assigned Paper
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#form-tabs-account"
+                data-type="allocated"
+                role="tab"
+                aria-selected="false">
+                Not Assigned Paper
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="tab-content">
+          <div class="tab-pane fade active show" id="form-tabs-personal" role="tabpanel">
+
+            <form id="validation-form" method="post" action="{{route('assign_hod.unallocatedpaperofhod')}}">
+
+              {{ csrf_field() }}
+
+
+
+              <input type="hidden" id="hod_user_add" name="hod_user_id_add">
+
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="mb-1 col-lg-12 col-xl-12 col-12 mb-0">
+                        <div class="card-datatable table-responsive">
+                          <table class="datatables-ajax-unallocated table" data-ajax-url="{{route('assign_hod.unallocatedpaperofhod')}}" data-page="Unallocated Student">
+                            <thead>
+                              <tr>
+                                <th></th>
+                                <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Details') }}</th>
+                                <th>{{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Name') }}</th>
+
+                              </tr>
+                            </thead>
+                          </table>
+                        </div>
+                      </div>                     
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+              <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+                  Remove
+              </button>
+              <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+              </div>
+
+            </form>
+
+
+          </div>
+          <div class="tab-pane fade" id="form-tabs-account" role="tabpanel">
+
+
+            <form id="validation-form" method="post" action="{{route('assign_hod.allocatedpaperofhod')}}">
+
+              {{ csrf_field() }}
+
+              <input type="hidden" id="hod_user_remove" name="hod_user_id_remove">
+               
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="mb-1 col-lg-12 col-xl-12 col-12 mb-0">
+                        <div class="card-datatable table-responsive">
+                          <table class="datatables-ajax-allocated table" data-ajax-url="{{route('assign_hod.allocatedpaperofhod')}}" data-page="Unallocated Student">
+                            <thead>
+                              <tr>
+                                <th></th>
+                                <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Details') }}</th>
+                                <th>{{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Name') }}</th>
+                              </tr>
+                            </thead>
+                          </table>
+                        </div>
+                      </div>                      
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <button id="unallocate_remove_button" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+                  Assigned
+                </button>
+                <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+              </div>
+
+            </form>
+
+
+          </div>     
+        </div>
+      </div>
+    </div>
+  </div>
+@endsection
+@section('scripts')
+<script src='{{asset(theme."assets/page/assign_hod.js?v=".time())}}'></script>
+@endsection

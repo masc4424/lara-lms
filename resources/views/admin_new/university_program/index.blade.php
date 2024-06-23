@@ -80,7 +80,7 @@
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
             <div class="col-md-6 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
                 <option value="">Status</option>
                 <option value="y">Active</option>
                 <option value="n">Inactive</option>

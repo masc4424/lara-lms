@@ -72,7 +72,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search
+          {{__('adminstaticword.Advance')}} {{__('adminstaticword.Search')}}
         </button>
       </h2>
       <div
@@ -88,7 +88,7 @@
         
 
             <div class="col-md-3 mb-3">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
+              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="All Courses" style="width:100%">
                 <option value="">Course</option>
 
                 @foreach($courses as $value)
@@ -105,7 +105,7 @@
             <a href="" class="btn btn-label-primary waves-effect">
               Reset
             </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{__('adminstaticword.Search')}}</button>
           </div>
         </div>
       </div>

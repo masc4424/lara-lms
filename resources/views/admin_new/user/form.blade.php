@@ -61,7 +61,7 @@
         <div class="card-body">
           @if(!isset($row))
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>Basic {{ __('adminstaticword.Information') }}</h6>
             <hr class="mt-0" />
           </div>
           @endif
@@ -97,7 +97,7 @@
             </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }}  <span class="text-danger"> @if(isset($is_edit) && $is_edit == "y") (Not Editable) @else * @endif</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }}  <span class="text-danger"> @if(isset($is_edit) && $is_edit == "y") ({{ __('adminstaticword.Not') }} Editable) @else * @endif</span></label>
                 <input type="email" id="email" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="email" maxlength="64" @if(!empty($row->email)) value="{{$row->email}}" @else value="{{old('email')}}" @endif  @if(isset($is_edit) && $is_edit == "y") disabled @endif/>
               </div>
             </div>
@@ -287,7 +287,7 @@
       <div class="card mt-2">
         <div class="card-body">
           <div class="col-12">
-            <h6 class="mt-2 mb-4">Local Address</h6>
+            <h6 class="mt-2 mb-4">{{ __('adminstaticword.Local') }} {{ __('adminstaticword.Address') }}</h6>
             <hr class="mt-2" />
           </div>
           
@@ -350,10 +350,10 @@
         <div class="card-body">
           <div class="col-12">
             <h6 class="mt-2 mb-4">
-              Residential Address
+              Residential {{ __('adminstaticword.Address') }}
               <div class="form-check form-check-inline mb-3 float-end">
                 <input class="form-check-input selectModule" type="checkbox" id="copy_element" value="1">
-                <label class="form-check-label" for="copy_element">Same As Local Address</label>
+                <label class="form-check-label" for="copy_element">Same As {{ __('adminstaticword.Local') }} {{ __('adminstaticword.Address') }}</label>
               </div>
             </h6>
             <hr class="mt-2" />
@@ -419,7 +419,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

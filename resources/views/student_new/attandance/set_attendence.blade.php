@@ -68,13 +68,13 @@
    <div class="container-xxl flex-grow-1 container-p-y">
       
 
-              <h5 class="mb-4">Mark Attendance</h5>
+              <h5 class="mb-4">{{ __('adminstaticword.Mark') }} {{ __('adminstaticword.Attendance') }}</h5>
 
               <!-- Responsive Table -->
 
               <div class="card-header d-flex justify-content-between align-items-center">
-                <h6 class="card-title m-0">Mathematices(Today)</h6>
-                <h7 class="m-0 badge bg-label-info"><a href=" javascript:void(0)">Total Student : 56</a></h7>
+                <h6 class="card-title m-0">{{ __('adminstaticword.Mathematices') }}({{ __('adminstaticword.Today') }})</h6>
+                <h7 class="m-0 badge bg-label-info"><a href=" javascript:void(0)">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : 56</a></h7>
               </div>
 
               <div class="card">
@@ -90,8 +90,8 @@
                             <label class="switch switch-square">
                               <input type="radio" class="switch-input" name="switches-square-stacked-radio">
                               <span class="switch-toggle-slider">
-                                <span class="switch-on">All Present</span>
-                                <span class="switch-off">All Present</span>
+                                <span class="switch-on">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Present') }}</span>
+                                <span class="switch-off">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Present') }}</span>
                               </span>
                               
                             </label>
@@ -99,8 +99,8 @@
                             <label class="switch switch-square" style="padding-left: 90px;">
                               <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
                               <span class="switch-toggle-slider">
-                                <span class="switch-on">All Absent</span>
-                                <span class="switch-off">All Absent</span>
+                                <span class="switch-on">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Absent') }}</span>
+                                <span class="switch-off">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Absent') }}</span>
                               </span>
 
                             </label> 
@@ -117,8 +117,8 @@
                   <table class="table">
                     <thead>
                       <tr class="text-nowrap">
-                        <th style="width:65%">Student</th>
-                        <th style="text-align: center;">Attendence</th>
+                        <th style="width:65%">{{ __('adminstaticword.Student') }}</th>
+                        <th style="text-align: center;">{{ __('adminstaticword.Attendence') }}</th>
                       </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
@@ -126,15 +126,15 @@
 
                         <td>
                           Satyajit Jana
-                          <h6 class="card-subtitle text-muted">Class-VI - 2023</h6>
+                          <h6 class="card-subtitle text-muted">{{ __('adminstaticword.Class') }}-VI - 2023</h6>
 
                         </td>
                         <td style="text-align: center;">
                           <label class="switch switch-square">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio">
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Present</span>
-                              <span class="switch-off">Present</span>
+                              <span class="switch-on">{{ __('adminstaticword.Present') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Present') }}</span>
                             </span>
                             
                           </label>
@@ -142,8 +142,8 @@
                           <label class="switch switch-square" style="padding-left: 90px;">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Absent</span>
-                              <span class="switch-off">Absent</span>
+                              <span class="switch-on">{{ __('adminstaticword.Absent') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Absent') }}</span>
                             </span>
 
                           </label> 
@@ -156,15 +156,15 @@
 
                         <td>
                           Satyajit Jana
-                          <h6 class="card-subtitle text-muted">Class-VI - 2023</h6>
+                          <h6 class="card-subtitle text-muted">{{ __('adminstaticword.Class') }}-VI - 2023</h6>
 
                         </td>
                         <td style="text-align: center;">
                           <label class="switch switch-square">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio">
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Present</span>
-                              <span class="switch-off">Present</span>
+                              <span class="switch-on">{{ __('adminstaticword.Present') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Present') }}</span>
                             </span>
                             
                           </label>
@@ -172,8 +172,8 @@
                           <label class="switch switch-square" style="padding-left: 90px;">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Absent</span>
-                              <span class="switch-off">Absent</span>
+                              <span class="switch-on">{{ __('adminstaticword.Absent') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Absent') }}</span>
                             </span>
 
                           </label> 
@@ -187,15 +187,15 @@
 
                         <td>
                           Satyajit Jana
-                          <h6 class="card-subtitle text-muted">Class-VI - 2023</h6>
+                          <h6 class="card-subtitle text-muted">{{ __('adminstaticword.Class') }}-VI - 2023</h6>
 
                         </td>
                         <td style="text-align: center;">
                           <label class="switch switch-square">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio">
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Present</span>
-                              <span class="switch-off">Present</span>
+                              <span class="switch-on">{{ __('adminstaticword.Present') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Present') }}</span>
                             </span>
                             
                           </label>
@@ -203,8 +203,8 @@
                           <label class="switch switch-square" style="padding-left: 90px;">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Absent</span>
-                              <span class="switch-off">Absent</span>
+                              <span class="switch-on">{{ __('adminstaticword.Absent') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Absent') }}</span>
                             </span>
 
                           </label> 
@@ -217,15 +217,15 @@
 
                         <td>
                           Satyajit Jana
-                          <h6 class="card-subtitle text-muted">Class-VI - 2023</h6>
+                          <h6 class="card-subtitle text-muted">{{ __('adminstaticword.Class') }}-VI - 2023</h6>
 
                         </td>
                         <td style="text-align: center;">
                           <label class="switch switch-square">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio">
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Present</span>
-                              <span class="switch-off">Present</span>
+                              <span class="switch-on">{{ __('adminstaticword.Present') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Present') }}</span>
                             </span>
                             
                           </label>
@@ -233,8 +233,8 @@
                           <label class="switch switch-square" style="padding-left: 90px;">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Absent</span>
-                              <span class="switch-off">Absent</span>
+                              <span class="switch-on">{{ __('adminstaticword.Absent') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Absent') }}</span>
                             </span>
 
                           </label> 
@@ -247,15 +247,15 @@
 
                         <td>
                           Satyajit Jana
-                          <h6 class="card-subtitle text-muted">Class-VI - 2023</h6>
+                          <h6 class="card-subtitle text-muted">{{ __('adminstaticword.Class') }}-VI - 2023</h6>
 
                         </td>
                         <td style="text-align: center;">
                           <label class="switch switch-square">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio">
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Present</span>
-                              <span class="switch-off">Present</span>
+                              <span class="switch-on">{{ __('adminstaticword.Present') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Present') }}</span>
                             </span>
                             
                           </label>
@@ -263,8 +263,8 @@
                           <label class="switch switch-square" style="padding-left: 90px;">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Absent</span>
-                              <span class="switch-off">Absent</span>
+                              <span class="switch-on">{{ __('adminstaticword.Absent') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Absent') }}</span>
                             </span>
 
                           </label> 
@@ -278,15 +278,15 @@
 
                         <td>
                           Satyajit Jana
-                          <h6 class="card-subtitle text-muted">Class-VI - 2023</h6>
+                          <h6 class="card-subtitle text-muted">{{ __('adminstaticword.Class') }}-VI - 2023</h6>
 
                         </td>
                         <td style="text-align: center;">
                           <label class="switch switch-square">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio">
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Present</span>
-                              <span class="switch-off">Present</span>
+                              <span class="switch-on">{{ __('adminstaticword.Present') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Present') }}</span>
                             </span>
                             
                           </label>
@@ -294,8 +294,8 @@
                           <label class="switch switch-square" style="padding-left: 90px;">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Absent</span>
-                              <span class="switch-off">Absent</span>
+                              <span class="switch-on">{{ __('adminstaticword.Absent') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Absent') }}</span>
                             </span>
 
                           </label> 
@@ -308,15 +308,15 @@
 
                         <td>
                           Satyajit Jana
-                          <h6 class="card-subtitle text-muted">Class-VI - 2023</h6>
+                          <h6 class="card-subtitle text-muted">{{ __('adminstaticword.Class') }}-VI - 2023</h6>
 
                         </td>
                         <td style="text-align: center;">
                           <label class="switch switch-square">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio">
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Present</span>
-                              <span class="switch-off">Present</span>
+                              <span class="switch-on">{{ __('adminstaticword.Present') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Present') }}</span>
                             </span>
                             
                           </label>
@@ -324,8 +324,8 @@
                           <label class="switch switch-square" style="padding-left: 90px;">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Absent</span>
-                              <span class="switch-off">Absent</span>
+                              <span class="switch-on">{{ __('adminstaticword.Absent') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Absent') }}</span>
                             </span>
 
                           </label> 
@@ -338,15 +338,15 @@
 
                         <td>
                           Satyajit Jana
-                          <h6 class="card-subtitle text-muted">Class-VI - 2023</h6>
+                          <h6 class="card-subtitle text-muted">{{ __('adminstaticword.Class') }}-VI - 2023</h6>
 
                         </td>
                         <td style="text-align: center;">
                           <label class="switch switch-square">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio">
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Present</span>
-                              <span class="switch-off">Present</span>
+                              <span class="switch-on">{{ __('adminstaticword.Present') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Present') }}</span>
                             </span>
                             
                           </label>
@@ -354,8 +354,8 @@
                           <label class="switch switch-square" style="padding-left: 90px;">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Absent</span>
-                              <span class="switch-off">Absent</span>
+                              <span class="switch-on">{{ __('adminstaticword.Absent') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Absent') }}</span>
                             </span>
 
                           </label> 
@@ -369,15 +369,15 @@
 
                         <td>
                           Satyajit Jana
-                          <h6 class="card-subtitle text-muted">Class-VI - 2023</h6>
+                          <h6 class="card-subtitle text-muted">{{ __('adminstaticword.Class') }}-VI - 2023</h6>
 
                         </td>
                         <td style="text-align: center;">
                           <label class="switch switch-square">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio">
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Present</span>
-                              <span class="switch-off">Present</span>
+                              <span class="switch-on">{{ __('adminstaticword.Present') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Present') }}</span>
                             </span>
                             
                           </label>
@@ -385,8 +385,8 @@
                           <label class="switch switch-square" style="padding-left: 90px;">
                             <input type="radio" class="switch-input" name="switches-square-stacked-radio" >
                             <span class="switch-toggle-slider">
-                              <span class="switch-on">Absent</span>
-                              <span class="switch-off">Absent</span>
+                              <span class="switch-on">{{ __('adminstaticword.Absent') }}</span>
+                              <span class="switch-off">{{ __('adminstaticword.Absent') }}</span>
                             </span>
 
                           </label> 

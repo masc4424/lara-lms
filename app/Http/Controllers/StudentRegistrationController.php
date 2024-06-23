@@ -88,53 +88,137 @@ class StudentRegistrationController extends Controller
   { 
     if ($request->ajax()) {
       try
-      {
-        sleep(1);
-        $students =  ProgramStudentModel::join('adm_mst_program','adm_mst_program.program_id','adm_tran_program_student.program_id')                          
-                ->join('adm_mst_university_program as up','up.university_program_id','adm_tran_program_student.university_program_id')
-                ->join('adm_trn_term as t','t.term_id','adm_tran_program_student.term_id')                          
-                ->Join('users as u','adm_tran_program_student.user_id','u.id')
-                ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
-                ->where('adm_tran_program_student.is_active','y');
+      {       
+
+        // First, create the temporary table and execute the recursive query
+        $tempQuery = 'CREATE TEMPORARY TABLE temp_child_relation
+            WITH RECURSIVE ParentHierarchy AS (
+                SELECT program_id, promote_from_id
+                FROM adm_mst_program
+                WHERE promote_from_id = ?
+                UNION ALL
+                SELECT t.program_id, t.promote_from_id
+                FROM adm_mst_program as t
+                INNER JOIN ParentHierarchy ph ON t.promote_from_id = ph.program_id
+            )
+            SELECT * FROM ParentHierarchy;';
+
+        DB::statement($tempQuery, [$request->program_id]);
+
+        // Next, execute the select query on the temporary table
+        $selectQuery = 'SELECT GROUP_CONCAT(DISTINCT promote_from_id) as promote_from_id
+                        FROM temp_child_relation
+                        WHERE promote_from_id != ?';
+
+        $tempResult = DB::select($selectQuery, [$request->program_id]);
+
+        if (!empty($tempResult)) {
+            $promoteFromId = $tempResult[0]->promote_from_id;
+        } else {
+            $promoteFromId = null;
+        }
+        //dd($promoteFromId);
+
+
+        $students = 'SELECT
+          adm_tran_program_student.*, COUNT(ps_.program_student_id) as ps_program_student_id
+          ,u.id as user_id
+          ,u.full_name
+          ,adm_tran_program_student.program_student_id
+          ,up.name as program_name
+          ,adm_mst_program.name as semester_name
+          ,t.term_name
+          ,u.email
+
+          FROM
+              `adm_tran_program_student`
+          INNER JOIN `adm_mst_program` ON `adm_mst_program`.`program_id` = `adm_tran_program_student`.`program_id`
+          INNER JOIN `adm_mst_university_program` AS `up`
+          ON
+              `up`.`university_program_id` = `adm_tran_program_student`.`university_program_id`
+          INNER JOIN `adm_trn_term` AS `t`
+          ON
+              `t`.`term_id` = `adm_tran_program_student`.`term_id`
+          INNER JOIN `users` AS `u`
+          ON
+              `adm_tran_program_student`.`user_id` = `u`.`id`';
+
+          if($promoteFromId !== null){
+            $students = $students . 'LEFT JOIN  adm_tran_program_student as ps_ on ps_.user_id = u.id and ps_.program_id in('.$promoteFromId.')';
+          } else {
+            $students = $students . 'LEFT JOIN  adm_tran_program_student as ps_ on ps_.user_id = -100';
+          }
+          
+          $students = $students . '
+          
+          WHERE
+              `adm_tran_program_student`.`client_id` = '.Auth::User()->client_id.' AND `adm_tran_program_student`.`term_id` = '.$request->term_id.' AND `adm_tran_program_student`.`university_program_id` = '.$request->university_program_id.' AND `adm_tran_program_student`.`program_id` = '.$request->program_id.' GROUP BY u.id;';
+
+
+        $student_result = DB::select($students);
+        //dd($student_result);
+
+        ////////////////////////////////////////////////////
+        // $students =  ProgramStudentModel::join('adm_mst_program','adm_mst_program.program_id','adm_tran_program_student.program_id')                          
+        //         ->join('adm_mst_university_program as up','up.university_program_id','adm_tran_program_student.university_program_id')
+        //         ->join('adm_trn_term as t','t.term_id','adm_tran_program_student.term_id')                          
+        //         ->Join('users as u','adm_tran_program_student.user_id','u.id')
+        //         ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
+        //         ->where('adm_tran_program_student.is_active','y');
         
 
-        if($request->term_id)
-        {
-          $students =$students->where('adm_tran_program_student.term_id',$request->term_id);
-        }
+        // if($request->term_id)
+        // {
+        //   $students =$students->where('adm_tran_program_student.term_id',$request->term_id);
+        // }
 
-        if($request->university_program_id)
-        {
-          $students =$students->where('adm_tran_program_student.university_program_id',$request->university_program_id);
-        }
+        // if($request->university_program_id)
+        // {
+        //   $students =$students->where('adm_tran_program_student.university_program_id',$request->university_program_id);
+        // }
 
-        if($request->program_id)
-        {
-          $students =$students->where('adm_tran_program_student.program_id',$request->program_id);
-        }
+        // if($request->program_id)
+        // {
+        //   $students =$students->where('adm_tran_program_student.program_id',$request->program_id);
+        // }
         
-        $students = $students->select(['u.id as user_id','adm_tran_program_student.program_student_id', 'up.name as program_name','adm_mst_program.name as semester_name', 't.term_name', 'u.full_name','u.email']);
+        // $students = $students->select(['u.id as user_id','adm_tran_program_student.program_student_id', 'up.name as program_name','adm_mst_program.name as semester_name', 't.term_name', 'u.full_name','u.email']);
 
-        //dd($students);
+        // //dd($students);
 
-        if($request->input('search.value')){
-          $students = $students->get();
-        }
+        // if($request->input('search.value')){
+        //   $students = $students->get();
+        // }
        
 
-        return DataTables::of($students)
+        return DataTables::of($student_result)
             ->addIndexColumn()
             
             ->addColumn('action', function($row){
               $btn = '';
                 
                 if(permissionCheck(['student_registration','All Permission'])) {
-                  $btn.= '<button data-id="'.$row->user_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
+                  if($row->ps_program_student_id == 0) {
+                    $btn.= '<button data-id="'.$row->user_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
+                  } else {
+                    $btn.= '<button  class="btn btn-primary waves-effect waves-light" disabled>Register</button>';
+                  }
+                  
+                }
+              return $btn;
+            })
+            ->addColumn('status', function($row){
+              $btn = '';
+                
+                if($row->ps_program_student_id == 0) {
+                  $btn.= '<span class="badge  bg-label-warning">Pending</span>';
+                } else {
+                  $btn.= '<span class="badge  bg-label-success">Registered</span>';
                 }
               return $btn;
             })
             
-            ->rawColumns(['action'])
+            ->rawColumns(['action','status'])
             ->make(true);
 
 
@@ -180,22 +264,25 @@ class StudentRegistrationController extends Controller
                                     ->first();
             //dd($student_program_data);
             
+            if(isset($student_registration_data['program_id'][$key]) && !empty($student_registration_data['program_id'][$key])){
 
-            $insert_data['university_program_id'] = $student_program_data->university_program_id;
-            $insert_data['program_id'] = $student_registration_data['program_id'][$key]; // Semester ID
-            $insert_data['term_id'] = $student_program_data->term_id;
-            $insert_data['user_id'] = $student_program_data->user_id;
-            $insert_data['academic_struct_id'] = $student_program_data->academic_struct_id;
-            $insert_data['roll_no'] = $student_program_data->roll_no;
-            $insert_data['client_id'] = $student_program_data->client_id;
-            $insert_data['created_at'] = date('Y-m-d H:i:s');
-            $insert_data['created_by'] = Auth::user()->id;
+              $insert_data['university_program_id'] = $student_program_data->university_program_id;
+              $insert_data['program_id'] = $student_registration_data['program_id'][$key]; // Semester ID
+              $insert_data['term_id'] = $student_program_data->term_id;
+              $insert_data['user_id'] = $student_program_data->user_id;
+              $insert_data['academic_struct_id'] = $student_program_data->academic_struct_id;
+              $insert_data['roll_no'] = $student_program_data->roll_no;
+              $insert_data['client_id'] = $student_program_data->client_id;
+              $insert_data['created_at'] = date('Y-m-d H:i:s');
+              $insert_data['created_by'] = Auth::user()->id;
 
-            $promoted = ProgramStudentModel::insert($insert_data);
+              $promoted = ProgramStudentModel::insert($insert_data);
 
-            if($promoted){
-              TempStudentRegistrationModel::where('temp_student_registration_id', $value)->delete();
-              ProgramStudentModel::where('program_student_id', $student_program_data->program_student_id)->update(['is_active' => 'n']);
+              if($promoted){
+                TempStudentRegistrationModel::where('temp_student_registration_id', $value)->delete();
+                ProgramStudentModel::where('program_student_id', $student_program_data->program_student_id)->update(['is_active' => 'n']);
+              }
+
             }
 
           }

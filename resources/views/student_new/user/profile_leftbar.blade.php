@@ -3,9 +3,9 @@
     <div class="customer-avatar-section">
       <div class="d-flex align-items-center flex-column">
         @if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img))
-          <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3" id="uploadedAvatar">
+          <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3">
         @else
-      {{--  <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3" id="uploadedAvatar"> !--}}
+      {{--  <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3"> !--}}
 
         {!! default_user_profile_image($row->short_name,'w-px-100 h-px-100 my-3') !!}
 
@@ -44,7 +44,7 @@
     </div>
 
     <div class="info-container">
-      <small class="d-block pt-4 border-top fw-normal text-uppercase text-muted my-3">DETAILS</small>
+      <small class="d-block pt-4 border-top fw-normal text-uppercase text-muted my-3">{{ __('adminstaticword.Details') }}</small>
       <ul class="list-unstyled">
         <li class="mb-3">
           <span class="fw-medium me-2">{{ __('adminstaticword.Name') }}:</span>
@@ -57,9 +57,9 @@
         <li class="mb-3">
           <span class="fw-medium me-2">{{ __('adminstaticword.Status') }}:</span>
           @if($row->status)
-          <span class="badge bg-label-success">Active</span>
+          <span class="badge bg-label-success">{{ __('adminstaticword.Active') }}</span>
           @else
-          <span class="badge bg-label-danger">Inactive</span>
+          <span class="badge bg-label-danger">{{ __('adminstaticword.Deactive') }}</span>
           @endif
         </li>
         <li class="mb-3">

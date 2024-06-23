@@ -80,9 +80,9 @@
 
                 <div class="col-md-6">
                   <div class="form-group mb-3">
-                    <label class="form-label" for="formValidationName">Schedule <span class="text-danger">*</span></label>
-                    <select name="event_type" class="form-select" data-allow-clear="true" data-placeholder="Select">
-                      <option value="">Select</option>
+                    <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
+                    <select name="event_type" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                      <option value="">{{ __('adminstaticword.Select') }}</option>
                      
                     </select>
                   </div>
@@ -90,9 +90,9 @@
 
                 <div class="col-md-6">
                   <div class="form-group mb-3">
-                    <label class="form-label" for="formValidationName">Schedule Sub<span class="text-danger">*</span></label>
-                    <select name="event_type" class="form-select" data-allow-clear="true" data-placeholder="Select">
-                      <option value="">Select</option>
+                    <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Sub') }}<span class="text-danger">*</span></label>
+                    <select name="event_type" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}"">
+                      <option value="">{{ __('adminstaticword.Select') }}</option>
                      
                     </select>
                   </div>
@@ -107,9 +107,9 @@
 
                 <div class="col-md-6">
                   <div class="form-group mb-3">
-                    <label class="form-label" for="formValidationName">Question Paper<span class="text-danger">*</span></label>
-                    <select name="event_type" class="form-select" data-allow-clear="true" data-placeholder="Select">
-                      <option value="">Select</option>
+                    <label class="form-label" for="formValidationName">{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Paper') }}<span class="text-danger">*</span></label>
+                    <select name="event_type" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                      <option value="">{{ __('adminstaticword.Select') }}</option>
                      
                     </select>
                   </div>
@@ -117,9 +117,9 @@
 
                 <div class="col-md-6">
                   <div class="form-group mb-3">
-                    <label class="form-label" for="formValidationName">Question Paper Sub<span class="text-danger">*</span></label>
-                    <select name="event_type" class="form-select" data-allow-clear="true" data-placeholder="Select">
-                      <option value="">Select</option>
+                    <label class="form-label" for="formValidationName">{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Sub') }}<span class="text-danger">*</span></label>
+                    <select name="event_type" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                      <option value="">{{ __('adminstaticword.Select') }}</option>
                      
                     </select>
                   </div>
@@ -127,9 +127,9 @@
 
                 <div class="col-md-6">
                   <div class="form-group mb-3">
-                    <label class="form-label" for="formValidationName">Capasity<span class="text-danger">*</span></label>
-                    <select name="event_type" class="form-select" data-allow-clear="true" data-placeholder="Select">
-                      <option value="">Select</option>
+                    <label class="form-label" for="formValidationName">{{ __('adminstaticword.Capacity') }}<span class="text-danger">*</span></label>
+                    <select name="event_type" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                      <option value="">{{ __('adminstaticword.Select') }}</option>
                      
                     </select>
                   </div>
@@ -143,9 +143,9 @@
 
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
-          @if(!empty($row)) Save Changes @else Save @endif
+          @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

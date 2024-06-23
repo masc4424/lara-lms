@@ -26,10 +26,10 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
       <div class="col-md-2">
         <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-          <option value="">Sort By</option>
-          <option value="id_desc">Relevance</option>
-          <option value="date_asc">Date (Old to Recent)</option>
-          <option value="date_desc">Date (Recent to Old)</option>
+          <option value="">{{ __('adminstaticword.SortBy') }}</option>
+          <option value="id_desc">{{ __('adminstaticword.Relevance') }}</option>
+          <option value="date_asc">{{ __('adminstaticword.Date') }} ({{ __('adminstaticword.OldToRecent') }})</option>
+          <option value="date_desc">{{ __('adminstaticword.Date') }} ({{ __('adminstaticword.RecentToOld') }})</option>
         </select>
       </div>
      
@@ -44,7 +44,7 @@
         <tr>
           <th>{{ __('adminstaticword.Announcement') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.CreatedBy') }}</th>
-          <th>Sections Involved</th>
+          <th>{{ __('adminstaticword.SectionsInvolved') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

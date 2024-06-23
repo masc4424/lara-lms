@@ -104,9 +104,9 @@
                     <table class="table newtab">
                         <thead>
                             <tr>
-                                <th class="text-truncate">Terms</th>
-                                <th class="text-truncate">Programs</th>
-                                <th class="text-truncate">Courses</th>
+                                <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
+                                <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
+                                <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
                             </tr>
                         </thead>
                         <tbody>
