@@ -189,7 +189,7 @@ class StudentController extends Controller
         $this->data['bulk_import'] = false;
       }
 
-      $this->data['route_change_status'] = route('adminteacher.change_status');
+      $this->data['route_change_status'] = route('student.change_status');      
       $this->data['is_student'] = true;
       $this->data['required_role'] = false;
 
