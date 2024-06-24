@@ -2,120 +2,105 @@
 
 //Datatable
 $(function () {
-  var dt_ajax_table = $('.datatables-ajax');
+  var dt_ajax_table = '.datatables-ajax';
 
-  var config = {
-    ajax: {
+  if (dt_ajax_table.length>0) {
+    var config = {
       url: ajaxUrl,
-      data: function (d) {
-        d.name = $('#name').val();
-        d.code = $('#code').val();
-        d.course_type = $('#course_type').val();
-      }
-    },
-    language: {
-      searchPlaceholder: "Search " + page.toLowerCase() + " here",
-    },
-    columns: [
-      { data: 'mst_courses_id', width: '5%' },
-      { data: 'sl_no', name: 'sl_no', width: '10%' },
-      { data: 'course_code', name: 'course_code', width: '15%' },
-      { data: 'title', name: 'title', width: '40%' },
-      { data: 'is_active', name: 'is_active', width: '15%' },
-      { data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center" }
-    ],
-    columnDefs: [
-      {
-        targets: 0,
-        searchable: false,
-        orderable: false,
-        render: function (data, type, full, meta) {
-          return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="' + full.id + '">';
-        },
-        checkboxes: {
-          selectRow: true,
-          selectAllRender: '<input type="checkbox" class="form-check-input">'
-        }
+      language: {
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
-      {
-        targets: 4,
-        render: function (data, type, full, meta) {
-          var $status_number = full['is_active'];
-          var $status = {
-            'y': { title: 'Published', class: ' bg-label-success' },
-            'n': { title: 'Unpublished', class: ' bg-label-danger' },
-          };
-          if (typeof $status[$status_number] === 'undefined') {
-            return data;
+      columns: [
+        {data: 'mst_courses_id', width: '5%'},
+        {data: 'sl_no', name: 'sl_no', width: '10%'},
+        {data: 'course_code', name: 'course_code', width: '15%'},
+        {data: 'title', name: 'course_name', width: '40%'},
+       
+        {data: 'is_active', name: 'is_active', width: '15%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ],
+      columnDefs: [
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
-          return (
-            '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-          );
+        },
+        {
+          targets: 4,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Published', class: ' bg-label-success' },
+              'n': { title: 'Unpublished', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 5, 
+          orderable:  false
         }
-      },
-      {
-        targets: 5,
-        orderable: false
+      ],
+      order: [],
+      select: {
+        style: 'multi'
       }
-    ],
-    order: [],
-    select: {
-      style: 'multi'
-    }
-  };
+    };
+    loadDT(dt_ajax_table, config);
+  }
 
-  var table = dt_ajax_table.DataTable(config);
+  loadSelect2();
 
-  // Search button functionality
-  var $sb = $(".dataTables_filter input[type='search']");
-  var btn = $("<button type='button' class='btn btn-label-primary btn-icon waves-effect waves-light ms-2'><i class='ti ti-search'></i></button>");
-  $sb.next(btn).remove();
-  $sb.after(btn);
-
-  btn.on("click", function (evtObj) {
-    table.search($sb.val()).draw();
+  $(document).on('click', '#search', function() {
+    config.data = {
+      name: $('#name').val(),
+      code: $('#code').val(),
+      course_type : $('#course_type').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
   });
-
-  // Prevent automatic searching on input change
-  $sb.off('keyup input').on('keyup input', function (e) {
-    if (e.keyCode === 13) { // Enter key pressed
-      e.preventDefault();
-      return false;
-    }
-  });
-
-  // Reload table on search button click
-  $('#search').on('click', function () {
-    table.ajax.reload();
-  });
-
 
   // Change Status
-  $(document).on('click', '.change-status', function () {
+  $(document).on('click', '.change-status', function() {
     var id = $(this).data('id');
     var status = $(this).data('inverse-status');
-    if (id && status) {
+    if(id && status)
+    {
       $.ajax({
         headers: {
-          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
-        type: "post",
+        type:"post",
         url: ajaxUpdateStatusUrl,
-        dataType: "json",
-        data: { id: id, status: status },
-        success: function (response) {
-          if (response.error) {
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
             toastr.error(response.error);
-          } else {
+          } else { 
             toastr.success(response.success);
             loadDT(dt_ajax_table, config);
           }
         },
-        error: function (XMLHttpRequest, textStatus, errorThrown) {
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
         }
       });
-    }
+    }   
   })
 
   // on key up from input field
@@ -132,18 +117,18 @@ $(function () {
 
   // validation
   $.validator.setDefaults({
-    submitHandler: function (form) {
+    submitHandler: function(form){
       var data = $(form).serialize();
       $.ajax({
         url: $(form).attr('action'),
         data: data,
         type: 'POST',
-        success: function (response) {
+        success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
-          if (response.errors) {
+          if(response.errors) {
             Swal.fire({
               title: 'Warning',
-              html: ajaxError(response.errors),
+              html:  ajaxError(response.errors),
               icon: 'warning',
               customClass: {
                 confirmButton: 'btn btn-primary'
@@ -154,7 +139,7 @@ $(function () {
             loadDT(dt_ajax_table, config);
             Swal.fire({
               title: response.success,
-              text: response.success_details,
+              text:  response.success_details,
               icon: 'success',
               customClass: {
                 confirmButton: 'btn btn-primary'
@@ -163,7 +148,7 @@ $(function () {
             });
           }
         },
-        error: function (XMLHttpRequest, textStatus, errorThrown) {
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
         }
       });
@@ -218,48 +203,48 @@ $(function () {
   });
 
   // Get Form
-  $(document).on('click', '.form-open', function () {
+  $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
-      ajaxFormUrl = $(this).data('action');
+        ajaxFormUrl = $(this).data('action');
     $.ajax({
       headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },
-      type: "get",
+      type:"get",
       url: ajaxFormUrl,
-      dataType: "json",
-      beforeSend: function () {
+      dataType : "json",
+      beforeSend:function(){ 
         $('.modal[data-id="commonModal"] .modal-title').html(title);
-        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
         $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
         $('.modal[data-id="commonModal"]').modal('show');
       },
-      success: function (data) {
-        if (data.error) {
+      success:function(data){
+        if(data.error) {
           toastr.error(data.error);
           $('.modal[data-id="commonModal"]').modal('hide');
         } else {
-          $('.modal[data-id="commonModal"] form').attr('action', data.action)
-          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
         }
 
       },
-      error: function (XMLHttpRequest, textStatus, errorThrown) {
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
         toastr.error("Something went wrong! Please try again");
       }
-    });
+    });   
   })
 
-  $(document).on('submit', '.form-delete', function (event) {
+  $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
     var termText = $(this).data('title'),
-      data = $(this).serialize(),
-      action = $(this).attr('action');
+        data = $(this).serialize(),
+        action = $(this).attr('action');
     Swal.fire({
-      title: 'Are you sure you want to delete ' + termText + ' ?',
+      title: 'Are you sure you want to delete '+termText+' ?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes',
@@ -275,48 +260,48 @@ $(function () {
           url: action,
           data: data,
           type: 'POST',
-          success: function (response) {
-            if (response.error) {
+          success: function(response) {
+            if(response.error) {
               toastr.error(response.error);
             } else {
               loadDT(dt_ajax_table, config);
               Swal.fire({
                 title: response.success,
-                text: response.success_details,
+                text:  response.success_details,
                 icon: 'success',
                 customClass: {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
-              });
+              }); 
             }
           },
-          error: function (XMLHttpRequest, textStatus, errorThrown) {
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
             toastr.error("Something went wrong! Please try again");
           }
         });
       }
-    });
+    });    
   });
 
 
-  $(document).on('change', 'input[name="have_theory_marks"]', function (e) {
-    var have_theory_marks = $("input[name='have_theory_marks']:checked").val();
-    "on" == have_theory_marks ? $("#theory_marks").attr("disabled", false).attr("required", true) : $("#theory_marks").attr("disabled", true).val("").attr("required", false)
-  });
-  $(document).on('change', 'input[name="have_practical_marks"]', function (e) {
-    var have_practical_marks = $("input[name='have_practical_marks']:checked").val();
-    "on" == have_practical_marks ? $("#practical_marks").attr("disabled", false).attr("required", true) : $("#practical_marks").attr("disabled", true).val("").attr("required", false)
-  });
-  $(document).on('change', 'input[name="have_viva_marks"]', function (e) {
-    var have_viva_marks = $("input[name='have_viva_marks']:checked").val();
-    "on" == have_viva_marks ? $("#viva_marks").attr("disabled", false).attr("required", true) : $("#viva_marks").attr("disabled", true).val("").attr("required", false)
-  });
-  $(document).on('change', 'input[name="have_internal_marks"]', function (e) {
-    var have_internal_marks = $("input[name='have_internal_marks']:checked").val();
-    "on" == have_internal_marks ? $("#internal_marks").attr("disabled", false).attr("required", true) : $("#internal_marks").attr("disabled", true).val("").attr("required", false)
-  });
+  $(document).on('change','input[name="have_theory_marks"]', function(e) {
+		var have_theory_marks = $("input[name='have_theory_marks']:checked").val();
+			"on" == have_theory_marks ? $("#theory_marks").attr("disabled", false).attr("required", true):$("#theory_marks").attr("disabled",true).val("").attr("required", false)
+	});
+  $(document).on('change','input[name="have_practical_marks"]', function(e) {
+		var have_practical_marks = $("input[name='have_practical_marks']:checked").val();
+			"on" == have_practical_marks ? $("#practical_marks").attr("disabled", false).attr("required", true):$("#practical_marks").attr("disabled",true).val("").attr("required", false)
+	});
+  $(document).on('change','input[name="have_viva_marks"]', function(e) {
+		var have_viva_marks = $("input[name='have_viva_marks']:checked").val();
+			"on" == have_viva_marks ? $("#viva_marks").attr("disabled", false).attr("required", true):$("#viva_marks").attr("disabled",true).val("").attr("required", false)
+	});
+  $(document).on('change','input[name="have_internal_marks"]', function(e) {
+		var have_internal_marks = $("input[name='have_internal_marks']:checked").val();
+			"on" == have_internal_marks ? $("#internal_marks").attr("disabled", false).attr("required", true):$("#internal_marks").attr("disabled",true).val("").attr("required", false)
+	});
 
-
+		
 
 });
