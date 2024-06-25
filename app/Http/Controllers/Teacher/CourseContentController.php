@@ -201,13 +201,13 @@ class CourseContentController extends Controller
                         else
                         {
 
-                          $html .= '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
+                          $html .= '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("teacher.course.copy_content").'" method="post">
                           <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
                           '.csrf_field().'
                           <button type="submit" class="dropdown-item">Copy to</button>
                           </form>
                           <div class="dropdown-divider"></div>
-                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("course.move_content").'" method="post">
+                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("teacher.course.move_content").'" method="post">
                           <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
                           '.csrf_field().'
                           <button type="submit" class="dropdown-item">Move to</button>
@@ -626,9 +626,9 @@ class CourseContentController extends Controller
         DB::table('adm_trn_temp_copy_content')->insert($input_data);
         DB::commit();
         if($request->ajax()) {
-          return \Response::json(['success'=> true, 'redirect_url' => route('course.copy_content')]);
+          return \Response::json(['success'=> true, 'redirect_url' => route('teacher.course.copy_content')]);
         } else {
-          return redirect()->route('course.copy_content');
+          return redirect()->route('teacher.course.copy_content');
         }
       } catch(Exception $e) {
         DB::rollback(); 
@@ -698,9 +698,9 @@ class CourseContentController extends Controller
         DB::table('adm_trn_temp_copy_content')->insert($input_data);
         DB::commit();
         if($request->ajax()) {
-          return \Response::json(['success'=> true, 'redirect_url' => route('course.move_content')]);
+          return \Response::json(['success'=> true, 'redirect_url' => route('teacher.course.move_content')]);
         } else {
-          return redirect()->route('course.move_content');
+          return redirect()->route('teacher.course.move_content');
         }
       } catch(Exception $e) {
         DB::rollback(); 
