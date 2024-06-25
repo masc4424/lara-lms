@@ -33,7 +33,7 @@
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label for="title" class="form-label">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-                <input type="text" id="name" name="name" class="form-control" placeholder="Enter the title" value="{{isset($row) ? $row->name : ''}}">
+                <input type="text" id="name" name="name" class="form-control" placeholder="Enter the title" value="{{isset($row) ? $row->name : ''}}" pattern="[A-Za-z0-9]+" oninput="this.value = this.value.replace(/[^A-Za-z0-9]/g, '')">
               </div>
             </div>
             <div class="col-md-4 col-sm-12 mb-3">

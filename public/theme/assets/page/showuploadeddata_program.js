@@ -8,7 +8,7 @@ $(function () {
         columns: [  
           {data: 'bulk_import_details_id', width: '5%'},        
           {data: 'c1', name: 'c1', width: '20%'},
-          {data: 'c2',  name: 'c2', width: '25%'},
+          {data: 'c6',  name: 'c6', width: '25%'},
           {data: 'errors',  name: 'errors', width: '25%', className: "text-center"},
           {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
         ],
