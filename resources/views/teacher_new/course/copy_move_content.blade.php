@@ -1,10 +1,7 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{__('adminstaticword.Curriculum')}}</a> 
-</li>
-<li class="breadcrumb-item">
-  <a href="{{ route('course.index') }}">{{__('adminstaticword.Active') .' '.__('adminstaticword.Course')}}</a>
+  <a href="javascript:void(0);">{{__('adminstaticword.Course')}}</a> 
 </li>
 @endsection
 @section('title',$title)
