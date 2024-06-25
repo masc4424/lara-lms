@@ -270,7 +270,14 @@
 
 <hr />
 
+<script>
+  $(document).ready(function() {
+    $('.select2').select2({
+        dropdownParent: $('#academic_struct_id').parent()
+    });
+});
 
+</script>
 
 {{--<div class="col-md-12">
   <div class="form-group">
