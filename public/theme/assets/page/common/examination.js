@@ -772,11 +772,20 @@ onlineExam.htmlElement.pauseTime.on('click',function() {
 })
 
 //leaveExam
-onlineExam.htmlElement.leaveTime.on('click',function() { 
-  sessionStorage.setItem("isExamStart", "n");
-  window.location.href = onlineExam.examRoute;
-
-})
+onlineExam.htmlElement.leaveTime.on('click', function() { 
+  Swal.fire({
+    title: 'Warning!',
+    text: "Are you sure you want to leave the exam?",
+    icon: 'warning',
+    showCancelButton: false,
+    confirmButtonText: 'Ok'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      sessionStorage.setItem("isExamStart", "n");
+      window.location.href = onlineExam.examRoute;
+    }
+  });
+});
 
 //Submit Section
 $(document).on('click',onlineExam.btnSaveSection,function() { 

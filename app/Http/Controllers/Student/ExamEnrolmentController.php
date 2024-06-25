@@ -55,7 +55,7 @@ class ExamEnrolmentController extends Controller
                     $action = 'N/A';
                     
                         $action = '<a class="btn btn-primary" href="'.Route('examenrolment.examEnrolmentForm', ['id' => $row->examination_schedule_id]).'">
-                            Enrolment Form
+                            Enrollment Form
                         </a>';
 
 
