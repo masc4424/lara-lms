@@ -340,20 +340,23 @@ class DepartmentController extends Controller
         if($result){
           DB::commit();
           Session::flash('success','Course has been asssigned successfully');
+          return redirect()->route('department.courseList', ['program_id' => $university_program_id]);
         } else {
           Session::flash('error','Some error occurred. Please try again');
+          return redirect()->back();
         }
       } else {
         Session::flash('error','Some error occurred. Please try again');
+        return redirect()->back();
       }
 
     }
     catch(Exception $e) {
       DB::rollback(); 
-      return back();
+      Session::flash('error', 'An error occurred: ' . $e->getMessage());
+      //return back();
+      return redirect()->back();
     }
-
-    return redirect()->back();
   }
 
 
