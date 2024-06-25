@@ -74,7 +74,7 @@ class CourseContentController extends Controller
                           <div class="form-check ms-2">
                             <input class="form-check-input content-checkbox" type="checkbox" name="multi_content_id[]" value="'.$content->course_structure_content_session_id.'" id="content_checkbox_'.$content->course_structure_content_session_id.'">
                           </div>
-                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" '.$target.'>
+                          <a class="accordion-button px-2 collapsed text-primary flex-grow-1 text-truncate me-5" href="'.$content_route.'" '.$target.'>
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
                           </a>';
@@ -216,7 +216,7 @@ class CourseContentController extends Controller
                           <div class="align-content-center mb-1"><i class="ti ti-grip-vertical ti-sm ms-3"></i></div>
                           <button
                             type="button"
-                            class="accordion-button fw-medium px-2 radio-course-structure collapsed"
+                            class="accordion-button fw-medium px-2 radio-course-structure collapsed flex-grow-1 text-truncate me-5"
                             data-bs-toggle="collapse"
                             data-bs-target="#collapse'.$structure->course_structure_id.'"
                             aria-expanded="true" 
