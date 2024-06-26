@@ -12,6 +12,13 @@
     }
 </style>
 @endsection
+@php
+$client_info = App\ClientModel::getPerInfo();
+
+
+//dd($client_info);
+
+@endphp
 <div class="layout-demo-placeholder-new" id="print_div">
 
     <div class="pe-4">
@@ -25,12 +32,10 @@
                 <div class="user-profile-info text-center">
 
                   <div class="flex-shrink-0 mb-2 mx-sm-0 mx-auto ">
-                    <img src="{{ asset('images/logo/aliah_university.jpg') }}" class="w-px-150" alt="Bulb in hand" data-app-light-img="{{ asset('images/logo/aliah_university.jpg') }}" data-app-dark-img="{{ asset('images/logo/aliah_university.jpg') }}" style="border-radius: 38%;">
+                    <img src="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" class="w-px-150" alt="Bulb in hand" data-app-light-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" data-app-dark-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" style="border-radius: 38%;">
                   </div>
-                  <h4 class="text-center mb-1">Aliah University</h4>
-                  <h4 class="text-center mb-1">Candidate Examination Attendance Sheet</h4>
-                  <span class="text-center">Term End Examination 2024</span>
-                  
+
+                  @if($client_info->details) {!! $client_info->details !!} @endif
 
                   
                 </div>
