@@ -245,6 +245,42 @@ $(function () {
       psSearch.update();
     });
   }
+  $('.copy_move_multiple_content').on('click', function() {
+    var copy_content_url = $(this).data('action');
+    var content_id = [];
+    $("input[name='multi_content_id[]']:checked").each(function ()
+    {
+      content_id.push(parseInt($(this).val()));
+    });
+    if(content_id.length>0) {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: copy_content_url,
+        data:{content_id:content_id},
+        dataType : "json",
+        beforeSend:function(){ 
+        },
+        success:function(data){
+          if(data.errors) {
+            toastr.error(data.errors);
+          } else {
+            window.location.href=data.redirect_url;
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    } else {
+      toastr.error("Please choose atleast one content");
+    }
+  });
+  $('#move_multiple_content').on('click', function() {
+    alert('move');
+  })
 });
 
 $(document).on('click', '.form-open', function() {
