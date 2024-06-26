@@ -33,9 +33,8 @@ class CourseContentController extends Controller
 
       $template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                      ->where('course_template_id', '=' ,$course_template_id)->first();
-
       $parent_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id', '=' ,$course_template_id)->first();
-
+      
      
 
       if($template && $template->is_leaf_node == 'y')
