@@ -41,6 +41,12 @@ class AdminController extends Controller
         return $this->middleware('auth');
        
     }
+    //  For showing error for new features 
+    // public function __construct()
+    // {
+    //     // Apply the middleware to all methods in this controller
+    //     $this->middleware('launch.page');
+    // }
     /**
      * Display a listing of the resource.
      *

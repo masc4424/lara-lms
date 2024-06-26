@@ -42,7 +42,7 @@ use Carbon\Carbon;
       <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('student.index')}}">
+            <a href="{{route('student.reports.attendance')}}">
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
                   <h4 class="mb-2">{{$attendance}}%</h4>
@@ -81,7 +81,7 @@ use Carbon\Carbon;
 
         <div class="card">
             <h5 class="card-header">{{ __('adminstaticword.YourClasses') }}</h5>
-            <div class="table-responsive text-nowrap">
+            <div class="table-responsive text-nowrap fs-6">
 
              
 
@@ -300,8 +300,50 @@ use Carbon\Carbon;
 
 
             </a>
-            <p class="mt-2 h6">{{$value->course_code}}</p>
-            <p class="mt-2 mb-1">By - {{$value->instructors}}</p>
+            <p class="mt-2 h6 fs-tiny">{{$value->course_code}}</p>
+
+            @php
+            $new_array = array();
+if(isset($value->instructors)) { 
+$new_array = explode(',',$value->instructors);
+}
+
+            @endphp
+
+
+              
+              <div class="dropdown h-25">
+              <small class="mt-2 mb-1">By - {{$new_array[0]}} </small>
+              @if(count($new_array) > 1)
+              <small type="button" class="text-primary" 
+                                id="dropdownLabelOne"
+                                data-bs-toggle="dropdown"
+                                aria-haspopup="true"
+                                aria-expanded="false">
+                                & {{ count($new_array)-1 }} More
+                              </small>
+                              <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne">
+                              @if (is_array($new_array) && count($new_array) > 0)
+                                @foreach($new_array as $info)
+                                <a class="dropdown-item" href="javascript:void(0)">
+                                  <i class="badge badge-dot bg-success me-1"></i>
+                                  <span class="align-middle">{{$info}}</span>
+                                </a>
+                                @endforeach
+                              @endif
+                              </div>
+              @endif
+              </div>
+
+             
+
+
+
+          
+
+
+            <div class="container-progress-bar"> 
+
             @php
             $per = round($value->total_red_performance_percentage);
             if($per == 0)
@@ -339,6 +381,10 @@ use Carbon\Carbon;
                 aria-valuemin="0"
                 aria-valuemax="100"></div>
             </div>
+
+          </div>
+
+
           </div>
         </div>
       </div>

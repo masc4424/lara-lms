@@ -64,6 +64,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				Route::any('/data/{id}/{sid}/{cid?}','CourseContentController@content_data')->name('teacher.course.content_data');
 				Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('teacher.course.view_content');
 				Route::any('delete/{id}/{content_session_id}','CourseContentController@delete_content')->name('teacher.course.delete_content');
+				Route::any('get-course-structure','CourseContentController@get_course_structure')->name('teacher.course.get_course_structure');
+                Route::any('copy-content','CourseContentController@copy_content')->name('teacher.course.copy_content');
+                Route::any('move-content','CourseContentController@move_content')->name('teacher.course.move_content');
+                Route::any('paste-content','CourseContentController@paste_content')->name('teacher.course.paste_content');
+                Route::any('undo-content','CourseContentController@undo_content')->name('teacher.course.undo_content');
 				Route::post('/change-content-status','CourseContentController@change_content_status')->name('teacher.course.content_change_status');
 				Route::post('/change-structure-status','CourseContentController@change_structure_status')->name('teacher.course.structure_change_status');
 		});

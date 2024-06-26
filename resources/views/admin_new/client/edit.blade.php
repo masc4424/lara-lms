@@ -91,7 +91,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                 
                   <div class="col-md-12 col-12">
                     <label class="form-label mb-0" for="exampleInputDetails">{{ __('adminstaticword.ShortDetail') }}:</label>
-                    <textarea id="detail" name="detail" rows="3"  class="form-control" value="{{$details}}"></textarea>
+                    <textarea id="detail" name="detail" rows="3"  class="form-control">{!! $details !!}</textarea>
                   </div>
                 
 

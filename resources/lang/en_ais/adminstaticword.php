@@ -959,6 +959,7 @@ return [
     'ShowFilesteacher'=> 'Teacher',
     'ShowFilesstudent'=> 'Student',
     'ShowFilesprogram'=> 'Classes',
+    'ShowFilesstudent_paper_allocation'=> 'Student Paper Allocation',
 
     'BulkActionFilesUploaded' => 'Files Uploaded',
     'BulkActionUploadedBy' => 'Uploaded By',

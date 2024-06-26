@@ -33,9 +33,8 @@ class CourseContentController extends Controller
 
       $template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                      ->where('course_template_id', '=' ,$course_template_id)->first();
-
       $parent_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id', '=' ,$course_template_id)->first();
-
+      
      
 
       if($template && $template->is_leaf_node == 'y')
@@ -74,7 +73,7 @@ class CourseContentController extends Controller
                           <div class="form-check ms-2">
                             <input class="form-check-input content-checkbox" type="checkbox" name="multi_content_id[]" value="'.$content->course_structure_content_session_id.'" id="content_checkbox_'.$content->course_structure_content_session_id.'">
                           </div>
-                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" '.$target.'>
+                          <a class="accordion-button px-2 collapsed text-primary flex-grow-1 text-truncate me-5" href="'.$content_route.'" '.$target.'>
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
                           '.$content->media_title.'
                           </a>';
@@ -137,7 +136,19 @@ class CourseContentController extends Controller
                         if($content->code =='quiz' || $content->code =='assignment'){
                           $edit_url = route("course_contain_exam_setup.edit",[$content->media_content, $id, $course_structure_id]);
                         
-                          $html .=  '<a href="'.$edit_url.'" 
+                          $html .=  '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item">Copy to</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("course.move_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item">Move to</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <a href="'.$edit_url.'" 
                             class="dropdown-item" 
                             >
                             Edit
@@ -150,7 +161,19 @@ class CourseContentController extends Controller
                         } 
                         else if($content->code =='poll'){
                           $edit_url = route("poll.update",[$content->media_content, $id, $course_structure_id]);
-                          $html .=  '<a href="'.$edit_url.'" 
+                          $html .=  '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item">Copy to</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("course.move_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item">Move to</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <a href="'.$edit_url.'" 
                             class="dropdown-item" 
                             >
                             Edit
@@ -216,7 +239,7 @@ class CourseContentController extends Controller
                           <div class="align-content-center mb-1"><i class="ti ti-grip-vertical ti-sm ms-3"></i></div>
                           <button
                             type="button"
-                            class="accordion-button fw-medium px-2 radio-course-structure collapsed"
+                            class="accordion-button fw-medium px-2 radio-course-structure collapsed flex-grow-1 text-truncate me-5"
                             data-bs-toggle="collapse"
                             data-bs-target="#collapse'.$structure->course_structure_id.'"
                             aria-expanded="true" 

@@ -12,10 +12,9 @@ $(function () {
       },
       columns: [
         {data: 'mst_courses_id', width: '5%'},
-        {data: 'sl_no', name: 'sl_no', width: '10%'},
+        {data: 'sl_no', name: 'sl_no', width: '10%', searchable: false},
         {data: 'course_code', name: 'course_code', width: '15%'},
-        {data: 'title', name: 'title', width: '40%'},
-       
+        {data: 'title', name: 'course_name', width: '40%'},
         {data: 'is_active', name: 'is_active', width: '15%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -34,6 +33,7 @@ $(function () {
         },
         {
           targets: 4,
+          searchable: false,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {

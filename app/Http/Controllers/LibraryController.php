@@ -219,7 +219,7 @@ class LibraryController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success', trans('flash.AddedSuccessfully', ['title' => $saveData['name']]));
             return redirect(Route('library.integrated-question',$insertId));
           }
          

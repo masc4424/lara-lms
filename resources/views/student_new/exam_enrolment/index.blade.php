@@ -1,5 +1,5 @@
 @extends(view_student.'/layouts.master')
-@section('title', __('adminstaticword.Examination_ENROLMENT'))
+@section('title', __('adminstaticword.Examination_Enrollment'))
 @section('body')
 
 @if(Session::has('success'))
@@ -89,7 +89,7 @@
 <!-- ====================== -->
 
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('examenrolment.show')}}" data-page="{{__('adminstaticword.Examination_ENROLMENT')}}">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('examenrolment.show')}}" data-page="{{__('adminstaticword.Examination_Enrollment')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>
@@ -109,7 +109,7 @@
 
 @section('scripts')
 <script>
-var page = "{{__('adminstaticword.Examination_ENROLMENT')}}",
+var page = "{{__('adminstaticword.Examination_Enrollment')}}",
     ajaxUrl = "{{route('examenrolment.show')}}",
     ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 </script>
