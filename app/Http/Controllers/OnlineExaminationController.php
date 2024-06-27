@@ -248,18 +248,18 @@ class OnlineExaminationController extends Controller
         $total_fields = 2;  
     }
     $answer_options = $request->input('answer_option');
-    if(isset($answer_options[$student_examination_id]) && $answer_options[$student_examination_id] != NULL) {
+    if(isset($answer_options[$sequence_number]) && $answer_options[$sequence_number] != NULL) {
         $i=1;
         $update_data = [];
-        if(is_array($answer_options[$student_examination_id])) {
-            foreach($answer_options[$student_examination_id] as $ans) {
+        if(is_array($answer_options[$sequence_number])) {
+            foreach($answer_options[$sequence_number] as $ans) {
                 $field_ans =$answer_fields.$i;
                 $update_data[$field_ans] = $ans;
                 $i++;
             }
         } else {
             $field_ans = $answer_fields.$i;
-            $update_data[$field_ans] = $answer_options[$student_examination_id];
+            $update_data[$field_ans] = $answer_options[$sequence_number];
         }
         $max_attempt_question = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id', '=', $question_group)->first(['max_attempt_question'])->max_attempt_question;
         $total_grouped_question_answered = StudentExaminationModel::where('assign_exam_student_id', '=', $exam_session['assign_exam_student_id'])->where('examination_configuration_details_id', '=', $question_group)->where('is_student_answered', '=', 'y')->count();
