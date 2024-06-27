@@ -1374,6 +1374,7 @@ return [
     'elective' => 'Elective',
     'Export_to' => 'Export to',
     'Cover' => 'Cover',
-    'HOD' => 'HOD'
+    'HOD' => 'HOD',
+    's' => '(s)',
 
 ];
