@@ -20,7 +20,8 @@ $(function () {
         {data: 'full_name', name: 'full_name', width: '15%'},
         {data: 'status', name: 'status', width: '8%'},
         {data: 'program_name', name: 'program_name', width: '17%'},
-        {data: 'semester_name', name: 'semester_name', width: '12%'},
+        {data: 'previously_registered', name: 'previously_registered', width: '12%'},
+        {data: 'promoted_to', name: 'promoted_to', width: '12%'},
         {data: 'email', name: 'email', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -59,7 +60,7 @@ $(function () {
           }
         },*/
         { 
-          targets: 6, 
+          targets: 7, 
           orderable:  false
         }
       ],
@@ -75,7 +76,7 @@ $(function () {
 
     var university_program_id = $('#university_program_id').val();
     var program_id = $('#program_id').val();
-    if(university_program_id != '' && program_id != ''){
+    if(university_program_id != '' ){ //&& program_id != ''
         config.data = {
         term_id : $('#term_id').val(),
         university_program_id : $('#university_program_id').val(),
