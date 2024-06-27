@@ -5,7 +5,7 @@
 	</div>
 	@endif
 	<div class="question_number col-md-9 col-sm-9">
-		<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$question->sequence_number}}</h5>
+		<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$sequence_number}}</h5>
 		<div class="question">{!! $question->question_txt !!}</div>
 	</div>
 	<div class="col-md-3 col-sm-3 text-md-right">
@@ -21,9 +21,9 @@
 	</div>
 </div>
 <div class="card-text">
-	<form class="examination" id="examination_{{$question->sequence_number}}" name="examination" method="post">
+	<form class="examination" id="examination_{{$sequence_number}}" name="examination" method="post">
 		{{ csrf_field() }}
-		<input type="hidden" name="sequence_number" value="{{$question->sequence_number}}">
+		<input type="hidden" name="sequence_number" value="{{$sequence_number}}">
 		<input type="hidden" name="student_examination_id" value="{{$question->student_examination_id}}">
 		<input type="hidden" name="question_type" value="{{$question->question_type_id}}">
 		<input type="hidden" name="question_group" value="{{$question->examination_configuration_details_id}}">
@@ -38,8 +38,8 @@
 							@if($question->$option_id)
 							<div class="form-group mb-2">
 								<div class="form-check answer-option-block">
-									<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
-									<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+									<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->student_examination_id}}{{$i}}" name="answer_option[{{$question->student_examination_id}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
+									<label class="form-check-label" for="answer_option{{$question->student_examination_id}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 								</div>
 							</div>
 							@endif
@@ -53,8 +53,8 @@
 							@if($question->$option_id)
 							<div class="form-group mb-2">
 								<div class="form-check answer-option-block">
-									<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}][]" value="{{$question->$option_id}}" @if($question->$option_id==$question->$ans) checked @endif>
-									<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+									<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$question->student_examination_id}}{{$i}}" name="answer_option[{{$question->student_examination_id}}][]" value="{{$question->$option_id}}" @if($question->$option_id==$question->$ans) checked @endif>
+									<label class="form-check-label" for="answer_option{{$question->student_examination_id}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 								</div>
 							</div>
 							@endif
@@ -101,8 +101,8 @@
 									@if($question->$option_id)
 									<div class="form-group mb-2">
 										<div class="form-check answer-option-block">
-											<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
-											<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+											<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->student_examination_id}}{{$i}}" name="answer_option[{{$question->student_examination_id}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
+											<label class="form-check-label" for="answer_option{{$question->student_examination_id}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 										</div>
 									</div>
 									@endif
@@ -115,7 +115,7 @@
 						<div class="row">
 							<div class="col-md-8">
 								<div class="form-group mt-3">
-									<input type="text" class="answer-option form-control input-text" id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
+									<input type="text" class="answer-option form-control input-text" id="answer_option{{$question->student_examination_id}}" name="answer_option[{{$question->student_examination_id}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
 								</div>
 							</div>
 						</div>
@@ -123,7 +123,7 @@
 					@case(6)
 						<div class="row">
 							<div class="col-md-12">
-								<textarea id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" rows="2" class="answer-option form-control editor" placeholder="">{{$question->desc_ans1}}</textarea>
+								<textarea id="answer_option{{$question->student_examination_id}}" name="answer_option[{{$question->student_examination_id}}]" rows="2" class="answer-option form-control editor" placeholder="">{{$question->desc_ans1}}</textarea>
 							</div>
 						</div>
 						@break
@@ -133,14 +133,14 @@
 								<div class="answer-block">
 									<div class="form-group mb-2">
 										<div class="form-check answer-option-block">
-											<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}1" name="answer_option[{{$question->sequence_number}}]" value="True" @if($question->ans1 == 'True') checked @endif>
-											<label class="form-check-label" for="answer_option{{$question->sequence_number}}1"> <span class="answer"><p>True</p></span></label>
+											<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->student_examination_id}}1" name="answer_option[{{$question->student_examination_id}}]" value="True" @if($question->ans1 == 'True') checked @endif>
+											<label class="form-check-label" for="answer_option{{$question->student_examination_id}}1"> <span class="answer"><p>True</p></span></label>
 										</div>
 									</div>
 									<div class="form-group mb-2">
 										<div class="form-check answer-option-block">
-											<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}2" name="answer_option[{{$question->sequence_number}}]" value="False" @if($question->ans1 == 'False') checked @endif>
-											<label class="form-check-label" for="answer_option{{$question->sequence_number}}2"> <span class="answer"><p>False</p></span></label>
+											<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->student_examination_id}}2" name="answer_option[{{$question->student_examination_id}}]" value="False" @if($question->ans1 == 'False') checked @endif>
+											<label class="form-check-label" for="answer_option{{$question->student_examination_id}}2"> <span class="answer"><p>False</p></span></label>
 										</div>
 									</div>
 								</div>
