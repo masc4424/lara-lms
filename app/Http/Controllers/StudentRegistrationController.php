@@ -152,7 +152,15 @@ class StudentRegistrationController extends Controller
           $students = $students . '
           
           WHERE
-              `adm_tran_program_student`.`client_id` = '.Auth::User()->client_id.' AND `adm_tran_program_student`.`term_id` = '.$request->term_id.' AND `adm_tran_program_student`.`university_program_id` = '.$request->university_program_id.' AND `adm_tran_program_student`.`program_id` = '.$request->program_id.' GROUP BY u.id;';
+              `adm_tran_program_student`.`client_id` = '.Auth::User()->client_id.' AND `adm_tran_program_student`.`term_id` = '.$request->term_id.' AND `adm_tran_program_student`.`university_program_id` = '.$request->university_program_id;
+
+              if($request->program_id){
+                $students = $students . ' AND `adm_tran_program_student`.`program_id` = '.$request->program_id;
+              }
+              
+              
+              
+              $students = $students . ' GROUP BY u.id;';
 
 
         $student_result = DB::select($students);
@@ -217,8 +225,19 @@ class StudentRegistrationController extends Controller
                 }
               return $btn;
             })
+
+            ->addColumn('previously_registered', function($row){
+                $btn = '';                
+                $btn.= '<span class="badge  bg-label-success">Semester 1</span>';
+              return $btn;
+            })
+            ->addColumn('promoted_to', function($row){
+                $btn = '';                
+                $btn.= '<span class="badge  bg-label-success">Semester 2</span>';
+              return $btn;
+            })
             
-            ->rawColumns(['action','status'])
+            ->rawColumns(['action','status','previously_registered','promoted_to'])
             ->make(true);
 
 
