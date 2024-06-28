@@ -124,7 +124,7 @@
 
         @foreach($running_exam_list as $key=>$value)
         <tr>
-          <td>{{$value->name}}</td>
+          <td>{{ \Illuminate\Support\Str::limit($value->name, 50, '...') }}</td>
           <td>{{$value->exam_type}}</td>
           <td><span class="badge bg-label-{{$value->status == 'Running' ? 'danger' : ($value->status== 'Upcoming' ? 'warning' : 'success')}}">{{$value->status}}</span></td>
           <td><div class="d-flex flex-column"><span class="emp_name text-truncate">{{ (new DateTime($value->start_time))->format('H:i:s')
