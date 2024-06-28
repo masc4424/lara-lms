@@ -16,7 +16,7 @@ $(function () {
 
 
       columns: [
-        {data: 'user_id', width: '5%'},
+        {data: 'ps_program_student_id', width: '5%'},
         {data: 'full_name', name: 'full_name', width: '15%'},
         {data: 'status', name: 'status', width: '8%'},
         {data: 'program_name', name: 'program_name', width: '17%'},
@@ -34,7 +34,7 @@ $(function () {
             if(full.lest_term_id == full.term_id){
               return '<input type="checkbox" class="dt-checkboxes form-check-input" disabled>';
             } else {
-              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.user_id+'">';
+              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.ps_program_student_id+'">';
             }
             
           },
@@ -148,14 +148,14 @@ $(document).on('change','.form-check-input', function() {
   $('.bulk-regBtn').on('click', function(){
     var val = [];
     var university_program_id = $('#university_program_id').val();
-    var program_id = $('#program_id').val();
-    var term_id = $('#term_id').val();
+    // var program_id = $('#program_id').val();
+    // var term_id = $('#term_id').val();
     $('.dt-checkboxes:checkbox:checked').each(function(i){
       val[i] = $(this).val();
     });
 
 
-    if(university_program_id != '' && program_id != ''){
+    if(university_program_id != ''){
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -163,7 +163,7 @@ $(document).on('change','.form-check-input', function() {
         type:"post",
         url: temp_register_url,
         dataType : "json",
-        data: {university_program_id:university_program_id,program_id:program_id,term_id:term_id,student_id:val},
+        data: {university_program_id:university_program_id,student_id:val},
         success:function(response){
           console.log(response);
           if(response.status) {

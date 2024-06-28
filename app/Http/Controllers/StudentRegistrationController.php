@@ -201,7 +201,7 @@ class StudentRegistrationController extends Controller
                 
                 if(permissionCheck(['student_registration','All Permission'])) {
                   if($row->lest_term_id != $row->term_id) {
-                    $btn.= '<button data-id="'.$row->user_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
+                    $btn.= '<button data-id="'.$row->ps_program_student_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
                   } else {
                     $btn.= '<button  class="btn btn-primary waves-effect waves-light" disabled>Un Register</button>';
                   }
@@ -254,6 +254,8 @@ class StudentRegistrationController extends Controller
 
   public function registerStudent(Request $request)
   { 
+
+
     if ($request->post()) {
       try
       {
@@ -313,9 +315,13 @@ class StudentRegistrationController extends Controller
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
 
+        //dd($request->input());
+
+
         $temp_student_registration = TempStudentRegistrationModel::getTempStudentRegistration();
 
         $student_list_arr = array();
+
 
         foreach($temp_student_registration as $key => $value){
 
@@ -344,11 +350,10 @@ class StudentRegistrationController extends Controller
         if(!empty($data['student_id'])){
           foreach($data['student_id'] as $student_id){
             $insert_data[] = array(
-              'user_id' => $student_id,
+              'program_student_id' => $student_id,
               'created_by' => Auth::user()->id,
               'university_program_id' => $data['university_program_id'],
-              'program_id' => $data['program_id'],
-              'term_id' => $data['term_id'],
+             
             );
           }
           $insert = TempStudentRegistrationModel::insert($insert_data);
