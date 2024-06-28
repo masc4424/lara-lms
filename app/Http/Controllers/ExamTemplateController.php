@@ -295,6 +295,8 @@ class ExamTemplateController extends Controller
         'question_navigation' => 'required',
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'number_of_set' => 'required|numeric',              
+        'number_of_suffle_set' => 'required|numeric',
       ]);
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','y')->count())

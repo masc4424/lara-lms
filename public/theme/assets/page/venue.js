@@ -4,7 +4,7 @@
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
 
-  if (dt_ajax_table.length>0) {
+  if ($(dt_ajax_table).length>0) {
     var config = {
       url: ajaxUrl,
       language: {
@@ -149,37 +149,75 @@ $(function () {
   });
   $('#validation-form').validate({
     rules: {
-      title: {
+      venue_name: {
         required: true,
       },
-      course_code: {
+      code: {
         required: true,
       },
-      academic_group_id: {
+      code_numeric: {
         required: true,
       },
-      academic_struct_id: {
+      total_capacity: {
         required: true,
       },
-      course_template_header_id: {
+      phone: {
+        required: true,
+      },
+      email: {
+        required: true,
+      },
+      country_id: {
+        required: true,
+      },
+      state_id: {
+        required: true,
+      },
+      city_id: {
+        required: true,
+      },
+      pin: {
+        required: true,
+      },
+      address: {
         required: true,
       }
+      
     },
     messages: {
-      title: {
-        required: "Please enter a title for the course",
+      venue_name: {
+        required: "Please enter a venue_name",
       },
-      course_code: {
-        required: "Please enter course code",
+      code: {
+        required: "Please enter code",
       },
-      academic_group_id: {
-        required: "Select atleast one group",
+      code_numeric: {
+        required: "Please enter code numeric",
       },
-      academic_struct_id: {
-        required: "Select atleast one level",
+      
+      total_capacity: {
+        required: "Please enter total capacity",
       },
-      course_template_header_id: {
-        required: "Choose one template",
+      phone: {
+        required:" Please enter phone",
+      },
+      email: {
+        required: "Please enter email",
+      },
+      country_id: {
+        required: "Please enter country",
+      },
+      state_id: {
+        required: "Please enter state",
+      },
+      city_id: {
+        required:" Please enter city",
+      },
+      pin: {
+        required: "Please enter pincode",
+      },
+      address: {
+        required: "Please enter address",
       }
     },
     errorElement: 'span',
