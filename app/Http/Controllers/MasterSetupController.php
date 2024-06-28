@@ -120,10 +120,10 @@ class MasterSetupController extends Controller
 						'client_id'						=> Auth::User()->client_id,
 						'created_by'					=> Auth::User()->id	
 					);
-          if($request->header_code == 'question_type')
+          if($request->header_code == 'master_setup_question_type')
           {
-            $input['question_type_id']=5;
-            $input['menual_order']=11;
+            $input['question_type_id'] = !empty($request->question_type_id) ? $request->question_type_id : 5;
+            $input['menual_order'] = 11;
             $input['is_numeric_or_single_word'] = $request->is_numeric_or_single_word;
           }
           $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
@@ -140,6 +140,9 @@ class MasterSetupController extends Controller
 			}
 		} else {
 			$this->data['header_code'] = $request->header_code;
+      if($request->header_code == 'master_setup_question_type') {
+        $this->data['mst_question_type'] = DB::table('adm_mst_question_type')->where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
+      }
 			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create')]);
 		}
@@ -174,6 +177,12 @@ class MasterSetupController extends Controller
 						'name'        		    => $request->name,
 						'updated_by'					=> Auth::User()->id	
 					);
+          if($request->header_code == 'master_setup_question_type')
+          {
+            $input['question_type_id'] = !empty($request->question_type_id) ? $request->question_type_id : 5;
+            $input['menual_order'] = 11;
+            $input['is_numeric_or_single_word'] = $request->is_numeric_or_single_word;
+          }
 					$data->update($input);
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$master_setup->name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
@@ -186,6 +195,9 @@ class MasterSetupController extends Controller
 		} else {
 			$this->data['row'] = app("App\\".$model_name)::findOrFail($id);
       $this->data['header_code'] = $header_code;
+      if($request->header_code == 'master_setup_question_type') {
+        $this->data['mst_question_type'] = DB::table('adm_mst_question_type')->where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
+      }
 			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
 		}
