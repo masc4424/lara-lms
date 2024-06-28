@@ -21,7 +21,7 @@ $(function () {
         {data: 'status', name: 'status', width: '8%'},
         {data: 'program_name', name: 'program_name', width: '17%'},
         {data: 'previously_registered', name: 'previously_registered', width: '12%'},
-        {data: 'promoted_to', name: 'promoted_to', width: '12%'},
+       
         {data: 'email', name: 'email', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -31,7 +31,7 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            if(full.ps_program_student_id > 0){
+            if(full.lest_term_id == full.term_id){
               return '<input type="checkbox" class="dt-checkboxes form-check-input" disabled>';
             } else {
               return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.user_id+'">';
@@ -60,7 +60,7 @@ $(function () {
           }
         },*/
         { 
-          targets: 7, 
+          targets: 6, 
           orderable:  false
         }
       ],
