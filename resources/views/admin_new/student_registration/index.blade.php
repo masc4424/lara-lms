@@ -146,7 +146,7 @@
           <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.program') }}</th>
           <th>{{ __('adminstaticword.previously') }} {{ __('adminstaticword.registered') }}</th>
-          <th>{{ __('adminstaticword.promoted_to') }}</th>
+         
           <th>{{ __('adminstaticword.Email') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

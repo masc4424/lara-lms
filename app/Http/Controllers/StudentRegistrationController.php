@@ -85,11 +85,13 @@ class StudentRegistrationController extends Controller
    */
 
   public function index(Request $request)
-  { 
+  {
+
     if ($request->ajax()) {
       try
       {       
 
+        /*
         // First, create the temporary table and execute the recursive query
         $tempQuery = 'CREATE TEMPORARY TABLE temp_child_relation
             WITH RECURSIVE ParentHierarchy AS (
@@ -164,40 +166,32 @@ class StudentRegistrationController extends Controller
 
 
         $student_result = DB::select($students);
-        //dd($student_result);
-
-        ////////////////////////////////////////////////////
-        // $students =  ProgramStudentModel::join('adm_mst_program','adm_mst_program.program_id','adm_tran_program_student.program_id')                          
-        //         ->join('adm_mst_university_program as up','up.university_program_id','adm_tran_program_student.university_program_id')
-        //         ->join('adm_trn_term as t','t.term_id','adm_tran_program_student.term_id')                          
-        //         ->Join('users as u','adm_tran_program_student.user_id','u.id')
-        //         ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
-        //         ->where('adm_tran_program_student.is_active','y');
         
+        */
 
-        // if($request->term_id)
-        // {
-        //   $students =$students->where('adm_tran_program_student.term_id',$request->term_id);
-        // }
 
-        // if($request->university_program_id)
-        // {
-        //   $students =$students->where('adm_tran_program_student.university_program_id',$request->university_program_id);
-        // }
+    $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
 
-        // if($request->program_id)
-        // {
-        //   $students =$students->where('adm_tran_program_student.program_id',$request->program_id);
-        // }
-        
-        // $students = $students->select(['u.id as user_id','adm_tran_program_student.program_student_id', 'up.name as program_name','adm_mst_program.name as semester_name', 't.term_name', 'u.full_name','u.email']);
+    $subQuery = DB::table('adm_tran_program_student as ps1')
+    ->select('user_id', DB::raw('MAX(term_id) as term_id'))
+    ->groupBy('user_id');
 
-        // //dd($students);
+    // Main query
+    $student_result = DB::table('adm_tran_program_student as ps')
+    ->joinSub($subQuery, 'ps_', function($join) {
+    $join->on('ps_.user_id', '=', 'ps.user_id')
+    ->on('ps_.term_id', '=', 'ps.term_id');
+    })
+    ->join('users as u', 'u.id', '=', 'ps.user_id')
+    ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+    ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+    ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
 
-        // if($request->input('search.value')){
-        //   $students = $students->get();
-        // }
-       
+    ->where('ps.university_program_id', '=', 4)
+    
+    ->groupBy('ps.user_id')
+    ->select('ps.user_id','u.full_name', 'up.name as program_name', 'p.name as semester_name', 'u.email', 'ps.program_student_id as ps_program_student_id',DB::raw($lest_term_id.' as lest_term_id'),'ps.term_id');
+
 
         return DataTables::of($student_result)
             ->addIndexColumn()
@@ -206,10 +200,10 @@ class StudentRegistrationController extends Controller
               $btn = '';
                 
                 if(permissionCheck(['student_registration','All Permission'])) {
-                  if($row->ps_program_student_id == 0) {
+                  if($row->lest_term_id != $row->term_id) {
                     $btn.= '<button data-id="'.$row->user_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
                   } else {
-                    $btn.= '<button  class="btn btn-primary waves-effect waves-light" disabled>Register</button>';
+                    $btn.= '<button  class="btn btn-primary waves-effect waves-light" disabled>Un Register</button>';
                   }
                   
                 }
@@ -218,7 +212,7 @@ class StudentRegistrationController extends Controller
             ->addColumn('status', function($row){
               $btn = '';
                 
-                if($row->ps_program_student_id == 0) {
+                if($row->lest_term_id != $row->term_id) {
                   $btn.= '<span class="badge  bg-label-warning">Pending</span>';
                 } else {
                   $btn.= '<span class="badge  bg-label-success">Registered</span>';
@@ -228,16 +222,12 @@ class StudentRegistrationController extends Controller
 
             ->addColumn('previously_registered', function($row){
                 $btn = '';                
-                $btn.= '<span class="badge  bg-label-success">Semester 1</span>';
+                $btn.= '<span class="badge  bg-label-success">'.$row->semester_name.'</span>';
               return $btn;
             })
-            ->addColumn('promoted_to', function($row){
-                $btn = '';                
-                $btn.= '<span class="badge  bg-label-success">Semester 2</span>';
-              return $btn;
-            })
+           
             
-            ->rawColumns(['action','status','previously_registered','promoted_to'])
+            ->rawColumns(['action','status','previously_registered'])
             ->make(true);
 
 
