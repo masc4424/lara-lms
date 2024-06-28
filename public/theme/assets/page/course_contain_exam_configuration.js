@@ -48,7 +48,11 @@ function initConfigurationJS()
 		/*duration*/
 		$('input[name="is_fixed_end_time"]').on('change', function(e) {
 			var is_fixed_end_time = $("input[name='is_fixed_end_time']:checked").val();
-			"off"==is_fixed_end_time?$("#duration").attr("disabled",!1):$("#duration").attr("disabled",!0)
+			if (is_fixed_end_time == "off") {
+				$("#duration").attr("disabled", false).attr("required", true);
+			} else {
+				$("#duration").attr("disabled", true).removeAttr("required");
+			}
 		});
 
 		/*Same Marks*/
