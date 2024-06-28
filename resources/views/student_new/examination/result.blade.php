@@ -221,7 +221,7 @@
       <tbody>
               @foreach($result_summary_details as $key=>$value)
               <tr>
-              <td>{{$value->group_name ? $value->group_name : $value->configuration_name}}</td>
+              <td>{{ \Illuminate\Support\Str::limit($value->group_name ? $value->group_name : $value->configuration_name, 50, '...') }}</td>
               <td><b>{{$value->get_marks}}/</b>{{$value->total_marks}}</td>
               <td><b>{{$value->get_correct}}/</b>{{$value->total_question}}</td>
               
