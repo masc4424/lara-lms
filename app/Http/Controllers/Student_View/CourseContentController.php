@@ -94,7 +94,7 @@ class CourseContentController extends Controller
                             <i class="ti ti-grip-vertical ti-sm ms-3"></i>
                             <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'">
                             <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
-                            '.$content->media_title.'
+                            '.substr($content->media_title, 0, 70) . (strlen($content->media_title) > 70 ? '...' : '').'
                             </a>';
 
 
