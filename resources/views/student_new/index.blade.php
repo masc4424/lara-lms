@@ -48,9 +48,11 @@ use Carbon\Carbon;
                   <h4 class="mb-2">{{$attendance}}%</h4>
                   <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Attendance') }}</p>
                 </div>
-                <span class="badge bg-label-success rounded-circle p-2">
-                  <i class="ti ti-school ti-sm"></i>
-                </span>
+                <a href="{{route('student.reports.attendance')}}">
+                  <span class="badge bg-label-success rounded-circle p-2">
+                    <i class="ti ti-school ti-sm"></i>
+                  </span>
+                </a>
               </div>
             </a>
           </div>
@@ -296,7 +298,7 @@ use Carbon\Carbon;
           <div class="card-body p-3 pt-2">
             <a href="{{route('student.course.content',$value->id)}}" class="h6">
 
-              {{ str_limit($value->title, 25, '...') }}
+              {{ str_limit($value->title, 22, '...') }}
 
 
             </a>
