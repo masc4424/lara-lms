@@ -1377,5 +1377,6 @@ return [
     'previously' => 'previously',
     'registered' => 'Registered',
     'promoted_to' => 'Promoted To',
+    'student_enrolment' => 'Student Enrolment',
 
 ];

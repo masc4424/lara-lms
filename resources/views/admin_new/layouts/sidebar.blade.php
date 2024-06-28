@@ -238,6 +238,17 @@
       </li>
       @endif
 
+      @if(permissionCheck(['student_enroll','All Permission']))
+ 
+      <li class="menu-item">
+        <a href="{{route('terms.program_by_term')}}" class="menu-link">
+          <div data-i18n=" {{ __('adminstaticword.student_enrolment') }} "> {{ __('adminstaticword.student_enrolment') }}</div>
+        </a>
+      </li>
+      @endif
+
+
+
     </ul>
   </li>
   @endif
