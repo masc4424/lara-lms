@@ -480,7 +480,7 @@ class BulkImportContoller extends Controller
                 foreach($rule as $key => $val)
                 {
                   $key ++;
-                  $error .=  $key . ') ' . $val ;
+                  $error .=  $key . ')' . $val ;
                   if(($key > 0) && ($total_count > $key))
                   {
                     $error .=  ', ';
