@@ -202,7 +202,7 @@ $(function () {
           select.empty(); // Clear existing options
 
           // Append new options based on data received
-          $.each(data, function(key, value) {alert(value);
+          $.each(data, function(key, value) {
             select.append('<option value="' + value.term_id + '">' + value.term_name + '</option>');
           });
 
