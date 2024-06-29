@@ -154,9 +154,11 @@ $(function () {
           var select = $('#course_id');
           select.empty(); // Clear existing options
 
+          select.append('<option value="">Select a Course</option>');
+
           // Append new options based on data received
           $.each(data, function(key, value) {
-            select.append('<option value="' + value.course_id + '">' + value.course_name + '</option>');
+            select.append('<option value="' + value.id + '">' + value.title + '</option>');
           });
 
           // Initialize or update Select2 if used
@@ -198,9 +200,11 @@ $(function () {
           //   data: data
           // });
 
+           $('#course_id').empty();
+
           var select = $('#terms_id');
           select.empty(); // Clear existing options
-
+          select.append('<option value="">Select a Terms</option>');
           // Append new options based on data received
           $.each(data, function(key, value) {
             select.append('<option value="' + value.term_id + '">' + value.term_name + '</option>');

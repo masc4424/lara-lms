@@ -18,7 +18,7 @@ class UniversityProgramCourseModel extends Model
 
 	public static function getCourseWithSameTemplateUnvProgramTerm($university_program_id,$term_id,$cur_course_id=null)
 	{
-		$result = UniversityProgramCourseModel::join('courses as c','c.mst_courses_id','adm_mst_university_program_course.mst_courses_id');
+		$result = UniversityProgramCourseModel::join('courses123 as c','c.mst_courses_id','adm_mst_university_program_course.mst_courses_id');
 		if($cur_course_id)
 		{
 			$result = $result->join('courses as c_tem', function($join) use ($cur_course_id) {
@@ -28,8 +28,8 @@ class UniversityProgramCourseModel extends Model
 			});
 		}
 		
-		$result = $result->where('adm_mst_university_program_course.university_program_id',$university_program_id)
-		->where('c.term_id',$term_id)
+		//$result = $result->where('adm_mst_university_program_course.university_program_id',$university_program_id)
+		$result = $result->where('c.term_id',$term_id)
 		->select('c.*')
 		->get();
 

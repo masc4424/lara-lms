@@ -71,6 +71,7 @@ use App\Terms;
 
 use App\CourseTypeModel;
 use App\AwardModel;
+use App\Models\UniversityProgramCourseModel;
 
 
 class CourseController extends Controller
@@ -1619,12 +1620,17 @@ class CourseController extends Controller
   public function settings_get_course_by_terms_id(Request $request)
   {
 
-    echo $request['university_program_id'].'---';
-    echo $request['terms_id'].'---';
-    echo $request['cur_course_id'];
-dd();
+    // echo $request['university_program_id'].'---';
+    // echo $request['terms_id'].'---';
+    // echo $request['cur_course_id'];
 
       $result = '';
+
+      $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$request['terms_id'],$request['cur_course_id']);
+
+
+     // dd($result);
+
    /*   $sql = DB::table('adm_mst_university_program_course1 as upc');
       $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
       $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
