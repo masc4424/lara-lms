@@ -259,6 +259,9 @@ class StudentRegistrationController extends Controller
     if ($request->post()) {
       try
       {
+
+        $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
+        
         $student_registration_data = $request->input('student_registration_data');
         
         if(!empty($student_registration_data['temp_id'])){
@@ -266,20 +269,22 @@ class StudentRegistrationController extends Controller
 
             $student_program_data = TempStudentRegistrationModel::where('adm_trn_temp_student_registrations.temp_student_registration_id', $value)
                                     ->join('adm_tran_program_student as ps', function($join) {
-                                      $join->on('ps.program_id', '=', 'adm_trn_temp_student_registrations.program_id');
-                                      $join->on('ps.university_program_id', '=', 'adm_trn_temp_student_registrations.university_program_id');
-                                      $join->on('ps.term_id', '=', 'adm_trn_temp_student_registrations.term_id');
-                                      $join->on('ps.user_id', '=', 'adm_trn_temp_student_registrations.user_id');
+                                      $join->on('ps.program_student_id', '=', 'adm_trn_temp_student_registrations.program_student_id');
+                                      //$join->on('ps.university_program_id', '=', 'adm_trn_temp_student_registrations.university_program_id');
+                                      //$join->on('ps.term_id', '=', 'adm_trn_temp_student_registrations.term_id');
+                                      //$join->on('ps.user_id', '=', 'adm_trn_temp_student_registrations.user_id');
                                     })
                                     ->select(['ps.program_id','ps.university_program_id','ps.term_id','ps.user_id','ps.academic_struct_id','ps.roll_no','ps.program_student_id','ps.client_id'])
                                     ->first();
             //dd($student_program_data);
+
+
             
             if(isset($student_registration_data['program_id'][$key]) && !empty($student_registration_data['program_id'][$key])){
 
               $insert_data['university_program_id'] = $student_program_data->university_program_id;
               $insert_data['program_id'] = $student_registration_data['program_id'][$key]; // Semester ID
-              $insert_data['term_id'] = $student_program_data->term_id;
+              $insert_data['term_id'] = $lest_term_id;
               $insert_data['user_id'] = $student_program_data->user_id;
               $insert_data['academic_struct_id'] = $student_program_data->academic_struct_id;
               $insert_data['roll_no'] = $student_program_data->roll_no;
@@ -287,12 +292,15 @@ class StudentRegistrationController extends Controller
               $insert_data['created_at'] = date('Y-m-d H:i:s');
               $insert_data['created_by'] = Auth::user()->id;
 
+
+
               $promoted = ProgramStudentModel::insert($insert_data);
 
               if($promoted){
                 TempStudentRegistrationModel::where('temp_student_registration_id', $value)->delete();
                 ProgramStudentModel::where('program_student_id', $student_program_data->program_student_id)->update(['is_active' => 'n']);
               }
+
 
             }
 
@@ -306,7 +314,8 @@ class StudentRegistrationController extends Controller
         }       
       }
       catch(Exception $e)
-      {        
+      {  
+      dd($e);      
         return null;
       }        
       } else {
@@ -320,6 +329,8 @@ class StudentRegistrationController extends Controller
 
         $temp_student_registration = TempStudentRegistrationModel::getTempStudentRegistration();
 
+        //dd($temp_student_registration);
+
         $student_list_arr = array();
 
 
@@ -329,10 +340,16 @@ class StudentRegistrationController extends Controller
 
         }
       $this->data['student_list_arr']=$student_list_arr;
+
   
       //dd($this->data['student_list_arr']);
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
-      $this->data['programs'] = ProgramModel::getClientProgram();
+
+      $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
+
+
+      $this->data['programs'] = ProgramModel::getClientProgramWithTermProgram($lest_term_id,'reg');
+
       //dd($this->data['programs']);
       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
       return view(view_admin.'.student_registration.register_student',$this->data);
