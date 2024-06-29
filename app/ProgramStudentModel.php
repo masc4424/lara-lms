@@ -22,9 +22,10 @@ class ProgramStudentModel extends Model
                 `adm_tran_program_student` AS t1
                 JOIN adm_mst_university_program_course as t2 on t2.university_program_id = t1.university_program_id
                 JOIN courses as t3 on t3.mst_courses_id = t2.mst_courses_id and t1.term_id= t3.term_id
-                JOIN adm_tran_course_student as t4 on t1.user_id = t4.user_id and t3.id = t4.course_id
+                left JOIN adm_tran_course_student as t4 on t1.user_id = t4.user_id and t3.id = t4.course_id
             WHERE
                 t1.`program_student_id` ='.$student_id.';';
+
 		$is_delete = DB::select($sql);
  
 		return true;
