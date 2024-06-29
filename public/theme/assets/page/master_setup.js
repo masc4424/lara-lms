@@ -157,6 +157,7 @@ $(function () {
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
           loadDateTimePicker();
+          loadModalSelect2();
         }
 
       },

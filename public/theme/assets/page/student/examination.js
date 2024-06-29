@@ -40,6 +40,14 @@ $(function () {
           }
         },
         {
+          targets: 1, // index of the exam_name column in the columns array (zero-based index)
+          render: function(data, type, full, meta) {
+            // Adjust the length of characters to truncate to
+            var truncatedString = data.length > 50 ? data.substr(0, 50) + '...' : data;
+            return '<span title="' + data + '">' + truncatedString + '</span>';
+          }
+        },
+        {
           targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['exam_scheduled_status'];

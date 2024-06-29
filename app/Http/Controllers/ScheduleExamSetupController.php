@@ -71,6 +71,9 @@ class ScheduleExamSetupController extends Controller
 
 	public function index(Request $request)
 	{
+
+    //dd(Auth::user());
+
     if ($request->ajax()) 
     {
       $current_datetime = date('Y-m-d H:i:s');
@@ -80,8 +83,39 @@ class ScheduleExamSetupController extends Controller
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_examination_configuration as ec','ec.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id');
+
+      ////////////////  Allot HOD Table  ////////////////////
+
+      $exam_schedule = $exam_schedule->leftjoin('shedule_paper_allot_hod as spah','spah.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id');
+
+      $exam_schedule = $exam_schedule->leftjoin('users as u','u.id','spah.user_id');
+
+      $exam_schedule = $exam_schedule->leftjoin('roles as r','r.id','u.role');
+
+      $exam_schedule = $exam_schedule->leftjoin('adm_trn_client_role as atcr','atcr.client_role_id','r.client_role_id');
+
+
+      // $exam_schedule = $exam_schedule->where(function ($query) {
+      //   $query->where('u.id', Auth::user()->id)->where(function ($subQuery) {               
+      //     $subQuery->where('atcr.role_name','HOD')
+      //     ->orWhere('atcr.role_name', 'hod')->orWhere('atcr.role_name', 'Admin'); 
+      //   }); 
+      // });
+
+    //   $exam_schedule = $exam_schedule->orWhere(function ($query) {
+    //     $query->where('u.user_type', 'op');
+    // });
+
+      if(Auth::user()->suppot_user_type != 'c')
+      {
+        $exam_schedule = $exam_schedule->where('u.id', Auth::user()->id);
+      }     
+
+
+      ////////////////  Allot HOD Table  ////////////////////
+
       $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','p.name as program_name','dt.name as degree_type','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id');
-      $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]); 
+      $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]);
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
       if($loginrole->show_partial_data == 'y')
       {

@@ -1608,17 +1608,40 @@ class CourseController extends Controller
     return view(view_admin.'.course.course_import_export', $this->data);
   }
 
-  public function settings_get_course_by_program(Request $request)
-  {
-        $sql = DB::table('adm_mst_university_program_course as upc');
-        $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
-        $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
-        $sql = $sql->where('upc.university_program_id', $request['university_program_id']);
-        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
-        $result = $sql->get();
 
-        return $result;
+  public function settings_get_term_by_program(Request $request)
+  {
+      $result = '';
+      $result = Terms::getUniversityProgramTerms($request['university_program_id']);
+      return $result;
   }
+
+  public function settings_get_course_by_terms_id(Request $request)
+  {
+
+    echo $request['university_program_id'].'---';
+    echo $request['terms_id'].'---';
+    echo $request['cur_course_id'];
+dd();
+
+      $result = '';
+   /*   $sql = DB::table('adm_mst_university_program_course1 as upc');
+      $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+      $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+
+      $sql = $sql->Join('adm_tran_course_template_header as atcth', 'atcth.course_template_header_id', 'c.course_template_header_id');
+
+
+      $sql = $sql->where('upc.university_program_id', $request['university_program_id']);
+      $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
+      $result = $sql->get(); */
+
+     // $request['terms_id']
+
+      return $result;
+  }
+
+  
 
 
 

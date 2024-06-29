@@ -98,6 +98,10 @@ class StudentExaminationModel extends Model
 		
 		//$sql_obj->where('exam_scheduled_status',1);
 
+
+	//	$sql_obj = $sql_obj->whereNotNull('adm_tran_examination.start_time');
+    //	$sql_obj = $sql_obj->whereNotNull('adm_tran_examination.end_at');
+
 		$sql_obj = $sql_obj->orderBy('adm_tran_examination.start_time', 'DESC');
 
 		
