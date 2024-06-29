@@ -207,7 +207,7 @@ class StudentRegistrationController extends Controller
                   if($row->lest_term_id != $row->term_id) {
                     $btn.= '<button data-id="'.$row->ps_program_student_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
                   } else {
-                    $btn.= '<button data-id="'.$row->ps_program_student_id.'"  class="btn btn-primary waves-effect waves-light st_unregister">Unregister</button>';
+                    $btn.= '<button data-id="'.$row->ps_program_student_id.'"  class="st_unregister  btn btn-label-primary waves-effect st_unregister">Unregister</button>';
                   }
                   
                 }
@@ -249,6 +249,7 @@ class StudentRegistrationController extends Controller
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
       $this->data['programs'] = ProgramModel::getClientProgram();
       //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
+      $this->data['active_term'] = Terms::getActiveTerms();
       return view(view_admin.'.student_registration.index',$this->data);
     }
   }
