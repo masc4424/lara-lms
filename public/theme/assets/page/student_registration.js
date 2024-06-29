@@ -16,11 +16,12 @@ $(function () {
 
 
       columns: [
-        {data: 'user_id', width: '5%'},
+        {data: 'ps_program_student_id', width: '5%'},
         {data: 'full_name', name: 'full_name', width: '15%'},
         {data: 'status', name: 'status', width: '8%'},
         {data: 'program_name', name: 'program_name', width: '17%'},
-        {data: 'semester_name', name: 'semester_name', width: '12%'},
+        {data: 'previously_registered', name: 'previously_registered', width: '12%'},
+       
         {data: 'email', name: 'email', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -30,10 +31,10 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            if(full.ps_program_student_id > 0){
+            if(full.lest_term_id == full.term_id){
               return '<input type="checkbox" class="dt-checkboxes form-check-input" disabled>';
             } else {
-              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.user_id+'">';
+              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.ps_program_student_id+'">';
             }
             
           },
@@ -75,7 +76,7 @@ $(function () {
 
     var university_program_id = $('#university_program_id').val();
     var program_id = $('#program_id').val();
-    if(university_program_id != '' && program_id != ''){
+    if(university_program_id != '' ){ //&& program_id != ''
         config.data = {
         term_id : $('#term_id').val(),
         university_program_id : $('#university_program_id').val(),
@@ -147,14 +148,14 @@ $(document).on('change','.form-check-input', function() {
   $('.bulk-regBtn').on('click', function(){
     var val = [];
     var university_program_id = $('#university_program_id').val();
-    var program_id = $('#program_id').val();
-    var term_id = $('#term_id').val();
+    // var program_id = $('#program_id').val();
+    // var term_id = $('#term_id').val();
     $('.dt-checkboxes:checkbox:checked').each(function(i){
       val[i] = $(this).val();
     });
 
 
-    if(university_program_id != '' && program_id != ''){
+    if(university_program_id != ''){
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -162,7 +163,7 @@ $(document).on('change','.form-check-input', function() {
         type:"post",
         url: temp_register_url,
         dataType : "json",
-        data: {university_program_id:university_program_id,program_id:program_id,term_id:term_id,student_id:val},
+        data: {university_program_id:university_program_id,student_id:val},
         success:function(response){
           console.log(response);
           if(response.status) {
@@ -184,7 +185,7 @@ $(document).on('change','.form-check-input', function() {
 
   });
 
-
+  // Student register individually //
   $(document).on('click', '.st_register', function() {
     var student_id = [];
     student_id[0] = $(this).data('id');
@@ -192,7 +193,7 @@ $(document).on('change','.form-check-input', function() {
     var program_id = $('#program_id').val();
     var term_id = $('#term_id').val();
 
-    if(university_program_id != '' && program_id != ''){
+    if(university_program_id != ''){
         $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -200,7 +201,7 @@ $(document).on('change','.form-check-input', function() {
         type:"post",
         url: temp_register_url,
         dataType : "json",
-        data: {university_program_id:university_program_id,program_id:program_id,term_id:term_id,student_id:student_id},
+        data: {university_program_id:university_program_id,student_id:student_id},
         success:function(response){
           console.log(response);
           if(response.status) {
@@ -220,6 +221,51 @@ $(document).on('change','.form-check-input', function() {
     }
     
 
+  })
+
+  // Student unregister individually //
+  $(document).on('click', '.st_unregister', function() {
+    var student_id = $(this).data('id');
+      Swal.fire({
+      title: "Are you sure you want to Un-registert?",
+      text: 'Un-registering the student will remove the student from all assigned courses for the term. The data will be lost as well.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          type:"post",
+          url: ur_register_url,
+          dataType : "json",
+          data: {student_id:student_id},
+          success:function(response){
+            console.log(response);
+            if(response.status) {
+              toastr.success(response.message);
+              loadDT(dt_ajax_table, config);
+            } else { 
+              toastr.error("Something went wrong! Please try again");
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      } else {
+        $('button[type="submit"]').prop('disabled', false);
+      }
+    });
+      
   })
 
 

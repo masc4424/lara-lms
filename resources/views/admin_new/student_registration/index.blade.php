@@ -92,13 +92,13 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-3 mb-3">
+            {{-- <div class="col-md-3 mb-3">
               <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Terms')}}">
                 @foreach($terms as $term)
                 <option value="{{$term->term_id}}" @if($term->is_admission=='y') selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                 @endforeach
               </select>
-            </div>
+            </div> --}}
             <div class="col-md-3 mb-3">
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}">
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
@@ -145,7 +145,8 @@
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.program') }}</th>
-          <th>{{ __('adminstaticword.Semester') }}</th>
+          <th>{{ __('adminstaticword.previously') }} {{ __('adminstaticword.registered') }}</th>
+         
           <th>{{ __('adminstaticword.Email') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
@@ -160,7 +161,8 @@
 var page = "{{__('adminstaticword.student_registration')}}",
     ajaxUrl = "{{route('student-registration.index')}}",
     ajaxUpdateStatusUrl = "{{route('course.change_status')}}",
-    temp_register_url = "{{route('student-registration.temp_student_registration')}}"
+    temp_register_url = "{{route('student-registration.temp_student_registration')}}",
+    ur_register_url = "{{route('student-registration.studentUnRegistration')}}"
     ;
    
 </script>

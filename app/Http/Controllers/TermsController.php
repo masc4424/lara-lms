@@ -154,7 +154,8 @@ class TermsController extends Controller
 						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
 						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
 						'client_id'						=> Auth::User()->client_id,
-						'created_by'					=> Auth::User()->id	
+						'created_by'					=> Auth::User()->id,
+            'ordering_key'        => Terms::where('client_id', '=' , Auth::User()->client_id)->max('ordering_key')+1
 					);
 					$insertId = Terms::insertGetId($input);
 			
@@ -593,9 +594,19 @@ GROUP BY
     }
 
 
-  public function program_by_term(Request $request,$term_id)
+  public function program_by_term(Request $request,$term_id = null)
   {
-  	$this->data['term_id'] = $term_id;
+
+    if(is_null($term_id)){
+      
+      $active_term = Terms::getActiveTerms();
+      $term_id = $active_term->term_id;
+      $this->data['term_id'] = $term_id;
+      
+    } else {
+      $this->data['term_id'] = $term_id;
+    }
+  	
 
     if(!permissionCheck(['program_list', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
@@ -612,7 +623,7 @@ GROUP BY
 
         
 
-        ->Join('adm_tran_program_student as ps',function($join) use($term_id) { $join->on('ps.university_program_id', 'adm_mst_university_program.university_program_id')->where('ps.term_id', $term_id);} )
+        ->leftJoin('adm_tran_program_student as ps',function($join) use($term_id) { $join->on('ps.university_program_id', 'adm_mst_university_program.university_program_id')->where('ps.term_id', $term_id);} )
         ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
         ->LeftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
         
@@ -638,7 +649,7 @@ GROUP BY
         'amp.name as duration',
         'c.term_id',
         DB::raw('count(DISTINCT ps.user_id) as number_student')
-    ]);
+      ]);
           //->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration,DB::raw(count("ps.user_id") as number_student)']);
 
                 //  dd($programs->get());

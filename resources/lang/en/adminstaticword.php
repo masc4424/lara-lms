@@ -1374,6 +1374,10 @@ return [
     'elective' => 'Elective',
     'Export_to' => 'Export to',
     'Cover' => 'Cover',
-    'HOD' => 'HOD'
+    'HOD' => 'HOD',
+    'previously' => 'previously',
+    'registered' => 'Registered',
+    'promoted_to' => 'Promoted To',
+    'student_enrolment' => 'Student Enrolment',
 
 ];

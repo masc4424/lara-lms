@@ -193,7 +193,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             });
 
 
-            Route::any('/programbyterm/{term_id}','TermsController@program_by_term')->name('terms.program_by_term');
+            Route::any('/programbyterm/{term_id?}','TermsController@program_by_term')->name('terms.program_by_term');
             Route::any('/coursewisestudents/{program_id}/{term_id}','TermsController@course_wise_students')->name('terms.course_wise_students');
 
 
@@ -691,6 +691,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/','StudentRegistrationController@index')->name('student-registration.index');
             Route::any('/register-student','StudentRegistrationController@registerStudent')->name('student-registration.register_student');
             Route::any('/temp-student-registration','StudentRegistrationController@tempStudentRegistration')->name('student-registration.temp_student_registration');
+            Route::any('/student-unregistration','StudentRegistrationController@studentUnRegistration')->name('student-registration.studentUnRegistration');
         });
 
         Route::prefix('course-mgt')->group(function (){
