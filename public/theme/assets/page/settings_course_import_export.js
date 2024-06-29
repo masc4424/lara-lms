@@ -129,14 +129,14 @@ let accountUserImage = document.getElementById('uploadedAvatar');
     $('.checkbox-content').text('Export');
   });
 
-
-
-  // get courses by term
+// get term
 $(function () {
-  $(document).on('change', '#university_program_id', function() {
-    var university_program_id = $(this).val();
+  $(document).on('change', '#terms_id', function() {
+    var terms_id = $(this).val();
+    var university_program_id = $('#university_program_id').val();
     var newurl = $(this).data('url');
-    if(university_program_id)
+    var cur_course_id = $(this).data('cur_course_id');
+    if(terms_id)
     {
       $.ajax({
         headers: {
@@ -145,7 +145,7 @@ $(function () {
         type:"post",
         url: newurl,
         dataType : "json",
-        data: {university_program_id:university_program_id},
+        data: {terms_id:terms_id,university_program_id:university_program_id,cur_course_id:cur_course_id},
         success:function(data){
           // $('.course_id').select2({
           //   data: data
@@ -172,6 +172,53 @@ $(function () {
     else
     {
       var select = $('#course_id');
+          select.empty(); // Clear existing options
+    }
+    
+  })
+});
+
+  // get courses by term
+$(function () {
+  $(document).on('change', '#university_program_id', function() {
+    var university_program_id = $(this).val();
+    var newurl = $(this).data('url');
+    if(university_program_id)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: newurl,
+        dataType : "json",
+        data: {university_program_id:university_program_id},
+        success:function(data){
+          // $('.course_id').select2({
+          //   data: data
+          // });
+
+          var select = $('#terms_id');
+          select.empty(); // Clear existing options
+
+          // Append new options based on data received
+          $.each(data, function(key, value) {alert(value);
+            select.append('<option value="' + value.term_id + '">' + value.term_name + '</option>');
+          });
+
+          // Initialize or update Select2 if used
+          select.select2({
+            // Your Select2 options here
+          });
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+    }
+    else
+    {
+      var select = $('#terms_id');
           select.empty(); // Clear existing options
     }
     

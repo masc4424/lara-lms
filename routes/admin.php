@@ -709,7 +709,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/settings_course_import_export/{id}','CourseController@settings_course_import_export')->name('course.settings_course_import_export');
 
-            Route::any('/settings_get_course_by_program','CourseController@settings_get_course_by_program')->name('course.settings_get_course_by_program');
+            Route::any('/settings_get_term_by_program','CourseController@settings_get_term_by_program')->name('course.settings_get_term_by_program');
+
+            Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('course.settings_get_course_by_terms_id');
 
 
             Route::prefix('contents')->group(function (){
