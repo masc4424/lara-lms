@@ -1009,7 +1009,22 @@ class ClientController extends Controller
 
     if($request->isMethod('post')) {
 
+      $validator = Validator::make($request->all(), [
+        'permission' => 'required|array|min:1',
+    ], [
+        'permission.required' => 'Please select at least one permission.',
+        'permission.min' => 'Please select at least one permission.',
+    ]);
 
+    if ($validator->fails()) {
+        if ($request->ajax()) {
+            return response()->json([
+                'error' => $validator->errors()->all()
+            ]);
+        } else {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+    }
 
       // $validator = Validator::make($request->all(), [
       //   'fname' => 'required|max:20|min:2',
