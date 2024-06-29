@@ -53,9 +53,11 @@
               {{__('adminstaticword.register')}}
             </button>
 
-            <a href="{{route('bulkimport.index')}}" class="btn btn-primary waves-effect waves-light"  data-title="{{ __('adminstaticword.bulk_upload') }}">
+            {{--<a href="{{route('bulkimport.index')}}" data-action="{{route('bulkimport.blukImportForm','student_register')}}" class="btn btn-primary waves-effect waves-light"  data-title="{{ __('adminstaticword.bulk_upload') }}">
               {{__('adminstaticword.bulk_upload')}}
-            </a>
+            </a>--}}
+
+            <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_register')}}" data-title="Bulk Import - Student Registration">Bulk Upload</button>
             
           </div>
 
@@ -116,7 +118,7 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
+              <select id="semester_program_id" name="semester_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}</option>
                 @foreach($programs as $program)
                 <option value="{{$program->program_id}}">{{$program->name}}</option>

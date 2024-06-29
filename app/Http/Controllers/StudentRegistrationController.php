@@ -189,8 +189,8 @@ class StudentRegistrationController extends Controller
 
     $student_result = $student_result->where('ps.university_program_id', '=', $request->university_program_id);
 
-    if($request->program_id){
-      $student_result = $student_result->where('ps.program_id', '=', $request->program_id);
+    if($request->semester_program_id){
+      $student_result = $student_result->where('ps.program_id', '=', $request->semester_program_id);
     }
     
     $student_result = $student_result->groupBy('ps.user_id')

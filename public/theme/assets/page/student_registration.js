@@ -75,12 +75,12 @@ $(function () {
   $(document).on('click', '#search', function() {
 
     var university_program_id = $('#university_program_id').val();
-    var program_id = $('#program_id').val();
+    var semester_program_id = $('#semester_program_id').val();
     if(university_program_id != '' ){ //&& program_id != ''
         config.data = {
         term_id : $('#term_id').val(),
         university_program_id : $('#university_program_id').val(),
-        program_id : $('#program_id').val(),
+        semester_program_id : $('#semester_program_id').val(),
         //course_type : $('#course_type').val(),
         datatable:true
       };
@@ -135,7 +135,7 @@ $(function () {
   }, 200);
 
 
-$(document).on('change','.form-check-input', function() {
+  $(document).on('change','.form-check-input', function() {
     if($('input.dt-checkboxes:checked').length>0) {
       
       $('.bulk-regBtn').prop('disabled', false);
@@ -267,6 +267,146 @@ $(document).on('change','.form-check-input', function() {
     });
       
   })
+
+  // Get Form
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          //$('.modal[data-id="commonModal"] form').attr('id','stfFrm');
+          $('.modal[data-id="commonModal"] form').attr('action',data.action);
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
+  $(document).on('change','#program_id',function(){
+    var program_id=$(this).find(":selected").val();
+    if(program_id){
+      $("#exporttemplate").removeClass('disablehref');
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+    }
+    
+  });
+
+
+    // validation
+  $.validator.setDefaults({ 
+    submitHandler: function(form){
+      //return true;  
+      //var data = $(form).serialize();alert(data);
+      var formData = new FormData(document.getElementById("validation-form"));
+      $.ajax({
+        url: $(form).attr('action'),
+        data: formData,
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        success: function(response) {
+          //alert(response.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+
+
+          if(response.error) {
+            Swal.fire({
+              title: 'Warning',
+              text:  response.error,
+              //html:  ajaxError(response.error),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+            //loadDT(dt_ajax_table, config);
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            }).then(function() {
+              if(response.success)
+              {
+                window.location = response.redirect;
+              }
+              
+            });
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+      role: {
+      required: true,
+      },
+      formFile: {
+      required: true,
+      extension: 'xlsx'
+      },
+      academic_group_id: {
+      required: true,
+      },
+      academic_struct_id: {
+      required: true,
+      }
+    },
+    messages: {
+        role: {
+        required: "Please select role",
+        },
+        formFile: {
+          required: "Please upload file",
+          extension:"Please upload a .xlsx file format",
+        },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
 
 
 });

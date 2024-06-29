@@ -606,6 +606,8 @@ GROUP BY
     } else {
       $this->data['term_id'] = $term_id;
     }
+
+    $this->data['terms'] = Terms::where('term_id',$term_id)->first();
   	
 
     if(!permissionCheck(['program_list', 'All Permission'])){
@@ -672,21 +674,12 @@ GROUP BY
                               <div class="dropdown-divider"></div>';*/
 
                               if(permissionCheck(['student_enroll','All Permission'])) {
-                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term',$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                               }
 
                               if(permissionCheck(['student_enroll','All Permission'])) {
                                 $btn.= '<div class="dropdown-divider"></div>';
                               }
-               	
-                              
-                             $btn.= '<a href="" class="dropdown-item change-status">View Student</a>
-                              <div class="dropdown-divider"></div>';
-
-
-                             $btn.= '<a href="'.route('universityprogram.index').'" class="dropdown-item change-status">View Department</a>
-                              <div class="dropdown-divider"></div>';
-
 
                               $btn.= '<a href="'.route('terms.programbytermSemester',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Semester wise student</a>'; 
 
@@ -723,6 +716,7 @@ GROUP BY
 
     $this->data['term_id'] = $term_id;
     $this->data['unv_program_id']=$unv_program_id;
+    $this->data['university_program'] = UniversityProgramModel::where('university_program_id', $unv_program_id)->first();
     
 
 
@@ -790,14 +784,14 @@ GROUP BY
 
 
                               if(permissionCheck(['student_enroll','All Permission'])) {
-                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term',$row->university_program_id,$row->program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term_semester',$row->university_program_id,$row->program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                               }
 
 
 
 
 
-                              $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Course wise student</a>';
+                              $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id,$row->program_id]).'" class="dropdown-item change-status">Course wise student</a>';
 
                               
 
@@ -824,7 +818,7 @@ GROUP BY
   }
 
 
-  public function course_wise_students(Request $request, $program_id = null, $term_id = null)
+  public function course_wise_students(Request $request, $program_id = null, $term_id = null, $sem_id = null)
   {
 
   	try
@@ -854,8 +848,12 @@ GROUP BY
       })
       ->leftJoin('adm_mst_award as a', 'a.award_id', '=', 'adm_mst_university_program.award_id')
       ->leftJoin('adm_mst_program as amp', 'amp.program_id', '=', 'adm_mst_university_program.duration')
-      ->where('adm_mst_university_program.client_id', Auth::user()->client_id)
-      ->where('c.term_id', $term_id)
+      ->where('adm_mst_university_program.client_id', Auth::user()->client_id);
+
+      // if(!is_null($sem_id)){
+      //   $query = $query->where('amp.program_id', $sem_id);
+      // }
+      $query = $query->where('c.term_id', $term_id)
       ->groupBy('c.id')
       ->select(
           'adm_mst_university_program.university_program_id',
