@@ -95,7 +95,7 @@
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label for="publish_on" class="form-label">Publish on <span class="text-danger">*</span></label>
-                <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+                <div class="input-group datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
                   <input type="text" id="publish_on" name="publish_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->publish_on)) : date('d-m-Y')}}" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
@@ -104,7 +104,7 @@
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label for="expires_on" class="form-label">Expires on <span class="text-danger">*</span></label>
-                <div class="input-group datepicker end-datepicker" id="datepickerEnd">
+                <div class="input-group datepicker-disable-past end-datepicker" id="datepickerEnd">
                   <input type="text" id="expires_on" name="expires_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->expires_on)) : ''}}" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
@@ -115,9 +115,25 @@
                 <label for="announcement_file" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.File') }}</label>
 
                   @if(isset($row) && $row->announcement_file!="")
+                  @php
+                      // Get the base name of the file
+                      $filename = basename($row->announcement_file);
+                      // Split the filename into name and extension
+                      $fileParts = pathinfo($filename);
+                      $name = $fileParts['filename'];
+                      $extension = $fileParts['extension'];
+                      // Truncate the name if it's too long
+                      $maxLength = 10; // Set your desired length
+                      if (strlen($name) > $maxLength) {
+                          $name = substr($name, 0, $maxLength) . '...';
+                      }
+                      // Combine truncated name with the extension
+                      $truncatedFilename = $name . '.' . $extension;
+                  @endphp
                   <a href="{{route('course.announcement_download_pdf_file',$row->announcements_id)}}" class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
                     <i class="ti ti-download"></i>
                   </a>
+                  <p class = "float-end me-2 mb-0">{{ $truncatedFilename }}</p>
                   @endif
 
                 <div class="input-group">
