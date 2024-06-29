@@ -185,7 +185,7 @@ $(document).on('change','.form-check-input', function() {
 
   });
 
-
+  // Student register individually //
   $(document).on('click', '.st_register', function() {
     var student_id = [];
     student_id[0] = $(this).data('id');
@@ -193,7 +193,7 @@ $(document).on('change','.form-check-input', function() {
     var program_id = $('#program_id').val();
     var term_id = $('#term_id').val();
 
-    if(university_program_id != '' && program_id != ''){
+    if(university_program_id != ''){
         $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -201,7 +201,7 @@ $(document).on('change','.form-check-input', function() {
         type:"post",
         url: temp_register_url,
         dataType : "json",
-        data: {university_program_id:university_program_id,program_id:program_id,term_id:term_id,student_id:student_id},
+        data: {university_program_id:university_program_id,student_id:student_id},
         success:function(response){
           console.log(response);
           if(response.status) {
@@ -221,6 +221,51 @@ $(document).on('change','.form-check-input', function() {
     }
     
 
+  })
+
+  // Student unregister individually //
+  $(document).on('click', '.st_unregister', function() {
+    var student_id = $(this).data('id');
+      Swal.fire({
+      title: "Are you sure you want to Un-registert?",
+      text: 'Un-registering the student will remove the student from all assigned courses for the term. The data will be lost as well.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          type:"post",
+          url: ur_register_url,
+          dataType : "json",
+          data: {student_id:student_id},
+          success:function(response){
+            console.log(response);
+            if(response.status) {
+              toastr.success(response.message);
+              loadDT(dt_ajax_table, config);
+            } else { 
+              toastr.error("Something went wrong! Please try again");
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      } else {
+        $('button[type="submit"]').prop('disabled', false);
+      }
+    });
+      
   })
 
 
