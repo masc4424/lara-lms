@@ -670,8 +670,7 @@ GROUP BY
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                             /*$btn.= '<a href="" class="dropdown-item change-status">Assign Student in core curse</a>
-                              <div class="dropdown-divider"></div>';*/
+                            
 
                               if(permissionCheck(['student_enroll','All Permission'])) {
                                 $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term',$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
