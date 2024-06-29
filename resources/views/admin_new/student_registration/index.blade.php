@@ -43,7 +43,8 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{ __('adminstaticword.student_registration') }}</h5>
+      <h5 class="card-header">{{ __('adminstaticword.student') }} {{ __('adminstaticword.register') }}</h5>
+      
 
       @if(permissionCheck(['student_registration']))
 
@@ -52,7 +53,7 @@
               {{__('adminstaticword.register')}}
             </button>
 
-            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light"  data-title="{{ __('adminstaticword.bulk_upload') }}">
+            <a href="{{route('bulkimport.index')}}" class="btn btn-primary waves-effect waves-light"  data-title="{{ __('adminstaticword.bulk_upload') }}">
               {{__('adminstaticword.bulk_upload')}}
             </a>
             
@@ -62,6 +63,13 @@
 
     </div>
   </div>
+
+   <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h6 class="card-header">{{$active_term->term_name}}</h6>
+    </div>
+  </div>
+
 </div>
 
 
