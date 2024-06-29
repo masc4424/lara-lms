@@ -213,6 +213,7 @@ class StudentRegistrationController extends Controller
                 }
               return $btn;
             })
+
             ->addColumn('status', function($row){
               $btn = '';
                 
@@ -770,6 +771,7 @@ class StudentRegistrationController extends Controller
 
     public function studentUnRegistration(Request $request){
       $student_id = $request->student_id;
+      //dd($student_id);
       $result = ProgramStudentModel::studentUnRegistration($student_id);
       if($result){
         return \Response::json(['status' => 'true', 'message'=> 'Student has been unregistered.']);
