@@ -16,6 +16,9 @@ use App\Terms;
 use DB;
 use Auth;
 
+use App\ProgramModel;
+
+
 class StudentRegisterExport implements FromCollection,WithHeadings,WithEvents
 {
     protected  $users;
@@ -36,7 +39,22 @@ class StudentRegisterExport implements FromCollection,WithHeadings,WithEvents
         
         $client_id=Auth::user()->client_id; 
 
-        $semester = DB::table('adm_mst_program')->where('is_active','y')->where('client_id',$client_id)->pluck('name')->toArray();
+        //$semester = DB::table('adm_mst_program')->where('is_active','y')->where('client_id',$client_id)->pluck('name')->toArray();
+
+        
+
+        $semester =array();
+
+        $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
+
+
+        $semester_result = ProgramModel::getClientProgramWithTermProgram($lest_term_id,'reg');
+
+        foreach($semester_result as $key=>$value)
+        {
+           $semester[]=$value->name; 
+        }
+
 
         $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
 
