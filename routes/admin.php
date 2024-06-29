@@ -194,6 +194,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
             Route::any('/programbyterm/{term_id?}','TermsController@program_by_term')->name('terms.program_by_term');
+
+            Route::any('/programbytermSemester/{universityprogram_id}/{term_id}','TermsController@programbytermSemester')->name('terms.programbytermSemester');
+
             Route::any('/coursewisestudents/{program_id}/{term_id}','TermsController@course_wise_students')->name('terms.course_wise_students');
 
 
