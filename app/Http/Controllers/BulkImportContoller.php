@@ -1060,8 +1060,7 @@ class BulkImportContoller extends Controller
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Staff');
-        $this->data['route_list'] = route('bulkimport.index');
-        $this->data['is_student'] = false;
+        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'staff', 'id' => $this->data['row']->bulk_import_header_id]);        $this->data['is_student'] = false;
         //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['required_role'] = false;
         return view(view_admin.'.bulk_import.form_staff',$this->data);
@@ -1150,8 +1149,7 @@ class BulkImportContoller extends Controller
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Teacher');
-      $this->data['route_list'] = route('bulkimport.index');
-      $this->data['is_student'] = false;
+      $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'teacher', 'id' => $this->data['row']->bulk_import_header_id]);      $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['required_role'] = false;
       return view(view_admin.'.bulk_import.form_teacher',$this->data);
@@ -1247,8 +1245,7 @@ class BulkImportContoller extends Controller
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Student');
-      $this->data['route_list'] = route('bulkimport.index');
-      $this->data['is_student'] = false;
+      $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'student', 'id' => $this->data['row']->bulk_import_header_id]);      $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['required_role'] = false;
       return view(view_admin.'.bulk_import.form_student',$this->data);
@@ -2024,7 +2021,8 @@ class BulkImportContoller extends Controller
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Semester');
-        $this->data['route_list'] = route('bulkimport.index');
+        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'program', 'id' => $this->data['row']->bulk_import_header_id]);
+        // $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
         return view(view_admin.'.bulk_import.form_program',$this->data);
@@ -2197,8 +2195,7 @@ class BulkImportContoller extends Controller
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Question');
-        $this->data['route_list'] = route('bulkimport.index');
-        $this->data['is_student'] = false;
+        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'question', 'id' => $this->data['row']->bulk_import_header_id]);        $this->data['is_student'] = false;
         $this->data['required_role'] = false;
 
 
@@ -2314,8 +2311,7 @@ class BulkImportContoller extends Controller
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Course'). ' ' .__('adminstaticword.Master');
-        $this->data['route_list'] = route('bulkimport.index');
-        $this->data['is_student'] = false;
+        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'course_master', 'id' => $this->data['row']->bulk_import_header_id]);        $this->data['is_student'] = false;
         $this->data['required_role'] = false;
         return view(view_admin.'.bulk_import.form_course_master',$this->data);
       }
