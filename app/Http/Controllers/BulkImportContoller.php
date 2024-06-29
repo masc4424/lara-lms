@@ -487,7 +487,7 @@ class BulkImportContoller extends Controller
                   }
                 }
               }
-              $error .= '';
+             // $error .= '';
 
               return '<span class="badge bg-danger rounded-pill badge-notifications" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" title="'.$error.'" style="display: inline-block;width: 20px;height: 20px;
               line-height: 18px;">'.$row->cntstatus.'</span>';
@@ -562,7 +562,13 @@ class BulkImportContoller extends Controller
             ->where('t3.status','y');
           }) 
 
-          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t2.module_name as slug')       
+
+          ->leftjoin("adm_trn_bulk_import_validation as biv",'biv.fieldvalidation_id','=','t3.fieldvalidation_id')
+          ->leftjoin("adm_mst_bulk_import_validation_rule as bivr",'bivr.rule_id','=','biv.rule_id')
+
+
+
+          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.rule_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
           ->where('t1.bulk_import_header_id',$id)
           ->where('t1.is_active','y')
@@ -582,7 +588,23 @@ class BulkImportContoller extends Controller
             }
             else
             {
-              return '<span class="badge bg-danger rounded-pill badge-notifications"  data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" data-bs-original-title="ERRORS '.$row->cntstatus.'" style="display: inline-block;width: 20px;height: 20px;
+              $error = '';
+              if(isset($row->rule_name))
+              {
+                $rule = explode(',',$row->rule_name);
+                $total_count = count($rule);
+                foreach($rule as $key => $val)
+                {
+                  $key ++;
+                  $error .=  $key . ')' . $val ;
+                  if(($key > 0) && ($total_count > $key))
+                  {
+                    $error .=  ', ';
+                  }
+                }
+              }
+             // $error .= '';
+              return '<span class="badge bg-danger rounded-pill badge-notifications"  data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" data-bs-original-title="'.$error.'" style="display: inline-block;width: 20px;height: 20px;
               line-height: 18px;">'.$row->cntstatus.'</span>';
             }
          
