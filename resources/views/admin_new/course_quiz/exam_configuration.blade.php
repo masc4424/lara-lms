@@ -87,7 +87,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					</div>
 				</div>
 				<div class="form-group mt-2 px-1">
-					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins">
+					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins" required>
 				</div>
 			</div>
 

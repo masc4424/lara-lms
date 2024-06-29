@@ -73,9 +73,9 @@ class CourseContentController extends Controller
                           <div class="form-check ms-2">
                             <input class="form-check-input content-checkbox" type="checkbox" name="multi_content_id[]" value="'.$content->course_structure_content_session_id.'" id="content_checkbox_'.$content->course_structure_content_session_id.'">
                           </div>
-                          <a class="accordion-button px-2 collapsed text-primary flex-grow-1 text-truncate me-5" href="'.$content_route.'" '.$target.'>
+                          <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" '.$target.'>
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
-                          '.$content->media_title.'
+                          '.substr($content->media_title, 0, 70) . (strlen($content->media_title) > 70 ? '...' : '').'
                           </a>';
 
             if($content->code =='quiz' || $content->code =='assignment')
@@ -239,7 +239,7 @@ class CourseContentController extends Controller
                           <div class="align-content-center mb-1"><i class="ti ti-grip-vertical ti-sm ms-3"></i></div>
                           <button
                             type="button"
-                            class="accordion-button fw-medium px-2 radio-course-structure collapsed flex-grow-1 text-truncate me-5"
+                            class="accordion-button fw-medium px-2 radio-course-structure collapsed"
                             data-bs-toggle="collapse"
                             data-bs-target="#collapse'.$structure->course_structure_id.'"
                             aria-expanded="true" 
@@ -248,7 +248,7 @@ class CourseContentController extends Controller
                             data-template-id="'.$structure->course_template_id.'" 
                             data-struct-id="'.$structure->course_structure_id.'" 
                             data-structure-name="'.$structure->title.'">
-                            '.$structure->title.'
+                            '.substr($structure->title, 0, 70) . (strlen($structure->title) > 70 ? '...' : '').'
                           </button>
                           </div>
                           <div class="d-flex">';

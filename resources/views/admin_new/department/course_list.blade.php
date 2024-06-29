@@ -34,7 +34,7 @@
          <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
            
           data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
-            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.course') }} {{ __("adminstaticword.Assign") }}
+            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
           </a>
               
       </div>

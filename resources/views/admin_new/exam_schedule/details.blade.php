@@ -42,7 +42,7 @@
         <div class="col-12">
           <div class="d-flex justify-content-between">
             <div><h6>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Information') }}</h6></div>
-            <div><a href="javascript:;" class="btn btn-primary btn-xs waves-effect waves-light" data-bs-target="#editUser" data-bs-toggle="modal">Edit</a></div>
+            <!-- <div><a href="javascript:;" class="btn btn-primary btn-xs waves-effect waves-light" data-bs-target="#editUser" data-bs-toggle="modal">Edit</a></div> -->
           </div>
           <hr class="mt-0" />
         </div>

@@ -227,6 +227,9 @@ $(function () {
       term_name: {
         required: true,
       },
+      semester_type_id: {
+        required: true,
+      },
       academic_group_id: {
         required: true,
       },
@@ -243,6 +246,9 @@ $(function () {
     messages: {
       term_name: {
         required: "Please enter a title for the term",
+      },
+      semester_type_id: {
+        required: "Select atleast one semester type",
       },
       academic_group_id: {
         required: "Select atleast one group",

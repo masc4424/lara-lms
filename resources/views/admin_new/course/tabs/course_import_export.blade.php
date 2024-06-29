@@ -11,9 +11,9 @@
   </div>
 
   <div class="col-2">
-          <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas">
+     {{--     <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas">
                         <span class="d-flex align-items-center justify-content-center text-nowrap"><i class="ti ti-exchange ti-xs me-2"></i>Change</span>
-          </button>
+          </button> !--}}
   </div>
 </div>
 
@@ -57,7 +57,7 @@
           <div class="col mb-0">
             <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }}</label>
             <div class="form-group mb-2">
-              <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a program" data-url="{{route('course.settings_get_course_by_program')}}">
+              <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a program" data-url="{{route('course.settings_get_term_by_program')}}">
                 <option value="">Select a program</option>
                 @foreach($university_programs as $program)
                 <option value="{{$program->university_program_id}}">{{$program->name}}</option>
@@ -66,6 +66,19 @@
             </div>
           </div>
         </div>
+
+        <div class="row mb-0">
+          <div class="col mb-0">
+            <label for="emailBackdrop" class="form-label course-title">Select Terms</label>
+            <div class="form-group mb-2">
+              <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Terms" data-url="{{route('course.settings_get_course_by_terms_id')}}" data-cur_course_id="{{$id}}">
+                <option value="">Select a Terms</option>
+                
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="row mb-0">
           <div class="col mb-0">
             <label for="emailBackdrop" class="form-label course-title">Import from</label>

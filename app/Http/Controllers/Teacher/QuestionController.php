@@ -147,6 +147,13 @@ class QuestionController extends Controller
 
       $this->data['course_list'] = Course::getInfo();
 
+      $this->data['course_list'] = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                        ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                        ->join('users as u','cu.user_id','u.id')
+                        ->where('cu.user_id', Auth::User()->id)
+                        ->select(['courses.id', 'courses.title'])
+                        ->get();
+
       $this->data['course_difficulty_count'] = 1;
       $this->data['course_difficulty'] = NULL;
 
