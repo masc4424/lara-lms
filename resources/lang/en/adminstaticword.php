@@ -572,7 +572,7 @@ return [
     'GetAPIKeys' => 'Get API Keys',
     'GenerateBackup' => 'Generate Backup',
     'Help&Support' => 'Help & Support',
-    'Attandance' => 'Attandance',
+    'Attandance' => 'Attendance',
     'UsersEnrolled' => 'Users Enrolled',
     'ManualPaymentGateway' => 'Manual Payment Gateway',
     'UpdateProcess' => 'Update Process',
@@ -1379,5 +1379,6 @@ return [
     'registered' => 'Registered',
     'promoted_to' => 'Promoted To',
     'student_enrolment' => 'Student Enrolment',
+    's' => '(s)',
 
 ];

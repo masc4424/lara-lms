@@ -1005,7 +1005,7 @@ class BulkImportContoller extends Controller
           $insertData['c5'] = $request->c5;
           $insertData['c6'] = $request->c6;
           $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d');
-          //$insertData['c8'] = $request->c9;
+          $insertData['c8'] = $request->c8;
           $insertData['c9'] = $request->c9;
 
           /*$insertData['c11'] = $request->c11;
@@ -1066,8 +1066,8 @@ class BulkImportContoller extends Controller
        
         /*$this->data['cities'] = City::all();
         $this->data['states'] = State::all();
-        $this->data['countries'] = Country::all();
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);*/
+        $this->data['countries'] = Country::all(); */
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
 
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')

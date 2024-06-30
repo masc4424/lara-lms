@@ -600,6 +600,18 @@ class ExamSetupController extends Controller
         });
       }
 
+      // Validate each pass_marks value against total_marks
+      if ($request->has('pass_marks')) {
+        foreach ($request->input('pass_marks') as$pass_mark) {
+        if ($pass_mark > $request->input('total_marks')) {
+                    $validator->after(function ($validator) {
+                        $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                    });
+        break;
+                }
+            }
+        }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -850,6 +862,17 @@ class ExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+      // Validate each pass_marks value against total_marks
+      if ($request->has('pass_marks')) {
+        foreach ($request->input('pass_marks') as$pass_mark) {
+        if ($pass_mark > $request->input('total_marks')) {
+                    $validator->after(function ($validator) {
+                        $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                    });
+        break;
+                }
+            }
+        }
       if ($validator->fails()) {
         if($request->ajax())
         {
