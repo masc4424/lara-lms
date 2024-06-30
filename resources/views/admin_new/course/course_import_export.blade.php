@@ -122,6 +122,60 @@ var ajaxAnnouncementUrl = "{{route('course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 var ajaxCreateSectionUrl = "{{route('course.create_section',$row->id)}}";
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
+
+$(document).on('click', '.img-upload', function() {
+  var title = $(this).data('title'),
+      //type = $(this).data('type'),
+      //parent_course_structure_id = $(this).data('parent-structure'),
+      course_id = $(this).data('course-id'),
+      //course_structure_id = $(this).data('course-structure'),
+      ajaxFormUrl = $(this).data('url');
+      //globalTemplateId = $(this).data('parent-template-id');
+     // globalStructId = $(this).data('parent-structure');
+      //alert(ajaxFormUrl);
+  $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"get",
+    url: ajaxFormUrl,
+    data: {course_id:course_id},
+    dataType : "json",
+    beforeSend:function(){ 
+      $('.modal[data-id="commonModal"] .modal-title').html(title);
+      $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+      $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+      $('.modal[data-id="commonModal"]').modal('show');
+    },
+    success:function(data){
+      if(data.error) {
+        toastr.error(data.error);
+        $('.modal[data-id="commonModal"]').modal('hide');
+      } else {
+        console.log(data);
+        
+        $('.modal[data-id="commonModal"] form').attr('action',data.action)
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+        $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+        $('.modal[data-id="commonModal"]').modal('show');
+        // if(data.type=='all') {
+        //   $('.modal[data-id="commonModal"] .modal-footer').addClass('d-none');
+        // }
+        // else { 
+        //   $('.modal[data-id="commonModal"] .modal-footer').removeClass('d-none');
+        // }
+      //  $('input[name="course_structure_id"]').val(course_structure_id);
+      //  $('input[name="parent_course_structure_id"]').val(parent_course_structure_id);
+      //  $('input[name="course_template_id"]').val(course_template_id);
+       // if($('#detail').length>0) initCkeditor('detail')
+       // loadPlayer();
+      }
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });   
+})
 </script>
 <script src='{{asset(theme."assets/page/".$custom_js."?v=".time())}}'></script>
 @endsection

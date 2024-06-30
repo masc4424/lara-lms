@@ -11,7 +11,7 @@
   </div>
 
   <div class="col-2">
-         <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light img-upload" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas">
+         <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light img-upload" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas" data-title="Course Image" data-url="{{route('course.image_upload')}}"  data-course-id="{{$id}}">
                         <span class="d-flex align-items-center justify-content-center text-nowrap"><i class="ti ti-exchange ti-xs me-2"></i>Change</span>
           </button> 
   </div>
@@ -335,7 +335,7 @@
 
 
       @endif
-    {{--  <div class="button-wrapper">
+      <div class="button-wrapper" style="display: none;">
         <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
           <span class="d-none d-sm-block">@if(!empty($row->preview_image)) Update @else Add @endif photo</span>
           <i class="ti ti-upload d-block d-sm-none"></i>
@@ -346,7 +346,7 @@
           <span class="d-none d-sm-block">Reset</span>
         </button>
         <div class="text-muted">Allowed JPG, GIF or PNG. Max size of 800K</div>
-      </div> !--}}
+      </div>
     </div>
  
   </div> 
