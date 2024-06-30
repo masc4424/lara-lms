@@ -43,21 +43,21 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{ __('adminstaticword.student') }} {{ __('adminstaticword.register') }}</h5>
+      <h5 class="card-header">{{ __('adminstaticword.student') }} {{ __('adminstaticword.Registration') }}</h5>
       
 
       @if(permissionCheck(['student_registration']))
 
         <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-            <button href="javascript:void(0);" class="btn btn-label-primary waves-effect waves-light bulk-regBtn" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.student') }} {{ __('adminstaticword.register') }}" disabled>
-              {{__('adminstaticword.register')}}
+            <button href="javascript:void(0);" class="btn btn-label-primary waves-effect waves-light bulk-regBtn" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.student') }} {{ __('adminstaticword.Registration') }}" disabled>
+              {{__('adminstaticword.Registration')}}
             </button>
 
             {{--<a href="{{route('bulkimport.index')}}" data-action="{{route('bulkimport.blukImportForm','student_register')}}" class="btn btn-primary waves-effect waves-light"  data-title="{{ __('adminstaticword.bulk_upload') }}">
               {{__('adminstaticword.bulk_upload')}}
             </a>--}}
 
-            <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_register')}}" data-title="Bulk Import - Student Registration">Bulk Upload</button>
+            <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_register')}}" data-title="Bulk Import - Student Registration">Bulk Register</button>
             
           </div>
 
@@ -110,16 +110,16 @@
               </select>
             </div> --}}
             <div class="col-md-3 mb-3">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}">
-                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Programs')}}">
+                <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Programs')}}</option>
                 @foreach($university_programs as $program)
                 <option value="{{$program->university_program_id}}">{{$program->name}}</option>
                 @endforeach
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="semester_program_id" name="semester_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
-                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}</option>
+              <select id="semester_program_id" name="semester_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Semesters')}}">
+                <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Semesters')}}</option>
                 @foreach($programs as $program)
                 <option value="{{$program->program_id}}">{{$program->name}}</option>
                 @endforeach
@@ -155,7 +155,7 @@
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.program') }}</th>
-          <th>{{ __('adminstaticword.previously') }} {{ __('adminstaticword.registered') }}</th>
+          <th>{{ __('adminstaticword.promoted_to') }}</th>
          
           <th>{{ __('adminstaticword.Email') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
@@ -168,7 +168,7 @@
 
 @section('scripts')
 <script>
-var page = "{{__('adminstaticword.student_registration')}}",
+var page = "{{__('adminstaticword.student')}}",
     ajaxUrl = "{{route('student-registration.index')}}",
     ajaxUpdateStatusUrl = "{{route('course.change_status')}}",
     temp_register_url = "{{route('student-registration.temp_student_registration')}}",

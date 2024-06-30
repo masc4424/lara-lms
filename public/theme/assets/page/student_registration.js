@@ -20,7 +20,7 @@ $(function () {
         {data: 'full_name', name: 'full_name', width: '15%'},
         {data: 'status', name: 'status', width: '8%'},
         {data: 'program_name', name: 'program_name', width: '17%'},
-        {data: 'previously_registered', name: 'previously_registered', width: '12%'},
+        {data: 'promoted_to', name: 'promoted_to', width: '15%'},
        
         {data: 'email', name: 'email', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
@@ -69,7 +69,7 @@ $(function () {
         style:"multi",
       }
     };
-    //loadDT(dt_ajax_table, config);
+    loadDT(dt_ajax_table, config);
   }
 
   $(document).on('click', '#search', function() {

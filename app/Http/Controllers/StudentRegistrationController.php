@@ -196,6 +196,10 @@ class StudentRegistrationController extends Controller
     $student_result = $student_result->groupBy('ps.user_id')
     ->select('ps.user_id','u.full_name', 'up.name as program_name', 'p.name as semester_name', 'u.email', 'ps.program_student_id as ps_program_student_id',DB::raw($lest_term_id.' as lest_term_id'),'ps.term_id');
 
+        if($request->input('search.value')){
+          $student_result = $student_result->get();
+        }
+
 
         return DataTables::of($student_result)
             ->addIndexColumn()
@@ -225,14 +229,21 @@ class StudentRegistrationController extends Controller
               return $btn;
             })
 
-            ->addColumn('previously_registered', function($row){
+            ->addColumn('promoted_to', function($row){
                 $btn = '';                
-                $btn.= '<span class="badge  bg-label-success">'.$row->semester_name.'</span>';
+                $btn.= $row->semester_name;
+              return $btn;
+            })
+
+            ->addColumn('full_name', function($row){
+                $btn = '';                
+                $btn.= '<div>'.$row->full_name.'</div>';
+                $btn.= '<small class="text-muted">'.$row->semester_name.'</small>';
               return $btn;
             })
            
             
-            ->rawColumns(['action','status','previously_registered'])
+            ->rawColumns(['action','status','promoted_to','full_name'])
             ->make(true);
 
 
