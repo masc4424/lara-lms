@@ -11,6 +11,14 @@ $(function () {
     }
   );
 
+  // Update CKEditor instances before form validation
+  $.validator.addMethod('ckrequired', function (value, element) {
+    for (var instanceName in CKEDITOR.instances) {
+      CKEDITOR.instances[instanceName].updateElement();
+    }
+    return value.trim().length > 0;
+  }, 'Please enter content');
+
   // validation
   $.validator.setDefaults({
     submitHandler: function(form, event){
