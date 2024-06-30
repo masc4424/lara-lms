@@ -687,6 +687,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/student-auto-assign/{module?}/{id?}/{id2?}/{id3?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
 
 
+            Route::any('/image_upload','CourseMasterController@image_upload')->name('course.image_upload');
+            Route::any('/image_upload_save/{course_id}','CourseMasterController@image_upload_save')->name('course.image_upload_save');
+
+
         });
 
 
