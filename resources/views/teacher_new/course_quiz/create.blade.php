@@ -110,7 +110,7 @@
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
-								<input type="text" name="total_marks" value="" class="form-control" placeholder="" pattern="^\d{1,5}(\.\d{1,2})?$"  oninput="this.value = this.value.match(/^\d{0,5}(\.\d{0,2})?/)[0];">
+								<input type="text" name="total_marks" value="" class="form-control" placeholder="" pattern="^\d{1,5}(\.\d{1,2})?$"  oninput="this.value = this.value.match(/^\d{0,5}(\.\d{0,2})?/)[0];" required>
 							</div>
 						</div>
 
