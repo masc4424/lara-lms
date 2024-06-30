@@ -46,6 +46,9 @@
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.university_program") }}
         </a>
         @endif
+        @if($bulk_import)
+        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
+        @endif
       </div>
     </div>
   </div>

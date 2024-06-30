@@ -121,7 +121,12 @@ class UniversityProgramController extends Controller
         return null;
       }        
     } else {
-      return view(view_admin.'.university_program.index');
+      if(permissionCheck(['bulkimport','All Permission'])){
+        $this->data['bulk_import'] = true;
+      } else {
+        $this->data['bulk_import'] = false;
+      }
+      return view(view_admin.'.university_program.index',$this->data);
     }
   }
 
