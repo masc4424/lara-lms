@@ -68,7 +68,7 @@
 
    <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h6 class="card-header">{{$active_term->term_name}}</h6>
+      <h6 class="card-header">{{$active_term->term_name}} | {{date('d-m-Y',strtotime($active_term->start_date))}} - {{date('d-m-Y',strtotime($active_term->end_date))}}</h6>
     </div>
   </div>
 

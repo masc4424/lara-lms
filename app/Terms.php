@@ -111,7 +111,7 @@ class Terms extends Model
 
   public static function getActiveTerms()
   {
-    $result = DB::table('adm_trn_term')->select('term_name','term_id')->where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->orderBy('ordering_key', 'desc')->first();
+    $result = DB::table('adm_trn_term')->select('term_name','term_id','start_date','end_date')->where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->orderBy('ordering_key', 'desc')->first();
     return $result;
   }
 
