@@ -2,6 +2,7 @@
 var globalCourseId, globalTemplateId=0, globalStructId=0;
 
 $(function () {
+  loadSelect2();
   globalCourseId = $('#courseStructure0').data('course-id');
   var templateId = $('#courseStructure0').data('template-id');
   var structId = $('#courseStructure0').data('struct-id');
@@ -289,6 +290,7 @@ $(document).on('click', '.form-open', function() {
       parent_course_structure_id = $(this).data('parent-structure'),
       course_template_id = $(this).data('template-id'),
       course_structure_id = $(this).data('course-structure'),
+      section_id = $('#section_id').val(),
       ajaxFormUrl = $(this).data('action');
       globalTemplateId = $(this).data('parent-template-id');
       globalStructId = $(this).data('parent-structure');
