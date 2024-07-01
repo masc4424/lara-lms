@@ -168,13 +168,24 @@ class StudentRegistrationController extends Controller
           $student_result = DB::select($students);
           
           */
-
+        $university_program_id= $request->university_program_id;
 
         $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
 
         $subQuery = DB::table('adm_tran_program_student as ps1')
+        
         ->select('user_id', DB::raw('MAX(term_id) as term_id'))
         ->groupBy('user_id');
+
+
+
+        $secondMaxterm = DB::table('adm_tran_program_student as ps2')
+        ->joinSub($subQuery, 'ps1_', function($join) {
+        $join->on('ps2.user_id', '=', 'ps1_.user_id')
+        ->on('ps2.term_id', '<>', 'ps1_.term_id');
+        })
+        ->select('ps2.user_id', DB::raw('MAX(ps2.term_id) as term_id'))
+        ->groupBy('ps2.user_id');
 
     // Main query
     $student_result = DB::table('adm_tran_program_student as ps')
@@ -182,19 +193,40 @@ class StudentRegistrationController extends Controller
     $join->on('ps_.user_id', '=', 'ps.user_id')
     ->on('ps_.term_id', '=', 'ps.term_id');
     })
+
+    ->leftJoinSub($secondMaxterm, 'ps3_', function($join) {
+    $join->on('ps3_.user_id', '=', 'ps_.user_id');
+    
+    })
+   ->leftJoin('adm_tran_program_student as ps_pre_sem',function($join) use($university_program_id){
+    $join->on('ps3_.user_id','ps_pre_sem.user_id')
+    ->on('ps3_.term_id','ps_pre_sem.term_id')
+    ->where('ps_pre_sem.university_program_id',$university_program_id);
+   })
+
+
     ->join('users as u', 'u.id', '=', 'ps.user_id')
     ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+
+
     ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
-    ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id');
+    ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
+    ->leftJoin('adm_mst_program as p_', 'p_.program_id', '=', 'ps_pre_sem.program_id');
 
     $student_result = $student_result->where('ps.university_program_id', '=', $request->university_program_id);
 
-    if($request->program_id){
-      $student_result = $student_result->where('ps.program_id', '=', $request->program_id);
+    if($request->semester_program_id){
+      $student_result = $student_result->where('ps.program_id', '=', $request->semester_program_id);
     }
     
     $student_result = $student_result->groupBy('ps.user_id')
-    ->select('ps.user_id','u.full_name', 'up.name as program_name', 'p.name as semester_name', 'u.email', 'ps.program_student_id as ps_program_student_id',DB::raw($lest_term_id.' as lest_term_id'),'ps.term_id');
+    ->select('ps.user_id','u.full_name', 'up.name as program_name','p_.name as pre_semester_name', 'p.name as semester_name', 'u.email', 'ps.program_student_id as ps_program_student_id',DB::raw($lest_term_id.' as lest_term_id'),'ps.term_id')->get();
+
+      //dd($student_result);
+
+        if($request->input('search.value')){
+          $student_result = $student_result->get();
+        }
 
 
         return DataTables::of($student_result)
@@ -207,7 +239,7 @@ class StudentRegistrationController extends Controller
                   if($row->lest_term_id != $row->term_id) {
                     $btn.= '<button data-id="'.$row->ps_program_student_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
                   } else {
-                    $btn.= '<button data-id="'.$row->ps_program_student_id.'"  class="btn btn-primary waves-effect waves-light st_unregister">Unregister</button>';
+                    $btn.= '<button data-id="'.$row->ps_program_student_id.'"  class="st_unregister  btn btn-label-primary waves-effect st_unregister">Unregister</button>';
                   }
                   
                 }
@@ -225,14 +257,49 @@ class StudentRegistrationController extends Controller
               return $btn;
             })
 
-            ->addColumn('previously_registered', function($row){
-                $btn = '';                
-                $btn.= '<span class="badge  bg-label-success">'.$row->semester_name.'</span>';
+            ->addColumn('promoted_to', function($row){
+                if($row->lest_term_id != $row->term_id) 
+                {
+                   $btn = '--';                
+                
+                }
+                else
+                {
+                  if($row->pre_semester_name)
+                  {
+                    $btn = '';
+                    $btn.= $row->semester_name;   
+                  }
+                  else
+                  {
+
+                   $btn = '--'; 
+                                 
+                  }
+                  
+                }
+               
               return $btn;
+            })
+
+            ->addColumn('full_name', function($row){
+                if($row->pre_semester_name) {
+                $btn = '';                
+                $btn.= '<div>'.$row->full_name.'</div>';
+                $btn.= '<small class="text-muted">'.$row->pre_semester_name.'</small>';
+                return $btn;
+                }
+                else
+                {
+                $btn = '';                
+                $btn.= '<div>'.$row->full_name.'</div>';
+                $btn.= '<small class="text-muted">'.$row->semester_name.'</small>';
+                return $btn;
+                }
             })
            
             
-            ->rawColumns(['action','status','previously_registered'])
+            ->rawColumns(['action','status','promoted_to','full_name'])
             ->make(true);
 
 
@@ -249,6 +316,7 @@ class StudentRegistrationController extends Controller
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
       $this->data['programs'] = ProgramModel::getClientProgram();
       //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
+      $this->data['active_term'] = Terms::getActiveTerms();
       return view(view_admin.'.student_registration.index',$this->data);
     }
   }

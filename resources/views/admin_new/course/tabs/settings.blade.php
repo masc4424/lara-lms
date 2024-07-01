@@ -1,8 +1,19 @@
 <div class="row">
-  <div class="col-12">
+  <div class="col-8">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Settings')}}</h5>
+      <h6 class="card-header mt-2">{{__('adminstaticword.Settings')}}</h6>
     </div>
+  </div>
+  <div class="col-2">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3">
+      <h6 class="card-header mt-2">{{__('adminstaticword.Course')}} {{__('adminstaticword.Cover')}} {{__('adminstaticword.Image')}}</h6>
+    </div>
+  </div>
+
+  <div class="col-2">
+         <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light img-upload" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas" data-title="Course Image" data-url="{{route('course.image_upload')}}"  data-course-id="{{$id}}">
+                        <span class="d-flex align-items-center justify-content-center text-nowrap"><i class="ti ti-exchange ti-xs me-2"></i>Change</span>
+          </button> 
   </div>
 </div>
 
@@ -310,21 +321,21 @@
 
 
 
-  <div class="col-md-4" style="padding: 10px;">
+  <div class="col-md-4">
 
-    <div class="d-flex align-items-start gap-4">
+    <div class="d-flex align-items-start gap-5">
       @if(!empty($row->preview_image)  && file_exists(AWS_PATH.'/course/'.$row->preview_image))
-        <img src="{{AWS_PATH_SHOW}}/course/{{$row->preview_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+        <img src="{{AWS_PATH_SHOW}}/course/{{$row->preview_image}}" alt="user-avatar" class="d-block setting-cover-image rounded" id="uploadedAvatar">
       @else
       {{--<img src="{{ Avatar::create($row->title)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
       <img src="{{AWS_PATH_SHOW}}/course_default_image/default_cover_image.png" alt="course default image" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar"> !--}}
 
-      {!! default_course_image('d-block w-px-100 h-px-100 rounded') !!}
+      {!! default_course_image('d-block ml-2 setting-cover-image') !!}
 
 
 
       @endif
-      <div class="button-wrapper">
+      <div class="button-wrapper" style="display: none;">
         <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
           <span class="d-none d-sm-block">@if(!empty($row->preview_image)) Update @else Add @endif photo</span>
           <i class="ti ti-upload d-block d-sm-none"></i>
@@ -338,5 +349,5 @@
       </div>
     </div>
  
-  </div>
+  </div> 
 </form>

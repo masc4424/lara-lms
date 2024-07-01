@@ -1378,6 +1378,10 @@ return [
     'previously' => 'previously',
     'registered' => 'Registered',
     'promoted_to' => 'Promoted To',
+    'promoted_from' => 'Promoted From',
     'student_enrolment' => 'Student Enrolment',
+    'ShowFilesstudent_register' => 'Student Register',
+    'allocated' => 'Allocated',
+    'total' => 'Total',
 
 ];

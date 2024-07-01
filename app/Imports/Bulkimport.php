@@ -425,6 +425,18 @@ class Bulkimport implements ToModel,WithHeadingRow
             ]);
         }
 
+        else if($per_info->module_name == 'student_register')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['student_name']),
+                'c2' => trim($row['email']),
+                'c3' => trim($row['program']),
+                'c4' => trim($row['promote_from']),
+                'c5' => trim($row['promote_to'])
+            ]);
+        }
+
 
         
 
