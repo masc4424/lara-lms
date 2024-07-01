@@ -15,7 +15,7 @@ $(function () {
         {data: 'university_program_id', width: '5%'},
         {data: 'name', name: 'name', width: '25%'},
         {data: 'no_of_student', name: 'no_of_student', width: '25%'},
-        {data: 'no_of_student', name: 'no_of_student', width: '25%'},
+        
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -32,7 +32,7 @@ $(function () {
           }
         },
         { 
-          targets: 2 , 
+          targets: [1,2,3], 
           orderable:  false,
         }
       ],
