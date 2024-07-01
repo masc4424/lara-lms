@@ -108,7 +108,7 @@
     $('#active_course').on('change', function() {
       var courseId = $(this).val();
       var courseStructureId = '';
-      var parentCourseStructureId = '';
+      var parentCourseStructureId = null;
       var action = '';
       var section_id = '';
       $('.section_id_container').addClass('d-none');
@@ -122,7 +122,7 @@
     $('#section_id').on('change', function() {
       var courseId = $('#active_course').val();
       var courseStructureId = '';
-      var parentCourseStructureId = '';
+      var parentCourseStructureId = null;
       var action = '';
       var section_id = $(this).val();
       if(courseId) {
@@ -143,7 +143,7 @@
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         type:"get",
-        url: "{{route('course.paste_content')}}",
+        url: "{{route('teacher.course.paste_content')}}",
         data:{course_structure_id:courseStructureId,action:action},
         dataType : "json",
         beforeSend:function(){ 
@@ -172,7 +172,7 @@
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         type:"get",
-        url: "{{route('course.undo_content')}}",
+        url: "{{route('teacher.course.undo_content')}}",
         data:{course_structure_id:courseStructureId,action:action},
         dataType : "json",
         beforeSend:function(){ 
@@ -207,7 +207,9 @@
         if(data.error) {
           toastr.error(data.error);
         } else {
-          if(parentCourseStructureId) {
+          if(parentCourseStructureId!== null) {
+            alert(parentCourseStructureId);
+              alert(action);
             $('#structure_hierarchy').find('#course_structure'+parentCourseStructureId).html(data.html);
             if(action=='copy') {
               $('.paste-content').addClass('d-none');
