@@ -25,14 +25,19 @@ class SectionModel extends Model
 
     }
 
-    public static function courseSection($course_id = null)
+    public static function courseSection($course_id = null,$teacher_id=null)
     {
 
         $course_section = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as s','s.section_id','cu.section_id')
                                       
-                                      ->where('cu.course_id',$course_id)
-                                      ->groupBy('cu.section_id')
+                                      ->where('cu.course_id',$course_id);
+                                      if($teacher_id)
+                                      {
+                                      $course_section = $course_section->where('cu.user_id',$teacher_id
+                                        ); 
+                                      }
+                                      $course_section =$course_section->groupBy('cu.section_id')
                                       ->select(['cu.section_id','s.name'])
                                       ->get();
 

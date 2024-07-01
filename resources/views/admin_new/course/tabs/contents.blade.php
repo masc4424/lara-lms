@@ -32,9 +32,9 @@
     <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('course.move_content')}}"><i class="ti ti-arrow-right me-1"></i>Move</button>
 
 
-    @if($row->contain_seperation == 'n' || count($sections_list))
+    @if($row->contain_seperation == 'n' && count($sections_list))
     <div class="col-md-3 mb-3">
-      <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
+      <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
        
 
         @foreach($sections_list as $key=>$value)

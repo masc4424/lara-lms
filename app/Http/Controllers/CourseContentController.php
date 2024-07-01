@@ -31,6 +31,7 @@ class CourseContentController extends Controller
       $course = Course::find($id);
       $course_template_id = $request->input('template_id');
       $course_structure_id = $request->input('struct_id');
+      $section_id = $request->input('section_id');
 
       $template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                      ->where('course_template_id', '=' ,$course_template_id)->first();
@@ -231,7 +232,12 @@ class CourseContentController extends Controller
         $child_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
         $html = '';
-        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get('adm_tran_course_structure.*');
+        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id);
+        if($section_id)
+        {
+          $structures = $structures->where('section_id',$section_id);
+        }
+        $structures = $structures->get('adm_tran_course_structure.*');
         //dd($structures);
         foreach ($structures as $key => $structure) {
           $html .= '<div class="card accordion-item border">
@@ -331,7 +337,9 @@ class CourseContentController extends Controller
 
       $this->data['row'] = Course::find($id);
 
+
       $this->data['sections_list'] = SectionModel::courseSection($id);
+
      
       $this->data['title'] = __('adminstaticword.Contents');
       $templates = CourseTemplateModel::where('course_template_header_id',$this->data['row']->course_template_header_id)->orderBy("parent_course_template_id");
