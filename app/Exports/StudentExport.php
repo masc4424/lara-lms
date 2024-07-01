@@ -9,6 +9,7 @@ use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
 use App\RoleModel;
+use App\ProgramModel;
 use DB;
 use Auth;
 
@@ -72,6 +73,15 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
                $terms_arr[]=$terms->term_name;
             }
         }
+        
+        // Semester //
+        $semester = [];
+        $semester_result = ProgramModel::getClientProgram();
+
+        foreach($semester_result as $key=>$value)
+        {
+           $semester[]=$value->name; 
+        }
 
         /*$selects=[  //selects should have column_name and options
             ['columns_name'=>'D','options'=>$gender_arr],
@@ -81,7 +91,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
         $selects=[  //selects should have column_name and options
             ['columns_name'=>'D','options'=>$gender_arr],
             ['columns_name'=>'H','options'=>$program_arr],
-            ['columns_name'=>'I','options'=>$terms_arr]
+            ['columns_name'=>'I','options'=>$terms_arr],
+            ['columns_name'=>'J','options'=>$semester]
           
         ];
 
@@ -109,7 +120,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             'Mobile',          
             'Date of birth',
             'Program',
-            'Admission Term'
+            'Admission Term',
+            'Semester'
         ];
     }
 

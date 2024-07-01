@@ -20,6 +20,7 @@ use App\CategoryDetailsModel;
 use App\ExaminationNameModel;
 use App\QuestionDifficultyModel;
 use App\QuestionCategoriesModel;
+use App\SectionModel;
 
 class MasterSetupController extends Controller
 {
@@ -50,7 +51,7 @@ class MasterSetupController extends Controller
         $results = app("App\\".$model_name)::get();
       }
       else if($header_code=='master_setup_section'){
-        $results = app("App\\".$model_name)::where('is_program_section','n')->get();
+        $results = app("App\\".$model_name)::where('is_program_section','n')->where('client_id', Auth::user()->client_id)->get();
       }
        else {
         $results = [];
@@ -126,11 +127,24 @@ class MasterSetupController extends Controller
             $input['menual_order'] = 11;
             $input['is_numeric_or_single_word'] = $request->is_numeric_or_single_word;
           }
+
+          if($request->header_code == 'master_setup_section')
+          {
+            $input['is_default'] = $request->is_default;
+          }
+
           $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
           $model_name = $master_setup->model_name;
 					$data = app("App\\".$model_name)::create($input);
 					$data->save();
+          
+
+          if($request->header_code == 'master_setup_section' && $request->is_default == 'y')
+          {
+            $update_data = SectionModel::where('client_id',Auth::User()->client_id)->where('section_id','!=',$data->section_id)->update(['is_default' => 'n']);
+          }
 					DB::commit();
+
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$master_setup->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
 				}
 				catch(Exception $e) {
@@ -157,10 +171,12 @@ class MasterSetupController extends Controller
 
 	public function update(Request $request, $id)
 	{
+    
     $header_code = $request->header_code;
     $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
     $model_name = $master_setup->model_name;
 		if($request->isMethod('post')) { 
+      
       
 			$rule  =  array(
 				'name' => 'required',
@@ -183,8 +199,20 @@ class MasterSetupController extends Controller
             $input['menual_order'] = 11;
             $input['is_numeric_or_single_word'] = $request->is_numeric_or_single_word;
           }
+           
+          if($request->header_code == 'master_setup_section')
+          {
+            $input['is_default'] = $request->is_default;
+          }          
 					$data->update($input);
+          
+          if($request->header_code == "master_setup_section" && $request->is_default == 'y')
+          {
+            $update_data = SectionModel::where('client_id',Auth::User()->client_id)->where('section_id','!=',$id)->update(['is_default' => 'n']);
+          }
+
 					DB::commit();
+          
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$master_setup->name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
 				}
 				catch(Exception $e) {
