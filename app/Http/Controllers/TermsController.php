@@ -508,7 +508,10 @@ class TermsController extends Controller
     if(is_null($term_id)){
       
       $active_term = Terms::getActiveTerms();
-      $term_id = $active_term->term_id;
+      if($active_term){
+        $term_id = $active_term->term_id;
+      }
+      
       $this->data['term_id'] = $term_id;
       
     } else {
