@@ -346,21 +346,26 @@ $(function () {
     var program_id=$(this).find(":selected").val();
     var ajaxurl=$("#exporttemplate").data('ajax-url');
     
-    $.ajax({
-      url: ajaxurl,
-      data: {
-        program_id: program_id,
-        slug:'student'
-      },
-      type: 'get',
-      success: function(response) {
-        $("#exporttemplate").removeClass('disablehref');
-        $("#exporttemplate").attr('href', response);
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        toastr.error("Something went wrong! Please try again");
-      }
-    });
+    if (program_id) {
+      $.ajax({
+        url: ajaxurl,
+        data: {
+          program_id: program_id,
+          slug:'student'
+        },
+        type: 'get',
+        success: function(response) {
+          $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").attr('href', response);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+      $("#exporttemplate").removeAttr('href');
+  }
 
   });
 
@@ -460,12 +465,12 @@ $(function () {
     var university_program_id=$(this).find(":selected").val();
     var ajaxurl=$(this).data('url');
     $.ajax({
+      headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+      type: 'post',
       url: ajaxurl,
       data: {
         university_program_id: university_program_id
-      },
-      headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-      type: 'post',
+      }, 
       success: function(response) {
         $('#program_course_id').html(response);
       },
@@ -482,12 +487,13 @@ $(function () {
     $('#course_id').val(program_course_id);
     var ajaxurl=$(this).data('url');
     $.ajax({
+      headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+      type: 'post',
       url: ajaxurl,
       data: {
         program_course_id: program_course_id
       },
-      headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-      type: 'post',
+      
       success: function(response) {
         $('#course_section_id').html(response);
       },

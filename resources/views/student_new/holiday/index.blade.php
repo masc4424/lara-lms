@@ -117,7 +117,7 @@
 @section('scripts')
 <script>
 var page = "{{__('adminstaticword.Holiday')}}",
-    ajaxUrl = "{{route('teacher.holiday.index')}}",
+    ajaxUrl = "{{route('holiday.index')}}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/teacher/holiday.js")}}'></script>

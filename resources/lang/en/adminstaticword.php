@@ -572,7 +572,7 @@ return [
     'GetAPIKeys' => 'Get API Keys',
     'GenerateBackup' => 'Generate Backup',
     'Help&Support' => 'Help & Support',
-    'Attandance' => 'Attandance',
+    'Attandance' => 'Attendance',
     'UsersEnrolled' => 'Users Enrolled',
     'ManualPaymentGateway' => 'Manual Payment Gateway',
     'UpdateProcess' => 'Update Process',
@@ -1374,6 +1374,15 @@ return [
     'elective' => 'Elective',
     'Export_to' => 'Export to',
     'Cover' => 'Cover',
-    'HOD' => 'HOD'
+    'HOD' => 'HOD',
+    'previously' => 'previously',
+    'registered' => 'Registered',
+    'promoted_to' => 'Promoted To',
+    'promoted_from' => 'Promoted From',
+    'student_enrolment' => 'Student Enrolment',
+    's' => '(s)',
+    'ShowFilesstudent_register' => 'Student Register',
+    'allocated' => 'Allocated',
+    'total' => 'Total',
 
 ];

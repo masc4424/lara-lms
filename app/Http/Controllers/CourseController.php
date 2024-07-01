@@ -71,6 +71,7 @@ use App\Terms;
 
 use App\CourseTypeModel;
 use App\AwardModel;
+use App\Models\UniversityProgramCourseModel;
 
 
 class CourseController extends Controller
@@ -847,11 +848,15 @@ class CourseController extends Controller
             $input['award_id'] = $request->input('award_id');
             $input['contain_seperation'] = $request->input('contain_seperation');
 
+            $input['l'] = $request->input('Periods_per_week_L');
+            $input['t'] = $request->input('Periods_per_week_T');
+            $input['p'] = $request->input('Periods_per_week_P');
+
             //dd($input);
             
             $data = Course::findOrFail($id);
             // Start Preview limages//
-            if($request->file('preview_image')) {
+            if($request->hasFile('preview_image')) {
             $file = $request->file('preview_image');
             // File extension
             $extension = $file->getClientOriginalExtension();
@@ -1619,12 +1624,17 @@ class CourseController extends Controller
   public function settings_get_course_by_terms_id(Request $request)
   {
 
-    echo $request['university_program_id'].'---';
-    echo $request['terms_id'].'---';
-    echo $request['cur_course_id'];
-dd();
+    // echo $request['university_program_id'].'---';
+    // echo $request['terms_id'].'---';
+    // echo $request['cur_course_id'];
 
       $result = '';
+
+      $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$request['terms_id'],$request['cur_course_id']);
+
+
+     // dd($result);
+
    /*   $sql = DB::table('adm_mst_university_program_course1 as upc');
       $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
       $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');

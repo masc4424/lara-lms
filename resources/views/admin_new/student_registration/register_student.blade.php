@@ -120,9 +120,10 @@
                           <td>
                             <select  name="student_registration_data[program_id][]" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Select semester">
                             @foreach($programs as $program)
-                              @if ($program->promote_from_id == $value_2->program_id)
-                                <option value="{{$program->program_id}}">{{$program->name}}</option>
-                              @endif                              
+                              @if(!in_array($program->program_id,explode(',',$value_2->already_reg_program_id)))
+                              <option value="{{$program->program_id}}">{{$program->name}}</option>
+                              @endif
+                                                            
                             @endforeach
                             </select>
                           </td>

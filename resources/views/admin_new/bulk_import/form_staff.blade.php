@@ -102,7 +102,17 @@
               </div>
             </div>
 
-            
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.SelectRole') }}</label>
+                <select id="c8" name="c8" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}">
+                  @php $selected_role = isset($row->c8) ? $row->c8 : old('role'); @endphp
+                  @foreach($role as $key=>$value)
+                  <option value="{{$value->name}}" {{($selected_role==$value->name) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
 						
 
 

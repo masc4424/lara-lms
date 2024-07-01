@@ -494,10 +494,10 @@ class CourseMasterController extends Controller
     return back()->with('delete','You cannot delete course');
   } 
 
-  public function autoStudentCourseAssign($module = null, $id = null, $course_id = null, $term_id = null){
+  public function autoStudentCourseAssign($module = null, $id = null, $id2 = null, $id3 = null){ 
     $param['id'] = $id;
-    $param['course_id'] = $course_id;
-    $param['term_id'] = $term_id;
+    $param['id2'] = $id2;
+    $param['id3'] = $id3;
     $result = Course::autoStudentCourseAssign($module, $param);
     if($module == "student"){
       if($result){
@@ -548,9 +548,75 @@ class CourseMasterController extends Controller
       }
     }
 
+    else if($module == "program_term_semester"){
+      if($result){
+        Session::flash('success',"Course Assigned Successfully");
+        return redirect()->back();
+      } else {
+        Session::flash('error',"Course has not been Assigned Successfully");
+        return redirect()->back();
+      }
+    }
 
 
 
+
+  }
+
+
+  public function image_upload(Request $request)
+  {
+    $this->data['course_id'] = $request->course_id;
+    //return $request->course_id;
+    $formHtml = view(view_admin.'.course.tabs.form_course_image', $this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('course.image_upload_save',$request->course_id)]);
+  }
+
+  public function image_upload_save(Request $request,$course_id)
+  {
+        DB::beginTransaction();
+          try {
+            $input = $request->all();
+           // $input['client_id'] = Auth::User()->client_id;
+           
+            //dd($input);
+            
+            $data = Course::findOrFail($course_id);
+            // Start Preview limages//
+            if($request->file('preview_image')) {
+            $file = $request->file('preview_image');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/course/';
+            // Upload file
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($data->preview_image)){
+              if(file_exists(AWS_PATH.'/course/'.$data->preview_image)){
+                  unlink(AWS_PATH.'/course/'.$data->preview_image);
+              }
+            }
+            $input['preview_image'] = $filename;
+          }
+          // End Preview images //
+
+
+            //dd($input);
+            //$data = Course::findOrFail($id);
+            $data->update($input);
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Image')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title. ' ' . __('adminstaticword.Course').' '.__('adminstaticword.Image')]));
+            //return redirect()->route('course.index', $id);
+            return redirect()->route('course.edit', $course_id);
+          }
+          catch(Exception $e) {
+            DB::rollback(); 
+            return back();
+          }
   }
 
 
