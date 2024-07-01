@@ -311,7 +311,7 @@ class AcademicStructureController extends Controller
           $input['updated_by'] = Auth::User()->id;
           $input['name']=$request->input('name');
           $input['description']=$request->input('description');
-          $input['is_active'] = isset($request->is_active) ? 'y' : 'n';
+          //$input['is_active'] = isset($request->is_active) ? 'y' : 'n';
           $data->update($input);
           DB::commit();
 

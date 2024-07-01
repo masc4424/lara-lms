@@ -24,14 +24,14 @@
 </style>
 
 <div class="d-flex d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mt-3">
-  <div class="left-button-groups">
+  <div class="d-flex align-items-md-end align-items-sm-start align-items-right justify-content-md-between justify-content-start flex-md-row flex-column float-end gap-2">
     <a href="{{route('teacher_student_view.course.content',$row->id)}}" class="btn btn-label-primary waves-effect waves-light">
       <i class="ti ti-eyeglass me-1"></i>Student View
     </a>
     <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('course.copy_content')}}"><i class="ti ti-copy me-1"></i>Copy</button>
     <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('course.move_content')}}"><i class="ti ti-arrow-right me-1"></i>Move</button>
 
-
+  </div>
     @if($row->contain_seperation == 'n' && count($sections_list))
     <div class="col-md-3 mb-3">
       <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
@@ -48,6 +48,7 @@
     @endif
 
   </div>
+  <div class="d-flex d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mt-3">
   <div class="right-button-groups">
     @foreach($templates as $key => $template)
     @if($template->parent_course_template_id == 0)
