@@ -493,6 +493,8 @@ class BulkImportContoller extends Controller
                   $key ++;
 
                   $new_val = explode('|',$val);
+
+             /*     
                   $field_name_key = $new_val[1];
 
 
@@ -511,6 +513,13 @@ class BulkImportContoller extends Controller
                   }
 
                   $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($selected_field)) . ' ' . $new_val[0] .'.</li>';
+
+                  */
+
+                  if(isset($field_name[trim($new_val[1])]))
+                  {
+                    $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($field_name[trim($new_val[1])])) . ' ' . $new_val[0] .'.</li>';
+                  }
                 }
               }
               $error .= '</ul>';
@@ -626,7 +635,7 @@ class BulkImportContoller extends Controller
             else
             {
               $field_name = $this->BulkImportConfigurationArray($row->slug);
-              //dd($return_config_array);
+           
               $error = '<ul class="bulk-errors-show">';
               if(isset($row->rule_name))
               {
@@ -640,6 +649,9 @@ class BulkImportContoller extends Controller
                   $key ++;
 
                   $new_val = explode('|',$val);
+                  
+                  /*
+
                   $field_name_key = $new_val[1];
 
 
@@ -656,9 +668,14 @@ class BulkImportContoller extends Controller
                   } else {
                       $selected_field = '';
                   }
+                  */
 
+                  if(isset($field_name[trim($new_val[1])]))
+                  {
+                    $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($field_name[trim($new_val[1])])) . ' ' . $new_val[0] .'.</li>';
+                  }
 
-                  $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($selected_field)) . ' ' . $new_val[0] .'.</li>';
+                  
                 }
               }
               $error .= '</ul>';
