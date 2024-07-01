@@ -250,5 +250,14 @@ $met = App\Setting::first();
     <!-- Page JS -->
     <script src='{{asset(theme."assets/js/pages-auth.js?v=".time())}}'></script>
 
+    <script>
+    window.onload = function() {
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href);
+        }
+    }
+</script>
+
+
   </body>
 </html>
