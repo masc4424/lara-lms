@@ -84,7 +84,7 @@ use Carbon\Carbon;
           <div class="card-body">
             <a href="{{route('user.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
-                <h4 class="mb-2">{{$admin}}</h4>
+                <h4 class="mb-2">{{$staff}}</h4>
                 <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Staff') }}</p>
               </div>
               <span class="avatar">
