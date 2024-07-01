@@ -1310,6 +1310,7 @@ class BulkImportContoller extends Controller
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d');
         $insertData['c8'] = $request->c8;
         $insertData['c9'] = $request->c9;
+        $insertData['c10'] = $request->c10;
       
 
       
@@ -1365,6 +1366,9 @@ class BulkImportContoller extends Controller
       ->where('atbid.bulk_import_details_id',$id)
       ->first();
      //dd($this->data['term']);
+
+
+      $this->data['semesters'] = ProgramModel::getClientProgram();
 
 
       $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
@@ -1425,7 +1429,8 @@ class BulkImportContoller extends Controller
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
             'c8' => 'Program',
-            'c9' => 'Admission Term'
+            'c9' => 'Admission Term',
+            'c10' => 'Semester'
           );
       }
       elseif($slug == 'program')
