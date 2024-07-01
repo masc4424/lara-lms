@@ -2,6 +2,7 @@
 var globalCourseId, globalTemplateId=0, globalStructId=0;
 
 $(function () {
+  loadSelect2();
   globalCourseId = $('#courseStructure0').data('course-id');
   var templateId = $('#courseStructure0').data('template-id');
   var structId = $('#courseStructure0').data('struct-id');
