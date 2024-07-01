@@ -18,6 +18,7 @@ use App\CourseStructureModel;
 use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
+use App\SectionModel;
 
 use App\ExaminationModel;
 
@@ -326,7 +327,12 @@ class CourseContentController extends Controller
       
       return \Response::json(['html'=>$html]);
     } else {
+
+
       $this->data['row'] = Course::find($id);
+
+      $this->data['sections_list'] = SectionModel::courseSection($id);
+     
       $this->data['title'] = __('adminstaticword.Contents');
       $templates = CourseTemplateModel::where('course_template_header_id',$this->data['row']->course_template_header_id)->orderBy("parent_course_template_id");
       $this->data['template_names'] = '';
