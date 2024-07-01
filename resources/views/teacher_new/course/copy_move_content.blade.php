@@ -208,8 +208,6 @@
           toastr.error(data.error);
         } else {
           if(parentCourseStructureId!== null) {
-            alert(parentCourseStructureId);
-              alert(action);
             $('#structure_hierarchy').find('#course_structure'+parentCourseStructureId).html(data.html);
             if(action=='copy') {
               $('.paste-content').addClass('d-none');
