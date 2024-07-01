@@ -279,3 +279,13 @@ li.section-group p {
 div.dataTables_wrapper div.dataTables_filter input {
   width: auto;
 }
+
+.my-task-wow-background {
+    background: url(../../../images/default/my_task_wow_background.png);
+    background-repeat: no-repeat;
+    background-size: cover;
+    min-height: 50px !important;
+}
+.image-wrapper img{
+  max-height: 123px;
+}

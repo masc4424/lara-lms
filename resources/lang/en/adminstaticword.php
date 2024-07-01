@@ -1384,5 +1384,10 @@ return [
     'ShowFilesstudent_register' => 'Student Register',
     'allocated' => 'Allocated',
     'total' => 'Total',
+    'MyTasks' => 'My Tasks',
+    'WOW' => 'WOW!',
+    'nopendingtasks' => 'No pending tasks.',
+
+    
 
 ];

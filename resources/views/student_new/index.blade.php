@@ -9,9 +9,7 @@ use Carbon\Carbon;
   .today-class {
     font-size: 12px;
 }
-.image-wrapper{
-  max-height: 123px;
-}
+
 </style>
 @endsection
 @if(Session::has('success'))
@@ -85,6 +83,8 @@ use Carbon\Carbon;
       <div class="col-12 col-xl-12 mb-4">
 
         <div class="card">
+
+          @if(isset($today_class) && count($today_class) > 0)
             <h5 class="card-header">{{ __('adminstaticword.YourClasses') }}</h5>
             <div class="table-responsive text-nowrap fs-6">
 
@@ -206,6 +206,27 @@ use Carbon\Carbon;
                 </tbody>
               </table>
             </div>
+
+          @else
+            <div class="empty-your-class text-center">
+              <div>
+                <img class="mt-4 mb-4" src="../../images/default/Illustration.png">
+              </div>
+              <div>
+                <p>No classes scheduled today</p>
+              </div>
+              <div>
+                <h6>Meanwhile, you can go and add study material for your students.</h6>
+              </div>
+
+              <div>
+                <button class="btn btn-primary mt-3 mb-4 waves-effect">
+                    Go to courses
+                </button>
+              </div>
+              
+            </div>
+          @endif
         </div>
 
       </div>
@@ -241,7 +262,7 @@ use Carbon\Carbon;
   
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
     <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
-    <label><b>{{ __('adminstaticword.UpcomingTask') }}</b></label>
+    <label class="mb-2"><b>{{ __('adminstaticword.MyTasks') }}</b></label>
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
     @foreach($upcoming_task as $key=>$value)
@@ -259,10 +280,10 @@ use Carbon\Carbon;
     </div>
     @endforeach
     @else
-    <div class="card mt-2 text-center">
+    <div class="card mt-2 text-center my-task-wow-background">
         <div class="card-body">
-          <h5 class="card-title">{{ __('adminstaticword.Notaskslinedup') }}</h5>
-          <p class="card-text">{{ __('adminstaticword.Youareallfree') }}</p>
+          <h5 class="card-title">{{ __('adminstaticword.WOW') }}</h5>
+          <p class="card-text">{{ __('adminstaticword.nopendingtasks') }}</p>
         </div>
     </div>
     @endif
@@ -288,7 +309,7 @@ use Carbon\Carbon;
             <div class="image-wrapper">
               <a href="{{route('student.course.content',$value->id)}}">
                 @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-                <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+                <img class="img-fluid h-100 w-100 rounded " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
                 @else
                
 
