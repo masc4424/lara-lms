@@ -9,6 +9,9 @@ use Carbon\Carbon;
   .today-class {
     font-size: 12px;
 }
+.image-wrapper{
+  max-height: 123px;
+}
 </style>
 @endsection
 @if(Session::has('success'))
@@ -282,18 +285,18 @@ use Carbon\Carbon;
       <div class="col-sm-6 col-lg-3">
         <div class="card p-2 h-100 shadow-none border">
           <div class="rounded-2 text-center mb-3 h-px-180">
-            <a href="{{route('student.course.content',$value->id)}}">
-              @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-              <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
-              @else
-             {{-- <img class="img-fluid h-100 w-100" src="{{ Avatar::create($value->title)->toBase64() }}" alt="{{$value->title}}"/>  !--}}
-         {{--     <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course_default_image/default_cover_image.png" alt="course default image"> !--}}
+            <div class="image-wrapper">
+              <a href="{{route('student.course.content',$value->id)}}">
+                @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
+                <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+                @else
+               
 
+                {!! default_course_image('img-fluid h-100 w-100 rounded') !!}
 
-              {!! default_course_image('img-fluid h-100 w-100') !!}
-
-              @endif
-            </a>
+                @endif
+              </a>
+            </div>
           </div>
           <div class="card-body p-3 pt-2">
             <a href="{{route('student.course.content',$value->id)}}" class="h6">
