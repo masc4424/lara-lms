@@ -342,7 +342,6 @@ class AdminController extends Controller
         }
         else
         {
-
             $this->data['student'] = count(User::getStudent(Auth::User()->client_id));
             $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id));
             $this->data['admin'] = count(User::getUser(Auth::User()->client_id));
@@ -393,17 +392,18 @@ class AdminController extends Controller
         {
             $categories[] = Carbon::createFromFormat('Y-m-d',$start_date)->format('d/m');
             $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->count();
+            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->where('sa.client_id')->count();
             $start_date = Carbon::createFromFormat('Y-m-d', $start_date)->addDays(1)->format('Y-m-d');
         }
         $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->count();
+            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->where('sa.client_id')->count();
         $categories[] = Carbon::createFromFormat('Y-m-d',$end_date)->format('d/m');
 
         $this->data['lineChart'] = array(
             'series' => $series,
             'categories' => $categories
         );
+        //dd($this->data['lineChart']);
         return response()->json($this->data);
     }
 

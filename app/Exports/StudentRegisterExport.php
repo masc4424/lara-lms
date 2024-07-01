@@ -46,7 +46,7 @@ class StudentRegisterExport implements FromCollection,WithHeadings,WithEvents
         $semester =array();
 
         $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
-
+   
 
         $semester_result = ProgramModel::getClientProgramWithTermProgram($lest_term_id,'reg');
 
@@ -55,6 +55,8 @@ class StudentRegisterExport implements FromCollection,WithHeadings,WithEvents
            $semester[]=$value->name; 
         }
 
+
+    
 
         $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
 

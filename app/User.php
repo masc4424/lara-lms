@@ -158,6 +158,7 @@ class User extends Authenticatable implements MustVerifyEmail
             ->where('users.client_id',$client_id)
             ->where('users.user_type','!=','c')
             ->where('users.user_type','!=','s')
+            ->where('users.suppot_user_type','!=','c')
             ->groupBy('users.id')
             ->select('users.*')
             ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")

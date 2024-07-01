@@ -86,6 +86,9 @@ class CourseController extends Controller
   public function index(Request $request, $param = null)
   { 
     $this->data['segment'] = request()->segment(2);
+
+    $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
+
     if ($request->ajax()) {
       try
       {
@@ -112,6 +115,14 @@ class CourseController extends Controller
         {
           $courses =$courses->where('courses.term_id',$request->term_id);
         }
+        else
+        {
+
+
+          
+          $courses =$courses->where('courses.term_id',$lest_term_id);
+
+        }
 
         if($request->university_program_id)
         {
@@ -129,6 +140,7 @@ class CourseController extends Controller
           $courses =$courses->where('is_elective_course','like','%n%');
         }
         $courses = $courses->select(['courses.id', 'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        ->orWhere('courses.term_id','DESC')
         ->groupBy('courses.id');
 
         if($request->input('search.value')){

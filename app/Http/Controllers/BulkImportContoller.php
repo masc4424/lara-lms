@@ -459,7 +459,7 @@ class BulkImportContoller extends Controller
           ->leftjoin("adm_trn_bulk_import_validation as biv",'biv.fieldvalidation_id','=','t3.fieldvalidation_id')
           ->leftjoin("adm_mst_bulk_import_validation_rule as bivr",'bivr.rule_id','=','biv.rule_id')
 
-          ->select('t1.bulk_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c10',DB::raw("count(t3.bulk_import_details_id) as cntstatus"),'t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.rule_name) AS rule_name"))       
+          ->select('t1.bulk_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c10',DB::raw("count(t3.bulk_import_details_id) as cntstatus"),'t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
           ->where('t1.bulk_import_header_id',$id)
           ->where('t1.is_active','y')
@@ -478,25 +478,61 @@ class BulkImportContoller extends Controller
             }
             else
             {
-              $error = '';
+              $field_name = $this->BulkImportConfigurationArray($row->slug);
+              //dd($return_config_array);
+              $error = '<ul class="bulk-errors-show">';
               if(isset($row->rule_name))
               {
                 $rule = explode(',',$row->rule_name);
                 $total_count = count($rule);
+
+                $selected_field = null;
+                
                 foreach($rule as $key => $val)
                 {
                   $key ++;
-                  $error .=  $key . ')' . $val ;
-                  if(($key > 0) && ($total_count > $key))
+
+                  $new_val = explode('|',$val);
+
+             /*     
+                  $field_name_key = $new_val[1];
+
+
+                  foreach ($field_name as $key_new => $value) {
+                    
+                      if ($key_new === trim($field_name_key)) {
+                          $selected_field = $value;
+                          break; // Exit the loop once the key is found
+                      }
+                  }
+                  
+                  if ($selected_field !== null) {
+                      $selected_field = $selected_field;
+                  } else {
+                      $selected_field = '';
+                  }
+
+                  $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($selected_field)) . ' ' . $new_val[0] .'.</li>';
+
+                  */
+
+                  if(isset($field_name[trim($new_val[1])]))
                   {
-                    $error .=  ', ';
+                    $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($field_name[trim($new_val[1])])) . ' ' . $new_val[0] .'.</li>';
                   }
                 }
               }
-             // $error .= '';
+              $error .= '</ul>';
+              return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
+              line-height: 18px;" id="dropdownLabelOne'.$row->bulk_import_details_id.'"
+                                data-bs-toggle="dropdown"
+                                aria-haspopup="true"
+                                aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
 
-              return '<span class="badge bg-danger rounded-pill badge-notifications" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" title="'.$error.'" style="display: inline-block;width: 20px;height: 20px;
-              line-height: 18px;">'.$row->cntstatus.'</span>';
+                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->bulk_import_details_id.'">'.$error.'
+                                </div>
+
+                                ';
             }
          
           })
@@ -578,7 +614,7 @@ class BulkImportContoller extends Controller
 
 
 
-          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.rule_name) AS rule_name"))       
+          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
           ->where('t1.bulk_import_header_id',$id)
           ->where('t1.is_active','y')
@@ -598,24 +634,61 @@ class BulkImportContoller extends Controller
             }
             else
             {
-              $error = '';
+              $field_name = $this->BulkImportConfigurationArray($row->slug);
+           
+              $error = '<ul class="bulk-errors-show">';
               if(isset($row->rule_name))
               {
                 $rule = explode(',',$row->rule_name);
                 $total_count = count($rule);
+
+                $selected_field = null;
+                
                 foreach($rule as $key => $val)
                 {
                   $key ++;
-                  $error .=  $key . ')' . $val ;
-                  if(($key > 0) && ($total_count > $key))
-                  {
-                    $error .=  ', ';
+
+                  $new_val = explode('|',$val);
+                  
+                  /*
+
+                  $field_name_key = $new_val[1];
+
+
+                  foreach ($field_name as $key_new => $value) {
+                    
+                      if ($key_new === trim($field_name_key)) {
+                          $selected_field = $value;
+                          break; // Exit the loop once the key is found
+                      }
                   }
+                  
+                  if ($selected_field !== null) {
+                      $selected_field = $selected_field;
+                  } else {
+                      $selected_field = '';
+                  }
+                  */
+
+                  if(isset($field_name[trim($new_val[1])]))
+                  {
+                    $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($field_name[trim($new_val[1])])) . ' ' . $new_val[0] .'.</li>';
+                  }
+
+                  
                 }
               }
-             // $error .= '';
-              return '<span class="badge bg-danger rounded-pill badge-notifications"  data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" data-bs-original-title="'.$error.'" style="display: inline-block;width: 20px;height: 20px;
-              line-height: 18px;">'.$row->cntstatus.'</span>';
+              $error .= '</ul>';
+              return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
+              line-height: 18px;" id="dropdownLabelOne'.$row->bulk_import_details_id.'"
+                                data-bs-toggle="dropdown"
+                                aria-haspopup="true"
+                                aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
+
+                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->bulk_import_details_id.'">'.$error.'
+                                </div>
+
+                                ';
             }
          
           })
@@ -1237,6 +1310,7 @@ class BulkImportContoller extends Controller
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d');
         $insertData['c8'] = $request->c8;
         $insertData['c9'] = $request->c9;
+        $insertData['c10'] = $request->c10;
       
 
       
@@ -1292,6 +1366,9 @@ class BulkImportContoller extends Controller
       ->where('atbid.bulk_import_details_id',$id)
       ->first();
      //dd($this->data['term']);
+
+
+      $this->data['semesters'] = ProgramModel::getClientProgram();
 
 
       $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
@@ -1352,7 +1429,8 @@ class BulkImportContoller extends Controller
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
             'c8' => 'Program',
-            'c9' => 'Admission Term'
+            'c9' => 'Admission Term',
+            'c10' => 'Semester'
           );
       }
       elseif($slug == 'program')
@@ -1506,6 +1584,8 @@ class BulkImportContoller extends Controller
         $this->data['required_role'] = false;
         return view(view_admin.'.bulk_import.bulk_import_configuration',$this->data);
   }
+
+
 
   public function getBulkImportRow(Request $request)
   {
@@ -3156,6 +3236,167 @@ class BulkImportContoller extends Controller
   {
     dd(111);
         
+  }
+
+
+  public function BulkImportConfigurationArray($slug)
+  {
+      if(($slug == 'staff'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Role',
+            'c9' => 'Employee id'
+          );
+      }      
+      elseif(($slug == 'teacher'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Employee id'
+          );
+      }
+      elseif(($slug == 'student'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Program',
+            'c9' => 'Admission Term'
+          );
+      }
+      elseif($slug == 'program')
+      {
+          $field_name = array(
+            'c1' => 'Program Name',
+            'c2' => 'Program Description'                
+          );
+      }
+      elseif($slug == 'active_course')
+      {
+          $field_name = array(
+            'c1' => 'Terms',
+          /*  'c2' => 'Course Title',
+            'c3' => 'Course Code',
+            'c4' => 'Course Credits',
+            'c5' => 'Account Acadamic Structure',
+            'c6' => 'Account Acadamic Structure Level',
+            'c7' => 'Template',
+            'c8' => 'Course Description'*/
+            
+            'c2' => 'Program',
+            'c3' => 'Course Name'
+          );
+      }
+      elseif($slug == 'course_master')
+      {
+          $field_name = array(
+            'c1' => 'Course Title',
+            'c2' => 'Course Code',
+            'c3' => 'Course Credits',
+            'c4' => 'Account Acadamic Structure',
+            'c5' => 'Account Acadamic Structure Level',
+            'c6' => 'Template'
+          );
+      }
+      elseif($slug == 'question')
+      {
+          $field_name = array(            
+            'c1' => 'Question',
+            'c2' => 'Option one',
+            'c3' => 'Option two',
+            'c4' => 'Option three',
+            'c5' => 'Option four',
+            'c6' => 'Answer',
+            'c10' => 'Question Type'
+          );
+      }
+      elseif($slug == 'holiday')
+      {
+          $field_name = array(
+            'c1' => 'Holiday Title',
+            'c2' => 'Holiday Type',
+            'c3' => 'Starts Date',
+            'c4' => 'End Date',
+            'c5' => 'Is Multiple Days'
+          );
+      }
+      elseif($slug == 'exam_attendance_upload')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Absent status'
+          );
+      }
+      elseif($slug == 'question_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'overall_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'section_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'exam_application')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+
+      elseif($slug == 'course_student')
+      {
+          $field_name = array(
+            'c1' => 'Student Name',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Roll',
+            'c4' => 'Course',
+            'c5' => 'Section',
+            'c6' => 'Unique ID',
+            'c7' => 'Is Allocate'
+          );
+      }
+    return $field_name;
   }
 
 }

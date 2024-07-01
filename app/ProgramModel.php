@@ -49,11 +49,11 @@ class ProgramModel extends Model
         ->where('p.client_id',$client_id)
         ->where('p.is_active','y')
         ->where('c.term_id',$term_id);
-        if($programId=='reg')
+        /*if($programId=='reg')
         {
             $result = $result->join('adm_trn_temp_student_registrations','adm_trn_temp_student_registrations.university_program_id','adm_mst_university_program_course.university_program_id');
-        }
-        else if($programId!='reg' && $programId!= null)
+        }*/
+        if($programId!='reg' && $programId!= null)
         {
             $result = $result->where('adm_mst_university_program_course.university_program_id',$programId);
         }

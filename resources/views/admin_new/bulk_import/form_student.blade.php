@@ -127,6 +127,19 @@
                 </select>
               </div>
             </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }}  {{-- <span class="text-danger">*</span> !--}}</label>
+                <select id="c9" name="c9" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @php $selected_semester = isset($row->c10) ? $row->c10 : old('term'); @endphp
+                  @foreach($semesters as  $val)
+                  <option value="{{$val->name}}" {{($selected_semester==$val->name) ? 'selected="selected"' : ''}}>{{$val->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
             
             
 

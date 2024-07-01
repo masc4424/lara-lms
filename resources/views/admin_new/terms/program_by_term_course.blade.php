@@ -87,7 +87,7 @@
           <th></th>
           <th>{{ __('adminstaticword.university_program') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.total') }} {{ __('adminstaticword.No') }}. of {{ __('adminstaticword.Student') }}</th>
-          <th>{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.student') }}</th>
+          {{-- <th>{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.student') }}</th> --}}
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
