@@ -848,11 +848,15 @@ class CourseController extends Controller
             $input['award_id'] = $request->input('award_id');
             $input['contain_seperation'] = $request->input('contain_seperation');
 
+            $input['l'] = $request->input('Periods_per_week_L');
+            $input['t'] = $request->input('Periods_per_week_T');
+            $input['p'] = $request->input('Periods_per_week_P');
+
             //dd($input);
             
             $data = Course::findOrFail($id);
             // Start Preview limages//
-            if($request->file('preview_image')) {
+            if($request->hasFile('preview_image')) {
             $file = $request->file('preview_image');
             // File extension
             $extension = $file->getClientOriginalExtension();
