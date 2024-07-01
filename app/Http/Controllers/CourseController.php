@@ -1663,6 +1663,14 @@ class CourseController extends Controller
       return $result;
   }
 
+  public function get_section_course_id(Request $request)
+  {
+    $result = '';
+
+      $result = SectionModel::courseSection($request['course_id']);
+    return $result;
+  }
+
   
 
 
