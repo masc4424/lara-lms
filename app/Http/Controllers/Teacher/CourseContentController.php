@@ -18,6 +18,7 @@ use App\CourseStructureModel;
 use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
+use App\SectionModel;
 
 
 class CourseContentController extends Controller
@@ -34,7 +35,7 @@ class CourseContentController extends Controller
       $course = Course::find($id);
       $course_template_id = $request->input('template_id');
       $course_structure_id = $request->input('struct_id');
-
+      $section_id = $request->input('section_id');
       $template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                      ->where('course_template_id', '=' ,$course_template_id)->first();
 
@@ -261,8 +262,12 @@ class CourseContentController extends Controller
                                 ->where('users.user_type', 'op');
                     });
           })
-          ->leftJoin('users', 'adm_tran_course_structure.created_by', '=', 'users.id') // Assuming you have a users table
-          ->get('adm_tran_course_structure.*');
+          ->leftJoin('users', 'adm_tran_course_structure.created_by', '=', 'users.id'); // Assuming you have a users table
+          if($section_id)
+          {
+            $structures = $structures->where('section_id',$section_id);
+          }
+          $structures = $structures->get('adm_tran_course_structure.*');
 
 
         foreach ($structures as $key => $structure) {
@@ -358,6 +363,7 @@ class CourseContentController extends Controller
       return \Response::json(['html'=>$html]);
     } else {
       $this->data['row'] = Course::find($id);
+      $this->data['sections_list'] = SectionModel::courseSection($id,Auth::user()->id);
       $this->data['title'] = __('adminstaticword.Contents');
       $templates = CourseTemplateModel::where('course_template_header_id',$this->data['row']->course_template_header_id)->orderBy("parent_course_template_id");
       $this->data['template_names'] = '';

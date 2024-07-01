@@ -30,7 +30,23 @@
       </a>
       <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.copy_content')}}"><i class="ti ti-copy me-1"></i>Copy</button>
       <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.move_content')}}"><i class="ti ti-arrow-right me-1"></i>Move</button>
+
+
     </div>
+    @if($row->contain_seperation == 'n' && count($sections_list))
+    <div class="col-md-3 mb-3">
+      <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
+       
+
+        @foreach($sections_list as $key=>$value)
+         <option value="{{$value->section_id}}">{{$value->name}}</option>
+        @endforeach 
+
+      
+      </select>
+    </div>
+
+    @endif
 </div>
 
 

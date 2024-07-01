@@ -1,6 +1,7 @@
 <input type="hidden" name="course_template_id" value="">
 <input type="hidden" name="course_id" value="{{$id}}">
 <input type="hidden" name="parent_course_structure_id" value="">
+<input type="hidden" name="section_id" value="">
 <div class="text-center mb-4">
   <p class="text-muted">{{$course->title}} > {{$breadcrumb}}</p>
 </div>
