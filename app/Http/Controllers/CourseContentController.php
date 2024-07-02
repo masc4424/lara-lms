@@ -122,7 +122,7 @@ class CourseContentController extends Controller
                       $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Assign Student</button></form></div>';
                 
                       $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
-                }
+                  }
 
                 }
 
