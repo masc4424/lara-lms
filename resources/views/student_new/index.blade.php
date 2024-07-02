@@ -337,10 +337,10 @@ $new_array = explode(',',$value->instructors);
             @endphp
 
 
-              
+               @if(count($new_array) > 1)
               <div class="dropdown h-25">
               <small class="mt-2 mb-1">By - {{$new_array[0]}} </small>
-              @if(count($new_array) > 1)
+             
               <small type="button" class="text-primary" 
                                 id="dropdownLabelOne"
                                 data-bs-toggle="dropdown"
@@ -358,9 +358,9 @@ $new_array = explode(',',$value->instructors);
                                 @endforeach
                               @endif
                               </div>
-              @endif
+              
               </div>
-
+              @endif
              
 
 
