@@ -86,7 +86,7 @@
       @if($segment == "elective")
       <h6 class="card-header m-2">{{__('adminstaticword.elective')}} {{ __("adminstaticword.Course") }}</h6>
       @else
-      <h6 class="card-header m-2">{{__('adminstaticword.Active')}} {{ __("adminstaticword.Course") }}</h6>
+      <h6 class="card-header m-2">Core {{ __("adminstaticword.Course") }}</h6>
       @endif
 
        {{--<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
@@ -137,7 +137,7 @@
             <div class="col-md-3 mb-3">
               <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Terms')}}">
                 @foreach($terms as $term)
-                <option value="{{$term->term_id}}" @if($term->is_admission=='y') selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                 @endforeach
               </select>
             </div>

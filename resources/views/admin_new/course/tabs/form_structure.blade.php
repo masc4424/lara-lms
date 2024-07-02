@@ -2,6 +2,7 @@
 <input type="hidden" name="course_template_id" value="">
 <input type="hidden" name="course_id" value="{{$id}}">
 <input type="hidden" name="parent_course_structure_id" value="">
+<input type="hidden" name="section_id" value="">
 <div class="row">
   <div class="col mb-3">
     <div class="form-group">

@@ -86,6 +86,9 @@ class CourseController extends Controller
   public function index(Request $request, $param = null)
   { 
     $this->data['segment'] = request()->segment(2);
+
+    $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
+
     if ($request->ajax()) {
       try
       {
@@ -112,6 +115,14 @@ class CourseController extends Controller
         {
           $courses =$courses->where('courses.term_id',$request->term_id);
         }
+        else
+        {
+
+
+          
+          $courses =$courses->where('courses.term_id',$lest_term_id);
+
+        }
 
         if($request->university_program_id)
         {
@@ -129,6 +140,7 @@ class CourseController extends Controller
           $courses =$courses->where('is_elective_course','like','%n%');
         }
         $courses = $courses->select(['courses.id', 'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        ->orWhere('courses.term_id','DESC')
         ->groupBy('courses.id');
 
         if($request->input('search.value')){
@@ -1552,6 +1564,9 @@ class CourseController extends Controller
     $this->data['id'] = $id;
     $cor = Course::find($id);     
     $this->data['row'] = $cor;
+
+    $this->data['sections_list'] = SectionModel::courseSection($id);
+
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     //$this->data['programs'] = ProgramModel::getClientProgram();
 
@@ -1582,14 +1597,18 @@ class CourseController extends Controller
         try {
 
           
-          
+          $import_course_section=null;
+          $course_section_section=null;
+
+
+
           if($request->input('import_type')=='Import a course')
           {
-            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'")');
+            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$import_course_section.', '.$course_section_section.')');
           }
           else
           {
-            $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'")');
+            $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'", '.$course_section_section.', '.$import_course_section.')');
           }
          
 
@@ -1649,6 +1668,23 @@ class CourseController extends Controller
      // $request['terms_id']
 
       return $result;
+  }
+
+  public function get_section_course_id_with_separation(Request $request)
+  {
+    $result = '';
+    $row=Course::find($request->course_id);
+    if($row->contain_seperation == 'n')
+    {
+      $result = SectionModel::courseSection($request['course_id']);
+    }
+    else
+    {
+      $result=array();
+    }
+
+      
+    return $result;
   }
 
   

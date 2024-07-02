@@ -28,7 +28,7 @@ $email = old('email') ? old('email') : ($user_info ? $user_info->email : null);
 $mobile = old('mobile') ? old('mobile') : ($user_info ? $user_info->mobile : null);
 $username = old('username') ? old('username') : ($user_info ? $user_info->username : null);
 $address = old('address') ? old('address') : ($user_info ? $user_info->address : null);
-$country_id = old('country_id') ? old('country_id') : ($user_info ? $user_info->country_id : null);
+$country_id = old('country_id') ? old('country_id') : ($user_info ? $user_info->country_id : 101);
 $pin_code = old('pin_code') ? old('pin_code') : ($user_info ? $user_info->pin_code : null);
 
 $states = \App\Allstate::where('country_id',$country_id)->get();

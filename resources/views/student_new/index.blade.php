@@ -9,6 +9,7 @@ use Carbon\Carbon;
   .today-class {
     font-size: 12px;
 }
+
 </style>
 @endsection
 @if(Session::has('success'))
@@ -82,6 +83,8 @@ use Carbon\Carbon;
       <div class="col-12 col-xl-12 mb-4">
 
         <div class="card">
+
+          @if(isset($today_class) && count($today_class) > 0)
             <h5 class="card-header">{{ __('adminstaticword.YourClasses') }}</h5>
             <div class="table-responsive text-nowrap fs-6">
 
@@ -203,6 +206,27 @@ use Carbon\Carbon;
                 </tbody>
               </table>
             </div>
+
+          @else
+            <div class="empty-your-class text-center">
+              <div>
+                <img class="mt-4 mb-4" src="../../images/default/Illustration.png">
+              </div>
+              <div>
+                <p>No classes scheduled today</p>
+              </div>
+              <div>
+                <h6>Meanwhile, you can go and add study material for your students.</h6>
+              </div>
+
+              <div>
+                <button class="btn btn-primary mt-3 mb-4 waves-effect">
+                    Go to courses
+                </button>
+              </div>
+              
+            </div>
+          @endif
         </div>
 
       </div>
@@ -238,7 +262,7 @@ use Carbon\Carbon;
   
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
     <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
-    <label><b>{{ __('adminstaticword.UpcomingTask') }}</b></label>
+    <label class="mb-2"><b>{{ __('adminstaticword.MyTasks') }}</b></label>
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
     @foreach($upcoming_task as $key=>$value)
@@ -256,10 +280,10 @@ use Carbon\Carbon;
     </div>
     @endforeach
     @else
-    <div class="card mt-2 text-center">
+    <div class="card mt-2 text-center my-task-wow-background">
         <div class="card-body">
-          <h5 class="card-title">{{ __('adminstaticword.Notaskslinedup') }}</h5>
-          <p class="card-text">{{ __('adminstaticword.Youareallfree') }}</p>
+          <h5 class="card-title">{{ __('adminstaticword.WOW') }}</h5>
+          <p class="card-text">{{ __('adminstaticword.nopendingtasks') }}</p>
         </div>
     </div>
     @endif
@@ -282,18 +306,18 @@ use Carbon\Carbon;
       <div class="col-sm-6 col-lg-3">
         <div class="card p-2 h-100 shadow-none border">
           <div class="rounded-2 text-center mb-3 h-px-180">
-            <a href="{{route('student.course.content',$value->id)}}">
-              @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-              <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
-              @else
-             {{-- <img class="img-fluid h-100 w-100" src="{{ Avatar::create($value->title)->toBase64() }}" alt="{{$value->title}}"/>  !--}}
-         {{--     <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course_default_image/default_cover_image.png" alt="course default image"> !--}}
+            <div class="image-wrapper">
+              <a href="{{route('student.course.content',$value->id)}}">
+                @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
+                <img class="img-fluid h-100 w-100 rounded " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+                @else
+               
 
+                {!! default_course_image('img-fluid h-100 w-100 rounded') !!}
 
-              {!! default_course_image('img-fluid h-100 w-100') !!}
-
-              @endif
-            </a>
+                @endif
+              </a>
+            </div>
           </div>
           <div class="card-body p-3 pt-2">
             <a href="{{route('student.course.content',$value->id)}}" class="h6">
@@ -313,10 +337,10 @@ $new_array = explode(',',$value->instructors);
             @endphp
 
 
-              
+               @if(count($new_array) > 1)
               <div class="dropdown h-25">
               <small class="mt-2 mb-1">By - {{$new_array[0]}} </small>
-              @if(count($new_array) > 1)
+             
               <small type="button" class="text-primary" 
                                 id="dropdownLabelOne"
                                 data-bs-toggle="dropdown"
@@ -334,9 +358,9 @@ $new_array = explode(',',$value->instructors);
                                 @endforeach
                               @endif
                               </div>
-              @endif
+              
               </div>
-
+              @endif
              
 
 

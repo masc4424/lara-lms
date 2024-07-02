@@ -116,7 +116,7 @@
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
-								<input type="number" name="total_marks" value="" class="form-control" placeholder="">
+								<input type="number" name="total_marks" value="" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
 							</div>
 						</div>
 

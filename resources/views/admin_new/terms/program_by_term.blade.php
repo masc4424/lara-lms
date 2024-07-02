@@ -35,7 +35,7 @@
 
 <div class="row g-2 mb-2">
   <div class="col-md-2 mb-2">
-    <h6 class="card-header">{{$terms->term_name}}</h6>
+    <h6 class="card-header">{{ isset($terms->term_name) ? $terms->term_name : ''}}</h6>
   </div>
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
@@ -87,7 +87,7 @@
           <th></th>
           <th>{{ __('adminstaticword.university_program') }} {{ __('adminstaticword.Title') }}</th>          
           <th>{{ __('adminstaticword.total') }} {{ __('adminstaticword.No') }}. of {{ __('adminstaticword.Student') }}</th>
-          <th>{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.student') }}</th>
+          {{--<th>{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.student') }}</th>--}}
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

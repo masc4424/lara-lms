@@ -53,6 +53,23 @@
           </div>
         </div>
 
+        @if($row->contain_seperation == 'n' && count($sections_list))
+
+          <div class="col mb-0">
+            <label for="emailBackdrop" class="form-label course-title">Select Course - Section</label>
+            <div class="form-group mb-2">
+              <select id="course_section_id" name="course_section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course">
+                @foreach($sections_list as $key=>$value)
+                  <option value="{{$value->section_id}}">{{$value->name}}</option>
+                @endforeach 
+                
+              </select>
+            </div>
+          </div>
+        @endif  
+  
+
+
         <div class="row mb-2">
           <div class="col mb-0">
             <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }}</label>
@@ -83,14 +100,28 @@
           <div class="col mb-0">
             <label for="emailBackdrop" class="form-label course-title">Import from</label>
             <div class="form-group mb-2">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course">
+              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course"  data-url="{{route('course.get_section_course_id')}}">
                 <option value="">Select a course</option>
                 
               </select>
             </div>
           </div>
         </div>
+
+        
         <p class="mb-4"><i class="ti ti-info-circle ti-sm"></i> All content will be <strong>copied</strong> from this course</p>
+
+        <div class="row mb-0">
+          <div class="col mb-0">
+            <label for="emailBackdrop" class="form-label for-section">Import from section</label>
+            <div class="form-group mb-2">
+              <select id="section_id" name="section_id" class="form-select select2" multiple data-allow-clear="true" data-placeholder="Select a section" >
+                <option value="">Select a section</option>
+                
+              </select>
+            </div>
+          </div>
+        </div>
 
 
         <div class="col-12 fv-plugins-icon-container">

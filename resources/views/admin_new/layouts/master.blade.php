@@ -132,6 +132,13 @@ $client_info = App\ClientModel::getPerInfo();
       max-width: 100%;
       max-height: 100%;
     }
+    .bulk-errors-show li{
+          list-style: none;
+          margin-right: 29px;
+    }
+    ul.bulk-errors-show {
+    margin-top: 14px;
+}
     </style>
     @yield('stylesheets')
   </head>

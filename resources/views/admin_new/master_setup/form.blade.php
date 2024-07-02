@@ -34,3 +34,20 @@
   </div>
 </div>
 @endif
+
+@if($header_code == "master_setup_section")
+@php $is_default = (isset($row) && $row->is_default == 'y') ? 'y' : 'n'; @endphp
+<div class="row">
+  <div class="col mb-3 align-content-end">
+    <div class="d-flex flex-column flex-md-row justify-content-between">
+      <label class="form-label" for="question_navigation">Is Default? <span class="text-danger">*</span></label>
+      <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+        <input type="radio" class="btn-check" name="is_default" id="is_default1" value="y" {{($is_default=='y') ? 'checked' : ''}}>
+        <label class="btn btn-outline-primary btn-sm waves-effect" for="is_default1">Yes</label>
+        <input type="radio" class="btn-check" name="is_default" id="is_default2" value="n"  {{($is_default=='n') ? 'checked' : ''}}>
+        <label class="btn btn-outline-primary btn-sm waves-effect" for="is_default2">No</label>
+      </div>
+    </div>
+  </div>
+</div>
+@endif

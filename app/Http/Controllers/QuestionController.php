@@ -906,7 +906,7 @@ class QuestionController extends Controller
 
 
 
-         $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
+         $question_type_id = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
 
         /* check contain allready exit */
         $paragraph_contain_id = null;

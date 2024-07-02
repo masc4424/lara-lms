@@ -122,11 +122,15 @@ let accountUserImage = document.getElementById('uploadedAvatar');
   $('#import_a_course').on('click', function() {
     $('.course-title').text('Import from');
     $('.checkbox-content').text('Import');
+
+    $('.for-section').text('Import from section');
   });
 
   $('#export_this_course').on('click', function() {
     $('.course-title').text('Export to');
     $('.checkbox-content').text('Export');
+
+    $('.for-section').text('Export from section');
   });
 
 // get term
@@ -223,6 +227,56 @@ $(function () {
     else
     {
       var select = $('#terms_id');
+          select.empty(); // Clear existing options
+    }
+    
+  })
+});
+
+
+// get section
+$(function () {
+  $(document).on('change', '#course_id', function() {
+    var course_id = $(this).val();
+    var newurl = $(this).data('url');
+    if(course_id)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: newurl,
+        dataType : "json",
+        data: {course_id:course_id},
+        success:function(data){
+          // $('.course_id').select2({
+          //   data: data
+          // });
+
+          var select = $('#section_id');
+          select.empty(); // Clear existing options
+
+          select.append('<option value="">Select a Section</option>');
+
+          // Append new options based on data received
+          $.each(data, function(key, value) {
+            select.append('<option value="' + value.section_id + '">' + value.name + '</option>');
+          });
+
+          // Initialize or update Select2 if used
+          select.select2({
+            // Your Select2 options here
+          });
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+    }
+    else
+    {
+      var select = $('#section_id');
           select.empty(); // Clear existing options
     }
     

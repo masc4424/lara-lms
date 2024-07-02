@@ -191,6 +191,7 @@ class CourseStructureController extends Controller
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$course_template_name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->title])]);
         } else {
           unset($input['course_structure_id']);
+          $input['section_id'] = (isset($input['section_id']) && $input['section_id']) ? $input['section_id'] : NULL;
           $input['created_by'] = Auth::user()->id;
           $data = CourseStructureModel::create($input);
           $data->save();
