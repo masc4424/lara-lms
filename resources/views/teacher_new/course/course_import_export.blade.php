@@ -87,5 +87,5 @@ var ajaxCreateSectionUrl = "{{route('course.create_section',$row->id)}}";
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
 
 </script>
-<script src='{{asset(theme."assets/page/teacher/course_settings.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/settings_course_import_export.js?v=".time())}}'></script>
 @endsection
