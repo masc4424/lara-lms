@@ -90,6 +90,8 @@ return [
     'NoPermission' => 'You Have No Permission to Access',
     'AttendanceRequired' => 'Attendance Required into the centre',
 
+    'ActiveCourseCannotDelete' => ':title is a Active Course',
+
 
 
 ];
