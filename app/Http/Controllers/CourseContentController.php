@@ -42,18 +42,20 @@ class CourseContentController extends Controller
       if($template && $template->is_leaf_node == 'y')
       {
         $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                      ->where('course_structure_id', '=' ,$course_structure_id)
-                                                      ->where('term_id', '=', $course->term_id)->get(
-                                                        [
-                                                          'adm_tran_course_structure_content_session.*',
-                                                          'adm_tran_course_content.media_type_id',
-                                                          'adm_tran_course_content.media_title',
-                                                          'adm_tran_course_content.media_content',
-                                                          'adm_tran_course_content.media_path',
-                                                          'adm_mst_media_type.code',
-                                                          'adm_mst_media_type.icon'
-                                                        ]);
+        ->where('course_structure_id', '=' ,$course_structure_id)
+        ->where('term_id', '=', $course->term_id)->get(
+          [
+            'adm_tran_course_structure_content_session.*',
+            'adm_tran_course_content.media_type_id',
+            'adm_tran_course_content.media_title',
+            'adm_tran_course_content.media_content',
+            'adm_tran_course_content.media_path',
+            'adm_mst_media_type.code',
+            'adm_mst_media_type.icon'
+          ]);
         $html  = '';
+
+        //dd($contents);
         
         foreach ($contents as $key => $content) 
         {
@@ -84,7 +86,7 @@ class CourseContentController extends Controller
             {
 
               $exam_status = getexaminationState($content->media_content);
-
+              //dd($exam_status);
               if($exam_status)
               {
 
@@ -93,7 +95,10 @@ class CourseContentController extends Controller
               //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
 
                 if($exam_status->exam_scheduled_status == 'yet_to_start'){
-                    $html .= '<div class="text-md-end w-100 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form></div>';
+
+                    $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Assign Student</button></form></div>';
+
+                    $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form></div>';
                 }
                 else if($exam_status->exam_scheduled_status == 'resume_exam'){
                     $html .= '<div class="text-md-end w-100 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Resume Exam</button></form></div>';
@@ -113,7 +118,10 @@ class CourseContentController extends Controller
                       <div class="text-md-end w-100 pb-1"><button type="button" class="btn btn-sm me-1 btn-label-warning">Not yet published</button></div>';
                   }
                 } else {
-                        $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
+
+                      $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Assign Student</button></form></div>';
+                
+                      $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
                 }
 
                 }
