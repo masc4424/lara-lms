@@ -53,6 +53,23 @@
           </div>
         </div>
 
+        @if($row->contain_seperation == 'n' && count($sections_list))
+
+          <div class="col mb-0">
+            <label for="emailBackdrop" class="form-label course-title">Select Course - Section</label>
+            <div class="form-group mb-2">
+              <select id="course_section_id" name="course_section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course">
+                @foreach($sections_list as $key=>$value)
+                  <option value="{{$value->section_id}}">{{$value->name}}</option>
+                @endforeach 
+                
+              </select>
+            </div>
+          </div>
+        @endif  
+  
+
+
         <div class="row mb-2">
           <div class="col mb-0">
             <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }}</label>
