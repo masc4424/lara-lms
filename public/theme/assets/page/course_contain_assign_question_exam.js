@@ -304,4 +304,56 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  // Function to check if any checkbox is selected
+  function anyCheckboxSelected() {
+    return $('.dt-checkboxes:checked').length > 0;
+  }
+
+  // Function to check if any marks field is empty or null
+  function anyMarksEmptyOrNull() {
+    var anyEmptyOrNull = false;
+    $('.dt-checkboxes:checked').each(function() {
+        var marksValue = $('input[name="weightage[' + $(this).val() + ']"]').val().trim();
+        // Check if marks value is less than 0 or null
+        if (marksValue === undefined || marksValue === '' || parseFloat(marksValue) < 0 || isNaN(parseFloat(marksValue))) {
+            anyEmptyOrNull = true;
+            return false; // Exit loop early
+        }
+    });
+    return anyEmptyOrNull;
+  }
+
+  // Function to enable/disable save button based on conditions
+  function updateSaveButtonStatus() {
+    var checkboxChecked = anyCheckboxSelected();
+    var marksEmptyOrNull = anyMarksEmptyOrNull();
+
+    // Log checkbox and marks status for debugging
+    console.log('Checkbox Checked:', checkboxChecked);
+    console.log('Marks Empty or Null:', marksEmptyOrNull);
+
+    // Enable/disable save button based on conditions
+    if (checkboxChecked && !marksEmptyOrNull) {
+        $('#saveButton').prop('disabled', false);
+    } else {
+        $('#saveButton').prop('disabled', true);
+    }
+  }
+
+  // Event listener for checkbox changes
+  $(document).on('change', '.dt-checkboxes', function() {
+    updateSaveButtonStatus();
+  });
+
+  // Event listener for marks field changes
+  $(document).on('input', '.form-control', function() {
+    updateSaveButtonStatus();
+  });
+
+  // Initial check on page load
+  $(document).ready(function() {
+    $('#saveButton').prop('disabled', true); // Disable save button by default
+    updateSaveButtonStatus();
+  });
 });
