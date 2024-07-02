@@ -159,12 +159,16 @@ class CourseMasterController extends Controller
     if(!permissionCheck(['course_master_create','All Permission'])) {
       return response()->json(['error' => trans('flash.NoPermission')]);
     }
+
+    // Add the line to fetch academic structure data
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
     if($request->isMethod('post')) {
       $rule  =  array(
         'title' => 'required',
         'course_code'=>'required',
         //'slug' => 'required|unique:courses,slug',
-        'academic_group_id' => 'required',
+        // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
         'course_template_header_id' => 'required',
       );
