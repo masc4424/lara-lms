@@ -724,7 +724,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('course.settings_get_course_by_terms_id');
 
-            Route::any('/get_section_course_id','CourseController@get_section_course_id')->name('course.get_section_course_id');
+            Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('course.get_section_course_id');
 
 
             Route::prefix('contents')->group(function (){
@@ -1126,7 +1126,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         Route::any('/create/{type}/{cid?}/{lid?}','CourseContainExamSetupController@create')->name('course_contain_exam_setup.create');
 
-            Route::any('/create-assignment/{type}/{cid?}/{lid?}','CourseContainExamSetupController@createAssignment')->name('course_contain_exam_setup.createAssignment');
+        Route::any('/create-assignment/{type}/{cid?}/{lid?}','CourseContainExamSetupController@createAssignment')->name('course_contain_exam_setup.createAssignment');
 
         Route::any('/template','CourseContainExamSetupController@template')->name('course_contain_exam_setup.template');
         
@@ -1144,6 +1144,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::get('/getAjaxQuestion/{id}','CourseContainExamSetupController@getAjaxQuestion')->name('course_contain_exam_setup.getAjaxQuestion');
 
         Route::any('/remove_exam_question/{id}','CourseContainExamSetupController@removeExamQuestion')->name('course_contain_exam_setup.removeExamQuestion');
+
+        Route::any('/assign-student-quiz-assignment/{exam_id}/{course_session_id}','CourseContainExamSetupController@assignStudentQuizAssignment')->name('course_contain_exam_setup.assignStudentQuizAssignment');
 
         
         

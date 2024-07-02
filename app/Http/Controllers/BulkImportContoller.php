@@ -65,6 +65,7 @@ use App\Models\ExamScheduleModel;
 use App\UniversityProgramModel;
 use App\AwardModel;
 use App\DegreeTypeModel;
+use App\SectionModel;
 
  
 class BulkImportContoller extends Controller
@@ -1311,11 +1312,15 @@ class BulkImportContoller extends Controller
         $insertData['c8'] = $request->c8;
         $insertData['c9'] = $request->c9;
         $insertData['c10'] = $request->c10;
+        $insertData['c11'] = $request->c11;
       
 
       
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
+
+        //dd($insertData);
+
         $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
     
@@ -1369,6 +1374,7 @@ class BulkImportContoller extends Controller
 
 
       $this->data['semesters'] = ProgramModel::getClientProgram();
+      $this->data['sections'] = SectionModel::getClientSection();
 
 
       $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
