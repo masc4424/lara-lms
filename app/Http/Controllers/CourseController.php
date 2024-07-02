@@ -1564,6 +1564,9 @@ class CourseController extends Controller
     $this->data['id'] = $id;
     $cor = Course::find($id);     
     $this->data['row'] = $cor;
+
+    $this->data['sections_list'] = SectionModel::courseSection($id);
+
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     //$this->data['programs'] = ProgramModel::getClientProgram();
 
@@ -1667,11 +1670,20 @@ class CourseController extends Controller
       return $result;
   }
 
-  public function get_section_course_id(Request $request)
+  public function get_section_course_id_with_separation(Request $request)
   {
     $result = '';
-
+    $row=Course::find($request->course_id);
+    if($row->contain_seperation == 'n')
+    {
       $result = SectionModel::courseSection($request['course_id']);
+    }
+    else
+    {
+      $result=array();
+    }
+
+      
     return $result;
   }
 
