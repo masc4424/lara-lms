@@ -65,6 +65,7 @@ use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use DataTables;
 use Validator;
+use App\UniversityProgramModel;
 
 
 class CourseController extends Controller
@@ -1589,6 +1590,79 @@ class CourseController extends Controller
             }
         }
       }
+    }
+
+    public function settings_course_import_export(Request $request, $id)
+    {
+      $this->data['id'] = $id;
+      $cor = Course::find($id);     
+      $this->data['row'] = $cor;
+
+      $this->data['sections_list'] = SectionModel::courseSection($id);
+
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      //$this->data['programs'] = ProgramModel::getClientProgram();
+
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
+      
+
+      if($request->isMethod('post')) 
+      {
+
+        //dd($request->input());
+        $rule  =  array(
+          'import_type' => 'required',
+          'university_program_id' => 'required',
+          'course_id' => 'required',
+        );
+
+        $is_copy_quize_assessment = $request->input('formValidationCheckbox')=='no' ? 'y':'n';
+        $validator = Validator::make($request->all(),$rule);
+        if($validator->fails()) {
+          if($request->ajax()) {
+            return \Response::json(['errors'=>$validator->errors()]);
+          } else {
+            return back()->withErrors($validator)->withInput();
+          }
+        } 
+        else {
+          DB::beginTransaction();
+          try {
+
+            
+            $import_course_section=null;
+            $course_section_section=null;
+
+
+
+            if($request->input('import_type')=='Import a course')
+            {
+              $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$import_course_section.', '.$course_section_section.')');
+            }
+            else
+            {
+              $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'", '.$course_section_section.', '.$import_course_section.')');
+            }
+           
+
+            DB::commit();
+            
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Import & Export')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>'Import & Export']));
+            return back();
+          }
+          catch(Exception $e) {
+            DB::rollback(); 
+            return back();
+          }
+        }
+      }
+
+
+      $this->data['title'] = __('adminstaticword.Settings');
+      $this->data['custom_js'] = 'settings_course_import_export.js';
+      $this->data['tab_content'] = view(view_teacher.'.course.tabs.course_import_export', $this->data)->render();
+      return view(view_teacher.'.course.course_import_export', $this->data);
     }
        
 }
