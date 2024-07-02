@@ -336,10 +336,6 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-  
-  $('#validation-form-1 input, #validation-form-1 select').each(function() {
-    $(this).valid();
-  });
 
   $('#validation-form-2').validate({
     rules: {
