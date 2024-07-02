@@ -322,7 +322,7 @@ use Carbon\Carbon;
           <div class="card-body p-3 pt-2">
             <a href="{{route('student.course.content',$value->id)}}" class="h6">
 
-              {{ str_limit($value->title, 22, '...') }}
+              {{ str_limit($value->title, 20, '...') }}
 
 
             </a>
@@ -339,7 +339,7 @@ $new_array = explode(',',$value->instructors);
 
                @if(count($new_array) > 1)
               <div class="dropdown h-25">
-              <small class="mt-2 mb-1">By - {{$new_array[0]}} </small>
+              <small class="mt-2 mb-1">By - {{ str_limit($new_array[0], 10, '...') }} </small>
              
               <small type="button" class="text-primary" 
                                 id="dropdownLabelOne"

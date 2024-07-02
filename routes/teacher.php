@@ -116,6 +116,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/destroy/{id}','CourseController@destroy')->name('teacher.course.destroy');
 		Route::post('/change-status','CourseController@change_status')->name('teacher.course.change_status');
 		Route::get('/get-courses/{term_id}','CourseController@getcoursesbyterm')->name('teacher.coursesbyterm');
+
+
+
+		Route::any('/settings_course_import_export/{id}','CourseController@settings_course_import_export')->name('teacher.settings_course_import_export');
+		
 	});
 
 	Route::prefix('examination')->group(function (){
