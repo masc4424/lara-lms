@@ -401,7 +401,7 @@ $new_array = explode(',',$value->instructors);
             <p class="mb-1 float-end">{{round($value->total_red_performance_percentage)}}% </p>
             <div class="clearfix"></div>
             <div class="progress mb-4" style="height: 8px">
-              <div
+              <div style="width: {{$per}}%;" 
                 class="{{$progress_bar_class}} w-{{$per}}"
                 role="progressbar"
                 aria-valuenow="25"
