@@ -724,7 +724,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('course.settings_get_course_by_terms_id');
 
-            Route::any('/get_section_course_id','CourseController@get_section_course_id')->name('course.get_section_course_id');
+            Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('course.get_section_course_id');
 
 
             Route::prefix('contents')->group(function (){

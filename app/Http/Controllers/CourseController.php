@@ -1596,20 +1596,25 @@ class CourseController extends Controller
         DB::beginTransaction();
         try {
 
-          
-          $import_course_section=null;
-          $course_section_section=null;
+          //dd($request->input());
+          $from_course_section_id=$request->course_section_id ? $request->course_section_id : null;
+          $to_course_section_id=$request->section_id ? $request->section_id : null;
 
 
 
           if($request->input('import_type')=='Import a course')
           {
-            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$import_course_section.', '.$course_section_section.')');
+
+            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$to_course_section_id.', '.$from_course_section_id.')');
           }
           else
           {
-            $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'", '.$course_section_section.', '.$import_course_section.')');
+
+          
+
+            $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'", '.$from_course_section_id.', '.$to_course_section_id.')');
           }
+        
          
 
           DB::commit();
