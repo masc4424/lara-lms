@@ -81,6 +81,14 @@
                 </select>
               </div>
             </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3 section_id_container d-none">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }}  <span class="text-danger">*</span></label>
+                <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="false" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Section') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Section') }}</option>
+                </select>
+              </div>
+            </div>
           </div>
         </div>
       </div>
