@@ -209,8 +209,8 @@ use Carbon\Carbon;
 
           @else
             <div class="empty-your-class text-center">
-              <div>
-                <img class="mt-4 mb-4" src="../../images/default/Illustration.png">
+              <div class="mt-2">
+                <img class="mt-2 mb-4" src="../../images/default/Illustration.png">
               </div>
               <div>
                 <p>No classes scheduled today</p>
@@ -219,10 +219,10 @@ use Carbon\Carbon;
                 <h6>Meanwhile, you can go and add study material for your students.</h6>
               </div>
 
-              <div>
-                <button class="btn btn-primary mt-3 mb-4 waves-effect">
+              <div class="mb-1">
+                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-2 mb-4 waves-effect">
                     Go to courses
-                </button>
+                </a>
               </div>
               
             </div>
@@ -262,20 +262,21 @@ use Carbon\Carbon;
   
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
     <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
-    <label class="mb-2"><b>{{ __('adminstaticword.MyTasks') }}</b></label>
+    <label class="mb-2"><b>{{ __('adminstaticword.MyTasks') }} ({{count($upcoming_task)}})</b></label>
+    <a href="" class="float-end">View all</a> 
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
     @foreach($upcoming_task as $key=>$value)
     <div class="card mt-2">   <!--text-center -->
       <div class="card-body">
         <h5 class="card-title">{{$value->name}}</h5>
-        <h6 class="card-subtitle text-muted mb-4">{{$value->title}}</h6>
+        <h6 class="card-subtitle text-muted mb-2">{{$value->title}}</h6>
         @if($value->start_time)
           <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>
         @else
           <p>Due Date : </p>
         @endif
-        <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">{{ __('adminstaticword.Check') }} </a>
+        <a class="pull-right" href="javascript:void(0);" style="float: right;">{{ __('adminstaticword.Check') }} </a>
       </div>
     </div>
     @endforeach
@@ -322,7 +323,7 @@ use Carbon\Carbon;
           <div class="card-body p-3 pt-2">
             <a href="{{route('student.course.content',$value->id)}}" class="h6">
 
-              {{ str_limit($value->title, 22, '...') }}
+              {{ str_limit($value->title, 20, '...') }}
 
 
             </a>
@@ -339,7 +340,7 @@ $new_array = explode(',',$value->instructors);
 
                @if(count($new_array) > 1)
               <div class="dropdown h-25">
-              <small class="mt-2 mb-1">By - {{$new_array[0]}} </small>
+              <small class="mt-2 mb-1">By - {{ str_limit($new_array[0], 10, '...') }} </small>
              
               <small type="button" class="text-primary" 
                                 id="dropdownLabelOne"
