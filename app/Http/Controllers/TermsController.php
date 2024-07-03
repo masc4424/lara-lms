@@ -18,6 +18,7 @@ use App\common\Utils;
 use App\QuestionModel;
 use App\QuestionOptionModel;
 use App\ParagraphContainModel;
+use App\SectionModel;
 use App\SemesterTypeModel;
 use Session;
 use App\UniversityProgramModel;
@@ -127,7 +128,13 @@ class TermsController extends Controller
 		if(!permissionCheck(['terms_create','All Permission'])) {
       return response()->json(['error' => trans('flash.NoPermission')]);
     }
-		if($request->isMethod('post')) { 
+		if($request->isMethod('post')) {
+
+      $sections = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('is_default','y')->count();
+      if($sections <= 0) {
+        return response()->json(['error' => trans('flash.NoSection')]);
+      }
+
 			
 			$rule  =  array(
 				'term_name' => 'required',
