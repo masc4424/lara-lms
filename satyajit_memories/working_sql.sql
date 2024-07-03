@@ -1,5 +1,10 @@
 BEGIN
 
+SELECT IF (var_from_course_section_id,var_from_course_section_id,null)
+INTO var_from_course_section_id;
+
+SELECT IF (var_to_course_section_id,var_to_course_section_id,null)
+INTO var_to_course_section_id;
 
 INSERT INTO `adm_tran_course_structure`(
  `course_template_id`, 
@@ -48,7 +53,7 @@ update
 JOIN adm_tran_course_structure AS cs_
 ON
     cs_.copy_from_course_structure_id = cs.parent_course_structure_id 
-        and cs_.course_id=var_to_course_id AND cs_.section_id = var_to_course_section_id
+        and cs_.course_id=var_to_course_id AND if(var_to_course_section_id,cs_.section_id = var_to_course_section_id,1=1)
     set cs.parent_course_structure_id =cs_.course_structure_id
 WHERE
     cs.course_id = var_to_course_id

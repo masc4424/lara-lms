@@ -120,14 +120,16 @@ let accountUserImage = document.getElementById('uploadedAvatar');
 	});
 
   $('#import_a_course').on('click', function() {
-    $('.course-title').text('Import from');
+    $('.terms-title').text('Import from terms');
+    $('.course-title').text('Import to course');
     $('.checkbox-content').text('Import');
 
     $('.for-section').text('Import from section');
   });
 
   $('#export_this_course').on('click', function() {
-    $('.course-title').text('Export to');
+    $('.terms-title').text('Export from terms');
+    $('.course-title').text('Export to course');
     $('.checkbox-content').text('Export');
 
     $('.for-section').text('Export from section');

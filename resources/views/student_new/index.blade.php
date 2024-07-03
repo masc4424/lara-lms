@@ -12,6 +12,14 @@ use Carbon\Carbon;
 
 </style>
 @endsection
+<style type="text/css">
+  .your-class-height {
+  height: 423px;
+}
+.your-class-table-height {
+  height: 330px;
+}
+</style>
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -85,11 +93,9 @@ use Carbon\Carbon;
         <div class="card">
 
           @if(isset($today_class) && count($today_class) > 0)
-            <h5 class="card-header">{{ __('adminstaticword.YourClasses') }}</h5>
-            <div class="table-responsive text-nowrap fs-6">
-
-             
-
+            <div class="your-class-height">
+              <h5 class="card-header">{{ __('adminstaticword.YourClasses') }}</h5>
+            <div class="table-responsive text-nowrap fs-6 your-class-table-height">
               @if ($errors->has('errorTeacherJoin'))
               <div class="card-body">
                   <div class="alert alert-warning">
@@ -97,8 +103,6 @@ use Carbon\Carbon;
                   </div>
               </div>
               @endif
-
-
               <table class="table">
                 <thead>
                   <tr>
@@ -107,38 +111,27 @@ use Carbon\Carbon;
                     <th>{{ __('adminstaticword.TIME') }}</th>
                     <th>{{ __('adminstaticword.SECTION') }}</th>
                     <th>{{ __('adminstaticword.Location') }}</th>
-                    <th>{{ __('adminstaticword.ACTION') }}</th>
-                    
+                    <th>{{ __('adminstaticword.ACTION') }}</th>                    
                   </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
                   @if(isset($today_class) && count($today_class) > 0)
                   @foreach($today_class as $key=>$value)
-
                   <tr>
                     <td>
                     <div>{{$value->title}}</div>
-                      <p class="text-xs">{{$value->p_name}} - {{$value->t_name}}</p>
+                      <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
                     </td>
-
                     @php
                       $current_time = str_replace(':','',date("H:i:s"));
                       $start_time = str_replace(':','',$value->start_time);
                       $end_time = str_replace(':','',$value->end_time);
-
-
                       @endphp
                       @if(($current_time > $start_time)&&($current_time < $end_time))
-
                       <td><span class="badge bg-label-danger me-1">{{ __('adminstaticword.Ongoing') }}</span></td>
-
                       @elseif(($current_time > $end_time))
-
                       <td><span class="badge bg-label-success me-1">{{ __('adminstaticword.Finished') }}</span></td>
-
-
                       @elseif(($current_time < $start_time))
-
                       <td><span class="badge bg-label-warning me-1">{{ __('adminstaticword.NoStarted') }}</span></t9d>
                       @else
                       <td><span class="badge bg-label-info me-1">--</span></td>
@@ -198,25 +191,20 @@ use Carbon\Carbon;
                   <td colspan="6"><p style="text-align: center;">{{ __('adminstaticword.Noclassesscheduledtoday') }}</td></p>
                   </tr>
                   @endif
-
-
-                  
-
-
                 </tbody>
               </table>
             </div>
-
+            </div>
           @else
-            <div class="empty-your-class text-center">
+            <div class="empty-your-class text-center your-class-height">
               <div class="mt-2">
-                <img class="mt-2 mb-4" src="../../images/default/Illustration.png">
+                <img class="mt-2 mb-4" src="../../images/default/student_dashboard_class.png">
               </div>
               <div>
                 <p>No classes scheduled today</p>
               </div>
               <div>
-                <h6>Meanwhile, you can go and add study material for your students.</h6>
+                <h6>Meanwhile, you can go and complete your courses.</h6>
               </div>
 
               <div class="mb-1">
@@ -261,7 +249,6 @@ use Carbon\Carbon;
   
   
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
-    <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
     <label class="mb-2"><b>{{ __('adminstaticword.MyTasks') }} ({{count($upcoming_task)}})</b></label>
     <a href="" class="float-end">View all</a> 
 
@@ -276,7 +263,7 @@ use Carbon\Carbon;
         @else
           <p>Due Date : </p>
         @endif
-        <a class="pull-right" href="javascript:void(0);" style="float: right;">{{ __('adminstaticword.Check') }} </a>
+        <a class="pull-right mt-2" href="javascript:void(0);" style="float: right;">{{ __('adminstaticword.Check') }} </a>
       </div>
     </div>
     @endforeach
@@ -297,8 +284,8 @@ use Carbon\Carbon;
 <div class="card mb-4">
   <div class="card-header d-flex flex-wrap justify-content-between gap-3">
     <div class="card-title mb-0 me-1">
-      <h5 class="mb-1">{{ __('adminstaticword.Ongoing') }} {{ __('adminstaticword.Courses') }}</h5>
-      <p class="text-muted mb-0">{{ __('adminstaticword.Youhavetotal') }} {{count($upcoming_course)}} {{ __('adminstaticword.courses') }}</p>
+      <h5 class="mb-1">{{ __('adminstaticword.My') }} {{ __('adminstaticword.Courses') }}</h5>
+     {{-- <p class="text-muted mb-0">{{ __('adminstaticword.Youhavetotal') }} {{count($upcoming_course)}} {{ __('adminstaticword.courses') }}</p> !--}}
     </div>
   </div>
   <div class="card-body">
@@ -323,7 +310,7 @@ use Carbon\Carbon;
           <div class="card-body p-3 pt-2">
             <a href="{{route('student.course.content',$value->id)}}" class="h6">
 
-              {{ str_limit($value->title, 20, '...') }}
+              {{ str_limit($value->title, 17, '...') }}
 
 
             </a>
@@ -338,29 +325,33 @@ $new_array = explode(',',$value->instructors);
             @endphp
 
 
-               @if(count($new_array) > 1)
-              <div class="dropdown h-25">
-              <small class="mt-2 mb-1">By - {{ str_limit($new_array[0], 10, '...') }} </small>
-             
-              <small type="button" class="text-primary" 
-                                id="dropdownLabelOne"
-                                data-bs-toggle="dropdown"
-                                aria-haspopup="true"
-                                aria-expanded="false">
-                                & {{ count($new_array)-1 }} More
-                              </small>
-                              <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne">
-                              @if (is_array($new_array) && count($new_array) > 0)
-                                @foreach($new_array as $info)
-                                <a class="dropdown-item" href="javascript:void(0)">
-                                  <i class="badge badge-dot bg-success me-1"></i>
-                                  <span class="align-middle">{{$info}}</span>
-                                </a>
-                                @endforeach
-                              @endif
-                              </div>
-              
+              @if(count($new_array) > 1)
+              <div class="h-px-50">
+                <div class="dropdown h-25">
+                <small class="mt-2 mb-1">By - {{ str_limit($new_array[0], 10, '...') }} </small>
+               
+                <small type="button" class="text-primary" 
+                                  id="dropdownLabelOne"
+                                  data-bs-toggle="dropdown"
+                                  aria-haspopup="true"
+                                  aria-expanded="false">
+                                  & {{ count($new_array)-1 }} More
+                                </small>
+                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne">
+                                @if (is_array($new_array) && count($new_array) > 0)
+                                  @foreach($new_array as $info)
+                                  <a class="dropdown-item" href="javascript:void(0)">
+                                    <i class="badge badge-dot bg-success me-1"></i>
+                                    <span class="align-middle">{{$info}}</span>
+                                  </a>
+                                  @endforeach
+                                @endif
+                                </div>
+                
+                </div>
               </div>
+              @else
+              <div class="h-px-50"></div>
               @endif
              
 

@@ -4,18 +4,23 @@ BEGIN
 INSERT INTO `adm_tran_course_structure`(
  `course_template_id`, 
  `course_id`,
+ `section_id`,
  `copy_from_course_id`, 
  `parent_course_structure_id`, 
  `title`, 
  `description`, 
  `is_active`, 
- `created_by`, 
+ `created_by`,
+
   `copy_from_course_structure_id`, 
   `is_deleted`)
 
 SELECT
     cs.course_template_id, 
     var_to_course_id as course_id,
+    var_to_course_section_id as section_id,
+
+
     cs.course_id as copy_from_course_id,
     cs.parent_course_structure_id, 
     cs.title, 
@@ -31,8 +36,10 @@ ON
     cs.course_template_id = cs_to.course_template_id 
     AND cs.title = cs_to.title 
     AND cs_to.course_id = var_to_course_id
+    AND if(var_to_course_section_id,cs_to.section_id=var_to_course_section_id,1=1)
 WHERE
     cs.course_id = var_from_course_id 
+    and if(var_from_course_section_id,cs.section_id=var_from_course_section_id,1=1)
     AND cs_to.course_structure_id IS NULL;
 
 
@@ -40,10 +47,14 @@ update
     `adm_tran_course_structure` AS cs
 JOIN adm_tran_course_structure AS cs_
 ON
-    cs_.copy_from_course_structure_id = cs.parent_course_structure_id and cs_.course_id=var_to_course_id
+    cs_.copy_from_course_structure_id = cs.parent_course_structure_id 
+        and cs_.course_id=var_to_course_id AND cs_.section_id = var_to_course_section_id
     set cs.parent_course_structure_id =cs_.course_structure_id
 WHERE
-    cs.course_id = var_to_course_id AND cs.is_deleted = 'y' AND cs.copy_from_course_id = var_from_course_id;
+    cs.course_id = var_to_course_id
+    AND cs.section_id = var_to_course_section_id
+    AND cs.is_deleted = 'y' 
+    AND cs.copy_from_course_id = var_from_course_id;
 
 
 
@@ -84,7 +95,9 @@ ON
     AND cscs_.course_structure_id = cs.course_structure_id
 WHERE
     cs.`course_id` = var_to_course_id 
+    -- and if(var_to_course_id,cs.section_id=var_to_course_id,1=1) 
     AND cs.`copy_from_course_id` = var_from_course_id 
+    -- and if(var_from_course_section_id,cs.section_id=var_from_course_section_id,1=1)
     AND cscs_.course_structure_content_session_id IS NULL;
 
 END
