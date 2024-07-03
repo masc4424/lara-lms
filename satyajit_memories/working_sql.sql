@@ -277,14 +277,19 @@ update adm_user_generate_id  as t1
     and adm_student.student_id is null;
 
 
-    INSERT INTO `adm_tran_program_student`( `university_program_id`, `user_id`, `term_id`,`academic_struct_id`, `client_id`, `is_active`, `created_by`)
+    INSERT INTO `adm_tran_program_student`( `university_program_id`
+        , `user_id`, `term_id`,`academic_struct_id`, `client_id`
+        , `is_active`, `created_by`,`program_id`,`section_id`)
     select t1.university_program_id 
     ,t1.user_id
     ,t1.term_id
     ,t1.academic_struct_id
     ,t1.client_id
     ,t1.is_active
-    ,t1.created_by 
+    ,t1.created_by
+    ,t1.program_id
+    ,t1.section_id
+
     FROM
     (
     SELECT 
@@ -295,6 +300,8 @@ update adm_user_generate_id  as t1
     ,bih.academic_struct_id as academic_struct_id
     ,'y' as is_active
     ,bih.client_id as created_by
+    ,mp.program_id
+    ,ms.section_id
 
     FROM
     `adm_tran_bulk_import_details` as bid
@@ -302,6 +309,8 @@ update adm_user_generate_id  as t1
     join users as u on u.bulk_data_transfer_lock = bid.rand_upload_lock and u.email = bid.c5
     JOIN adm_mst_university_program as p on p.client_id = bih.client_id AND p.name = bid.c8
     JOIN adm_trn_term t on t.client_id = bih.client_id and t.term_name = bid.c9
+    JOIN adm_mst_program as mp on mp.name = bid.c10
+    JOIN adm_mst_section as ms on ms.name=bid.c11
     WHERE bid.rand_upload_lock = var_rand_upload_lock    
     ) as t1
     LEFT JOIN adm_tran_program_student as ps on ps.university_program_id=t1.university_program_id and ps.user_id = t1.user_id and ps.term_id = t1.term_id
