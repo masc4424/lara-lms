@@ -1,211 +1,103 @@
 BEGIN
 
 
+INSERT INTO `adm_tran_course_structure`(
+ `course_template_id`, 
+ `course_id`,
+ `section_id`,
+ `copy_from_course_id`, 
+ `parent_course_structure_id`, 
+ `title`, 
+ `description`, 
+ `is_active`, 
+ `created_by`,
 
-    INSERT INTO `courses`(
-    `mst_courses_id`,
-    `is_elective_course`,
-    `course_type_id`,
-    `award_id`,
+  `copy_from_course_structure_id`, 
+  `is_deleted`)
+
+SELECT
+    cs.course_template_id, 
+    var_to_course_id as course_id,
+    var_to_course_section_id as section_id,
+
+
+    cs.course_id as copy_from_course_id,
+    cs.parent_course_structure_id, 
+    cs.title, 
+    cs.description, 
+    cs.is_active, 
+    cs.created_by, 
+    cs.course_structure_id as copy_from_course_structure_id, 
+    'y' as is_deleted
+FROM
+    `adm_tran_course_structure` AS cs
+LEFT JOIN adm_tran_course_structure AS cs_to
+ON
+    cs.course_template_id = cs_to.course_template_id 
+    AND cs.title = cs_to.title 
+    AND cs_to.course_id = var_to_course_id
+    AND if(var_to_course_section_id,cs_to.section_id=var_to_course_section_id,1=1)
+WHERE
+    cs.course_id = var_from_course_id 
+    and if(var_from_course_section_id,cs.section_id=var_from_course_section_id,1=1)
+    AND cs_to.course_structure_id IS NULL;
+
+
+update
+    `adm_tran_course_structure` AS cs
+JOIN adm_tran_course_structure AS cs_
+ON
+    cs_.copy_from_course_structure_id = cs.parent_course_structure_id 
+        and cs_.course_id=var_to_course_id AND cs_.section_id = var_to_course_section_id
+    set cs.parent_course_structure_id =cs_.course_structure_id
+WHERE
+    cs.course_id = var_to_course_id
+    AND cs.section_id = var_to_course_section_id
+    AND cs.is_deleted = 'y' 
+    AND cs.copy_from_course_id = var_from_course_id;
+
+
+
+
+INSERT INTO `adm_tran_course_structure_content_session`(
+    `course_structure_id`,
+    `copy_course_structure_content_session_id`,
+    `course_content_id`,
+    `session_id`,
     `term_id`,
-    `program_id`,
-    `client_id`,
-    `academic_group_id`,
-    `academic_struct_id`,
-    `course_template_header_id`,
-    `language_id`,
-    `course_code`,
-    `title`,
-    `short_detail`,
-    `detail`,
-    `course_credits`,
-    `featured`,
-    `slug`,
-    `type`,
-    `duration`,
-    `created_by`,
-    `duration_type`,
-    `have_theory_marks`,
-    `theory_marks`,
-    `have_practical_marks`,
-    `practical_marks`,
-    `have_viva_marks`,
-    `viva_marks`,
-    `have_internal_marks`,
-    `internal_marks`,
-    `l`,
-    `p`,
-    `t`,
-    `is_active`
-)
-SELECT
-    c.`mst_courses_id`,
-    c.`is_elective_course`,
-    c.`course_type_id`,
-    c.`award_id`,
-    t.`term_id`,
-    p.`program_id`,
-    c.`client_id`,
-    c.`academic_group_id`,
-    c.`academic_struct_id`,
-    c.`course_template_header_id`,
-    c.`language_id`,
-    c.`course_code`,
-    c.`name`,
-    c.`short_detail`,
-    c.`detail`,
-    c.`course_credits`,
-    c.`featured`,
-    c.`slug`,
-    c.`type`,
-    c.`duration`,
-   48 as created_by,
-    
-    c.`duration_type`,
-    c.`have_theory_marks`,
-    c.`theory_marks`,
-    c.`have_practical_marks`,
-    c.`practical_marks`,
-    c.`have_viva_marks`,
-    c.`viva_marks`,
-    c.`have_internal_marks`,
-    c.`internal_marks`,
-    c.`l`,
-    c.`p`,
-    c.`t`,
-    c.`is_active`
-FROM
-    `adm_trn_term` AS t
-JOIN adm_mst_program AS p
-ON
-    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
-JOIN adm_mst_university_program_course AS upc
-ON
-    upc.program_id = p.program_id AND upc.is_active = 'y'
-JOIN adm_mst_courses AS c
-ON
-    c.mst_courses_id = upc.mst_courses_id
-    left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and cc.program_id = p.program_id and t.term_id = cc.term_id
-WHERE
-    t.`term_id` = var_term_id and cc.id is  null
-GROUP BY
-    upc.mst_courses_id;
-
-
-
-
-SELECT client_id into @client_id from adm_trn_term 
-WHERE term_id=var_term_id LIMIT 1;    
-
-
-/*create section master value*/
-INSERT INTO `adm_mst_section`(`client_id`, `name`, `description`,`created_by`,`is_program_section`)
-SELECT
-t5.client_id,t5.name, t5.name as decription,t5.client_id ascreated_by,'y' as is_program_section
-FROM
-(
-SELECT * FROM
-(
-SELECT t1.client_id,t2.name,t1.client_id as created_by
-FROM
-(
-    
-    SELECT
-    c.id
-    ,c.mst_courses_id
-    ,c.title
-    ,up.name
-    ,mc.section_create_methode
-    ,up.client_id
-    ,COUNT(c.mst_courses_id) as num_attach_program
-FROM
-    `courses` as c
-    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
-    JOIN adm_trn_term as t on t.term_id = c.term_id
-    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
-    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
-    
-WHERE
-    c.`term_id` = var_term_id and c.client_id = @client_id
-    GROUP by c.mst_courses_id HAVING num_attach_program >1
-    
-    ) as t1
-    
-    JOIN(
-        
-    SELECT
-    c.id
-    ,c.mst_courses_id
-    ,c.title
-    ,up.name
-    ,mc.section_create_methode
-    ,up.client_id
-   
-FROM
-    `courses` as c
-    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
-    JOIN adm_trn_term as t on t.term_id = c.term_id
-    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
-    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
-    
-WHERE
-    c.`term_id` = var_term_id and c.client_id = @client_id
-    ) as t2 on t2.mst_courses_id = t1.mst_courses_id and t2.section_create_methode = 's'
- ) as t4 GROUP BY t4.name) as t5
-    LEFT JOIN adm_mst_section as sss on sss.name = t5.name
-   where sss.section_id is null;
-
-
-
-
-/* Create course section */
-
-
-INSERT INTO `adm_trn_course_user`(`client_id`, `course_id`, `section_id`, `term_id`,`created_by`)
-SELECT
-t4.*
-FROM(
- SELECT @client_id as client_id,t3.id,if(t3.t1_mst_courses_id,t3.section_id,t3.section_id_defult) as section_id,var_term_id as term_id,@client_id as created_by
-
-from
-(
-select c.id,t1.mst_courses_id as t1_mst_courses_id,s.section_id as section_id_defult,up.name,sss.section_id
-FROM courses as c
-JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
-JOIN adm_trn_term as t on t.term_id = c.term_id
-JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
-JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
-JOIN adm_mst_section as s on s.is_default = 'y' and s.client_id =@client_id and 1=1
-LEFT JOIN
-(
-SELECT
-    c.id
-    ,c.mst_courses_id
-    ,c.title
-    ,up.name
-   
-    ,mc.section_create_methode
-    ,up.client_id
-    ,COUNT(c.mst_courses_id) as num_attach_program
-FROM
-    `courses` as c
-    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
-    JOIN adm_trn_term as t on t.term_id = c.term_id
-    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
-    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+    `is_recent`,
+    `created_by`
  
-    
+)
+
+SELECT
+
+    cs.`course_structure_id`,
+    cscs.`course_structure_content_session_id` as copy_course_structure_content_session_id,
+    cscs.`course_content_id`,
+    cscs.`session_id`,
+    c.`term_id`,
+    cscs.`is_recent`,
+    cscs.`created_by`
+FROM
+    `adm_tran_course_structure` AS cs
+JOIN courses AS c
+ON
+    c.id = cs.course_id
+JOIN adm_tran_course_structure_content_session AS cscs 
+ON
+    cscs.course_structure_id = cs.copy_from_course_structure_id
+JOIN adm_tran_course_content as cc on cc.course_content_id = cscs.course_content_id    
+ and if(var_copy_quize_assesment ='n',cc.media_type_id not in(6,7),1=1)
+LEFT JOIN adm_tran_course_structure_content_session AS cscs_
+ON
+    cscs.course_structure_content_session_id = cscs_.copy_course_structure_content_session_id 
+    AND cscs_.course_structure_id = cs.course_structure_id
 WHERE
-    c.`term_id` = var_term_id and c.client_id = @client_id 
-    GROUP by c.mst_courses_id  HAVING num_attach_program > 1 and section_create_methode='s') as t1 on t1.mst_courses_id = c.mst_courses_id
-LEFT JOIN adm_mst_section as sss on sss.name = up.name
-where c.client_id = @client_id and c.term_id = var_term_id
-    ) as t3) as t4
-    left JOIN adm_trn_course_user as cu on cu.client_id = t4.client_id and cu.section_id = t4.section_id and cu.term_id = t4.term_id AND cu.course_id = t4.id
-    where cu.course_user_id is null;
-
-
-
-
+    cs.`course_id` = var_to_course_id 
+    -- and if(var_to_course_id,cs.section_id=var_to_course_id,1=1) 
+    AND cs.`copy_from_course_id` = var_from_course_id 
+    -- and if(var_from_course_section_id,cs.section_id=var_from_course_section_id,1=1)
+    AND cscs_.course_structure_content_session_id IS NULL;
 
 END
