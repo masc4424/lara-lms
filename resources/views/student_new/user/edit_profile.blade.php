@@ -304,7 +304,7 @@
             </div>
           </div>
           <div class="mt-2">
-            <button type="submit" class="btn btn-primary me-2 waves-effect waves-light">{{ __('adminstaticword.Savechanges') }}Save changes</button>
+            <button type="submit" class="btn btn-primary me-2 waves-effect waves-light">{{ __('adminstaticword.Savechanges') }}</button>
             <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 waves-effect">{{ __('adminstaticword.cancel') }}</a>
           </div>
         </div>

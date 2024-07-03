@@ -10,6 +10,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
 use App\RoleModel;
 use App\ProgramModel;
+use App\SectionModel;
 use DB;
 use Auth;
 
@@ -83,6 +84,17 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
            $semester[]=$value->name; 
         }
 
+        // Section //
+        $section = [];
+        $section_result = SectionModel::getClientSection();
+
+        //dd($section_result);
+
+        foreach($section_result as $key=>$value)
+        {
+           $section[]=$value->name; 
+        }
+
         /*$selects=[  //selects should have column_name and options
             ['columns_name'=>'D','options'=>$gender_arr],
             ['columns_name'=>'I','options'=>$status],
@@ -92,7 +104,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             ['columns_name'=>'D','options'=>$gender_arr],
             ['columns_name'=>'H','options'=>$program_arr],
             ['columns_name'=>'I','options'=>$terms_arr],
-            ['columns_name'=>'J','options'=>$semester]
+            ['columns_name'=>'J','options'=>$semester],
+            ['columns_name'=>'K','options'=>$section]
           
         ];
 
@@ -100,7 +113,7 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
 
         $this->selects=$selects;
         $this->row_count=100;//number of rows that will have the dropdown
-        $this->column_count=9;//number of columns to be auto sized
+        $this->column_count=11;//number of columns to be auto sized
     }
 
     public function collection()
@@ -121,7 +134,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             'Date of birth',
             'Program',
             'Admission Term',
-            'Semester'
+            'Semester',
+            'Section'
         ];
     }
 

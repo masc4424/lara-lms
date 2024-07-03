@@ -82,7 +82,7 @@ $('.change-status').on('click', function() {
   }   
 })
 
-
+/*
 let accountUserImage = document.getElementById('uploadedAvatar');
   const fileInput = document.querySelector('.account-file-input'),
     resetFileInput = document.querySelector('.account-image-reset');
@@ -99,7 +99,7 @@ let accountUserImage = document.getElementById('uploadedAvatar');
       accountUserImage.src = resetImage;
     };
   }
-
+*/
 
 
   $(document).on('change','input[name="have_theory_marks"]', function(e) {
@@ -253,21 +253,52 @@ $(function () {
           // $('.course_id').select2({
           //   data: data
           // });
+          // alert(data.status);
+          // alert(data.contain_seperation);
 
-          var select = $('#section_id');
-          select.empty(); // Clear existing options
+          if(data.status=='true')
+          {
+            if(data.contain_seperation=='n')
+            {
+              var select = $('#section_id');
+              select.removeAttr('disabled');
+              select.empty(); // Clear existing options
+              select.append('<option value="">Select a Section</option>');
+              // Append new options based on data received
+              $.each(data.result, function(key, value) {
+                select.append('<option value="' + value.section_id + '">' + value.name + '</option>');
+              });
+              // Initialize or update Select2 if used
+              select.select2({
+                // Your Select2 options here
+              });
+            }
+            else
+            {
+              var select = $('#section_id');
+              select.attr('disabled','disabled');
+              select.empty(); // Clear existing options
+              select.append('<option value="">Select a Section</option>');
+              // Append new options based on data received
+              $.each(data.result, function(key, value) {
+                select.append('<option value="' + value.section_id + '">' + value.name + '</option>');
+              });
+              // Initialize or update Select2 if used
+              select.select2({
+                // Your Select2 options here
+              });
+            }
+          }
+          else
+          {
+            var select = $('#section_id');
+            select.empty();
+            //select.attr('disabled','disabled');
+          }
+          
 
-          select.append('<option value="">Select a Section</option>');
 
-          // Append new options based on data received
-          $.each(data, function(key, value) {
-            select.append('<option value="' + value.section_id + '">' + value.name + '</option>');
-          });
 
-          // Initialize or update Select2 if used
-          select.select2({
-            // Your Select2 options here
-          });
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           console.log(XMLHttpRequest);

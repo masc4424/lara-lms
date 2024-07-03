@@ -274,7 +274,7 @@ use Carbon\Carbon;
       <div class="col-sm-6 col-lg-4">
         <div class="card p-2 h-100 shadow-none border">
           <div class="rounded-2 text-center mb-3 h-px-250">
-            <a href="{{route('student.course.content',$value->id)}}">
+            <a href="{{route('teacher.course.content',$value->id)}}">
               @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
               <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
               @else
@@ -289,7 +289,7 @@ use Carbon\Carbon;
             </a>
           </div>
           <div class="card-body p-3 pt-2">
-            <a href="{{route('student.course.content',$value->id)}}" class="h5">{{$value->title}}</a>
+            <a href="{{route('teacher.course.content',$value->id)}}" class="h5">{{$value->title}}</a>
             <p class="mt-2">{{$value->course_code}}</p>
           </div>
         </div>

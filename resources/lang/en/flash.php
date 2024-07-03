@@ -89,6 +89,9 @@ return [
     'AddErorr'=>'Your Information not save, Please try again',
     'NoPermission' => 'You Have No Permission to Access',
     'AttendanceRequired' => 'Attendance Required into the centre',
+    'NoSection' => "No Section Found, Please Add Section",
+
+    'ActiveCourseCannotDelete' => ':title is a Active Course',
 
 
 

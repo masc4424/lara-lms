@@ -131,15 +131,31 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <select id="c9" name="c9" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                <select id="c10" name="c10" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @php $selected_semester = isset($row->c10) ? $row->c10 : old('term'); @endphp
+                  @php $selected_semester = isset($row->c10) ? $row->c10 : old('semester'); @endphp
                   @foreach($semesters as  $val)
                   <option value="{{$val->name}}" {{($selected_semester==$val->name) ? 'selected="selected"' : ''}}>{{$val->name}}</option>
                   @endforeach
                 </select>
               </div>
             </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }}  {{-- <span class="text-danger">*</span> !--}}</label>
+                <select id="c11" name="c11" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @php $selected_section = isset($row->c11) ? $row->c11 : old('section'); @endphp
+                  @foreach($sections as  $val)
+                  <option value="{{$val->name}}" {{($selected_section==$val->name) ? 'selected="selected"' : ''}}>{{$val->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+
+            
             
             
 
