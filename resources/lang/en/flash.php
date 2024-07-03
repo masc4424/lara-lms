@@ -10,6 +10,8 @@ return [
     'Assigned' => ':module Assigned',
     'Successfully' => ':module Successfully',
     'Done' => ':module Done',
+    'Copied' => ':module Copied',
+    'Moved' => ':module Moved',
 
     'AddedSuccessfully' => 'You have successfully added :title',
     'AddedOneOrMoreSuccessfully' => 'You have successfully added one or more :title',
