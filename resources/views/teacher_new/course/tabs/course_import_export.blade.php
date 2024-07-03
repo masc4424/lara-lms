@@ -86,7 +86,7 @@
 
         <div class="row mb-0">
           <div class="col mb-0">
-            <label for="emailBackdrop" class="form-label course-title">Select Terms</label>
+            <label for="emailBackdrop" class="form-label terms-title">Import from terms</label>
             <div class="form-group mb-2">
               <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Terms" data-url="{{route('course.settings_get_course_by_terms_id')}}" data-cur_course_id="{{$id}}">
                 <option value="">Select a Terms</option>
@@ -98,7 +98,7 @@
 
         <div class="row mb-0">
           <div class="col mb-0">
-            <label for="emailBackdrop" class="form-label course-title">Import from</label>
+            <label for="emailBackdrop" class="form-label course-title">Import to course</label>
             <div class="form-group mb-2">
               <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course"  data-url="{{route('course.get_section_course_id')}}">
                 <option value="">Select a course</option>

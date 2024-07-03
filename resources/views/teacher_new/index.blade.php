@@ -1,10 +1,9 @@
 @extends(view_teacher.'/layouts.master')
-@section('title', __('adminstaticword.Dashboard'))
-@section('body')
 @php
 use Carbon\Carbon;
 @endphp
 
+@section('body')
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -23,7 +22,14 @@ use Carbon\Carbon;
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
+<style type="text/css">
+  .your-class-height {
+  height: 423px;
+}
+.your-class-table-height {
+  height: 330px;
+}
+</style>
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems.<br><br>
@@ -37,6 +43,12 @@ use Carbon\Carbon;
 
 <div class="row">
   <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
+    <h5 class="card-header mb-3">
+       Welcome back {{Auth::User()['full_name']}}
+    </h5>
+
+
+
     <div class="row g-3">
       <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
@@ -75,19 +87,20 @@ use Carbon\Carbon;
     </div>
     <div class="row mt-2">
       <div class="col-12 col-xl-12 mb-4">
-
         <div class="card">
-              <h5 class="card-header">Your Classes</h5>
-              <div class="table-responsive text-nowrap">
+          @if(isset($today_class) && count($today_class) > 0)
+          <div class="your-class-height">
+              <h5 class="card-header">{{ __('adminstaticword.YourClasses') }}</h5>
+              <div class="table-responsive text-nowrap your-class-table-height">
                 <table class="table">
                   <thead>
                     <tr>
-                      <th>Title</th>
-                      <th>Status</th>
-                      <th>Time</th>
-                      <th>Section</th>
-                      <th>Location</th>
-                      <th>Action</th>
+                      <th>{{ __('adminstaticword.TITLE') }}</th>
+                      <th>{{ __('adminstaticword.STATUS') }}</th>
+                      <th>{{ __('adminstaticword.TIME') }}</th>
+                      <th>{{ __('adminstaticword.SECTION') }}</th>
+                      <th>{{ __('adminstaticword.Location') }}</th>
+                      <th>{{ __('adminstaticword.ACTION') }}</th>
                     </tr>
                   </thead>
                   <tbody class="table-border-bottom-0">
@@ -182,74 +195,63 @@ use Carbon\Carbon;
                     @endforeach
                     @else
                     <tr>
-                    <td colspan="5"><p style="text-align: center;">No classes scheduled today.</td></p>
+                    <td colspan="5"><p style="text-align: center;">No classes scheduled today.</p></td>
                     </tr>
                     @endif
-
-
-                    
-
-
                   </tbody>
                 </table>
               </div>
           </div>
+          @else
+            <div class="empty-your-class text-center your-class-height">
+              <div class="mt-4">
+                <img class="mt-2 mb-4" src="../../images/default/teacher_dashboard_class.png">
+              </div>
+              <div>
+                <p>No classes scheduled today</p>
+              </div>
+              <div>
+                <h6>Meanwhile, you can go and add study material for your students.</h6>
+              </div>
 
-      </div>
-
-
-      {{--<div class="col-md-6 col-xl-4">
-        @foreach($upcoming_task as $key=>$value)
-
-          <div class="card  mb-3">
-            <div class="card-body">
-              <h5 class="card-title">{{$value->name}}</h5>
-              <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
-
-              @if($value->start_time)
-
-                <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y');}}</p>
-
-              @else
-                <p>Due Date : </p>
-              @endif
-
-              <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
-
+              <div class="mb-1">
+                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-2 mb-4 waves-effect">
+                    Go to courses
+                </a>
+              </div>
+              
             </div>
-          </div>
-        @endforeach 
-      </div> --}}
-
-
+          @endif
+        </div>
+      </div>
     </div>
   </div>
 
 
-  <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
-    <!-- <a class="btn btn-primary waves-effect waves-light pull-right" href="javascript:void(0);" style="float: right">Today<i class="ti-xs ti ti-calendar me-1"></i></a> -->
-    <label><b>Upcoming Task</b></label>
+  <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
+    <label class="mb-2"><b>{{ __('adminstaticword.MyTasks') }} ({{count($upcoming_task)}})</b></label>
+    <a href="" class="float-end">View all</a> 
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
     @foreach($upcoming_task as $key=>$value)
     <div class="card mt-2">   <!--text-center -->
       <div class="card-body">
         <h5 class="card-title">{{$value->name}}</h5>
-        <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
+        <h6 class="card-subtitle text-muted mb-2">{{$value->title}}</h6>
         @if($value->start_time)
           <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y')}}</p>
         @else
           <p>Due Date : </p>
         @endif
-        <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
+        <a class="pull-right mt-2" href="javascript:void(0);" style="float: right;">{{ __('adminstaticword.Check') }} </a>
       </div>
     </div>
     @endforeach
     @else
-    <div class="card mt-2 text-center">
+    <div class="card mt-2 text-center my-task-wow-background">
         <div class="card-body">
-          <h5 class="card-title">No tasks lined up!</h5>
-          <p class="card-text">You're all free</p>
+          <h5 class="card-title">{{ __('adminstaticword.WOW') }}</h5>
+          <p class="card-text">{{ __('adminstaticword.nopendingtasks') }}</p>
         </div>
     </div>
     @endif
@@ -265,32 +267,34 @@ use Carbon\Carbon;
   <div class="card-header d-flex flex-wrap justify-content-between gap-3">
     <div class="card-title mb-0 me-1">
       <h5 class="mb-1">Ongoing Courses</h5>
-      <p class="text-muted mb-0">You have total {{count($upcoming_course)}} courses</p>
+    {{--  <p class="text-muted mb-0">You have total {{count($upcoming_course)}} courses</p> !--}}
     </div>
   </div>
   <div class="card-body">
     <div class="row gy-4 mb-4">
       @foreach($upcoming_course as $key=>$value)
-      <div class="col-sm-6 col-lg-4">
+      <div class="col-sm-6 col-lg-3">
         <div class="card p-2 h-100 shadow-none border">
-          <div class="rounded-2 text-center mb-3 h-px-250">
-            <a href="{{route('student.course.content',$value->id)}}">
+          <div class="rounded-2 text-center mb-3 h-px-180">
+            <a href="{{route('teacher.course.content',$value->id)}}">
               @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-              <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+              <img class="img-fluid h-100 w-100 rounded" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
               @else
              {{-- <img class="img-fluid h-100 w-100" src="{{ Avatar::create($value->title)->toBase64() }}" alt="{{$value->title}}"/>
 
               <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course_default_image/default_cover_image.png" alt="course default image">  !--}}
 
 
-              {!! default_course_image('img-fluid h-100 w-100') !!}
+              {!! default_course_image('img-fluid h-100 w-100 rounded') !!}
 
               @endif
             </a>
           </div>
           <div class="card-body p-3 pt-2">
-            <a href="{{route('student.course.content',$value->id)}}" class="h5">{{$value->title}}</a>
-            <p class="mt-2">{{$value->course_code}}</p>
+            <a href="{{route('teacher.course.content',$value->id)}}" class="h6">
+              {{ str_limit($value->title, 17, '...') }}
+            </a>
+            <p class="mt-2 h6 fs-tiny">{{$value->course_code}}</p>
           </div>
         </div>
       </div>

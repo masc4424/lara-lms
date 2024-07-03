@@ -1631,18 +1631,22 @@ class CourseController extends Controller
           try {
 
             
-            $import_course_section=null;
-            $course_section_section=null;
+            $from_course_section_id=$request->course_section_id ? $request->course_section_id : null;
+            $to_course_section_id=$request->section_id ? $request->section_id : null;
 
 
-            
+
             if($request->input('import_type')=='Import a course')
             {
-              $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$import_course_section.', '.$course_section_section.')');
+
+              $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$to_course_section_id.', '.$from_course_section_id.')');
             }
             else
             {
-              $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'", '.$course_section_section.', '.$import_course_section.')');
+
+            
+
+              $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'", '.$from_course_section_id.', '.$to_course_section_id.')');
             }
            
 
@@ -1675,49 +1679,17 @@ class CourseController extends Controller
 
   public function settings_get_course_by_terms_id(Request $request)
   {
-
-    // echo $request['university_program_id'].'---';
-    // echo $request['terms_id'].'---';
-    // echo $request['cur_course_id'];
-
       $result = '';
-
       $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$request['terms_id'],$request['cur_course_id']);
-
-
-     // dd($result);
-
-   /*   $sql = DB::table('adm_mst_university_program_course1 as upc');
-      $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
-      $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
-
-      $sql = $sql->Join('adm_tran_course_template_header as atcth', 'atcth.course_template_header_id', 'c.course_template_header_id');
-
-
-      $sql = $sql->where('upc.university_program_id', $request['university_program_id']);
-      $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
-      $result = $sql->get(); */
-
-     // $request['terms_id']
-
       return $result;
   }
 
   public function get_section_course_id_with_separation(Request $request)
   {
     $result = '';
-    $row=Course::find($request->course_id);
-    // if($row->contain_seperation == 'n')
-    // {
+    $row=Course::find($request->course_id);    
       $result = SectionModel::courseSection($request['course_id']);
-    // }
-    // else
-    // {
-    //   $result=array();
-    // }
 
-      
-    //return $result;
     if(!empty($result))
     {
       if($row->contain_seperation == 'n')

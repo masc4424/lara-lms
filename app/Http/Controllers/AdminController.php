@@ -159,6 +159,11 @@ class AdminController extends Controller
 
             ->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
+
+
+            ->skip(0)
+            ->take(3)
+            
             ->get();
 
 
