@@ -28,9 +28,15 @@ class UniversityProgramCourseModel extends Model
 		{
 			$template_header_id = Course::find($cur_course_id)->course_template_header_id; 
 			$result = $result->where('c.course_template_header_id', $template_header_id);
+			$result = $result->where('c.id','!=',$cur_course_id);
+		}
+		if($university_program_id)
+		{
+			$result = $result->where('adm_mst_university_program_course.university_program_id',$university_program_id);
 		}
 		
-		//$result = $result->where('adm_mst_university_program_course.university_program_id',$university_program_id)
+		
+		
 		$result = $result->where('c.term_id',$term_id)
 		->select('c.*')
 		->get();

@@ -1596,20 +1596,25 @@ class CourseController extends Controller
         DB::beginTransaction();
         try {
 
-          
-          $import_course_section=null;
-          $course_section_section=null;
+          //dd($request->input());
+          $from_course_section_id=$request->course_section_id ? $request->course_section_id : null;
+          $to_course_section_id=$request->section_id ? $request->section_id : null;
 
 
 
           if($request->input('import_type')=='Import a course')
           {
-            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$import_course_section.', '.$course_section_section.')');
+
+            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$to_course_section_id.', '.$from_course_section_id.')');
           }
           else
           {
-            $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'", '.$course_section_section.', '.$import_course_section.')');
+
+          
+
+            $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'", '.$from_course_section_id.', '.$to_course_section_id.')');
           }
+        
          
 
           DB::commit();
@@ -1674,17 +1679,50 @@ class CourseController extends Controller
   {
     $result = '';
     $row=Course::find($request->course_id);
-    if($row->contain_seperation == 'n')
-    {
+    // if($row->contain_seperation == 'n')
+    // {
       $result = SectionModel::courseSection($request['course_id']);
+    // }
+    // else
+    // {
+    //   $result=array();
+    // }
+
+      
+    //return $result;
+    if(!empty($result))
+    {
+      if($row->contain_seperation == 'n')
+      {
+        return \Response::json(
+          [
+            'status' => 'true',
+            'result'=>$result,
+            'contain_seperation'=> 'n'
+          ]
+        );
+      }
+      else
+      {
+        return \Response::json(
+          [
+            'status' => 'true',
+            'result'=>$result,
+            'contain_seperation'=> 'y'
+          ]
+        );
+      }
     }
     else
     {
-      $result=array();
+        return \Response::json(
+          [
+            'status' => 'error',
+            'result'=>$result,
+            'contain_seperation'=> 'y'
+          ]
+        );
     }
-
-      
-    return $result;
   }
 
   

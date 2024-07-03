@@ -10,6 +10,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
 use App\RoleModel;
 use App\ProgramModel;
+use App\SectionModel;
 use DB;
 use Auth;
 
@@ -83,6 +84,15 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
            $semester[]=$value->name; 
         }
 
+        // Section //
+        $section = [];
+        $section_result = SectionModel::getClientSection();
+
+        foreach($section_result as $key=>$value)
+        {
+           $section[]=$value->name; 
+        }
+
         /*$selects=[  //selects should have column_name and options
             ['columns_name'=>'D','options'=>$gender_arr],
             ['columns_name'=>'I','options'=>$status],
@@ -92,7 +102,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             ['columns_name'=>'D','options'=>$gender_arr],
             ['columns_name'=>'H','options'=>$program_arr],
             ['columns_name'=>'I','options'=>$terms_arr],
-            ['columns_name'=>'J','options'=>$semester]
+            ['columns_name'=>'J','options'=>$semester],
+            ['columns_name'=>'K','options'=>$section]
           
         ];
 
@@ -121,7 +132,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             'Date of birth',
             'Program',
             'Admission Term',
-            'Semester'
+            'Semester',
+            'Section'
         ];
     }
 
