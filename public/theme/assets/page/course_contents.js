@@ -323,9 +323,12 @@ $(document).on('click', '.form-open', function() {
         $('.modal[data-id="commonModal"]').modal('hide');
       } else {
         console.log(data);
+        // Set id attribute to the form
+        var formHtml = data.html;
+        var $form = $(formHtml).attr('id', 'validate-form');
         $('.modal[data-id="commonModal"] form').attr('action',data.action)
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-        $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+        $('.modal[data-id="commonModal"] .modal-body').html($form);
         $('.modal[data-id="commonModal"]').modal('show');
         if(data.type=='all') {
           $('.modal[data-id="commonModal"] .modal-footer').addClass('d-none');

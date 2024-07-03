@@ -83,13 +83,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
 
-      @if($segment == "elective")
-      <h6 class="card-header m-2">{{__('adminstaticword.elective')}} {{ __("adminstaticword.Course") }}</h6>
-      @else
-      <h6 class="card-header m-2">Core {{ __("adminstaticword.Course") }}</h6>
-      @endif
-
-       {{--<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+       {{-- <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
 
       @if(permissionCheck(['active_course_create']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open mt-2" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.Choose') }} {{ __('adminstaticword.Terms') }}">
