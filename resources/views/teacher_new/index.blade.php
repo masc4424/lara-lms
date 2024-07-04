@@ -229,8 +229,21 @@ use Carbon\Carbon;
 
 
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
-    <label class="mb-2"><b>{{ __('adminstaticword.MyTasks') }} ({{count($upcoming_task)}})</b></label>
-    <a href="" class="float-end">View all</a> 
+    <h5 class="card-header mb-3">{{ __('adminstaticword.MyTasks') }} 
+      @if(isset($upcoming_task) && count($upcoming_task) > 0)
+        ({{$upcoming_task_count}})
+      @endif
+
+    
+
+    @if(isset($upcoming_task) && count($upcoming_task) > 0)
+    <a href="" class="float-end link-info">View all</a> 
+    @endif
+
+    </h5>
+
+
+
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
     @foreach($upcoming_task as $key=>$value)
@@ -263,38 +276,34 @@ use Carbon\Carbon;
 <!-- Earning Reports Tabs-->
 
 @if(isset($upcoming_course) && count($upcoming_course)>0)
-<div class="card mb-4">
+<div class="mb-4">
   <div class="card-header d-flex flex-wrap justify-content-between gap-3">
-    <div class="card-title mb-0 me-1">
-      <h5 class="mb-1">Ongoing Courses</h5>
-    {{--  <p class="text-muted mb-0">You have total {{count($upcoming_course)}} courses</p> !--}}
+    <div class="card-title  mb-2 me-1">
+      <h5 class="mb-4 mt-3">Ongoing Courses</h5>
     </div>
   </div>
   <div class="card-body">
     <div class="row gy-4 mb-4">
       @foreach($upcoming_course as $key=>$value)
       <div class="col-sm-6 col-lg-3">
-        <div class="card p-2 h-100 shadow-none border">
+        <div class="card h-100 shadow">
           <div class="rounded-2 text-center mb-3 h-px-180">
             <a href="{{route('teacher.course.content',$value->id)}}">
               @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-              <img class="img-fluid h-100 w-100 rounded" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+              <img class="img-fluid h-100 w-100  rounded-top" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
               @else
-             {{-- <img class="img-fluid h-100 w-100" src="{{ Avatar::create($value->title)->toBase64() }}" alt="{{$value->title}}"/>
-
-              <img class="img-fluid h-100 w-100" src="{{AWS_PATH_SHOW}}/course_default_image/default_cover_image.png" alt="course default image">  !--}}
 
 
-              {!! default_course_image('img-fluid h-100 w-100 rounded') !!}
+              {!! default_course_image('img-fluid h-100 w-100 rounded-top rounded-0') !!}
 
               @endif
             </a>
           </div>
-          <div class="card-body p-3 pt-2">
-            <a href="{{route('teacher.course.content',$value->id)}}" class="h6">
-              {{ str_limit($value->title, 17, '...') }}
+          <div class="card-body p-3 pb-0 pt-2">
+            <a href="{{route('teacher.course.content',$value->id)}}" class="h6 mb-1"  style="width: 100%;display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
+              {{ str_limit($value->title, 170, '...') }}
             </a>
-            <p class="mt-2 h6 fs-tiny">{{$value->course_code}}</p>
+            <p class="h6 fs-tiny mb-4">{{$value->course_code}}</p>
           </div>
         </div>
       </div>
