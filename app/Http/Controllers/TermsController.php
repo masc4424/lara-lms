@@ -51,7 +51,7 @@ class TermsController extends Controller
 							if(permissionCheck(['terms_update','terms_delete','All Permission'])) {
 								$btn = '<div class="d-inline-block">
 													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-													<div class="dropdown-menu dropdown-menu-end m-0">';
+													<div class="dropdown-menu dropdown-menu-end m-0" style="position: fixed !important;">';
 													if(permissionCheck(['terms_update','All Permission'])){
 														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
 														$btn .= '<div class="dropdown-divider"></div>';

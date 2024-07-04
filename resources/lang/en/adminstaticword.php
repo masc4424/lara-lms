@@ -1388,7 +1388,7 @@ return [
     'MyTasks' => 'My Tasks',
     'WOW' => 'WOW!',
     'nopendingtasks' => 'No pending tasks.',
-
+    'assigned' => 'Assign',
     
 
 ];
