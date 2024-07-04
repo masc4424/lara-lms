@@ -70,6 +70,7 @@
                   <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
                   <td class="text-center" colspan="4"><b>Periods per week</b></td>
                   <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
+                  <td width="10%" class="text-center" rowspan="2"><b>Action</b></td>
                 </tr>
                 <tr>
                   <td class="text-center"><b>L</b></td>
@@ -101,6 +102,14 @@
                   @endphp
                   <td class="text-center">{{$course->l+$course->p+$course->t}}</td>
                   <td class="text-center">{{$course->course_credits}}</td>
+                  <td class="text-center">
+                      <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
+                          {!! csrf_field() !!}
+                        <small>
+                          <button type="submit" class="btn btn-label-danger m-1 waves-effect delete-button"><i class="ti ti-trash me-1"></i></button>
+                        </small>
+                      </form>
+                  </td>
                 </tr>
                 <?php $j++ ?>
                 @endforeach
