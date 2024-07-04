@@ -1,4 +1,5 @@
 @extends('admin/layouts.master')
+
 @section('title', __('adminstaticword.Semester').' - Admin')
 @section('body')
 <style>

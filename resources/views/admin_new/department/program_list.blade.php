@@ -1,4 +1,14 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Account Management</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('department.index')}}>Department</a>
+</li>
+@endsection
+{{-- @section('parent_title', 'Department')
+@section('parent_url', route('department.index')) --}}
 @section('title', __('adminstaticword.university_program'))
 @section('body')
 
