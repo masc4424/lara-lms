@@ -388,7 +388,7 @@ class StudentRegistrationController extends Controller
       }
       catch(Exception $e)
       {  
-      dd($e);      
+      //dd($e);      
         return null;
       }        
       } else {
