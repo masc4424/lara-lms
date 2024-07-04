@@ -1,4 +1,19 @@
 @extends(view_admin.'/layouts.master')
+{{-- @section('grandparent_title','Department')
+@section('grandparent_url', route('department.index'))
+@section('parent_title',__('adminstaticword.university_program'))
+@section('parent_url', route('universityprogram.index')) --}}
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Account Management</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('department.index')}}>Department</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('universityprogram.index')}}>{{__('adminstaticword.university_program')}}</a>
+</li>
+@endsection
 @section('title', __('adminstaticword.Courses'))
 @section('body')
 
@@ -34,7 +49,7 @@
          <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
            
           data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
-            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
+            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.assigned') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
           </a>
               
       </div>
@@ -70,6 +85,7 @@
                   <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
                   <td class="text-center" colspan="4"><b>Periods per week</b></td>
                   <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
+                  <td width="10%" class="text-center" rowspan="2"><b>Action</b></td>
                 </tr>
                 <tr>
                   <td class="text-center"><b>L</b></td>
@@ -101,6 +117,14 @@
                   @endphp
                   <td class="text-center">{{$course->l+$course->p+$course->t}}</td>
                   <td class="text-center">{{$course->course_credits}}</td>
+                  <td class="text-center">
+                      <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
+                          {!! csrf_field() !!}
+                        <small>
+                          <button type="submit" class="btn btn-label-danger m-1 waves-effect delete-button"><i class="ti ti-trash me-1"></i></button>
+                        </small>
+                      </form>
+                  </td>
                 </tr>
                 <?php $j++ ?>
                 @endforeach

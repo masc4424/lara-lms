@@ -26,6 +26,8 @@ use App\Setting;
 use App\AwardModel;
 use App\Models\UniversityProgramCourseModel;
 use App\ProgramModel;
+use Exception;
+use Illuminate\Support\Facades\Log;
 
 class UniversityProgramController extends Controller
 {
@@ -89,8 +91,8 @@ class UniversityProgramController extends Controller
                               }
 
 
-                              $btn.= '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Course').'">Edit Course</a>
-                              <div class="dropdown-divider"></div>';
+                              // $btn.= '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Course').'">Edit Course</a>
+                              // <div class="dropdown-divider"></div>';
 
                               $btn.= '<a href="'.route('department.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('department.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Course').'">View Course</a>
                               <div class="dropdown-divider"></div>';
@@ -664,14 +666,26 @@ class UniversityProgramController extends Controller
           //echo $data->mst_courses_id;dd();
           $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
 
-          $data->delete();
-          DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$course_data->name])]);
-      }   
-      catch(Exception $e) {   
-          DB::rollback(); 
-          return back();
-      }
+        
+            // Check if the course is active in the courses table
+            $activeCourse = Course::where('mst_courses_id', $course_data->mst_courses_id)->exists();
+
+            if ($activeCourse) {
+                throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course_data->name]));
+            }
+
+            $data->delete();
+            DB::commit();
+
+            return \Response::json([
+                'status' => 'true',
+                'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Course')]),
+                'success_details' => trans('flash.DeletedSuccessfully', ['title' => $course_data->name])
+            ]);
+        } catch (Exception $e) {
+            DB::rollback();
+            return \Response::json(['error' => $e->getMessage()]);
+        }
     }
   }
 
