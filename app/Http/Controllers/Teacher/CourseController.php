@@ -1631,8 +1631,8 @@ class CourseController extends Controller
           try {
 
             
-            $import_course_section=null;
-            $course_section_section=null;
+            $import_course_section='0';
+            $course_section_section='0';
 
 
             
