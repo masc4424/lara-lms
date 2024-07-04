@@ -40,12 +40,14 @@
       <h5 class="card-header">Poll Settings</h5>
     </div>
   </div>
+  @if($ccid)
   <div class="col-2">
     <a class="btn btn-outline-primary badge bg-label-primary float-end" href="{{route('teacher.course.view_content',[$cid,$ccid])}}">
       <i class="ti ti-sunglasses me-1"></i>
       Preview
     </a>
   </div>
+  @endif
 </div>
 
 <div class="col-md-12">
