@@ -740,7 +740,7 @@ class BulkImportContoller extends Controller
     {
 
       
-      $this->data['title'] = $slug;
+      $this->data['title'] = ucfirst($slug);
       $this->data['route_list'] = route('bulkimport.showimportdata',[$slug,$id]);
       $this->data['bulk_action_url'] = route('bulkimport.index');
       $this->data['bulk_import_header_id'] = $id;
