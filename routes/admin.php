@@ -1205,8 +1205,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /*//////////////////// Poll //////////////////////*/
         Route::prefix('poll')->group(function (){
             Route::any('/create/{cid?}/{sid?}', 'PollController@create')->name('poll.create');
-            Route::any('/update/{pid}/{cid?}/{sid?}', 'PollController@update')->name('poll.update');
-            Route::any('/settings/{pid}/{cid?}/{sid?}', 'PollController@settings')->name('poll.settings');
+            Route::any('/update/{pid}/{cid?}/{sid?}/{ccid?}', 'PollController@update')->name('poll.update');
+            Route::any('/settings/{pid}/{cid?}/{sid?}/{ccid?}', 'PollController@settings')->name('poll.settings');
             Route::post('/delete', 'PollController@delete')->name('poll.delete');
             Route::post('/delete-question', 'PollController@delete_question')->name('poll.delete_question');
             Route::post('/delete-question-option', 'PollController@delete_question_option')->name('poll.delete_question_option');

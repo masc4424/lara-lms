@@ -4,7 +4,7 @@
   <a href="javascript:void(0);">Curriculum</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Course</a>
+  <a href="{{route('course.index')}}">Active Course</a>
 </li>
 @endsection
 @section('title', $title)

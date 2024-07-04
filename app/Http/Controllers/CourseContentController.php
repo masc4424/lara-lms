@@ -172,7 +172,7 @@ class CourseContentController extends Controller
                           </form>';
                         } 
                         else if($content->code =='poll'){
-                          $edit_url = route("poll.update",[$content->media_content, $id, $course_structure_id]);
+                          $edit_url = route("poll.update",[$content->media_content, $id, $course_structure_id,$content->course_structure_content_session_id]);
                           $html .=  '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
                           <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
                           '.csrf_field().'
