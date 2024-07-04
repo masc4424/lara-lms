@@ -1,6 +1,13 @@
 @extends(view_admin.'/layouts.master')
-
-@section('title', __('adminstaticword.Student').' '.__('adminstaticword.Marksheet').' '.__('adminstaticword.Print'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Post-Examination</a>
+</li>
+@endsection
+@section('title', 'Result Process')
 @section('body')
 
 @if(Session::has('success'))

@@ -1,4 +1,12 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Report & Analytics</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Exam</a>
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 
