@@ -175,6 +175,14 @@ class CourseContentController extends Controller
             } else {
               $total_red_performance_percentage = 0;
             }
+            // Determine the data-color attribute based on the percentage
+            if ($total_red_performance_percentage <= 30) {
+              $data_color = 'danger'; // Red
+            } elseif ($total_red_performance_percentage <= 75) {
+                $data_color = 'warning'; // Yellow
+            } else {
+                $data_color = 'success'; // Green
+            }
             if($total_red_performance_percentage) {
               $html .= '<div class="card accordion-item border">
               <h2 class="accordion-header d-flex align-items-center">
@@ -196,7 +204,7 @@ class CourseContentController extends Controller
               <div class="align-items-center gap-2 user-progress w-px-100">
                 <h6 class="mb-0">'.round($total_red_performance_percentage).'% done</h6>
               </div>
-              <div class="chart-progress" data-color="secondary" data-series="'.round($total_red_performance_percentage).'"></div>
+              <div class="chart-progress" data-color="'.$data_color.'" data-series="'.round($total_red_performance_percentage).'"></div>
               </div>';      
 
             } else {
