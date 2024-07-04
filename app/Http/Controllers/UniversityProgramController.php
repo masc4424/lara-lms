@@ -177,6 +177,11 @@ class UniversityProgramController extends Controller
       }        
     } else {
       $this->data['department_id'] = $department_id;
+      $this->data['department_name'] = NULL;
+      if(AcademicStructModel::where(['academic_type_id' => 2, 'academic_struct_id' => $department_id, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->exists())
+      {
+        $this->data['department_name'] = AcademicStructModel::where(['academic_type_id' => 2, 'academic_struct_id' => $department_id, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->first(['name as department_name'])->department_name;
+      }
       return view(view_admin.'.department.program_list', $this->data);
     }
   }
