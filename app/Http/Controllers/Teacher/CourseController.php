@@ -1631,9 +1631,11 @@ class CourseController extends Controller
           try {
 
             
-            $from_course_section_id=$request->course_section_id ? $request->course_section_id : null;
-            $to_course_section_id=$request->section_id ? $request->section_id : null;
+            $from_course_section_id=$request->course_section_id ? $request->course_section_id : '0';
+            $to_course_section_id=$request->section_id ? $request->section_id : '0';
 
+            $import_course_section='0';
+            $course_section_section='0';
 
 
             if($request->input('import_type')=='Import a course')
