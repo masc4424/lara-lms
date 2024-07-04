@@ -265,6 +265,9 @@ $(function () {
       },
       rpin_code: {
         number: true
+      },
+      identification_number:{
+        required: true
       }
     },
     messages: {
@@ -323,6 +326,9 @@ $(function () {
       rpin_code: {
         number: "Pincode should allow only number"
       },
+      identification_number:{
+        required: "Please enter Student Identification Number"
+      }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -335,10 +341,6 @@ $(function () {
     unhighlight: function (element, errorClass, validClass) {
       $(element).removeClass('is-invalid');
     }
-  });
-  
-  $('#validation-form-1 input, #validation-form-1 select').each(function() {
-    $(this).valid();
   });
 
   $('#validation-form-2').validate({

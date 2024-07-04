@@ -187,58 +187,6 @@ use Carbon\Carbon;
     </div>
     <div class="card mb-2">
       <div class="card-datatable table-responsive">
-
-        {{-- 
-        <table class="datatables-ajax table">
-          <thead>
-            <tr>
-              <th>{{ __('adminstaticword.Announcement') }}</th>
-              <th>{{ __('adminstaticword.CreatedBy') }}</th>
-              <th>Program</th>
-              <th>Course</th>
-              <th>{{ __('adminstaticword.Status') }}</th>
-             
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Min Attendance Policy</td>
-              <td>
-                <div>You</div>
-                <small class="text-muted">Publish on 17-Jul-2023</small>
-              </td>
-              <td>All</td>
-              <td>All</td>
-              <td><span class="badge  bg-label-success">Active</span></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Min Attendance Policy</td>
-              <td>
-                <div>You</div>
-                <small class="text-muted">Publish on 17-Jul-2023</small>
-              </td>
-              <td>Class 6 +1 more</td>
-              <td>All</td>
-              <td><span class="badge  bg-label-success">Active</span></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Min Attendance Policy</td>
-              <td>
-                <div>You</div>
-                <small class="text-muted">Publish on 17-Jul-2023</small>
-              </td>
-              <td>Class 6</td>
-              <td>Class 6 Math</td>
-              <td><span class="badge  bg-label-warning">Upcoming</span></td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
-        !--}}
-
-
         <table class="datatables-ajax table">
           <thead>
             <tr>
@@ -622,7 +570,4 @@ use Carbon\Carbon;
     }   
   });
 </script>
-
-
-<script src='{{asset(theme."assets/page/announcements.js")}}'></script>
 @endsection

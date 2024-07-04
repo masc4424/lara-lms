@@ -336,5 +336,24 @@ var page = "{{ $title }}",
     isStudent = "{{ $is_student }}",
     requiredRole = "{{ $required_role }}";
 </script>
+
+<script type="text/javascript">
+  $(document).ready(function(){
+    $('#validation-form-1').on('submit', function(e) {
+      e.preventDefault();
+      var form = $(this);
+      $.ajax({
+        type: form.attr('method'),
+        url: form.attr('action'),
+        data: form.serialize(),
+        success: function(response) {
+          window.location.href = "{{ $route_list }}";
+        },
+        error: function(response) {
+        }
+      });
+    });
+  });
+</script>
 <script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
 @endsection

@@ -350,6 +350,8 @@ $new_array = explode(',',$value->instructors);
                 
                 </div>
               </div>
+              @elseif(count($new_array) == 1)
+              <div class="h-px-50"><small class="mt-2 mb-1">By - {{ str_limit($new_array[0], 15, '...') }} </small></div>
               @else
               <div class="h-px-50"></div>
               @endif
