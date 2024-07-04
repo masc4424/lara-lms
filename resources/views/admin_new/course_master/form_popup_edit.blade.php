@@ -62,7 +62,7 @@
         <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
         @if(isset($academic_structure) && !empty($academic_structure))
           @foreach($academic_structure as $strc)
-          <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+          <option value="{{$strc->academic_struct_id}}" {{(isset($per_info) && ($strc->academic_struct_id==$per_info->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
           @endforeach
         @endif
       </select>

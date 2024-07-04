@@ -337,10 +337,6 @@ class CourseMasterController extends Controller
 
       }
       
-      if($this->data['academic_structure_group'])
-      {
-        $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['per_info']->academic_group_id);
-      }
       $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
