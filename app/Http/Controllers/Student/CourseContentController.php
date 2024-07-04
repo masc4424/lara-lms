@@ -28,6 +28,14 @@ class CourseContentController extends Controller
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
     if ($request->ajax()) {
       $course = Course::find($id);
+      $section_id = NULL;
+      if($course->contain_seperation == 'n')
+      {
+        if(DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
+        {
+          $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
+        }
+      }
       $course_template_id = $request->input('template_id');
       $course_structure_id = $request->input('struct_id');
 
@@ -151,6 +159,9 @@ class CourseContentController extends Controller
         ->where('course_id', '=' ,$course->id)
         ->where('parent_course_structure_id', '=' , $course_structure_id)
         ->where('adm_tran_course_structure.is_active', '=' , 'y');
+        if($section_id) {
+          $structures = $structures->where('section_id', '=' , $section_id);
+        }
         if($structures->count() == 0) {
           $html = '<h6 class="text-center">No data found</h6>';
         } else {
