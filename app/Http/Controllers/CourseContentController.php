@@ -28,6 +28,8 @@ class CourseContentController extends Controller
   {
     
     if ($request->ajax()) {
+
+
       $course = Course::find($id);
       $course_template_id = $request->input('template_id');
       $course_structure_id = $request->input('struct_id');
