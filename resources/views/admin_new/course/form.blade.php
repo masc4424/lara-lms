@@ -1,7 +1,15 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Curriculum</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Course</a>
+</li>
+@endsection
 @section('title', $title)
-@section('parent_url', route('course.index'))
-@section('parent_title', __('adminstaticword.Course'))
+{{-- @section('parent_url', route('course.index'))
+@section('parent_title', __('adminstaticword.Course')) --}}
 @section('body')
 
 @if(Session::has('success'))
