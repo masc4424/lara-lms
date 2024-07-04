@@ -3,12 +3,7 @@
 <li class="breadcrumb-item">
   <a href="javascript:void(0);">Batch</a>
 </li>
-{{-- <li class="breadcrumb-item">
-  <a href={{route('department.index')}}>Department</a>
-</li> --}}
-{{-- <li class="breadcrumb-item">
-  <a href={{route('universityprogram.index')}}>{{__('adminstaticword.university_program')}}</a>
-</li> --}}
+
 @endsection
 @section('title', __('adminstaticword.Semester'))
 @section('body')
