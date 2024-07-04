@@ -383,7 +383,7 @@ class AdminController extends Controller
         {
             $this->data['student'] = count(User::getStudent(Auth::User()->client_id));
             $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id));
-            $this->data['admin'] = count(User::getUser(Auth::User()->client_id));
+            $this->data['admin'] = count(User::getStaff(Auth::User()->client_id,Auth::User()->access_to_academic_struct_id));
             // $this->data['active_programmes'] = count(ProgramModel::getClientProgram());
             $this->data['active_programmes'] = count(UniversityProgramModel::getClientProgram());
             $this->data['active_courses'] = count(Course::getClientCourse());
