@@ -73,8 +73,6 @@ use Carbon\Carbon;
             <a href="{{route('student.course.index')}}">
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
-                  <!-- <h5 class="mb-2 mb-3">{{ $user_details->program_name }}</h4>
-                  <p class="mb-0 fw-medium text-body">{{ $user_details->semester_name }}</p> -->
                   <h4 class="mb-2">{{$acive_course_count}}</h4>
                   <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Courses') }} </p>
                 </div>
