@@ -1630,16 +1630,14 @@ class CourseController extends Controller
           DB::beginTransaction();
           try {
 
-            
-            $from_course_section_id=$request->course_section_id ? $request->course_section_id : '0';
-            $to_course_section_id=$request->section_id ? $request->section_id : '0';
-
-            $import_course_section='0';
-            $course_section_section='0';
+            $to_course_section_id=$request->course_section_id ? $request->course_section_id : '0';
+            $from_course_section_id=$request->section_id ? $request->section_id : '0';
 
 
             if($request->input('import_type')=='Import a course')
             {
+
+
 
               $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$to_course_section_id.', '.$from_course_section_id.')');
             }
@@ -1650,7 +1648,7 @@ class CourseController extends Controller
 
               $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'", '.$from_course_section_id.', '.$to_course_section_id.')');
             }
-           
+                   
 
             DB::commit();
             
