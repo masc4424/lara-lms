@@ -90,9 +90,7 @@
               <a href="" class="btn btn-label-primary waves-effect">
               {{ __('adminstaticword.Reset') }}
               </a>
-              <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
-                <i class="ti ti-eye me-1"></i>Search
-              </button>              
+                          
             </div>
 
 
