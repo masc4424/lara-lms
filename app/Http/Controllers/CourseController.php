@@ -1163,10 +1163,16 @@ class CourseController extends Controller
     if ($request->ajax()) {
       if($request->assigned=='true')
       {
+
+
         $students = DB::table('adm_tran_course_student as cs')
+                      ->join('courses as c','c.id','cs.course_id')
                       ->join('users as u','u.id','cs.user_id')
                       ->Join('adm_mst_section as s','s.section_id','cs.section_id')
-                      ->leftJoin('adm_tran_program_student as ps','ps.user_id','cs.user_id')
+                      ->leftJoin('adm_tran_program_student as ps',function($join){
+                        $join->on('ps.user_id','cs.user_id')
+                        ->on('c.term_id','ps.term_id');
+                        })
 
                       ->where('cs.client_id', Auth::User()->client_id)
                       ->where('cs.course_id', $id)
@@ -1567,6 +1573,7 @@ class CourseController extends Controller
 
     $this->data['sections_list'] = SectionModel::courseSection($id);
 
+
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     //$this->data['programs'] = ProgramModel::getClientProgram();
 
@@ -1654,7 +1661,21 @@ class CourseController extends Controller
 
       $result = '';
 
-      $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$request['terms_id'],$request['cur_course_id']);
+      $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
+
+      $terms_id = $request->terms_id ? $request->terms_id : $lest_term_id;
+
+      if(Auth::user()->user_type == 't')
+      {
+        $select_teacher_id = Auth::user()->id; 
+      }
+      else
+      {
+        $select_teacher_id = null;
+      }
+
+
+      $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$terms_id,$request['cur_course_id'],$select_teacher_id);
 
 
      // dd($result);
@@ -1679,17 +1700,21 @@ class CourseController extends Controller
   {
     $result = '';
     $row=Course::find($request->course_id);
-    // if($row->contain_seperation == 'n')
-    // {
-      $result = SectionModel::courseSection($request['course_id']);
-    // }
-    // else
-    // {
-    //   $result=array();
-    // }
 
-      
-    //return $result;
+
+    if(Auth::user()->user_type == 't')
+    {
+      $select_teacher_id = Auth::user()->id; 
+    }
+    else
+    {
+      $select_teacher_id = null;
+    }
+
+    
+    $result = SectionModel::courseSection($request['course_id'],$select_teacher_id);
+   
+
     if(!empty($result))
     {
       if($row->contain_seperation == 'n')

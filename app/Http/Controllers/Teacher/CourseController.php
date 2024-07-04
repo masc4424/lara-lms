@@ -1599,7 +1599,7 @@ class CourseController extends Controller
       $cor = Course::find($id);     
       $this->data['row'] = $cor;
 
-      $this->data['sections_list'] = SectionModel::courseSection($id);
+      $this->data['sections_list'] = SectionModel::courseSection($id,Auth::user()->id);
 
       $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
       //$this->data['programs'] = ProgramModel::getClientProgram();
