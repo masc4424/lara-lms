@@ -1,6 +1,14 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('exam_setup'))
-@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+	<a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+	<a href={{route('exam_setup')}}>{{'Online ' . __('adminstaticword.Examination') . ' ' . __('adminstaticword.Centre')}}</a>
+</li>
+@endsection
+{{-- @section('parent_url', route('exam_setup'))
+@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center')) --}}
 @section('title', __('adminstaticword.New').' '. __('adminstaticword.Examination'))
 @section('stylesheets')
 <style>

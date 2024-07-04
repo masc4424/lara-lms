@@ -1,6 +1,17 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('venue.index'))
-@section('parent_title', __('adminstaticword.Venue'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Pre-Examination</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('venue.index')}}>{{__('adminstaticword.Venue')}}</a>
+</li>
+@endsection
+{{-- @section('parent_url', route('venue.index'))
+@section('parent_title', __('adminstaticword.Venue')) --}}
 @section('title', $title)
 @section('stylesheets')
 <style>
