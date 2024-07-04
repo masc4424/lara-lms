@@ -580,10 +580,27 @@ class CourseContentController extends Controller
   {
     $id = $request->id;
     $course_structure_id = !empty($request->course_structure_id) ? $request->course_structure_id : 0;
+    $section_id = !empty($request->section_id) ? $request->section_id : NULL;
     $course = Course::find($id);
+    if(!$section_id && $course->contain_seperation == 'n')
+    {
+      $section_lists = SectionModel::courseSection($id,Auth::user()->id);
+      if(count($section_lists)>0)
+      {
+        $optionHtml = '<option value="">'.__('adminstaticword.Select').' '.__('adminstaticword.Section').'</option>';
+        foreach($section_lists as $section)
+        {
+          $optionHtml .= '<option value="'.$section->section_id.'">'.$section->name.'</option>';
+        }
+        return \Response::json(['html'=>$optionHtml,'structure_hierarchy'=>false]);
+      }
+    }
     $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
-                                        ->where('course_id', '=' ,$id)
-                                        ->get(
+                                        ->where('course_id', '=' ,$id);
+                                        if($section_id) {
+                                          $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
+                                        }
+                                        $structures = $structures->get(
                                               [
                                                 'adm_tran_course_structure.course_structure_id',
                                                 'adm_tran_course_structure.course_template_id',
@@ -611,7 +628,7 @@ class CourseContentController extends Controller
 
     $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy_copy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
 
-    return \Response::json(['html'=>$structure_hierarchy]);
+    return \Response::json(['html'=>$structure_hierarchy,'structure_hierarchy'=>true]);
   }
 
   public function copy_content(Request $request)

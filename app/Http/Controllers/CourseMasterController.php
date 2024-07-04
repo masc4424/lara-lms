@@ -67,6 +67,7 @@ use App\Course;
 use App\MstCourse;
 use App\CourseTypeModel;
 use App\AwardModel;
+use Exception;
 
 
 class CourseMasterController extends Controller
@@ -81,7 +82,9 @@ class CourseMasterController extends Controller
     if ($request->ajax()) {
       try {
         sleep(1);
-        $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id);
+        // $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id);
+        $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
+                            ->where('adm_mst_courses.is_deleted', '!=', 'y');;
         if($request->name)
         {
           $courses =$courses->where('title','like','%'.$request->name.'%');
@@ -159,12 +162,16 @@ class CourseMasterController extends Controller
     if(!permissionCheck(['course_master_create','All Permission'])) {
       return response()->json(['error' => trans('flash.NoPermission')]);
     }
+
+    // Add the line to fetch academic structure data
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
     if($request->isMethod('post')) {
       $rule  =  array(
         'title' => 'required',
         'course_code'=>'required',
         //'slug' => 'required|unique:courses,slug',
-        'academic_group_id' => 'required',
+        // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
         'course_template_header_id' => 'required',
       );
@@ -248,12 +255,16 @@ class CourseMasterController extends Controller
     if(!permissionCheck(['course_master_update','All Permission'])) {
       return response()->json(['error' => trans('flash.NoPermission')]);
     }
+
+    // Add the line to fetch academic structure data
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
     if($request->isMethod('post')) {
       $MstCourse = MstCourse::find($id);
       $rule  =  array(
         'title' => 'required',
         //'slug' => 'required|unique:courses,slug',
-        'academic_group_id' => 'required',
+        // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
         'course_template_header_id' => 'required',
       );
@@ -473,26 +484,43 @@ class CourseMasterController extends Controller
    * @param  \App\course  $course
    * @return \Illuminate\Http\Response
    */
+  
   public function destroy($id)
   {
-    if(!permissionCheck(['course_master_delete','All Permission'])) {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
-    $order = Order::where('course_id', $id)->get();
-    if($id)
-    {
-      $course = MstCourse::find($id);
-      $value = MstCourse::where('mst_courses_id',$id)->delete();
-      // Wishlist::where('course_id', $id)->delete();
-      // Cart::where('course_id', $id)->delete();
-      // ReviewRating::where('course_id', $id)->delete();
-      return back()->with('delete',trans('flash.DeletedSuccessfully'));
-    }
-    else{
-      return back()->with('delete',trans('flash.CannotDelete') );
-    }
-    return back()->with('delete','You cannot delete course');
-  } 
+      if (!permissionCheck(['course_master_delete', 'All Permission'])) {
+          return response()->json(['error' => trans('flash.NoPermission')]);
+      }
+
+      DB::beginTransaction();
+      try {
+          $course = MstCourse::findOrFail($id);
+
+          if (!$course) {
+              throw new Exception(trans('flash.CannotDelete'));
+          }
+
+          // Check if the course is active in the courses table
+          $activeCourse = Course::where('mst_courses_id', $course->mst_courses_id)->exists();
+
+          if ($activeCourse) {
+              throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course->title]));
+          }
+
+          // Update is_deleted flag (if necessary)
+          $course->is_deleted = 'y';
+          $course->save();
+
+          DB::commit();
+
+          return response()->json([
+              'success' => trans('flash.DeletedSuccessfully', ['title' => $course->title])
+          ]);
+      } catch (Exception $e) {
+          DB::rollback();
+          return response()->json(['error' => $e->getMessage()]);
+      }
+  }
+
 
   public function autoStudentCourseAssign($module = null, $id = null, $id2 = null, $id3 = null){ 
     $param['id'] = $id;

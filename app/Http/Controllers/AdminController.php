@@ -399,19 +399,22 @@ class AdminController extends Controller
         while($start_date != $end_date)
         {
             $categories[] = Carbon::createFromFormat('Y-m-d',$start_date)->format('d/m');
-            $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->where('sa.client_id')->count();
+            $series[] = RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
+                                    ->where('adm_tran_routine.date',$start_date)
+                                    ->where('sa.attendence_type','1')
+                                    ->where('sa.client_id',Auth::User()->client_id)->count();
             $start_date = Carbon::createFromFormat('Y-m-d', $start_date)->addDays(1)->format('Y-m-d');
         }
-        $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->where('sa.client_id')->count();
+        $series[] = RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
+                                ->where('adm_tran_routine.date',$start_date)
+                                ->where('sa.attendence_type','1')
+                                ->where('sa.client_id', Auth::User()->client_id)->count();
         $categories[] = Carbon::createFromFormat('Y-m-d',$end_date)->format('d/m');
 
         $this->data['lineChart'] = array(
             'series' => $series,
             'categories' => $categories
         );
-        //dd($this->data['lineChart']);
         return response()->json($this->data);
     }
 

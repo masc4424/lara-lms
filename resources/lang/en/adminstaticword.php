@@ -1214,6 +1214,7 @@ return [
     'course_student' => 'Student Assign to New Course',
     'roll_no' => 'Roll No.',
 
+    'class_joining_link' => 'Class joining link',
     'nofile' => 'No File Uploaded',
     'Basci' => 'Basic',
     'BasicInformation' => 'Basic Information',
