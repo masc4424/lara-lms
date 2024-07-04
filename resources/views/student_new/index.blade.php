@@ -88,7 +88,7 @@ use Carbon\Carbon;
       </div> 
     </div>
     <div class="row mt-2">
-      <div class="col-12 col-xl-12 mb-4">
+      <div class="col-12 col-xl-12 mb-3">
 
         <div class="card">
 
@@ -218,39 +218,23 @@ use Carbon\Carbon;
         </div>
 
       </div>
-
-      
-
-      {{--<div class="col-md-6 col-xl-4">
-        @foreach($upcoming_task as $key=>$value)
-
-          <div class="card  mb-3">
-            <div class="card-body">
-              <h5 class="card-title">{{$value->name}}</h5>
-              <h6 class="card-subtitle text-muted">{{$value->title}}</h6>
-
-              @if($value->start_time)
-
-                <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y');}}</p>
-
-              @else
-                <p>Due Date : </p>
-              @endif
-
-              <a class="pull-right" href="javascript:void(0);" style="float: right;margin-top: 10px;">Check </a>
-
-            </div>
-          </div>
-        @endforeach 
-      </div> --}}
-
     </div>
   </div>
   
   
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
-    <label class="mb-2"><b>{{ __('adminstaticword.MyTasks') }} ({{count($upcoming_task)}})</b></label>
-    <a href="" class="float-end">View all</a> 
+    <h5 class="card-header mb-3">{{ __('adminstaticword.MyTasks') }} 
+      @if(isset($upcoming_task) && count($upcoming_task) > 0)
+    ({{$upcoming_task_count}})
+
+    @endif
+
+    @if(isset($upcoming_task) && count($upcoming_task) > 0)
+    <a href="" class="float-end link-info">View all</a>
+    @endif
+  </h5>
+
+    
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
     @foreach($upcoming_task as $key=>$value)
@@ -281,40 +265,39 @@ use Carbon\Carbon;
 </div>
 
 @if(isset($upcoming_course) && count($upcoming_course)>0)
-<div class="card mb-4">
+<div class="mb-4">
   <div class="card-header d-flex flex-wrap justify-content-between gap-3">
-    <div class="card-title mb-0 me-1">
-      <h5 class="mb-1">{{ __('adminstaticword.My') }} {{ __('adminstaticword.Courses') }}</h5>
-     {{-- <p class="text-muted mb-0">{{ __('adminstaticword.Youhavetotal') }} {{count($upcoming_course)}} {{ __('adminstaticword.courses') }}</p> !--}}
+    <div class="card-title mb-2 me-1">
+      <h5 class="mb-4 mt-3">{{ __('adminstaticword.My') }} {{ __('adminstaticword.Courses') }}</h5>
     </div>
   </div>
   <div class="card-body">
     <div class="row gy-4 mb-4">
       @foreach($upcoming_course as $key=>$value)
       <div class="col-sm-6 col-lg-3">
-        <div class="card p-2 h-100 shadow-none border">
+        <div class="card h-100 shadow">
           <div class="rounded-2 text-center mb-3 h-px-180">
             <div class="image-wrapper">
               <a href="{{route('student.course.content',$value->id)}}">
                 @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-                <img class="img-fluid h-100 w-100 rounded " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+                <img class="img-fluid h-100 w-100  rounded-top " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
                 @else
                
 
-                {!! default_course_image('img-fluid h-100 w-100 rounded') !!}
+                {!! default_course_image('img-fluid h-100 w-100 rounded-top rounded-0') !!}
 
                 @endif
               </a>
             </div>
           </div>
-          <div class="card-body p-3 pt-2">
-            <a href="{{route('student.course.content',$value->id)}}" class="h6">
+          <div class="card-body p-3 pb-0 pt-2">
+            <a href="{{route('student.course.content',$value->id)}}" class="h6 mb-1" style="width: 100%;display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
 
-              {{ str_limit($value->title, 17, '...') }}
+              {{ str_limit($value->title, 170, '...') }}
 
 
             </a>
-            <p class="mt-2 h6 fs-tiny">{{$value->course_code}}</p>
+            <p class="h6 fs-tiny mb-0">{{$value->course_code}}</p>
 
             @php
             $new_array = array();
@@ -326,9 +309,9 @@ $new_array = explode(',',$value->instructors);
 
 
               @if(count($new_array) > 1)
-              <div class="h-px-50">
+              <div class="h-px-25">
                 <div class="dropdown h-25">
-                <small class="mt-2 mb-1">By - {{ str_limit($new_array[0], 10, '...') }} </small>
+                <small class="mb-1">By - {{ str_limit($new_array[0], 16, '..') }} </small>
                
                 <small type="button" class="text-primary" 
                                   id="dropdownLabelOne"
@@ -351,18 +334,13 @@ $new_array = explode(',',$value->instructors);
                 </div>
               </div>
               @elseif(count($new_array) == 1)
-              <div class="h-px-50"><small class="mt-2 mb-1">By - {{ str_limit($new_array[0], 15, '...') }} </small></div>
+              <div class="h-px-25"><small class="mb-1">By - {{ str_limit($new_array[0], 15, '...') }} </small></div>
               @else
-              <div class="h-px-50"></div>
+              <div class="h-px-25"></div>
               @endif
-             
 
 
-
-          
-
-
-            <div class="container-progress-bar"> 
+            <div class="container-progress-bar mb-3 mt-3"> 
 
             @php
             $per = round($value->total_red_performance_percentage);
@@ -393,7 +371,7 @@ $new_array = explode(',',$value->instructors);
             @endphp
             <p class="mb-1 float-end">{{round($value->total_red_performance_percentage)}}% </p>
             <div class="clearfix"></div>
-            <div class="progress mb-4" style="height: 8px">
+            <div class="progress mb-1" style="height: 8px">
               <div style="width: {{$per}}%;" 
                 class="{{$progress_bar_class}} w-{{$per}}"
                 role="progressbar"
@@ -418,8 +396,5 @@ $new_array = explode(',',$value->instructors);
 
 @section('scripts')
 <script>
-
-
-
 </script>
 @endsection
