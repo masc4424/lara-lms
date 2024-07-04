@@ -2,7 +2,7 @@
 @php
 use Carbon\Carbon;
 @endphp
-
+@section('d_title', __('adminstaticword.Dashboard'))
 @section('body')
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -128,13 +128,13 @@ use Carbon\Carbon;
 
                       @elseif(($current_time < $start_time))
 
-                      <td><span class="badge bg-label-warning me-1">No Started</span></td>
+                      <td><span class="badge bg-label-warning me-1">Not Yet Started</span></td>
                       @else
                       <td><span class="badge bg-label-info me-1">--</span></td>
 
 
                       @endif
-                      <td>{{date("H:i A", strtotime($value->start_time))}} </td>
+                      <td>{{date("h:i A", strtotime($value->start_time))}} </td>
                       
                       <td>
                         <div>{{$value->se_name}}</div>
@@ -177,9 +177,9 @@ use Carbon\Carbon;
 
                       <td>
                         @if($value->routine_type == 'off')
-                         <a class="btn btn-secondary waves-effect waves-light " href="javascript::void(0)" style="float: right">Mark Attendance</a>
+                         <a class="btn btn-secondary btn-sm waves-effect waves-light " href="javascript::void(0)" style="float: right">Mark Attendance</a>
                          @else
-                         <a class="btn btn-primary waves-effect waves-light disabled" href="javascript::void(0)" style="float: right">Join here</a>
+                         <a class="btn btn-primary btn-sm waves-effect waves-light disabled" href="javascript::void(0)" style="float: right">Join here</a>
 
                          @endif
                       </td>

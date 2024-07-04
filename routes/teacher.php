@@ -290,8 +290,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	/*//////////////////// Poll //////////////////////*/
 	Route::prefix('poll')->group(function (){
 			Route::any('/create/{cid?}/{sid?}', 'PollController@create')->name('teacher.poll.create');
-			Route::any('/update/{pid}/{cid?}/{sid?}', 'PollController@update')->name('teacher.poll.update');
-			Route::any('/settings/{pid}/{cid?}/{sid?}', 'PollController@settings')->name('teacher.poll.settings');
+			Route::any('/update/{pid}/{cid?}/{sid?}/{ccid?}', 'PollController@update')->name('teacher.poll.update');
+			Route::any('/settings/{pid}/{cid?}/{sid?}/{ccid?}', 'PollController@settings')->name('teacher.poll.settings');
 			Route::post('/delete', 'PollController@delete')->name('teacher.poll.delete');
 			Route::post('/delete-question', 'PollController@delete_question')->name('teacher.poll.delete_question');
 			Route::post('/delete-question-option', 'PollController@delete_question_option')->name('teacher.poll.delete_question_option');
