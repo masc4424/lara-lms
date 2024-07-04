@@ -1381,6 +1381,7 @@ return [
     'promoted_to' => 'Promoted To',
     'promoted_from' => 'Promoted From',
     'student_enrolment' => 'Student Enrolment',
+    'course_enrolment' => 'Course Enrolment',
     's' => '(s)',
     'ShowFilesstudent_register' => 'Student Register',
     'allocated' => 'Allocated',
