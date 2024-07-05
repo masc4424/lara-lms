@@ -14,6 +14,8 @@ use Illuminate\Http\Request;
 
 use App\Course;
 use App\AnnouncementModel;
+use App\ProgramModel;
+use App\Terms;
 
 
 class AnnouncementsContoller extends Controller
@@ -107,9 +109,12 @@ class AnnouncementsContoller extends Controller
     $query->whereNull('adm_tran_announcements.course_id')
         ->orWhereNotNull('t3.course_id');
     })
-    ->where(function ($query) {
-    $query->whereNull('adm_tran_announcements.section_id')
-        ->orWhereNotNull('t4.section_id');
+    ->where(function ($query) use ($request) {
+        if ($request->course_id) {
+            $query->where('adm_tran_announcements.course_id', $request->course_id);
+        }
+        $query->whereNull('adm_tran_announcements.section_id')
+              ->orWhereNotNull('t4.section_id');
     })
     ->groupBy('adm_tran_announcements.announcements_id')
     ->select(['adm_tran_announcements.announcements_id', 'adm_tran_announcements.course_id', 'adm_tran_announcements.name as title', 'adm_tran_announcements.description', 'adm_tran_announcements.is_active', 's.name as section_name','adm_tran_announcements.publish_on','adm_tran_announcements.expires_on','cour.title as course_title'])
@@ -143,6 +148,7 @@ class AnnouncementsContoller extends Controller
       
       $this->data['title'] = __('adminstaticword.Announcements');
 
+      $this->data['courses'] = Course::getClientCourse();
 
       return view(view_student.'.announcements.index',$this->data);
     }
