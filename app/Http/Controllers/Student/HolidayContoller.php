@@ -10,6 +10,7 @@ use Redirect;
 use DB;
 use Validator;
 use Session;
+use DataTables;
 
 
 
@@ -34,7 +35,7 @@ class HolidayContoller extends Controller
         ->where('ca.client_id', Auth::User()->client_id);
 
         if(isset($request->holiday_name) && !empty($request->holiday_name)) {
-          $pages->where('ca.name', 'like', $request->holiday_name.'%');
+          $pages->where('ca.name', 'like', '%'.$request->holiday_name.'%');
         }
                      
 
@@ -48,7 +49,17 @@ class HolidayContoller extends Controller
                
                 return $btn;
             })
-            ->rawColumns(['action'])
+            ->addColumn('start_day', function($row){
+                    $schedule = date('d-m-Y', strtotime($row->start_day));                    
+
+                    return $schedule;
+                })
+            ->addColumn('end_day', function($row){
+                    $schedule = date('d-m-Y', strtotime($row->end_day));                    
+
+                    return $schedule;
+                })
+            ->rawColumns(['action','start_day','end_day'])
             ->make(true);
       } 
       else {
