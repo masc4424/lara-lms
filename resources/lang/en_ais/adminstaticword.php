@@ -1170,6 +1170,7 @@ return [
     'Searchbycontent' => 'Search by content',
     'HalfYearlyExamination' => 'Half Yearly Examination',
 
+    'class_joining_link' => 'Class joining link',
     'Basci' => 'Basic',
     'BasicInformation' => 'Basic Information',
     'Sub_1' => 'Sub_1',
@@ -1305,4 +1306,5 @@ return [
     'Attendence' => 'Attendence',
     'Examination_Enrollment' => 'Exam Enrollment',
     's' => '(s)',
+    'assigned' => 'Assign',
 ];

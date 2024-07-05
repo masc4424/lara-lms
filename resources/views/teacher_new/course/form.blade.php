@@ -65,6 +65,11 @@
           {{__('adminstaticword.Pages')}}
         </a>
       </li>
+      <li class="nav-item">
+        <a href="{{route('teacher.settings_course_import_export',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/settings') }}" role="tab">
+          {{__('adminstaticword.Settings')}}
+        </a>
+      </li>
 
       {{--
       <li class="nav-item">

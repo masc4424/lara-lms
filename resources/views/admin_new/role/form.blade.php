@@ -1,8 +1,16 @@
 
 
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('role.index'))
-@section('parent_title', __('adminstaticword.RolesAndPermissions'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('role.index')}}>{{__('adminstaticword.RolesAndPermissions')}}</a>
+</li>
+@endsection
+{{-- @section('parent_url', route('role.index'))
+@section('parent_title', __('adminstaticword.RolesAndPermissions')) --}}
 @section('title', $title)
 @section('body')
 

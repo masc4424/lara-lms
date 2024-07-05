@@ -77,6 +77,7 @@ class PollController extends Controller
     $this->data['pid'] = $poll_settings_id = $slug[2];
     $this->data['cid'] = isset($slug[3]) && !empty($slug[3]) ? $slug[3] : NULL;
     $this->data['sid'] = isset($slug[4]) && !empty($slug[4]) ? $slug[4] : NULL;
+    $this->data['ccid'] = isset($slug[5]) && !empty($slug[5]) ? $slug[5] : NULL;
     if($request->isMethod('post')) {
       $updatePollSettingsData = [
         'name'                    =>  $request->questions[1]['title'],
@@ -147,7 +148,8 @@ class PollController extends Controller
     $slug = $request->segments();
     $this->data['pid'] = $poll_settings_id = $slug[2];
     $this->data['cid'] = isset($slug[3]) && !empty($slug[3]) ? $slug[3] : NULL;
-    $this->data['lid'] = isset($slug[4]) && !empty($slug[4]) ? $slug[4] : NULL;
+    $this->data['sid'] = isset($slug[4]) && !empty($slug[4]) ? $slug[4] : NULL;
+    $this->data['ccid'] = isset($slug[5]) && !empty($slug[5]) ? $slug[5] : NULL;
     $pollSettingsData = PollSettingsModel::where('poll_settings_id',$poll_settings_id)->first();
     if($request->isMethod('post')) {    
       $input_data = [

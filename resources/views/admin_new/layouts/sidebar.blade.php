@@ -219,15 +219,7 @@
       </li>
       @endif
 
-      <!-- Active Course List -->
-      @if(permissionCheck(['active_course_list','All Permission']))
- 
-      <li class="menu-item {{ Nav::hasSegment(['course-mgt','course-structure','course_contain_exam_setup','All Permission']) }}">
-        <a href="{{route('course.index')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} "> {{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }}</div>
-        </a>
-      </li>
-      @endif
+
 
       @if(permissionCheck(['student_registration','All Permission']))
  
@@ -242,7 +234,17 @@
  
       <li class="menu-item">
         <a href="{{route('terms.program_by_term')}}" class="menu-link">
-          <div data-i18n=" {{ __('adminstaticword.student_enrolment') }} "> {{ __('adminstaticword.student_enrolment') }}</div>
+          <div data-i18n=" {{ __('adminstaticword.course_enrolment') }} "> {{ __('adminstaticword.course_enrolment') }}</div>
+        </a>
+      </li>
+      @endif
+
+      <!-- Active Course List -->
+      @if(permissionCheck(['active_course_list','All Permission']))
+ 
+      <li class="menu-item {{ Nav::hasSegment(['course-mgt','course-structure','course_contain_exam_setup','All Permission']) }}">
+        <a href="{{route('course.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} "> {{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }}</div>
         </a>
       </li>
       @endif

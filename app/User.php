@@ -169,6 +169,27 @@ class User extends Authenticatable implements MustVerifyEmail
 
     }
 
+    public static function getStaff($client_id,$access_to_academic_struct_id=NULL)
+    {
+        $users = User::join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
+                    ->join('roles as r','r.id','asur.role_id')
+                    ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                    ->where('users.is_deleted','n')
+                    ->where('users.client_id',$client_id)
+                    ->where('users.user_type','!=','c')
+                    ->where(function($con){
+                    $con->where('users.suppot_user_type','<>','c')
+                        ->orWhereNull('users.suppot_user_type');
+                    })
+                    ->where('users.user_type','!=','s');
+        if($access_to_academic_struct_id)
+        {
+            $users = $users->whereIn('asur.academic_struct_id',explode(',',$access_to_academic_struct_id));
+        }
+        $users =$users->groupBy('users.id')->get();
+        return $users;
+    }
+
     public static function getClientUser($client_id)
     {
         $result = User::join('roles','roles.name','users.client_id')->where('roles.name',$client_id)->select('users.*')->first();

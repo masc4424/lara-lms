@@ -111,7 +111,7 @@ class AnnouncementsContoller extends Controller
     $query->whereNull('adm_tran_announcements.section_id')
         ->orWhereNotNull('t4.section_id');
     })
-
+    ->groupBy('adm_tran_announcements.announcements_id')
     ->select(['adm_tran_announcements.announcements_id', 'adm_tran_announcements.course_id', 'adm_tran_announcements.name as title', 'adm_tran_announcements.description', 'adm_tran_announcements.is_active', 's.name as section_name','adm_tran_announcements.publish_on','adm_tran_announcements.expires_on','cour.title as course_title'])
     ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
 

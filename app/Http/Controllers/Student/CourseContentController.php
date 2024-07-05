@@ -28,6 +28,14 @@ class CourseContentController extends Controller
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
     if ($request->ajax()) {
       $course = Course::find($id);
+      $section_id = NULL;
+      if($course->contain_seperation == 'n')
+      {
+        if(DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
+        {
+          $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
+        }
+      }
       $course_template_id = $request->input('template_id');
       $course_structure_id = $request->input('struct_id');
 
@@ -151,6 +159,9 @@ class CourseContentController extends Controller
         ->where('course_id', '=' ,$course->id)
         ->where('parent_course_structure_id', '=' , $course_structure_id)
         ->where('adm_tran_course_structure.is_active', '=' , 'y');
+        if($section_id) {
+          $structures = $structures->where('section_id', '=' , $section_id);
+        }
         if($structures->count() == 0) {
           $html = '<h6 class="text-center">No data found</h6>';
         } else {
@@ -163,6 +174,14 @@ class CourseContentController extends Controller
               $total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage;
             } else {
               $total_red_performance_percentage = 0;
+            }
+            // Determine the data-color attribute based on the percentage
+            if ($total_red_performance_percentage <= 30) {
+              $data_color = 'danger'; // Red
+            } elseif ($total_red_performance_percentage <= 75) {
+                $data_color = 'warning'; // Yellow
+            } else {
+                $data_color = 'success'; // Green
             }
             if($total_red_performance_percentage) {
               $html .= '<div class="card accordion-item border">
@@ -185,7 +204,7 @@ class CourseContentController extends Controller
               <div class="align-items-center gap-2 user-progress w-px-100">
                 <h6 class="mb-0">'.round($total_red_performance_percentage).'% done</h6>
               </div>
-              <div class="chart-progress" data-color="secondary" data-series="'.round($total_red_performance_percentage).'"></div>
+              <div class="chart-progress" data-color="'.$data_color.'" data-series="'.round($total_red_performance_percentage).'"></div>
               </div>';      
 
             } else {

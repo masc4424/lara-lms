@@ -35,12 +35,12 @@
         <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ __("adminstaticword.Students") }}
       </button>
       @endif
-      <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-primary waves-effect waves-light">
+      <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-label-primary waves-effect waves-light">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
       </a>
 
       <a href="javascript:void(0);" data-action="{{ route('course.bulk_upload_by_section',[$row->id, $active_section->section_id]) }}" class="btn btn-primary waves-effect waves-light form-open">
-        <i class="ti ti-plus me-1"></i> {{ __("adminstaticword.bulk_upload") }} {{ __("adminstaticword.Students") }}
+        <i class="ti ti-upload ti-sm"></i> {{ __("adminstaticword.bulk_upload") }} {{ __("adminstaticword.Students") }}
       </a>
 
 

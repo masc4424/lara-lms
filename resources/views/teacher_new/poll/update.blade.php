@@ -61,7 +61,7 @@
           </a>
         </li>
         <li class="nav-item" role="presentation">
-          <a href="{{route('teacher.poll.settings',[$pid, $cid,$sid])}}" class="nav-link" role="tab">
+          <a href="{{route('teacher.poll.settings',[$pid,$cid,$sid,$ccid])}}" class="nav-link" role="tab">
           Settings
           </a>
         </li>

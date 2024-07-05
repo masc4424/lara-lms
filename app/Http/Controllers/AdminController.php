@@ -119,31 +119,49 @@ class AdminController extends Controller
             $this->data['teacher_course'] = $teacher_course->get();
 
 
-
+            $todayDate = date("Y-m-d");
             $this->data['today_class'] = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
-            ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
-           ->join('adm_mst_program as p','p.program_id','c.program_id')
-           ->join('adm_trn_term as t','t.term_id','c.term_id')
-           ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
-           ->leftJoin('adm_trn_student_attendence as sa',function($join){
-            $join->on('sa.routine_id','adm_tran_routine.routine_id');
+                                                     ->join('adm_trn_course_user as cu',function($join){
+                                                        $join->on('cu.course_id','adm_tran_routine.course_id');
+                                                        $join->where('cu.user_id','=', Auth::User()->id);
+                                                     })
+                                                     ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
+                                                     ->join('adm_mst_program as p','p.program_id','c.program_id')
+                                                     ->join('adm_trn_term as t','t.term_id','c.term_id')
+                                                     ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+                                                     ->leftJoin('adm_trn_student_attendence as sa',function($join){
+                                                        $join->on('sa.routine_id','adm_tran_routine.routine_id');
+                                                    })
+                                                    ->where('adm_tran_routine.date',$todayDate)
+                                                    ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
 
-            })
 
 
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
+         //   ->where('adm_tran_routine.user_id',Auth::User()->id)
 
-
-
-            ->where('adm_tran_routine.user_id',Auth::User()->id)
-
-            ->where('adm_tran_routine.date',date('Y-m-d'))
+        //    ->where('adm_tran_routine.date',date('Y-m-d'))
             ->groupBy('adm_tran_routine.routine_id')
             ->get();
 
             //dd($this->data['today_class']);
 
 
+            $this->data['upcoming_task_count'] = DB::table('adm_tran_examination as e')
+            ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
+            ->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id')
+            ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
+            ->join('courses as c','c.id','ecd.course_id')
+
+            ->select('e.*','ec.configuration_name')
+            ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
+            ->where('aet.teacher_id',Auth::User()->id)
+           
+
+            ->where('e.start_time','>=',date('Y-m-d H:m:d'))
+            ->groupBy('e.examination_id')
+
+    
+            ->get()->count();
 
 
             $upcoming_task = DB::table('adm_tran_examination as e')
@@ -159,6 +177,11 @@ class AdminController extends Controller
 
             ->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
+
+
+            ->skip(0)
+            ->take(3)
+            
             ->get();
 
 
@@ -267,6 +290,21 @@ class AdminController extends Controller
 
 
 
+            $this->data['upcoming_task_count'] = DB::table('adm_tran_examination as e')
+            ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
+            ->join('adm_tran_assign_exam_student as aet','aet.examination_id','e.examination_id')
+            ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
+            ->join('courses as c','c.id','ecd.course_id')
+
+            ->select('e.*','ec.configuration_name')
+            ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
+            ->where('aet.student_id',$userId)
+           
+
+            ->where('e.start_time','>=',date('Y-m-d H:m:d'))
+            ->groupBy('e.examination_id')
+        
+            ->get()->count();
 
             $upcoming_task = DB::table('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
@@ -347,7 +385,7 @@ class AdminController extends Controller
         {
             $this->data['student'] = count(User::getStudent(Auth::User()->client_id));
             $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id));
-            $this->data['admin'] = count(User::getUser(Auth::User()->client_id));
+            $this->data['admin'] = count(User::getStaff(Auth::User()->client_id,Auth::User()->access_to_academic_struct_id));
             // $this->data['active_programmes'] = count(ProgramModel::getClientProgram());
             $this->data['active_programmes'] = count(UniversityProgramModel::getClientProgram());
             $this->data['active_courses'] = count(Course::getClientCourse());

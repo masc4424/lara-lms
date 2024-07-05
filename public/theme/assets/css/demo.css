@@ -285,6 +285,7 @@ div.dataTables_wrapper div.dataTables_filter input {
     background-repeat: no-repeat;
     background-size: cover;
     min-height: 50px !important;
+    background-color: #fff;
 }
 .image-wrapper img{
   max-height: 123px;

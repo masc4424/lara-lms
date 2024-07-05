@@ -1,4 +1,15 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Batch</a>
+</li>
+{{-- <li class="breadcrumb-item">
+  <a href={{route('department.index')}}>Department</a>
+</li> --}}
+{{-- <li class="breadcrumb-item">
+  <a href={{route('universityprogram.index')}}>{{__('adminstaticword.university_program')}}</a>
+</li> --}}
+@endsection
 @section('title', __('adminstaticword.Terms'))
 @section('body')
 
@@ -84,7 +95,7 @@
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.ExpiresOn') }}</th>
           <th>{{ __('adminstaticword.Type') }}</th>
-          <th>{{ __('adminstaticword.Admission') }} {{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.Registration') }} {{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

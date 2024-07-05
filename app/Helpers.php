@@ -186,7 +186,7 @@
         {
             $html = '';
             $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
-            if(!empty($settings) && !empty($settings->user_profile_default_image))
+            if(!empty($settings) && !empty($settings->user_profile_default_image) && file_exists(AWS_PATH . '/user_profile_default_image/' . $settings->user_profile_default_image))
             {
                 $img = AWS_PATH_SHOW . '/user_profile_default_image/' . $settings->user_profile_default_image;
                 $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
@@ -214,7 +214,7 @@
         {
             $html = '';
             $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
-            if(!empty($settings) && !empty($settings->course_default_image))
+            if(!empty($settings) && !empty($settings->course_default_image) && file_exists(AWS_PATH . '/course_default_image/' . $settings->course_default_image))
             {
                 $img = AWS_PATH_SHOW . '/course_default_image/' . $settings->course_default_image;
                 $html .= '<img src="'.$img.'" alt="course-avatar" class="'.$external_class.' rounded" id="'.$id.'">';

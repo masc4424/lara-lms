@@ -15,7 +15,7 @@ $client_info = App\ClientModel::getPerInfo();
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
-    <title>@yield('title') | {{ $project_title }}</title>
+    <title>@if(View::hasSection('title')) @yield('title') @elseif(View::hasSection('d_title')) @yield('d_title') @endif | {{ $project_title }}</title>
     <meta name="description" content="{{ $met->meta_data_desc }}">
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 
@@ -435,13 +435,10 @@ $client_info = App\ClientModel::getPerInfo();
                 <li class="nav-item navbar-dropdown dropdown-user dropdown">
                   <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                      @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
+                      @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
                       <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                       @else
-                   {{--   <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" /> !--}}
-
                       {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
-
                       @endif
                     </div>
                   </a>
@@ -454,7 +451,6 @@ $client_info = App\ClientModel::getPerInfo();
                               @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
                               <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                               @else
-                          {{--    <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />  !--}}
                               {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
 
                               @endif

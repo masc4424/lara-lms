@@ -255,12 +255,16 @@ class CourseMasterController extends Controller
     if(!permissionCheck(['course_master_update','All Permission'])) {
       return response()->json(['error' => trans('flash.NoPermission')]);
     }
+
+    // Add the line to fetch academic structure data
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
     if($request->isMethod('post')) {
       $MstCourse = MstCourse::find($id);
       $rule  =  array(
         'title' => 'required',
         //'slug' => 'required|unique:courses,slug',
-        'academic_group_id' => 'required',
+        // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
         'course_template_header_id' => 'required',
       );
@@ -333,10 +337,6 @@ class CourseMasterController extends Controller
 
       }
       
-      if($this->data['academic_structure_group'])
-      {
-        $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['per_info']->academic_group_id);
-      }
       $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();

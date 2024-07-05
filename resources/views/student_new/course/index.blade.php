@@ -84,15 +84,14 @@
             </div>
             
             <div class="justify-content-center mt-3 text-center">
-              <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
-                <i class="ti ti-eye me-1"></i>{{ __('adminstaticword.Search') }}
-              </button>
+             
               <a href="" class="btn btn-label-primary waves-effect">
               {{ __('adminstaticword.Reset') }}
               </a>
               <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
-                <i class="ti ti-eye me-1"></i>Search
-              </button>              
+                <i class="ti ti-eye me-1"></i>{{ __('adminstaticword.Search') }}
+              </button>
+                          
             </div>
 
 
