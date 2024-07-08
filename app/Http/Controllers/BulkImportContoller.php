@@ -794,10 +794,13 @@ class BulkImportContoller extends Controller
 
   public function blukImportIndividualData(Request $request)
   {
-   
+    
+
 
     if($request->post()) 
     {
+
+
 
       DB::beginTransaction();
       try {
@@ -830,14 +833,20 @@ class BulkImportContoller extends Controller
           
           $rand_number_is_unique = rand();      
           $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+
+                DB::commit();
+
           $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+
           if($is_unique_check)
           {
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
 
             return back();
           }
-          $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
+
+       
+          $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('is_active','y')->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
           
               if($update_id)
               {
@@ -850,6 +859,8 @@ class BulkImportContoller extends Controller
             DB::commit();
            
             $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
+
+            //dd(123);
 
             Session::flash('success',trans('flash.Updated',['module'=>ucfirst($slug).' List']));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
