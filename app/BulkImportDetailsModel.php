@@ -32,6 +32,11 @@ class BulkImportDetailsModel extends Model
             ->where('rand_upload_lock', '=', $rand_number)
             ->get();
 
+
+           // dd($set_is_unique_validation);
+
+
+
             $ch_val = 0;
          
             if($slug == 'staff')
@@ -126,6 +131,16 @@ class BulkImportDetailsModel extends Model
                     $ch_val = 1;
 
                     BulkImportDetailsModel::where('bulk_import_details_id',$qu_val->bulk_import_details_id)->update(['record_status'=>'n']); 
+                }
+                else
+                {
+
+                 
+                    BulkImportDetailsModel::where('bulk_import_details_id',$qu_val->bulk_import_details_id)->update(['record_status'=>'y']);
+
+
+
+                    DB::select("DELETE biv.* FROM `adm_tran_bulk_import_details` as t1 JOIN adm_trn_bulk_import_validation_ind_status as ivis on ivis.bulk_import_details_id = t1.bulk_import_details_id JOIN adm_trn_bulk_import_validation as biv on biv.fieldvalidation_id = ivis.fieldvalidation_id WHERE t1.`bulk_import_details_id` = $qu_val->bulk_import_details_id");
                 }
                 
             }
