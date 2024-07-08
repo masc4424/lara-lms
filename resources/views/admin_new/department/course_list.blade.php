@@ -108,15 +108,16 @@
                   <td class="text-center">{{$course->course_type_name}}</td>
                   <td class="text-center">{{$course->course_code}}</td>
                   <td class="text-center">{{$course->course_name}}</td>
-                  <td class="text-center">{{$course->l}}</td>
-                  <td class="text-center">{{$course->p}}</td>
-                  <td class="text-center">{{$course->t}}</td>
+                  <td class="text-center">{{ intval($course->l) }}</td>
+                  <td class="text-center">{{ intval($course->p) }}</td>
+                  <td class="text-center">{{ intval($course->t) }}</td>
+
                   @php
                   $t = $t+$course->l+$course->p+$course->t;
                   $ct = $ct+$course->course_credits;
                   @endphp
-                  <td class="text-center">{{$course->l+$course->p+$course->t}}</td>
-                  <td class="text-center">{{$course->course_credits}}</td>
+                  <td class="text-center">{{ intval($course->l+$course->p+$course->t) }}</td>
+                  <td class="text-center">{{ intval($course->course_credits) }}</td>
                   <td class="text-center">
                       <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
                           {!! csrf_field() !!}
@@ -135,8 +136,8 @@
 
                 <tr>
                   <td class="text-center"  colspan="7"><b>TOTAL</b></td>
-                  <td class="text-center"><b>{{$t}}</b></td>
-                  <td class="text-center"><b>{{$ct}}</b></td>
+                  <td class="text-center"><b>{{intval($t)}}</b></td>
+                  <td class="text-center"><b>{{intval($ct)}}</b></td>
                 </tr> 
               </tbody>
             </table>
