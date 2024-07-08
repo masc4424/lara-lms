@@ -204,16 +204,21 @@ $(function () {
         type: 'POST',
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
-          loadDT(dt_ajax_table, config);
-          Swal.fire({
-            title: response.success,
-            text:  response.success_details,
-            icon: 'success',
-            customClass: {
-              confirmButton: 'btn btn-primary'
-            },
-            buttonsStyling: false
-          }); 
+          if(response.error) {
+            toastr.error(response.error);
+          } else {
+            loadDT(dt_ajax_table, config);
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          }
+           
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
@@ -225,6 +230,9 @@ $(function () {
   $('#validation-form').validate({
     rules: {
       term_name: {
+        required: true,
+      },
+      semester_type_id: {
         required: true,
       },
       academic_group_id: {
@@ -243,6 +251,9 @@ $(function () {
     messages: {
       term_name: {
         required: "Please enter a title for the term",
+      },
+      semester_type_id: {
+        required: "Select atleast one semester type",
       },
       academic_group_id: {
         required: "Select atleast one group",

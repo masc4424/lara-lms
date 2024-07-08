@@ -238,6 +238,17 @@
       </li>
       @endif
 
+      @if(permissionCheck(['student_enroll','All Permission']))
+ 
+      <li class="menu-item">
+        <a href="{{route('terms.program_by_term')}}" class="menu-link">
+          <div data-i18n=" {{ __('adminstaticword.student_enrolment') }} "> {{ __('adminstaticword.student_enrolment') }}</div>
+        </a>
+      </li>
+      @endif
+
+
+
     </ul>
   </li>
   @endif
@@ -321,37 +332,37 @@
       </li>
       @endif
 
-      
+      @if(permissionCheck(['proctoring_list','proctoring_action_value','proctoring_response_value','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['proctoring_list','proctoring_action_value','proctoring_response_value'], 1, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">{{ __('adminstaticword.Proctoring') }} {{ __('adminstaticword.Exam') }}</div>
         </a>
         <ul class="menu-sub">
-         {{-- @if(permissionCheck(['proctoring_list','All Permission'])) !--}}
+          @if(permissionCheck(['proctoring_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment('proctoring_list') }}">
             <a href="{{route('proctoring')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.list') }}">{{ __('adminstaticword.list') }}</div>
             </a>
           </li>
-          {{-- @endif !--}}
-          {{-- @if(permissionCheck(['venue_list','All Permission'])) !--}}
+           @endif
+           @if(permissionCheck(['proctoring_action_value','All Permission']))
           <li class="menu-item {{ Nav::hasSegment('proctoring_action_value') }}">
             <a href="{{route('proctoring.proctoring_action_value')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Action') }} {{ __('adminstaticword.Value') }}">{{ __('adminstaticword.Action') }} {{ __('adminstaticword.Value') }}</div>
             </a>
           </li>
-         {{--   @endif !--}}
-         {{--   @if(permissionCheck(['venue_list','All Permission'])) !--}}
+          @endif
+          @if(permissionCheck(['proctoring_response_value','All Permission']))
           <li class="menu-item {{ Nav::hasSegment('proctoring_response_value') }}">
             <a href="{{route('proctoring.proctoring_response_value')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Response') }} {{ __('adminstaticword.Value') }}">{{ __('adminstaticword.Response') }} {{ __('adminstaticword.Value') }} </div>
             </a>
           </li>
-          {{--  @endif !--}}
+          @endif
           
         </ul>
       </li>
-      
+      @endif
 
       @if(permissionCheck(['exam_setup','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">

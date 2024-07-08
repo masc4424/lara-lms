@@ -65,8 +65,8 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select Programme">
-                <option value="">Programme</option>
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select Semester">
+                <option value="">Semester</option>
                 @foreach($programs as $program)
                 <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
                 @endforeach
@@ -124,7 +124,7 @@
 
         @foreach($running_exam_list as $key=>$value)
         <tr>
-          <td>{{$value->name}}</td>
+          <td>{{ \Illuminate\Support\Str::limit($value->name, 50, '...') }}</td>
           <td>{{$value->exam_type}}</td>
           <td><span class="badge bg-label-{{$value->status == 'Running' ? 'danger' : ($value->status== 'Upcoming' ? 'warning' : 'success')}}">{{$value->status}}</span></td>
           <td><div class="d-flex flex-column"><span class="emp_name text-truncate">{{ (new DateTime($value->start_time))->format('H:i:s')

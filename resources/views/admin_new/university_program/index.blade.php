@@ -46,6 +46,9 @@
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.university_program") }}
         </a>
         @endif
+        @if($bulk_import)
+        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
+        @endif
       </div>
     </div>
   </div>
@@ -98,7 +101,7 @@
     </div>
   </div>
 </div>
-<div class="card pr-g-list">
+<div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('universityprogram.index')}}" data-page="{{__('adminstaticword.university_program')}}">
     <table class="datatables-ajax table">
       <thead>

@@ -71,7 +71,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                     <label class="form-label mb-0" for="name">
                     {{ __('adminstaticword.Name') }}:<sup class="redstar">*</sup>
                     </label>
-                    <input  autofocus required name="name" type="text" class="form-control" value="{{$name}}"/>
+                    <input  autofocus required name="name" type="text" class="form-control" value="{{$name}}" maxlength="20" minlength="2" pattern="^[A-Za-z]+(?:\s[A-Za-z]+)*$" oninput="this.value = this.value.replace(/[^A-Za-z\s]/g, '').replace(/\s{2,}/g, ' ').replace(/^\s/, '')"/>
                   </div>
                   <div class="col-md-6 col-12">
                     <label class="form-label mb-0" for="code">
@@ -91,7 +91,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                 
                   <div class="col-md-12 col-12">
                     <label class="form-label mb-0" for="exampleInputDetails">{{ __('adminstaticword.ShortDetail') }}:</label>
-                    <textarea id="detail" name="detail" rows="3"  class="form-control" value="{{$details}}"></textarea>
+                    <textarea id="detail" name="detail" rows="3"  class="form-control">{!! $details !!}</textarea>
                   </div>
                 
 

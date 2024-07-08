@@ -3050,7 +3050,11 @@ class CourseContainExamSetupController extends Controller
     if($request->isMethod('post')) {
       $validator = Validator::make($request->all(), [
         'examination_configuration_details_id' => 'required',
-      ]);
+        'question_id' => 'required|array|min:1'], 
+        [
+          'question_id.required' => 'You must select at least one question.', // Custom error message
+          'question_id.min' => 'You must select at least one question.', // Custom error message
+        ]);
       if ($validator->fails()) {
         
         if($request->ajax())

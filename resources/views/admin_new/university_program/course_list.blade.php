@@ -86,7 +86,7 @@
                     <td width="10%" class="text-center"><b>SI No</b></td>
                     <td width="15%" class="text-center"><b>Course Name</b></td>
                     <td width="15%" class="text-center"><b>Semester</b></td>
-                    <td width="30%" class="text-center"><b>Alternative Course</b></td>
+                    {{--<td width="30%" class="text-center"><b>Alternative Course</b></td> --}}
                    
                     <td width="10%" class="text-center"><b>Action</b></td>
                   </tr>
@@ -97,7 +97,7 @@
                     <td>{{$j}}</td>
                     <td>{{$course->course_name}}</td>
                     <td>{{$course->p_name}}</td>
-                    <td>
+                    {{--<td>
                       
 
                       <select id="alt_course_{{$course->mst_courses_id}}" name="alt_course[{{$course->mst_courses_id}}]" class="form-select select2 m-1 alternatie_course" data-allow-clear="true" data-placeholder="Select a level" data-university_program_course_id="{{$course->university_program_course_id}}" data-ajax="{{route('universityprogram.addAltCourse', $program_id)}}">
@@ -116,7 +116,7 @@
 
 
 
-                    </td>
+                    </td>--}}
                     <td class="text-center">
                        <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
                             {!! csrf_field() !!}

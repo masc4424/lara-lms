@@ -300,24 +300,26 @@ class Course extends Model
         }
 
         else if($module == "program_term"){
-            $fetchTerm = DB::table('adm_mst_university_program as up')
-                        ->join('adm_mst_university_program_course as upc','upc.university_program_id','up.university_program_id')
-                        ->join('courses as c','c.mst_courses_id','upc.mst_courses_id')
-                        ->join('adm_trn_term as t','t.term_id','c.term_id')
-                        ->where(['up.university_program_id' => $params['id'], 't.is_active' => 'y'])->first('t.term_id');
-            if($fetchTerm){
-                $term_id = $fetchTerm->term_id;
-                $program_id = $params['id'];
-                $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
-                $status = true;
-            } 
+            
+            $term_id = $params['id2'];
+            $program_id = $params['id'];
+            $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+            $status = true;
         }
 
         else if($module == "program_term_course"){  
             //dd($params);          
-            $term_id = $params['term_id'];
+            $term_id = $params['id3'];
             $program_id = $params['id'];
-            $course_id = $params['course_id'];
+            $course_id = $params['id2'];
+            $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+            $status = true;
+        }
+
+        else if($module == "program_term_semester"){ 
+            $term_id = $params['id3'];
+            $program_id = $params['id'];
+            $semester_id = $params['id2'];
             $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
             $status = true;
         }

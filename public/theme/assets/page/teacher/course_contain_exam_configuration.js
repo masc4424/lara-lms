@@ -34,6 +34,30 @@ function getConfigurationData() {
 	}); // ajax call closing
 }
 
+$('#exam_configuration_form').validate({
+    rules: {
+      total_marks: {
+        required: true,
+      }
+    },
+    messages: {
+      total_marks: {
+        required: "Please enter a full Marks",
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
 function initConfigurationJS() 
 	{
 		/*Select2 JS*/

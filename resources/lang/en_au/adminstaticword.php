@@ -572,7 +572,7 @@ return [
     'GetAPIKeys' => 'Get API Keys',
     'GenerateBackup' => 'Generate Backup',
     'Help&Support' => 'Help & Support',
-    'Attandance' => 'Attandance',
+    'Attandance' => 'Attendance',
     'UsersEnrolled' => 'Users Enrolled',
     'ManualPaymentGateway' => 'Manual Payment Gateway',
     'UpdateProcess' => 'Update Process',
@@ -959,6 +959,7 @@ return [
     'ShowFilesteacher'=> 'Teacher',
     'ShowFilesstudent'=> 'Student',
     'ShowFilesprogram'=> 'Program',
+    'ShowFilesstudent_paper_allocation'=> 'Student Paper Allocation',
 
     'BulkActionFilesUploaded' => 'Files Uploaded',
     'BulkActionUploadedBy' => 'Uploaded By',
@@ -1341,6 +1342,6 @@ return [
     'Today' => 'Today',
     'Attendence' => 'Attendence',
     'Examination_Enrollment' => 'Exam Enrollment',
-
+    's' => '(s)',
 
 ];

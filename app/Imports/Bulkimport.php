@@ -74,6 +74,8 @@ class Bulkimport implements ToModel,WithHeadingRow
             
             'c8' => trim($row['program']),
             'c9' => trim($row['admission_term']),
+            'c10' => trim($row['semester']),
+            'c11' => trim($row['section'])
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
             ]);
@@ -422,6 +424,18 @@ class Bulkimport implements ToModel,WithHeadingRow
                 'c5' => trim($row['section']),
                 'c6' => trim($row['unique_id']),
                 'c7' => trim($row['is_allocate'])
+            ]);
+        }
+
+        else if($per_info->module_name == 'student_register')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['student_name']),
+                'c2' => trim($row['email']),
+                'c3' => trim($row['program']),
+                'c4' => trim($row['promote_from']),
+                'c5' => trim($row['promote_to'])
             ]);
         }
 

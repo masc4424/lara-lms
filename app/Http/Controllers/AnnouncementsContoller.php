@@ -144,10 +144,12 @@ class AnnouncementsContoller extends Controller
           $data->save();
           if($request->file('announcement_file')) {
             $file = $request->file('announcement_file');
+            // Get original file name without extension
+            $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
             // File extension
             $extension = $file->getClientOriginalExtension();
             // File Name
-            $filename = time().'.'.$extension;
+            $filename = $originalFilename . '_' . time() . '.' . $extension;
             // File upload location
             $location = AWS_PATH.'/announcements/';
             // Upload file

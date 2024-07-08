@@ -73,7 +73,7 @@ class CourseStructureHelper
                     $accordion_button = ($itemBranch["is_leaf_node"]=='y') ? '' : 'collapsed';
                     $accordion_collapse = ($itemBranch["is_leaf_node"]=='y') ? 'show' : '';
                     CourseStructureHelper::$html .= '<div class="card accordion-item border">
-                                                        <div class="accordion-header d-flex align-items-center">
+                                                        <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate">
                                                             <button type="button" class="accordion-button '.$accordion_button.'" data-bs-toggle="collapse" data-bs-target="#collapse'.$itemBranch['course_structure_id'].'" aria-expanded="true">
                                                                 '.$itemBranch['title'].'
                                                             </button>';
@@ -98,7 +98,7 @@ class CourseStructureHelper
                             if($content['course_structure_id'] == $itemBranch["course_structure_id"])
                             {
                                 CourseStructureHelper::$html .= '<div class="card accordion-item border">
-                                                                    <div class="accordion-header d-flex align-items-center">
+                                                                    <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate me-5">
                                                                     <i class="ti ti-grip-vertical ti-sm ms-3"></i>
                                                                     <a class="accordion-button px-2 collapsed text-primary" href="'.route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]).'">
                                                                     <i class="ti ti-'.$content['icon'].' ti-sm me-1"></i>

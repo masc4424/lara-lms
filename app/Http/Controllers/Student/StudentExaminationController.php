@@ -621,7 +621,7 @@ class StudentExaminationController extends Controller
 
     public function exam_result(Request $request, $assign_exam_student_id)
     {
-
+        
         $chartData = array();
 
         $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
@@ -836,7 +836,7 @@ class StudentExaminationController extends Controller
 
                     );
 
-                $this->data['my_rank'] = $my_rank = $my_rank_sql[0];
+                    $this->data['my_rank'] = $my_rank = !empty($my_rank_sql) ? $my_rank_sql[0] : (object) ['total_marks' => 0, 'get_marks' => 0, 'attempted' => 0, 'get_correct' => 0, 'get_incorrect' => 0, 'student_rank' => 0];
 
 
 

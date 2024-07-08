@@ -123,7 +123,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
-									<input value="{{$pass_marks}}" name="pass_marks[0]" type="text" class="form-control" placeholder="" required />
+									<input value="{{$pass_marks}}" name="pass_marks[0]" type="number" class="form-control" placeholder="" required />
 									
 								</div>
 							</div>							
@@ -133,7 +133,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">Total Marks<span class="text-danger">*</span></label>
-								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="">
+								<input type="number" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="">
 							</div>
 						</div>
 
@@ -199,7 +199,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
-									<div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+									<div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
 										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{$per_info->publish_date}}" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
@@ -209,7 +209,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="name">Last Date to Submit<span class="text-danger">*</span></label>
-									<div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+									<div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
 										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{$per_info->end_date}}" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>

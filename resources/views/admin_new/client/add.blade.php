@@ -90,7 +90,7 @@
               <div class="row mb-3 g-3">
                 <div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="name">{{ __('adminstaticword.Name') }}:<sup class="redstar">*</sup></label>
-                  <input value="{{ old('name') }}" autofocus required name="name" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Name') }}" maxlength="20" minlength="2"/>
+                  <input value="{{ old('name') }}" autofocus required name="name" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Name') }}" maxlength="20" minlength="2" pattern="^[A-Za-z]+(?:\s[A-Za-z]+)*$" oninput="this.value = this.value.replace(/[^A-Za-z\s]/g, '').replace(/\s{2,}/g, ' ').replace(/^\s/, '')"/>
                 </div>
 
                 <div class="col-12 col-md-6">

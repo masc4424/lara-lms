@@ -103,6 +103,19 @@ $client_info = App\ClientModel::getPerInfo();
   width: 55px;
   height: auto;
 }
+
+    .logo-img-container {
+      width: 180px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-img-container img {
+      max-width: 100%;
+      max-height: 100%;
+    }
     </style>
   </head>
 
@@ -118,7 +131,7 @@ $client_info = App\ClientModel::getPerInfo();
               <span class="app-brand-logo demo">
                 <img title="{{ $project_title }}" src="@if($client_info->logomark) {{ url('lms_media/client_logo/'.$client_info->logomark) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
               </span>
-              <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
+              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
 
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -406,7 +419,7 @@ $client_info = App\ClientModel::getPerInfo();
 
                 <!-- User -->
                 <li class="nav-item navbar-dropdown dropdown-user dropdown">
-                  <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                  <!-- <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
                       @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
                       <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
@@ -417,13 +430,22 @@ $client_info = App\ClientModel::getPerInfo();
 
                       @endif
                     </div>
+                  </a> -->
+                  <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                    <div class="avatar avatar-online">
+                      @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
+                      <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
+                      @else
+                      <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                      @endif
+                    </div>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end">
                     <li>
                       <a class="dropdown-item" href="{{route('user.my_profile')}}">
                         <div class="d-flex">
                           <div class="flex-shrink-0 me-3">
-                            <div class="avatar avatar-online">
+                            <!-- <div class="avatar avatar-online">
                               @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
                               <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                               @else
@@ -432,7 +454,14 @@ $client_info = App\ClientModel::getPerInfo();
                               {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
 
                               @endif
-                            </div>
+                            </div> -->
+                            <div class="avatar avatar-online">
+                                @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
+                                <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
+                                @else
+                                <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                                @endif
+                              </div>
                           </div>
                           <div class="flex-grow-1">
                             <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>

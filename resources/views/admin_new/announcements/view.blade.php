@@ -51,6 +51,9 @@
         // Set the download attribute and filename
         link.download = fileUrl.split('/').pop();
 
+        // Override the download attribute with the desired filename
+        link.download = "announcement";
+
         // Append the link to the document body
         document.body.appendChild(link);
 

@@ -7,6 +7,7 @@ use App\Allstate;
 use App\Allcity;
 use App\Allcountry;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Str;
@@ -50,8 +51,6 @@ class ClientController extends Controller
 
   public function index(Request $request)
   {
-
-
     // if(!(Gate::check('All Permission') || Gate::check('client.index')))
     // {
 
@@ -319,7 +318,9 @@ class ClientController extends Controller
 
         // dd($request->input());
 
-
+        if(!File::exists(AWS_PATH.'/client_logo/')){
+          File::makeDirectory(AWS_PATH.'/client_logo/', 0777, true, true);
+        }
 
         $getCode = $this->getCode(Auth::User()->client_id);
 
@@ -1008,7 +1009,22 @@ class ClientController extends Controller
 
     if($request->isMethod('post')) {
 
+      $validator = Validator::make($request->all(), [
+        'permission' => 'required|array|min:1',
+    ], [
+        'permission.required' => 'Please select at least one permission.',
+        'permission.min' => 'Please select at least one permission.',
+    ]);
 
+    if ($validator->fails()) {
+        if ($request->ajax()) {
+            return response()->json([
+                'error' => $validator->errors()->all()
+            ]);
+        } else {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+    }
 
       // $validator = Validator::make($request->all(), [
       //   'fname' => 'required|max:20|min:2',

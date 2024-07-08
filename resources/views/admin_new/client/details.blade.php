@@ -129,22 +129,22 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
 
             <div class="col-md-4 col-12">
               <label class="form-label mb-0" for="country">{{ __('adminstaticword.Country') }}</label>
-              <p class="text-dark">{{$country->name}}</p>
+              <p class="text-dark">{{isset($country->name) ? $country->name : 'N/A'}}</p>
             </div>
 
             <div class="col-md-4 col-12">
               <label class="form-label mb-0" for="state">{{ __('adminstaticword.State') }}</label>
-              <p class="text-dark">{{$state->name}}</p>
+              <p class="text-dark">{{isset($state->name) ? $state->name : 'N/A'}}</p>
             </div>
 
             <div class="col-md-4 col-12">
               <label class="form-label mb-0" for="city">{{ __('adminstaticword.City') }}</label>
-              <p class="text-dark">{{$city->name}}</p>
+              <p class="text-dark">{{isset($city->name) ? $city->name : 'N/A'}}</p>
             </div>
 
             <div class="col-md-4 col-12">
               <label class="form-label mb-0" for="pin_code">{{ __('adminstaticword.Pincode') }}</label>
-              <p class="text-dark">{{$user_info->pin_code}}</p>
+              <p class="text-dark">{{isset($user_info->pin_code) ? $user_info->pin_code : 'N/A'}}</p>
             </div>                                    
             <hr>
           </div>

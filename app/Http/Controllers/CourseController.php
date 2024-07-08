@@ -71,6 +71,7 @@ use App\Terms;
 
 use App\CourseTypeModel;
 use App\AwardModel;
+use App\Models\UniversityProgramCourseModel;
 
 
 class CourseController extends Controller
@@ -85,6 +86,9 @@ class CourseController extends Controller
   public function index(Request $request, $param = null)
   { 
     $this->data['segment'] = request()->segment(2);
+
+    $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
+
     if ($request->ajax()) {
       try
       {
@@ -111,6 +115,14 @@ class CourseController extends Controller
         {
           $courses =$courses->where('courses.term_id',$request->term_id);
         }
+        else
+        {
+
+
+          
+          $courses =$courses->where('courses.term_id',$lest_term_id);
+
+        }
 
         if($request->university_program_id)
         {
@@ -128,6 +140,7 @@ class CourseController extends Controller
           $courses =$courses->where('is_elective_course','like','%n%');
         }
         $courses = $courses->select(['courses.id', 'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        ->orWhere('courses.term_id','DESC')
         ->groupBy('courses.id');
 
         if($request->input('search.value')){
@@ -847,11 +860,15 @@ class CourseController extends Controller
             $input['award_id'] = $request->input('award_id');
             $input['contain_seperation'] = $request->input('contain_seperation');
 
+            $input['l'] = $request->input('Periods_per_week_L');
+            $input['t'] = $request->input('Periods_per_week_T');
+            $input['p'] = $request->input('Periods_per_week_P');
+
             //dd($input);
             
             $data = Course::findOrFail($id);
             // Start Preview limages//
-            if($request->file('preview_image')) {
+            if($request->hasFile('preview_image')) {
             $file = $request->file('preview_image');
             // File extension
             $extension = $file->getClientOriginalExtension();
@@ -1146,10 +1163,16 @@ class CourseController extends Controller
     if ($request->ajax()) {
       if($request->assigned=='true')
       {
+
+
         $students = DB::table('adm_tran_course_student as cs')
+                      ->join('courses as c','c.id','cs.course_id')
                       ->join('users as u','u.id','cs.user_id')
                       ->Join('adm_mst_section as s','s.section_id','cs.section_id')
-                      ->leftJoin('adm_tran_program_student as ps','ps.user_id','cs.user_id')
+                      ->leftJoin('adm_tran_program_student as ps',function($join){
+                        $join->on('ps.user_id','cs.user_id')
+                        ->on('c.term_id','ps.term_id');
+                        })
 
                       ->where('cs.client_id', Auth::User()->client_id)
                       ->where('cs.course_id', $id)
@@ -1547,6 +1570,10 @@ class CourseController extends Controller
     $this->data['id'] = $id;
     $cor = Course::find($id);     
     $this->data['row'] = $cor;
+
+    $this->data['sections_list'] = SectionModel::courseSection($id);
+
+
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     //$this->data['programs'] = ProgramModel::getClientProgram();
 
@@ -1576,16 +1603,25 @@ class CourseController extends Controller
         DB::beginTransaction();
         try {
 
-          
-          
+          $copy_from=$request->course_section_id ? $request->course_section_id : '0';
+          $copy_to=$request->section_id ? $request->section_id : '0';
+
+
           if($request->input('import_type')=='Import a course')
           {
-            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'")');
+
+
+
+            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_to.', '.$copy_from.')');
           }
           else
           {
-            $result = DB::select('call course_contain_import_export('.$this->data['id'].', '.$request->input('course_id').', "'.$is_copy_quize_assessment.'")');
+
+          
+
+            $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_from.', '.$copy_to.')');
           }
+        
          
 
           DB::commit();
@@ -1608,17 +1644,113 @@ class CourseController extends Controller
     return view(view_admin.'.course.course_import_export', $this->data);
   }
 
-  public function settings_get_course_by_program(Request $request)
-  {
-        $sql = DB::table('adm_mst_university_program_course as upc');
-        $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
-        $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
-        $sql = $sql->where('upc.university_program_id', $request['university_program_id']);
-        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
-        $result = $sql->get();
 
-        return $result;
+  public function settings_get_term_by_program(Request $request)
+  {
+      $result = '';
+      $result = Terms::getUniversityProgramTerms($request['university_program_id']);
+      return $result;
   }
+
+  public function settings_get_course_by_terms_id(Request $request)
+  {
+
+    // echo $request['university_program_id'].'---';
+    // echo $request['terms_id'].'---';
+    // echo $request['cur_course_id'];
+
+      $result = '';
+
+      $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
+
+      $terms_id = $request->terms_id ? $request->terms_id : $lest_term_id;
+
+      if(Auth::user()->user_type == 't')
+      {
+        $select_teacher_id = Auth::user()->id; 
+      }
+      else
+      {
+        $select_teacher_id = null;
+      }
+
+
+      $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$terms_id,$request['cur_course_id'],$select_teacher_id);
+
+
+     // dd($result);
+
+   /*   $sql = DB::table('adm_mst_university_program_course1 as upc');
+      $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+      $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+
+      $sql = $sql->Join('adm_tran_course_template_header as atcth', 'atcth.course_template_header_id', 'c.course_template_header_id');
+
+
+      $sql = $sql->where('upc.university_program_id', $request['university_program_id']);
+      $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
+      $result = $sql->get(); */
+
+     // $request['terms_id']
+
+      return $result;
+  }
+
+  public function get_section_course_id_with_separation(Request $request)
+  {
+    $result = '';
+    $row=Course::find($request->course_id);
+
+
+    if(Auth::user()->user_type == 't')
+    {
+      $select_teacher_id = Auth::user()->id; 
+    }
+    else
+    {
+      $select_teacher_id = null;
+    }
+
+    
+    $result = SectionModel::courseSection($request['course_id'],$select_teacher_id);
+   
+
+    if(!empty($result))
+    {
+      if($row->contain_seperation == 'n')
+      {
+        return \Response::json(
+          [
+            'status' => 'true',
+            'result'=>$result,
+            'contain_seperation'=> 'n'
+          ]
+        );
+      }
+      else
+      {
+        return \Response::json(
+          [
+            'status' => 'true',
+            'result'=>$result,
+            'contain_seperation'=> 'y'
+          ]
+        );
+      }
+    }
+    else
+    {
+        return \Response::json(
+          [
+            'status' => 'error',
+            'result'=>$result,
+            'contain_seperation'=> 'y'
+          ]
+        );
+    }
+  }
+
+  
 
 
 

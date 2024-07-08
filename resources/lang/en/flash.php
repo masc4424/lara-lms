@@ -10,6 +10,8 @@ return [
     'Assigned' => ':module Assigned',
     'Successfully' => ':module Successfully',
     'Done' => ':module Done',
+    'Copied' => ':module Copied',
+    'Moved' => ':module Moved',
 
     'AddedSuccessfully' => 'You have successfully added :title',
     'AddedOneOrMoreSuccessfully' => 'You have successfully added one or more :title',
@@ -89,6 +91,9 @@ return [
     'AddErorr'=>'Your Information not save, Please try again',
     'NoPermission' => 'You Have No Permission to Access',
     'AttendanceRequired' => 'Attendance Required into the centre',
+    'NoSection' => "No Section Found, Please Add Section",
+
+    'ActiveCourseCannotDelete' => ':title is a Active Course',
 
 
 

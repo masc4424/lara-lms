@@ -572,7 +572,7 @@ return [
     'GetAPIKeys' => 'Get API Keys',
     'GenerateBackup' => 'Generate Backup',
     'Help&Support' => 'Help & Support',
-    'Attandance' => 'Attandance',
+    'Attandance' => 'Attendance',
     'UsersEnrolled' => 'Users Enrolled',
     'ManualPaymentGateway' => 'Manual Payment Gateway',
     'UpdateProcess' => 'Update Process',
@@ -959,6 +959,7 @@ return [
     'ShowFilesteacher'=> 'Teacher',
     'ShowFilesstudent'=> 'Student',
     'ShowFilesprogram'=> 'Program',
+    'ShowFilesstudent_paper_allocation'=> 'Student Paper Allocation',
 
     'BulkActionFilesUploaded' => 'Files Uploaded',
     'BulkActionUploadedBy' => 'Uploaded By',
@@ -1213,6 +1214,7 @@ return [
     'course_student' => 'Student Assign to New Course',
     'roll_no' => 'Roll No.',
 
+    'class_joining_link' => 'Class joining link',
     'nofile' => 'No File Uploaded',
     'Basci' => 'Basic',
     'BasicInformation' => 'Basic Information',
@@ -1373,6 +1375,20 @@ return [
     'elective' => 'Elective',
     'Export_to' => 'Export to',
     'Cover' => 'Cover',
-    'HOD' => 'HOD'
+    'HOD' => 'HOD',
+    'previously' => 'previously',
+    'registered' => 'Registered',
+    'promoted_to' => 'Promoted To',
+    'promoted_from' => 'Promoted From',
+    'student_enrolment' => 'Student Enrolment',
+    's' => '(s)',
+    'ShowFilesstudent_register' => 'Student Register',
+    'allocated' => 'Allocated',
+    'total' => 'Total',
+    'MyTasks' => 'My Tasks',
+    'WOW' => 'WOW!',
+    'nopendingtasks' => 'No pending tasks.',
+
+    
 
 ];

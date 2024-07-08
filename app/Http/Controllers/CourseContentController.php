@@ -18,6 +18,7 @@ use App\CourseStructureModel;
 use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
+use App\SectionModel;
 
 use App\ExaminationModel;
 
@@ -27,32 +28,36 @@ class CourseContentController extends Controller
   {
     
     if ($request->ajax()) {
+
+
       $course = Course::find($id);
       $course_template_id = $request->input('template_id');
       $course_structure_id = $request->input('struct_id');
+      $section_id = $request->input('section_id');
 
       $template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                      ->where('course_template_id', '=' ,$course_template_id)->first();
-
       $parent_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id', '=' ,$course_template_id)->first();
-
+      
      
 
       if($template && $template->is_leaf_node == 'y')
       {
         $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                      ->where('course_structure_id', '=' ,$course_structure_id)
-                                                      ->where('term_id', '=', $course->term_id)->get(
-                                                        [
-                                                          'adm_tran_course_structure_content_session.*',
-                                                          'adm_tran_course_content.media_type_id',
-                                                          'adm_tran_course_content.media_title',
-                                                          'adm_tran_course_content.media_content',
-                                                          'adm_tran_course_content.media_path',
-                                                          'adm_mst_media_type.code',
-                                                          'adm_mst_media_type.icon'
-                                                        ]);
+        ->where('course_structure_id', '=' ,$course_structure_id)
+        ->where('term_id', '=', $course->term_id)->get(
+          [
+            'adm_tran_course_structure_content_session.*',
+            'adm_tran_course_content.media_type_id',
+            'adm_tran_course_content.media_title',
+            'adm_tran_course_content.media_content',
+            'adm_tran_course_content.media_path',
+            'adm_mst_media_type.code',
+            'adm_mst_media_type.icon'
+          ]);
         $html  = '';
+
+        //dd($contents);
         
         foreach ($contents as $key => $content) 
         {
@@ -76,14 +81,14 @@ class CourseContentController extends Controller
                           </div>
                           <a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" '.$target.'>
                           <i class="ti ti-'.$content->icon.' ti-sm me-1"></i>
-                          '.$content->media_title.'
+                          '.substr($content->media_title, 0, 70) . (strlen($content->media_title) > 70 ? '...' : '').'
                           </a>';
 
             if($content->code =='quiz' || $content->code =='assignment')
             {
 
               $exam_status = getexaminationState($content->media_content);
-
+              //dd($exam_status);
               if($exam_status)
               {
 
@@ -92,7 +97,10 @@ class CourseContentController extends Controller
               //$content_route =route("myexams.preprocessing",["slug" => str_slug($content->media_title),"id" => $content->media_content]);
 
                 if($exam_status->exam_scheduled_status == 'yet_to_start'){
-                    $html .= '<div class="text-md-end w-100 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form></div>';
+
+                    $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Assign Student</button></form></div>';
+
+                    $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form></div>';
                 }
                 else if($exam_status->exam_scheduled_status == 'resume_exam'){
                     $html .= '<div class="text-md-end w-100 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Resume Exam</button></form></div>';
@@ -112,8 +120,11 @@ class CourseContentController extends Controller
                       <div class="text-md-end w-100 pb-1"><button type="button" class="btn btn-sm me-1 btn-label-warning">Not yet published</button></div>';
                   }
                 } else {
-                        $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
-                }
+
+                      $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Assign Student</button></form></div>';
+                
+                      $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
+                  }
 
                 }
 
@@ -137,7 +148,19 @@ class CourseContentController extends Controller
                         if($content->code =='quiz' || $content->code =='assignment'){
                           $edit_url = route("course_contain_exam_setup.edit",[$content->media_content, $id, $course_structure_id]);
                         
-                          $html .=  '<a href="'.$edit_url.'" 
+                          $html .=  '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item">Copy to</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("course.move_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item">Move to</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <a href="'.$edit_url.'" 
                             class="dropdown-item" 
                             >
                             Edit
@@ -150,7 +173,19 @@ class CourseContentController extends Controller
                         } 
                         else if($content->code =='poll'){
                           $edit_url = route("poll.update",[$content->media_content, $id, $course_structure_id]);
-                          $html .=  '<a href="'.$edit_url.'" 
+                          $html .=  '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item">Copy to</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("course.move_content").'" method="post">
+                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item">Move to</button>
+                          </form>
+                          <div class="dropdown-divider"></div>
+                          <a href="'.$edit_url.'" 
                             class="dropdown-item" 
                             >
                             Edit
@@ -207,7 +242,12 @@ class CourseContentController extends Controller
         $child_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
         $html = '';
-        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id)->get('adm_tran_course_structure.*');
+        $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')->where('course_id', '=' ,$course->id)->where('parent_course_structure_id', '=' , $course_structure_id);
+        if($section_id)
+        {
+          $structures = $structures->where('section_id',$section_id);
+        }
+        $structures = $structures->get('adm_tran_course_structure.*');
         //dd($structures);
         foreach ($structures as $key => $structure) {
           $html .= '<div class="card accordion-item border">
@@ -225,7 +265,7 @@ class CourseContentController extends Controller
                             data-template-id="'.$structure->course_template_id.'" 
                             data-struct-id="'.$structure->course_structure_id.'" 
                             data-structure-name="'.$structure->title.'">
-                            '.$structure->title.'
+                            '.substr($structure->title, 0, 70) . (strlen($structure->title) > 70 ? '...' : '').'
                           </button>
                           </div>
                           <div class="d-flex">';
@@ -303,7 +343,14 @@ class CourseContentController extends Controller
       
       return \Response::json(['html'=>$html]);
     } else {
+
+
       $this->data['row'] = Course::find($id);
+
+
+      $this->data['sections_list'] = SectionModel::courseSection($id);
+
+     
       $this->data['title'] = __('adminstaticword.Contents');
       $templates = CourseTemplateModel::where('course_template_header_id',$this->data['row']->course_template_header_id)->orderBy("parent_course_template_id");
       $this->data['template_names'] = '';
@@ -512,15 +559,15 @@ class CourseContentController extends Controller
                                                     ->first(['course_structure_content_session_id','adm_tran_course_content.course_content_id','media_title','media_path']);
           $content_data = DB::table('adm_tran_course_content')->where('course_content_id', $data->course_content_id);
           // Remove if file exist
-          $media_path = $data->media_path;
+          /*$media_path = $data->media_path;
           if(!empty($media_path)){
             if(file_exists(AWS_PATH.'/'.$media_path)){
                 unlink(AWS_PATH.'/'.$media_path);
             }
-          }
+          }*/
 					$old_data = $data;
 					$data->delete();
-          $content_data->delete();
+          //$content_data->delete();
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Content']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->media_title])]);
 			}   
@@ -535,10 +582,27 @@ class CourseContentController extends Controller
   {
     $id = $request->id;
     $course_structure_id = !empty($request->course_structure_id) ? $request->course_structure_id : 0;
+    $section_id = !empty($request->section_id) ? $request->section_id : NULL;
     $course = Course::find($id);
+    if(!$section_id && $course->contain_seperation == 'n')
+    {
+      $section_lists = SectionModel::courseSection($id,Auth::user()->id);
+      if(count($section_lists)>0)
+      {
+        $optionHtml = '<option value="">'.__('adminstaticword.Select').' '.__('adminstaticword.Section').'</option>';
+        foreach($section_lists as $section)
+        {
+          $optionHtml .= '<option value="'.$section->section_id.'">'.$section->name.'</option>';
+        }
+        return \Response::json(['html'=>$optionHtml,'structure_hierarchy'=>false]);
+      }
+    }
     $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
-                                        ->where('course_id', '=' ,$id)
-                                        ->get(
+                                        ->where('course_id', '=' ,$id);
+                                        if($section_id) {
+                                          $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
+                                        }
+                                        $structures = $structures->get(
                                               [
                                                 'adm_tran_course_structure.course_structure_id',
                                                 'adm_tran_course_structure.course_template_id',
@@ -566,7 +630,7 @@ class CourseContentController extends Controller
 
     $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy_copy($course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id);
 
-    return \Response::json(['html'=>$structure_hierarchy]);
+    return \Response::json(['html'=>$structure_hierarchy,'structure_hierarchy'=>true]);
   }
 
   public function copy_content(Request $request)

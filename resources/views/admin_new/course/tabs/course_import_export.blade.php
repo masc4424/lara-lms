@@ -11,7 +11,7 @@
   </div>
 
   <div class="col-2">
-          <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas">
+          <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light img-upload" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas" data-title="Course Image" data-url="{{route('course.image_upload')}}"  data-course-id="{{$id}}">
                         <span class="d-flex align-items-center justify-content-center text-nowrap"><i class="ti ti-exchange ti-xs me-2"></i>Change</span>
           </button>
   </div>
@@ -53,11 +53,28 @@
           </div>
         </div>
 
+        @if($row->contain_seperation == 'n' && count($sections_list))
+
+          <div class="col mb-0">
+            <label for="emailBackdrop" class="form-label course-title">Select Course - Section</label>
+            <div class="form-group mb-2">
+              <select id="course_section_id" name="course_section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course">
+                @foreach($sections_list as $key=>$value)
+                  <option value="{{$value->section_id}}">{{$value->name}}</option>
+                @endforeach 
+                
+              </select>
+            </div>
+          </div>
+        @endif  
+  
+
+
         <div class="row mb-2">
           <div class="col mb-0">
             <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }}</label>
             <div class="form-group mb-2">
-              <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a program" data-url="{{route('course.settings_get_course_by_program')}}">
+              <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a program" data-url="{{route('course.settings_get_term_by_program')}}">
                 <option value="">Select a program</option>
                 @foreach($university_programs as $program)
                 <option value="{{$program->university_program_id}}">{{$program->name}}</option>
@@ -66,18 +83,45 @@
             </div>
           </div>
         </div>
+
         <div class="row mb-0">
           <div class="col mb-0">
-            <label for="emailBackdrop" class="form-label course-title">Import from</label>
+            <label for="emailBackdrop" class="form-label terms-title">Import from terms</label>
             <div class="form-group mb-2">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course">
+              <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Terms" data-url="{{route('course.settings_get_course_by_terms_id')}}" data-cur_course_id="{{$id}}">
+                <option value="">Select a Terms</option>
+                
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mb-0">
+          <div class="col mb-0">
+            <label for="emailBackdrop" class="form-label course-title">Import to course</label>
+            <div class="form-group mb-2">
+              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course"  data-url="{{route('course.get_section_course_id')}}">
                 <option value="">Select a course</option>
                 
               </select>
             </div>
           </div>
         </div>
+
+        
         <p class="mb-4"><i class="ti ti-info-circle ti-sm"></i> All content will be <strong>copied</strong> from this course</p>
+
+        <div class="row mb-0">
+          <div class="col mb-0">
+            <label for="emailBackdrop" class="form-label for-section">Import from section</label>
+            <div class="form-group mb-2">
+              <select id="section_id" name="section_id" class="form-select select2" multiple data-allow-clear="true" data-placeholder="Select a section" >
+                <option value="">Select a section</option>
+                
+              </select>
+            </div>
+          </div>
+        </div>
 
 
         <div class="col-12 fv-plugins-icon-container">
@@ -104,7 +148,7 @@
 
     <div class="d-flex align-items-start gap-5">
       @if(!empty($row->preview_image)  && file_exists(AWS_PATH.'/course/'.$row->preview_image))
-        <img src="{{AWS_PATH_SHOW}}/course/{{$row->preview_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+        <img src="{{AWS_PATH_SHOW}}/course/{{$row->preview_image}}" alt="user-avatar" class="d-block setting-cover-image rounded" id="uploadedAvatar">
       @else
       {{--<img src="{{ Avatar::create($row->title)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
       <img src="{{AWS_PATH_SHOW}}/course_default_image/default_cover_image.png" alt="course default image" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar"> !--}}

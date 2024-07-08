@@ -82,7 +82,7 @@ $('.change-status').on('click', function() {
   }   
 })
 
-
+/*
 let accountUserImage = document.getElementById('uploadedAvatar');
   const fileInput = document.querySelector('.account-file-input'),
     resetFileInput = document.querySelector('.account-image-reset');
@@ -99,7 +99,7 @@ let accountUserImage = document.getElementById('uploadedAvatar');
       accountUserImage.src = resetImage;
     };
   }
-
+*/
 
 
   $(document).on('change','input[name="have_theory_marks"]', function(e) {
@@ -120,16 +120,71 @@ let accountUserImage = document.getElementById('uploadedAvatar');
 	});
 
   $('#import_a_course').on('click', function() {
-    $('.course-title').text('Import from');
+    $('.terms-title').text('Import from terms');
+    $('.course-title').text('Import to course');
     $('.checkbox-content').text('Import');
+
+    $('.for-section').text('Import from section');
   });
 
   $('#export_this_course').on('click', function() {
-    $('.course-title').text('Export to');
+    $('.terms-title').text('Export from terms');
+    $('.course-title').text('Export to course');
     $('.checkbox-content').text('Export');
+
+    $('.for-section').text('Export from section');
   });
 
+// get term
+$(function () {
+  $(document).on('change', '#terms_id', function() {
+    var terms_id = $(this).val();
+    var university_program_id = $('#university_program_id').val();
+    var newurl = $(this).data('url');
+    var cur_course_id = $(this).data('cur_course_id');
+    if(terms_id)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: newurl,
+        dataType : "json",
+        data: {terms_id:terms_id,university_program_id:university_program_id,cur_course_id:cur_course_id},
+        success:function(data){
+          // $('.course_id').select2({
+          //   data: data
+          // });
 
+          var select = $('#course_id');
+          select.empty(); // Clear existing options
+
+          select.append('<option value="">Select a Course</option>');
+
+          // Append new options based on data received
+          $.each(data, function(key, value) {
+            select.append('<option value="' + value.id + '">' + value.title + '</option>');
+          });
+
+          // Initialize or update Select2 if used
+          select.select2({
+            // Your Select2 options here
+          });
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+    }
+    else
+    {
+      var select = $('#course_id');
+          select.empty(); // Clear existing options
+    }
+    
+  })
+});
 
   // get courses by term
 $(function () {
@@ -151,12 +206,14 @@ $(function () {
           //   data: data
           // });
 
-          var select = $('#course_id');
-          select.empty(); // Clear existing options
+           $('#course_id').empty();
 
+          var select = $('#terms_id');
+          select.empty(); // Clear existing options
+          select.append('<option value="">Select a Terms</option>');
           // Append new options based on data received
           $.each(data, function(key, value) {
-            select.append('<option value="' + value.course_id + '">' + value.course_name + '</option>');
+            select.append('<option value="' + value.term_id + '">' + value.term_name + '</option>');
           });
 
           // Initialize or update Select2 if used
@@ -171,7 +228,88 @@ $(function () {
     }
     else
     {
-      var select = $('#course_id');
+      var select = $('#terms_id');
+          select.empty(); // Clear existing options
+    }
+    
+  })
+});
+
+
+// get section
+$(function () {
+  $(document).on('change', '#course_id', function() {
+    var course_id = $(this).val();
+    var newurl = $(this).data('url');
+    if(course_id)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: newurl,
+        dataType : "json",
+        data: {course_id:course_id},
+        success:function(data){
+          // $('.course_id').select2({
+          //   data: data
+          // });
+          // alert(data.status);
+          // alert(data.contain_seperation);
+
+          if(data.status=='true')
+          {
+            if(data.contain_seperation=='n')
+            {
+              var select = $('#section_id');
+              select.removeAttr('disabled');
+              select.empty(); // Clear existing options
+              select.append('<option value="">Select a Section</option>');
+              // Append new options based on data received
+              $.each(data.result, function(key, value) {
+                select.append('<option value="' + value.section_id + '">' + value.name + '</option>');
+              });
+              // Initialize or update Select2 if used
+              select.select2({
+                // Your Select2 options here
+              });
+            }
+            else
+            {
+              var select = $('#section_id');
+              select.attr('disabled','disabled');
+              select.empty(); // Clear existing options
+              select.append('<option value="">Select a Section</option>');
+              // Append new options based on data received
+              $.each(data.result, function(key, value) {
+                select.append('<option value="' + value.section_id + '">' + value.name + '</option>');
+              });
+              // Initialize or update Select2 if used
+              select.select2({
+                // Your Select2 options here
+              });
+            }
+          }
+          else
+          {
+            var select = $('#section_id');
+            select.empty();
+            //select.attr('disabled','disabled');
+          }
+          
+
+
+
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+    }
+    else
+    {
+      var select = $('#section_id');
           select.empty(); // Clear existing options
     }
     

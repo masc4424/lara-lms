@@ -62,13 +62,13 @@
         <div class="accordion-body">
           
           <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
-            <div class="col-md-2 mb-3">
+            <div class="col-md-4 mb-3">
               <div class="form-group">
                 <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Name') }}" name="holiday_name" id="holiday_name" aria-controls="DataTables_Table_0" maxlength="100">
               </div>
             </div>
             
-            <div class="col-md-2 mb-3">
+            <div class="justify-content-center mt-3 text-center">
               <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
                 <i class="ti ti-eye me-1"></i>{{ __('adminstaticword.Search') }}
               </button>
@@ -117,7 +117,7 @@
 @section('scripts')
 <script>
 var page = "{{__('adminstaticword.Holiday')}}",
-    ajaxUrl = "{{route('teacher.holiday.index')}}",
+    ajaxUrl = "{{route('student.holiday.index')}}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/teacher/holiday.js")}}'></script>

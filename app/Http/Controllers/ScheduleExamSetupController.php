@@ -71,25 +71,62 @@ class ScheduleExamSetupController extends Controller
 
 	public function index(Request $request)
 	{
+
     if ($request->ajax()) 
     {
-      $current_datetime = date('Y-m-d H:i:s');
+     
       $exam_schedule = ExamScheduleDetailsModel::join('adm_tran_examination_schedule AS es', 'adm_tran_examination_schedule_details.examination_schedule_id', 'es.examination_schedule_id');
       $exam_schedule = $exam_schedule->join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id');
       $exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_examination_configuration as ec','ec.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id');
+
+      ////////////////  Allot HOD Table  ////////////////////
+
+      $exam_schedule = $exam_schedule->leftjoin('shedule_paper_allot_hod as spah','spah.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id');
+
+      $exam_schedule = $exam_schedule->leftjoin('users as u','u.id','spah.user_id');
+
+      $exam_schedule = $exam_schedule->leftjoin('roles as r','r.id','u.role');
+
+      $exam_schedule = $exam_schedule->leftjoin('adm_trn_client_role as atcr','atcr.client_role_id','r.client_role_id');
+
+
+
+
+      ////////////////  Allot HOD Table  ////////////////////
+
       $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','p.name as program_name','dt.name as degree_type','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id');
-      $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]); 
+      $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]);
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+      $user_id = Auth::user()->id;
       if($loginrole->show_partial_data == 'y')
       {
         $exam_schedule = $exam_schedule->join('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');
         $exam_schedule = $exam_schedule->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id');
-        $exam_schedule = $exam_schedule->where('aet.teacher_id',Auth::user()->id);
+      
+        $exam_schedule = $exam_schedule->where(function($con) use($user_id){
+          $con->where('aet.teacher_id',$user_id);});
+
+        
+     
+
+      }
+      else
+      {
+        
+        if(Auth::user()->suppot_user_type != 'c')
+        {
+        $exam_schedule = $exam_schedule->where('u.id', Auth::user()->id);
+        }
       }
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
+
+      // if($request->input('search.value')){
+          $exam_schedule = $exam_schedule->get();
+      // }
+      
       return DataTables::of($exam_schedule)
         ->addIndexColumn()
         ->addColumn('add_exam', function($row){
@@ -213,7 +250,7 @@ class ScheduleExamSetupController extends Controller
           ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam')
           ->get();
 
-  
+        
         return DataTables::of($examinations)
               ->addIndexColumn()
       

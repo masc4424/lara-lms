@@ -65,6 +65,8 @@ use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use DataTables;
 use Validator;
+use App\UniversityProgramModel;
+use App\Terms;
 
 
 class CourseController extends Controller
@@ -961,7 +963,7 @@ class CourseController extends Controller
           ->addIndexColumn()
           ->addColumn('action', function($row){
             $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false" disabled="disabled"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
                         <form class="form-delete" id="form_delete_'.$row->course_student_id.'" data-title="'.$row->student_name.'" action="'.route("course.destroy",$row->course_student_id).'" method="post">
                         '.csrf_field().'
@@ -1590,5 +1592,137 @@ class CourseController extends Controller
         }
       }
     }
+
+    public function settings_course_import_export(Request $request, $id)
+    {
+      $this->data['id'] = $id;
+      $cor = Course::find($id);     
+      $this->data['row'] = $cor;
+
+      $this->data['sections_list'] = SectionModel::courseSection($id,Auth::user()->id);
+
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      //$this->data['programs'] = ProgramModel::getClientProgram();
+
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
+      
+
+      if($request->isMethod('post')) 
+      {
+
+        //dd($request->input());
+        $rule  =  array(
+          'import_type' => 'required',
+          'university_program_id' => 'required',
+          'course_id' => 'required',
+        );
+
+        $is_copy_quize_assessment = $request->input('formValidationCheckbox')=='no' ? 'y':'n';
+        $validator = Validator::make($request->all(),$rule);
+        if($validator->fails()) {
+          if($request->ajax()) {
+            return \Response::json(['errors'=>$validator->errors()]);
+          } else {
+            return back()->withErrors($validator)->withInput();
+          }
+        } 
+        else {
+          DB::beginTransaction();
+          try {
+
+             $copy_from=$request->course_section_id ? $request->course_section_id : '0';
+              $copy_to=$request->section_id ? $request->section_id : '0';
+
+
+              if($request->input('import_type')=='Import a course')
+              {
+
+
+
+                $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_to.', '.$copy_from.')');
+              }
+              else
+              {
+
+              
+
+                $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_from.', '.$copy_to.')');
+              }
+                   
+
+            DB::commit();
+            
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Import & Export')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>'Import & Export']));
+            return back();
+          }
+          catch(Exception $e) {
+            DB::rollback(); 
+            return back();
+          }
+        }
+      }
+
+
+      $this->data['title'] = __('adminstaticword.Settings');
+      $this->data['custom_js'] = 'settings_course_import_export.js';
+      $this->data['tab_content'] = view(view_teacher.'.course.tabs.course_import_export', $this->data)->render();
+      return view(view_teacher.'.course.course_import_export', $this->data);
+    }
+
+    public function settings_get_term_by_program(Request $request)
+  {
+      $result = '';
+      $result = Terms::getUniversityProgramTerms($request['university_program_id']);
+      return $result;
+  }
+
+  public function settings_get_course_by_terms_id(Request $request)
+  {
+      $result = '';
+      $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$request['terms_id'],$request['cur_course_id']);
+      return $result;
+  }
+
+  public function get_section_course_id_with_separation(Request $request)
+  {
+    $result = '';
+    $row=Course::find($request->course_id);    
+      $result = SectionModel::courseSection($request['course_id']);
+
+    if(!empty($result))
+    {
+      if($row->contain_seperation == 'n')
+      {
+        return \Response::json(
+          [
+            'status' => 'true',
+            'result'=>$result,
+            'contain_seperation'=> 'n'
+          ]
+        );
+      }
+      else
+      {
+        return \Response::json(
+          [
+            'status' => 'true',
+            'result'=>$result,
+            'contain_seperation'=> 'y'
+          ]
+        );
+      }
+    }
+    else
+    {
+        return \Response::json(
+          [
+            'status' => 'error',
+            'result'=>$result,
+            'contain_seperation'=> 'y'
+          ]
+        );
+    }
+  }
        
 }

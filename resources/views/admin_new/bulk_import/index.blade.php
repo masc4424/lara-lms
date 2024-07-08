@@ -2,6 +2,11 @@
 @section('title', __('adminstaticword.BulkAction'))
 @section('body')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.css")}}' />
+<style type="">
+  a.disablehref {
+    color: inherit;
+}
+</style>
 
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -63,7 +68,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_view_data']))
-            <a href="{{route('bulkimport.showimportfiles','staff')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','staff')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -85,7 +90,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_view_data']))
-            <a href="{{route('bulkimport.showimportfiles','teacher')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','teacher')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -115,13 +120,39 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
 
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
 
             <a href="{{route('bulkimport.blukImportConfiguration','student')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+            @endif
+
+
+          </td>
+          <td><b>Users</b></td>
+        </tr>
+        @endif
+
+        @if(permissionCheck(['bulkimport_student_reg','All Permission']))
+        <tr>
+          <td><div class="ms-4">Student Registration</div></td>
+          <td class="text-center">
+            @if(permissionCheck(['bulkimport_student_reg']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_register')}}" data-title="Bulk Import - Student Registration"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','student_register')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+
+            <a href="{{route('bulkimport.blukImportConfiguration','student_register')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
 
@@ -141,7 +172,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','student_paper_allocation')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','student_paper_allocation')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
 
             @endif
 
@@ -167,7 +198,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_view_data']))
-            <a href="{{route('bulkimport.showimportfiles','program')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','program')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -194,7 +225,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','course_master')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','course_master')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -220,7 +251,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','course_student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','course_student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -232,6 +263,10 @@
         </tr>
 
         @endif
+
+       
+
+        
 
 
         {{-- It not need ,after will see 
@@ -248,7 +283,7 @@
 
               @if(permissionCheck(['bulkimport_view_data']))
 
-              <a href="{{route('bulkimport.showimportfiles','active_course')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+              <a href="{{route('bulkimport.showimportfiles','active_course')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
               @endif
 
               @if(permissionCheck(['bulkimport_configatation']))
@@ -277,7 +312,7 @@
 
               @if(permissionCheck(['bulkimport_view_data']))
 
-              <a href="{{route('bulkimport.showimportfiles','active_course')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+              <a href="{{route('bulkimport.showimportfiles','active_course')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
               @endif
 
               @if(permissionCheck(['bulkimport_configatation']))
@@ -303,7 +338,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','question')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','question')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -332,7 +367,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','schedule_student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','schedule_student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -356,7 +391,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','exam_application')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','exam_application')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
 
             @endif
 
@@ -381,7 +416,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','exam_attendance_upload')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','exam_attendance_upload')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
 
             @endif
 
@@ -406,7 +441,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','answer_sheet_upload')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','answer_sheet_upload')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
 
             @endif
 
@@ -432,7 +467,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','question_paper_upload')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','question_paper_upload')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
 
             @endif
 
@@ -457,7 +492,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','holiday')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','holiday')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
 
             @endif
 
@@ -482,7 +517,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','question_wise_marks_entry')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','question_wise_marks_entry')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
 
             @endif
 
@@ -511,7 +546,7 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','overall_marks_entry')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> View</a>
+            <a href="{{route('bulkimport.showimportfiles','overall_marks_entry')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
 
             @endif
 

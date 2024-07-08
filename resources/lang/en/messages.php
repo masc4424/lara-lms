@@ -6,7 +6,6 @@ return [
     'features_launch_soon' => 'Coming Soon !',
     'features_launch_soon_2' => 'Until then, keep creating awesome learning experiences.',
     'maintainance_message_1' => 'Heads up, we\'re giving our platform a little makeover on',
-    'maintainance_message_1_1' => 'DD/MM/YYY from 00:00 AM to 00:00 PM.',
     'maintainance_message_2' => 'We\'ll be back soon, all spruced up! Got any questions?',
     'maintainance_message_2_2' => 'Don\'t hesitate to ping our friendly support team.',
     'session_timeout_message_1' => "Your session timed out, but don't worry! 😌",
@@ -17,6 +16,8 @@ return [
     '404_error_message_2' => "Go to dashboard",
     'internal_server_error_message_3' => 'Back to home',
     '500_error_message' => 'Internal Server error',
+    'from' => 'from',
+    'to' => 'to',
 
 ];
  
