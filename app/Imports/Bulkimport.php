@@ -75,7 +75,8 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c8' => trim($row['program']),
             'c9' => trim($row['admission_term']),
             'c10' => trim($row['semester']),
-            'c11' => trim($row['section'])
+            'c11' => trim($row['section']),
+            'c12'=> trim($row['identification_number']),
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
             ]);
@@ -98,6 +99,7 @@ class Bulkimport implements ToModel,WithHeadingRow
 
 
             'c6' => trim($row['description']),
+            'c7' => trim($row['department']),
             
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
