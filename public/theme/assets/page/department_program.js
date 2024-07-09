@@ -287,6 +287,23 @@ $(function () {
   });
 });
 
+$(function () {
+  $(document).on('click', '.accordion-button', function () {
+    var target = $(this).attr('data-bs-target');
+    var button = $(this);
+    var key = button.text().split(' : ')[0]; // Get the key text without the total credit part
+
+    $(target).on('shown.bs.collapse', function () {
+      button.html(key); // Only show the key text when expanded
+    });
+
+    $(target).on('hidden.bs.collapse', function () {
+      var totalCredit = button.data('total-credit'); // Get the total credit from the data attribute
+      button.html(key + ' : ' + totalCredit); // Add the colon and total credit to the key text when collapsed
+    });
+  });
+});
+
 // get courses by term
 $(function () {
   $(document).on('change', '.term', function() {
