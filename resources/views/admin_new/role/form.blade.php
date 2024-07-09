@@ -1,5 +1,3 @@
-
-
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
@@ -202,4 +200,9 @@
   var ajaxUpdatePermissionUrl = "{{route('role.update_permission',$getPerInfo->id)}}";
 </script>
 <script src='{{asset(theme."assets/page/role.js")}}'></script>
+<style>
+  input[disabled], textarea[disabled], select[disabled] {
+    cursor: not-allowed;
+  }
+</style>
 @endsection
