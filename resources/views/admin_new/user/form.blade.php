@@ -135,12 +135,12 @@
             </div>
             @endif
             @if(!$is_student)
-            {{-- <div class="col-md-4">
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }} </label>
-                <input type="text" id="employee_id" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="employee_id" maxlength="16" @if(!empty($employeeDetails->employee_id)) value="{{$employeeDetails->employee_id}}" @else value="{{old('employee_id')}}" @endif />
+                <input type="text" id="employee_id" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="employee_id" maxlength="16" @if(!empty($row->employee_id)) value="{{$row->employee_id}}" @else value="{{old('employee_id')}}" @endif />
               </div>
-            </div> --}}
+            </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Availability') }} </label>
