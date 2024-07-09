@@ -826,6 +826,9 @@ class CourseController extends Controller
     public function edit(Request $request, $id)
     {
 
+      // Add the line to fetch academic structure data
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
       if($request->isMethod('post')) {
         $rule  =  array(
           'title' => 'required',
@@ -919,7 +922,7 @@ class CourseController extends Controller
 
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
+        // $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
         $this->data['title'] = __('adminstaticword.Settings');
         $this->data['custom_js'] = 'course_settings.js';

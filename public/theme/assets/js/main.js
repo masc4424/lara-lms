@@ -625,6 +625,7 @@ if (document.getElementById('layout-menu')) {
     else
     {
       nextElement.empty();
+      nextElement.val('').change();
     }
   })
 

@@ -342,16 +342,16 @@ class BulkImportContoller extends Controller
         //$staff_results=$this->get_showfiles_record($slug);
         //dd($staff_results);
 
-        $staff_results = DB::table('adm_tran_bulk_import_header as t1')
-        ->join('users as t2','t1.created_by','=','t2.id')
-
-        ->join('adm_tran_bulk_import_details as bid','bid.bulk_import_header_id','t1.bulk_import_header_id')
-        ->select('t1.bulk_import_header_id','t1.file_name','t2.full_name as created_by','t1.created_at','t1.status')
-        ->selectRaw("count(bid.bulk_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='n' and bid.record_status='y'),1,0)) as total_upload")
-        ->where('t1.module_name',$slug)
-        ->groupBy('t1.bulk_import_header_id')
-        ->orderBy('t1.bulk_import_header_id', 'DESC')
-        ->get();
+        $staff_results =  DB::table('adm_tran_bulk_import_header as t1')
+                            ->join('users as t2','t1.created_by','=','t2.id')
+                            ->join('adm_tran_bulk_import_details as bid','bid.bulk_import_header_id','t1.bulk_import_header_id')
+                            ->select('t1.bulk_import_header_id','t1.file_name','t2.full_name as created_by','t1.created_at','t1.status')
+                            ->selectRaw("count(bid.bulk_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='n' and bid.record_status='y'),1,0)) as total_upload")
+                            ->where('t1.module_name',$slug)
+                            ->where('t1.client_id',Auth::User()->id)
+                            ->groupBy('t1.bulk_import_header_id')
+                            ->orderBy('t1.bulk_import_header_id', 'DESC')
+                            ->get();
 
         return DataTables::of($staff_results)
                 ->addIndexColumn()
@@ -794,10 +794,13 @@ class BulkImportContoller extends Controller
 
   public function blukImportIndividualData(Request $request)
   {
-   
+    
+
 
     if($request->post()) 
     {
+
+
 
       DB::beginTransaction();
       try {
@@ -830,14 +833,20 @@ class BulkImportContoller extends Controller
           
           $rand_number_is_unique = rand();      
           $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+
+                DB::commit();
+
           $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+
           if($is_unique_check)
           {
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
 
             return back();
           }
-          $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
+
+       
+          $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('is_active','y')->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
           
               if($update_id)
               {
@@ -850,6 +859,8 @@ class BulkImportContoller extends Controller
             DB::commit();
            
             $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
+
+            //dd(123);
 
             Session::flash('success',trans('flash.Updated',['module'=>ucfirst($slug).' List']));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
