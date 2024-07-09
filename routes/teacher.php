@@ -345,6 +345,16 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/bulkEdit_holiday/{id}', 'BulkImportContoller@bulkEdit_holiday')->name('teacher.bulkimport.bulkEdit_holiday');
 
 	});
+
+	// Notification
+	Route::prefix('notification')->group(function (){
+
+		Route::get('/inbox','NotificationPanelController@inbox')->name('teacher.NotificationPanelController.inbox');
+		Route::get('/inbox_view','NotificationPanelController@inbox_view')->name('teacher.NotificationPanelController.inbox_view');
+
+		Route::get('/sent','NotificationPanelController@sent')->name('teacher.NotificationPanelController.sent');
+
+	});
 });
 
     Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
