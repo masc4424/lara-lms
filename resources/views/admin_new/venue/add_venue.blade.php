@@ -144,6 +144,25 @@
               </div>
             </div>
 
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Camera <span class="text-danger">*</span></label>
+                <select id="camera_id" name="camera_id" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }} Camera" required>
+                  <option value="">{{ __('adminstaticword.Select') }} Camera</option>                  
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">RFID <span class="text-danger">*</span></label>
+                <select id="rfid_id" name="rfid_id" class="form-select select2 " data-placeholder="{{ __('adminstaticword.Select') }} RFID" required>
+                  <option value="">{{ __('adminstaticword.Select') }} RFID</option>                  
+                </select>
+              </div>
+            </div>
+
+
             <hr class="mt-0" />
 
             <div class="col-md-6">
