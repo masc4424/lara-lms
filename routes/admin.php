@@ -146,6 +146,21 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('department.AssignNewCourse');
                 Route::any('/course/assign-course/assign-course-program','DepartmentController@assignCourseToProgram')->name('universityprogram.assignCourseToProgram');
             });
+
+            /*==== Semester ===*/
+            Route::prefix('semester')->group(function (){
+                Route::any('/','ProgramController@index')->name('courseprogram.index');
+                Route::any('/create','ProgramController@create')->name('courseprogram.create');
+                Route::any('/update/{id}','ProgramController@update')->name('courseprogram.update');
+                Route::any('/assign_course_list/{id}','ProgramController@assignCourseList')->name('courseprogram.assign_course_list');
+                Route::any('/assign_course/{id}','ProgramController@assignCourse')->name('courseprogram.assign_course');
+                Route::any('/assign_course_update/{term_id}/{program_id}','ProgramController@assignCourseupdate')->name('courseprogram.assign_course_update');
+                Route::post('/delete/{id}','ProgramController@delete')->name('courseprogram.delete');
+                Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
+                Route::any('/assign-student/{id}','ProgramController@assignStudent')->name('courseprogram.assignStudent');
+                Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
+            });
+            
             /*==== Program ===*/
             Route::prefix('program')->group(function (){
                 Route::any('/','UniversityProgramController@index')->name('universityprogram.index');
@@ -169,19 +184,6 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         /*==== Batch ===*/
         Route::prefix('batch')->group(function () {
-            /*==== Semester ===*/
-            Route::prefix('semester')->group(function (){
-                Route::any('/','ProgramController@index')->name('courseprogram.index');
-                Route::any('/create','ProgramController@create')->name('courseprogram.create');
-                Route::any('/update/{id}','ProgramController@update')->name('courseprogram.update');
-                Route::any('/assign_course_list/{id}','ProgramController@assignCourseList')->name('courseprogram.assign_course_list');
-                Route::any('/assign_course/{id}','ProgramController@assignCourse')->name('courseprogram.assign_course');
-                Route::any('/assign_course_update/{term_id}/{program_id}','ProgramController@assignCourseupdate')->name('courseprogram.assign_course_update');
-                Route::post('/delete/{id}','ProgramController@delete')->name('courseprogram.delete');
-                Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
-                Route::any('/assign-student/{id}','ProgramController@assignStudent')->name('courseprogram.assignStudent');
-                Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
-            });
             /*==== Terms ===*/
             Route::prefix('terms')->group(function (){
                 Route::any('/','TermsController@index')->name('terms.index');
@@ -1380,12 +1382,25 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('client_settings')->group(function (){
             Route::any('/', 'ClientSettingsValueController@index')->name('client_settings.index');
         });
+
+
+        Route::prefix('faq')->group(function (){
+            Route::any('/details','FaqController@faq_details')->name('faq.details');
+            Route::any('/create','FaqController@create')->name('faq.create');
+            Route::any('/list','FaqController@faq_list')->name('faq.list');
+
+            Route::any('/list1','FaqController@faq_list1')->name('faq.list1');
+            Route::any('/list2','FaqController@faq_list2')->name('faq.list2');
+            Route::any('/list3','FaqController@faq_list3')->name('faq.list3');
+        });
         
 
         require_once('admin_main.php');
               
        
     });
+
+
 
 });
 

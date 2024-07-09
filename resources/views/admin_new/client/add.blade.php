@@ -100,12 +100,12 @@
 
                 <div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="active_from">{{ __('adminstaticword.ActiveFrom') }}: <sup class="redstar">*</sup></label>
-                  <input value="{{ old('active_from')}}" required type="active_from" name="active_from" placeholder="" class="form-control datetimepicker">
+                  <input value="{{ old('active_from')}}" required type="active_from" name="active_from" placeholder="" class="form-control datetimepicker" autocomplete="off">
                 </div>
 
                 <div class="col-12 col-md-6">
                   <label for="active_to">{{ __('adminstaticword.ActiveTo') }}: <sup class="redstar">*</sup></label>
-                  <input value="{{ old('active_to')}}"  type="text" name="active_to" placeholder="" class="form-control datetimepicker">
+                  <input value="{{ old('active_to')}}"  type="text" name="active_to" placeholder="" class="form-control datetimepicker" autocomplete="off">
                 </div>
 
                 <div class="col-12 col-md-12">

@@ -114,7 +114,7 @@
     </div>
     @endif
     <div class="card mt-3">
-      <h5 class="card-header">{{ __("adminstaticword.delete") }} {{ __("adminstaticword.Account") }}</h5>
+      <h5 class="card-header">Deactivate {{ __("adminstaticword.Account") }}</h5>
       <div class="card-body">
         <form id="validation-form-2" class="g-3" action="{{$route_delete}}" method="post">
           {{ csrf_field() }}

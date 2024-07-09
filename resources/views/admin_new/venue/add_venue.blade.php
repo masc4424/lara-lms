@@ -144,6 +144,37 @@
               </div>
             </div>
 
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Camera <span class="text-danger">*</span></label>
+                <select id="camera_id" name="camera_id" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }} Camera" required>
+                  <option value="">{{ __('adminstaticword.Select') }} Camera</option>
+
+                  @foreach ($camera_data as $val)
+                  <option value="{{ $val->camera_id }}" {{(isset($row) && ($row->camera_id==$val->camera_id)) ? 'selected="selected"' : ''}}>{{ $val->name }}</option>
+                  @endforeach
+
+
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">RFID <span class="text-danger">*</span></label>
+                <select id="rfid_id" name="rfid_id" class="form-select select2 " data-placeholder="{{ __('adminstaticword.Select') }} RFID" required>
+                  <option value="">{{ __('adminstaticword.Select') }} RFID</option>
+
+
+                  @foreach ($rfid_data as $rf_val)
+                    <option value="{{ $rf_val->rfid_id }}" {{(isset($row) && ($row->rfid_id==$rf_val->rfid_id)) ? 'selected="selected"' : ''}}>{{ $rf_val->name }}</option>
+                  @endforeach
+
+                </select>
+              </div>
+            </div>
+
+
             <hr class="mt-0" />
 
             <div class="col-md-6">

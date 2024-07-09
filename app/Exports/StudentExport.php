@@ -135,7 +135,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             'Program',
             'Admission Term',
             'Semester',
-            'Section'
+            'Section',
+            'Identification Number'
         ];
     }
 
