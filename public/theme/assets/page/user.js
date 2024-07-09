@@ -181,8 +181,8 @@ $(function () {
       if($(form).attr('id') == 'validation-form-2' && validateForm == false)
       {
         Swal.fire({
-          title: "Are you sure you want to delete your account?",
-          text: 'Once you delete your account, there is no going back. Please be certain.',
+          title: "Are you sure you want to deactivate your account?",
+          text: 'Once you deactivate your account, there is no going back. Please be certain.',
           icon: 'warning',
           showCancelButton: true,
           confirmButtonText: 'Yes',
@@ -351,7 +351,7 @@ $(function () {
     },
     messages: {
       accountActivation: {
-        required: "Please confirm you want to delete account",
+        required: "Please confirm you want to deactivate account",
       }
     },
     errorElement: 'span',
