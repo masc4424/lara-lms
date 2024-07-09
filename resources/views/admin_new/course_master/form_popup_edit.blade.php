@@ -25,10 +25,10 @@
 
   <div class="col mb-3">
     <div class="form-group">
-      <label for="course_code" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
+      <label for="course_code" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }} </label>
         <div class="form-group">
-          <select id="course_type_id" name="course_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
-            <option value="">Select a Course Type</option>
+          <select id="course_type_id" name="course_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }}">
+            <option value="">Select a {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }}</option>
             
             @foreach($course_type_list as $course_type)
               <option value="{{$course_type->course_type_id}}" {{$per_info->course_type_id == $course_type->course_type_id ? 'selected="selected"' : ''}} >{{$course_type->name}} </option>
@@ -119,7 +119,7 @@
   <div class="col mb-3">
     <div class="form-group">
       <label for="course_credits" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Credits') }} <span class="text-danger">*</span></label>
-      <input type="number"  step="0.01" id="course_credits" name="course_credits" class="form-control" placeholder="Enter course credits" value="{{$per_info->course_credits}}">
+      <input type="number"  step="1" id="course_credits" name="course_credits" class="form-control" placeholder="Enter course credits" value="{{ intval($per_info->course_credits) }}">
     </div>
   </div>
 </div>
@@ -213,19 +213,19 @@
           <div class="col-md-4 mb-2">
             <label for="emailBackdrop" class="form-label">L</label>
             <div class="form-group">
-              <input type="text" name="Periods_per_week_L" id="Periods_per_week_L" class="form-control" value="{{$per_info->l}}">
+              <input type="text" name="Periods_per_week_L" id="Periods_per_week_L" class="form-control" value="{{intval($per_info->l)}}">
             </div>
           </div>
           <div class="col-md-4 mb-2">
             <label for="dobBackdrop" class="form-label">T</label>
             <div class="form-group">
-              <input type="text" name="Periods_per_week_T" id="Periods_per_week_T" class="form-control" value="{{$per_info->t}}">
+              <input type="text" name="Periods_per_week_T" id="Periods_per_week_T" class="form-control" value="{{intval($per_info->t)}}">
             </div>
           </div>
           <div class="col-md-4 mb-2">
             <label for="dobBackdrop" class="form-label">P</label>
             <div class="form-group">
-              <input type="text" name="Periods_per_week_P" id="Periods_per_week_P" class="form-control" value="{{$per_info->p}}">
+              <input type="text" name="Periods_per_week_P" id="Periods_per_week_P" class="form-control" value="{{intval($per_info->p)}}">
             </div>
           </div>
         </div>

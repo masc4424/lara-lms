@@ -18,7 +18,7 @@
         </div>
         <div class="col mb-3">
           <label for="course_code" class="form-label">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Teachers') }}</label>
-          <div class="form-group">
+          <div class="form-group select2-primary">
             <select id="teacher_id{{$row}}" name="teacher_id[]" class="form-select select2" data-allow-clear="true" multiple>
               @foreach($teachers as $teacher)
               <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>

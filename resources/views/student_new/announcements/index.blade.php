@@ -39,8 +39,13 @@
 
 <!-- ========================= -->
 
-{{--
+
 <div class="row g-2 mb-2">
+  <!-- <div class="col-md-2 mb-2">
+    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+      <i class="ti ti-eye me-1"></i>Show Report
+    </button>
+  </div> -->
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
@@ -51,7 +56,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
+          {{__('adminstaticword.Advance')}} {{__('adminstaticword.Search')}}
         </button>
       </h2>
       <div
@@ -60,34 +65,42 @@
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
-          
-          <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
-            <div class="col-md-2 mb-3">
-              <div class="form-group">
-                <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Title') }}" name="announcement_name" id="announcement_name" aria-controls="DataTables_Table_0" maxlength="100">
-              </div>
-            </div>
-            
-            <div class="col-md-2 mb-3">
-              <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
-                <i class="ti ti-eye me-1"></i>{{ __('adminstaticword.Search') }}
-              </button>
-              <a href="" class="btn btn-label-primary waves-effect">
-              {{ __('adminstaticword.Reset') }}
-              </a>
-            </div>
-          </form>
+          <div class="row justify-content-center1">
 
+          
+
+        
+
+            <div class="col-md-3 mb-3">
+              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="All Courses" style="width:100%">
+                <option value="">Course</option>
+
+                @foreach($courses as $value)
+                  <option value="{{$value->id}}">{{$value->title}}</option>
+                @endforeach
+              </select>
+            </div>
+
+           
+         
+           
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{__('adminstaticword.Search')}}</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-!--}}
+
 <!-- ====================== -->
 
 <div class="card">
-  <div class="card-datatable table-responsive">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('student.announcement.index')}}" data-page="{{__('adminstaticword.Announcement')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>

@@ -125,7 +125,7 @@
                        <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
                             {!! csrf_field() !!}
                           <small>
-                            <button type="submit" class="btn btn-danger m-1 delete-button"><i class="ti ti-trash me-1"></i></button>
+                            <button type="submit" class="btn btn-label-danger m-1 delete-button"><i class="ti ti-trash me-1"></i></button>
                           </small>
                         </form>
                     </td>

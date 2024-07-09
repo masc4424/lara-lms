@@ -28,7 +28,7 @@ class MasterSetupController extends Controller
 
   public function __construct()
   {
-    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','All Permission'];
+    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','All Permission'];
   }
   
   /**
@@ -61,6 +61,13 @@ class MasterSetupController extends Controller
       }
       return DataTables::of($results)
         ->addIndexColumn()
+        ->addColumn('name', function($row) use($primary_key, $master_setup, $header_code) {
+          if($header_code=='master_setup_section') {
+            return $row->name.(($row->is_default=='y') ? ' (Default)' : '');
+          } else {
+            return $row->name;
+          }
+        })
         ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code){
           $btn = '<div class="d-inline-block">
             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -93,6 +100,7 @@ class MasterSetupController extends Controller
           $this->data['headers'][] = $header;
         }
       }
+      
       return view(view_admin.'.master_setup.index',$this->data);
     }
   }
@@ -127,22 +135,10 @@ class MasterSetupController extends Controller
             $input['menual_order'] = 11;
             $input['is_numeric_or_single_word'] = $request->is_numeric_or_single_word;
           }
-
-          if($request->header_code == 'master_setup_section')
-          {
-            $input['is_default'] = $request->is_default;
-          }
-
           $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
           $model_name = $master_setup->model_name;
 					$data = app("App\\".$model_name)::create($input);
 					$data->save();
-          
-
-          if($request->header_code == 'master_setup_section' && $request->is_default == 'y')
-          {
-            $update_data = SectionModel::where('client_id',Auth::User()->client_id)->where('section_id','!=',$data->section_id)->update(['is_default' => 'n']);
-          }
 					DB::commit();
 
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$master_setup->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
@@ -198,21 +194,9 @@ class MasterSetupController extends Controller
             $input['question_type_id'] = !empty($request->question_type_id) ? $request->question_type_id : 5;
             $input['menual_order'] = 11;
             $input['is_numeric_or_single_word'] = $request->is_numeric_or_single_word;
-          }
-           
-          if($request->header_code == 'master_setup_section')
-          {
-            $input['is_default'] = $request->is_default;
-          }          
+          }        
 					$data->update($input);
-          
-          if($request->header_code == "master_setup_section" && $request->is_default == 'y')
-          {
-            $update_data = SectionModel::where('client_id',Auth::User()->client_id)->where('section_id','!=',$id)->update(['is_default' => 'n']);
-          }
-
 					DB::commit();
-          
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$master_setup->name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
 				}
 				catch(Exception $e) {

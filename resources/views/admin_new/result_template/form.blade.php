@@ -1,6 +1,15 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', $route_list)
-@section('parent_title', $parent_title)
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Post-Examination</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('result_template')}}>Result Templates</a>
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 

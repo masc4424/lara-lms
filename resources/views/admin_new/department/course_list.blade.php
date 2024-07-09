@@ -46,6 +46,12 @@
       </h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
 
+        @if(!empty($course_list))
+        <a href="javascript:void(0)" class="btn btn-primary waves-effect waves-light" id="printsection"> 
+            <i class="ti ti-file-description me-1"></i> {{ __('adminstaticword.Print') }} 
+          </a>
+        @endif
+
          <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
            
           data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
@@ -58,22 +64,24 @@
 </div>
 
 
-  <div class="col-md">
+  <div class="col-md" id="printarea">
     <!-- <small class="text-light fw-medium">Accordion With Border</small> -->
 
     @if(!empty($course_list))
     @php $i = 1; @endphp
     @foreach($course_list as $key => $value)
-     @php $j = 1; @endphp
+     @php $j = 1; 
+     $total_credit = array_sum(array_column(json_decode(json_encode($value), true), 'course_credits'));
+    @endphp
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle<?=$i?>">      
-      <div class="accordion-item card active">
+      <div class="accordion-item card active accordion-inner">
         <h2 class="accordion-header">
-          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false"> <!-- collapsed -->
+          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false" data-total-credit="{{ $total_credit }}"> <!-- collapsed -->
             {{$key}}
           </button>
         </h2>
 
-        <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle<?=$i?>" style="">
+        <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse show accordion-inner-show" data-bs-parent="#accordionStyle<?=$i?>" style="">
           <div class="accordion-body">
 
             <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
@@ -108,15 +116,16 @@
                   <td class="text-center">{{$course->course_type_name}}</td>
                   <td class="text-center">{{$course->course_code}}</td>
                   <td class="text-center">{{$course->course_name}}</td>
-                  <td class="text-center">{{$course->l}}</td>
-                  <td class="text-center">{{$course->p}}</td>
-                  <td class="text-center">{{$course->t}}</td>
+                  <td class="text-center">{{ intval($course->l) }}</td>
+                  <td class="text-center">{{ intval($course->p) }}</td>
+                  <td class="text-center">{{ intval($course->t) }}</td>
+
                   @php
                   $t = $t+$course->l+$course->p+$course->t;
                   $ct = $ct+$course->course_credits;
                   @endphp
-                  <td class="text-center">{{$course->l+$course->p+$course->t}}</td>
-                  <td class="text-center">{{$course->course_credits}}</td>
+                  <td class="text-center">{{ intval($course->l+$course->p+$course->t) }}</td>
+                  <td class="text-center">{{ intval($course->course_credits) }}</td>
                   <td class="text-center">
                       <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
                           {!! csrf_field() !!}
@@ -135,36 +144,11 @@
 
                 <tr>
                   <td class="text-center"  colspan="7"><b>TOTAL</b></td>
-                  <td class="text-center"><b>{{$t}}</b></td>
-                  <td class="text-center"><b>{{$ct}}</b></td>
+                  <td class="text-center"><b>{{intval($t)}}</b></td>
+                  <td class="text-center"><b>{{intval($ct)}}</b></td>
                 </tr> 
               </tbody>
             </table>
-
-
-
-
-          {{--
-          @foreach($value as $course)
-            <div class="demo-inline-spacing mt-3">
-              <div class="list-group">
-                <a href="javascript:void(0);" class="list-group-item list-group-item-action d-flex justify-content-between">
-                  <div class="li-wrapper d-flex justify-content-start align-items-center">
-                    <div class="avatar avatar-sm me-3">
-                      <span class="avatar-initial rounded-circle bg-label-success">{{$j}}</span>
-                    </div>
-                    <div class="list-content">
-                      <h6 class="mb-1">{{$course}}</h6>
-                      <!-- <small class="text-muted">Donec id elit non mi porta.</small> -->
-                    </div>
-                  </div>
-                  <!-- <small>3 days ago</small> -->
-                </a>
-              </div>
-            </div>
-            <?php //$j++ ?>
-          @endforeach
-          !--}}  
 
           </div>
         </div>
@@ -183,9 +167,30 @@
   </div>
 
 
-
+<div id="hidden-print-div" class="disabled"></div>
 @endsection
 
 @section('scripts')
+<script type="text/javascript">
+  $('#printsection').on('click', function () {
+  $('#printarea .accordion-inner').addClass('active');  
+  $('.accordion-inner-show').addClass('show');
+  var pdf_header_title = '{{$program_name}}';
+  var pdf_header_title_wrapper = '<div class="text-center pdf-header"><h4 class="card-title mb-0">'+ pdf_header_title +'</h4><hr /></div>';
+  var old_html = $("#printarea").html();
+  var new_html = pdf_header_title_wrapper + old_html;
+  // Add custom CSS for the PDF page
+  var custom_css = '<style>';
+  custom_css += '#hidden-print-div #exam_result_show {display: none !important;}'; // Add your custom styles here
+  custom_css += '#hidden-print-div #view-exam-paper {display: none !important;}'; // Add your custom styles here
+  custom_css += '.accordion.accordion-bordered .accordion-item {border-color: #ffffff00 !important;}'; // Add your custom 
+  custom_css += '</style>';
+  // Include the custom CSS in the new HTML content
+  new_html = custom_css + new_html;
+  $("#hidden-print-div").html(new_html);
+  $("#hidden-print-div").print();
+});
+</script>
 <script src='{{asset(theme."assets/page/department_program.js?v=".time())}}'></script>
+<script type="text/JavaScript" src="https://cdnjs.cloudflare.com/ajax/libs/jQuery.print/1.6.0/jQuery.print.js"></script>
 @endsection

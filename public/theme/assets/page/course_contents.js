@@ -460,7 +460,7 @@ $(document).on('click', '.radio-course-structure', function() {
   );
 });
 
-$(document).on('click', '#section_id', function() {
+$(document).on('change', '#section_id', function() {
   initDataList(globalCourseId, globalTemplateId, globalStructId).then(
     function(resHtml) {
       $('#courseStructure'+globalStructId).html(resHtml);

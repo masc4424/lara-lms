@@ -29,11 +29,11 @@
       <i class="ti ti-eyeglass me-1"></i>Student View
     </a>
     <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.copy_content')}}"><i class="ti ti-copy me-1"></i>Copy</button>
-    <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.move_content')}}"><i class="ti ti-arrow-right me-1"></i>Move</button>
+    <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.move_content')}}"><i class="ti ti-arrow-right me-1"></i>Move</button> -->
   </div>
   <div class="d-flex right-button-groups">
     @if($row->contain_seperation == 'n' && count($sections_list))
-    <div class="me-2">
+    <div class="me-2 w-px-250">
       <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="false">
         @foreach($sections_list as $key=>$value)
          <option value="{{$value->section_id}}">{{$value->name}}</option>
@@ -68,10 +68,15 @@
 
 @foreach($templates as $key => $template)
 @if($template->parent_course_template_id == 0)
-<div class="accordion mt-3" id="courseStructure0" data-course-id="{{$row->id}}" data-template-id="0" data-struct-id="0">
-</div>
+<!-- <div class="accordion mt-3" id="courseStructure0" data-course-id="{{$row->id}}" data-template-id="0" data-struct-id="0">
+</div> -->
 @endif
 @endforeach
+
+<input type="hidden" id="courseId" value="{{$row->id}}">
+<div id="structure_hierarchy">
+{!! $structure_hierarchy !!}
+</div>
 
 <!-- <div class="accordion mt-3 accordion-bordered">
         <div class="card accordion-item active">

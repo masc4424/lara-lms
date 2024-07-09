@@ -37,6 +37,9 @@ $(document).on('click', '.item-edit', function() {
   var row = $(this).data('row');
   $('#teacher_id'+row).prop('disabled',false);
   $('#action'+row).removeClass('d-none');
+  
+  // Add the class to the form-group div
+  $('#teacher_id' + row).closest('.form-group').addClass('select2-primary');
 })
 
 function validateForm(id)
