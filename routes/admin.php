@@ -1380,12 +1380,25 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('client_settings')->group(function (){
             Route::any('/', 'ClientSettingsValueController@index')->name('client_settings.index');
         });
+
+
+        Route::prefix('faq')->group(function (){
+            Route::any('/details','FaqController@faq_details')->name('faq.details');
+            Route::any('/create','FaqController@create')->name('faq.create');
+            Route::any('/list','FaqController@faq_list')->name('faq.list');
+
+            Route::any('/list1','FaqController@faq_list1')->name('faq.list1');
+            Route::any('/list2','FaqController@faq_list2')->name('faq.list2');
+            Route::any('/list3','FaqController@faq_list3')->name('faq.list3');
+        });
         
 
         require_once('admin_main.php');
               
        
     });
+
+
 
 });
 
