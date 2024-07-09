@@ -64,11 +64,13 @@
     @if(!empty($course_list))
     @php $i = 1; @endphp
     @foreach($course_list as $key => $value)
-     @php $j = 1; @endphp
+     @php $j = 1; 
+     $total_credit = array_sum(array_column(json_decode(json_encode($value), true), 'course_credits'));
+    @endphp
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle<?=$i?>">      
       <div class="accordion-item card active">
         <h2 class="accordion-header">
-          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false"> <!-- collapsed -->
+          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false" data-total-credit="{{ $total_credit }}"> <!-- collapsed -->
             {{$key}}
           </button>
         </h2>
