@@ -11,6 +11,7 @@ use App\AwardModel;
 use App\DegreeTypeModel;
 
 use App\RoleModel;
+use App\AcademicStructModel;
 use DB;
 use Auth;
 
@@ -79,12 +80,26 @@ class ProgramExport implements FromCollection,WithHeadings,WithEvents
                $semester_details_arr[]=$value->name;
             }
         }
+
+
+        /*get Department*/
+
+         $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+         $department_array = array();
+         if(!empty($department))
+         {
+            foreach($department as $value)
+            {
+                $department_array[]=$value->department_name;
+            }
+         }
         
 
         $selects=[ 
-            ['columns_name'=>'B','options'=>$award_arr],
-            ['columns_name'=>'C','options'=>$degree_types_arr],
-            ['columns_name'=>'E','options'=>$semester_details_arr]
+            ['columns_name'=>'C','options'=>$award_arr],
+            ['columns_name'=>'D','options'=>$degree_types_arr],
+            ['columns_name'=>'F','options'=>$semester_details_arr],
+            ['columns_name'=>'A','options'=>$department_array]
         ];
 
         $this->selects=$selects;
@@ -102,12 +117,15 @@ class ProgramExport implements FromCollection,WithHeadings,WithEvents
     {
         return [
 
+            'Department',
+
             'Program Name',
             'Level Of Study',
             'Degree Type',
             'Code',
             'Duration',
             'Description',
+            
            
         ];
     }

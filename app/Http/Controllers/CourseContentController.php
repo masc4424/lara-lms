@@ -39,7 +39,7 @@ class CourseContentController extends Controller
                                      ->where('course_template_id', '=' ,$course_template_id)->first();
       $parent_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id', '=' ,$course_template_id)->first();
       
-     
+
 
       if($template && $template->is_leaf_node == 'y')
       {
@@ -57,7 +57,7 @@ class CourseContentController extends Controller
           ]);
         $html  = '';
 
-        //dd($contents);
+        
         
         foreach ($contents as $key => $content) 
         {
@@ -239,6 +239,7 @@ class CourseContentController extends Controller
       }
       else
       {
+
         $child_template = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)
                                              ->where('parent_course_template_id', '=' ,$parent_template->course_template_id)->first();
         $html = '';
@@ -265,7 +266,7 @@ class CourseContentController extends Controller
                             data-template-id="'.$structure->course_template_id.'" 
                             data-struct-id="'.$structure->course_structure_id.'" 
                             data-structure-name="'.$structure->title.'">
-                            '.substr($structure->title, 0, 70) . (strlen($structure->title) > 70 ? '...' : '').'
+                            '.$structure->title.'
                           </button>
                           </div>
                           <div class="d-flex">';
