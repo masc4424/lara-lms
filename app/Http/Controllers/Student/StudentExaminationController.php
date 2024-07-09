@@ -125,9 +125,22 @@ class StudentExaminationController extends Controller
                     }
                     else if($row->exam_scheduled_status == 'completed'){
                         if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
-                            $action = '<div class="text-right mt-0 ">
+                            if($row->exam_review_by_student=='y')
+                            {
+
+                                $action = '<div class="text-right mt-0 ">
                             <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
                             </div>';
+
+                            }
+                            else
+                            {
+
+                                 $action = '<div class="text-right mt-0 ">
+                            </div>';
+
+                            }
+                            
                         } else {
                             $action = '<div class="text-right mt-0 ">
                                 <button type="button" class="btn btn-warning waves-effect waves-light btn-sm">Not yet published</button>
