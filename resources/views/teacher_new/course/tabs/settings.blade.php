@@ -1,16 +1,41 @@
 <div class="row">
-  <div class="col-12">
+  <div class="col-8">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Settings')}}</h5>
     </div>
   </div>
+  <div class="col-2">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3">
+      <h6 class="card-header mt-2">{{__('adminstaticword.Course')}} {{__('adminstaticword.Cover')}} {{__('adminstaticword.Image')}}</h6>
+    </div>
+  </div>
+
+  <div class="col-2">
+         <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light img-upload" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas" data-title="Course Image" data-url="{{route('course.image_upload')}}"  data-course-id="{{$row->id}}">
+                        <span class="d-flex align-items-center justify-content-center text-nowrap"><i class="ti ti-exchange ti-xs me-2"></i>Change</span>
+          </button> 
+  </div>
 </div>
 
-<form id="validation-form" class="row g-1" method="post">
+<form id="validation-form" class="row g-1" method="post" enctype="multipart/form-data">
   {{ csrf_field() }}
   <div class="col-md-8">
     <div class="card">
-      <div class="card-body">
+      <div class="card-body pt-0">
+
+        <ul class="nav nav-tabs ml-4 mr-4 mb-4" role="tablist">
+          <li class="nav-item">
+            <a href="javascript:void(0)" class="nav-link active" role="tab">
+              Basic
+            </a>
+          </li>      
+          <li class="nav-item">
+              <a href="{{route('teacher.settings_course_import_export',$row->id)}}" class="nav-link" role="tab">
+                  Import/Export Course
+              </a>
+          </li>
+        </ul>
+        
         <div class="row">
           <div class="col-md-9">
             <div class="form-group mb-2">
@@ -31,13 +56,13 @@
           <div class="col-md-12">
             <div class="form-group mb-2">
               <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-              <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{isset($row) ? $row->title : ''}}">
+              <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{isset($row) ? $row->title : ''}}" disabled>
             </div>
           </div>
           <div class="col-md-12">
             <div class="form-group mb-2">
               <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
-              <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="short_detail">@if(!empty($row->short_detail)) {{$row->short_detail}} @endif</textarea>
+              <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="short_detail" disabled>@if(!empty($row->short_detail)) {{$row->short_detail}} @endif</textarea>
             </div>
           </div>
         </div>
@@ -51,7 +76,7 @@
           <div class="col mb-3">
             <div class="form-group">
               <label for="course_credits" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Credits') }} <span class="text-danger">*</span></label>
-              <input type="text" id="course_credits" name="course_credits" class="form-control" placeholder="Enter course credits" value="{{isset($row) ? $row->course_credits : ''}}">
+              <input type="text" id="course_credits" name="course_credits" class="form-control" placeholder="Enter course credits" value="{{isset($row) ? $row->course_credits : ''}}" disabled>
             </div>
           </div>
         </div>
@@ -64,7 +89,7 @@
                   <div class="col-md-6 mb-2">
                     <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Group') }} <span class="text-danger">*</span></label>
                     <div class="form-group">
-                      <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group">
+                      <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group" disabled>
                         <option value="">Select a group</option>
                         @foreach($academic_structure_group as $group)
                         <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
@@ -75,7 +100,7 @@
                   <div class="col-md-6 mb-2">
                     <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
                     <div class="form-group">
-                      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
+                      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level" disabled>
                         <option value="">Select a level</option>
                         @if(isset($row) && $row->academic_struct_id)
                         @foreach($academic_structure as $struct)
@@ -112,6 +137,32 @@
       <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
     </div>
   </div>
+
   <div class="col-md-4">
+    <div class="d-flex align-items-start gap-5">
+      @if(!empty($row->preview_image)  && file_exists(AWS_PATH.'/course/'.$row->preview_image))
+        <img src="{{AWS_PATH_SHOW}}/course/{{$row->preview_image}}" alt="user-avatar" class="d-block setting-cover-image rounded" id="uploadedAvatar">
+      @else
+      {{--<img src="{{ Avatar::create($row->title)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+      <img src="{{AWS_PATH_SHOW}}/course_default_image/default_cover_image.png" alt="course default image" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar"> !--}}
+
+      {!! default_course_image('d-block ml-2 setting-cover-image') !!}
+
+
+
+      @endif
+      <div class="button-wrapper" style="display: none;">
+        <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
+          <span class="d-none d-sm-block">@if(!empty($row->preview_image)) Update @else Add @endif photo</span>
+          <i class="ti ti-upload d-block d-sm-none"></i>
+          <input type="file" id="upload" name="preview_image" class="account-file-input" hidden="" accept="image/png, image/jpeg">
+        </label>
+        <button type="button" class="btn btn-label-secondary account-image-reset mb-3 waves-effect">
+          <i class="ti ti-refresh-dot d-block d-sm-none"></i>
+          <span class="d-none d-sm-block">Reset</span>
+        </button>
+        <div class="text-muted">Allowed JPG, GIF or PNG. Max size of 800K</div>
+      </div>
+    </div>
   </div>
 </form>
