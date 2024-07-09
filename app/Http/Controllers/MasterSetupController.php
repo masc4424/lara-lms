@@ -100,6 +100,7 @@ class MasterSetupController extends Controller
           $this->data['headers'][] = $header;
         }
       }
+      
       return view(view_admin.'.master_setup.index',$this->data);
     }
   }
