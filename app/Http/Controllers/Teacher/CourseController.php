@@ -1730,7 +1730,7 @@ class CourseController extends Controller
     $this->data['course_id'] = $request->course_id;
     //return $request->course_id;
     $formHtml = view(view_teacher.'.course.tabs.form_course_image', $this->data)->render();
-    return \Response::json(['html'=>$formHtml, 'action'=>route('course.image_upload_save',$request->course_id)]);
+    return \Response::json(['html'=>$formHtml, 'action'=>route('teacher.course.image_upload_save',$request->course_id)]);
   }
 
   public function image_upload_save(Request $request,$course_id)
