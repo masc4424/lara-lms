@@ -34,6 +34,8 @@ use App\City;
 use App\Country;
 
 use App\Models\VenueModel;
+use App\CameraModel;
+use App\RfidModel;
 
 class VenueController extends Controller
 {
@@ -129,6 +131,10 @@ class VenueController extends Controller
             $data->pincode = $request['pin'];
             $data->address_1 = $request['address'];
             $data->is_active = $request['is_active'];
+
+            $data->camera_id = $request['camera_id'];
+            $data->rfid_id = $request['rfid_id'];
+
             $data->created_by = Auth::User()->id;
             $data->save();
 
@@ -163,6 +169,8 @@ class VenueController extends Controller
       }
       else
       {
+          $this->data['camera_data'] = CameraModel::where('client_id',Auth::User()->client_id)->get();
+          $this->data['rfid_data'] = RfidModel::where('client_id',Auth::User()->client_id)->get();
           $this->data['cities'] = City::all();
           $this->data['states'] = State::all();
           $this->data['countries'] = Country::all();
@@ -234,6 +242,9 @@ class VenueController extends Controller
           $insertData['is_active'] = $request->is_active;
           $insertData['updated_by'] = Auth::User()->id;
 
+          $insertData['camera_id'] = $request->camera_id;
+          $insertData['rfid_id'] = $request->rfid_id;
+
           /*$insertData['c11'] = $request->c11;
           $insertData['c12'] = $request->c12;
           $insertData['c13'] = $request->c13;
@@ -294,6 +305,9 @@ class VenueController extends Controller
         ->select('*')
         ->where('ven.venue_id',$id)
         ->first();
+
+        $this->data['camera_data'] = CameraModel::where('client_id',Auth::User()->client_id)->get();
+        $this->data['rfid_data'] = RfidModel::where('client_id',Auth::User()->client_id)->get();
 
         $this->data['cities'] = City::all();
         $this->data['states'] = State::all();
