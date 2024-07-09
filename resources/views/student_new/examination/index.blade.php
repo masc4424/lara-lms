@@ -98,7 +98,7 @@
             </div>
             
             
-            <div class="col-md-2 mb-3">
+            <div class="col-md-6 mb-3">
               <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
                 <i class="ti ti-eye me-1"></i>{{ __('adminstaticword.Search') }}
               </button>
