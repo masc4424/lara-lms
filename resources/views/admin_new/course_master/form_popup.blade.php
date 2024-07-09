@@ -20,10 +20,10 @@
 
   <div class="col mb-3">
     <div class="form-group">
-      <label for="course_code" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
+      <label for="course_code" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }} </label>
         <div class="form-group">
-          <select id="course_type_id" name="course_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Course Type">
-            <option value="">Select a Course Type</option>
+          <select id="course_type_id" name="course_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }}">
+            <option value="">Select a {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }}</option>
             
             @foreach($course_type_list as $course_type)
               <option value="{{$course_type->course_type_id}}" >{{$course_type->name}}</option>
@@ -52,9 +52,9 @@
 </div>
 
 <div class="row">
-  <div class="col md-4>
-    <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
+  <div class="col md-4">
     <div class="form-group">
+      <label class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
       <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
         <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
         @if(isset($academic_structure) && !empty($academic_structure))
