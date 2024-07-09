@@ -85,7 +85,7 @@
           <th>{{ __('adminstaticword.ExpiresOn') }}</th>
           <th>{{ __('adminstaticword.Type') }}</th>
           <th>{{ __('adminstaticword.Registration') }} {{ __('adminstaticword.Status') }}</th>
-          <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
