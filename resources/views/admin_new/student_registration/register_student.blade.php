@@ -79,21 +79,21 @@
 
 
 
-
+@php $i = 1; @endphp
 
 <form method="post" action="{{route('student-registration.register_student')}}" enctype="multipart/form-data">
 {{ csrf_field() }}
 @foreach($student_list_arr as $key=>$value)
   
   @foreach($value as $key1=>$value_1)
-    <div class="accordion mt-2" id="accordionExample">
+    <div class="accordion mt-2" id="accordionExample{{$i}}">
       <div class="card accordion-item">
         <h2 class="accordion-header" id="headingTwo">
-          <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
+          <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo{{$i}}" aria-expanded="true" aria-controls="accordionTwo{{$i}}">
             {{$value_1[0]->program_name}} | {{$value_1[0]->semester_name}}
           </button>
         </h2>
-        <div id="accordionTwo" class="accordion-collapse collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+        <div id="accordionTwo{{$i}}" class="accordion-collapse collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample{{$i}}">
           <div class="accordion-body">
 
 
@@ -140,7 +140,10 @@
         </div>
       </div>
     </div>
+      @php $i++; @endphp
   @endforeach
+
+
 @endforeach
 
 
