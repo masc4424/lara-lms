@@ -15,7 +15,7 @@ $client_info = App\ClientModel::getPerInfo();
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
-    <title>@yield('title') | {{ $project_title }}</title>
+      <title>@if(View::hasSection('title')) @yield('title') @elseif(View::hasSection('d_title')) @yield('d_title') @endif | {{ $project_title }}</title>
     <meta name="description" content="{{ $met->meta_data_desc }}">
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 

@@ -53,8 +53,7 @@ class SectionModel extends Model
         ->where('cu.course_id',$course_id)
         ->where('cu.section_id',$section_id)
         ->groupBy('users.id')
-       
-        ->select('users.id')->selectRaw("concat(users.fname,' ',if(users.mname,users.mname,''),if(users.lname,users.lname,'')) as name")->get();
+        ->select(['users.id','users.full_name'])->selectRaw("concat(users.fname,' ',if(users.mname,users.mname,''),if(users.lname,users.lname,'')) as name")->get();
 
         return $course_users;
 

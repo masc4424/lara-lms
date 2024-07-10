@@ -368,7 +368,7 @@ if(course_id)
       success:function(data){   
      
         $.each(data, function(id, title) {
-          $('#instructor_id').append('<option value="'+title.id+'">'+title.name+'</option>');
+          $('#instructor_id').append('<option value="'+title.id+'">'+title.full_name+'</option>');
         });
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
