@@ -551,113 +551,150 @@ class StudentController extends Controller
      */
     public function edit(Request $request, $id)
     {
-      if(!permissionCheck(['student_update','All Permission'])) {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
-      if($request->isMethod('post')) {
-        $user = User::where('id', $id)->first();
-        $data = [
-          'fname' => 'required',
-          'lname' => 'required',
-          'gender'=> 'required',
-          'mobile' => 'required|regex:/[0-9]{9}/',
-          'dob'=>'required',
-          'identification_number' => 'required',
-        ];
-        $validator = Validator::make($request->all(),$data, []);
-        if($validator->fails()) {
-          return back()->withErrors($validator)->withInput();
+        if (!permissionCheck(['student_update', 'All Permission'])) {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
-        DB::beginTransaction();
-        try {
-          $input = $request->all();
-          $insertData['fname'] = $request->fname;
-          $insertData['mname'] = $request->mname;
-          $insertData['lname'] = $request->lname;
-          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
-          //$insertData['email'] = $request->email;
-          $insertData['mobile'] = $request->mobile;
-          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-          $insertData['identification_number'] = $request->identification_number;
-          $insertData['gender_id'] = $request->gender;
-          $insertData['address'] = $request->address;
-          $insertData['country_id'] = $request->country_id;
-          $insertData['state_id'] = $request->state_id;
-          $insertData['city_id'] = $request->city_id;
-          $insertData['pin_code'] = $request->pin_code;
-          $insertData['raddress'] = $request->raddress;
-          $insertData['rcountry_id'] = $request->rcountry_id;
-          $insertData['rstate_id'] = $request->rstate_id;
-          $insertData['rcity_id'] = $request->rcity_id;
-          $insertData['rpin_code'] = $request->rpin_code;
-          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
-          $insertData['client_id'] = Auth::user()->client_id;
-          $insertData['status'] = isset($request->status) ? 1 : 0;
-          $insertData['verified'] = isset($request->verified) ? 1 : 0;
-          $insertData['detail'] = $request->detail;
-          //$insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
-          $isUpdate = $user->where('id',$id)->update($insertData);
-          $insertId = $id;
-          if($request->file('user_img')) {
-            $file = $request->file('user_img');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/profile_img/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($user->user_img)){
-              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-              }
+        if ($request->isMethod('post')) {
+            $user = User::where('id', $id)->first();
+            $data = [
+                'fname' => 'required',
+                'lname' => 'required',
+                'gender' => 'required',
+                'mobile' => 'required|regex:/[0-9]{9}/',
+                'dob' => 'required',
+                'identification_number' => 'required',
+            ];
+            $validator = Validator::make($request->all(), $data, []);
+            if ($validator->fails()) {
+                return back()->withErrors($validator)->withInput();
             }
-            //Update DB Data
-            $update_data = array(
-              'user_img' => $filename,
-              'updated_by' => Auth::user()->id
-            );
-            //Update Query
-            $user->where('id',$id)->update($update_data);
-          }
-          if($isUpdate)
-          {
-            DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
-            return redirect()->route('student.index');
-          }
-          else
-          {
-            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-            DB::rollback();
-            return back()->withInput();
-          }
-        }
-        catch(Exception $e) {
-        
-          DB::rollback(); 
-          return back();
-        }
-      } else {
-        $this->data['cities'] = City::all();
-        $this->data['states'] = State::all();
-        $this->data['countries'] = Country::all();
-        $this->data['row'] = $this->data['user'] = User::findorfail($id); 
-        $this->data['title'] = $this->data['row']->full_name;
-        $this->data['parent_title'] = __('adminstaticword.Student');
-        $this->data['route_list'] = route('student.index');
-        $this->data['is_student'] = true;
-        $this->data['required_role'] = false;
-        $this->data['is_edit'] = "y";
-        $this->data['gender_list'] = GenderModel::getClientGender();
-        return view(view_admin.'.user.form',$this->data);
-        //return view('admin.student.edit',$this->data);
-      }
+            DB::beginTransaction();
+            try {
+                $input = $request->all();
+                $insertData['fname'] = $request->fname;
+                $insertData['mname'] = $request->mname;
+                $insertData['lname'] = $request->lname;
+                $insertData['full_name'] = trim($request->fname . ($request->mname ? ' ' . $request->mname : '') . ($request->lname ? ' ' . $request->lname : ''));
+                //$insertData['email'] = $request->email;
+                $insertData['mobile'] = $request->mobile;
+                $insertData['dob'] = Carbon::createFromFormat('d-m-Y', $request->dob)->format('Y-m-d');
+                $insertData['identification_number'] = $request->identification_number;
+                $insertData['gender_id'] = $request->gender;
+                $insertData['address'] = $request->address;
+                $insertData['country_id'] = $request->country_id;
+                $insertData['state_id'] = $request->state_id;
+                $insertData['city_id'] = $request->city_id;
+                $insertData['pin_code'] = $request->pin_code;
+                $insertData['raddress'] = $request->raddress;
+                $insertData['rcountry_id'] = $request->rcountry_id;
+                $insertData['rstate_id'] = $request->rstate_id;
+                $insertData['rcity_id'] = $request->rcity_id;
+                $insertData['rpin_code'] = $request->rpin_code;
+                $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+                $insertData['client_id'] = Auth::user()->client_id;
+                $insertData['status'] = isset($request->status) ? 1 : 0;
+                $insertData['verified'] = isset($request->verified) ? 1 : 0;
+                $insertData['detail'] = $request->detail;
+                //$insertData['role'] = $request->role ? $request->role : DB::table('roles')->where('client_id', Auth::User()->client_id)->where('student_specific', 'y')->orderBy('id', 'asc')->first()->id;
+                $isUpdate = $user->where('id', $id)->update($insertData);
+                $insertId = $id;
+                
+                // Update program_student table
+                $subinput = [
+                    'university_program_id' => $request->university_program_id,
+                    'term_id' => $request->term_id,
+                    'program_id' => $request->program_id,
+                    'academic_struct_id' => $request->academic_struct_id,
+                    'client_id' => Auth::User()->client_id,
+                    'is_active' => 'y',
+                    'created_by' => Auth::User()->id,
+                ];
+                ProgramStudentModel::updateOrCreate(
+                    ['user_id' => $id],
+                    $subinput
+                );
 
+                if ($request->file('user_img')) {
+                    $file = $request->file('user_img');
+                    // File extension
+                    $extension = $file->getClientOriginalExtension();
+                    // File Name
+                    $filename = time() . '.' . $extension;
+                    // File upload location
+                    $location = AWS_PATH . '/profile_img/';
+                    // Upload file
+                    $file->move($location, $filename);
+                    // Remove if file exist
+                    if (!empty($user->user_img)) {
+                        if (file_exists(AWS_PATH . '/profile_img/' . $user->user_img)) {
+                            unlink(AWS_PATH . '/profile_img/' . $user->user_img);
+                        }
+                    }
+                    //Update DB Data
+                    $update_data = [
+                        'user_img' => $filename,
+                        'updated_by' => Auth::user()->id
+                    ];
+                    //Update Query
+                    $user->where('id', $id)->update($update_data);
+                }
+
+                if ($isUpdate) {
+                    DB::commit();
+                    Session::flash('success', trans('flash.Updated', ['module' => __('adminstaticword.Student')]));
+                    Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => $request->fname . ' ' . $request->lname]));
+                    return redirect()->route('student.index');
+                } else {
+                    Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+                    DB::rollback();
+                    return back()->withInput();
+                }
+            } catch (Exception $e) {
+                DB::rollback();
+                return back();
+            }
+        } else {
+            $this->data['cities'] = City::all();
+            $this->data['states'] = State::all();
+            $this->data['countries'] = Country::all();
+            $this->data['row'] = $this->data['user'] = User::findorfail($id);
+            $this->data['title'] = $this->data['row']->full_name;
+            $this->data['parent_title'] = __('adminstaticword.Student');
+            $this->data['route_list'] = route('student.index');
+            $this->data['is_student'] = true;
+            $this->data['required_role'] = false;
+            $this->data['is_edit'] = "y";
+            $this->data['gender_list'] = GenderModel::getClientGender();
+            $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, null, 'y');
+            $this->data['term_list'] = Terms::where('client_id', Auth::User()->client_id)->where('is_active', 'y')->where('is_admission', 'y')->get();
+            $this->data['semester'] = ProgramModel::getClientProgram();
+            $this->data['programs'] = UniversityProgramModel::join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+                ->join('courses', 'courses.mst_courses_id', 'upc.mst_courses_id')
+                ->join('adm_trn_term as t', 'courses.term_id', 't.term_id')
+                ->where('t.is_admission', 'y')
+                ->where('adm_mst_university_program.client_id', '=', Auth::User()->client_id)
+                ->where('adm_mst_university_program.is_active', 'y')
+                ->select('adm_mst_university_program.*')
+                ->groupBy('adm_mst_university_program.university_program_id')
+                ->orderBy("adm_mst_university_program.name")
+                ->get();
+            
+            // Fetch academic structure
+            $this->data['academic_structure'] = AcademicStructModel::all();
+            $programStudent = ProgramStudentModel::where('user_id', $id)->first();
+            $this->data['program_student'] = $programStudent;
+
+            if (Auth::user()->user_type == "c") {
+                $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->get();
+            } else {
+                $academic_struct_id = explode(',', Auth::user()->access_to_academic_struct_id);
+                $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+            }
+            return view(view_admin . '.user.form', $this->data);
+        }
     }
+
+
 
     /**
      * Show the form for editing the specified resource.
