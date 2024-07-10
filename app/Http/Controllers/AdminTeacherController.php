@@ -194,303 +194,307 @@ class AdminTeacherController extends Controller
    * @return \Illuminate\Http\Response
    */
 
-  public function create(Request $request)
-  {
-    if(!permissionCheck(['teacher_create','All Permission'])) {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
-    if($request->isMethod('post')) {
-      $data = [
-        'fname' => 'required',
-        'lname' => 'required',
-        'gender' => 'required',
-        'email'=>'required|email|unique:users',
-        'mobile' => 'required|regex:/[0-9]{9}/',
-        'dob'=>'required',
-        'academic_struct_id' => 'required',
-        'role'=>'required',
-      ];
-    $validator = Validator::make($request->all(),$data, []);
-    /* Check unique account */
-    // if($request->dob)
-    // {
-    //   if(User::where('email',$request->email)->where('dob',Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d'))->count())
-    //   {
-    //     $validator->after(function ($validator){
-    //       $validator->errors()->add('Dubplicate Account', trans('adminstaticword.AllReadyHaveAccount'));
-    //     });
-    //   }
-    // }
-    if($validator->fails()) {
-      return back()->withErrors($validator)->withInput();
-    }
-    DB::beginTransaction();
-    try {
-
-      //dd($request->input());
-      $input = $request->all();
-      //dd($input);
-      $password = str_replace('-','',$request->dob);
-      $insertData['fname'] = $request->fname;
-      $insertData['mname'] = $request->mname;
-      $insertData['lname'] = $request->lname;
-      $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
-      $insertData['email'] = $request->email;
-      $insertData['mobile'] = $request->mobile;
-      $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-      $insertData['gender_id'] = $request->gender;
-      $insertData['address'] = $request->address;
-      $insertData['country_id'] = $request->country_id;
-      $insertData['state_id'] = $request->state_id;
-      $insertData['city_id'] = $request->city_id;
-      $insertData['pin_code'] = $request->pin_code;
-      $insertData['raddress'] = $request->raddress;
-      $insertData['rcountry_id'] = $request->rcountry_id;
-      $insertData['rstate_id'] = $request->rstate_id;
-      $insertData['rcity_id'] = $request->rcity_id;
-      $insertData['rpin_code'] = $request->rpin_code;
-      $insertData['password'] = Hash::make($password);
-      $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
-      $insertData['client_id'] = Auth::user()->client_id;
-      $insertData['user_type'] = 't'; 
-      $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
-      $insertData['status'] = isset($request->status) ? 1 : 0; 
-      $insertData['verified'] = isset($request->verified) ? 1 : 0;
-      $insertData['detail'] = $request->detail;
-      $insertData['last_login_auth_struct'] = $request->academic_struct_id;
-      $insertData['academic_group_id'] = $request->academic_group_id;
-      $insertData['academic_struct_id'] = $request->academic_struct_id;
-      $insertData['availability'] = $request->availability;
-      $data = User::create($insertData);
-      $data->save();
-      $insertId = $data->id;
-      if($request->input('role'))
-      {
-        ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
-      }
-      if($insertId)
-      {
-        DB::commit();
-        $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
-        DB::select("update users set role=".$role_id." where id=".$data->id);
-        DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
-        /*Insert into academic_structure_user_role*/
-        $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
-        $academic_stc_user_role_data['academic_group_id'] = !empty($request->academic_group_id) ? $request->academic_group_id : NULL;
-        $academic_stc_user_role_data['user_id'] = $insertId;
-        $academic_stc_user_role_data['role_id'] = $role_id;
-        $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
-        $academic_stc_user_role_data['created_by'] = Auth::user()->id;
-        $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
-        $academic_stc_user_role->save();
-        DB::select('call parent_to_child_account_structure('.$insertId.')');
-        Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
-        Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
-        return redirect()->route('adminteacher.index');
-      }
-      else
-      {
-        Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-        DB::rollback();
-        return back()->withInput();
-      }
-
-    }
-    catch(Exception $e) {
-      
-      DB::rollback(); 
-      return back();
-    }
-    } else {
-      $this->data['cities'] = City::all();
-      $this->data['states'] = State::all();
-      $this->data['countries'] = Country::all();
-      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
-      $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Teacher');
-      $this->data['parent_title'] = __('adminstaticword.Teacher');
-      $this->data['route_list'] = route('adminteacher.index');
-      $this->data['is_student'] = false;
-      $this->data['required_role'] = true;
-      //$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['is_edit'] = "n";
-      if(Auth::user()->academic_group_id)
-      {
-          $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      }
-      else
-      {
-        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      }
-      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
-      $this->data['gender_list'] = GenderModel::getClientGender();
-      return view(view_admin.'.user.form',$this->data);
-    }
-    //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
-  }
-
-  /**
-   * Show the form for editing the specified resource.
-   *
-   * @param  \App\User  $user
-   * @return \Illuminate\Http\Response
-   */
-  public function edit(Request $request, $id)
-  {
-    if(!permissionCheck(['teacher_update','All Permission'])) {
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
-    if($request->isMethod('post')) {
-      $user = User::where('id', $id)->first();
-      $data = [
-        'fname' => 'required',
-        'lname' => 'required',
-        'gender' => 'required',
-        'mobile' => 'required|regex:/[0-9]{9}/',
-        'dob'=>'required',
-      ];
-      $validator = Validator::make($request->all(),$data, []);
-      if($validator->fails()) {
-        return back()->withErrors($validator)->withInput();
-      }
-      DB::beginTransaction();
-      try {
-        $input = $request->all();
-        $insertData['fname'] = $request->fname;
-        $insertData['mname'] = $request->mname;
-        $insertData['lname'] = $request->lname;
-
-        $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
-
-
-        //$insertData['email'] = $request->email;
-        $insertData['mobile'] = $request->mobile;
-        $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-        $insertData['gender_id'] = $request->gender;
-        $insertData['address'] = $request->address;
-        $insertData['country_id'] = $request->country_id;
-        $insertData['state_id'] = $request->state_id;
-        $insertData['city_id'] = $request->city_id;
-        $insertData['pin_code'] = $request->pin_code;
-        $insertData['raddress'] = $request->raddress;
-        $insertData['rcountry_id'] = $request->rcountry_id;
-        $insertData['rstate_id'] = $request->rstate_id;
-        $insertData['rcity_id'] = $request->rcity_id;
-        $insertData['rpin_code'] = $request->rpin_code;
-        $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
-        $insertData['client_id'] = Auth::user()->client_id;
-        $insertData['status'] = isset($request->status) ? 1 : 0;
-        $insertData['verified'] = isset($request->verified) ? 1 : 0;
-        $insertData['detail'] = $request->detail;
-        $insertData['availability'] = $request->availability;
-
-        /*$insertData['last_login_auth_struct'] = $request->academic_struct_id;
-        $insertData['academic_group_id'] = $request->academic_group_id;
-        $insertData['academic_struct_id'] = $request->academic_struct_id;
-
-        $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;*/
-        
-        $isUpdate = $user->where('id',$id)->update($insertData);
-        $insertId = $id;
-
-        /* Employee Details */
-        // $employeeData['employee_id']=$request->employee_id;
-        // $employeeData['availability']=$request->availability;
-        // $employeeData['updated_by']= Auth::user()->id;
-        // $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
-
-        //$role_array = $request->input('role');
-
-        /*ModelHasRolesModel::where('model_id',$insertId)->delete();
-
-        $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);*/
-
-        if($request->file('user_img')) {
-          $file = $request->file('user_img');
-          // File extension
-          $extension = $file->getClientOriginalExtension();
-          // File Name
-          $filename = time().'.'.$extension;
-          // File upload location
-          $location = AWS_PATH.'/profile_img/';
-          // Upload file
-          $file->move($location,$filename);
-          // Remove if file exist
-          if(!empty($user->user_img)){
-            if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-            }
-          }
-          //Update DB Data
-          $update_data = array(
-            'user_img' => $filename,
-            'updated_by' => Auth::user()->id
-          );
-          //Update Query
-          $user->where('id',$id)->update($update_data);
-        }
-        if($isUpdate)
-        {
-          
-          /*Insert into academic_structure_user_role*/
-          /*$deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
-          $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
-          $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
-          $academic_stc_user_role_data['user_id'] = $insertId;
-          $academic_stc_user_role_data['role_id'] = $request->input('role');
-          $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
-          $academic_stc_user_role_data['updated_by'] = Auth::user()->id;
-
-          $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
-          $academic_stc_user_role->save();*/
-
-
-          DB::commit();
-          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
-          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
-          return redirect()->route('adminteacher.index');
-        }
-        else
-        {
-          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-          DB::rollback();
-          return back()->withInput();
-        }
-
-      }
-      catch(Exception $e) {
-      
-        DB::rollback(); 
-        return back();
-      }
-    } else {
-      $this->data['cities'] = City::all();
-      $this->data['states'] = State::all();
-      $this->data['countries'] = Country::all();
-      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
-      $this->data['row'] = User::findorfail($id);
-      $this->data['user_roles'] = array();
-      
-      $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
-      if($user_role)
-      {
-        $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
-      }        
-      $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
-      $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Teacher');
-      $this->data['parent_title'] = __('adminstaticword.Teacher');
-      $this->data['route_list'] = route('adminteacher.index');
-      $this->data['is_student'] = false;
-      $this->data['required_role'] = false;
-      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
-      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
-      $this->data['is_edit'] = "y";
-      $this->data['gender_list'] = GenderModel::getClientGender();
-      return view(view_admin.'.user.form',$this->data);
-    }
-  }
-
+   public function create(Request $request)
+   {
+     if(!permissionCheck(['teacher_create','All Permission'])) {
+       return redirect()->back()->withErrors(trans('flash.NoPermission'));
+     }
+     if($request->isMethod('post')) {
+       $data = [
+         'fname' => 'required',
+         'lname' => 'required',
+         'gender' => 'required',
+         'email'=>'required|email|unique:users',
+         'mobile' => 'required|regex:/[0-9]{9}/',
+         'dob'=>'required',
+         'employee_id' => 'required',
+         'academic_struct_id' => 'required',
+         'role'=>'required',
+       ];
+     $validator = Validator::make($request->all(),$data, []);
+     /* Check unique account */
+     // if($request->dob)
+     // {
+     //   if(User::where('email',$request->email)->where('dob',Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d'))->count())
+     //   {
+     //     $validator->after(function ($validator){
+     //       $validator->errors()->add('Dubplicate Account', trans('adminstaticword.AllReadyHaveAccount'));
+     //     });
+     //   }
+     // }
+     if($validator->fails()) {
+       return back()->withErrors($validator)->withInput();
+     }
+     DB::beginTransaction();
+     try {
+ 
+       //dd($request->input());
+       $input = $request->all();
+       //dd($input);
+       $password = str_replace('-','',$request->dob);
+       $insertData['fname'] = $request->fname;
+       $insertData['mname'] = $request->mname;
+       $insertData['lname'] = $request->lname;
+       $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+       $insertData['email'] = $request->email;
+       $insertData['mobile'] = $request->mobile;
+       $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+       $insertData['employee_id'] = $request->employee_id;
+       $insertData['gender_id'] = $request->gender;
+       $insertData['address'] = $request->address;
+       $insertData['country_id'] = $request->country_id;
+       $insertData['state_id'] = $request->state_id;
+       $insertData['city_id'] = $request->city_id;
+       $insertData['pin_code'] = $request->pin_code;
+       $insertData['raddress'] = $request->raddress;
+       $insertData['rcountry_id'] = $request->rcountry_id;
+       $insertData['rstate_id'] = $request->rstate_id;
+       $insertData['rcity_id'] = $request->rcity_id;
+       $insertData['rpin_code'] = $request->rpin_code;
+       $insertData['password'] = Hash::make($password);
+       $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+       $insertData['client_id'] = Auth::user()->client_id;
+       $insertData['user_type'] = 't'; 
+       $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
+       $insertData['status'] = isset($request->status) ? 1 : 0; 
+       $insertData['verified'] = isset($request->verified) ? 1 : 0;
+       $insertData['detail'] = $request->detail;
+       $insertData['last_login_auth_struct'] = $request->academic_struct_id;
+       $insertData['academic_group_id'] = $request->academic_group_id;
+       $insertData['academic_struct_id'] = $request->academic_struct_id;
+       $insertData['availability'] = $request->availability;
+       $data = User::create($insertData);
+       $data->save();
+       $insertId = $data->id;
+       if($request->input('role'))
+       {
+         ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+       }
+       if($insertId)
+       {
+         DB::commit();
+         $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+         DB::select("update users set role=".$role_id." where id=".$data->id);
+         DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+         /*Insert into academic_structure_user_role*/
+         $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
+         $academic_stc_user_role_data['academic_group_id'] = !empty($request->academic_group_id) ? $request->academic_group_id : NULL;
+         $academic_stc_user_role_data['user_id'] = $insertId;
+         $academic_stc_user_role_data['role_id'] = $role_id;
+         $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
+         $academic_stc_user_role_data['created_by'] = Auth::user()->id;
+         $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
+         $academic_stc_user_role->save();
+         DB::select('call parent_to_child_account_structure('.$insertId.')');
+         Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
+         Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
+         return redirect()->route('adminteacher.index');
+       }
+       else
+       {
+         Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+         DB::rollback();
+         return back()->withInput();
+       }
+ 
+     }
+     catch(Exception $e) {
+       
+       DB::rollback(); 
+       return back();
+     }
+     } else {
+       $this->data['cities'] = City::all();
+       $this->data['states'] = State::all();
+       $this->data['countries'] = Country::all();
+       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
+       $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Teacher');
+       $this->data['parent_title'] = __('adminstaticword.Teacher');
+       $this->data['route_list'] = route('adminteacher.index');
+       $this->data['is_student'] = false;
+       $this->data['required_role'] = true;
+       //$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+       $this->data['is_edit'] = "n";
+       if(Auth::user()->academic_group_id)
+       {
+           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+       }
+       else
+       {
+         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+       }
+       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+       $this->data['gender_list'] = GenderModel::getClientGender();
+       return view(view_admin.'.user.form',$this->data);
+     }
+     //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
+   }
+ 
+   /**
+    * Show the form for editing the specified resource.
+    *
+    * @param  \App\User  $user
+    * @return \Illuminate\Http\Response
+    */
+   public function edit(Request $request, $id)
+   {
+     if(!permissionCheck(['teacher_update','All Permission'])) {
+       return redirect()->back()->withErrors(trans('flash.NoPermission'));
+     }
+     if($request->isMethod('post')) {
+       $user = User::where('id', $id)->first();
+       $data = [
+         'fname' => 'required',
+         'lname' => 'required',
+         'gender' => 'required',
+         'mobile' => 'required|regex:/[0-9]{9}/',
+         'dob'=>'required',
+         'employee_id' => 'required',
+       ];
+       $validator = Validator::make($request->all(),$data, []);
+       if($validator->fails()) {
+         return back()->withErrors($validator)->withInput();
+       }
+       DB::beginTransaction();
+       try {
+         $input = $request->all();
+         $insertData['fname'] = $request->fname;
+         $insertData['mname'] = $request->mname;
+         $insertData['lname'] = $request->lname;
+ 
+         $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+ 
+ 
+         //$insertData['email'] = $request->email;
+         $insertData['mobile'] = $request->mobile;
+         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+         $insertData['employee_id'] = $request->employee_id;
+         $insertData['gender_id'] = $request->gender;
+         $insertData['address'] = $request->address;
+         $insertData['country_id'] = $request->country_id;
+         $insertData['state_id'] = $request->state_id;
+         $insertData['city_id'] = $request->city_id;
+         $insertData['pin_code'] = $request->pin_code;
+         $insertData['raddress'] = $request->raddress;
+         $insertData['rcountry_id'] = $request->rcountry_id;
+         $insertData['rstate_id'] = $request->rstate_id;
+         $insertData['rcity_id'] = $request->rcity_id;
+         $insertData['rpin_code'] = $request->rpin_code;
+         $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+         $insertData['client_id'] = Auth::user()->client_id;
+         $insertData['status'] = isset($request->status) ? 1 : 0;
+         $insertData['verified'] = isset($request->verified) ? 1 : 0;
+         $insertData['detail'] = $request->detail;
+         $insertData['availability'] = $request->availability;
+ 
+         /*$insertData['last_login_auth_struct'] = $request->academic_struct_id;
+         $insertData['academic_group_id'] = $request->academic_group_id;
+         $insertData['academic_struct_id'] = $request->academic_struct_id;
+ 
+         $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;*/
+         
+         $isUpdate = $user->where('id',$id)->update($insertData);
+         $insertId = $id;
+ 
+         /* Employee Details */
+         // $employeeData['employee_id']=$request->employee_id;
+         // $employeeData['availability']=$request->availability;
+         // $employeeData['updated_by']= Auth::user()->id;
+         // $employee_update = EmployeeDetailsModel::where('user_id',$insertId)->update($employeeData);
+ 
+         //$role_array = $request->input('role');
+ 
+         /*ModelHasRolesModel::where('model_id',$insertId)->delete();
+ 
+         $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);*/
+ 
+         if($request->file('user_img')) {
+           $file = $request->file('user_img');
+           // File extension
+           $extension = $file->getClientOriginalExtension();
+           // File Name
+           $filename = time().'.'.$extension;
+           // File upload location
+           $location = AWS_PATH.'/profile_img/';
+           // Upload file
+           $file->move($location,$filename);
+           // Remove if file exist
+           if(!empty($user->user_img)){
+             if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+                 unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+             }
+           }
+           //Update DB Data
+           $update_data = array(
+             'user_img' => $filename,
+             'updated_by' => Auth::user()->id
+           );
+           //Update Query
+           $user->where('id',$id)->update($update_data);
+         }
+         if($isUpdate)
+         {
+           
+           /*Insert into academic_structure_user_role*/
+           /*$deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
+           $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
+           $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
+           $academic_stc_user_role_data['user_id'] = $insertId;
+           $academic_stc_user_role_data['role_id'] = $request->input('role');
+           $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
+           $academic_stc_user_role_data['updated_by'] = Auth::user()->id;
+ 
+           $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
+           $academic_stc_user_role->save();*/
+ 
+ 
+           DB::commit();
+           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
+           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
+           return redirect()->route('adminteacher.index');
+         }
+         else
+         {
+           Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+           DB::rollback();
+           return back()->withInput();
+         }
+ 
+       }
+       catch(Exception $e) {
+       
+         DB::rollback(); 
+         return back();
+       }
+     } else {
+       $this->data['cities'] = City::all();
+       $this->data['states'] = State::all();
+       $this->data['countries'] = Country::all();
+       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
+       $this->data['row'] = User::findorfail($id);
+       $this->data['user_roles'] = array();
+       
+       $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
+       if($user_role)
+       {
+         $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
+       }        
+       $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
+       $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Teacher');
+       $this->data['parent_title'] = __('adminstaticword.Teacher');
+       $this->data['route_list'] = route('adminteacher.index');
+       $this->data['is_student'] = false;
+       $this->data['required_role'] = false;
+       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+       $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
+       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+       $this->data['is_edit'] = "y";
+       $this->data['gender_list'] = GenderModel::getClientGender();
+       return view(view_admin.'.user.form',$this->data);
+     }
+   }
+ 
   /**
    * Show the form for editing the specified resource.
    *

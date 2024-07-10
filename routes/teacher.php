@@ -128,6 +128,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
         Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('teacher.get_section_course_id');
 
+		Route::any('/image_upload','CourseController@image_upload')->name('teacher.course.image_upload');
+		Route::any('/image_upload_save/{course_id}','CourseController@image_upload_save')->name('teacher.course.image_upload_save');
 
 		
 	});
