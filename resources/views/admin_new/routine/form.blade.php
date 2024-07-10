@@ -231,8 +231,19 @@
 
           <div class="row">
             <div class="col-md mb-md-0 mt-2 mb-3 offline-fields {{(old('class_mode') == 'on') ? 'd-none' : ''}}">
-              <label class="form-label" for="location">{{ __('adminstaticword.Location') }}</label>
-              <textarea rows="3" class="form-control" placeholder="Please provide a location" id="location" name="location">{{ old('location') }}</textarea>
+              {{--<label class="form-label" for="location">{{ __('adminstaticword.Location') }}</label>
+              <textarea rows="3" class="form-control" placeholder="Please provide a location" id="location" name="location">{{ old('location') }}</textarea>--}}
+
+              
+                <label class="form-label" for="location">{{ __('adminstaticword.Location') }}</label>
+                <select id="location" name="location" class="form-select select2"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @foreach ($venues as $val)
+                  <option value="{{ $val->venue_id }}">{{ $val->name }}</option>
+                  @endforeach
+                </select>
+
+
             </div>
             <div class="col-md mb-md-0 mt-2 mb-3">
               <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
