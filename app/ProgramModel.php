@@ -60,7 +60,7 @@ class ProgramModel extends Model
         $result = $result->select('p.*');
 
 
-        $result = $result->groupBy('p.program_id')->orderBy('p.program_id')->get();
+        $result = $result->groupBy('p.program_id')->orderBy('p.program_id', 'asc')->get();
         return $result; 
 
     }
