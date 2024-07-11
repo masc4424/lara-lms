@@ -348,7 +348,7 @@ class BulkImportContoller extends Controller
                             ->select('t1.bulk_import_header_id','t1.file_name','t2.full_name as created_by','t1.created_at','t1.status')
                             ->selectRaw("count(bid.bulk_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='n' and bid.record_status='y'),1,0)) as total_upload")
                             ->where('t1.module_name',$slug)
-                            ->where('t1.client_id',Auth::User()->id)
+                            ->where('t1.client_id',Auth::User()->client_id)
                             ->groupBy('t1.bulk_import_header_id')
                             ->orderBy('t1.bulk_import_header_id', 'DESC')
                             ->get();
