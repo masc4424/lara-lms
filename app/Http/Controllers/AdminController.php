@@ -244,12 +244,16 @@ class AdminController extends Controller
                     ->where('cs.user_id', '=', $userId)
                     ->on('course_student_performances.student_id', '=', 'cs.user_id');
             })
-            ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+            // ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+            ->leftJoin('adm_trn_course_user as cu', function($join) {
+                $join->on('cu.course_id', '=', 'courses.id')
+                    ->on('cu.section_id', '=', 'cs.section_id');
+            })
             ->leftJoin('users as u','cu.user_id','u.id')
             ->where('courses.is_active','y')
             ->where('cs.user_id',$userId)
-            ->groupBy('cs.course_student_id');
-            $teacher_course = $teacher_course->select('courses.*',
+            ->groupBy('cs.course_student_id','cs.section_id');
+            $teacher_course = $teacher_course->select('courses.*','cs.section_id',
                 \DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage'),
                 \DB::raw("group_concat(DISTINCT CONCAT(u.full_name)) as instructors")
             );

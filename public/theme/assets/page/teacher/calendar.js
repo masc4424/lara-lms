@@ -176,13 +176,16 @@ $( document ).ready(function() {
       btnJoin.innerHTML = '';
       let startDiff = moment().diff(eventToUpdate.start, 'minutes');
       let endDiff = moment().diff(eventToUpdate.end, 'minutes');
-      if(eventToUpdate.extendedProps.routine_type=='on' && startDiff>=0 && endDiff<=0) {
-        if(eventToUpdate.extendedProps.routine_categories=='exam') {
-          var joinLink = APP_URL+"/pre-processing-exam/join-online-exam/"+eventToUpdate.id;
-        } else {
-          var joinLink = APP_URL+"/teacher/routine/join-online-class/"+eventToUpdate.id;
+      if(eventToUpdate.extendedProps.routine_type=='on') {
+        if(startDiff>=0 && endDiff<=0) {
+          btnJoin.innerHTML = '<a href="'+eventToUpdate.extendedProps.joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" target="_blank">Join</a>';
+        } else if(endDiff>0) {
+          if(eventToUpdate.extendedProps.is_conducted=='n') {
+            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
+          } else {
+            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-view-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'">View Recording</button>';
+          }
         }
-        btnJoin.innerHTML = '<a href="'+joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" target="_blank">View Recording</a>';
       }
       eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' '+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')
       eventCenter.innerHTML = '';
@@ -606,6 +609,13 @@ $( document ).ready(function() {
 
 
   })();
+
+  // View Recording
+  // ------------------------------------------------
+  $(document).on('click','.btn-view-recording-event', function() {
+    console.log($(this).data('id'));
+    toastr.error("Sorry! Recorded video does not exists");
+  })
 
   $(function () {
     loadSelect2()
