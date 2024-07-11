@@ -187,7 +187,7 @@ use App\common\Utils;
                 <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
                   Next
                 </button>
-                <a href="#" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+                <a href="#" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
               </div>
             </form>
           </div>

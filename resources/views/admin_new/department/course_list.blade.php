@@ -39,24 +39,27 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Courses')}}
+      @if(!empty($course_list))
+        <h5 class="card-header">{{__('adminstaticword.Courses')}}
 
-        {{$program_name}}
+          {{$program_name}}
 
-      </h5>
+        </h5>
+      @endif
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
 
         @if(!empty($course_list))
-        <a href="javascript:void(0)" class="btn btn-primary waves-effect waves-light" id="printsection"> 
+          <a href="javascript:void(0)" class="btn btn-primary waves-effect waves-light" id="printsection"> 
             <i class="ti ti-file-description me-1"></i> {{ __('adminstaticword.Print') }} 
           </a>
         @endif
 
-         <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
-           
-          data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
+        @if(!empty($course_list))
+          <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light"     
+            data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
             <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.assigned') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
           </a>
+        @endif
               
       </div>
     </div>
@@ -158,8 +161,22 @@
     @endforeach
 
     @else
-    <div class="accordion mt-3 accordion-bordered">      
+    {{-- <div class="accordion mt-3 accordion-bordered">      
       Courses are not added yet!
+    </div> --}}
+    <div class="card text-center mb-3">
+      <div class="card-body">
+        <div class="d-flex flex-column align-items-center justify-content-center vh-50">
+          <img src="{{ asset('images/default/no_course.png') }}" alt="No Courses Assigned" class="img-fluid w-20 mb-4">
+      </div>
+        <h5 class="card-title">No courses assigned in programs.</h5>
+        <p class="card-text">Click on the button below to assign courses.</p>
+        <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
+           
+          data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
+            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.assigned') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
+          </a>
+      </div>
     </div>
 
     @endif
