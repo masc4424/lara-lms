@@ -49,7 +49,7 @@
       @if(permissionCheck(['student_registration']))
 
         <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-            <button href="javascript:void(0);" class="btn btn-label-primary waves-effect waves-light bulk-regBtn" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.student') }} {{ __('adminstaticword.Registration') }}" disabled>
+            <button href="javascript:void(0);" class="btn btn-label-primary waves-effect waves-light bulk-regBtn" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.student') }} {{ __('adminstaticword.Registration') }}" disabled="disabled">
               {{__('adminstaticword.Registration')}}
             </button>
 
@@ -177,4 +177,9 @@ var page = "{{__('adminstaticword.student')}}",
    
 </script>
 <script src='{{asset(theme."assets/page/student_registration.js?v=".time())}}'></script>
+<style>
+  input[disabled], textarea[disabled], select[disabled], button[disabled] {
+    cursor: not-allowed;
+  }
+</style>
 @endsection
