@@ -13,7 +13,15 @@ $(function () {
               { width: '30%', targets: 1 },  // Column 1 (Name)
               { width: '30%', targets: 2 },  // Column 2 (Email)
               { width: '30%', targets: 3 }   // Column 3 (Semester)
-          ]
+          ],
+          // headerCallback: function(thead, data, start, end, display) {
+          //     $(thead).find('th').eq(0).html('<div class="checkbox-wrapper"><input type="checkbox" class="selectAll" checked></div>');
+          // },
+          drawCallback: function(settings) {
+              // Ensure all checkboxes are checked by default
+              $(this).find('input[type="checkbox"].row-checkbox').prop('checked', true);
+              $(this).find('.selectAll').prop('checked', true);
+          }
       });
 
       var tableElement = this;

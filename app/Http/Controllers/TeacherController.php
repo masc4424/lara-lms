@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Auth;
 use App\User;
 use Session;
@@ -200,19 +201,25 @@ class TeacherController extends Controller
 
     $teacherStudentObj = new AssignExamTeacherStudentModel();
     $this->data['per_info'] = $teacherStudentObj->join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','adm_tran_assign_exam_teacher_student.assign_exam_student_id')
-    ->join('adm_tran_assign_exam_teacher as aet','aet.assign_exam_teacher_id','adm_tran_assign_exam_teacher_student.assign_exam_teacher__id')
-
-    ->join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_teacher_student.examination_id')
-
-    ->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
-
-    ->join('users as ut','ut.id','aet.teacher_id')
-    ->join('users as us','us.id','aes.student_id')
-    ->select('us.fname','us.lname','c.name as course_title','e.name as exam_name','aes.all_question_one_file_upload','adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id')
-    ->where('adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id',$assign_exam_teacher_student_id)
-    ->first();
-
-    //dd($this->data['per_info']);
+                                                ->join('adm_tran_assign_exam_teacher as aet','aet.assign_exam_teacher_id','adm_tran_assign_exam_teacher_student.assign_exam_teacher__id')
+                                                ->join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_teacher_student.examination_id')
+                                                ->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
+                                                ->join('users as ut','ut.id','aet.teacher_id')
+                                                ->join('users as us','us.id','aes.student_id')
+                                                ->select('us.fname','us.lname','c.name as course_title','e.name as exam_name','aes.all_question_one_file_upload','aes.annoted_file','adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id')
+                                                ->where('adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id',$assign_exam_teacher_student_id)
+                                                ->first();
+    $this->data['pdf_file'] = '';
+    if(!empty($this->data['per_info']->annoted_file)){
+      if(file_exists(AWS_PATH.'/'.$this->data['per_info']->annoted_file)){
+        $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$this->data['per_info']->annoted_file;
+      }
+    }
+    else if(!empty($this->data['per_info']->all_question_one_file_upload)){
+      if(file_exists(AWS_PATH.'/'.$this->data['per_info']->all_question_one_file_upload)){
+        $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$this->data['per_info']->all_question_one_file_upload;
+      }
+    }
 
     $teacherStudentObj2 = new AssignExamTeacherStudentModel();
     $this->data['total_value'] = $teacherStudentObj2->join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_teacher_student.examination_id')

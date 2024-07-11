@@ -209,11 +209,7 @@
         <div class="accordion accordian-marking mt-2" id="accordionExample">
           @php $bc = 0; $qc = 0; @endphp
           @foreach($question_groups as $key => $value)
-
-    
-
-@if(isset($value->questions))
-
+          @if(isset($value->questions))
           <div class="card accordion-item border-bottom @if($key==0) active @endif">
             <h2 class="accordion-header" id="headingOne">
               <button type="button" class="accordion-button @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="true" aria-controls="accordion{{$value->examination_configuration_details_id}}">
