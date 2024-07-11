@@ -4,12 +4,12 @@ name: Push-to-EC2
 on:
   push:
     branches:
-       adamas-kids-lms
+       adamas-kids-lms-v1
 
 
 jobs:
   deploy:
-    name: Deploy to EC2 on adamas-kids-lms branch push
+    name: Deploy to EC2 on adamas-kids-lms-v1 branch push
     runs-on: ubuntu-latest
 
     steps:
