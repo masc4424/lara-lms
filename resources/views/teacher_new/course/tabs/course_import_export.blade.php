@@ -6,14 +6,14 @@
   </div>
   <div class="col-2">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3">
- {{--     <h6 class="card-header mt-2">{{__('adminstaticword.Course')}} {{__('adminstaticword.Cover')}} {{__('adminstaticword.Image')}}</h6>  !--}}
+      <h6 class="card-header mt-2">{{__('adminstaticword.Course')}} {{__('adminstaticword.Cover')}} {{__('adminstaticword.Image')}}</h6>
     </div>
   </div>
 
   <div class="col-2">
-          {{--  <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light img-upload" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas" data-title="Course Image" data-url="{{route('course.image_upload')}}"  data-course-id="{{$id}}">
+           <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light img-upload" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas" data-title="Course Image" data-url="{{route('teacher.course.image_upload')}}"  data-course-id="{{$row->id}}">
                         <span class="d-flex align-items-center justify-content-center text-nowrap"><i class="ti ti-exchange ti-xs me-2"></i>Change</span>
-          </button>   !--}}
+          </button>
   </div>
 </div>
 
@@ -24,11 +24,11 @@
     <div class="card">
       <div class="card-body pt-0">
         <ul class="nav nav-tabs ml-4 mr-4 mb-4" role="tablist">
-      {{--    <li class="nav-item">
-            <a href="{{route('course.edit',$id)}}" class="nav-link " role="tab">
+          <li class="nav-item">
+            <a href="{{route('teacher.course.edit',$id)}}" class="nav-link " role="tab">
               Basic
             </a>
-          </li>  !--}}     
+          </li>      
           <li class="nav-item">
             <a href="#" class="nav-link active" role="tab">
               Import/Export Course

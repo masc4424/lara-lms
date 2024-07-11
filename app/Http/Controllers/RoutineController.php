@@ -24,6 +24,8 @@ use App\Terms;
 use App\RoutineModel;
 use App\OMPRoutineModel;
 use App\ExaminationModel;
+use App\City;
+use App\Models\VenueModel;
 
 
 class RoutineController extends Controller
@@ -55,15 +57,13 @@ class RoutineController extends Controller
 
   public function fetch_events(Request $request)
   {
-
-
-
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                           ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                           ->leftJoin('courses','routine.course_id','courses.id')
                           ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
-                          ->join('users as u', 'u.id', 'routine_head.user_id');
+                          ->join('users as u', 'u.id', 'routine_head.user_id')
+                          ->join('adm_tran_venue as v', 'v.venue_id', 'routine.location');
 
 
 
@@ -108,12 +108,12 @@ class RoutineController extends Controller
                           concat(u.fname,' ',u.lname) as instructor_full_name,
                           routine_head.routine_type,
                           routine_head.routine_categories,
-                          routine.location,
+                          v.name as location,
+                          routine.is_conducted,
                           program.name as program_name,
                           courses.title as course_name,
                           section.name as section_name
                       ")
-                      //->limit(5)
                       ->get();
 
 
@@ -124,37 +124,25 @@ class RoutineController extends Controller
     ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
     ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
     ->selectRaw("
-  
-
-
       adm_tran_examination.examination_id AS id,
       adm_tran_examination.name AS title,
       adm_tran_examination.start_time AS start,
       adm_tran_examination.end_at AS end,
       GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
-
       GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
-
       adm_tran_examination.exam_method AS routine_type,
       'exam' AS routine_categories,
-      'define Venu' AS location,
+      'N/A' AS location,
+      '' AS is_conducted,
       GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
       GROUP_CONCAT(DISTINCT courses.title) AS course_name,
       NULL AS section_name
-
-
     ");
-    
-
-    $exam_event =  $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id);
-
-    $exam_event = $exam_event->where('adm_tran_examination.exam_type', 'e')
-    ->groupBy('adm_tran_examination.examination_id')
-    //->limit(5)
-    ->get();                      
-
-
-   $calendar_events = $class_event->merge($exam_event);                       
+    $exam_event = $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id)
+                             ->where('adm_tran_examination.exam_type', 'e')
+                             ->groupBy('adm_tran_examination.examination_id')
+                             ->get();                      
+    $calendar_events = $class_event->merge($exam_event);                       
 
 
    //dd($calendar_events);                       
@@ -162,6 +150,11 @@ class RoutineController extends Controller
     if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
       $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
       $calendar_event->extendedProps = $array;
+    }
+    if($calendar_event->routine_categories=='exam') {
+      $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
+    } else {
+      $calendar_event->joinLink = route('routine.join_online_class',$calendar_event->id); 
     }
     return $calendar_event;
   });
@@ -337,6 +330,7 @@ class RoutineController extends Controller
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
+    $this->data['venues'] = VenueModel::all();
     //return view('admin.routine.create',$this->data);
     return view(view_admin.'.routine.form',$this->data);
   }

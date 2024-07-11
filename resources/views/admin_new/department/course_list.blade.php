@@ -76,7 +76,7 @@
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle<?=$i?>">      
       <div class="accordion-item card active accordion-inner">
         <h2 class="accordion-header">
-          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false" data-total-credit="{{ $total_credit }}"> <!-- collapsed -->
+          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false" data-total-credit="(Credits: {{ $total_credit }})"> <!-- collapsed -->
             {{$key}}
           </button>
         </h2>
@@ -159,7 +159,7 @@
 
     @else
     <div class="accordion mt-3 accordion-bordered">      
-      Curses are not added yet!
+      Courses are not added yet!
     </div>
 
     @endif

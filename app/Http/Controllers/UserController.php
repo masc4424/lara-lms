@@ -208,6 +208,7 @@ class UserController extends Controller
         'mobile' => 'required|regex:/[0-9]{9}/',
         'role'=>'required',
         'dob'=>'required',
+        'employee_id' => 'required',
         'academic_struct_id' => 'required',
       ];
       $validator = Validator::make($request->all(),$data, []);
@@ -226,6 +227,7 @@ class UserController extends Controller
         $insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+        $insertData['employee_id'] = $request->employee_id;
         $insertData['gender_id'] = $request->gender;
         $insertData['address'] = $request->address;
         $insertData['country_id'] = $request->country_id;
@@ -248,6 +250,7 @@ class UserController extends Controller
         $insertData['verified'] = isset($request->verified) ? 1 : 0;
         $insertData['detail'] = $request->detail;
         $insertData['availability'] = $request->availability;
+        // dd($insertData);
         $data = User::create($insertData);
         $data->save();
         $insertId = $data->id;
@@ -351,6 +354,7 @@ class UserController extends Controller
         'gender' => 'required',
         'mobile' => 'required|regex:/[0-9]{9}/',
         'dob'=>'required',
+        'employee_id' => 'required',
       ];
       $validator = Validator::make($request->all(),$data, []);
       if($validator->fails()) { 
@@ -366,6 +370,7 @@ class UserController extends Controller
         //$insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+        $insertData['employee_id'] = $request->employee_id;
         $insertData['gender_id'] = $request->gender;
         $insertData['address'] = $request->address;
         $insertData['country_id'] = $request->country_id;

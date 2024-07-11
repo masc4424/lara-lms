@@ -22,6 +22,7 @@ use App\SectionModel;
 use App\SemesterTypeModel;
 use Session;
 use App\UniversityProgramModel;
+use App\TermUpProgramSemesterModel;
 
 class TermsController extends Controller
 {
@@ -52,6 +53,14 @@ class TermsController extends Controller
 								$btn = '<div class="d-inline-block">
 													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 													<div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
+													
+
+
+                         
+													$btn .= '<a href="'.route('terms.createTermActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.createTermActiveCourse',$row->term_id).'">Create Active Course</a>';
+													$btn .= '<div class="dropdown-divider"></div>';
+
+
 													if(permissionCheck(['terms_update','All Permission'])){
 														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
 														$btn .= '<div class="dropdown-divider"></div>';
@@ -798,6 +807,78 @@ class TermsController extends Controller
     } 
 
     return view(view_admin.'.terms.course_wise_students', $this->data);
+  }
+
+
+  public function createTermActiveCourse(Request $request, $term_id = null){
+    $this->data['term_id'] = $term_id;
+
+    if($request->isMethod('post')) {
+      $multi_ids = $request->input('multi_id');
+      $term_id = $request->input('term_id');
+      $ins_data = [];
+      if(!empty($multi_ids)) {
+        foreach ($multi_ids as $key => $value) {
+          if(!empty($value)) {
+            foreach ($value as $k => $v) {
+              $ins_data[] = [
+                'term_id' => $term_id,
+                'university_program_id' => $key,
+                'program_id' => $v,
+                'client_id' => Auth::user()->client_id,
+                'created_by' => Auth::user()->id
+              ];
+            }
+            
+          }
+          
+        }
+      }
+
+      if(!empty($ins_data)) {
+        $reult = TermUpProgramSemesterModel::insert($ins_data);
+        if($reult) {
+          $active_course = DB::select('call termCreateActiveCourse('.$term_id.')');
+          return redirect()->route('terms.index')->with('success', 'Active course created successfully.');
+        }else {
+          return redirect()->route('terms.index')->with('error', 'Some error occurred! Please try again.');
+        }
+      }
+      return redirect()->route('terms.index')->with('error', 'Some error occurred! Please try again.');
+    } else {
+
+      $this->data['term_details'] = DB::table('adm_trn_term')->select('term_name','term_id','start_date','end_date')->where(['client_id' => Auth::User()->client_id, 'term_id' => $term_id])->first();
+
+      $results = DB::table('adm_mst_university_program as up')
+      ->join('adm_mst_university_program_course as upc', 'up.university_program_id', '=', 'upc.university_program_id')
+      ->join('adm_mst_program as p', 'p.program_id', '=', 'upc.program_id')
+      ->where('up.client_id', Auth::user()->client_id)
+      ->groupBy('up.university_program_id', 'upc.program_id')
+      ->select('up.university_program_id', 'up.name as uv_program', 'p.program_id', 'p.name as semester_name')
+      ->get();
+
+      $program_result = [];
+      foreach ($results as $result) {
+            $programId = $result->university_program_id;
+            $programName = $result->uv_program;
+
+            if (!isset($program_result[$programId])) {
+                $program_result[$programId] = [
+                    'program_name' => $programName,
+                    'program_id' => $programId,
+                    'semesters' => []
+                ];
+            }
+
+            $program_result[$programId]['semesters'][] = [
+                'name' => $result->semester_name,
+                'sem_id' => $result->program_id
+            ];
+        }
+
+      $this->data['programs'] = $program_result;
+      return view(view_admin.'.terms.create_active_course', $this->data);
+    }
   }
 
 }
