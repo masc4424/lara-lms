@@ -34,7 +34,7 @@
   </li>
   @endif
   <!-- Setup -->
-  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','client_settings','All Permission']))
+  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['setup'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -69,6 +69,14 @@
       </li>
     {{--  @endif
  !--}}
+
+    @if(permissionCheck(['venue_list','All Permission']))
+    <li class="menu-item {{ Nav::hasSegment('venue', 2, 'active open') }}">
+      <a href="{{route('venue.index')}}" class="menu-link">
+        <div data-i18n="{{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Venue') }} </div>
+      </a>
+    </li>
+    @endif
 
     </ul>
   </li>
@@ -375,7 +383,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['exam_schedule','venue_list','student_venue_list','venue_foil','schedule_exam_centre','generate_admit_card','examination_routine','seat_matrix','print_admit_card','print_attendance_sheet','print_question_paper','All Permission']))
+      @if(permissionCheck(['exam_schedule','student_venue_list','venue_foil','schedule_exam_centre','generate_admit_card','examination_routine','seat_matrix','print_admit_card','print_attendance_sheet','print_question_paper','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['exam-schedule','venue','exam_venue','student_venue','venue_foil','schedule-exam-setup','generate_admit_card','admit_card_print','attendance_sheet_print','schedule-exam-setup','schedule_details_wise_paper_list','student_marksheet_print','exam-routine','sheet-matrix'], 1, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Pre-Examination</div>
@@ -385,13 +393,6 @@
           <li class="menu-item {{ Nav::hasSegment('exam-schedule') }}">
             <a href="{{route('exam_schedule')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Schedule') }}">{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Schedule') }}</div>
-            </a>
-          </li>
-          @endif
-          @if(permissionCheck(['venue_list','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment('venue') }}">
-            <a href="{{route('venue.index')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Venue') }} </div>
             </a>
           </li>
           @endif

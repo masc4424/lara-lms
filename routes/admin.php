@@ -94,6 +94,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
         /*==== Setup ===*/
         Route::prefix('setup')->group(function () {
+            /*==== Venue ===*/
+            Route::prefix('venue')->group(function (){
+                Route::any('/', 'VenueController@index')->name('venue.index');
+                Route::any('/add_venue', 'VenueController@add_venue')->name('venue.add_venue');
+                Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
+            });
             /*==== Configuration Checklist ===*/
             Route::prefix('configuration-checklist')->group(function (){
                 Route::get('/','DataInformationController@index')->name('data_information.index');
@@ -1248,13 +1254,6 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         /*************************** Exam Schedule ****************************/
 
         /*************************** Venue Start ****************************/
-        Route::prefix('venue')->group(function (){
-
-            Route::any('/', 'VenueController@index')->name('venue.index');
-            Route::any('/add_venue', 'VenueController@add_venue')->name('venue.add_venue');
-            Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
-
-        });
         Route::prefix('exam_venue')->group(function (){
 
             Route::any('/', 'ExamVenueController@index')->name('exam_venue.index');

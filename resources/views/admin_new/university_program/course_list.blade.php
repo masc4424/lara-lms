@@ -146,7 +146,7 @@
     </div>
     @else
     <div class="accordion mt-3 accordion-bordered">      
-      Curses are not added yet!
+    __('adminstaticword.Courses') are not added yet !
     </div>
 
     @endif
