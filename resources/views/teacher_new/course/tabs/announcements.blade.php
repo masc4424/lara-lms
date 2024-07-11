@@ -1,7 +1,7 @@
 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mt-3">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-right justify-content-md-between justify-content-start flex-md-row flex-column float-end">
-            <a href="{{route('teacher_student_view.course.announcement',$row->id)}}" class="btn btn-primary waves-effect waves-light">
-        <i class="ti ti-eye me-1"></i>Student View
+            <a href="{{route('teacher_student_view.course.announcement',$row->id)}}" class="btn btn-label-primary waves-effect waves-light">
+        <i class="ti ti-eyeglass me-1"></i>Student View
       </a>
     </div>
 </div>
