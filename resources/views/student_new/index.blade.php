@@ -228,7 +228,7 @@ use Carbon\Carbon;
     @endif
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
-    <a href="" class="float-end link-info">View all</a>
+    <a href="{{ route('myexams.show') }}" class="float-end link-info">View all</a>
     @endif
   </h5>
 
