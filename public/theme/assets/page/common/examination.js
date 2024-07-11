@@ -725,22 +725,19 @@ onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
       onlineExam.htmlElement.btnFileUpload.html(fileUploadLoaderHtml);
     },
     success: function (data) {
-      if(data.success == 1) {
-        this.htmlElement.htmlBtnFileUpload = '<i class="fa fa-exchange"></i> Change file';
+      if(data.success == '1') {
+        onlineExam.htmlElement.htmlBtnFileUpload = '<i class="fa fa-exchange"></i> Change file';
         $("#uploaded_file").html(data.filename);
         Swal.fire({title: 'Success!', text: data.message, icon: 'success', confirmButtonText: 'Ok'})
       } else {
         Swal.fire({title: 'Warning!', text: data.message, icon: 'warning', confirmButtonText: 'Ok'})
       }
-      onlineExam.htmlElement.btnFileUpload.html(this.htmlElement.htmlBtnFileUpload);
+      onlineExam.htmlElement.btnFileUpload.html(onlineExam.htmlElement.htmlBtnFileUpload);
     },
     error: function(xhr) { // if error occured
       onlineExam.htmlElement.btnFileUpload.html(this.htmlElement.htmlBtnFileUpload);
       Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
       $(placeholder).button('reset');
-    },
-    complete: function() {
-      onlineExam.htmlElement.btnFileUpload.html(this.htmlElement.htmlBtnFileUpload);
     },
   })
 })
