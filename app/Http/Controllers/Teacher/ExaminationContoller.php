@@ -442,7 +442,7 @@ class ExaminationContoller extends Controller
           }
           else
           {
-            $btn = '<span class="badge  bg-label-danger">No submit</span>';
+            $btn = '<span class="badge  bg-label-danger">Not submitted</span>';
 
           }
 
