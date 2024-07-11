@@ -353,6 +353,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/inbox_view','NotificationPanelController@inbox_view')->name('teacher.NotificationPanelController.inbox_view');
 
 		Route::get('/sent','NotificationPanelController@sent')->name('teacher.NotificationPanelController.sent');
+		Route::get('/create_notification','NotificationPanelController@create_notification')->name('teacher.NotificationPanelController.create_notification');
+
 
 	});
 });

@@ -188,7 +188,7 @@ $client_info = App\ClientModel::getPerInfo();
                 <!-- Master Setup -->
 
                 <!-- Notification -->
-                <!-- <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+                <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                   <a
                     class="nav-link dropdown-toggle hide-arrow"
                     href="javascript:void(0);"
@@ -428,7 +428,7 @@ $client_info = App\ClientModel::getPerInfo();
                       </a>
                     </li>
                   </ul>
-                </li> -->
+                </li>
                 <!--/ Notification -->
 
                 <!-- User -->

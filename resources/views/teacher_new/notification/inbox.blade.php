@@ -101,5 +101,5 @@
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/page/teacher/notification.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/notificationpanel.js")}}'></script>
 @endsection

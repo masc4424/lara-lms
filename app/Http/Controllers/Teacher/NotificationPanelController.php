@@ -24,5 +24,10 @@ class NotificationPanelController extends Controller
         return view(view_teacher.'.notification.inbox_view');
     }
 
+    public function create_notification()
+    {
+        return view(view_teacher.'.notification.create_notification');
+    }
+
 
 }
