@@ -833,7 +833,7 @@ class CourseController extends Controller
         $rule  =  array(
           'title' => 'required',
           //'slug' => 'required|unique:courses,slug',
-          'academic_group_id' => 'required',
+          // 'academic_group_id' => 'required',
           'academic_struct_id' => 'required',
         );
         $validator = Validator::make($request->all(),$rule);
