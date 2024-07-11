@@ -654,7 +654,15 @@ class CourseContentController extends Controller
       }
     }
     $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
-                                        ->where('course_id', '=' ,$id);
+                                      ->leftJoin('users', 'adm_tran_course_structure.created_by', '=', 'users.id')
+                                      ->where('course_id', '=' ,$id)
+                                      ->where(function ($query) {
+                                        $query->where('adm_tran_course_structure.created_by', Auth::user()->id)
+                                              ->orWhere(function ($subQuery) {
+                                                  $subQuery->where('adm_tran_course_structure.created_by', '!=', Auth::user()->id)
+                                                          ->where('users.user_type', 'op');
+                                              });
+                                        });
                                         if($section_id) {
                                           $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
                                         }

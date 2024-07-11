@@ -232,7 +232,11 @@
             }
           } else {
             if(data.structure_hierarchy) {
-              $('#structure_hierarchy').html(data.html);
+              if(data.html) {
+                $('#structure_hierarchy').html(data.html);
+              } else {
+                $('#structure_hierarchy').html('<div class="text-center"><p class="card-text">Sorry! No data found.</p></div>')
+              }
             } else {
               $('.section_id_container').removeClass('d-none');
               $('#section_id').html(data.html);
