@@ -109,7 +109,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
               <div class="form-group">
                 <div><a href="{{Route('teacher.question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click here to show all added questions </a></div>
                 <div class="clearfix"></div>
-                <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
+                <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled="disabled" @endif>{{$contain}}</textarea>
               </div>
             </div>
           </div>
@@ -125,7 +125,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
             </div>
           </div>
           <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-label-secondary btn-prev waves-effect" type="button" disabled="">
+            <button class="btn btn-label-secondary btn-prev waves-effect" type="button" disabled="disabled">
               <i class="ti ti-arrow-left me-sm-1 me-0"></i>
               <span class="align-middle d-sm-inline-block d-none">Previous</span>
             </button>
@@ -189,4 +189,9 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
       routeStoreQuestion = "{{route('question.store')}}";
 </script>
 <script src='{{asset(theme."assets/page/question_create.js?v=".time())}}'></script>
+<style>
+  input[disabled], textarea[disabled], select[disabled], button[disabled] {
+    cursor: not-allowed;
+  }
+</style>
 @endsection

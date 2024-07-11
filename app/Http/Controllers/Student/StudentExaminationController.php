@@ -128,15 +128,17 @@ class StudentExaminationController extends Controller
                             if($row->exam_review_by_student=='y')
                             {
 
-                                $action = '<div class="text-right mt-0 ">
-                            <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                                $action = '<div class="text-right mt-0 d-flex">
+                                <a href="'.route("myexams.result", $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                                <a id="view-exam-paper" href="'.route('myexams.view_exam_paper', $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">View Exam Paper</a>
                             </div>';
 
                             }
                             else
                             {
 
-                                 $action = '<div class="text-right mt-0 ">
+                                $action = '<div class="text-right mt-0 ">
+                                <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
                             </div>';
 
                             }
