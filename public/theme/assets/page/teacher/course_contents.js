@@ -423,7 +423,11 @@ $(document).on('submit', '.form-delete', function(event) {
           } else {
             initDataList(globalCourseId, globalTemplateId, globalStructId).then(
               function(resHtml) {
-                $('#course_structure'+globalStructId).html(resHtml);
+                if(globalStructId) {
+                  $('#course_structure'+globalStructId).html(resHtml);
+                } else {
+                  $('#structure_hierarchy').html(resHtml);
+                }
               }
             );
             Swal.fire({

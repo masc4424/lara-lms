@@ -1042,8 +1042,6 @@ class CourseController extends Controller
 
   public function student(Request $request, $id)
   {
-
-
     $this->data['row'] = Course::find($id);
     $course_sections = DB::table('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
@@ -1166,8 +1164,6 @@ class CourseController extends Controller
     if ($request->ajax()) {
       if($request->assigned=='true')
       {
-
-
         $students = DB::table('adm_tran_course_student as cs')
                       ->join('courses as c','c.id','cs.course_id')
                       ->join('users as u','u.id','cs.user_id')
@@ -1176,10 +1172,10 @@ class CourseController extends Controller
                         $join->on('ps.user_id','cs.user_id')
                         ->on('c.term_id','ps.term_id');
                         })
-
                       ->where('cs.client_id', Auth::User()->client_id)
                       ->where('cs.course_id', $id)
                       ->where('cs.section_id', $sid)
+                      ->groupBy('cs.user_id')
                       ->select(['course_student_id','email','roll_no'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
 
