@@ -128,7 +128,6 @@ class ExaminationMarkingController extends Controller
         $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->all_question_one_file_upload;
       }
     }
-
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
     $this->data['assignExamStudentId'] = $assignExamStudentId;

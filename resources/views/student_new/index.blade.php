@@ -2,7 +2,7 @@
 @php
 use Carbon\Carbon;
 @endphp
-
+@section('d_title', __('adminstaticword.Dashboard'))
 @section('body')
 @section('stylesheets')
 <style type="text">
@@ -133,10 +133,8 @@ use Carbon\Carbon;
                       <td><span class="badge bg-label-warning me-1">{{ __('adminstaticword.NoStarted') }}</span></t9d>
                       @else
                       <td><span class="badge bg-label-info me-1">--</span></td>
-
-
                     @endif
-                    <td>{{$value->start_time}} </td>
+                    <td>{{date("h:i A", strtotime($value->start_time))}}</td>
 
                     <td><div>{{$value->se_name}}</div><small class="text-muted">{{ __('adminstaticword.Teacher') }} : {{$value->instructor_full_name}}</small></td>
                     <td>

@@ -51,14 +51,13 @@ class RoutineController extends Controller
 
     public function fetch_events(Request $request)
     {
-
-
       $class_event = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                             ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                             ->leftJoin('courses','routine.course_id','courses.id')
                             ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
-                            ->join('users as u', 'u.id', 'routine_head.user_id');
+                            ->join('users as u', 'u.id', 'routine_head.user_id')
+                            ->join('adm_tran_venue as v', 'v.venue_id', 'routine.location');
 
                             if($request->programId)
                             {
@@ -94,7 +93,8 @@ class RoutineController extends Controller
                               concat(u.fname,' ',u.lname) as instructor_full_name,
                               routine_head.routine_type,
                               routine_head.routine_categories,
-                              routine.location,
+                              v.name as location,
+                              routine.is_conducted,
                               program.name as program_name,
                               courses.title as course_name,
                               section.name as section_name
@@ -124,7 +124,8 @@ class RoutineController extends Controller
 
       adm_tran_examination.exam_method AS routine_type,
       'exam' AS routine_categories,
-      'define Venu' AS location,
+      'N/A' AS location,
+      '' AS is_conducted,
       GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
       GROUP_CONCAT(DISTINCT courses.title) AS course_name,
       NULL AS section_name
@@ -150,6 +151,11 @@ class RoutineController extends Controller
         if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
           $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
           $calendar_event->extendedProps = $array;
+        }
+        if($calendar_event->routine_categories=='exam') {
+          $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
+        } else {
+          $calendar_event->joinLink = route('teacher.routine.join_online_class',$calendar_event->id); 
         }
         return $calendar_event;
       });

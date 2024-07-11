@@ -98,9 +98,10 @@ class CourseContentController extends Controller
 
                 if($exam_status->exam_scheduled_status == 'yet_to_start'){
 
-                    $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Assign Student</button></form></div>';
-
-                    $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form></div>';
+                    $html .= '<div class="d-flex w-50">';
+                    $html .= '  <div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary"><i class="ti ti-link ti-sm me-1"></i> Assign Student</button></form></div>';
+                    $html .= '  <div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary"><i class="ti ti-corner-down-right ti-sm me-1"></i> Start Exam</button></form></div>';
+                    $html .= '</div>';
                 }
                 else if($exam_status->exam_scheduled_status == 'resume_exam'){
                     $html .= '<div class="text-md-end w-100 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Resume Exam</button></form></div>';
@@ -148,19 +149,7 @@ class CourseContentController extends Controller
                         if($content->code =='quiz' || $content->code =='assignment'){
                           $edit_url = route("course_contain_exam_setup.edit",[$content->media_content, $id, $course_structure_id]);
                         
-                          $html .=  '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
-                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
-                          '.csrf_field().'
-                          <button type="submit" class="dropdown-item">Copy to</button>
-                          </form>
-                          <div class="dropdown-divider"></div>
-                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("course.move_content").'" method="post">
-                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
-                          '.csrf_field().'
-                          <button type="submit" class="dropdown-item">Move to</button>
-                          </form>
-                          <div class="dropdown-divider"></div>
-                          <a href="'.$edit_url.'" 
+                          $html .=  '<a href="'.$edit_url.'" 
                             class="dropdown-item" 
                             >
                             Edit
@@ -173,19 +162,7 @@ class CourseContentController extends Controller
                         } 
                         else if($content->code =='poll'){
                           $edit_url = route("poll.update",[$content->media_content, $id, $course_structure_id,$content->course_structure_content_session_id]);
-                          $html .=  '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
-                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
-                          '.csrf_field().'
-                          <button type="submit" class="dropdown-item">Copy to</button>
-                          </form>
-                          <div class="dropdown-divider"></div>
-                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("course.move_content").'" method="post">
-                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
-                          '.csrf_field().'
-                          <button type="submit" class="dropdown-item">Move to</button>
-                          </form>
-                          <div class="dropdown-divider"></div>
-                          <a href="'.$edit_url.'" 
+                          $html .=  '<a href="'.$edit_url.'" 
                             class="dropdown-item" 
                             >
                             Edit
@@ -198,19 +175,7 @@ class CourseContentController extends Controller
                         }
                         else 
                         {
-                          $html .=  '<form class="form-copy" id="form_copy_'.$content->course_structure_content_session_id.'" action="'.route("course.copy_content").'" method="post">
-                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
-                          '.csrf_field().'
-                          <button type="submit" class="dropdown-item">Copy to</button>
-                          </form>
-                          <div class="dropdown-divider"></div>
-                          <form class="form-move" id="form_move_'.$content->course_structure_content_session_id.'" action="'.route("course.move_content").'" method="post">
-                          <input type="hidden" name="content_id[]" value="'.$content->course_structure_content_session_id.'"/>
-                          '.csrf_field().'
-                          <button type="submit" class="dropdown-item">Move to</button>
-                          </form>
-                          <div class="dropdown-divider"></div>
-                          <a href="javascript:void(0);" 
+                          $html .=  '<a href="javascript:void(0);" 
                           class="form-open dropdown-item" 
                           data-action="'.route('course.content_data',[$id,$course_structure_id,$content->course_structure_content_session_id]).'"
                           data-template-id="'.$template->course_template_id.'" 
