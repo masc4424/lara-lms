@@ -98,9 +98,10 @@ class CourseContentController extends Controller
 
                 if($exam_status->exam_scheduled_status == 'yet_to_start'){
 
-                    $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Assign Student</button></form></div>';
-
-                    $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form></div>';
+                    $html .= '<div class="d-flex w-50">';
+                    $html .= '  <div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary"><i class="ti ti-link ti-sm me-1"></i> Assign Student</button></form></div>';
+                    $html .= '  <div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary"><i class="ti ti-corner-down-right ti-sm me-1"></i> Start Exam</button></form></div>';
+                    $html .= '</div>';
                 }
                 else if($exam_status->exam_scheduled_status == 'resume_exam'){
                     $html .= '<div class="text-md-end w-100 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Resume Exam</button></form></div>';
