@@ -186,109 +186,7 @@
           </div>
         </div>
       </div>
-      <div class="card mt-2">
-        <div class="card-body">
-          <div class="col-12">
-            <h6 class="mt-2 mb-4">{{ $parent_title }} {{ __('adminstaticword.Role') }}</h6>
-            <hr class="mt-2" />
-          </div>
-          <div class="row">
-            <div class="col-md-6 mb-2">
-              <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
-              <div class="form-group">
-                <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}" @if(isset($is_edit) && $is_edit == "y") disabled @endif>
-                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
-                  @if(isset($academic_structure) && !empty($academic_structure))
-                      @foreach($academic_structure as $strc)
-                          <option value="{{$strc->academic_struct_id}}" {{(isset($program_student) && ($strc->academic_struct_id==$program_student->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
-                      @endforeach
-                  @endif
-                </select>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Role') }} @if($required_role) <span class="text-danger">*</span> @endif</label>
-                <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.SelectRole') }}" @if(isset($is_edit) && $is_edit == "y") disabled @endif>
-                  <option value="">{{ __('adminstaticword.SelectRole') }}</option>
-                  @php $selected_role = isset($row->role) ? $row->role : old('role'); @endphp
-                  @foreach($role as $key=>$value)
-                  <option value="{{$value->id}}" {{ $value->id == $selected_role  ? 'selected' : ''}}>{{$value->name}}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="card mt-2">
-        <div class="card-body">
-            <div class="col-12">
-                <h6 class="mt-2 mb-4">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Registration') }}</h6>
-                <hr class="mt-2" />
-            </div>
-            <div class="row">
-                <div class="col-md-4">
-                    <div class="form-group mb-3">
-                        <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
-                        <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="false" data-placeholder="{{ __('adminstaticword.Select') }}" @if(isset($is_edit) && $is_edit == "y") disabled @endif>
-                            <option value="">{{ __('adminstaticword.Select') }}</option>
-                            @foreach($term_list as $value)
-                                <option value="{{$value->term_id}}" {{($value->is_admission=='y') ? 'selected="selected"' : ''}}>{{$value->term_name}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                @if(!empty($program_students->university_program_id))
-                    <input type="hidden" name="hidden_university_program_id" value="{{$program_students->university_program_id}}">
-                @endif
-                @if(empty($program_students->university_program_id))
-                <div class="col-md-4">
-                    <div class="form-group mb-3">
-                        <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
-                        <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" @if(isset($is_edit) && $is_edit == "y") disabled @endif>
-                            <option value="">{{ __('adminstaticword.Select') }}</option>
-                            @foreach ($programs as $program)
-                                <option value="{{ $program->university_program_id }}" {{ (isset($program_student) && $program_student->university_program_id == $program->university_program_id) ? 'selected' : '' }}>{{ $program->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                @else
-                    @if($term_id == $program_students->term_id)
-                        <div class="col-md-4">
-                            <div class="form-group mb-3">
-                                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
-                                <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" @if(isset($is_edit) && $is_edit == "y") disabled @endif>
-                                    <option value="">{{ __('adminstaticword.Select') }}</option>
-                                    @foreach ($programs as $program)
-                <option value="{{ $program->university_program_id }}" {{ (isset($program_student) && $program_student->university_program_id == $program->university_program_id) ? 'selected' : '' }}>{{ $program->name }}</option>
-            @endforeach
-                                </select>
-                            </div>
-                        </div>
-                    @else
-                        <input type="hidden" name="university_program_id" id="university_program_id" value="{{!empty($program_students->university_program_id) ? $program_students->university_program_id : ''}}">
-                    @endif
-                @endif
-                <div class="col-md-4">
-                  <div class="form-group mb-3">
-                      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
-                      <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" @if(isset($is_edit) && $is_edit == "y") disabled @endif>
-                      <option value="">{{ __('adminstaticword.Select') }}</option>
-                          @php $selected_program_id = isset($program_student->program_id) ? $program_student->program_id : old('program_id'); @endphp
-                          @if($semester)
-                              @foreach($semester as $value)
-                                  <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
-                              @endforeach
-                          @endif
-                      </select>
-                  </div>
-                </div>
-            </div>
-        </div>
-      </div>
-      <!-- @if(isset($is_edit) && $is_edit != "y")
+      @if(isset($is_edit) && $is_edit != "y")
       <div class="card mt-2">
         <div class="card-body">
           <div class="col-12">
@@ -324,8 +222,8 @@
           </div>
         </div>
       </div>
-      @endif -->
-      <!-- @if($is_student && isset($is_edit) && $is_edit != "y")
+      @endif
+      @if($is_student && isset($is_edit) && $is_edit != "y")
       <div class="card mt-2">
         <div class="card-body">
           <div class="col-12">
@@ -393,7 +291,7 @@
           </div>
         </div>
       </div>
-      @endif -->
+      @endif
       <div class="card mt-2">
         <div class="card-body">
           <div class="col-12">
