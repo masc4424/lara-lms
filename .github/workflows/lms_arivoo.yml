@@ -4,12 +4,12 @@ name: Push-to-EC2
 on:
   push:
     branches:
-       arivoo_30-05-24
+       lms-arivoo-11-07-24
 
 
 jobs:
   deploy:
-    name: Deploy to EC2 on arivoo_30-05-24 branch push
+    name: Deploy to EC2 on lms-arivoo-11-07-24 branch push
     runs-on: ubuntu-latest
 
     steps:
