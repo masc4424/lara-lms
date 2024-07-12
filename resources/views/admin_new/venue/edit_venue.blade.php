@@ -172,8 +172,8 @@
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Camera <span class="text-danger">*</span></label>
-                <select id="camera_id" name="camera_id" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }} Camera" required>
+                <label class="form-label" for="formValidationName">Camera</label>
+                <select id="camera_id" name="camera_id" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }} Camera">
                   <option value="">{{ __('adminstaticword.Select') }} Camera</option>
 
                   @foreach ($camera_data as $val)
@@ -187,8 +187,8 @@
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">RFID <span class="text-danger">*</span></label>
-                <select id="rfid_id" name="rfid_id" class="form-select select2 " data-placeholder="{{ __('adminstaticword.Select') }} RFID" required>
+                <label class="form-label" for="formValidationName">RFID</label>
+                <select id="rfid_id" name="rfid_id" class="form-select select2 " data-placeholder="{{ __('adminstaticword.Select') }} RFID">
                   <option value="">{{ __('adminstaticword.Select') }} RFID</option>
 
 
@@ -289,7 +289,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
+        <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>
