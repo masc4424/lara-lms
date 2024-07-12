@@ -334,6 +334,11 @@ $( document ).ready(function() {
         start: 'sidebarToggle, prev,next, title',
         end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
       },
+      eventTimeFormat: { // For event rendering
+        hour: 'numeric',
+        minute: '2-digit',
+        meridiem: 'short'
+      },
       direction: direction,
       initialDate: new Date(),
       navLinks: true, // can click day/week names to navigate views

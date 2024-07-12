@@ -182,7 +182,7 @@
               <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
                   Save
               </button>
-              <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+              <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
               </div>
 
             </form>
@@ -239,7 +239,7 @@
                 <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
                   Remove
                 </button>
-                <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+                <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
               </div>
 
             </form>

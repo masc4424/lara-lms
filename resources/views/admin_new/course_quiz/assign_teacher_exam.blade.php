@@ -203,7 +203,7 @@
       <div class="modal-footer justify-content-center">
 
         <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
-        <button type="button" class="btn btn-label-secondary waves-effect" data-bs-dismiss="modal">
+        <button type="button" class="btn btn-label-primary waves-effect me-2 mt-3 float-end" data-bs-dismiss="modal">
           {{ __('adminstaticword.cancel') }}
         </button>
       </div>
