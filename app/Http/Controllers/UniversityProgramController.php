@@ -26,6 +26,7 @@ use App\Setting;
 use App\AwardModel;
 use App\Models\UniversityProgramCourseModel;
 use App\ProgramModel;
+use App\ClientSettingsValueModel;
 use Exception;
 use Illuminate\Support\Facades\Log;
 
@@ -255,7 +256,7 @@ class UniversityProgramController extends Controller
       if(Auth::user()->academic_group_id) {
 
 
-          $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
 
       } else {
@@ -265,7 +266,19 @@ class UniversityProgramController extends Controller
         
       }
 
-       $this->data['department'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+
+      $department_id_depandency = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->count() ? ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first()->program_dependency_id : 'd';
+
+
+      if($department_id_depandency == 'd')
+      {
+        $this->data['department'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+      }
+      else
+      {
+        $this->data['department'] = AcademicStructModel::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+      }
+      
 
        $this->data['duration'] = ProgramModel::where('client_id',Auth::user()->client_id)->get();
 
@@ -351,8 +364,16 @@ class UniversityProgramController extends Controller
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       }
 
-
-      $this->data['department'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+      $department_id_depandency = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->count() ? ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first()->program_dependency_id : 'd';
+      
+      if($department_id_depandency == 'd')
+      {
+        $this->data['department'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+      }
+      else
+      {
+        $this->data['department'] = AcademicStructModel::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+      }
 
        $this->data['duration'] = ProgramModel::where('client_id',Auth::user()->client_id)->get();
 
