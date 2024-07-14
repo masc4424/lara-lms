@@ -1010,6 +1010,34 @@ class CourseController extends Controller
    * @param  \App\course  $course
    * @return \Illuminate\Http\Response
    */
+
+   public function delete_student(Request $request, $id, $sid)
+   {
+       if ($request->isMethod('post')) {
+           $rule = array(
+               'course_student_id' => 'required|array',
+           );
+           $validator = Validator::make($request->all(), $rule);
+           if ($validator->fails()) {
+               return response()->json(['errors' => $validator->errors()]);
+           } else {
+               DB::beginTransaction();
+               try {
+                   $data = CourseStudentModel::where('course_id', $id)
+                       ->where('section_id', $sid)
+                       ->where('client_id', Auth::User()->client_id)
+                       ->whereIn('course_student_id', $request->course_student_id);
+                   $data->delete();
+                   DB::commit();
+                   return response()->json(['status' => 'true', 'success' => count($request->course_student_id) . ' students have been removed.']);
+               } catch (Exception $e) {
+                   DB::rollback();
+                   return response()->json(['status' => 'false', 'error' => 'Failed to delete students.']);
+               }
+           }
+       }
+   }
+   
   public function destroy(Request $request, $id)
   {
 
@@ -1167,39 +1195,60 @@ class CourseController extends Controller
       if($request->assigned=='true')
       {
 
-
         $students = DB::table('adm_tran_course_student as cs')
-                      ->join('courses as c','c.id','cs.course_id')
-                      ->join('users as u','u.id','cs.user_id')
-                      ->Join('adm_mst_section as s','s.section_id','cs.section_id')
-                      ->leftJoin('adm_tran_program_student as ps',function($join){
-                        $join->on('ps.user_id','cs.user_id')
-                        ->on('c.term_id','ps.term_id');
-                        })
+              ->join('courses as c', 'c.id', 'cs.course_id')
+              ->join('users as u', 'u.id', 'cs.user_id')
+              ->join('adm_mst_section as s', 's.section_id', 'cs.section_id')
+              ->leftJoin('adm_tran_program_student as ps', function($join) {
+                  $join->on('ps.user_id', 'cs.user_id')
+                       ->on('c.term_id', 'ps.term_id');
+              })
+              ->where('cs.client_id', Auth::User()->client_id)
+              ->where('cs.course_id', $id)
+              ->where('cs.section_id', $sid)
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'roll_no'])
+              ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")
+              ->get();
 
-                      ->where('cs.client_id', Auth::User()->client_id)
-                      ->where('cs.course_id', $id)
-                      ->where('cs.section_id', $sid)
-                      ->select(['course_student_id','email','roll_no'])
-                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
+
+        // $students = DB::table('adm_tran_course_student as cs')
+        //               ->join('courses as c','c.id','cs.course_id')
+        //               ->join('users as u','u.id','cs.user_id')
+        //               ->Join('adm_mst_section as s','s.section_id','cs.section_id')
+        //               ->leftJoin('adm_tran_program_student as ps',function($join){
+        //                 $join->on('ps.user_id','cs.user_id')
+        //                 ->on('c.term_id','ps.term_id');
+        //                 })
+
+        //               ->where('cs.client_id', Auth::User()->client_id)
+        //               ->where('cs.course_id', $id)
+        //               ->where('cs.section_id', $sid)
+        //               ->select(['course_student_id','email','roll_no'])
+        //               ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
 
 
-          return DataTables::of($students)
-          ->addIndexColumn()
-          ->addColumn('action', function($row){
+        return DataTables::of($students)
+        ->addIndexColumn()
+        ->addColumn('action', function($row) {
             $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                        <form class="form-delete" id="form_delete_'.$row->course_student_id.'" data-title="'.$row->student_name.'" action="'.route("course.destroy",$row->course_student_id).'" method="post">
-                        '.csrf_field().'
-                        <button type="submit" class="dropdown-item text-danger">Delete</button>
-                        </form>
-                    </div>
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="text-primary ti ti-dots-vertical"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                            <form class="form-delete delete-form" id="form_delete_' . $row->course_student_id . '" data-title="' . $row->student_name . '" action="' . route("course.delete_student", ['id' => $row->course_id, 'sid' => $row->section_id]) . '" method="post">
+                                ' . csrf_field() . '
+                                <input type="hidden" name="course_student_id[]" value="' . $row->course_student_id . '">
+                                <button type="button" class="dropdown-item text-danger delete-btn">Delete</button>
+                            </form>
+                        </div>
                     </div>';
             return $btn;
-          })
-          ->rawColumns(['action'])
-          ->make(true);
+        })
+        ->rawColumns(['action'])
+        ->make(true);
+    
+        
+          
       } else {
         
         $course_details= Course::find($id);
