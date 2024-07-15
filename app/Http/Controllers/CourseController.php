@@ -1208,12 +1208,6 @@ class CourseController extends Controller
               ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")
               ->get();
 
-                        ->where('cs.client_id', Auth::User()->client_id)
-                        ->where('cs.course_id', $id)
-                        ->where('cs.section_id', $sid)
-                        ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'roll_no'])
-                        ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")
-                        ->get();
 
         // $students = DB::table('adm_tran_course_student as cs')
         //               ->join('courses as c','c.id','cs.course_id')
