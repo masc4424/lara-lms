@@ -1318,17 +1318,17 @@ class AjaxController extends Controller
     {
         $course_id = $request['id'];
         $course = SectionModel::join('adm_trn_course_user as cs','cs.section_id','adm_mst_section.section_id')
-                                            ->where('cs.course_id', $course_id)
-                                            ->where('cs.client_id', Auth::User()->client_id)
-                                            ->where('adm_mst_section.client_id', Auth::User()->client_id)
-                                            ->where('adm_mst_section.is_active', 'y');
-                                            if( Auth::User()->type == 't')
-                                            {
-                                            $course =  $course->where('cs.user_id', Auth::User()->id);  
-                                            }
+                ->where('cs.course_id', $course_id)
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('adm_mst_section.client_id', Auth::User()->client_id)
+                ->where('adm_mst_section.is_active', 'y');
+                if( Auth::User()->user_type == 't')
+                {
+                $course =  $course->where('cs.user_id', Auth::User()->id);  
+                }
 
                                             
-                                            $course =  $course->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+        $course =  $course->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
         return response()->json($course);
     }
 
