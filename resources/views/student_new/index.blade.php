@@ -19,6 +19,10 @@ use Carbon\Carbon;
 .your-class-table-height {
   height: 330px;
 }
+.course-height-user-name
+{
+  height: 25px;
+}
 </style>
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -332,7 +336,7 @@ $new_array = explode(',',$value->instructors);
               @elseif(count($new_array) == 1)
               <div class="h-px-25"><small class="mb-1">By - {{ str_limit($new_array[0], 15, '...') }} </small></div>
               @else
-              <div class="h-px-25"></div>
+              <div class="h-px-25 course-height-user-name"><small class="mb-1"></small></div>
               @endif
 
 
