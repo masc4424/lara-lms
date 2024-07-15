@@ -75,6 +75,7 @@ class AdminController extends Controller
         {
 
 
+
             $start_date = date('Y-m-d');
             $end_date = Carbon::createFromFormat('Y-m-d', $start_date)->subMonth(1)->format('Y-m-d');
 
@@ -394,6 +395,7 @@ class AdminController extends Controller
         }
         else
         {
+
             $this->data['student'] = count(User::getStudent(Auth::User()->client_id));
             $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id));
             $this->data['admin'] = count(User::getStaff(Auth::User()->client_id,Auth::User()->access_to_academic_struct_id));
