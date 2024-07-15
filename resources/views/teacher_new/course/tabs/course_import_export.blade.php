@@ -46,7 +46,7 @@
                 <label class="form-check-label" for="common">Import a course</label>
               </div>
               <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="import_type" id="export_this_course" value="Export this course" data-url="{{route('course.get_all_course')}}">
+                <input class="form-check-input" type="radio" name="import_type" id="export_this_course" value="Export this course" data-url="{{route('teacher.get_all_course_teacher')}}">
                 <label class="form-check-label" for="unique">Export this course</label>
               </div>
             </div>
@@ -76,7 +76,7 @@
             <div class="col mb-0">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }}</label>
               <div class="form-group mb-2">
-                <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a program" data-url="{{route('course.settings_get_term_by_program')}}">
+                <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a program" data-url="{{route('teacher.settings_get_term_by_program')}}">
                   <option value="">Select a program</option>
                   @foreach($university_programs as $program)
                   <option value="{{$program->university_program_id}}">{{$program->name}}</option>
@@ -90,7 +90,7 @@
             <div class="col mb-0">
               <label for="emailBackdrop" class="form-label terms-title">Import from terms</label>
               <div class="form-group mb-2">
-                <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Terms" data-url="{{route('course.settings_get_course_by_terms_id')}}" data-cur_course_id="{{$id}}">
+                <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Terms" data-url="{{route('teacher.settings_get_course_by_terms_id')}}" data-cur_course_id="{{$id}}">
                   <option value="">Select a Terms</option>
                   
                 </select>
@@ -104,7 +104,7 @@
           <div class="col mb-0">
             <label for="emailBackdrop" class="form-label course-title">Import from course</label>
             <div class="form-group mb-2">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course"  data-url="{{route('course.get_section_course_id')}}">
+              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course"  data-url="{{route('teacher.get_section_course_id')}}">
                 <option value="">Select a course</option>
                 
               </select>

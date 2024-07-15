@@ -67,6 +67,7 @@ use DataTables;
 use Validator;
 use App\UniversityProgramModel;
 use App\Terms;
+use App\Models\UniversityProgramCourseModel;
 
 
 class CourseController extends Controller
@@ -1690,7 +1691,7 @@ class CourseController extends Controller
   public function settings_get_course_by_terms_id(Request $request)
   {
       $result = '';
-      $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$request['terms_id'],$request['cur_course_id']);
+      $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$request['terms_id'],$request['cur_course_id'],Auth::User()->id);
       return $result;
   }
 
@@ -1788,6 +1789,21 @@ class CourseController extends Controller
             DB::rollback(); 
             return back();
           }
+  }
+
+  public function get_all_course_teacher(Request $request)
+  {
+    
+    $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->join('users as u','cu.user_id','u.id')
+                    ->where('cu.user_id',Auth::User()->id);
+        $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                    ->selectRaw("'' as instructors")
+                    ->groupBy('courses.id')
+                    ->get();
+
+      return $courses;
   }
        
 }
