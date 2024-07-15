@@ -214,7 +214,7 @@ use Carbon\Carbon;
               </td> -->
               <td>{{$value->p_name}}</td>
               <td>{{$value->c_title}}</td>
-              <td>{{$value->section_name}}</td>
+              <td class="text-center">{{ $value->section_name ?? '-' }}</td>
               <td>
 
                 @if($value->is_active == 'y')
