@@ -27,6 +27,7 @@ use App\AwardModel;
 use App\Models\UniversityProgramCourseModel;
 use App\ProgramModel;
 use App\ClientSettingsValueModel;
+use App\CommonModel;
 use Exception;
 use Illuminate\Support\Facades\Log;
 
@@ -44,6 +45,17 @@ class UniversityProgramController extends Controller
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
 
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+    //$parentAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+    //$childAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+
+
+
+
 
     if ($request->ajax()) {
       try
@@ -52,6 +64,10 @@ class UniversityProgramController extends Controller
         ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
         ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
                                 ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
+                                if(!empty($parentChildAccount))
+                                {
+                                  $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+                                }
                                 if($request->name)
                                 {
                                   $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
@@ -269,14 +285,16 @@ class UniversityProgramController extends Controller
 
       $department_id_depandency = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->count() ? ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first()->program_dependency_id : 'd';
 
+      $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
 
       if($department_id_depandency == 'd')
       {
-        $this->data['department'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+        $this->data['department'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->whereIn('academic_struct_id',$childAccount)->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
       }
       else
       {
-        $this->data['department'] = AcademicStructModel::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+        $this->data['department'] = AcademicStructModel::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->whereIn('academic_struct_id',$childAccount)->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
       }
       
 
@@ -365,14 +383,17 @@ class UniversityProgramController extends Controller
       }
 
       $department_id_depandency = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->count() ? ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first()->program_dependency_id : 'd';
+
+      $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      
       
       if($department_id_depandency == 'd')
       {
-        $this->data['department'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+        $this->data['department'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->whereIn('academic_struct_id',$childAccount)->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
       }
       else
       {
-        $this->data['department'] = AcademicStructModel::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+        $this->data['department'] = AcademicStructModel::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->whereIn('academic_struct_id',$childAccount)->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
       }
 
        $this->data['duration'] = ProgramModel::where('client_id',Auth::user()->client_id)->get();
