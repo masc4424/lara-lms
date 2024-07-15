@@ -1193,13 +1193,20 @@ class CourseController extends Controller
       if($request->assigned=='true')
       {
         $students = DB::table('adm_tran_course_student as cs')
-                      ->join('courses as c','c.id','cs.course_id')
-                      ->join('users as u','u.id','cs.user_id')
-                      ->Join('adm_mst_section as s','s.section_id','cs.section_id')
-                      ->leftJoin('adm_tran_program_student as ps',function($join){
-                        $join->on('ps.user_id','cs.user_id')
-                        ->on('c.term_id','ps.term_id');
-                        })
+              ->join('courses as c', 'c.id', 'cs.course_id')
+              ->join('users as u', 'u.id', 'cs.user_id')
+              ->join('adm_mst_section as s', 's.section_id', 'cs.section_id')
+              ->leftJoin('adm_tran_program_student as ps', function($join) {
+                  $join->on('ps.user_id', 'cs.user_id')
+                       ->on('c.term_id', 'ps.term_id');
+              })
+              ->where('cs.client_id', Auth::User()->client_id)
+              ->where('cs.course_id', $id)
+              ->where('cs.section_id', $sid)
+              ->groupBy('cs.user_id')
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'roll_no'])
+              ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")
+              ->get();
 
                         ->where('cs.client_id', Auth::User()->client_id)
                         ->where('cs.course_id', $id)
