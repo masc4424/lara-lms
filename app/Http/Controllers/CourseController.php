@@ -1206,6 +1206,7 @@ class CourseController extends Controller
               ->where('cs.client_id', Auth::User()->client_id)
               ->where('cs.course_id', $id)
               ->where('cs.section_id', $sid)
+              ->groupBy('cs.user_id')
               ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'roll_no'])
               ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")
               ->get();
