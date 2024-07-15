@@ -23,6 +23,10 @@ use Carbon\Carbon;
 {
   height: 25px;
 }
+.course-img-height
+{
+  height: 140px !important;
+}
 </style>
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -276,19 +280,17 @@ use Carbon\Carbon;
       @foreach($upcoming_course as $key=>$value)
       <div class="col-sm-6 col-lg-3">
         <div class="card h-100 shadow">
-          <div class="rounded-2 text-center mb-3 h-px-180">
-            <div class="image-wrapper">
+          <div class="rounded-2 text-center mb-3 h-px-180 course-img-height">
               <a href="{{route('student.course.content',$value->id)}}">
                 @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-                <img class="img-fluid h-100 w-100  rounded-top " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+                <img class="img-fluid h-100 rounded-top " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
                 @else
                
 
-                {!! default_course_image('img-fluid h-100 w-100 rounded-top rounded-0') !!}
+                {!! default_course_image('img-fluid h-100 rounded-top rounded-0') !!}
 
                 @endif
               </a>
-            </div>
           </div>
           <div class="card-body p-3 pb-0 pt-2">
             <a href="{{route('student.course.content',$value->id)}}" class="h6 mb-1" style="width: 100%;display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
