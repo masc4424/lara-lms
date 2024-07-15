@@ -71,6 +71,15 @@
                 <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                   <i class="ti ti-download me-1"></i>Download Report
                 </a>
+
+                
+
+                <a id="view-exam-paper" href="{{route('myexams.view_exam_paper',$student_id)}}" class="btn btn-primary waves-effect waves-light form-open">
+                {{ __('adminstaticword.View') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }}
+                </a>
+               
+
+
               </div>
             </div>
           </div>
