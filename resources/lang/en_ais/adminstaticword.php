@@ -1307,4 +1307,10 @@ return [
     'Examination_Enrollment' => 'Exam Enrollment',
     's' => '(s)',
     'assigned' => 'Assign',
+    'Inbox' => 'Inbox',
+    'inbox' => 'inbox',
+    'sent' => 'sent',
+    'Sent' => 'Sent',
+    'Default' => 'Default',
+    'default' => 'default'
 ];

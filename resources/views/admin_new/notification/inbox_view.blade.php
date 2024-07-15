@@ -30,7 +30,7 @@
 
 <div class="col-md-12">
     <div class="card">
-        <p class="mt-2 mb-2">Notification content Here</p>
+        <p class="mt-2 mb-2 pl-2">Notification content Here</p>
     </div>
 </div>
 

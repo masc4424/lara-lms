@@ -4,7 +4,7 @@
   <a href="javascript:void(0);">Notification</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Sent</a>
+  <a href="{{route('notification.sent')}}">Sent</a>
 </li>
 @endsection
 @section('title', 'New Notification')
@@ -119,7 +119,7 @@
                                 </div>
                             </div>
                             <div class="col-md-4 mb-2">
-                                <label for="select2Program" class="form-label">Section(s)</label>
+                                <label for="select2Program" class="form-label">Semister(s)</label>
                                 <div class="select2-secondary">
                                     <select id="select2Program" class="select2 form-select" multiple disabled>
                                         <option value="all" selected>All</option>
@@ -140,7 +140,7 @@
                             <div class="col-md-12 mb-2">
                                 <label for="emailBackdrop" class="form-label">Account<span class="text-danger">*</span></label>
                                 <div class="form-group">
-                                    <select id="account_select_id" name="account_select_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Term">
+                                    <select id="account_select_id" name="account_select_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Account">
                                         <option value="">Account</option>
                                     </select>
                                 </div>
@@ -169,7 +169,7 @@
             <div class="col-md-12 mb-3">
                 <div>
                     <label for="multiemailtextarea" class="form-label">Email</label>
-                    <textarea class="form-control" id="multiemailtextarea" rows="3"></textarea>
+                    <input id="TagifyBasic" class="form-control" name="TagifyBasic" value="" />
                 </div>
             </div>
         </div>
@@ -302,5 +302,6 @@
     var notificationUrl = "{{ route('notification.send') }}";
 </script>
 <script src='{{asset(theme."assets/page/notificationpanel.js")}}'></script>
-<script src='{{asset(theme."assets/js/forms-file-upload.js")}}'></script>`
+<script src='{{asset(theme."assets/js/forms-file-upload.js")}}'></script>
+<script src='{{asset(theme."assets/js/forms-tagify.js")}}'></script>
 @endsection

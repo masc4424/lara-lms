@@ -8,7 +8,8 @@ class NotificationPanelController extends Controller
 {
     public function inbox()
     {
-        return view(view_admin.'.notification.inbox');
+        $inbox_list = 0; // Set the value of inbox_list as required
+        return view(view_admin.'.notification.inbox', compact('inbox_list'));
     }
 
     public function inbox_view()
@@ -23,7 +24,8 @@ class NotificationPanelController extends Controller
 
     public function sent()
     {
-        return view(view_admin.'.notification.sent');
+        $send_list = 0;
+        return view(view_admin.'.notification.sent', compact('send_list'));
     }
 
     public function default()
