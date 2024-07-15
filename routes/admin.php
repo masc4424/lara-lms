@@ -735,6 +735,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('course.get_section_course_id');
 
+            Route::any('/get_all_course','CourseController@get_all_course')->name('course.get_all_course');
+
 
             Route::prefix('contents')->group(function (){
                 Route::any('/{id}','CourseContentController@content')->name('course.content')->where('id', '[0-9]+');
@@ -1385,8 +1387,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
 
         Route::prefix('faq')->group(function (){
-            Route::any('/details','FaqController@faq_details')->name('faq.details');
+            Route::any('/details/{faq_id}','FaqController@faq_details')->name('faq.details');
             Route::any('/create','FaqController@create')->name('faq.create');
+            Route::any('/edit/{faq_id}','FaqController@edit')->name('faq.edit');
             Route::any('/list','FaqController@faq_list')->name('faq.list');
 
             Route::any('/list1','FaqController@faq_list1')->name('faq.list1');
