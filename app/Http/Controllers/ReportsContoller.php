@@ -14,6 +14,7 @@ use App\Course;
 use App\RoutineModel;
 use App\ProgramModel;
 use App\ExaminationNameModel;
+use App\AssignExamStudentModel;
 use App\Terms;
 use App\User;
 
@@ -21,6 +22,8 @@ class ReportsContoller extends Controller
 {
     public function examinations(Request $request)
     {
+
+     
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -1518,9 +1521,10 @@ class ReportsContoller extends Controller
   {
 
 
+    $this->data['student_id'] = AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->count() ? AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->first()->assign_exam_student_id : 0;
     $this->data['user_info'] = User::find($student_id);
 
-      $this->data['exam_id'] = $examination_id;
+    $this->data['exam_id'] = $examination_id;
 
       
       $chartData = array();
@@ -1570,6 +1574,9 @@ class ReportsContoller extends Controller
           $this->data['exam_info'] = $exam_info[0];
 
          /*Rank List*/
+
+         
+          
 
          $this->data['Rank_list'] = DB::Select("
           select t1.*,
