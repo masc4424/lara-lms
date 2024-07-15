@@ -38,7 +38,7 @@ class ProgramController extends Controller
       try
       {
         $programs = DB::table('adm_mst_program as p1')->leftJoin('adm_mst_semester_type as em','em.semester_type_id','p1.semester_type_id')
-                                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','p1.academic_struct_id')
+                                //->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','p1.academic_struct_id')
                                 ->leftJoin('adm_mst_program as p2','p2.program_id','p1.promote_from_id')
                                 ->where('p1.client_id', '=' , Auth::User()->client_id);
                                 if($request->name)
@@ -53,7 +53,7 @@ class ProgramController extends Controller
                                   [
                                     'p1.program_id',
                                     'p1.name',
-                                    'as.name as account_name',
+                                    //'as.name as account_name',
                                     'p1.is_active',
                                     'em.name as semester_type',
                                     'p2.name as promote_from'
@@ -131,7 +131,7 @@ class ProgramController extends Controller
       $rule  =  array(
         'name' => 'required',
         'semester_type_id' => 'required',
-        'academic_struct_id' => 'required',
+        //'academic_struct_id' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -145,7 +145,7 @@ class ProgramController extends Controller
             'semester_type_id'=>$request->semester_type_id,
             'description' => ($request->description ? $request->description : NULL),
             //'academic_group_id' => $request->account_id,
-            'academic_struct_id' => $request->academic_struct_id,
+            //'academic_struct_id' => $request->academic_struct_id,
             'promote_from_id' => $request->promote_from_id,
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
@@ -189,7 +189,7 @@ class ProgramController extends Controller
 
       $this->data['semester'] = ProgramModel::getClientProgram();
 
-      $this->data['account'] = AcademicStructModel::get_acccount_structure();
+      //$this->data['account'] = AcademicStructModel::get_acccount_structure();
 
       // dd($this->data['academic_structure']);
 
@@ -216,7 +216,7 @@ class ProgramController extends Controller
       $rule  =  array(
         'name' => 'required',
         'semester_type_id' => 'required',
-        'academic_struct_id' => 'required',
+        //'academic_struct_id' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -233,7 +233,7 @@ class ProgramController extends Controller
             'semester_type_id'=>$request->semester_type_id,
             'description' => ($request->description ? $request->description : NULL),
             //'academic_group_id' => $request->account_id,
-            'academic_struct_id' => $request->academic_struct_id,
+            //'academic_struct_id' => $request->academic_struct_id,
             'promote_from_id' => $request->promote_from_id,
             'client_id'   => Auth::User()->client_id,
             'is_active'   => 'y',
@@ -275,7 +275,7 @@ class ProgramController extends Controller
 
        $this->data['semester'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->whereNotIn('program_id',[$this->data['row']->program_id])->get();
 
-      $this->data['account'] = AcademicStructModel::get_acccount_structure();
+      //$this->data['account'] = AcademicStructModel::get_acccount_structure();
 
 
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();

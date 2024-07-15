@@ -14,7 +14,7 @@ $(function () {
       columns: [
         {data: 'program_id', width: '5%', searchable: false,},
         {data: 'name', name: 'p1.name', width: '15%'},
-        {data: 'account_name', name: 'as.name', width: '15%'},
+        //{data: 'account_name', name: 'as.name', width: '15%'},
         {data: 'semester_type', name: 'em.name', width: '15%'},
         {data: 'promote_from', name: 'p2.name', width: '15%'},
         {data: 'is_active', name: 'is_active', width: '10%', searchable: false,},
@@ -34,7 +34,7 @@ $(function () {
           }
         },
         {
-          targets: 5,
+          targets: 4,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -50,7 +50,7 @@ $(function () {
           }
         },
         { 
-          targets: 6, 
+          targets: 5, 
           orderable: false,
         }
       ],
@@ -163,12 +163,7 @@ $(function () {
       course_code: {
         required: true,
       },
-      academic_group_id: {
-        required: true,
-      },
-      academic_struct_id: {
-        required: true,
-      },
+      
       semester_type_id: {
         required: true,
       },
@@ -182,12 +177,6 @@ $(function () {
       },
       course_code: {
         required: "Please enter course code",
-      },
-      academic_group_id: {
-        required: "Select atleast one group",
-      },
-      academic_struct_id: {
-        required: "Select one account",
       },
       semester_type_id: {
         required: "Select one semester type",

@@ -31,18 +31,7 @@ class AttandanceController extends Controller
       ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
       ->select('adm_tran_routine.*','c.title','se.name as se_name')
       ->find($routine_id);
-
-
-
       if($request->isMethod('post')) {
-
-        
-
-        //dd($routine_details);
-
-        //dd($request->post());
-
-
         $data = [
         'attendance.*' => 'required',
         ];
@@ -53,10 +42,10 @@ class AttandanceController extends Controller
         }
         DB::beginTransaction();
         try {
-
+          //Class Conducted
+          DB::table('adm_tran_routine')->where('routine_id', $routine_id)->update(['is_conducted'=>'y']);
           $saveData = array();
           $is_insert = 0;
-
           foreach($request->input('attendance') as $key=>$value)
           {
 
@@ -73,29 +62,16 @@ class AttandanceController extends Controller
 
 
           }
-
-          //dd($saveData);
-
-          /*Delete previous recode*/
-
           StudentAttendenceModel::where('routine_id',$routine_id)->delete();
-
           if(!empty($saveData))
           {
             $is_insert = StudentAttendenceModel::insert($saveData);
-
           }
           if($is_insert)
           {
-
-
             DB::commit();
-
-
-
             Session::flash('success', 'Attendance have been marked');
             return redirect()->route('admin.index',$routine_id);
-            
           }
           else
           {
@@ -115,9 +91,6 @@ class AttandanceController extends Controller
         }
 
       else{
-
-
-
         $course_student_list = CourseStudentModel::join('adm_tran_routine as r',function($join) use($routine_id){
         $join->on('r.course_id','adm_tran_course_student.course_id')
         ->on('r.section_id','adm_tran_course_student.section_id')
@@ -134,28 +107,12 @@ class AttandanceController extends Controller
         $join->on('ps.user_id','adm_tran_course_student.user_id')
         ->on('ps.term_id','c.term_id');
         })
+        ->groupBy('adm_tran_course_student.user_id')
         ->select('adm_tran_course_student.*')
-        ->selectRaw('u.fname,u.mname,u.lname,ps.roll_no,sa.attendence_type,c.title');
-
-
+        ->selectRaw('u.fname,u.mname,u.lname,u.full_name,u.identification_number,ps.roll_no,sa.attendence_type,c.title');
         $this->data['routine_id'] = $routine_id;
-
-        $this->data['course_student_count'] = $course_student_list->count();
-
         $this->data['course_student_list'] = $course_student_list->get();
-
-
-
-      
-
-
-
-
-
         return view(view_teacher.'.attandance.set_attendence',$this->data);
-
-
-
       }
 
      
