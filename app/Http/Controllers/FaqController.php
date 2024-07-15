@@ -231,7 +231,7 @@ class FaqController extends Controller
                                          <div class="accordion-header align-items-center d-flex justify-content-between">
                                            <div class="d-flex">'.$question.'</div>
                                            <div class="d-flex"> 
-                                             <a class="list-details" data-faq="'.$faq_id.'" href="'.route('faq.details', $faq_id).'"><i class="ti ti-chevron-right me-1"></i></a> 
+                                             <a class="list-details" data-faqid="'.$faq_id.'" data-url="'.route('faq.details', $faq_id).'"><i class="ti ti-chevron-right me-1"></i></a> 
                                            </div>
                                          </div>
                                        </div>

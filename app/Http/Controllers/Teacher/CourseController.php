@@ -1610,12 +1610,22 @@ class CourseController extends Controller
       if($request->isMethod('post')) 
       {
 
-        //dd($request->input());
-        $rule  =  array(
-          'import_type' => 'required',
-          'university_program_id' => 'required',
-          'course_id' => 'required',
-        );
+        if($request->input('import_type')=='Import a course')
+        { 
+            $rule  =  array(
+              'import_type' => 'required',
+              'university_program_id' => 'required',
+              'course_id' => 'required',
+            );           
+        }
+        else
+        {
+           $rule  =  array(
+              'import_type' => 'required',
+             // 'university_program_id' => 'required',
+              'course_id' => 'required',
+            );
+        }
 
         $is_copy_quize_assessment = $request->input('formValidationCheckbox')=='no' ? 'y':'n';
         $validator = Validator::make($request->all(),$rule);
@@ -1637,16 +1647,16 @@ class CourseController extends Controller
               if($request->input('import_type')=='Import a course')
               {
 
-
+                //dd($request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_to.', '.$copy_from);
 
                 $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_to.', '.$copy_from.')');
               }
               else
               {
 
-              
+              //dd($request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_from.', '.$copy_to);
 
-                $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_from.', '.$copy_to.')');
+                $result = DB::select('call course_contain_import_export('.$this->data['id'].','.$request->input('course_id').',  "'.$is_copy_quize_assessment.'", '.$copy_from.', '.$copy_to.')');
               }
                    
 
