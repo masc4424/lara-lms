@@ -530,7 +530,7 @@ class UniversityProgramController extends Controller
 
      
         
-
+ 
         if($request->exam_type == "e"){ // Assigned
 
 
