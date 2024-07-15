@@ -68,10 +68,12 @@
 
           <div class="input-group input-group-merge mb-3">
             <span id="basic-icon-default-fullname2" class="input-group-text"><i class="ti ti-search ti-md me-2"></i></span>
-            <input type="text" class="form-control" id="basic-icon-default-fullname" placeholder="Search" aria-label="Search" aria-describedby="basic-icon-default-fullname2">
+            <input type="text" class="form-control" id="search_list" placeholder="Search" aria-label="Search" aria-describedby="basic-icon-default-fullname2">
           </div>
 
+          {!! $category_html !!}
 
+          {{--
           <div class="">
             <ul class="nav nav-tabs mx-0" role="tablist">
               <li class="nav-item">
@@ -261,7 +263,7 @@
                 </table>
               </div>
             </div>
-          </div>
+          </div> !--}}
 
         </div>
     </div>
@@ -270,3 +272,6 @@
 
 @endsection
 
+@section('scripts')
+<script src='{{asset(theme."assets/page/faq_list.js?v=".time())}}'></script>
+@endsection

@@ -3388,8 +3388,9 @@ class ScheduleExamSetupController extends Controller
 
       $assigned_teacher_student_array = $request->input('assigned_teacher_student');
 
-
+      //dd($assigned_teacher_student_array);
       $total_assign_student = AssignExamStudentModel::where('examination_id',$examination_id)->count();
+
       $teacher_student_intrgrate = array_sum($assigned_teacher_student_array);
 
       $validator->after(function ($validator) use($total_assign_student,$teacher_student_intrgrate)
@@ -3423,7 +3424,7 @@ class ScheduleExamSetupController extends Controller
         }
       }
 
-    
+      
       DB::beginTransaction();
       try{
 
@@ -3436,11 +3437,10 @@ class ScheduleExamSetupController extends Controller
 
           $assign_student_list_key = array_keys($assign_student_list);
 
-          //dd($request->input());
+          dd($request->input());
 
           foreach ($assigned_teacher_student_array as $key => $value) {
             $value = $value ? $value : 0;
-            
             for($i=0;$i<$value;$i++)
             {
 
@@ -3458,7 +3458,7 @@ class ScheduleExamSetupController extends Controller
               $assign_student_list_key = array_keys($assign_student_list);
             }
           }
-
+          //dd($saveData);
           $isInsert = AssignExamTeacherStudentModel::insert($saveData);
 
           if($isInsert)
@@ -3472,28 +3472,29 @@ class ScheduleExamSetupController extends Controller
             else
             {
               Session::flash('success',trans('flash.AddedSuccessfully'));
-              return redirect(Route('exam_setup'));
+              return redirect(Route('schedule_exam_setup'));
             }
            
           }
           else
           {
             Session::flash('error',trans('flash.AddErorr'));
-            return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+            return redirect(Route('schedule_exam_setup.assignTeacherExam',$examination_id));
           }
       }
       catch(\Throwable  $e){ 
+        dd($e);
         DB::rollback();
  
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+        return redirect(Route('schedule_exam_setup.assignTeacherExam',$examination_id));
       }
 
     }
     else
     {
       Session::flash('error',trans('flash.AddErorr'));
-      return redirect(Route('exam_setup.assignTeacherExam',$examination_id));
+      return redirect(Route('schedule_exam_setup.assignTeacherExam',$examination_id));
     }
   }
 
@@ -3623,14 +3624,14 @@ class ScheduleExamSetupController extends Controller
           else
           {
           Session::flash('success',trans('flash.AddedSuccessfully'));
-          return redirect(Route('exam_setup.assignTeacherExamDetails',$assign_exam_teacher_id));
+          return redirect(Route('schedule_exam_setup.assignTeacherExamDetails',$assign_exam_teacher_id));
           }
         }
      
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup.assignTeacherExamDetails',$assign_exam_teacher_id));
+          return redirect(Route('schedule_exam_setup.assignTeacherExamDetails',$assign_exam_teacher_id));
         }
 
       }
@@ -3638,7 +3639,7 @@ class ScheduleExamSetupController extends Controller
         DB::rollback(); 
      
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup.assignTeacherExamDetails',$assign_exam_teacher_id));
+        return redirect(Route('schedule_exam_setup.assignTeacherExamDetails',$assign_exam_teacher_id));
       }
     }
 
@@ -3671,8 +3672,8 @@ class ScheduleExamSetupController extends Controller
 
 
 
-		$this->data['dt_ajax_url'] = route('exam_setup.assignTeacherExamDetailsAjax',$assign_exam_teacher_id);
-		$this->data['dt_ajax_url_new'] = route('exam_setup.newassignTeacherExamDetailsAjax',$primary_info->examination_id);
+		$this->data['dt_ajax_url'] = route('schedule_exam_setup.assignTeacherExamDetailsAjax',$assign_exam_teacher_id);
+		$this->data['dt_ajax_url_new'] = route('schedule_exam_setup.newassignTeacherExamDetailsAjax',$primary_info->examination_id);
 
     return view(view_admin.'.exam_setup.view_teacher_student',$this->data);
     

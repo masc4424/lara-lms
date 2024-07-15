@@ -196,6 +196,7 @@ class AdminTeacherController extends Controller
 
    public function create(Request $request)
    {
+  
      if(!permissionCheck(['teacher_create','All Permission'])) {
        return redirect()->back()->withErrors(trans('flash.NoPermission'));
      }

@@ -833,7 +833,7 @@ class CourseController extends Controller
         $rule  =  array(
           'title' => 'required',
           //'slug' => 'required|unique:courses,slug',
-          // 'academic_group_id' => 'required',
+          //'academic_group_id' => 'required',
           'academic_struct_id' => 'required',
         );
         $validator = Validator::make($request->all(),$rule);
@@ -1632,13 +1632,25 @@ class CourseController extends Controller
 
     if($request->isMethod('post')) 
     {
+      if($request->input('import_type')=='Import a course')
+      { 
+          $rule  =  array(
+            'import_type' => 'required',
+            'university_program_id' => 'required',
+            'course_id' => 'required',
+          );           
+      }
+      else
+      {
+         $rule  =  array(
+            'import_type' => 'required',
+           // 'university_program_id' => 'required',
+            'course_id' => 'required',
+          );
+      }
 
       //dd($request->input());
-      $rule  =  array(
-        'import_type' => 'required',
-        'university_program_id' => 'required',
-        'course_id' => 'required',
-      );
+     
 
       $is_copy_quize_assessment = $request->input('formValidationCheckbox')=='no' ? 'y':'n';
       $validator = Validator::make($request->all(),$rule);
@@ -1798,6 +1810,12 @@ class CourseController extends Controller
           ]
         );
     }
+  }
+
+  public function get_all_course(Request $request)
+  {
+    $result = '';
+    return $row=Course::getClientCourse();
   }
 
   

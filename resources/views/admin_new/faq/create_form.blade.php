@@ -30,6 +30,10 @@
   </div>
 </div>
 
+<form class="submit-no-disable" id="validation-form" action="{{route('faq.create')}}" method="POST" enctype="multipart/form-data">
+      {{ csrf_field() }}
+
+
 <div class="row">
   <div class="col-12">
     <div class="card mt-2">
@@ -43,7 +47,7 @@
                   <label class="form-label" for="formValidationName">Question Category
                     <span class="text-danger">*</span>
                   </label>
-                  <select id="question_category" name="question_category" class="form-select text-capitalize w-px-250"  data-placeholder="Select Question Category">
+                  <select id="question_category" name="question_category" class="form-select text-capitalize w-px-250"  data-placeholder="Select Question Category" required>
                     <option value="">Select</option>
                       @foreach($faq_category as $key=>$cat_val)
                       <option value="{{$cat_val->faq_categories_id}}">{{$cat_val->name}}</option>
@@ -57,7 +61,7 @@
               <div class="border-end pb-3">
                 <div class="col-md p-2 full-height-element">
                   <div class="mt-2 pl-1">
-                    <input class="form-check-input" type="checkbox" value="" id="defaultCheck3" checked=""> All Users
+                    <input class="form-check-input" type="checkbox" name="user_support" id="user_support" checked=""> All Users
 
                     <i class="ti ti-info-circle text-muted ti-xs"
                                     data-bs-toggle="tooltip"
@@ -65,9 +69,9 @@
                                     title="Only the selected users will recieve the notifications."></i>
                   </div>
                   <div class="mt-2 pl-1">
-                    <input class="form-check-input" type="checkbox" value="" id="defaultCheck3" checked=""> Staff
-                    <input class="form-check-input" type="checkbox" value="" id="defaultCheck3" checked=""> Teacher
-                    <input class="form-check-input" type="checkbox" value="" id="defaultCheck3" checked=""> Students
+                    <input class="form-check-input" type="checkbox" value="y" name="users_support_staff" id="users_support_staff" checked=""> Staff
+                    <input class="form-check-input" type="checkbox" value="y" name="users_support_teacher" id="users_support_teacher" checked=""> Teacher
+                    <input class="form-check-input" type="checkbox" value="y" name="users_support_students" id="users_support_students" checked=""> Students
                   </div>
                 </div>
               </div>
@@ -76,7 +80,7 @@
               <div class="pb-3">
                 <div class="col-md p-2 full-height-element">
                   <div class="mt-2 pl-1">
-                    <input class="form-check-input" name="platforms_support" type="checkbox" value="a" id="all_phaltforms"> All Platforms
+                    <input class="form-check-input" name="platforms_support" type="checkbox" value="all" id="all_phaltforms" checked> All Platforms
 
                     <i class="ti ti-info-circle text-muted ti-xs"
                                     data-bs-toggle="tooltip"
@@ -84,8 +88,8 @@
                                     title="Notifications will be sent to the selected platform."></i>
                   </div>
                   <div class="mt-2 pl-1">
-                    <input class="form-check-input" name="platforms_support" type="checkbox" value="w" id="website_platform"> Website
-                    <input class="form-check-input" name="platforms_support" type="checkbox" value="m" id="mobile_platform"> Mobile
+                    <input class="form-check-input" name="platforms_website" type="checkbox" value="y" id="platforms_website" checked> Website
+                    <input class="form-check-input" name="platforms_mobile" type="checkbox" value="y" id="platforms_mobile" checked> Mobile
                   </div>
                 </div>
               </div>
@@ -102,8 +106,7 @@
     <p>Provide your question and answer here -</p>
   </div>
 </div>
- <form class="submit-no-disable" id="wizard-validation-form" action="" method="POST" onsubmit="return false" enctype="multipart/form-data">
-      {{ csrf_field() }}
+ 
 <div class="row">
   <div class="col-12">
 
@@ -113,13 +116,13 @@
             <div class="col-md-12">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Question <span class="text-danger">*</span></label>
-                <input type="text" id="question" class="form-control only-text" placeholder="Enter a Question" name="question" value="">
+                <input type="text" id="question" class="form-control" placeholder="Enter a Question" name="question" value="" required>
               </div>
             </div>
             <div class="col-md-12">
               <div class="form-group mb-3">
                 <label class="form-label" for="detail">Answer</label>
-                <textarea rows="12" class="form-control " id="text-editor" placeholder="Enter Answer" name="answer" ></textarea>
+                <textarea rows="12" class="form-control " id="answer" placeholder="Enter Answer" name="answer" required></textarea>
               </div>
             </div>
 
@@ -142,8 +145,105 @@
 
 @section('scripts')
 <script>
-    initCkeditor('text-editor');
+   // initCkeditor('answer');
 </script>
+<script type="text/javascript">
+$(document).ready(function() {
+        $('#all_phaltforms').click(function() {
+            if ($(this).prop('checked')) {
+                // If All Platforms is checked, check Website and Mobile
+                $('#platforms_website').prop('checked', true);
+                $('#platforms_mobile').prop('checked', true);
+            } else {
+                // If All Platforms is unchecked, uncheck Website and Mobile
+                $('#platforms_website').prop('checked', false);
+                $('#platforms_mobile').prop('checked', false);
+            }
+        });
+        // When Website checkbox is clicked
+        $('#platforms_website').click(function() {
+            if(($(this).prop('checked')) && ($('#platforms_mobile').prop('checked'))) {
+              $('#all_phaltforms').prop('checked', true);
+            }
+            else if ($(this).prop('checked')) {
+                // If Website is checked, uncheck All Platforms
+                $('#all_phaltforms').prop('checked', false);
+            }
+            else
+            {
+              $('#all_phaltforms').prop('checked', false);
+            }
+        });
+        // When Mobile checkbox is clicked
+        $('#platforms_mobile').click(function() {
+            if(($(this).prop('checked')) && ($('#platforms_website').prop('checked'))) {
+              $('#all_phaltforms').prop('checked', true);
+            }
+            else if($(this).prop('checked')) {
+                // If Mobile is checked, uncheck All Platforms
+                $('#all_phaltforms').prop('checked', false);
+            }
+            else
+            {
+              $('#all_phaltforms').prop('checked', false);
+            }
+        });
+});
 
+$(document).ready(function() {
+        $('#user_support').click(function() {
+            if ($(this).prop('checked')) {
+                // If All Platforms is checked, check Website and Mobile
+                $('#users_support_staff').prop('checked', true);
+                $('#users_support_teacher').prop('checked', true);
+                $('#users_support_students').prop('checked', true);
+            } else {
+                // If All Platforms is unchecked, uncheck Website and Mobile
+                $('#users_support_staff').prop('checked', false);
+                $('#users_support_teacher').prop('checked', false);
+                $('#users_support_students').prop('checked', false);
+            }
+        });
+        // When Website checkbox is clicked
+        $('#users_support_staff').click(function() {
+            if(($(this).prop('checked')) && ($('#users_support_teacher').prop('checked'))  && ($('#users_support_students').prop('checked'))) {
+              $('#user_support').prop('checked', true);
+            }
+            else if($(this).prop('checked')) {
+                $('#user_support').prop('checked', false);
+            }
+            else
+            {
+              $('#user_support').prop('checked', false);
+            }
+        });
+        // When Mobile checkbox is clicked
+        $('#users_support_teacher').click(function() {
+            if(($(this).prop('checked')) && ($('#users_support_staff').prop('checked'))  && ($('#users_support_students').prop('checked'))) {
+              $('#user_support').prop('checked', true);
+            }
+            else if ($(this).prop('checked')) {
+                $('#user_support').prop('checked', false);
+            }
+            else
+            {
+              $('#user_support').prop('checked', false);
+            }
+        });
+         $('#users_support_students').click(function() {
+            if(($(this).prop('checked')) && ($('#users_support_staff').prop('checked'))  && ($('#users_support_teacher').prop('checked'))) {
+              $('#user_support').prop('checked', true);
+            }
+            else if ($(this).prop('checked')) {
+                $('#user_support').prop('checked', false);
+            }
+            else
+            {
+              $('#user_support').prop('checked', false);
+            }
+        });
+});
+</script>
+<script src='{{asset(theme."assets/page/faq_create.js?v=".time())}}'></script>
 @endsection
 

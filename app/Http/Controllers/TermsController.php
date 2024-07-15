@@ -23,18 +23,25 @@ use App\SemesterTypeModel;
 use Session;
 use App\UniversityProgramModel;
 use App\TermUpProgramSemesterModel;
+use App\CommonModel;
 
 class TermsController extends Controller
 {
 	public function index(Request $request)
 	{
+
+		$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
 		if($request->ajax()) {
 			try {
 					sleep(1);
 					$terms = Terms::leftJoin('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->where('adm_trn_term.client_id', '=' , Auth::User()->client_id);
-					if(Auth::User()->access_to_academic_struct_id) {
-            $terms = $terms->whereIn('adm_trn_term.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
-          }
+			
+
+						if(!empty($parentChildAccount))
+						{
+						  $terms = $terms->whereIn('adm_trn_term.academic_struct_id',$parentChildAccount);
+						}
 					if($request->term_name) {
 		        $terms =$terms->where('adm_trn_term.term_name','like','%'.$request->term_name.'%');
 		      }
