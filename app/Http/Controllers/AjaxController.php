@@ -1102,7 +1102,7 @@ class AjaxController extends Controller
         //$term_id =$request->input('term_id');
         //$program_id =$request->input('program_id');
         $result = Course::programTearmCourse($program_id,$term_id);
-
+        
        
         return response()->json($result);
 
