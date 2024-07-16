@@ -1,8 +1,6 @@
 @extends(view_admin.'/layouts.master')
-
 @section('parent_title', __('adminstaticword.Curriculum'))
 @section('parent_url', __('#'))
-
 @section('title',__('adminstaticword.student_registration'))
 @section('body')
 
@@ -44,34 +42,21 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{ __('adminstaticword.student') }} {{ __('adminstaticword.Registration') }}</h5>
-      
-
       @if(permissionCheck(['student_registration']))
-
-        <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-            <button href="javascript:void(0);" class="btn btn-label-primary waves-effect waves-light bulk-regBtn" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.student') }} {{ __('adminstaticword.Registration') }}" disabled>
-              {{__('adminstaticword.Registration')}}
-            </button>
-
-            {{--<a href="{{route('bulkimport.index')}}" data-action="{{route('bulkimport.blukImportForm','student_register')}}" class="btn btn-primary waves-effect waves-light"  data-title="{{ __('adminstaticword.bulk_upload') }}">
-              {{__('adminstaticword.bulk_upload')}}
-            </a>--}}
-
-            <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_register')}}" data-title="Bulk Import - Student Registration">Bulk Register</button>
-            
-          </div>
-
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        <button href="javascript:void(0);" class="btn btn-label-primary waves-effect waves-light bulk-regBtn" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.student') }} {{ __('adminstaticword.Registration') }}" disabled>
+          {{__('adminstaticword.Registration')}}
+        </button>
+        <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_register')}}" data-title="Bulk Import - Student Registration">Bulk Register</button>
+      </div>
       @endif
-
     </div>
   </div>
-
    <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h6 class="card-header">{{$active_term->term_name}} | {{date('d-m-Y',strtotime($active_term->start_date))}} to {{date('d-m-Y',strtotime($active_term->end_date))}}</h6>
     </div>
   </div>
-
 </div>
 
 

@@ -47,47 +47,35 @@ class LoginController extends Controller
 
         if(Auth::User())
         {
-            if(!Auth::User()->last_login_auth_struct)
+            if(!Auth::User()->last_login_auth_struct && DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->count() > 0) 
             {
-
-                DB::table('users')->where('id',Auth::User()->id)->update(['last_login_auth_struct'=>Auth::User()->academic_struct_id]);
-                
+                $last_account_structure_id = DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->orderBy('academic_struct_id','asc')->first()->academic_struct_id;
+                DB::table('users')->where('id',Auth::User()->id)->update(['last_login_auth_struct'=>$last_account_structure_id]);
             }
-
-
             DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');
 
             if (Auth::User()->status == 1)
             {
-
-
-                if(Auth::User()->first_login == 'n')
-                {
-
-                   return redirect()->route('admin.index'); 
-                }
-                else
-                {
-                    return redirect('password/reset'); 
-
-                }
+                return redirect()->route('admin.index');
+                // if(Auth::User()->first_login == 'n')
+                // {
+                //    return redirect()->route('admin.index'); 
+                // }
+                // else
+                // {
+                //     return redirect('password/reset');
+                // }
             }
             else{
                 Auth::logout();
                 return redirect()->route('login')->with('delete','You are deactivated !'); 
             }
-
         }
         else
         {
-
-            
             Auth::logout();
             return redirect()->route('login');  
-            
         }
-
-       
     }
 
     /**
