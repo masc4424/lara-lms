@@ -39,6 +39,7 @@ use App\AcademicStructModel;
 use App\GenderModel;
 use Carbon\Carbon;
 use DataTables;
+use App\CommonModel;
 
 class AdminTeacherController extends Controller
 {
@@ -61,19 +62,24 @@ class AdminTeacherController extends Controller
         sleep(1);
 
 
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);  
 
       $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                    ->join('roles as r','r.id','mhr.role_id')
-
-                    ->join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
-
+                ->join('roles as r',function($join){
+                $join->on('r.id','mhr.role_id')
+                ->where('is_teacher_spacific','y');
+                })
+                ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                $join->on('asur.user_id','users.id')
+                ->on('r.id','asur.role_id');
+                })
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                     ->where('users.user_type','t')->where('users.client_id',Auth::User()->client_id)
                     ->where('users.is_deleted','n');
 
-                    if(Auth::User()->access_to_academic_struct_id)
+                    if(!empty($parentChildAccount))
                     {
-                      $users = $users->whereIn('asur.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+                      $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
                     }    
 
                     if($request->mobile_no)
