@@ -85,4 +85,20 @@
       </li>
     </ul>
   </li>
+  <!-- Notification -->
+  <li class="menu-item">
+    <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
+      <i class="ti ti-mail-opened fs-4"></i>
+      <div data-i18n="{{ __('adminstaticword.Notification') }}">{{ __('adminstaticword.Notification') }}</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item">
+        <a href="" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Inbox') }}">{{ __('adminstaticword.Inbox') }}</div>
+        </a>
+      </li>
+     
+    
+    </ul>
+  </li>
 </ul>

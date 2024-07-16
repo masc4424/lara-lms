@@ -1,4 +1,4 @@
-@extends(view_admin.'/layouts.master')
+@extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
   <a href="javascript:void(0);">Notification</a>
@@ -75,7 +75,7 @@
             <div class="col-md-12 mb-3">
                 <div>
                     <label for="multiemailtextarea" class="form-label">Email</label>
-                    <textarea class="form-control" id="multiemailtextarea" rows="3"></textarea>
+                    <input id="TagifyBasic" class="form-control" name="TagifyBasic" value="" />
                 </div>
             </div>
         </div>
@@ -206,4 +206,5 @@
 
 <script src='{{asset(theme."assets/page/teacher/notificationpanel.js")}}'></script>
 <script src='{{asset(theme."assets/js/forms-file-upload.js")}}'></script>`
+<script src='{{asset(theme."assets/js/forms-tagify.js")}}'></script>
 @endsection

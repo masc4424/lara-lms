@@ -1,9 +1,29 @@
-@extends(view_admin.'/layouts.master')
+@extends(view_teacher.'/layouts.master')
 
 
 @section('title', 'Notification')
 
 @section('body')
+@if ($send_list == 0)
+<div class="card d-flex align-items-center justify-content-center">
+    <div class="text-center">
+        <img class="w-75" src="{{ asset('images/notificationpanel/Sent (zero).png') }}" alt="No Message Inbox">
+    </div>
+    <h4 class="text-center mb-2">
+        Still nothing to report ! No notification sent so far.
+    </h4>
+    <p class="text-center mb-2">
+        click on the button below to create your first notification.
+    </p>
+    <a href="{{route('notification.create_notification')}}" class="btn btn-primary waves-effect waves-light mb-2" 
+        data-bs-toggle="popover"
+        data-bs-placement="bottom"
+        data-bs-content='Click here to Sent Notification in this organization'
+        title='Add Notification'>
+        <i class="ti ti-plus me-1"></i>Create
+    </a>
+</div>
+@else
 <div class="row">
   <div class="col-12">
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -108,7 +128,7 @@
     </div>
     </div>
 </div>
-
+@endif
 @endsection
 
 @section('scripts')
