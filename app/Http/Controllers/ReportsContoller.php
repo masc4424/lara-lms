@@ -674,10 +674,10 @@ class ReportsContoller extends Controller
 
     //dd($this->data['running_exam_list']);
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
-    //dd($this->data['term_list']);
+    //dd($this->data['course_list']);
 
     return view(view_admin.'.reports.running_exam', $this->data);
   }
@@ -804,7 +804,7 @@ class ReportsContoller extends Controller
 
     //dd($this->data['running_exam_list']);
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     //dd($this->data['term_list']);
@@ -940,7 +940,7 @@ class ReportsContoller extends Controller
 
     //dd($this->data['running_exam_list']);
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     //dd($this->data['term_list']);
@@ -1067,7 +1067,7 @@ class ReportsContoller extends Controller
 
     //dd($this->data['running_exam_list']);
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     //dd($this->data['term_list']);
@@ -1178,7 +1178,7 @@ class ReportsContoller extends Controller
 
     //dd($this->data['running_exam_list']);
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     //dd($this->data['term_list']);   
@@ -1285,7 +1285,7 @@ class ReportsContoller extends Controller
 
         //dd($this->data['running_exam_list']);
         $this->data['program_list'] = ProgramModel::getClientProgram();
-        $this->data['course_list'] = Course::getClientCourse();
+        $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
         $this->data['term_list'] = Terms::getClientTerms();
 
         //dd($this->data['term_list']);

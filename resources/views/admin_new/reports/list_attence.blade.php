@@ -38,15 +38,6 @@
           <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 ">
             <div class="col-md-6">
               <div class="row m-2">
-                <div class="col-md-6">
-                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Program" style="width:100%">
-                    <option value="">Select Program</option>
-                    @foreach($program_list as $key=>$value)
-                    <option value="{{$value->program_id}}" {{request()->program_id == $value->program_id ? 'selected' : ''}}>{{$value->name}}</option>
-                    @endforeach
-                
-                  </select>
-                </div>
 
                 <div class="col-md-6">
                   <select id="term_id" name="term_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
@@ -59,7 +50,15 @@
                   </select>
                 </div>
 
-
+                <div class="col-md-6">
+                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
+                    <option value="">Select Semester</option>
+                    @foreach($program_list as $key=>$value)
+                    <option value="{{$value->program_id}}" {{request()->program_id == $value->program_id ? 'selected' : ''}}>{{$value->name}}</option>
+                    @endforeach
+                
+                  </select>
+                </div>
 
               </div>
             </div>
@@ -185,77 +184,77 @@
   var columns = [0,1,2,3];
 
 
-  $('#program_id').on('change',function(){
+  // $('#program_id').on('change',function(){
 
 
 
-    $('#course_id').empty();
-    $('#course_id').append('<option value="">Select Course</option>');
+  //   $('#course_id').empty();
+  //   $('#course_id').append('<option value="">Select Course</option>');
 
-    var program_id = $('#program_id').val();
-    var term_id = $('#term_id').val();
-    var urlLike = "{{route('ajax.program_term_course')}}";
-    if(program_id)
-    {
+  //   var program_id = $('#program_id').val();
+  //   var term_id = $('#term_id').val();
+  //   var urlLike = "{{route('ajax.program_term_course')}}";
+  //   if(program_id)
+  //   {
 
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"GET",
+  //     $.ajax({
+  //       headers: {
+  //       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+  //       },
+  //       type:"GET",
 
-        url: urlLike,
-        data: {program_id : program_id,term_id:term_id},
-        success:function(data){   
+  //       url: urlLike,
+  //       data: {program_id : program_id,term_id:term_id},
+  //       success:function(data){   
        
-          $.each(data, function(id, title) {
-            $('#course_id').append('<option value="'+id+'">'+title+'</option>');
-          });
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          console.log(XMLHttpRequest);
-        }
-      });
+  //         $.each(data, function(id, title) {
+  //           $('#course_id').append('<option value="'+id+'">'+title+'</option>');
+  //         });
+  //       },
+  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
+  //         console.log(XMLHttpRequest);
+  //       }
+  //     });
 
-    }
+  //   }
 
-  });
+  // });
 
-  $('#term_id').on('change',function(){
+  // $('#term_id').on('change',function(){
 
 
 
-    $('#course_id').empty();
-    $('#course_id').append('<option value="">Select Course</option>');
+  //   $('#course_id').empty();
+  //   $('#course_id').append('<option value="">Select Course</option>');
 
-    var program_id = $('#program_id').val();
-    var term_id = $('#term_id').val();
-    var urlLike = "{{route('ajax.program_term_course')}}";
-    if(program_id)
-    {
+  //   var program_id = $('#program_id').val();
+  //   var term_id = $('#term_id').val();
+  //   var urlLike = "{{route('ajax.program_term_course')}}";
+  //   if(term_id)
+  //   {
 
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"GET",
+  //     $.ajax({
+  //       headers: {
+  //       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+  //       },
+  //       type:"GET",
 
-        url: urlLike,
-        data: {program_id : program_id,term_id:term_id},
-        success:function(data){   
+  //       url: urlLike,
+  //       data: {program_id : program_id,term_id:term_id},
+  //       success:function(data){   
        
-          $.each(data, function(id, title) {
-            $('#course_id').append('<option value="'+id+'">'+title+'</option>');
-          });
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          console.log(XMLHttpRequest);
-        }
-      });
+  //         $.each(data, function(id, title) {
+  //           $('#course_id').append('<option value="'+id+'">'+title+'</option>');
+  //         });
+  //       },
+  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
+  //         console.log(XMLHttpRequest);
+  //       }
+  //     });
 
-    }
+  //   }
 
-  });
+  // });
 </script>
 <script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
 @endsection

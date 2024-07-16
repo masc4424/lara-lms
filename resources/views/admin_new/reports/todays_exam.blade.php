@@ -39,8 +39,8 @@
             <div class="col-md-6">
               <div class="row m-2">
                 <div class="col-md-6">
-                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Program" style="width:100%">
-                    <option value="">Select Program</option>
+                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
+                    <option value="">Select Semester</option>
                     @foreach($program_list as $key=>$value)
                     <option value="{{$value->program_id}}" {{request()->program_id == $value->program_id ? 'selected' : ''}}>{{$value->name}}</option>
                     @endforeach
@@ -231,7 +231,7 @@
     var program_id = $('#program_id').val();
     var term_id = $('#term_id').val();
     var urlLike = "{{route('ajax.program_term_course')}}";
-    if(program_id)
+    if(term_id)
     {
 
       $.ajax({
