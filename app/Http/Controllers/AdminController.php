@@ -439,9 +439,52 @@ class AdminController extends Controller
                       ->orderBy('ca.publish_on', 'desc')
                     ->get();
 
-           // dd($this->data['announcement_list']);        
+           // dd($this->data['announcement_list']); 
 
-            $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',u.lname) as full_name, u.user_img FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.user_id;");
+            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+                    
+            $subQuery = DB::table('adm_tran_routine as r')
+            ->join('courses as c', 'c.id', '=', 'r.course_id')
+            ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+            ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+            ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id');
+            if(!empty($parentChildAccount))
+            {
+              $subQuery = $subQuery->whereIn('up.academic_struct_id',$parentChildAccount);
+            }
+
+            $subQuery = $subQuery->where('r.client_id', Auth::User()->client_id)
+            ->whereDate('r.date', date('Y-m-d'))
+            ->groupBy('c.id', 'r.routine_id')
+            ->select('c.id', 'r.routine_id');
+
+            $query = DB::table('adm_tran_routine as r')
+            ->join('courses as c', 'c.id', '=', 'r.course_id')
+            ->joinSub($subQuery, 't1', function ($join) {
+            $join->on('t1.id', '=', 'c.id')
+            ->on('t1.routine_id', '=', 'r.routine_id');
+            })
+            ->join('users as u', 'u.id', '=', 'r.user_id')
+            ->where('r.client_id', Auth::User()->client_id)
+            ->whereDate('r.date', date('Y-m-d'))
+            ->groupBy('r.user_id', 'u.fname', 'u.lname', 'u.user_img')
+            ->select(
+            DB::raw('COUNT(r.user_id) AS total_class'),
+            'r.user_id',
+            DB::raw('CONCAT(u.fname, " ", u.lname) AS full_name'),
+            'u.user_img'
+            )
+            ->get();
+
+            $this->data['today_list'] = $query;
+
+            //dd($query);
+
+       
+
+           // $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',u.lname) as full_name, u.user_img FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.user_id;");
+
+            //dd($this->data['today_list']);
             $this->data['chart_date'] = [];
             return view(view_admin.'.index',$this->data);
         }
@@ -455,8 +498,12 @@ class AdminController extends Controller
         $categories = array();
         $series = array();
         $sl = 0;
+        $end_date_1 = Carbon::createFromFormat('Y-m-d', $end_date)->addDays(1)->format('Y-m-d');
 
-        while($start_date != $end_date)
+
+        
+
+        while($start_date != $end_date_1)
         {
             $categories[] = Carbon::createFromFormat('Y-m-d',$start_date)->format('d/m');
             $series[] = RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
@@ -465,11 +512,7 @@ class AdminController extends Controller
                                     ->where('sa.client_id',Auth::User()->client_id)->count();
             $start_date = Carbon::createFromFormat('Y-m-d', $start_date)->addDays(1)->format('Y-m-d');
         }
-        $series[] = RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-                                ->where('adm_tran_routine.date',$start_date)
-                                ->where('sa.attendence_type','1')
-                                ->where('sa.client_id', Auth::User()->client_id)->count();
-        $categories[] = Carbon::createFromFormat('Y-m-d',$end_date)->format('d/m');
+        
 
         $this->data['lineChart'] = array(
             'series' => $series,
