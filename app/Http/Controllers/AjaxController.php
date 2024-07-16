@@ -1082,8 +1082,7 @@ class AjaxController extends Controller
 
     public function programTearmCourse(Request $request)
     {
-
-         if($request->program_term_id)
+        if($request->program_term_id)
         {
             $program_term = explode('###',$request['program_term_id']);
 
@@ -1224,9 +1223,10 @@ class AjaxController extends Controller
 
     public function getCourseByProgramTermUser(Request $request)
     {
+
         $program_id = $request['program_id'];
         $term_id = $request['term_id'];
-
+        //dd($program_id);
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         if($program_id || $term_id)
         {

@@ -596,6 +596,7 @@ if (document.getElementById('layout-menu')) {
   })
 
   $(document).on('change', 'select.filter_data', function() {
+    var data = {};
     var nextElement = $('select#'+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),
         ajaxUrl = $(this).data('next-url');
