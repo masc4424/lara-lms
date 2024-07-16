@@ -314,9 +314,41 @@ class ExaminationModel extends Model
 
 		public Static function getClientExaminationCount($client_id)
 		{
+
+			$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+
+			$subQuery = DB::table('adm_mst_examination_configuration_details as ecd')
+				->join('courses as c', function ($join) {
+				$join->on('c.id', '=', 'ecd.course_id')
+				->orWhereNull('ecd.course_id');
+				})
+				->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+				->join('adm_trn_term as t', 't.term_id', '=', 'c.term_id')
+				->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'mc.mst_courses_id')
+				->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+				->where('t.is_active', 'y');
+
+				if(!empty($parentChildAccount))
+		        {
+		          $subQuery = $subQuery->whereIn('up.academic_struct_id',$parentChildAccount);
+		        }
+
+
+				$subQuery = $subQuery->groupBy('ecd.examination_configuration_id')
+				->select('ecd.examination_configuration_id');
+
+
+
+
 			$current_datetime = date('Y-m-d H:i:s');
 			return  DB::table('adm_tran_examination as e')
 								->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+								->joinSub($subQuery, 't1', function ($join) {
+								$join->on('t1.examination_configuration_id', '=', 'ec.examination_configuration_id');
+								})
+
 								->where('e.client_id', $client_id)
 								->where('e.exam_type', 'e')
 								->whereNotNull('e.start_time')
