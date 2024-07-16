@@ -206,7 +206,7 @@ class TeacherController extends Controller
                                                 ->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
                                                 ->join('users as ut','ut.id','aet.teacher_id')
                                                 ->join('users as us','us.id','aes.student_id')
-                                                ->select('us.fname','us.lname','c.name as course_title','e.name as exam_name','aes.all_question_one_file_upload','aes.annoted_file','adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id')
+                                                ->select('us.fname','us.lname','c.name as course_title','e.name as exam_name','aes.assign_exam_student_id','aes.all_question_one_file_upload','aes.annoted_file','adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id')
                                                 ->where('adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id',$assign_exam_teacher_student_id)
                                                 ->first();
     $this->data['pdf_file'] = '';
@@ -257,11 +257,7 @@ class TeacherController extends Controller
     ->select('tsm.assign_exam_teacher_student_marks_id','tsm.marks','adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id','se.*','q.question_txt','eq.weightage')
     ->orderBy('se.sequence_number')
     ->get();
-    //dd($this->data['question_info']);
-
      return view(view_teacher.'.examination.assessment',$this->data);
-
-  
     //return view('teacher.assessment', $this->data);
   }
 
@@ -438,7 +434,7 @@ class TeacherController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.MarkedSuccessfully',['title'=> 'Answer Paper']));
             return redirect(Route('teacher.assessment',$assign_exam_teacher_student_id));
           }
          

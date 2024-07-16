@@ -125,7 +125,7 @@
       <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
         Next
       </button>
-      <button type="reset" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
+      <a href="{{ route('teacher.course.content', ['id' => $cid]) }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
     </div>
 </form>
 </div>

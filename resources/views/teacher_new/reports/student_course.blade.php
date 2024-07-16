@@ -31,8 +31,8 @@
             <div class="col-md-6">
               <div class="row m-2">
                 <div class="col-md-6">
-                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Program" style="width:100%">
-                    <option value="">Select Program</option>
+                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Semester" style="width:100%">
+                    <option value="">Select Semester</option>
                     @foreach($program_list as $key=>$value)
                     <option value="{{$value->program_id}}" {{request()->program_id == $value->program_id ? 'selected' : ''}}>{{$value->name}}</option>
                     @endforeach
@@ -105,7 +105,7 @@
         <tr>
           <th>Course Name</th>
 
-          <th>Program</th>
+          <th>Semester</th>
           <th>Student Number</th>
           <th>View Students</th>
          
@@ -166,7 +166,7 @@
         success:function(data){   
        
           $.each(data, function(id, title) {
-            $('#course_id').append('<option value="'+title.id+'">'+title.title+'</option>');
+            $('#course_id').append('<option value="'+id+'">'+title+'</option>');
           });
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -202,7 +202,7 @@
         success:function(data){   
        
           $.each(data, function(id, title) {
-            $('#course_id').append('<option value="'+title.id+'">'+title.title+'</option>');
+            $('#course_id').append('<option value="'+id+'">'+title+'</option>');
           });
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {

@@ -29,6 +29,10 @@ use Carbon\Carbon;
 .your-class-table-height {
   height: 330px;
 }
+.course-img-height
+{
+  height: 140px !important;
+}
 </style>
 @if ($errors->any())
 <div class="alert alert-danger">
@@ -287,14 +291,14 @@ use Carbon\Carbon;
       @foreach($upcoming_course as $key=>$value)
       <div class="col-sm-6 col-lg-3">
         <div class="card h-100 shadow">
-          <div class="rounded-2 text-center mb-3 h-px-180">
+          <div class="rounded-2 text-center mb-3 h-px-180 course-img-height">
             <a href="{{route('teacher.course.content',$value->id)}}">
               @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-              <img class="img-fluid h-100 w-100  rounded-top" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+              <img class="img-fluid h-100  rounded-top" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
               @else
 
 
-              {!! default_course_image('img-fluid h-100 w-100 rounded-top rounded-0') !!}
+              {!! default_course_image('img-fluid h-100 rounded-top rounded-0') !!}
 
               @endif
             </a>
