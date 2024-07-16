@@ -90,7 +90,11 @@ class StudentRegistrationController extends Controller
       try
       {
         $university_program_id= $request->university_program_id;
-        $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
+        $lest_term_id = '-1';
+        if(Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->exists())
+        {
+          $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
+        }
         $subQuery = DB::table('adm_tran_program_student as ps1')->select('user_id', DB::raw('MAX(term_id) as term_id'))->groupBy('user_id');
         $secondMaxterm = DB::table('adm_tran_program_student as ps2')
         ->joinSub($subQuery, 'ps1_', function($join) {

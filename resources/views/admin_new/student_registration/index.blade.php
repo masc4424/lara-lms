@@ -52,15 +52,14 @@
       @endif
     </div>
   </div>
-   <div class="col-12">
+  @if(isset($active_term))
+  <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h6 class="card-header">{{$active_term->term_name}} | {{date('d-m-Y',strtotime($active_term->start_date))}} to {{date('d-m-Y',strtotime($active_term->end_date))}}</h6>
     </div>
   </div>
+  @endif
 </div>
-
-
-
 <div class="row g-2 mb-2">
   <!-- <div class="col-md-2 mb-2">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
