@@ -31,26 +31,22 @@
   </div>
 </div>
 <form class="row g-2" id="validation-form" method="get" action="{{route('reports.course_teachers')}}" enctype="multipart/form-data">
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="Term">
-        <option value="">Term</option>
-        @foreach($terms as $term)
-        <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
-        @endforeach
-      </select>
-    </div>
-  </div>
-  <div class="col-md-2 mb-2">
-    <div class="form-group">
-      <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Semester">
-        <option value="">Semester</option>
-        @foreach($programs as $program)
-        <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
-        @endforeach
-      </select>
-    </div>
-  </div>
+  
+  
+<div class="col-md-3 mb-2">
+  <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}"  data-allow-clear="true" data-placeholder="Select Term" style="width:100%" >
+    <option value="">Select Term</option>
+    @foreach($terms as $key=>$value)
+    <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
+    @endforeach
+  </select>
+</div>
+<div class="col-md-3 mb-2">
+  <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
+    <option value="">Select Semester</option>
+  </select>
+</div>
+  
   <div class="col-md-2 mb-2">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
       <i class="ti ti-eye me-1"></i>Show Report
@@ -80,7 +76,7 @@
           {
             $instructor_data = explode('|',$instructor_image_withname);
             
-            if($instructor_data[1]) {
+            if(isset($instructor_data[1])) {
 
             $assign_teachers .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="'.$instructor_data[0].'" data-bs-original-title="'.$instructor_data[0].'">';
 
