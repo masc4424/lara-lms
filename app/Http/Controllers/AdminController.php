@@ -31,6 +31,7 @@ use App\AccountWiseDataFetchModel;
 
 
 use Carbon\Carbon;
+use App\CommonModel;
 
 
 
@@ -129,25 +130,25 @@ class AdminController extends Controller
 
             $todayDate = date("Y-m-d");
             $this->data['today_class'] = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
-                                                     ->join('adm_trn_course_user as cu',function($join){
-                                                        $join->on('cu.course_id','adm_tran_routine.course_id');
-                                                        $join->where('cu.user_id','=', Auth::User()->id);
-                                                     })
-                                                     ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
-                                                     ->join('adm_mst_program as p','p.program_id','c.program_id')
-                                                     ->join('adm_trn_term as t','t.term_id','c.term_id')
-                                                     ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
-                                                     ->leftJoin('adm_trn_student_attendence as sa',function($join){
-                                                        $join->on('sa.routine_id','adm_tran_routine.routine_id');
-                                                    })
-                                                    ->where('adm_tran_routine.date',$todayDate)
-                                                    ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
+            ->join('adm_trn_course_user as cu',function($join){
+            $join->on('cu.course_id','adm_tran_routine.course_id');
+            $join->where('cu.user_id','=', Auth::User()->id);
+            })
+            ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
+            ->join('adm_mst_program as p','p.program_id','c.program_id')
+            ->join('adm_trn_term as t','t.term_id','c.term_id')
+            ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+            ->leftJoin('adm_trn_student_attendence as sa',function($join){
+            $join->on('sa.routine_id','adm_tran_routine.routine_id');
+            })
+            ->where('adm_tran_routine.date',$todayDate)
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
 
 
 
-         //   ->where('adm_tran_routine.user_id',Auth::User()->id)
+            //   ->where('adm_tran_routine.user_id',Auth::User()->id)
 
-        //    ->where('adm_tran_routine.date',date('Y-m-d'))
+            //    ->where('adm_tran_routine.date',date('Y-m-d'))
             ->groupBy('adm_tran_routine.routine_id')
             ->get();
 
@@ -396,12 +397,25 @@ class AdminController extends Controller
         else
         {
 
-            $this->data['student'] = count(User::getStudent(Auth::User()->client_id));
-            $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id));
-            $this->data['admin'] = count(User::getStaff(Auth::User()->client_id,Auth::User()->access_to_academic_struct_id));
+            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+            
+
+            //dd($parentChildAccount);
+
+
+            $this->data['student'] = count(User::getStudent(Auth::User()->client_id,$parentChildAccount));
+            $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id,$parentChildAccount));
+
+            $this->data['admin'] = count(User::getStaff(Auth::User()->client_id));
+
             // $this->data['active_programmes'] = count(ProgramModel::getClientProgram());
-            $this->data['active_programmes'] = count(UniversityProgramModel::getClientProgram());
+            $this->data['active_programmes'] = count(UniversityProgramModel::getClientProgram($parentChildAccount));
+
+
+
             $this->data['active_courses'] = count(Course::getClientCourse());
+            
             $this->data['active_terms'] = Terms::getClientTermsCount();
             $this->data['active_examination'] = ExaminationModel::getClientExaminationCount(Auth::User()->client_id);
 

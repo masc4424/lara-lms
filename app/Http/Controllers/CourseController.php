@@ -71,6 +71,7 @@ use App\Terms;
 
 use App\CourseTypeModel;
 use App\AwardModel;
+use App\CommonModel;
 use App\Models\UniversityProgramCourseModel;
 
 
@@ -89,6 +90,9 @@ class CourseController extends Controller
 
     $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
 
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
     if ($request->ajax()) {
       try
       {
@@ -101,6 +105,11 @@ class CourseController extends Controller
                           ->leftJoin('users as u','cu.user_id','u.id')
                           ->where('courses.client_id', '=' , Auth::User()->client_id)
                           ->where('adm_trn_term.is_active','y');
+
+        if(!empty($parentChildAccount))
+        {
+          $courses = $courses->whereIn('up.academic_struct_id',$parentChildAccount);
+        }                  
         if($request->name)
         {
           $courses =$courses->where('courses.title','like','%'.$request->name.'%');

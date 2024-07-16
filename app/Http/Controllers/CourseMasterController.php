@@ -68,6 +68,7 @@ use App\MstCourse;
 use App\CourseTypeModel;
 use App\AwardModel;
 use Exception;
+use App\CommonModel;
 
 
 class CourseMasterController extends Controller
@@ -79,12 +80,23 @@ class CourseMasterController extends Controller
    */
   public function index(Request $request)
   {
+
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
     if ($request->ajax()) {
       try {
         sleep(1);
         // $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id);
         $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
-                            ->where('adm_mst_courses.is_deleted', '!=', 'y');;
+
+          ->where('adm_mst_courses.is_deleted', '!=', 'y');
+
+          if(!empty($parentChildAccount))
+          {
+            $courses = $courses->whereIn('adm_mst_courses.academic_struct_id',$parentChildAccount);
+          }
+
         if($request->name)
         {
           $courses =$courses->where('title','like','%'.$request->name.'%');
