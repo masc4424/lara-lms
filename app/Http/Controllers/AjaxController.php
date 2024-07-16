@@ -1121,13 +1121,31 @@ class AjaxController extends Controller
 
     public function sectionTeacher(Request $request)
     {
-
  
         $course_id =$request->input('course_id');
         $section_id =$request->input('section_id');
         $result = SectionModel::sectionTeacher($course_id,$section_id);
         return response()->json($result);
 
+    }
+
+    public function get_teacher_bysection(Request $request)
+    {
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+
+        $course_users = DB::table('adm_trn_course_user as cu')
+        ->join('users','users.id','cu.user_id')
+        ->where('cu.client_id',Auth::user()->client_id)
+        ->where('cu.course_id',$course_id);
+        if($section_id)
+        {
+            $course_users = $course_users->where('cu.section_id',$section_id);
+        }
+        $course_users = $course_users->groupBy('users.id')
+        ->pluck('users.full_name','users.id')->all();
+
+        return $course_users;
     }
 
     public function getCourseByProgramTerm(Request $request)
