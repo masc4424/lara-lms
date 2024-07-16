@@ -84,8 +84,6 @@ class StudentController extends Controller
         ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
         ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
 
-
-        ->where('users.user_type','s')->where('users.client_id',Auth::User()->client_id)
         ->where('users.is_deleted','n');
         if(!empty($parentChildAccount))
         {
