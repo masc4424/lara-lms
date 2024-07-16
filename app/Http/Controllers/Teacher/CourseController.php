@@ -67,6 +67,7 @@ use DataTables;
 use Validator;
 use App\UniversityProgramModel;
 use App\Terms;
+use App\Models\UniversityProgramCourseModel;
 
 
 class CourseController extends Controller
@@ -1610,12 +1611,22 @@ class CourseController extends Controller
       if($request->isMethod('post')) 
       {
 
-        //dd($request->input());
-        $rule  =  array(
-          'import_type' => 'required',
-          'university_program_id' => 'required',
-          'course_id' => 'required',
-        );
+        if($request->input('import_type')=='Import a course')
+        { 
+            $rule  =  array(
+              'import_type' => 'required',
+              'university_program_id' => 'required',
+              'course_id' => 'required',
+            );           
+        }
+        else
+        {
+           $rule  =  array(
+              'import_type' => 'required',
+             // 'university_program_id' => 'required',
+              'course_id' => 'required',
+            );
+        }
 
         $is_copy_quize_assessment = $request->input('formValidationCheckbox')=='no' ? 'y':'n';
         $validator = Validator::make($request->all(),$rule);
@@ -1637,16 +1648,16 @@ class CourseController extends Controller
               if($request->input('import_type')=='Import a course')
               {
 
-
+                //dd($request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_to.', '.$copy_from);
 
                 $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_to.', '.$copy_from.')');
               }
               else
               {
 
-              
+              //dd($request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_from.', '.$copy_to);
 
-                $result = DB::select('call course_contain_import_export('.$request->input('course_id').', '.$this->data['id'].', "'.$is_copy_quize_assessment.'", '.$copy_from.', '.$copy_to.')');
+                $result = DB::select('call course_contain_import_export('.$this->data['id'].','.$request->input('course_id').',  "'.$is_copy_quize_assessment.'", '.$copy_from.', '.$copy_to.')');
               }
                    
 
@@ -1680,7 +1691,7 @@ class CourseController extends Controller
   public function settings_get_course_by_terms_id(Request $request)
   {
       $result = '';
-      $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$request['terms_id'],$request['cur_course_id']);
+      $result = UniversityProgramCourseModel::getCourseWithSameTemplateUnvProgramTerm($request['university_program_id'],$request['terms_id'],$request['cur_course_id'],Auth::User()->id);
       return $result;
   }
 
@@ -1778,6 +1789,21 @@ class CourseController extends Controller
             DB::rollback(); 
             return back();
           }
+  }
+
+  public function get_all_course_teacher(Request $request)
+  {
+    
+    $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->join('users as u','cu.user_id','u.id')
+                    ->where('cu.user_id',Auth::User()->id);
+        $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                    ->selectRaw("'' as instructors")
+                    ->groupBy('courses.id')
+                    ->get();
+
+      return $courses;
   }
        
 }

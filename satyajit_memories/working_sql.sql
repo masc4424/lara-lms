@@ -319,8 +319,8 @@ update adm_user_generate_id  as t1
     join users as u on u.bulk_data_transfer_lock = bid.rand_upload_lock and u.email = bid.c5
     JOIN adm_mst_university_program as p on p.client_id = bih.client_id AND p.name = bid.c8
     JOIN adm_trn_term t on t.client_id = bih.client_id and t.term_name = bid.c9
-    JOIN adm_mst_program as mp on mp.name = bid.c10
-    JOIN adm_mst_section as ms on ms.name=bid.c11
+    JOIN adm_mst_program as mp on mp.name = bid.c10 and mp.client_id = bih.client_id
+    JOIN adm_mst_section as ms on ms.name=bid.c11 and ms.client_id = bih.client_id
     WHERE bid.rand_upload_lock = var_rand_upload_lock    
     ) as t1
     LEFT JOIN adm_tran_program_student as ps on ps.university_program_id=t1.university_program_id and ps.user_id = t1.user_id and ps.term_id = t1.term_id

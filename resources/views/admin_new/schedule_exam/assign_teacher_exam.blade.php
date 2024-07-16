@@ -139,9 +139,9 @@
                                   <strong>Email:</strong> <small>{{$value->email}}</small>  <br>
                                   <strong>Role:</strong> <small>{{$value->role_name}}</small>
                                 </td>
-                                <!--
-                                <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75"></td>
-                              -->
+                               
+                                {{--<td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75"></td>
+                             
                                 {{--<td>
                                   <div class="dropdown">
                                     <a href="javascript:void(0);" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">

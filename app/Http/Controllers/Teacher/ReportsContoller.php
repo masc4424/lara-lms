@@ -597,6 +597,9 @@ class ReportsContoller extends Controller
         JOIN  adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
         left JOIN courses as c1 on c1.id = cd.course_id
+
+        left JOIN adm_trn_course_user as cu on cu.course_id = c1.id and cu.user_id = ".Auth::User()->id."
+
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
         JOIN adm_tran_assign_exam_student AS aes
         ON
@@ -614,7 +617,7 @@ class ReportsContoller extends Controller
         ON
             aes.examination_id = c.examination_id
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND NOW() BETWEEN c.start_time AND c.end_at
+            c.client_id = ".Auth::User()->client_id." AND NOW() BETWEEN c.start_time AND c.end_at and c.exam_type = 'e' 
         GROUP BY
             c.examination_id
             
@@ -623,7 +626,7 @@ class ReportsContoller extends Controller
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND  NOW() BETWEEN c.start_time AND c.end_at
+            AND  NOW() BETWEEN c.start_time AND c.end_at and cu.course_user_id is not null
         GROUP BY
             c.examination_id;
 
@@ -729,6 +732,9 @@ class ReportsContoller extends Controller
         JOIN  adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
         left JOIN courses as c1 on c1.id = cd.course_id
+
+        left JOIN adm_trn_course_user as cu on cu.course_id = c1.id and cu.user_id = ".Auth::User()->id."
+
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
         JOIN adm_tran_assign_exam_student AS aes
         ON
@@ -746,7 +752,7 @@ class ReportsContoller extends Controller
         ON
             aes.examination_id = c.examination_id
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d')
+            c.client_id = ".Auth::User()->client_id." AND CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d') and c.exam_type = 'e'
         GROUP BY
             c.examination_id
             
@@ -755,7 +761,7 @@ class ReportsContoller extends Controller
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d')
+            AND CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d') and cu.course_user_id is not null
 
         GROUP BY
             c.examination_id;
@@ -868,6 +874,9 @@ class ReportsContoller extends Controller
         JOIN  adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
         left JOIN courses as c1 on c1.id = cd.course_id
+
+        left JOIN adm_trn_course_user as cu on cu.course_id = c1.id and cu.user_id = ".Auth::User()->id."
+
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
         JOIN adm_tran_assign_exam_student AS aes
         ON
@@ -885,7 +894,7 @@ class ReportsContoller extends Controller
         ON
             aes.examination_id = c.examination_id
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time
+            c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time and c.exam_type = 'e'
         GROUP BY
             c.examination_id
             
@@ -894,7 +903,7 @@ class ReportsContoller extends Controller
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND now() <= c.start_time
+            AND now() <= c.start_time and cu.course_user_id is not null
 
         GROUP BY
             c.examination_id;
@@ -997,6 +1006,9 @@ class ReportsContoller extends Controller
         JOIN  adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
         left JOIN courses as c1 on c1.id = cd.course_id
+
+        left JOIN adm_trn_course_user as cu on cu.course_id = c1.id and cu.user_id = ".Auth::User()->id."
+
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
         JOIN adm_tran_assign_exam_student AS aes
         ON
@@ -1014,7 +1026,7 @@ class ReportsContoller extends Controller
         ON
             aes.examination_id = c.examination_id
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND now() >= c.end_at
+            c.client_id = ".Auth::User()->client_id." AND now() >= c.end_at  and c.exam_type = 'e'
         GROUP BY
             c.examination_id
             
@@ -1023,7 +1035,7 @@ class ReportsContoller extends Controller
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND now() >= c.end_at
+            AND now() >= c.end_at and cu.course_user_id is not null
 
         GROUP BY
             c.examination_id;
@@ -1132,12 +1144,13 @@ class ReportsContoller extends Controller
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
 
         left JOIN courses as c1 on c1.id = cd.course_id
+        left JOIN adm_trn_course_user as cu on cu.course_id = c1.id and cu.user_id = ".Auth::User()->id."
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
 
 
 
     WHERE
-        c.client_id = ".Auth::User()->client_id." ".$costom_condition."
+        c.client_id = ".Auth::User()->client_id." ".$costom_condition." and c.exam_type = 'e' and cu.course_user_id is not null
     GROUP BY
         c.examination_id
 
@@ -1239,11 +1252,14 @@ class ReportsContoller extends Controller
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
 
         left JOIN courses as c1 on c1.id = cd.course_id
+
+        left JOIN adm_trn_course_user as cu on cu.course_id = c1.id and cu.user_id = ".Auth::User()->id."
+
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
 
 
     WHERE
-        c.client_id = ".Auth::User()->client_id." ".$costom_condition."
+        c.client_id = ".Auth::User()->client_id." ".$costom_condition." and c.exam_type = 'e' and cu.course_user_id is not null
     GROUP BY
         c.examination_id
 
@@ -1345,10 +1361,13 @@ class ReportsContoller extends Controller
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
 
         left JOIN courses as c1 on c1.id = cd.course_id
+
+        left JOIN adm_trn_course_user as cu on cu.course_id = c1.id and cu.user_id = ".Auth::User()->id."
+
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
 
     WHERE
-        c.client_id = ".Auth::User()->client_id." ".$costom_condition."
+        c.client_id = ".Auth::User()->client_id." ".$costom_condition." and c.exam_type = 'e' and cu.course_user_id is not null
     GROUP BY
         c.examination_id
 
@@ -1770,7 +1789,33 @@ class ReportsContoller extends Controller
 
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.id,se.section_id ,r.routine_id, r.date ,r.start_time,r.end_time ,r.routine_type ,r.location ,c.title ,u.fname ,u.mname ,u.lname ,se.name as section FROM `adm_tran_routine` as r JOIN courses as c on c.id = r.course_id JOIN users as u on u.id = r.user_id JOIN adm_mst_section as se on se.section_id = r.section_id WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
+    $this->data['running_exam_list'] = DB::Select("SELECT
+    c.id,
+    se.section_id,
+    r.routine_id,
+    r.date,
+    r.start_time,
+    r.end_time,
+    r.routine_type,
+    r.location,
+    c.title,
+    u.fname,
+    u.mname,
+    u.lname,
+    se.name AS section
+FROM
+    `adm_tran_routine` AS r
+JOIN courses AS c
+ON
+    c.id = r.course_id
+JOIN adm_trn_course_user as cu on cu.course_id = c.id and cu.user_id = ".Auth::User()->id."    
+JOIN users AS u
+ON
+    u.id = r.user_id
+JOIN adm_mst_section AS se
+ON
+    se.section_id = r.section_id
+WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
 
 
 
@@ -1827,6 +1872,7 @@ class ReportsContoller extends Controller
 
     FROM
     `courses` as c
+    JOIN adm_trn_course_user as cu on cu.course_id = c.id and cu.user_id = ".Auth::User()->id."
     JOIN adm_tran_course_student as cs on cs.course_id = c.id 
     -- JOIN adm_mst_section as se on se.section_id = cs.section_id
     JOIN adm_mst_program as p on p.program_id = c.program_id
@@ -1921,7 +1967,36 @@ class ReportsContoller extends Controller
     }
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.title ,se.name as section ,p.name as program ,count(cs.user_id) as teacher ,GROUP_CONCAT(CONCAT(u.fname,' ',u.lname)) as teacher_name FROM `courses` as c JOIN adm_trn_course_user as cs on cs.course_id = c.id JOIN adm_mst_section as se on se.section_id = cs.section_id JOIN adm_mst_program as p on p.program_id = c.program_id JOIN users as u on u.id = cs.user_id WHERE c.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP by c.id,c.term_id,c.program_id,se.section_id;");
+    $this->data['running_exam_list'] = DB::Select("SELECT
+    c.title,
+    se.name AS section,
+    p.name AS program,
+    COUNT(cs.user_id) AS teacher,
+    GROUP_CONCAT(CONCAT(u.fname, ' ', u.lname)) AS teacher_name
+FROM
+courses as c
+
+JOIN adm_trn_course_user AS cs
+ON
+    cs.course_id = c.id AND cs.user_id != ".Auth::User()->id."
+
+JOIN(
+    SELECT c.id,19 as self_user FROM
+    `courses` AS c
+JOIN adm_trn_course_user AS cs
+ON
+    cs.course_id = c.id AND cs.user_id = ".Auth::User()->id." GROUP by c.id) as self_tech on c.id = self_tech.id
+JOIN adm_mst_section AS se
+ON
+    se.section_id = cs.section_id
+JOIN adm_mst_program AS p
+ON
+    p.program_id = c.program_id
+JOIN users AS u
+ON
+    u.id = cs.user_id
+WHERE
+ c.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP by c.id,c.term_id,c.program_id,se.section_id;");
 
     //dd($this->data['running_exam_list']);
 
@@ -1966,7 +2041,11 @@ class ReportsContoller extends Controller
 
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.id ,se.section_id ,c.title ,se.name as section ,p.name as program ,count(sa.student_id) as number_student FROM `adm_trn_student_attendence` as sa JOIN adm_tran_routine as r on r.routine_id = sa.routine_id JOIN courses as c on c.id = r.course_id and c.program_id = r.program_id JOIN adm_mst_section as se on se.section_id = r.section_id JOIN adm_mst_program as p on p.program_id = c.program_id WHERE sa.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP BY c.id,c.program_id,se.section_id");
+    $this->data['running_exam_list'] = DB::Select("SELECT c.id ,se.section_id ,c.title ,se.name as section ,p.name as program ,count(sa.student_id) as number_student FROM `adm_trn_student_attendence` as sa JOIN adm_tran_routine as r on r.routine_id = sa.routine_id JOIN courses as c on c.id = r.course_id and c.program_id = r.program_id 
+
+        JOIN adm_trn_course_user as cu on cu.course_id = c.id and cu.user_id = ".Auth::User()->id."
+
+        JOIN adm_mst_section as se on se.section_id = r.section_id JOIN adm_mst_program as p on p.program_id = c.program_id WHERE sa.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP BY c.id,c.program_id,se.section_id");
 
     //dd($this->data['running_exam_list']);
 

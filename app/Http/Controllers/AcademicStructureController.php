@@ -409,6 +409,7 @@ class AcademicStructureController extends Controller
   */
   public function level_list(Request $request, $id) 
   {
+ 
     if($request->ajax()) {
 
      

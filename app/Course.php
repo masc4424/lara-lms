@@ -119,6 +119,8 @@ class Course extends Model
 
         $sql= $sql->pluck('title','id');
         $result = $sql->all();
+
+        
         return $result;
 
 

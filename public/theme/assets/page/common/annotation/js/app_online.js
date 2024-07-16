@@ -390,7 +390,7 @@ anotation.prototype.clearPages = function () {
             processData: false, // prevent jQuery from automatically transforming the data into a query string
             contentType: false,
             success: function(data){
-                Swal.fire({title: 'Success!', text: 'File save successfully', className: "swal-back", icon: 'success', confirmButtonText: 'Ok', showConfirmButton: true, showCancelButton: false})
+                $('form#myFormpdf').submit();
             },
             error: function(xhr, status, error){
                 alert('An error occurred: ' + error);

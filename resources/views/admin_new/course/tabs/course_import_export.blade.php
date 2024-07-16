@@ -46,7 +46,7 @@
                 <label class="form-check-label" for="common">Import a course</label>
               </div>
               <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="import_type" id="export_this_course" value="Export this course">
+                <input class="form-check-input" type="radio" name="import_type" id="export_this_course" value="Export this course" data-url="{{route('course.get_all_course')}}">
                 <label class="form-check-label" for="unique">Export this course</label>
               </div>
             </div>
@@ -56,7 +56,7 @@
         @if($row->contain_seperation == 'n' && count($sections_list))
 
           <div class="col mb-0">
-            <label for="emailBackdrop" class="form-label course-title">Select Course - Section</label>
+            <label for="emailBackdrop" class="form-label course-imp-title">Select to course section</label>
             <div class="form-group mb-2">
               <select id="course_section_id" name="course_section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course">
                 @foreach($sections_list as $key=>$value)
@@ -68,37 +68,39 @@
           </div>
         @endif  
   
+        <div id="university_program_id_wrapper">
 
-
-        <div class="row mb-2">
-          <div class="col mb-0">
-            <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }}</label>
-            <div class="form-group mb-2">
-              <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a program" data-url="{{route('course.settings_get_term_by_program')}}">
-                <option value="">Select a program</option>
-                @foreach($university_programs as $program)
-                <option value="{{$program->university_program_id}}">{{$program->name}}</option>
-                @endforeach
-              </select>
+          <div class="row mb-2">
+            <div class="col mb-0">
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }}</label>
+              <div class="form-group mb-2">
+                <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a program" data-url="{{route('course.settings_get_term_by_program')}}">
+                  <option value="">Select a program</option>
+                  @foreach($university_programs as $program)
+                  <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                  @endforeach
+                </select>
+              </div>
             </div>
           </div>
+
+          <div class="row mb-0">
+            <div class="col mb-0">
+              <label for="emailBackdrop" class="form-label terms-title">Import from terms</label>
+              <div class="form-group mb-2">
+                <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Terms" data-url="{{route('course.settings_get_course_by_terms_id')}}" data-cur_course_id="{{$id}}">
+                  <option value="">Select a Terms</option>
+                  
+                </select>
+              </div>
+            </div>
+          </div>
+
         </div>
 
         <div class="row mb-0">
           <div class="col mb-0">
-            <label for="emailBackdrop" class="form-label terms-title">Import from terms</label>
-            <div class="form-group mb-2">
-              <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Terms" data-url="{{route('course.settings_get_course_by_terms_id')}}" data-cur_course_id="{{$id}}">
-                <option value="">Select a Terms</option>
-                
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="row mb-0">
-          <div class="col mb-0">
-            <label for="emailBackdrop" class="form-label course-title">Import to course</label>
+            <label for="emailBackdrop" class="form-label course-title">Import from course</label>
             <div class="form-group mb-2">
               <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a course"  data-url="{{route('course.get_section_course_id')}}">
                 <option value="">Select a course</option>
@@ -109,7 +111,7 @@
         </div>
 
         
-        <p class="mb-4"><i class="ti ti-info-circle ti-sm"></i> All content will be <strong>copied</strong> from this course</p>
+        <p class="mb-4 all-content-msg"><i class="ti ti-info-circle ti-sm"></i> All content will be <strong>copied</strong> from this course</p>
 
         <div class="row mb-0">
           <div class="col mb-0">

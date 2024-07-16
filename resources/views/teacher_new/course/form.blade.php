@@ -23,6 +23,13 @@
 @php Session::forget('success'); @endphp
 @endif
 
+<style type="text/css">
+  .setting-cover-image {
+    width: 96%;
+    margin-left: 15px;
+}
+</style>
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
