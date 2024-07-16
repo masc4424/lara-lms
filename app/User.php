@@ -154,6 +154,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function getTeacher($client_id,$parentChildAccount=[])
     {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
                       ->join('roles as r',function($join){
                         $join->on('r.id','mhr.role_id')
