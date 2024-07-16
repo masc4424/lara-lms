@@ -693,19 +693,128 @@ class ClientController extends Controller
           }
 
           DB::beginTransaction();
-          try {
+      try {
 
-              // Handle file uploads and save data
+        // dd($request->input());
 
-              DB::commit();
+        if(!File::exists(AWS_PATH.'/client_logo/')){
+          File::makeDirectory(AWS_PATH.'/client_logo/', 0777, true, true);
+        }
 
-              // Handle success response
+        $getCode = $this->getCode(Auth::User()->client_id);
 
-          } catch (\Throwable $e) {
-              DB::rollback();
-              // Handle error response
+        $filename1 = $filename2 = $filename3 = $filename4 = '';
+        if($request->file('logomark')){
+            $file = $request->file('logomark');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename1 = time().'l1'.rand(1,99).'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/client_logo/';
+            // Upload file
+            $file->move($location,$filename1);
+        }
+
+        if($request->file('logo_2')){
+          $file = $request->file('logo_2');
+          // File extension
+          $extension = $file->getClientOriginalExtension();
+          // File Name
+          $filename2 = time().'l2'.rand(1,99).'.'.$extension;
+          // File upload location
+          $location = AWS_PATH.'/client_logo/';
+          // Upload file
+          $file->move($location,$filename2);
+        }
+
+        if($request->file('full_logo')){
+          $file = $request->file('full_logo');
+          // File extension
+          $extension = $file->getClientOriginalExtension();
+          // File Name
+          $filename3 = time().'l3'.rand(1,99).'.'.$extension;
+          // File upload location
+          $location = AWS_PATH.'/client_logo/';
+          // Upload file
+          $file->move($location,$filename3);
+        }
+
+        if($request->file('fav_icon')){
+          $file = $request->file('fav_icon');
+          // File extension
+          $extension = $file->getClientOriginalExtension();
+          // File Name
+          $filename4 = time().'l4'.rand(1,99).'.'.$extension;
+          // File upload location
+          $location = AWS_PATH.'/client_logo/';
+          // Upload file
+          $file->move($location,$filename4);
+        }
+
+        $saveData = [
+          'parent_client_id'=>Auth::User()->client_id,
+          'code'=>$getCode,
+          'name'=>$request->input('name'),
+
+          'is_active'=>$request->input('status') == 1 ? 'y' : 'n',
+
+          'active_from'=>$request->active_from ? Carbon::createFromFormat('d-m-Y H:i',$request->active_from)->format('Y-m-d H:i:0') : null,
+
+          'active_to'=>$request->active_to ? Carbon::createFromFormat('d-m-Y H:i',$request->active_to)->format('Y-m-d H:i:0') : null,
+
+          'details'=>$request->input('detail'),
+
+          // 'primary_color'=>$request->input('primary_color'),
+          // 'secondary_color'=>$request->input('secondary_color'),
+          'logomark'=>$filename1,
+          'logo_2'=>$filename2,
+          'full_logo'=>$filename3,
+          'fav_icon'=>$filename4,
+          'copyright'=>$request->input('copyright'),
+          'completed_step' =>1,
+          'created_by'=>Auth::User()->id
+        ];
+        //Insert exam configuration data and return insert id
+        $insertId = ClientModel::insertGetId($saveData);
+
+             
+        if($insertId)
+        {
+          DB::commit();
+          if($request->ajax())
+          {
+            return true;
           }
+          else
+          {
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Client')]));
+            Session::flash('success_details', trans('flash.AddedSuccessfully', ['title' => $saveData['name']]));
+            if(Auth::User()->client_id ==1)
+            {
+              //return redirect(Route('client.package',$insertId));
+              return redirect(Route('client.user',$insertId));
+            }
+            else
+            {
+              return redirect(Route('client.user',$insertId));
+            }
+            
+          }
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('client.created'));
+        }
       }
+      catch(\Throwable  $e){ 
+        dd($e);
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('client.index'));
+      }
+    }
 
       return view('admin_new.client.add');
   }
