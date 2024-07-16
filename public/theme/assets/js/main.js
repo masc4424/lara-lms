@@ -599,6 +599,7 @@ if (document.getElementById('layout-menu')) {
     var nextElement = $('select#'+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),
         ajaxUrl = $(this).data('next-url');
+        data[$(this).attr('id')] = $(this).val();
     if(nextElement.length>0 && $(this).val()) 
     {
       $.ajax({
@@ -607,7 +608,7 @@ if (document.getElementById('layout-menu')) {
         },
         url: ajaxUrl,
         dataType: "json",
-        data: {id: $(this).val()},
+        data: data,
         success:function(data){
           var html = "<option value=''>Select</option>";
           $.each(data, function(id, value) {
