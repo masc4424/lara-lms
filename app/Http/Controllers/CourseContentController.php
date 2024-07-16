@@ -98,10 +98,10 @@ class CourseContentController extends Controller
 
                 if($exam_status->exam_scheduled_status == 'yet_to_start'){
 
-                    $html .= '<div class="d-flex w-50">';
-                    $html .= '  <div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary"><i class="ti ti-link ti-sm me-1"></i> Assign Student</button></form></div>';
-                    $html .= '  <div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary"><i class="ti ti-corner-down-right ti-sm me-1"></i> Start Exam</button></form></div>';
-                    $html .= '</div>';
+                    // $html .= '<div class="d-flex w-100">';
+                    // $html .= '  <div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary"><i class="ti ti-link ti-sm me-1"></i> Assign Student</button></form></div>';
+                    $html .= '  <div class="text-md-end w-100 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary"><i class="ti ti-corner-down-right ti-sm me-1"></i> Start Exam</button></form></div>';
+                    // $html .= '</div>';
                 }
                 else if($exam_status->exam_scheduled_status == 'resume_exam'){
                     $html .= '<div class="text-md-end w-100 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Resume Exam</button></form></div>';
@@ -122,7 +122,7 @@ class CourseContentController extends Controller
                   }
                 } else {
 
-                      $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Assign Student</button></form></div>';
+                      // $html .= '<div class="text-md-end w-10 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("course_contain_exam_setup.assignStudentQuizAssignment",[$exam_status->examination_id, $content->course_structure_content_session_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Assign Student</button></form></div>';
                 
                       $html .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button></form>';
                   }
@@ -147,18 +147,39 @@ class CourseContentController extends Controller
                         <div class="dropdown-menu dropdown-menu-end m-0">';
                         
                         if($content->code =='quiz' || $content->code =='assignment'){
-                          $edit_url = route("course_contain_exam_setup.edit",[$content->media_content, $id, $course_structure_id]);
+                          // $edit_url = route("course_contain_exam_setup.edit",[$content->media_content, $id, $course_structure_id]);
                         
-                          $html .=  '<a href="'.$edit_url.'" 
-                            class="dropdown-item" 
-                            >
-                            Edit
-                          </a>
-                          <div class="dropdown-divider"></div>
-                          <form class="form-delete" id="form_delete_'.$content->course_structure_content_session_id.'" data-title="'.$media_type->name.'" data-template-id="'.$template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'" data-course-structure="'.$course_structure_id.'" data-type="'.$content->code.'" action="'.route("course.delete_content",[$id,$content->course_structure_content_session_id]).'" method="post">
-                          '.csrf_field().'
-                          <button type="submit" class="dropdown-item text-danger">Delete</button>
-                          </form>';
+                          // $html .=  '<a href="'.$edit_url.'" 
+                          //   class="dropdown-item" 
+                          //   >
+                          //   Edit
+                          // </a>
+                          // <div class="dropdown-divider"></div>
+                          // <form class="form-delete" id="form_delete_'.$content->course_structure_content_session_id.'" data-title="'.$media_type->name.'" data-template-id="'.$template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'" data-course-structure="'.$course_structure_id.'" data-type="'.$content->code.'" action="'.route("course.delete_content",[$id,$content->course_structure_content_session_id]).'" method="post">
+                          // '.csrf_field().'
+                          // <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          // </form>';
+                          if($exam_status->exam_scheduled_status != 'expired')
+                            {
+                                $edit_url = route("course_contain_exam_setup.edit",[$content->media_content, $id, $course_structure_id]);
+                                $html .=  '<a href="'.$edit_url.'" class="dropdown-item">Edit</a>';
+                                $html .=  '<div class="dropdown-divider"></div>';
+                                $html .=  '<form class="form-delete" id="form_delete_'.$content->course_structure_content_session_id.'" data-title="'.$media_type->name.'" data-template-id="'.$template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'" data-course-structure="'.$course_structure_id.'" data-type="'.$content->code.'" action="'.route("course.delete_content",[$id,$content->course_structure_content_session_id]).'" method="post">
+                                            '.csrf_field().'
+                                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                          </form>';
+                            }
+                           else {
+                                // $html .=  '<a href="javascript:void(0);" class="form-open dropdown-item" data-action="'.route('course.content_data',[$id,$course_structure_id,$content->course_structure_content_session_id]).'" data-template-id="'.$template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'" data-course-structure="'.$course_structure_id.'" data-type="'.$content->code.'">Edit</a>';
+                                // $html .=  '<div class="dropdown-divider"></div>';
+                                $html .=  '<form class="form-delete" id="form_delete_'.$content->course_structure_content_session_id.'" data-title="'.$media_type->name.'" data-template-id="'.$template->course_template_id.'" data-parent-structure="'.$course_structure_id.'" data-parent-template-id="'.$template->course_template_id.'" data-course-structure="'.$course_structure_id.'" data-type="'.$content->code.'" action="'.route("course.delete_content",[$id,$content->course_structure_content_session_id]).'" method="post">
+                                            '.csrf_field().'
+                                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                          </form>';
+                            }
+
+                            $html .= '</div>';
+                            $html .= '</div>';
                         } 
                         else if($content->code =='poll'){
                           $edit_url = route("poll.update",[$content->media_content, $id, $course_structure_id,$content->course_structure_content_session_id]);

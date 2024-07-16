@@ -19,6 +19,16 @@ $(function () {
       ],
       columnDefs  : [
         {
+          targets: 0, // Target the 'name' column
+          render: function (data, type, full, meta) {
+            if (data.length > 50) {
+              return data.substr(0, 50) + '...';
+            } else {
+              return data;
+            }
+          }
+        },
+        {
           targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
