@@ -217,6 +217,7 @@ class AdminController extends Controller
         }
         elseif(Auth::User()->user_type == 's' || Auth::User()->is_student_view == 'y' )
         {
+
            
             $id = Auth::user()->id;
             $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
@@ -229,6 +230,7 @@ class AdminController extends Controller
             if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
             {
               $user = $user->where('ps.is_active','y');
+              $user = $user->where('t.is_active','y');
             }  
             $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
                           ->first();
@@ -259,6 +261,7 @@ class AdminController extends Controller
             })
             ->leftJoin('users as u','cu.user_id','u.id')
             ->where('courses.is_active','y')
+             ->where('t.is_active','y')
             ->where('cs.user_id',$userId)
             ->groupBy('cs.course_student_id','cs.section_id');
             $teacher_course = $teacher_course->select('courses.*','cs.section_id',
@@ -289,7 +292,7 @@ class AdminController extends Controller
             ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','rh.location')
             ->selectRaw("concat(u.fname,' ',u.lname) as instructor_full_name")
 
-
+            ->where('t.is_active','y')
             ->where('cs.user_id',$userId)
 
             ->where('date',date('Y-m-d'))
@@ -377,11 +380,12 @@ class AdminController extends Controller
                 FROM
                 `adm_tran_routine` as r
                 JOIN courses as c on c.id=r.course_id
+                JOIN adm_trn_term as t on t.term_id = c.term_id
                 JOIN adm_tran_course_student as cs on cs.course_id = c.id and cs.user_id = ".$userId." 
                 LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id
                 and sa.student_id = ".$userId."
                 WHERE
-                NOW() >= r.`date`) as t1");
+                NOW() >= r.`date` and t.is_active = 'y') as t1");
 
                 if($attendance[0]->total_class != 0) { 
                 $this->data['attendance'] = round($attendance[0]->prasent * 100/$attendance[0]->total_class,2);
