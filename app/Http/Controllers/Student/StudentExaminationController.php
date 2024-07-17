@@ -967,8 +967,13 @@ class StudentExaminationController extends Controller
         $exam_settings = ExaminationModel::where('examination_id',$student_assign_exam->examination_id)
         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
 
+        // Fetch the exam name from the adm_tran_examination table
+        $exam_name = ExaminationModel::where('examination_id', $student_assign_exam->examination_id)->value('name');
+
+
         $exam_session = [        
-        'exam_name' => $current_exam->name
+        // 'exam_name' => $current_exam->name
+        'exam_name' => $exam_name
         ];
 
      
