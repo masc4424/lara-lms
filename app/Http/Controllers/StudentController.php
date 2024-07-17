@@ -700,6 +700,7 @@ class StudentController extends Controller
       if($account_role) {
         $this->data['roles'] = implode(', ', $account_role->toArray());
       }    
+      $this->data['is_student'] = true;
       $this->data['title'] = $this->data['row']->full_name;
       $this->data['parent_title'] = __('adminstaticword.Student');
       $this->data['route_list'] = route('student.index');
