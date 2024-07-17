@@ -44,7 +44,7 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.exam')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programme')}}">
+      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Semester')}}">
         <option value="">{{__('adminstaticword.Programme')}}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>

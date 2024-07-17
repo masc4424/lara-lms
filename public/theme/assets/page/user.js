@@ -91,6 +91,19 @@ $(function () {
     var dt_ajax_table_role = '.datatables-ajax-a';
 
   if ($(dt_ajax_table_role).length>0) {
+    var columnsConfig = [
+      { data: 'account_name', name: 'account_name', width: '13%' },
+      { data: 'role_name', name: 'role_name', width: '5%' }
+    ];
+    if (!isStudent) {
+      columnsConfig.push({
+        data: 'action',
+        width: '10%',
+        orderable: false,
+        searchable: false,
+        className: "text-center"
+      });
+    }
     var config_role = {
       searching: false,
       paging: false,
@@ -98,11 +111,8 @@ $(function () {
       info:false,
       lengthChange:false,
       url: ajaxUrlAccountRole,
-      columns: [
-        {data: 'account_name', name: 'account_name', width: '13%'},
-        {data: 'role_name', name: 'role_name', width: '5%'},
-        {data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
-      ],
+      columns: columnsConfig,
+        
       columnDefs: [
       ],
     };

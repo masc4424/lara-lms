@@ -128,7 +128,7 @@ class StudentExaminationController extends Controller
                             if($row->exam_review_by_student=='y')
                             {
 
-                                $action = '<div class="text-right mt-0 d-flex">
+                                $action = '<div class="text-right mt-0 d-flex gap-2">
                                 <a href="'.route("myexams.result", $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
                                 <a id="view-exam-paper" href="'.route('myexams.view_exam_paper', $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">View Exam Paper</a>
                             </div>';
@@ -967,8 +967,13 @@ class StudentExaminationController extends Controller
         $exam_settings = ExaminationModel::where('examination_id',$student_assign_exam->examination_id)
         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
 
+        // Fetch the exam name from the adm_tran_examination table
+        $exam_name = ExaminationModel::where('examination_id', $student_assign_exam->examination_id)->value('name');
+
+
         $exam_session = [        
-        'exam_name' => $current_exam->name
+        // 'exam_name' => $current_exam->name
+        'exam_name' => $exam_name
         ];
 
      
