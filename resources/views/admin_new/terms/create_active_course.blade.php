@@ -136,7 +136,7 @@
                     
                     <div class="mb-3 col-md-2">
                         <label class="form-check m-0">
-                            <input type="checkbox" class="form-check-input" name="multi_id[{{$value['program_id']}}][]" value="{{$semester_val['sem_id']}}">
+                            <input type="checkbox" class="form-check-input" name="multi_id[{{$value['program_id']}}][]" value="{{$semester_val['sem_id']}}" {{$semester_val['is_checked']}}>
                             <span class="form-check-label">{{$semester_val['name']}}</span>
                         </label>
                     </div>

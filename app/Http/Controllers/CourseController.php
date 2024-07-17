@@ -103,6 +103,7 @@ class CourseController extends Controller
                           ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                           ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
                           ->leftJoin('users as u','cu.user_id','u.id')
+                          
                           ->where('courses.client_id', '=' , Auth::User()->client_id)
                           ->where('adm_trn_term.is_active','y');
 
