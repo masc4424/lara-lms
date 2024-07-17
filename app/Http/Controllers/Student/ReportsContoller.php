@@ -23,6 +23,8 @@ class ReportsContoller extends Controller
      */
     public function exam_report(Request $request)
     {
+
+      
       $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
 
       $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
@@ -54,6 +56,7 @@ class ReportsContoller extends Controller
             c.start_time,
             c.end_at,
             c.name,
+            ec.exam_review_by_student,
             if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
             if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
             ec.duration,
@@ -95,6 +98,13 @@ class ReportsContoller extends Controller
         if(count($exam_info) &&  $check_student_attent_exam){
 
           $this->data['exam_info'] = $exam_info[0];
+
+          //dd($this->data['exam_info']->exam_review_by_student);
+
+          if($this->data['exam_info']->exam_review_by_student == 'n')
+          {
+            return back();
+          }
 
 
          
@@ -377,7 +387,7 @@ class ReportsContoller extends Controller
                 WHERE rd.student_id = ".Auth::User()->id."   
                 GROUP BY rd.examination_id,rd.assign_exam_student_id
                 ) as t3 on t3.examination_id = t2.examination_id
-                JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t3.exam_configuration_id
+                JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t3.exam_configuration_id and ec.exam_review_by_student = 'y'
                 JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
                 JOIN (
 
@@ -606,7 +616,7 @@ class ReportsContoller extends Controller
         ) as t1
         JOIN adm_tran_examination as e on e.examination_id = t1.examination_id
 
-        JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = e.exam_configuration_id
+        JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = e.exam_configuration_id and ec.exam_review_by_student = 'y'
         JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
 
         JOIN (
@@ -839,7 +849,7 @@ class ReportsContoller extends Controller
                     `adm_tran_examination` as e
                     JOIN adm_tran_course_content as cc on cc.media_content = e.examination_id    
 
-                    JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id=ec.examination_configuration_id
+                    JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id=ec.examination_configuration_id and ec.exam_review_by_student = 'y'
 
                     JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id and ecd.course_id is not null
 
@@ -853,7 +863,10 @@ class ReportsContoller extends Controller
 
         $this->data['reports_result'] = $sql;
 
-        //dd( $this->data['reports_result']);
+        if(count($this->data['reports_result'])==0)
+        {
+            return back();
+        }
 
       }
 
@@ -954,10 +967,16 @@ class ReportsContoller extends Controller
 
         $this->data['sql_overall'] = $sql_overall[0];
 
+        if($sql_overall[0]->absent == 0)
+        {
+            return back();
         }
 
 
+        }
 
+
+       
 
 
 

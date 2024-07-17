@@ -50,6 +50,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	Route::get('/announcement','AnnouncementsContoller@index')->name('teacher.announcement.index');
 	Route::any('/announcement/view/{id}','AnnouncementsContoller@view')->name('teacher.announcement.view');
 
+	Route::any('/get_all_course_teacher','CourseController@get_all_course_teacher')->name('teacher.get_all_course_teacher');
+
 	/* Course Management */
 	Route::prefix('course-mgt')->group(function (){
 		Route::any('/','CourseController@index')->name('teacher.course.index');
@@ -122,17 +124,23 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/settings_course_import_export/{id}','CourseController@settings_course_import_export')->name('teacher.settings_course_import_export');
 
 
-		Route::any('/settings_get_term_by_program','CourseController@settings_get_term_by_program')->name('teacher.settings_get_term_by_program');
+		
 
-        Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('teacher.settings_get_course_by_terms_id');
+        
 
-        Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('teacher.get_section_course_id');
+        
 
 		Route::any('/image_upload','CourseController@image_upload')->name('teacher.course.image_upload');
 		Route::any('/image_upload_save/{course_id}','CourseController@image_upload_save')->name('teacher.course.image_upload_save');
 
 		
 	});
+
+	Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('teacher.settings_get_course_by_terms_id');
+
+	Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('teacher.get_section_course_id');
+
+	Route::any('/settings_get_term_by_program','CourseController@settings_get_term_by_program')->name('teacher.settings_get_term_by_program');
 
 	Route::prefix('examination')->group(function (){
 		Route::get('/','ExaminationContoller@index')->name('teacher.examination.index');

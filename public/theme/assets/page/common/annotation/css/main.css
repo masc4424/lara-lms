@@ -1,11 +1,4 @@
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 0;
-    background: #f4f4f4;
-}
-
-.toolbar {
+#annotationContainer .toolbar {
     background-color: #ffffff;
     box-shadow: 0 2px 5px rgba(0,0,0,0.2);
     padding: 10px;
@@ -15,7 +8,7 @@ body {
     z-index: 999;
 }
 
-.tool {
+#annotationContainer .tool {
     border-color: transparent !important;
     background: #d4d4d4 !important;
     color: #4b4b4b !important;
@@ -29,35 +22,35 @@ body {
     height: 38px;
 }
 
-.tool:hover, .tool.active {
+#annotationContainer .tool:hover, #annotationContainer .tool.active {
     background-color: #535151;
     color: #f4f4f4;
 }
 
-i {
+#annotationContainer i {
     pointer-events: none; /* Prevents icon from interfering with button click */
 }
 
-input[type="color"] {
+#annotationContainer input[type="color"] {
     border: none;
     width: 38px;
     height: 38px;
     padding: 9px;
 }
-input[type="color"]::-webkit-color-swatch-wrapper {
+#annotationContainer input[type="color"]::-webkit-color-swatch-wrapper {
     padding: 0;
 }
-input[type="color"]::-webkit-color-swatch {
+#annotationContainer input[type="color"]::-webkit-color-swatch {
      border: none;
 }
 
 /*palet*/
-.palette-control {
+#annotationContainer .palette-control {
 text-align: center;
 position: relative;
 }
 
-.toggle-btn {
+#annotationContainer .toggle-btn {
 cursor: pointer;
 border: none;
 background-color:rgba(171,255,50,0.6);
@@ -69,11 +62,11 @@ outline: none;
 transition: background-color 0.3s;
 }
 
-.toggle-btn:hover {
+#annotationContainer .toggle-btn:hover {
 background-color: #0056b3;
 }
 
-.palette {
+#annotationContainer .palette {
 background: white;
 padding: 20px;
 border-radius: 10px;
@@ -87,13 +80,13 @@ position: absolute;
 overflow: hidden;
 }
 
-.colors {
+#annotationContainer .colors {
 display: flex;
 justify-content: center;
 margin-bottom: 0;
 }
 
-.color-choice {
+#annotationContainer .color-choice {
 width: 40px;
 height: 40px;
 border-radius: 50%;
@@ -102,11 +95,11 @@ cursor: pointer;
 transition: transform 0.2s ease;
 }
 
-.color-choice:hover {
+#annotationContainer .color-choice:hover {
 transform: scale(1.2);
 }
 
-.color-display {
+#annotationContainer .color-display {
 width: 100px;
 height: 100px;
 background-color: #ffffff;
@@ -114,18 +107,18 @@ border-radius: 50%;
 transition: background-color 0.2s ease;
 }
 
-.mainContener {
+#annotationContainer .mainContener {
     width:93.6% !important;
     left: 54px !important;
     position: relative;
 }
-.annotation-header {
+#annotationContainer .annotation-header {
     position: sticky;
     top:78px;
     z-index: 100;
 }
 
-.annotation-left {
+#annotationContainer .annotation-left {
     position: sticky;
     top:131px;
     z-index: 100;
@@ -133,25 +126,25 @@ transition: background-color 0.2s ease;
     width:54px !important
 } 
 
-.marks-division-container {
+#annotationContainer .marks-division-container {
     position: sticky;
     top:86px;
     z-index: 100;
 }
 
-.pencilcur :hover{
+#annotationContainer .pencilcur :hover{
     cursor: url('../img/pencil.cur'),default !important;
 }
  
-.markercur :hover{
+#annotationContainer .markercur :hover{
     cursor: url('../img/marker.cur'),default !important;
 }
  
-.erasercur :hover{
+#annotationContainer .erasercur :hover{
     cursor: url('../img/eraser.cur'),default !important;
 }
  
-.crosshair :hover{
+#annotationContainer .crosshair :hover{
     cursor: url('../img/crosshair1.cur'),default !important;
 }
 /*End*/

@@ -20,7 +20,7 @@ $(function () {
         {data: 'mobile', name: 'users.mobile', width: '10%'},
         {data: 'verified', width: '10%', searchable: false},
         {data: 'status', width: '10%', searchable: false},
-        {data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'action', width: '10%', visible:isActionVisible, orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {

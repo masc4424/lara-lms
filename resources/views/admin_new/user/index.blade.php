@@ -164,6 +164,7 @@ var page = "{{ $title }}",
     ajaxUpdateStatusUrl = "{{ $route_change_status }}",
     isStudent = "{{ $is_student }}",
     requiredRole = "{{ $required_role }}";
+    isActionVisible = "{{ $action_column }}";
     
     
 </script>

@@ -57,8 +57,7 @@ class RoutineController extends Controller
                             ->leftJoin('courses','routine.course_id','courses.id')
                             ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
                             ->join('users as u', 'u.id', 'routine_head.user_id')
-                            ->join('adm_tran_venue as v', 'v.venue_id', 'routine.location');
-
+                            ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location');
                             if($request->programId)
                             {
                               $class_event =  $class_event->where('routine.program_id',$request->programId);
@@ -93,7 +92,7 @@ class RoutineController extends Controller
                               concat(u.fname,' ',u.lname) as instructor_full_name,
                               routine_head.routine_type,
                               routine_head.routine_categories,
-                              v.name as location,
+                              IFNULL(v.name,'N/A') as location,
                               routine.is_conducted,
                               program.name as program_name,
                               courses.title as course_name,
@@ -116,8 +115,8 @@ class RoutineController extends Controller
 
       adm_tran_examination.examination_id AS id,
       adm_tran_examination.name AS title,
-      adm_tran_examination.start_time AS start,
-      adm_tran_examination.end_at AS end,
+      CONCAT(DATE_FORMAT(adm_tran_examination.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.start_time, '%H:%i:%s')) AS start,
+      CONCAT(DATE_FORMAT(adm_tran_examination.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.end_at, '%H:%i:%s')) AS end,
       GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
 
       GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
@@ -171,96 +170,68 @@ class RoutineController extends Controller
     ->leftJoin('adm_mst_omp as omp','omp.omp_id','od.omp_id')
     ->where('adm_tran_routine.routine_id',$routine_id)
     ->select('adm_tran_routine.*','od.zoom_account_id','od.zoom_client_id','od.zoom_client_secret','od.omp_id','od.omp_details_id');
-    
-
     if($routine_details->count())
     {
-
       $routine_details= $routine_details->first();
-
       DB::beginTransaction();
       try 
       {
+        //Class Conducted
+        DB::table('adm_tran_routine')->where('routine_id', $routine_id)->update(['is_conducted'=>'y']);
         if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
         {
           return redirect($routine_details->class_joining_link);
         }
         else if($routine_details->omp_id == 1)
         {
-
           $insert_id=0;
           if(OMPRoutineModel::where('routine_id',$routine_id)->count() == 0)
           {
-
-          $userSec = $routine_details->zoom_client_id.':'.$routine_details->zoom_client_secret;
-
-
-          //$client_id_client_secret = base64_encode('zWMpxqFJSem6BT_4N6wp_Q:e0hUckMlohR2BSH8P8uMp9Fk5G4g4JeW');
-
-          $client_id_client_secret = base64_encode($userSec);
-
-
-          $this->data['meeting_details'] = array();
-
-          
-
-
-          $curl = curl_init();
-
-          curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://zoom.us/oauth/token?grant_type=account_credentials&account_id='.$routine_details->zoom_account_id,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_HTTPHEADER => array(
-              'Authorization: Basic '.$client_id_client_secret,
-            ),
-          ));
-
-          $response = curl_exec($curl);
-
-          curl_close($curl);
-
-          $response=$response_temp = json_decode($response);
-
-          //dd($response);
-
-          //dd($response->access_token);
-
-          
-
-          $curl = curl_init();
-
-
-          curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://api.zoom.us/v2/users/me/meetings',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS =>'{
-              "topic": "The title of your zoom meeting",
-              "type": 2,
-              "start_time": "2023-07-10T11:00:00Z",
-              "duration": "45",
-              "timezone" : "Asia/Calcutta"
-             
-              
+            $userSec = $routine_details->zoom_client_id.':'.$routine_details->zoom_client_secret;
+            //$client_id_client_secret = base64_encode('zWMpxqFJSem6BT_4N6wp_Q:e0hUckMlohR2BSH8P8uMp9Fk5G4g4JeW');
+            $client_id_client_secret = base64_encode($userSec);
+            $this->data['meeting_details'] = array();
+            $curl = curl_init();
+            curl_setopt_array($curl, array(
+              CURLOPT_URL => 'https://zoom.us/oauth/token?grant_type=account_credentials&account_id='.$routine_details->zoom_account_id,
+              CURLOPT_RETURNTRANSFER => true,
+              CURLOPT_ENCODING => '',
+              CURLOPT_MAXREDIRS => 10,
+              CURLOPT_TIMEOUT => 0,
+              CURLOPT_FOLLOWLOCATION => true,
+              CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+              CURLOPT_CUSTOMREQUEST => 'POST',
+              CURLOPT_HTTPHEADER => array(
+                'Authorization: Basic '.$client_id_client_secret,
+              ),
+            ));
+            $response = curl_exec($curl);
+            curl_close($curl);
+            $response=$response_temp = json_decode($response);
+            //dd($response);
+            //dd($response->access_token);
+            $curl = curl_init();
+            curl_setopt_array($curl, array(
+              CURLOPT_URL => 'https://api.zoom.us/v2/users/me/meetings',
+              CURLOPT_RETURNTRANSFER => true,
+              CURLOPT_ENCODING => '',
+              CURLOPT_MAXREDIRS => 10,
+              CURLOPT_TIMEOUT => 0,
+              CURLOPT_FOLLOWLOCATION => true,
+              CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+              CURLOPT_CUSTOMREQUEST => 'POST',
+              CURLOPT_POSTFIELDS =>'{
+                "topic": "The title of your zoom meeting",
+                "type": 2,
+                "start_time": "2023-07-10T11:00:00Z",
+                "duration": "45",
+                "timezone" : "Asia/Calcutta"
               }',
-            CURLOPT_HTTPHEADER => array(
-              'Content-Type: application/json',
-              'Authorization: Bearer '.$response->access_token,
-              
-            ),
-          ));
-
+              CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/json',
+                'Authorization: Bearer '.$response->access_token,
+              ),
+            ));
           $response = curl_exec($curl);
 
           curl_close($curl);

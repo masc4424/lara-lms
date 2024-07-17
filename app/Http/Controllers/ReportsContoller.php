@@ -14,6 +14,7 @@ use App\Course;
 use App\RoutineModel;
 use App\ProgramModel;
 use App\ExaminationNameModel;
+use App\AssignExamStudentModel;
 use App\Terms;
 use App\User;
 
@@ -21,6 +22,8 @@ class ReportsContoller extends Controller
 {
     public function examinations(Request $request)
     {
+
+     
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -564,8 +567,12 @@ class ReportsContoller extends Controller
   public function running_exam(Request $request)
   {
 
-
+    
     $this->data['title'] = 'Running Exam';
+
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
     $costom_condition = '';
 
@@ -671,10 +678,10 @@ class ReportsContoller extends Controller
 
     //dd($this->data['running_exam_list']);
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
-    //dd($this->data['term_list']);
+    //dd($this->data['course_list']);
 
     return view(view_admin.'.reports.running_exam', $this->data);
   }
@@ -682,6 +689,9 @@ class ReportsContoller extends Controller
   public function todays_exam(Request $request)
   {
     $this->data['title'] = "Today's Exam";
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
 
     $costom_condition = '';
@@ -801,7 +811,7 @@ class ReportsContoller extends Controller
 
     //dd($this->data['running_exam_list']);
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     //dd($this->data['term_list']);
@@ -819,6 +829,9 @@ class ReportsContoller extends Controller
   public function upcoming_exam(Request $request)
   {
     $this->data['title'] = "Upcoming Exam";
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
 
    $costom_condition = '';
@@ -937,7 +950,7 @@ class ReportsContoller extends Controller
 
     //dd($this->data['running_exam_list']);
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     //dd($this->data['term_list']);
@@ -956,6 +969,9 @@ class ReportsContoller extends Controller
   {
 
     $this->data['title'] = "completed Exam";
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
 
 
@@ -1064,7 +1080,7 @@ class ReportsContoller extends Controller
 
     //dd($this->data['running_exam_list']);
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     //dd($this->data['term_list']);
@@ -1083,12 +1099,10 @@ class ReportsContoller extends Controller
   public function list_exam(Request $request)
   {
 
-
-
     $this->data['title'] = "Examination Summary";
-
-
-
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
    $costom_condition = '';
 
@@ -1175,7 +1189,7 @@ class ReportsContoller extends Controller
 
     //dd($this->data['running_exam_list']);
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     //dd($this->data['term_list']);   
@@ -1190,6 +1204,10 @@ class ReportsContoller extends Controller
 
 
         $this->data['title'] = "Attendance Log";
+
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
 
 
@@ -1282,7 +1300,7 @@ class ReportsContoller extends Controller
 
         //dd($this->data['running_exam_list']);
         $this->data['program_list'] = ProgramModel::getClientProgram();
-        $this->data['course_list'] = Course::getClientCourse();
+        $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
         $this->data['term_list'] = Terms::getClientTerms();
 
         //dd($this->data['term_list']);
@@ -1295,11 +1313,11 @@ class ReportsContoller extends Controller
 
   public function list_marks(Request $request)
   {
-
-
+        
         $this->data['title'] = "Student Marks";
-
-
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
         $costom_condition = '';
 
@@ -1518,9 +1536,10 @@ class ReportsContoller extends Controller
   {
 
 
+    $this->data['student_id'] = AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->count() ? AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->first()->assign_exam_student_id : 0;
     $this->data['user_info'] = User::find($student_id);
 
-      $this->data['exam_id'] = $examination_id;
+    $this->data['exam_id'] = $examination_id;
 
       
       $chartData = array();
@@ -1570,6 +1589,9 @@ class ReportsContoller extends Controller
           $this->data['exam_info'] = $exam_info[0];
 
          /*Rank List*/
+
+         
+          
 
          $this->data['Rank_list'] = DB::Select("
           select t1.*,
@@ -1782,6 +1804,9 @@ class ReportsContoller extends Controller
   public function todays_course(Request $request)
   {
     $this->data['title'] = "Today's Classes";
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
 
 
@@ -1818,6 +1843,7 @@ class ReportsContoller extends Controller
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getClientCourse();
     $this->data['term_list'] = Terms::getClientTerms();
+    
 
     return view(view_admin.'.reports.todays_course', $this->data);
   }
@@ -1826,6 +1852,9 @@ class ReportsContoller extends Controller
   public function student_course(Request $request)
   {
     $this->data['title'] = "Enrolled Students";
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
 
 
@@ -1935,6 +1964,9 @@ class ReportsContoller extends Controller
   public function instractor_course(Request $request)
   {
     $this->data['title'] = "Assigned Teachers";
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
 
    $costom_condition = '';
@@ -1977,7 +2009,9 @@ class ReportsContoller extends Controller
   {
     $this->data['title'] = "Course Attendence";
 
-
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
 
     $costom_condition = '';

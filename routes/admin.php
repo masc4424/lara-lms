@@ -113,6 +113,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/details/{hid}/{id}','MasterSetupController@details')->name('master_setup.details');
                 Route::post('/change-status','MasterSetupController@change_status')->name('master_setup.change_status');
             });
+
+            Route::prefix('client_settings')->group(function (){
+                Route::any('/', 'ClientSettingsValueController@index')->name('client_settings.index');
+            });
         });
 
         /*==== Account Management ===*/
@@ -735,6 +739,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('course.get_section_course_id');
 
+            Route::any('/get_all_course','CourseController@get_all_course')->name('course.get_all_course');
+
 
             Route::prefix('contents')->group(function (){
                 Route::any('/{id}','CourseContentController@content')->name('course.content')->where('id', '[0-9]+');
@@ -756,6 +762,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/{id}','CourseController@student')->name('course.student')->where('id', '[0-9]+');
                 Route::any('/{id}/assign-student/{sid}','CourseController@assign_students_by_section')->name('course.assign_students_by_section');
                 Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('course.remove_students_by_section');
+                Route::any('/{id}/delete-student/{sid}','CourseController@delete_student')->name('course.delete_student');
+
                 Route::any('/{id}/section/{sid}','CourseController@section_student')->name('course.section_student');
 
                 Route::any('/{id}/bulk-assign-student/{sid}','CourseController@bulk_upload_by_section')->name('course.bulk_upload_by_section');
@@ -1379,14 +1387,13 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
 
-        Route::prefix('client_settings')->group(function (){
-            Route::any('/', 'ClientSettingsValueController@index')->name('client_settings.index');
-        });
+        
 
 
         Route::prefix('faq')->group(function (){
-            Route::any('/details','FaqController@faq_details')->name('faq.details');
+            Route::any('/details/{faq_id}','FaqController@faq_details')->name('faq.details');
             Route::any('/create','FaqController@create')->name('faq.create');
+            Route::any('/edit/{faq_id}','FaqController@edit')->name('faq.edit');
             Route::any('/list','FaqController@faq_list')->name('faq.list');
 
             Route::any('/list1','FaqController@faq_list1')->name('faq.list1');

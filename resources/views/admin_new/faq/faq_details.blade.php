@@ -30,11 +30,11 @@
         <div class="card-body">
           <div class="col-12">
             <h4 class="mt-0 mb-4">
-              What is a course template ?
+              {!! $faq_details->question !!}
             </h4>
 
 
-            <p>This will be an HTML page and the content will be shown as provided by the creator.</p>
+            {!! $faq_details->answer !!}
 
           </div>
 
