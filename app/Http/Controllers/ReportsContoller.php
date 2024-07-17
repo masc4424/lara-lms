@@ -246,7 +246,7 @@ class ReportsContoller extends Controller
                                 INNER JOIN adm_mst_section s ON
                                     s.section_id = r.section_id
                                 INNER JOIN users u ON
-                                    u.id = sa.student_id
+                                    u.id = sa.student_id and u.user_type = 's'
                                 WHERE
                                    r.course_id = ".$request->course_id;
             if($request->section_id) {
@@ -525,7 +525,7 @@ class ReportsContoller extends Controller
         FROM
             adm_tran_course_student cs
         INNER JOIN users u ON
-            u.id = cs.user_id
+            u.id = cs.user_id and u.user_type = 's'
         INNER JOIN adm_tran_program_student ps ON
             ps.user_id = cs.user_id
         WHERE cs.course_id = ".$course_id;
@@ -1448,9 +1448,9 @@ class ReportsContoller extends Controller
     FROM
         `adm_tran_assign_exam_student` AS es
     JOIN adm_tran_examination as e on e.examination_id = es.examination_id    
-    JOIN users AS u
+    JOIN users AS u 
     ON
-        es.student_id = u.id
+        es.student_id = u.id and u.user_type = 's'
     JOIN adm_student as s on u.id=s.user_id      
     WHERE
         es.examination_id = ".$examination_id." ".$costom_condition
@@ -1516,7 +1516,7 @@ class ReportsContoller extends Controller
         JOIN adm_tran_student_examination AS se
         ON
             se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
-        JOIN users as u on u.id=rd.student_id    
+        JOIN users as u on u.id=rd.student_id  and u.user_type = 's'   
         WHERE
             rd.examination_id = ".$examination_id." ".$costom_condition."
         GROUP BY
@@ -1636,7 +1636,7 @@ class ReportsContoller extends Controller
         JOIN adm_tran_student_examination AS se
         ON
             se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
-        JOIN users as u on u.id=rd.student_id    
+        JOIN users as u on u.id=rd.student_id   and u.user_type = 's' 
         WHERE
             rd.examination_id = ".$examination_id."
         GROUP BY
@@ -1693,7 +1693,7 @@ class ReportsContoller extends Controller
         JOIN adm_tran_student_examination AS se
         ON
             se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
-        JOIN users as u on u.id=rd.student_id    
+        JOIN users as u on u.id=rd.student_id    and u.user_type = 's'
         WHERE
             rd.examination_id = ".$examination_id."
         GROUP BY
@@ -1950,7 +1950,7 @@ class ReportsContoller extends Controller
     
         JOIN users AS u
         ON
-            u.id = cs.user_id
+            u.id = cs.user_id and u.user_type = 's'
       
         WHERE
             cs.course_id = ".$course_id." ".$costom_condition);
@@ -1992,7 +1992,7 @@ class ReportsContoller extends Controller
     }
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.title ,se.name as section ,p.name as program ,count(cs.user_id) as teacher ,GROUP_CONCAT(CONCAT(u.fname,' ',u.lname)) as teacher_name FROM `courses` as c JOIN adm_trn_course_user as cs on cs.course_id = c.id JOIN adm_mst_section as se on se.section_id = cs.section_id JOIN adm_mst_program as p on p.program_id = c.program_id JOIN users as u on u.id = cs.user_id WHERE c.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP by c.id,c.term_id,c.program_id,se.section_id;");
+    $this->data['running_exam_list'] = DB::Select("SELECT c.title ,se.name as section ,p.name as program ,count(cs.user_id) as teacher ,GROUP_CONCAT(CONCAT(u.fname,' ',u.lname)) as teacher_name FROM `courses` as c JOIN adm_trn_course_user as cs on cs.course_id = c.id JOIN adm_mst_section as se on se.section_id = cs.section_id JOIN adm_mst_program as p on p.program_id = c.program_id JOIN users as u on u.id = cs.user_id and u.user_type = 's' WHERE c.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP by c.id,c.term_id,c.program_id,se.section_id;");
 
     //dd($this->data['running_exam_list']);
 
@@ -2115,7 +2115,7 @@ class ReportsContoller extends Controller
 
 
 
-        $this->data['running_exam_list'] = DB::Select("SELECT u.id ,u.fname ,u.mname ,u.lname ,u.email ,if(sa.student_attendence_id,'Pasent','Absent') as attendence_satus FROM `adm_tran_routine` as r JOIN courses as c on c.id = r.course_id JOIN adm_tran_course_student as cs on cs.course_id = c.id JOIN users as u on u.id = cs.user_id LEFT join adm_trn_student_attendence as sa on sa.routine_id = r.routine_id and u.id = sa.student_id WHERE r.routine_id = ".$routine_id." ".$costom_condition);
+        $this->data['running_exam_list'] = DB::Select("SELECT u.id ,u.fname ,u.mname ,u.lname ,u.email ,if(sa.student_attendence_id,'Pasent','Absent') as attendence_satus FROM `adm_tran_routine` as r JOIN courses as c on c.id = r.course_id JOIN adm_tran_course_student as cs on cs.course_id = c.id JOIN users as u on u.id = cs.user_id and u.user_type = 's' LEFT join adm_trn_student_attendence as sa on sa.routine_id = r.routine_id and u.id = sa.student_id WHERE r.routine_id = ".$routine_id." ".$costom_condition);
 
 
 
@@ -2167,7 +2167,7 @@ class ReportsContoller extends Controller
             cs.course_id = c.id
         JOIN users AS u
         ON
-            u.id = cs.user_id
+            u.id = cs.user_id and u.user_type = 's'
         LEFT JOIN adm_trn_student_attendence AS sa
         ON
             sa.routine_id = r.routine_id AND u.id = sa.student_id
