@@ -350,6 +350,13 @@ $(function () {
     updateSaveButtonStatus();
   });
 
+  // Event listener for select-all checkbox
+  $(document).on('change', '.select-all-checkbox', function () {
+    var isChecked = $(this).is(':checked');
+    $('.dt-checkboxes').prop('checked', isChecked);
+    updateSaveButtonStatus();
+  });
+
   // Event listener for marks field changes
   $(document).on('input', '.form-control', function() {
     updateSaveButtonStatus();
