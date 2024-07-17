@@ -961,7 +961,7 @@ GROUP BY
             $program_result[$programId]['semesters'][] = [
                 'name' => $result->semester_name,
                 'sem_id' => $result->program_id,
-                'is_checked' => $result->number_of_have_course == $result->have_active_course ? 'checked' : ''
+                'is_checked' => $result->number_of_have_course == $result->have_active_course ? 'checked disabled' : ''
             ];
         }
 
