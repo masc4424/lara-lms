@@ -149,7 +149,7 @@
     </a>
     <ul class="menu-sub">
       @if(permissionCheck(['term_list','All Permission']))
-      <li class="menu-item {{ Nav::hasSegment('terms', 2, 'active open') }}">
+      <li class="menu-item {{ Nav::hasSegment(['terms','programbyterm'], 2, 'active open') }}">
         <a href="{{route('terms.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-stack-2"></i>
           <div data-i18n="{{ __('adminstaticword.Terms') }}">{{ __('adminstaticword.Terms') }}</div>

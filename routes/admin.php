@@ -113,6 +113,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/details/{hid}/{id}','MasterSetupController@details')->name('master_setup.details');
                 Route::post('/change-status','MasterSetupController@change_status')->name('master_setup.change_status');
             });
+
+            Route::prefix('client_settings')->group(function (){
+                Route::any('/', 'ClientSettingsValueController@index')->name('client_settings.index');
+            });
         });
 
         /*==== Account Management ===*/
@@ -1383,9 +1387,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         });
 
 
-        Route::prefix('client_settings')->group(function (){
-            Route::any('/', 'ClientSettingsValueController@index')->name('client_settings.index');
-        });
+        
 
 
         Route::prefix('faq')->group(function (){

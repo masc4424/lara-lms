@@ -32,10 +32,15 @@ class UniversityProgramModel extends Model
 
 
 
-    public Static function getClientProgram()
+    public Static function getClientProgram($parentChildAccount=NULL)
     {
         $client_id = Auth::User()->client_id;
-        $result = UniversityProgramModel::where('client_id',$client_id)->where('is_active','y')->get();
+        $result = UniversityProgramModel::where('client_id',$client_id)->where('is_active','y');
+        if(!empty($parentChildAccount))
+        {
+        $result = $result->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+        }
+        $result = $result->get();
         return $result;
     }
 

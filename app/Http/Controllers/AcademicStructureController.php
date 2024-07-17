@@ -490,8 +490,12 @@ class AcademicStructureController extends Controller
           $input['academic_group_id'] = $id;
           $data = AcademicStructModel::create($input);
           $data->save();
+          if(!Auth::User()->last_login_auth_struct && DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->count() == 1) 
+          {
+            $last_account_structure_id = DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->orderBy('academic_struct_id','asc')->first()->academic_struct_id;
+            DB::table('users')->where('id',Auth::User()->id)->update(['last_login_auth_struct'=>$last_account_structure_id]);
+          }
           DB::commit();
-
           $resData = array(
             'type'=>'level',
             'jod'=>'add',

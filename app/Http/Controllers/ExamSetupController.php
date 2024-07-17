@@ -156,9 +156,10 @@ class ExamSetupController extends Controller
 
         return DataTables::of($examinations)
               ->addIndexColumn()
-              ->addColumn('name', function($row){
+              ->addColumn('name', function($row) {
                 $duration = !empty($row->duration) ? (int)$row->duration.' Mins' : '--';
-                $btn = '<div>'.$row->name.'</div><small class="text-muted">'.__('adminstaticword.Duration').': '.$duration.'</div>';
+                $shortName = strlen($row->name) > 50 ? substr($row->name, 0, 50) . '...' : $row->name;
+                $btn = '<div>' . $shortName . '</div><small class="text-muted">' . __('adminstaticword.Duration') . ': ' . $duration . '</small>';
                 return $btn;
               })
               // ->addColumn('is_proctoring_exam', function($row){
