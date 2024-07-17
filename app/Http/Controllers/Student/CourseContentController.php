@@ -116,6 +116,18 @@ class CourseContentController extends Controller
                 else if($exam_status->exam_scheduled_status == 'completed'){
                   $html .= '<div class="d-flex">';
                     if($exam_status->result_publish_type == 'i' || $exam_status->result_process_status == 'c'){
+
+
+                        if($exam_status->exam_review_by_student=='y')
+                        {
+
+                        $html .= '
+                          <div class="text-md-end w-100 pb-1"><a href="'.route("myexams.view_exam_paper",$exam_status->assign_exam_student_id).'" class="btn btn-sm me-1 btn-label-success" title="View Solution"><i class="fa fa-id-card-o"></i>View Exam Paper</a></div>';
+
+                        }
+
+
+
                         $html .= '
                         <div class="text-md-end w-100 pb-1"><a href="'.route("myexams.result",$exam_status->assign_exam_student_id).'" class="btn btn-sm me-1 btn-label-success" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a></div>
                         <div class="text-md-end w-px-250 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.reattempt_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Reattempt Exam</button></form></div>';

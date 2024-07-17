@@ -72,7 +72,7 @@ $(function () {
           },
           checkboxes: {
             selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
+            selectAllRender: '<input type="checkbox" class="all-checkboxes form-check-input">'
           }
         },
 
@@ -343,6 +343,10 @@ $(function () {
 
   // Event listener for checkbox changes
   $(document).on('change', '.dt-checkboxes', function() {
+    updateSaveButtonStatus();
+  });
+
+  $(document).on('change', '.all-checkboxes', function() {
     updateSaveButtonStatus();
   });
 

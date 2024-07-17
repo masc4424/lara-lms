@@ -30,11 +30,11 @@
               Basic
             </a>
           </li>      
-          <li class="nav-item">
+      {{--    <li class="nav-item">
             <a href="{{route('course.settings_course_import_export',$id)}}" class="nav-link" role="tab">
               Import/Export Course
             </a>
-          </li>
+          </li>  !--}}
         </ul>
 
 

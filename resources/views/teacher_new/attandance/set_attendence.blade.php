@@ -33,7 +33,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{$routine_details->title}} [{{$routine_details->se_name}}] (Today)</h5>
-      <h7 class="m-0 badge bg-label-primary"><a href=" javascript:void(0)">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{$course_student_count}}</a></h7>
+      <h7 class="m-0 badge bg-label-primary"><a href=" javascript:void(0)">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{count($course_student_list)}}</a></h7>
     </div>
   </div>
 </div>
@@ -74,8 +74,8 @@
         <tr>
           <td>
             <div class="d-flex flex-column">
-              <span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}}</span>
-              <small class="emp_post text-truncate text-muted">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.ID') }} : {{$value->roll_no}}</small>
+              <span class="emp_name text-truncate">{{$value->full_name}}</span>
+              <small class="emp_post text-truncate text-muted">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.ID') }} : {{$value->identification_number}}</small>
             </div>
           </td>
           <td style="text-align: center;">

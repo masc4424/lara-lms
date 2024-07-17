@@ -71,6 +71,7 @@ use App\Terms;
 
 use App\CourseTypeModel;
 use App\AwardModel;
+use App\CommonModel;
 use App\Models\UniversityProgramCourseModel;
 
 
@@ -89,6 +90,9 @@ class CourseController extends Controller
 
     $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
 
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
     if ($request->ajax()) {
       try
       {
@@ -99,8 +103,14 @@ class CourseController extends Controller
                           ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                           ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
                           ->leftJoin('users as u','cu.user_id','u.id')
+                          
                           ->where('courses.client_id', '=' , Auth::User()->client_id)
                           ->where('adm_trn_term.is_active','y');
+
+        if(!empty($parentChildAccount))
+        {
+          $courses = $courses->whereIn('up.academic_struct_id',$parentChildAccount);
+        }                  
         if($request->name)
         {
           $courses =$courses->where('courses.title','like','%'.$request->name.'%');
@@ -228,7 +238,7 @@ class CourseController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
       return view(view_admin.'.course.index',$this->data);
@@ -833,7 +843,7 @@ class CourseController extends Controller
         $rule  =  array(
           'title' => 'required',
           //'slug' => 'required|unique:courses,slug',
-          // 'academic_group_id' => 'required',
+          //'academic_group_id' => 'required',
           'academic_struct_id' => 'required',
         );
         $validator = Validator::make($request->all(),$rule);
@@ -1632,13 +1642,25 @@ class CourseController extends Controller
 
     if($request->isMethod('post')) 
     {
+      if($request->input('import_type')=='Import a course')
+      { 
+          $rule  =  array(
+            'import_type' => 'required',
+            'university_program_id' => 'required',
+            'course_id' => 'required',
+          );           
+      }
+      else
+      {
+         $rule  =  array(
+            'import_type' => 'required',
+           // 'university_program_id' => 'required',
+            'course_id' => 'required',
+          );
+      }
 
       //dd($request->input());
-      $rule  =  array(
-        'import_type' => 'required',
-        'university_program_id' => 'required',
-        'course_id' => 'required',
-      );
+     
 
       $is_copy_quize_assessment = $request->input('formValidationCheckbox')=='no' ? 'y':'n';
       $validator = Validator::make($request->all(),$rule);
@@ -1798,6 +1820,12 @@ class CourseController extends Controller
           ]
         );
     }
+  }
+
+  public function get_all_course(Request $request)
+  {
+    $result = '';
+    return $row=Course::getClientCourse();
   }
 
   

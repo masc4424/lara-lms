@@ -68,6 +68,7 @@ use App\MstCourse;
 use App\CourseTypeModel;
 use App\AwardModel;
 use Exception;
+use App\CommonModel;
 
 
 class CourseMasterController extends Controller
@@ -79,12 +80,23 @@ class CourseMasterController extends Controller
    */
   public function index(Request $request)
   {
+
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
     if ($request->ajax()) {
       try {
         sleep(1);
         // $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id);
         $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
-                            ->where('adm_mst_courses.is_deleted', '!=', 'y');;
+
+          ->where('adm_mst_courses.is_deleted', '!=', 'y');
+
+          if(!empty($parentChildAccount))
+          {
+            $courses = $courses->whereIn('adm_mst_courses.academic_struct_id',$parentChildAccount);
+          }
+
         if($request->name)
         {
           $courses =$courses->where('title','like','%'.$request->name.'%');
@@ -98,7 +110,7 @@ class CourseMasterController extends Controller
           $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
         }
         $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active'])
-                            ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.mst_courses_id) as Serial');
+                          ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.created_at DESC) as Serial');
                            
         $sl = 1;            
         return DataTables::of($courses)

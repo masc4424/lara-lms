@@ -11,6 +11,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use App\RoleModel;
 use App\CourseTypeModel;
 use App\AwardModel;
+use App\AcademicStructModel;
 use DB;
 use Auth;
 
@@ -47,6 +48,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         $award_arr = array();
         $course_type_arr = array();
         $course_template_arr = array();
+        $academic_structure_arr = array();
 
         /*Template*/
 
@@ -89,6 +91,16 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             }
         }
 
+        $academic_structure = AcademicStructModel::get_acccount_structure();
+
+        if(!empty($academic_structure))
+        {
+            foreach($academic_structure as $value)
+            { 
+               $academic_structure_arr[]=$value->name;
+            }
+        }
+
 
 
 
@@ -102,7 +114,8 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             ['columns_name'=>'D','options'=>$course_template_arr],
             ['columns_name'=>'E','options'=>$award_arr],
             ['columns_name'=>'F','options'=>$course_type_arr],
-            ['columns_name'=>'G','options'=>array('Yes')]
+            ['columns_name'=>'G','options'=>array('Yes')],
+            ['columns_name'=>'O','options'=>$academic_structure_arr],
           
         ];
 
@@ -134,7 +147,8 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             'Internal Marks',
             'L',
             'T',
-            'P'
+            'P',
+            'Account'
            
         ];
     }

@@ -63,7 +63,7 @@ class RoutineController extends Controller
                           ->leftJoin('courses','routine.course_id','courses.id')
                           ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
                           ->join('users as u', 'u.id', 'routine_head.user_id')
-                          ->join('adm_tran_venue as v', 'v.venue_id', 'routine.location');
+                          ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location');
 
 
 
@@ -108,7 +108,7 @@ class RoutineController extends Controller
                           concat(u.fname,' ',u.lname) as instructor_full_name,
                           routine_head.routine_type,
                           routine_head.routine_categories,
-                          v.name as location,
+                          IFNULL(v.name,'N/A') as location,
                           routine.is_conducted,
                           program.name as program_name,
                           courses.title as course_name,
@@ -126,8 +126,8 @@ class RoutineController extends Controller
     ->selectRaw("
       adm_tran_examination.examination_id AS id,
       adm_tran_examination.name AS title,
-      adm_tran_examination.start_time AS start,
-      adm_tran_examination.end_at AS end,
+      CONCAT(DATE_FORMAT(adm_tran_examination.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.start_time, '%H:%i:%s')) AS start,
+      CONCAT(DATE_FORMAT(adm_tran_examination.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.end_at, '%H:%i:%s')) AS end,
       GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
       GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
       adm_tran_examination.exam_method AS routine_type,
@@ -326,6 +326,9 @@ class RoutineController extends Controller
           return back();
       } 
     }
+
+    $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
+    
     $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Routine');
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');

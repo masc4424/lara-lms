@@ -62,11 +62,16 @@ class UserController extends Controller
     if ($request->ajax()) {
       try {
         sleep(1);
-        $users = User::join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
-                      //->join('adm_trn_employee_details as ed','ed.user_id','users.id')
-                      // ->join('roles as r','r.id','mhr.role_id')
-                      // ->join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
-                      ->join('roles as r','r.id','asur.role_id')
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                ->join('roles as r',function($join){
+                $join->on('r.id','mhr.role_id')
+                ->where('is_teacher_spacific','!=','y')
+                ->where('student_specific','!=','y');
+                })
+                ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                $join->on('asur.user_id','users.id')
+                ->on('r.id','asur.role_id');
+                })
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id)
@@ -74,12 +79,11 @@ class UserController extends Controller
                       ->where(function($con){
                         $con->where('users.suppot_user_type','<>','c')
                         ->orWhereNull('users.suppot_user_type');
-                      })
-                      ->where('users.user_type','!=','s');
-        if(Auth::User()->access_to_academic_struct_id)
-        {
-          $users = $users->whereIn('asur.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
-        }              
+                      });
+                    
+        
+          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+                 
         if($request->mobile_no)
         {
           $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
@@ -178,6 +182,12 @@ class UserController extends Controller
         $this->data['bulk_import'] = false;
       }
       
+      if(permissionCheck(['staff_update','staff_delete','All Permission'])){
+        $this->data['action_column'] = true;
+      } else{
+        $this->data['action_column'] = false;
+      }
+
       $this->data['route_change_status'] = route('user.change_status');
       $this->data['is_student'] = false;
       $this->data['required_role'] = true;

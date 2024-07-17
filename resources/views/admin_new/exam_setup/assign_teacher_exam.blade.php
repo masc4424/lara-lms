@@ -104,7 +104,7 @@
                   <div class="card shadow-none bg-transparent border mb-3">
                     <div class="card-body">
                       
-                      {{-- <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5>
+                      <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5>
                       <div class="form-group mb-3" id="exam_config_type_container">
                         <div class="form-check form-check-inline">
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
@@ -114,7 +114,7 @@
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio2" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
                           <label class="form-check-label" for="inlineRadio2">Automatic</label>
                         </div>
-                      </div> --}}
+                      </div>
 
 
                       <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignExamTeacherStudent',$per_info->examination_id)}}">
@@ -214,7 +214,7 @@
                   </table>
                 </div>
 
-                <div class="row mt-3">
+                {{--<div class="row mt-3">
                   <div class="col-md-4">
                     <select id="role_id" name="role_id" class="form-select select2 mt-2" data-allow-clear="true" data-placeholder="Select Role" style="width:100%" required>
                       <option value="">Select Role</option>
@@ -224,7 +224,7 @@
                         @endforeach
                       @endif
                     </select>
-                  </div>
+                  </div> --}}
                 
 
 

@@ -156,9 +156,10 @@ class ExamSetupController extends Controller
 
         return DataTables::of($examinations)
               ->addIndexColumn()
-              ->addColumn('name', function($row){
+              ->addColumn('name', function($row) {
                 $duration = !empty($row->duration) ? (int)$row->duration.' Mins' : '--';
-                $btn = '<div>'.$row->name.'</div><small class="text-muted">'.__('adminstaticword.Duration').': '.$duration.'</div>';
+                $shortName = strlen($row->name) > 50 ? substr($row->name, 0, 50) . '...' : $row->name;
+                $btn = '<div>' . $shortName . '</div><small class="text-muted">' . __('adminstaticword.Duration') . ': ' . $duration . '</small>';
                 return $btn;
               })
               // ->addColumn('is_proctoring_exam', function($row){
@@ -399,7 +400,7 @@ class ExamSetupController extends Controller
                   if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
+                              <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
                   }
 
                   $btn .= '<div class="dropdown-divider"></div>
@@ -1633,6 +1634,8 @@ class ExamSetupController extends Controller
     $this->data['teacher_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($examination_id);
     if($request->isMethod('post')) {
 
+      //dd($request->input());
+
         if($request->input('submit') == 'delete')
         {
           $validator = Validator::make($request->all(), [
@@ -1652,6 +1655,8 @@ class ExamSetupController extends Controller
 
         if ($validator->fails()) {
 
+         // dd(113123);
+
           if($request->ajax())
           {
             return response()->json([
@@ -1670,7 +1675,7 @@ class ExamSetupController extends Controller
           }
         }
 
-      
+        //dd(9999999);
      
         try {
 
@@ -1708,18 +1713,18 @@ class ExamSetupController extends Controller
 
           foreach ($teacher_array as $key => $value) {
 
-            $getAuthStructureByCourse = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
-            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'ec.examination_schedule_details_id')
-            ->join('courses','courses.id','esd.courses_id')
+            /*$getAuthStructureByCourse = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_configuration_details as esd', 'esd.examination_configuration_id', 'ec.examination_configuration_id')
+            ->leftjoin('courses','courses.id','esd.course_id')
             ->where('adm_tran_examination.examination_id',$examination_id)
-            ->first('courses.academic_struct_id','courses.academic_group_id');
+            ->first('courses.academic_struct_id','courses.academic_group_id');*/
 
             //dd($getAuthStructureByCourse);
-            $param['academic_struct_id'] = $getAuthStructureByCourse->academic_struct_id;
-            $param['academic_group_id'] = $getAuthStructureByCourse->academic_group_id;
+            //$param['academic_struct_id'] = $getAuthStructureByCourse->academic_struct_id;
+            //$param['academic_group_id'] = $getAuthStructureByCourse->academic_group_id;
             $param['role_id'] = $role_id;
             $param['user_id'] = $value;
-            $checkUserRoleOrAssign = RoleModel::checkUserRoleOrAssign($param);
+            //$checkUserRoleOrAssign = RoleModel::checkUserRoleOrAssign($param);
 
             $saveData[] = [
             'examination_id'=>$examination_id,
@@ -1768,6 +1773,7 @@ class ExamSetupController extends Controller
 
       }
       catch(\Throwable  $e){ 
+        //dd($e);
         DB::rollback(); 
 
         Session::flash('error',trans('flash.AddErorr'));
@@ -1779,6 +1785,7 @@ class ExamSetupController extends Controller
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
     $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
+    
     return view(view_admin.'.exam_setup.assign_teacher_exam',$this->data);
   }
 
@@ -1935,7 +1942,6 @@ class ExamSetupController extends Controller
 
 
    	if($request->ajax()) {
-
       $questions = new User;
 
       $questions = $questions->leftJoin('adm_tran_assign_exam_teacher as aet',function($join) use($examination_id){
@@ -1956,7 +1962,7 @@ class ExamSetupController extends Controller
 
       $programs = $questions->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")->get();
 
-
+      //dd($programs);
       
 
 			return DataTables::of($programs)
@@ -3415,7 +3421,6 @@ class ExamSetupController extends Controller
   {
     if($request->isMethod('post')) 
     {
-    
       $validator = Validator::make($request->all(), [
         'assigned_teacher_student' => 'required',
       ]);

@@ -39,6 +39,7 @@ use App\ProgramModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\UniversityProgramModel;
+use App\CommonModel;
 
 
 class AjaxController extends Controller
@@ -1081,8 +1082,7 @@ class AjaxController extends Controller
 
     public function programTearmCourse(Request $request)
     {
-
-         if($request->program_term_id)
+        if($request->program_term_id)
         {
             $program_term = explode('###',$request['program_term_id']);
 
@@ -1102,7 +1102,7 @@ class AjaxController extends Controller
         //$term_id =$request->input('term_id');
         //$program_id =$request->input('program_id');
         $result = Course::programTearmCourse($program_id,$term_id);
-
+        
        
         return response()->json($result);
 
@@ -1120,13 +1120,31 @@ class AjaxController extends Controller
 
     public function sectionTeacher(Request $request)
     {
-
  
         $course_id =$request->input('course_id');
         $section_id =$request->input('section_id');
         $result = SectionModel::sectionTeacher($course_id,$section_id);
         return response()->json($result);
 
+    }
+
+    public function get_teacher_bysection(Request $request)
+    {
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+
+        $course_users = DB::table('adm_trn_course_user as cu')
+        ->join('users','users.id','cu.user_id')
+        ->where('cu.client_id',Auth::user()->client_id)
+        ->where('cu.course_id',$course_id);
+        if($section_id)
+        {
+            $course_users = $course_users->where('cu.section_id',$section_id);
+        }
+        $course_users = $course_users->groupBy('users.id')
+        ->pluck('users.full_name','users.id')->all();
+
+        return $course_users;
     }
 
     public function getCourseByProgramTerm(Request $request)
@@ -1205,23 +1223,35 @@ class AjaxController extends Controller
 
     public function getCourseByProgramTermUser(Request $request)
     {
+
         $program_id = $request['program_id'];
         $term_id = $request['term_id'];
+        //dd($program_id);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         if($program_id || $term_id)
         {
             $course = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
-                                            ->join('users as u','cs.user_id','u.id');
+                    ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                    ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                    ->leftjoin('users as u','cs.user_id','u.id');
+
+            if(!empty($parentChildAccount))
+            {
+            $course = $course->whereIn('up.academic_struct_id',$parentChildAccount);
+            }  
+
             if($program_id) {
                 $course = $course->where('courses.program_id', $program_id);
                 $course = $course->where('courses.term_id', $term_id);
             }
             if($term_id) {
-                $course = $course->where('courses.program_id', $program_id);
+                //$course = $course->where('courses.program_id', $program_id);
+                $course = $course->where('courses.term_id', $term_id);
             }
            
             $course = $course->where('courses.client_id', Auth::User()->client_id)
             ->where('courses.is_active', 'y');
-            if(Auth::User()->type == 't')
+            if(Auth::User()->user_type == 't')
             {
             $course = $course->where('cs.user_id', Auth::User()->id);
             }
@@ -1318,17 +1348,17 @@ class AjaxController extends Controller
     {
         $course_id = $request['id'];
         $course = SectionModel::join('adm_trn_course_user as cs','cs.section_id','adm_mst_section.section_id')
-                                            ->where('cs.course_id', $course_id)
-                                            ->where('cs.client_id', Auth::User()->client_id)
-                                            ->where('adm_mst_section.client_id', Auth::User()->client_id)
-                                            ->where('adm_mst_section.is_active', 'y');
-                                            if( Auth::User()->type == 't')
-                                            {
-                                            $course =  $course->where('cs.user_id', Auth::User()->id);  
-                                            }
+                ->where('cs.course_id', $course_id)
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('adm_mst_section.client_id', Auth::User()->client_id)
+                ->where('adm_mst_section.is_active', 'y');
+                if( Auth::User()->user_type == 't')
+                {
+                $course =  $course->where('cs.user_id', Auth::User()->id);  
+                }
 
                                             
-                                            $course =  $course->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+        $course =  $course->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
         return response()->json($course);
     }
 

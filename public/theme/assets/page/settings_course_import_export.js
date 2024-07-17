@@ -120,20 +120,75 @@ let accountUserImage = document.getElementById('uploadedAvatar');
 	});
 
   $('#import_a_course').on('click', function() {
+
+    $('.course-imp-title').text('Select to course section.');
     $('.terms-title').text('Import from terms');
     $('.course-title').text('Import to course');
     $('.checkbox-content').text('Import');
-
     $('.for-section').text('Import from section');
+    $('#university_program_id_wrapper').css("display", "block");
+    $('.all-content-msg').css("display", "block");
+
+    $("#course_section_id").prop('selectedIndex', '-1');
+    $("#university_program_id").prop('selectedIndex', '-1');
+    $('#terms_id').empty();
+    $('#course_id').empty();
+    $('#section_id').empty();
+
+
   });
 
   $('#export_this_course').on('click', function() {
+
+    $('.course-imp-title').text('Select current course section.');
     $('.terms-title').text('Export from terms');
     $('.course-title').text('Export to course');
     $('.checkbox-content').text('Export');
+    $('.for-section').text('Export to section');
+    $('#university_program_id_wrapper').css("display", "none");
+    $('.all-content-msg').css("display", "none");
 
-    $('.for-section').text('Export from section');
+    $('#course_id').empty();
+    $('#section_id').empty();
+
+    select_course_for_export();
   });
+
+function select_course_for_export()
+{
+      var newurl = $('#export_this_course').data('url');
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: newurl,
+        dataType : "json",
+        success:function(data){
+          // $('.course_id').select2({
+          //   data: data
+          // });
+
+          var select = $('#course_id');
+          select.empty(); // Clear existing options
+
+          select.append('<option value="">Select a Course</option>');
+
+          // Append new options based on data received
+          $.each(data, function(key, value) {
+            select.append('<option value="' + value.id + '">' + value.title + '</option>');
+          });
+
+          // Initialize or update Select2 if used
+          select.select2({
+            // Your Select2 options here
+          });
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+}
 
 // get term
 $(function () {
