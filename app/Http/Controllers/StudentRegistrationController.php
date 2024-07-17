@@ -237,7 +237,7 @@ class StudentRegistrationController extends Controller
     if ($request->post()) {
       try
       {
-
+        //dd($request->input());
         $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
         
         $student_registration_data = $request->input('student_registration_data');
