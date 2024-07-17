@@ -918,9 +918,9 @@ FROM
         `p`.`program_id` = `upc`.`program_id`
     INNER JOIN `adm_trn_term` AS `t`
     ON
-        `t`.`semester_type_id` = `p`.`semester_type_id` AND `t`.`term_id` = 1
+        `t`.`semester_type_id` = `p`.`semester_type_id` AND `t`.`term_id` = $term_id
     WHERE
-         `up`.`client_id` = 2 ".$sub_con."  
+         `up`.`client_id` = ".Auth::user()->client_id ."  ".$sub_con."  
     GROUP BY
         `up`.`university_program_id`,
         `upc`.`program_id`
@@ -930,7 +930,7 @@ ON
     upc.university_program_id = t1.university_program_id AND upc.program_id = t1.program_id
 LEFT JOIN courses AS c
 ON
-    c.mst_courses_id = upc.mst_courses_id AND c.program_id = upc.program_id AND c.term_id = 1
+    c.mst_courses_id = upc.mst_courses_id AND c.program_id = upc.program_id AND c.term_id = ".$term_id."
 GROUP BY
     t1.university_program_id,
     t1.program_id;
