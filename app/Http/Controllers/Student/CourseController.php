@@ -76,6 +76,7 @@ class CourseController extends Controller
     ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
     ->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
         $join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
+          ->where('course_structure_content_sessions.is_active','y')
             ->whereNotNull('course_structure_content_sessions.course_content_id');
     })
     ->leftJoin('adm_tran_course_content as course_contents', 'course_contents.course_content_id', '=', 'course_structure_content_sessions.course_content_id')
