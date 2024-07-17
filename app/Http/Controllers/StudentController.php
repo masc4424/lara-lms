@@ -197,6 +197,12 @@ class StudentController extends Controller
         $this->data['bulk_import'] = false;
       }
 
+      if(permissionCheck(['student_update','student_delete','All Permission'])){
+        $this->data['action_column'] = true;
+      } else{
+        $this->data['action_column'] = false;
+      }
+
       $this->data['route_change_status'] = route('student.change_status');      
       $this->data['is_student'] = true;
       $this->data['required_role'] = false;
