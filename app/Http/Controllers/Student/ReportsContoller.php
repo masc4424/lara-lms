@@ -156,7 +156,7 @@ class ReportsContoller extends Controller
                 JOIN adm_tran_student_examination AS se
                 ON
                     se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
-                JOIN users as u on u.id=rd.student_id and u.user_type = 'y'    
+                JOIN users as u on u.id=rd.student_id and u.user_type = 's'    
                 WHERE
                     rd.examination_id = ".$request->exam_id."
                 GROUP BY
@@ -212,7 +212,7 @@ class ReportsContoller extends Controller
                     JOIN adm_tran_student_examination AS se
                     ON
                         se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
-                    JOIN users as u on u.id=rd.student_id    
+                    JOIN users as u on u.id=rd.student_id and u.user_type = 's'    
                     WHERE
                         rd.examination_id = ".$request->exam_id."
                     GROUP BY
@@ -610,7 +610,7 @@ class ReportsContoller extends Controller
 
 
 
-        JOIN users as u on u.id = rd.student_id
+        JOIN users as u on u.id = rd.student_id and u.user_type = 's' 
 
         GROUP BY rd.student_id
         ) as t1
@@ -695,7 +695,7 @@ class ReportsContoller extends Controller
         ) as chk on chk.examination_configuration_id=ecd.examination_configuration_id and problem_status = 0
 
 
-        JOIN users as u on u.id = rd.student_id
+        JOIN users as u on u.id = rd.student_id and u.user_type = 's' 
         GROUP BY rd.student_id
         ) as t1
         JOIN adm_tran_examination as e on e.examination_id = t1.examination_id
