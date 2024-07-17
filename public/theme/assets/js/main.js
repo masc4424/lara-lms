@@ -501,6 +501,10 @@ if (document.getElementById('layout-menu')) {
     return $(element).val().length > 0;  
   }, "This field is required");
 
+  $.validator.addMethod('youtubeUrl', function(value, element) {
+    return this.optional(element) || /^(https?:\/\/)?(www\.)?(youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})$/.test(value);
+  }, 'Please enter a valid YouTube URL.');
+
   $(document).on('change', 'select#academic_group_id', function() {
     $("#exporttemplate").addClass('disablehref');
     var levelSelector = $('select#academic_struct_id');
