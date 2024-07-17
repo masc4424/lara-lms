@@ -75,7 +75,7 @@ class StudentExaminationController extends Controller
             if(isset($request->exam_status) && !empty($request->exam_status)) {
                 $search_param['exam_status'] = $request->exam_status;
             }        
-            $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param);
+            $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'e');
             
             //dd($student_exams);
 

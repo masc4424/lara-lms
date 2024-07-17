@@ -161,7 +161,7 @@
   @endif  
 
   <!-- Users -->
-  @if(permissionCheck(['staff_list','teacher_list','student_list','role','All Permission']))
+  @if(permissionCheck(['staff_list','teacher_list','student_list','role_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['user-staff','user-teacher','user-student','role'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-users"></i>
