@@ -146,10 +146,18 @@ class DepartmentController extends Controller
 
 
     try{
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
         $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
         if(empty($term)){
           $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
         }
+        $custom_cond = '';
+
+        if($parentChildAccount){
+          $custom_cond = ' AND mc.academic_struct_id IN ('.implode(',', $parentChildAccount).')';
+        }
+
         $sql = 'SELECT
           mc.*
           ,mc.mst_courses_id
@@ -161,7 +169,10 @@ class DepartmentController extends Controller
           LEFT JOIN  adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_id ='.$program_id.'
           LEFT JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id and up.university_program_id ='.$program_id.'
       WHERE
-          upc.mst_courses_id is null AND mc.client_id = '.Auth::user()->client_id.' AND mc.is_deleted != "y"
+          upc.mst_courses_id is null AND mc.client_id = '.Auth::user()->client_id.' AND mc.is_deleted != "y" ' . $custom_cond . ' 
+
+          
+
         GROUP BY
               mc.mst_courses_id';
 
