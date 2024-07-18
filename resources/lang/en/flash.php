@@ -95,7 +95,7 @@ return [
     'NoSection' => "No Section Found, Please Add Section",
 
     'ActiveCourseCannotDelete' => ':title is a Active Course',
-
+    'NoPermissionToDelete' => 'You have no permission to delete this :module',
 
 
 ];
