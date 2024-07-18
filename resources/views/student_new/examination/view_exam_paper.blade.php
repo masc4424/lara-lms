@@ -51,13 +51,25 @@
           <div class="col-md-12">
             <div class="vertical-tabs paper-group">
               <ul class="nav nav-tabs mx-auto" role="tablist">
-                <li class="nav-item">
-                  <a class="nav-link section-indicator" href="javascript:void(0)"><i class="fa fa-tag" aria-hidden="true"></i> {{ __('adminstaticword.Sections') }}</a>
-                </li>
+                @php
+                    $hasGroupName = $examination_question_groups->contains(function ($group) {
+                        return !is_null($group->group_name);
+                    });
+                    $firstActiveSet = false;
+                @endphp
+                @if($hasGroupName)
+                  <li class="nav-item">
+                    <a class="nav-link section-indicator" href="javascript:void(0)"><i class="fa fa-tag" aria-hidden="true"></i> {{ __('adminstaticword.Sections') }}</a>
+                  </li>
+                @endif
                 @foreach($examination_question_groups as $group_key => $examination_question_group)
-                <li class="nav-item">
-                  <a class="nav-link  @if($group_key==0) active @else @endif " data-toggle="tab" href="#subject-group-{{$examination_question_group->examination_configuration_details_id}}" data-subject-group="{{$examination_question_group->examination_configuration_details_id}}" role="tab" aria-controls="{{$examination_question_group->group_name}}">{{$examination_question_group->group_name}}</a>
-                </li>
+                    @if(!is_null($examination_question_group->group_name))
+                    <li class="nav-item">
+                        <a class="nav-link @if(!$firstActiveSet) active @php $firstActiveSet = true; @endphp @endif" data-toggle="tab" href="#subject-group-{{$examination_question_group->examination_configuration_details_id}}" data-subject-group="{{$examination_question_group->examination_configuration_details_id}}" role="tab" aria-controls="{{$examination_question_group->group_name}}">
+                            {{$examination_question_group->group_name}}
+                        </a>
+                    </li>
+                    @endif
                 @endforeach
              {{--   <li class="nav-item">
                   <a class="nav-link" data-toggle="tab" href="#subject-group-9" data-subject-group="9" role="tab" aria-controls="Section 02">{{ __('adminstaticword.Section') }} 02</a>
@@ -109,16 +121,18 @@
                         </div>
                       </div>
                       <div class="exam-question-section">
-                        <div class="card-header bg-white section-name">
-                          <div class="pull-left">
-                            <h5 class="text-uppercase">{{$examination_question_group->group_name}}</h5>
+                        @if(!is_null($examination_question_group->group_name))
+                          <div class="card-header bg-white section-name">
+                            <div class="pull-left">
+                              <h5 class="text-uppercase">{{$examination_question_group->group_name}}</h5>
+                            </div>
+                            <div class="pull-right">
+                            </div>
+                            <div class="pull-right">
+                            </div>
+                            <div class="clearfix"></div>
                           </div>
-                          <div class="pull-right">
-                          </div>
-                          <div class="pull-right">
-                          </div>
-                          <div class="clearfix"></div>
-                        </div>
+                        @endif
                         @foreach($examination_question_group->examination_questions as $key => $question)
                         <div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($key==0) active  first-div @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
 
