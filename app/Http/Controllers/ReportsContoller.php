@@ -2154,7 +2154,7 @@ class ReportsContoller extends Controller
             u.email,
             IF(
                 sa.student_attendence_id,
-                if(sa.attendence_type=1,'p','a'),
+                if(sa.attendence_type,'p','a'),
                 'N_start'
             ) AS status
         FROM
@@ -2173,8 +2173,6 @@ class ReportsContoller extends Controller
             sa.routine_id = r.routine_id AND u.id = sa.student_id
         WHERE
             r.routine_id = ".$routine_id." ".$costom_condition);
-
-
 
     return view(view_admin.'.reports.attendence_course_log', $this->data);
   }

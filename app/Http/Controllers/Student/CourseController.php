@@ -58,7 +58,7 @@ class CourseController extends Controller
 
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
 
-    $courses = DB::table('adm_tran_course_student as course_students')->select(
+    /*$courses = DB::table('adm_tran_course_student as course_students')->select(
 
         'adm_trn_term.term_name','p.name as semester_name','up.name as program_name',
         
@@ -77,9 +77,13 @@ class CourseController extends Controller
     ->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
         $join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
           ->where('course_structure_content_sessions.is_active','y')
+
             ->whereNotNull('course_structure_content_sessions.course_content_id');
     })
-    ->leftJoin('adm_tran_course_content as course_contents', 'course_contents.course_content_id', '=', 'course_structure_content_sessions.course_content_id')
+    ->leftJoin('adm_tran_course_content as course_contents',function($join){
+    $join->on('course_contents.course_content_id', '=', 'course_structure_content_sessions.course_content_id')
+    ->whereNotIn('course_contents.media_type_id',[6,7,8]);
+  })
     ->leftJoin('adm_tran_course_student_performance as course_student_performances', function ($join) use ($userId) {
         $join->on('course_student_performances.course_structure_content_session_id', '=', 'course_structure_content_sessions.course_structure_content_session_id')
             ->where('course_students.user_id', '=', $userId)
@@ -121,6 +125,103 @@ class CourseController extends Controller
     $courses->orderBy('adm_trn_term.is_active', 'DESC');
     $courses->orderBy('p.program_id', 'DESC');
     $courses->orderBy('up.name', 'ASC');
+   
+
+
+
+    $courses = $courses->groupBy('course_students.course_student_id')
+    ->get();*/
+
+
+
+
+
+
+
+
+
+
+
+    $courses = DB::table('adm_tran_course_student as course_students')
+    ->join('users', 'course_students.user_id', '=', 'users.id')
+    ->join('courses', 'course_students.course_id', '=', 'courses.id')
+    ->join('adm_trn_term', 'adm_trn_term.term_id', '=', 'courses.term_id')
+    ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.mst_courses_id')
+    ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+    ->join('adm_tran_program_student as ps', function($join) {
+        $join->on('ps.user_id', '=', 'course_students.user_id')
+             ->on('up.university_program_id', '=', 'ps.university_program_id')
+             ->on('courses.term_id', '=', 'ps.term_id')
+             ->where('ps.user_id', '=', Auth::User()->id);
+    })
+    ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'courses.program_id')
+    ->leftJoin('adm_trn_course_user as cu', function($join) {
+        $join->on('cu.course_id', '=', 'courses.id')
+             ->on('course_students.section_id', '=', 'cu.section_id');
+    })
+    ->leftJoin('users as u', 'cu.user_id', '=', 'u.id')
+    ->leftJoin(DB::raw("
+        (
+            SELECT t1.*, 
+            total_content * 100 as total_marks, 
+            t2.student_id, 
+            t2.get_performance_percentage, 
+            get_performance_percentage * 100 / (total_content * 100) as overal_percentage 
+            FROM (
+                SELECT 
+                    cs.course_id, 
+                    COALESCE(cs.section_id, 0) as section_id, 
+                    COUNT(scs.course_structure_content_session_id) AS total_content 
+                FROM adm_tran_course_structure_content_session as scs 
+                JOIN adm_tran_course_content as cc on cc.course_content_id = scs.course_content_id 
+                JOIN adm_tran_course_structure as cs on cs.course_structure_id = scs.course_structure_id 
+                WHERE scs.is_active = 'y' and cc.media_type_id not in (6, 7, 8) 
+                GROUP BY cs.course_id, cs.section_id
+            ) as t1 
+            JOIN (
+                SELECT 
+                    csp.course_id, 
+                    COALESCE(csp.section_id, 0) as section_id, 
+                    csp.student_id, 
+                    SUM(csp.performance_percentage) AS get_performance_percentage 
+                FROM adm_tran_course_student_performance as csp 
+                JOIN adm_tran_course_structure_content_session as csc on csp.course_structure_content_session_id = csc.course_structure_content_session_id and csc.is_active = 'y' 
+                JOIN adm_tran_course_content as cc on cc.course_content_id = csc.course_content_id and cc.media_type_id not in (6, 7, 8) 
+                WHERE csp.student_id = ".Auth::User()->id."  
+                GROUP BY csp.course_id, csp.section_id
+            ) as t2 on t2.course_id = t1.course_id and (t2.section_id = t1.section_id or t2.section_id = 0)
+        ) as t1
+    "), function($join) {
+        $join->on('t1.student_id', '=', 'course_students.user_id')
+             ->on('t1.course_id', '=', 'course_students.course_id');
+    })
+    ->join(DB::raw("
+        (
+            SELECT 
+                cs.course_id 
+            FROM adm_tran_course_student as cs 
+            JOIN adm_tran_course_structure as stru on cs.course_id = stru.course_id 
+            JOIN adm_tran_course_structure_content_session as scs on scs.course_structure_id = stru.course_structure_id and scs.is_active = 'y' 
+            WHERE cs.user_id = ".Auth::User()->id."  
+            GROUP BY cs.course_id
+        ) as t2
+    "), 't2.course_id', '=', 'courses.id')
+    ->where('courses.is_active', '=', 'y')
+    ->where('course_students.user_id', '=', Auth::User()->id)
+    ->where('courses.client_id', '=', Auth::User()->client_id)
+    ->select(
+        'courses.*',
+        'adm_trn_term.term_name',
+        'p.name as semester_name',
+        'up.name as program_name',
+        DB::raw("GROUP_CONCAT(DISTINCT CONCAT(u.id, '-', u.full_name, '-', IF(u.user_img, u.user_img, 'df.png'))) AS instructors"),
+        't1.total_content as total_content',
+        't1.total_marks as total_percentage',
+        DB::raw("IF(t1.get_performance_percentage, t1.get_performance_percentage / 100, 0) AS contain_read_count"),
+        't1.get_performance_percentage AS total_red_performance',
+        't1.overal_percentage AS total_red_performance_percentage'
+    );
+
     if($request->university_program_id)
     {
       $courses = $courses->where('up.university_program_id',$request->university_program_id);
@@ -139,6 +240,9 @@ class CourseController extends Controller
 
 
     $courses = $courses->groupBy('course_students.course_student_id')
+    ->orderBy('adm_trn_term.is_active', 'DESC')
+    ->orderBy('p.program_id', 'DESC')
+    ->orderBy('up.name', 'ASC')
     ->get();
     
    // dd($request->programs_id);

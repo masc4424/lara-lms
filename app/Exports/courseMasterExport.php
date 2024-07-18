@@ -59,7 +59,6 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         ->where('t1.client_id',$client_id)
         ->where('t1.is_active','y')
         ->get();
-             
         if(!empty($course_template_rs))
         {
             foreach($course_template_rs as $course_template)
@@ -69,8 +68,6 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         }
 
         $award = AwardModel::getAwardList($client_id);
-
-
         if(!empty($award))
         {
             foreach($award as $value)
@@ -79,10 +76,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             }
         }
 
-
-
         $course_type_list = CourseTypeModel::where('client_id',$client_id)->where('is_active','y')->get();
-
         if(!empty($course_type_list))
         {
             foreach($course_type_list as $value)
@@ -90,9 +84,9 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
                $course_type_arr[]=$value->name;
             }
         }
-
+        
         $academic_structure = AcademicStructModel::get_acccount_structure();
-
+        
         if(!empty($academic_structure))
         {
             foreach($academic_structure as $value)
@@ -100,13 +94,6 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
                $academic_structure_arr[]=$value->name;
             }
         }
-
-
-
-
-
-
-        
 
         $selects=[  //selects should have column_name and options
          //   ['columns_name'=>'D','options'=>$academic_struct_arr],

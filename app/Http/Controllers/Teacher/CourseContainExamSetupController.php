@@ -2819,7 +2819,7 @@ class CourseContainExamSetupController extends Controller
                         <div class="dropdown-menu dropdown-menu-end m-0">
                           <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
                           <div class="dropdown-divider"></div>
-                          <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
+                          <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('teacher.course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
                           '.csrf_field().'
                           <button type="submit" class="dropdown-item text-danger">Delete</button>
                           </form>
@@ -3354,7 +3354,6 @@ class CourseContainExamSetupController extends Controller
         }
   }
 
-
   public function removeExamQuestion(Request $request,$examination_question_id)
   {
 
@@ -3364,6 +3363,9 @@ class CourseContainExamSetupController extends Controller
     {
 
       $per_info=ExaminationQuestionModel::find($examination_question_id);
+      $question = DB::table('adm_tran_question')
+                    ->where('question_id', $per_info->question_id)
+                    ->first();
       DB::beginTransaction();
       try {
         $is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
@@ -3371,10 +3373,11 @@ class CourseContainExamSetupController extends Controller
         if($is_delete)
         {
           DB::commit();
+          $success_message = 'You have successfully deleted the question: ' . $question->question_txt;
 
           if($request->ajax())
           {
-            return true;
+            return response()->json(['success_details' => $success_message]);
           }
           else
           {
@@ -3406,6 +3409,58 @@ class CourseContainExamSetupController extends Controller
       return redirect(Route('teacher.course_contain_exam_setup'));
     };
   }
+
+  // public function removeExamQuestion(Request $request,$examination_question_id)
+  // {
+
+
+
+  //   if($request->ajax() || $request->isMethod('post'))
+  //   {
+
+  //     $per_info=ExaminationQuestionModel::find($examination_question_id);
+  //     DB::beginTransaction();
+  //     try {
+  //       $is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
+
+  //       if($is_delete)
+  //       {
+  //         DB::commit();
+
+  //         if($request->ajax())
+  //         {
+  //           return true;
+  //         }
+  //         else
+  //         {
+  //           Session::flash('success',trans('flash.DeletedSuccessfully'));
+  //           return redirect(Route('teacher.course_contain_exam_setup.assignQuestionSelection',$per_info->examination_id));
+
+  //         }
+  //       }
+  //       else
+  //       {
+  //         if($request->ajax())
+  //         {
+  //           return false;
+  //         }
+
+  //         Session::flash('error',trans('flash.DeletedError'));
+  //         return redirect(Route('teacher.course_contain_exam_setup.assignQuestionSelection',$per_info->examination_id));
+  //       }  
+
+  //     }
+  //     catch(\Throwable  $e){ 
+  //       DB::rollback(); 
+  //       return back();
+  //     }
+  //   }
+  //   else
+  //   {
+  //     Session::flash('error',trans('flash.DeletedError'));
+  //     return redirect(Route('teacher.course_contain_exam_setup'));
+  //   };
+  // }
 
   public function assignExamTeacherStudent(Request $request,$examination_id)
   {

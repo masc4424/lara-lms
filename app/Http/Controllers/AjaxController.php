@@ -1346,7 +1346,7 @@ class AjaxController extends Controller
 
     public function getSectionByCourse(Request $request)
     {
-        $course_id = $request['id'];
+        $course_id = !empty($request['id']) ? $request['id'] : $request['course_id'];
         $course = SectionModel::join('adm_trn_course_user as cs','cs.section_id','adm_mst_section.section_id')
                 ->where('cs.course_id', $course_id)
                 ->where('cs.client_id', Auth::User()->client_id)
