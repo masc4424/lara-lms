@@ -328,6 +328,33 @@ class CourseAnnouncementController extends Controller
    * @param Request
    * @return JSON [success]
    */
+  public function change_status_active(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = AnnouncementModel::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Announcements'),'title'=>$data->name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
   public function change_status(Request $request)
   {
     if($request->ajax()) {
