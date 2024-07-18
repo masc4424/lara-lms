@@ -117,6 +117,7 @@
         </a>
       </li>
       @endif
+      {{--
       @if(permissionCheck(['reports_exam_upcoming','exam_running','exam_todays','reports_exam_upcoming','reports_exam_completed','reports_exam_list','reports_exam_list_attence','reports_exam_list_marks','All Permission']))
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -183,6 +184,8 @@
         </ul>
       </li>
       @endif
+
+    !--}}
     </ul>
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isResource('report/course', NULL, 'active open') }}">

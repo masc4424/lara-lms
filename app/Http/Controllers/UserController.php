@@ -182,6 +182,12 @@ class UserController extends Controller
         $this->data['bulk_import'] = false;
       }
       
+      if(permissionCheck(['staff_update','staff_delete','All Permission'])){
+        $this->data['action_column'] = true;
+      } else{
+        $this->data['action_column'] = false;
+      }
+
       $this->data['route_change_status'] = route('user.change_status');
       $this->data['is_student'] = false;
       $this->data['required_role'] = true;
