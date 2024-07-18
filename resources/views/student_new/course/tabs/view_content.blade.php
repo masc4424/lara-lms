@@ -51,7 +51,7 @@
                 <button type="submit" name="processed_examination" class="btn btn-sm me-1 btn-label-primary">{{ __('Reattempt Exam') }}</button>
               </form>
             @else
-              <button type="button" class="btn btn-sm me-1 btn-label-warning">{{ __('Not yet published') }}</button>
+              <button type="button" class="btn btn-sm me-1 btn-label-warning">{{ __('Result Not Yet Published') }}</button>
             @endif
           @else
             <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id]) }}">
