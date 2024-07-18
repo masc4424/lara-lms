@@ -958,7 +958,8 @@ class CourseController extends Controller
                       ->where('cu.user_id',Auth::User()->id)
                       ->where('cs.course_id', $id)
                       ->where('cs.section_id', $sid)
-                      ->select(['course_student_id','email','roll_no'])
+                      ->groupBy('cu.user_id')
+                      ->select(['course_student_id','email','identification_number as roll_no'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
           return DataTables::of($students)
           ->addIndexColumn()

@@ -277,8 +277,10 @@ class CourseContentController extends Controller
                         ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                         ->where('course_structure_content_session_id', '=' ,$course_structure_content_session_id)
                         ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+   
     //Add Performance Data to CourseStudentPerformance Table
     CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
+
     if($get_media_title->code == 'link')
     {
       $this->data['row'] = Course::find($id);
@@ -287,8 +289,113 @@ class CourseContentController extends Controller
       $this->data['title'] = __('adminstaticword.Contents');
       return view(view_student.'.course.form_viewlink', $this->data);
     }
+    
     else if($get_media_title->code == 'quiz' || $get_media_title->code == 'assignment'){
-      return redirect()->route('myexams.preprocessing',['exam',$get_media_title->media_path]);
+      //return redirect()->route('myexams.preprocessing',['exam',$get_media_title->media_path]);
+      $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+      ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+      ->where('course_structure_content_session_id', '=' ,$cid)
+      ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+      $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
+      
+      $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+      ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+      ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+      ->where('adm_tran_course_structure.course_id', '=' ,$id)
+      ->get(
+        [
+          'adm_tran_course_structure_content_session.course_structure_content_session_id',
+          'adm_tran_course_structure_content_session.course_structure_id',
+          'adm_tran_course_content.media_type_id',
+          'adm_tran_course_content.media_title',
+          'adm_mst_media_type.icon'
+        ]);
+      $parent_course_structure_id = $structure->parent_course_structure_id;
+      $structure_hierarchy[] = $structure->course_structure_id;
+      while($parent_course_structure_id>0) {
+        $temp_structure = CourseStructureModel::find($parent_course_structure_id);
+        $parent_course_structure_id = $temp_structure->parent_course_structure_id;
+        $structure_hierarchy[] = $temp_structure->course_structure_id;
+      }
+      $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
+      ->where('course_id', '=' ,$id)
+      ->get(
+        [
+          'adm_tran_course_structure.course_structure_id',
+          'adm_tran_course_structure.course_template_id',
+          'adm_tran_course_template.parent_course_template_id',
+          'adm_tran_course_structure.course_id',
+          'adm_tran_course_structure.parent_course_structure_id',
+          'adm_tran_course_structure.title',
+          'adm_tran_course_structure.is_active',
+          'adm_tran_course_template.is_leaf_node',
+        ]
+      );
+      $html = '<div class="card accordion-item border">
+                    <h2 class="accordion-header d-flex align-items-center">
+                        <i class="ti ti-grip-vertical ti-sm ms-3"></i>
+                        <a class="accordion-button px-2 collapsed text-primary" href="' . $get_media_title->media_path . '">
+                            <i class="ti ti-' . ($get_media_title->code == 'quiz' ? 'quiz' : 'assignment') . ' ti-sm me-1"></i>
+                            ' . $get_media_title->media_title . '
+                        </a>';
+
+        // Add buttons for quiz or assignment
+        $exam_status = getexaminationStateForStudent($get_media_title->media_content);
+        if ($exam_status->exam_scheduled_status == 'yet_to_start') {
+            $html .= '<div class="text-md-end w-100 pb-1">
+                        <form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id]) . '")">
+                            ' . csrf_field() . '
+                            <button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button>
+                        </form>
+                    </div>';
+        } elseif ($exam_status->exam_scheduled_status == 'resume_exam') {
+            $html .= '<div class="text-md-end w-100 pb-1">
+                        <form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.resume_exam", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id]) . '")">
+                            ' . csrf_field() . '
+                            <button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Resume Exam</button>
+                        </form>
+                    </div>';
+        } elseif ($exam_status->exam_scheduled_status == 'expired') {
+            $html .= '<div class="text-md-end w-100 pb-1">
+                        <button type="button" name="processed_examination" class="btn-sm me-1 btn btn-label-danger">Expired</button>
+                    </div>';
+        } elseif ($exam_status->exam_scheduled_status == 'upcoming') {
+            $html .= '<div class="text-md-end w-100 pb-1">
+                        <button type="button" name="processed_examination" class="btn-sm me-1 btn btn-label-info">Upcoming</button>
+                    </div>';
+        } elseif ($exam_status->exam_scheduled_status == 'completed') {
+            if ($exam_status->result_publish_type == 'i' || $exam_status->result_process_status == 'c') {
+                if ($exam_status->exam_review_by_student == 'y') {
+                    $html .= '<div class="text-md-end w-100 pb-1">
+                                <a href="' . route("myexams.view_exam_paper", $exam_status->assign_exam_student_id) . '" class="btn btn-sm me-1 btn-label-success" title="View Solution">
+                                    <i class="fa fa-id-card-o"></i> View Exam Paper
+                                </a>
+                            </div>';
+                }
+                $html .= '<div class="text-md-end w-100 pb-1">
+                            <a href="' . route("myexams.result", $exam_status->assign_exam_student_id) . '" class="btn btn-sm me-1 btn-label-success" title="Show Result">
+                                <i class="fa fa-id-card-o"></i> Show Result
+                            </a>
+                            <form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.reattempt_exam", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id]) . '")">
+                                ' . csrf_field() . '
+                                <button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Reattempt Exam</button>
+                            </form>
+                        </div>';
+            } else {
+                $html .= '<div class="text-md-end w-100 pb-1">
+                            <button type="button" class="btn btn-sm me-1 btn-label-warning">Not yet published</button>
+                        </div>';
+            }
+        } else {
+            $html .= '<div class="text-md-end w-100 pb-1">
+                        <form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id]) . '")">
+                            ' . csrf_field() . '
+                            <button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Start Exam</button>
+                        </form>
+                    </div>';
+        }
+
+        $html .= '</h2></div>'; // Close accordion-item and h2 tags
     }
     else
     {

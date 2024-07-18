@@ -63,7 +63,7 @@ class Course extends Model
         {
           $result = $result->whereIn('up.academic_struct_id',$parentChildAccount);
         }
-        $result = $result->groupBy('courses.id')->get();
+        $result = $result->groupBy('courses.id')->select('courses.*')->get();
 
         return $result;
 

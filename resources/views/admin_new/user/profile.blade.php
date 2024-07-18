@@ -99,17 +99,20 @@
               </div>
             </div>
           </div>
-        <div class="card-datatable table-responsive">
-          <table class="datatables-ajax-a table">
-            <thead>
-              <tr>
-                <th>{{ __('adminstaticword.Account') }}</th>
-                <th>{{ __('adminstaticword.Role') }}</th>
-                <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-              </tr>
-            </thead>
-          </table>
-        </div>
+          <div class="card-datatable table-responsive">
+            <table class="datatables-ajax-a table">
+              <thead>
+                <tr>
+                  <th>{{ __('adminstaticword.Account') }}</th>
+                  <th>{{ __('adminstaticword.Role') }}</th>
+                  @if (!$is_student)
+                    <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                  @endif
+                </tr>
+              </thead>
+            </table>
+          </div>
+
       </div>
     </div>
     @endif
