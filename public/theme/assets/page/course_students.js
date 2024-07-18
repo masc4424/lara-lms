@@ -285,7 +285,7 @@ $(document).ready(function() {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_student_id[]" value="' + data + '">';
           },
           checkboxes: {
-            selectRow: true,
+            selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
