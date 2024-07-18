@@ -84,7 +84,7 @@
                   <div class="d-flex  gap-2 mb-3">
                 
                     <div class="col-md-2">
-                      <select id="course_id" name="course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}">
+                      <select id="course_id" name="course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="section_id">
                         <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
                         @foreach($course_list as $key=>$value)
 
@@ -98,14 +98,6 @@
                     </div>
                     <div class="col-md-2">
                       <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}">
-                        <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}</option>
-
-                        @foreach($section_list as $key=>$value)
-
-                          <option value="{{$value->section_id}}">{{$value->name}}</option>
-
-
-                        @endforeach
                        
                       </select>
                     </div>
