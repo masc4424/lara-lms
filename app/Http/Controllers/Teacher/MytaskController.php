@@ -74,7 +74,7 @@ class MytaskController extends Controller
       JOIN adm_tran_assign_exam_teacher AS et
       ON
           et.examination_id = adm_tran_examination.examination_id 
-          -- AND et.teacher_id = ".Auth::User()->id."
+           AND et.teacher_id = ".Auth::User()->id."
       JOIN(SELECT
               tc_al.examination_id,
               GROUP_CONCAT(

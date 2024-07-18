@@ -234,7 +234,7 @@ use Carbon\Carbon;
     @endif
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
-    <a href="{{ route('myexams.show') }}" class="float-end link-info">View all</a>
+    <a href="{{ route('student.mytask.index') }}" class="float-end link-info">View all</a>
     @endif
   </h5>
 
@@ -245,13 +245,55 @@ use Carbon\Carbon;
     <div class="card mt-2">   <!--text-center -->
       <div class="card-body">
         <h5 class="card-title">{{$value->name}}</h5>
-        <h6 class="card-subtitle text-muted mb-2">{{$value->title}}</h6>
+        <h6 class="card-subtitle text-muted mb-3">{{$value->title}}</h6>
         @if($value->start_time)
-          <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>
+
+          @php
+            $start_time = new DateTime($value->start_time);
+
+            // Current time
+            $currentTime = new DateTime();
+
+            // Check if the target time is in the past
+            if ($start_time < $currentTime) {
+                $message = "Task already started.";
+            } 
+            else
+            {
+              // Calculate the remaining time
+              $diff = $currentTime->diff($start_time);
+
+              // Calculate total remaining minutes
+              $totalRemainingMinutes = $diff->h * 60 + $diff->i;
+
+              // Convert total remaining minutes to hours and minutes
+              $hours = floor($totalRemainingMinutes / 60);
+              $minutes = $totalRemainingMinutes % 60;
+
+              // Format the remaining time message
+              $message = "Task starts in: ";
+              if ($hours > 0) {
+                  $message .= "$hours hours and ";
+              }
+              $message .= "$minutes minutes";
+            }
+            @endphp
+
+            
+
+              <p>Due Date : {{date('d-m-Y',strtotime($value->start_time))}} / 
+
+                {{$message}}
+
+              </p>
+
+
+
+       {{--   <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>  !--}}
         @else
           <p>Due Date : </p>
         @endif
-        <a class="pull-right mt-2" href="javascript:void(0);" style="float: right;">{{ __('adminstaticword.Check') }} </a>
+     {{--   <a class="pull-right mt-2" href="javascript:void(0);" style="float: right;">{{ __('adminstaticword.Check') }} </a>  !--}}
       </div>
     </div>
     @endforeach
