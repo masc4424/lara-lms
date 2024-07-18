@@ -1651,7 +1651,17 @@ class AjaxController extends Controller
         
     }
 
-    
+    public function getCoursesByProgram(Request $request)
+    {
+        $program_id = $request->input('Program_id');
+
+        $courses = DB::table('courses')
+            ->join('adm_mst_program as amp', 'amp.program_id', '=', 'courses.program_id')
+            ->where('amp.program_id', $program_id);
+        $courses = $courses->pluck('courses.title');
+
+        return response()->json($courses);
+    }
 } 
 
  

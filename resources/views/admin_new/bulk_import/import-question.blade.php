@@ -32,7 +32,7 @@
           <div class="col-md-6 mb-2">
              <label class="form-label" for="formValidationName"> Semester <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="Program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" required>
+              <select id="Program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" data-next-id="course_id" data-next-url="{{route('ajax.getCoursesByProgram')}}" data-next-value="course_id" required >
                 <option value="">{{ __('adminstaticword.Examination') }}</option>
                 @foreach($program_list as $row)
                   <option value="{{$row->program_id}}" >{{$row->name}}</option>
@@ -69,10 +69,6 @@
             <label class="form-label" for="formValidationName"> Course <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}"  required>
-                <option value="">{{ __('adminstaticword.Course') }}</option>
-                @foreach($course_list as $row)
-                  <option value="{{$row->id}}" >{{$row->title}}</option>
-                @endforeach
               </select>
             </div>
           </div>
