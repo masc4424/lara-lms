@@ -138,12 +138,7 @@ class BulkImportContoller extends Controller
     {
       $this->data['required_role'] = true;
       //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
-      $this->data['programs'] = UniversityProgramModel::where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
-        ->where('adm_mst_university_program.is_active','y')
-        ->select('adm_mst_university_program.*')
-        ->groupBy('adm_mst_university_program.university_program_id')
-        ->orderBy("adm_mst_university_program.name")
-        ->get();
+      $this->data['programs'] = UniversityProgramModel::getClientProgram();   
 
 
       $formHtml = view(view_admin.'.bulk_import.import-form-student', $this->data)->render();
