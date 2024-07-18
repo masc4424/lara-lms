@@ -1,4 +1,6 @@
 @extends(view_student.'/layouts.master_exam_result')
+@section('parent_title', __('adminstaticword.Examination'))
+@section('parent_url', route('myexams.show'))
 @section('title', __('adminstaticword.ExaminationResult'))
 @section('body')
 
@@ -56,7 +58,7 @@
 
                 @if($exam_per_info->exam_review_by_student== 'y')
 
-                <a id="view-exam-paper" href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open">
+                <a id="view-exam-paper" href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open" target="_blank">
                 {{ __('adminstaticword.View') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }}
                 </a>
                 @endif
