@@ -35,6 +35,7 @@ class UniversityProgramModel extends Model
     public Static function getClientProgram($parentChildAccount=NULL)
     {
         $client_id = Auth::User()->client_id;
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $result = UniversityProgramModel::where('client_id',$client_id)->where('is_active','y');
         if(!empty($parentChildAccount))
         {

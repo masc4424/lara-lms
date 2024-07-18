@@ -931,6 +931,8 @@ class ReportsContoller extends Controller
 
 
 
+
+
         $sql_overall = DB::select('
         SELECT
         t1.title
@@ -965,9 +967,10 @@ class ReportsContoller extends Controller
 
         ');
 
+
         $this->data['sql_overall'] = $sql_overall[0];
 
-        if($sql_overall[0]->absent == 0)
+        if($sql_overall[0]->prasent == 0)
         {
             return back();
         }
