@@ -52,6 +52,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	Route::any('/get_all_course_teacher','CourseController@get_all_course_teacher')->name('teacher.get_all_course_teacher');
 
+
+	//Route::prefix('mytask')->group(function (){
+		Route::get('/mytask','MytaskController@index')->name('teacher.mytask.index');
+	//});
+
+
 	/* Course Management */
 	Route::prefix('course-mgt')->group(function (){
 		Route::any('/','CourseController@index')->name('teacher.course.index');
@@ -355,6 +361,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/bulkEdit_holiday/{id}', 'BulkImportContoller@bulkEdit_holiday')->name('teacher.bulkimport.bulkEdit_holiday');
 
 	});
+
+
 });
 
     Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
