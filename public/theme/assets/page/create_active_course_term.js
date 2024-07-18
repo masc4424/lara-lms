@@ -28,7 +28,7 @@ $('.content-checkbox').on('change', function() {
     var accordionBody = $(this).closest('.accordion-item').find('.accordion-body');
 
     // Check or uncheck all checkboxes within the accordion body
-    accordionBody.find('input[type="checkbox"]').prop('checked', isChecked);
+    accordionBody.find('input[type="checkbox"]:not(:disabled)').prop('checked', isChecked);
 });
 
 // Function to handle the change of checkboxes within the accordion body

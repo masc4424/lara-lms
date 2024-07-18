@@ -227,7 +227,7 @@
 
               
                 <label class="form-label" for="location">{{ __('adminstaticword.Location') }}</label>
-                <select id="location" name="location" class="form-select select2"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                <select id="location" name="location" class="form-select select2"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($venues as $val)
                   <option value="{{ $val->venue_id }}">{{ $val->name }}</option>

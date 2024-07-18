@@ -89,6 +89,8 @@ class VenueController extends Controller
           'phone' => 'required|regex:/^[0-9]{10}$/',
           'email' => 'required|email',
           'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
+          'camera_id' => 'nullable',
+          'rfid_id' => 'nullable',
         ];
         $validator = Validator::make($request->all(),$data, [
           'pin.required' => 'The pin code is required.',
