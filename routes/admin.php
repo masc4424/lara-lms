@@ -1400,6 +1400,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/list2','FaqController@faq_list2')->name('faq.list2');
             Route::any('/list3','FaqController@faq_list3')->name('faq.list3');
         });
+
+        Route::any('/test-email','UserController@testMail')->name('user.test_mail');
         
 
         require_once('admin_main.php');
