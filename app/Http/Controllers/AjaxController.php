@@ -1550,9 +1550,23 @@ class AjaxController extends Controller
     }
 
     public function getSectionListByCourse(Request $request){
+
+
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
         $course_id = $request['course_id'];
         $section = DB::table('adm_trn_course_user as cu');
-        $section = $section->join('adm_mst_section','cu.section_id','adm_mst_section.section_id');
+        $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
+            $join->on('cu.section_id','adm_mst_section.section_id');
+            if(!empty($parentChildAccount))
+            {
+                $join->where(function($con) use($parentChildAccount){
+                    $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
+                    ->orWhereNull('adm_mst_section.academic_struct_id');
+                });
+            }  
+        });
+
         $section = $section->where('cu.course_id', $course_id);
         $section = $section->groupBy('adm_mst_section.section_id');
         $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
@@ -1661,6 +1675,32 @@ class AjaxController extends Controller
         $courses = $courses->pluck('courses.title');
 
         return response()->json($courses);
+    }
+
+    public function getTeacherByCourse(Request $request)
+    {
+        $course = $request->input('course');
+    
+        // Check if user_type is 's'
+        if (Auth::user()->user_type == 's') {
+            $userId = Auth::user()->is_student_view == 'y' ? Auth::user()->student_view_id : Auth::user()->id;
+            $clientId = Auth::user()->client_id;
+    
+            // Query to get the teacher's full names
+            $teachers = DB::table('adm_tran_course_student as acs')
+                ->join('adm_trn_course_user as acu', function($join) {
+                    $join->on('acs.course_id', '=', 'acu.course_id')
+                         ->on('acs.section_id', '=', 'acu.section_id');
+                })
+                ->join('users as u', 'acu.user_id', '=', 'u.id')
+                ->where('acs.user_id', $userId)
+                ->where('acs.course_id', $course)
+                ->where('acu.client_id', $clientId);
+            $teachers = $teachers->pluck('u.full_name', 'u.id');
+    
+        }
+    
+        return response()->json($teachers);
     }
 } 
 

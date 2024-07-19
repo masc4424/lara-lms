@@ -14,6 +14,7 @@ use App\RoleModel;
 use App\AcademicStructModel;
 use DB;
 use Auth;
+use App\CommonModel;
 
 class ProgramExport implements FromCollection,WithHeadings,WithEvents
 {
@@ -83,8 +84,15 @@ class ProgramExport implements FromCollection,WithHeadings,WithEvents
 
 
         /*get Department*/
+        $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
-         $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+         $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']); 
+         if(!empty($childAccount))
+        {
+          $department = $department->whereIn('academic_struct_id',$childAccount);
+        }        
+        $department = $department->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+        
          $department_array = array();
          if(!empty($department))
          {

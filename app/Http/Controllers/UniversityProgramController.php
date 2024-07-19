@@ -64,19 +64,19 @@ class UniversityProgramController extends Controller
         ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
         ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
                                 ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
-                                if(!empty($parentChildAccount))
-                                {
-                                  $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
-                                }
-                                if($request->name)
-                                {
-                                  $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
-                                }
-                                if($request->status!='')
-                                {
-                                  $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
-                                }
-                                $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration']);
+          if(!empty($parentChildAccount))
+          {
+            $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+          }
+          if($request->name)
+          {
+            $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
+          }
+          if($request->status!='')
+          {
+            $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
+          }
+          $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration']);
 
                   //dd($programs->get());
         return DataTables::of($programs)
