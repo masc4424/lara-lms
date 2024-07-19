@@ -145,7 +145,7 @@
 
 @section('scripts')
 <script>
-   // initCkeditor('answer');
+    initCkeditor('answer');
 </script>
 <script type="text/javascript">
 $(document).ready(function() {
