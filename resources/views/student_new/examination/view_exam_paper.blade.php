@@ -158,25 +158,32 @@
         </div>
         <div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
           <div class="row">
-         {{--   <div class="col-md-2 col-sm-6 col-xs-6 text-md-left">
+            <div class="col-md-2 col-sm-12 text-md-left">
               <button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="prev"><i class="fa fa-chevron-left mr-2"></i> {{ __('frontstaticword.Previous') }}</button>
-            </div> !--}}
-          <div class="col-md-5 col-sm-12 text-md-center">
-
-            {{-- <a target="_blank" href="{{ route('myexams.print_view_exam_paper') }}" type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1">{{ __('frontstaticword.Print') }} {{ __('frontstaticword.View') }}</a> !--}}
-
-
-           {{--       <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>
-              <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button>!--}}
-            </div>  
-         {{--   <div class="col-md-5 col-sm-6 col-xs-6 text-md-right">
+            </div>
+            <div class="col-md-5 col-sm-12 text-md-center">
+              <!-- <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>
+              <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button> -->
+            </div>
+            <div class="col-md-2 col-sm-12 text-md-right">
               <button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="next">{{ __('frontstaticword.Next') }} <i class="fa fa-chevron-right ml-2"></i></button>
-            </div> !--}}
-          {{--  <div class="col-md-3 text-md-right ">
-              <button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" id="instruction"><i class="fa fa-info-circle"></i></button>
-             
-              <button type="button" class="btn btn-primary btn-save-finish btn-question-action mb-2" id="save_finish"><i class="fa fa-check-circle-o mr-1"></i> {{ __('frontstaticword.SubmitExam') }}</button>
-            </div> !--}}
+            </div>
+            <div class="col-md-3 col-sm-12">
+              <div class="row">
+                <div class="col-md-2">
+                  <!-- <button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2" id="instruction"><i class="fa fa-info-circle"></i></button> -->
+                </div>
+                <div class="col-md-5 px-2">
+                    <a href="{{ $exam_session['route_exam'] }}" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" id="leave_exam">
+                        <i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}
+                    </a>
+                </div>
+
+                <div class="col-md-5 px-2">
+                  <!-- <button type="button" class="btn btn-primary btn-block btn-save-finish btn-question-action-2 mb-2" id="save_finish"><i class="fa fa-check-circle-o mr-1"></i> {{ __('frontstaticword.SubmitExam') }}</button> -->
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
