@@ -48,6 +48,10 @@
               {{--<a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open-setting" data-action="{{route('client_setting.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>{{$header->name}}
               </a>--}}
+            @elseif($header->code == 'master_setup_faq')
+              <a href="{{route('faq.create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                <i class="ti ti-plus me-1"></i>{{$header->name}}
+              </a>
             @else
               <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>{{$header->name}}
@@ -64,6 +68,21 @@
                 <tr>
                   <th>{{ __('adminstaticword.prop_key') }}</th>
                   <th>{{ __('adminstaticword.prop_val') }}</th>
+                  <th>{{ __('adminstaticword.Status') }}</th>
+                  <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
+        @elseif($header->code == 'master_setup_faq')
+          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
+            <table class="datatables-{{$header->code}} table">
+              <thead>
+                <tr>
+                  <th>{{ __('adminstaticword.Question') }}</th>
+                  <th>{{ __('adminstaticword.Category') }}</th>
+                  <th>{{ __('adminstaticword.Persona') }}</th>
+                  <th>{{ __('adminstaticword.Platform') }}</th>
                   <th>{{ __('adminstaticword.Status') }}</th>
                   <th class="text-center">{{ __('adminstaticword.Action') }}</th>
                 </tr>
@@ -96,4 +115,5 @@
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/master_setup.js?v=".time())}}'></script>
+{{--<script src='{{asset(theme."assets/page/master_setup_faq_list.js?v=".time())}}'></script>!--}}
 @endsection
