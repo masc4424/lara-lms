@@ -324,9 +324,16 @@ class TeacherController extends Controller
 
   public function assessmentStore(Request $request,$assign_exam_teacher_student_id)
   {
+    $teacherStudentObj2 = new AssignExamTeacherStudentModel();
+    $examinationData = $teacherStudentObj2->join('adm_tran_examination as e', 'e.examination_id', 'adm_tran_assign_exam_teacher_student.examination_id')
+        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'e.exam_configuration_id')
+        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
+        ->select(db::raw('sum(ecd.total_marks) as ecd_total_marks'), db::raw('sum(ecd.max_attempt_question) as ecd_max_attempt_question'), 'e.examination_id')
+        ->where('adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id', $assign_exam_teacher_student_id)
+        ->first();
 
-    
-
+        $examination_id = $examinationData->examination_id;
+        
     $validator = Validator::make($request->all(), [
     'action_type' => 'required',
     'weightage.*'=>'required',
@@ -347,7 +354,6 @@ class TeacherController extends Controller
       ->select(db::raw('sum(ecd.total_marks) as ecd_total_marks'),db::raw('sum(ecd.max_attempt_question) as ecd_max_attempt_question'))
       ->where('adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id',$assign_exam_teacher_student_id)
       ->get()[0]->ecd_max_attempt_question;
-
      
      if(count(array_filter($scored_array)) > $ecd_max_attempt_question)
      {
@@ -375,8 +381,7 @@ class TeacherController extends Controller
       else
       {
       
-        return redirect()
-        ->back()
+        return redirect(Route('teacher.examination.student_summary',$examination_id))
         ->withErrors($validator)
         ->withInput();
       }
@@ -435,14 +440,14 @@ class TeacherController extends Controller
           else
           {
             Session::flash('success',trans('flash.MarkedSuccessfully',['title'=> 'Answer Paper']));
-            return redirect(Route('teacher.assessment',$assign_exam_teacher_student_id));
+            return redirect(Route('teacher.examination.student_summary',$examination_id));
           }
          
         }
         else
         {
           Session::flash('delete',trans('flash.AddErorr'));
-          return redirect(Route('teacher.assessment',$assign_exam_teacher_student_id));
+          return redirect(Route('teacher.examination.student_summary',$examination_id));
         }
 
       } 
