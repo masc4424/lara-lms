@@ -50,7 +50,7 @@
             <div class="col-md-3 mb-4">
               <select id="is_elective_course" name="is_elective_course" class="form-select select2" data-allow-clear="true" data-placeholder="Course Type">
                 <option value="">Course Type</option>
-                <option value="n">Major</option>
+                <option value="n">Core</option>
                 <option value="y">Elective</option>
               </select>
             </div>
