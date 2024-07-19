@@ -223,7 +223,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('my-security','UserController@my_security')->name('user.my_security');
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
-      
+        Route::any('user-pending-request','UserController@pending_request')->name('user.user-pending-request');
 
         Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');
