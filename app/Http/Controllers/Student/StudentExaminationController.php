@@ -736,7 +736,11 @@ class StudentExaminationController extends Controller
 
                 );
 
-                //dd($total_marks);
+
+                if(empty($total_marks))
+                {
+                    return back();
+                }
 
                 $this->data['total_marks'] =$total_marks= $total_marks[0]->total_marks;
 
