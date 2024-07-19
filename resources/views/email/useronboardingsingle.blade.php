@@ -10,22 +10,26 @@
               <tr>
                 <td class="column column-1" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; padding-bottom: 25px; padding-top: 5px; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;" width="100%">
                   <table border="0" cellpadding="0" cellspacing="0" class="paragraph_block block-1" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;" width="100%">
-                    <tr>
-                      <td class="pad" style="padding-bottom:5px;padding-left:10px;padding-right:10px;padding-top:10px;">
-                        <div style="color:#B1AED1;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:20px;line-height:120%;text-align:center;mso-line-height-alt:24px;">
-                          <p style="margin: 0; word-break: break-word;">Welcome to Arivoo LMS </p>
-                        </div>
-                      </td>
-                    </tr>
+                    <tbody>
+                      <tr>
+                        <td class="pad" style="padding-bottom:5px;padding-left:10px;padding-right:10px;padding-top:10px;">
+                          <div style="color:#B1AED1;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:20px;line-height:120%;text-align:center;mso-line-height-alt:24px;">
+                            <p style="margin: 0; word-break: break-word;">Welcome to Arivoo LMS&nbsp;</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
                   </table>
                   <table border="0" cellpadding="0" cellspacing="0" class="paragraph_block block-2" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;" width="100%">
-                    <tr>
-                      <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
-                        <div style="color:#454562;font-family:'Roboto',Tahoma,Verdana,Segoe,sans-serif;font-size:34px;line-height:120%;text-align:center;mso-line-height-alt:40.8px;">
-                          <p style="margin: 0; word-break: break-word;">Dear [User first name],</p>
-                        </div>
-                      </td>
-                    </tr>
+                    <tbody>
+                      <tr>
+                        <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
+                          <div style="color:#454562;font-family:'Roboto',Tahoma,Verdana,Segoe,sans-serif;font-size:34px;line-height:120%;text-align:center;mso-line-height-alt:40.8px;">
+                            <p style="margin: 0; word-break: break-word;">Dear {{$user['fname']}},</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
                   </table>
                 </td>
               </tr>
@@ -101,7 +105,7 @@
                       <td class="pad" style="padding-bottom:5px;padding-left:10px;padding-right:15px;padding-top:5px;width:100%;">
                         <div align="center" class="alignment" style="line-height:10px">
                           <div style="max-width: 300px;">
-                            <img alt="Image" height="auto" src="images/webinar_bg.jpg" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="300" />
+                            <img alt="Image" height="auto" src="{{ url('/images/mail/webinar_bg.jpg') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="300" />
                           </div>
                         </div>
                       </td>

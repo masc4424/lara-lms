@@ -8,7 +8,6 @@
   {{-- Subcopy --}}
   @slot('subcopy')
     @component('mail::subcopy')
-      
     @endcomponent
   @endslot
 
