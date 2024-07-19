@@ -105,7 +105,7 @@ class FaqController extends Controller
                          'client_id' => Auth::User()->client_id,
                          'created_by' => Auth::User()->id
                     );
-
+                    
                     $data->update($input);
                    // $data->save();
                     DB::commit();
@@ -148,6 +148,12 @@ class FaqController extends Controller
           //$this->data['parent_title'] = __('adminstaticword.Staff');
           $this->data['route_list'] = route('user.index');
           return view(view_admin.'.faq.faq_list',$this->data);
+     }
+
+
+     public function update_history(Request $request)
+     {
+        dd($request);
      }
      public function faq_list1()
      {
@@ -231,7 +237,7 @@ class FaqController extends Controller
                                          <div class="accordion-header align-items-center d-flex justify-content-between">
                                            <div class="d-flex">'.$question.'</div>
                                            <div class="d-flex"> 
-                                             <a class="list-details" data-faqid="'.$faq_id.'" data-url="'.route('faq.details', $faq_id).'"><i class="ti ti-chevron-right me-1"></i></a> 
+                                             <a class="list-details" data-faqid="'.$faq_id.'" data-url="'.route('faq.update_history', $faq_id).'"><i class="ti ti-chevron-right me-1"></i></a> 
                                            </div>
                                          </div>
                                        </div>

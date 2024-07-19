@@ -5,6 +5,7 @@ namespace App;
 use Auth;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Spatie\Permission\Traits\HasRoles;
 use Laravel\Passport\HasApiTokens;
@@ -12,6 +13,8 @@ use Illuminate\Support\Str;
 use Modules\Wallet\Models\Wallet;
 use Modules\Wallet\Models\Affiliate;
 use Spatie\Translatable\HasTranslations;
+use App\Mail\WelcomeUser;
+use App\Setting;
 
 
 
@@ -244,6 +247,19 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $result = User::join('roles','roles.name','users.client_id')->where('roles.name',$client_id)->select('users.*')->first();
         return $result;
+    }
+
+    public static function sendSingleOnboardEmail($mail_data)
+    {
+      $setting = Setting::first();
+      if($setting->w_email_enable == 5){
+        try{
+            Mail::to($mail_data['email'])->send(new WelcomeUser($mail_data));
+        }
+        catch(\Swift_TransportException $e){
+
+        }
+      }
     }
 
 

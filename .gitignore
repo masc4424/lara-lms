@@ -12,3 +12,4 @@ public/theme/assets/vendor/libs/ckeditor/
 .github/workflows/main.yml
 public/ckeditor
 resources/lang/en
+/var/www/html/arivoo-dev/public/images/logo/*
