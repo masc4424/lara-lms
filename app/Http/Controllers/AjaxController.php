@@ -1651,7 +1651,43 @@ class AjaxController extends Controller
         
     }
 
+    public function getCoursesByProgram(Request $request)
+    {
+        $program_id = $request->input('Program_id');
+
+        $courses = DB::table('courses')
+            ->join('adm_mst_program as amp', 'amp.program_id', '=', 'courses.program_id')
+            ->where('amp.program_id', $program_id);
+        $courses = $courses->pluck('courses.title');
+
+        return response()->json($courses);
+    }
+
+    public function getTeacherByCourse(Request $request)
+    {
+        $course = $request->input('course');
     
+        // Check if user_type is 's'
+        if (Auth::user()->user_type == 's') {
+            $userId = Auth::user()->is_student_view == 'y' ? Auth::user()->student_view_id : Auth::user()->id;
+            $clientId = Auth::user()->client_id;
+    
+            // Query to get the teacher's full names
+            $teachers = DB::table('adm_tran_course_student as acs')
+                ->join('adm_trn_course_user as acu', function($join) {
+                    $join->on('acs.course_id', '=', 'acu.course_id')
+                         ->on('acs.section_id', '=', 'acu.section_id');
+                })
+                ->join('users as u', 'acu.user_id', '=', 'u.id')
+                ->where('acs.user_id', $userId)
+                ->where('acs.course_id', $course)
+                ->where('acu.client_id', $clientId);
+            $teachers = $teachers->pluck('u.full_name', 'u.id');
+    
+        }
+    
+        return response()->json($teachers);
+    }
 } 
 
  
