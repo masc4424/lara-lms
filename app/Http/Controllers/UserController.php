@@ -291,6 +291,7 @@ class UserController extends Controller
           $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
           $academic_stc_user_role->save();
           DB::select('call parent_to_child_account_structure('.$insertId.')');
+          User::sendSingleOnboardEmail($mail_data);
           $setting = Setting::first();
           if($setting->w_email_enable == 1){
             try{

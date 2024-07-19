@@ -334,7 +334,12 @@ class StudentController extends Controller
             $academic_stc_user_role->save();
 
             DB::select('call parent_to_child_account_structure('.$insertId.')');
-        
+            $mail_data = [
+              'fname' => $insertData['fname'],
+              'email' => $insertData['email'],
+              'password' => $password
+            ];
+            User::sendSingleOnboardEmail($mail_data);
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
             return redirect()->route('student.index');

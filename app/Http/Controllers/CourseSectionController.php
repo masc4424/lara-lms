@@ -22,6 +22,7 @@ use App\User;
 use App\Course;
 use App\SectionModel;
 use App\CourseUser;
+use App\CommonModel;
 
 
 class CourseSectionController extends Controller
@@ -29,6 +30,8 @@ class CourseSectionController extends Controller
   
   public function section(Request $request, $id)
   {
+
+
 
     if($request->isMethod('post')) {
       $rule  =  array(
@@ -143,6 +146,10 @@ class CourseSectionController extends Controller
         }
       }
     } else {
+
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+
       $this->data['row'] = Course::find($id);
       if(Auth::User()->client_id == 29)
       {
@@ -152,10 +159,38 @@ class CourseSectionController extends Controller
       {
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       }
+
+     
+
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      } 
+
+
+
+      $section_list = $section_list->get();
       
-      $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['sections'] = $section_list;
 
       $this->data['course_users'] = DB::table('adm_trn_course_user as cu')
+
+        ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+        $join->on('cu.section_id','sec.section_id');
+        if(!empty($parentChildAccount))
+        {
+          $join->where(function($con) use($parentChildAccount){
+          $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+          ->orWhereNull('sec.academic_struct_id');
+          });
+        }  
+        })
+
         ->leftJoin('users','users.id','cu.user_id')
         ->where('cu.client_id',Auth::user()->client_id)
         ->where('cu.course_id',$id)
@@ -172,6 +207,8 @@ class CourseSectionController extends Controller
  
   public function create_section(Request $request, $id)
   {
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    
     $this->data['id'] = $id;
     $this->data['row'] = $request->row;
     if(Auth::User()->client_id == 29)
@@ -183,7 +220,22 @@ class CourseSectionController extends Controller
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     }
     
-    $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+    $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      } 
+
+
+
+      $section_list = $section_list->get();
+      
+      $this->data['sections'] = $section_list;
+
     $formHtml = view(view_admin.'.course.tabs.form_section', $this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('course.create')]);
   }
