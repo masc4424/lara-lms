@@ -440,14 +440,14 @@ class TeacherController extends Controller
           else
           {
             Session::flash('success',trans('flash.MarkedSuccessfully',['title'=> 'Answer Paper']));
-            return redirect(Route('teacher.assessment',$assign_exam_teacher_student_id));
+            return redirect(Route('teacher.examination.student_summary',$examination_id));
           }
          
         }
         else
         {
           Session::flash('delete',trans('flash.AddErorr'));
-          return redirect(Route('teacher.assessment',$assign_exam_teacher_student_id));
+          return redirect(Route('teacher.examination.student_summary',$examination_id));
         }
 
       } 
