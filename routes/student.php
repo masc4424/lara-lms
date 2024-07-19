@@ -102,7 +102,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
     });
     /*//////////////////// Poll //////////////////////*/
 
-
+    Route::get('/mytask','MytaskController@index')->name('student.mytask.index');
 
 });
 
