@@ -26,6 +26,7 @@ use App\OMPRoutineModel;
 use App\ExaminationModel;
 use App\City;
 use App\Models\VenueModel;
+use App\CommonModel;
 
 
 class RoutineController extends Controller
@@ -57,12 +58,30 @@ class RoutineController extends Controller
 
   public function fetch_events(Request $request)
   {
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+
+
+
+                          ->join('adm_mst_section as section',function($join) use($parentChildAccount){
+                              $join->on('section.section_id','routine.section_id');
+                              if(!empty($parentChildAccount))
+                              {
+                              $join->where(function($con) use($parentChildAccount){
+                              $con->whereIn('section.academic_struct_id',$parentChildAccount)
+                              ->orWhereNull('section.academic_struct_id');
+                              });
+                              }  
+                          })
+
+                          ->join('users as u', 'u.id', 'routine_head.user_id')
+
                           ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                           ->leftJoin('courses','routine.course_id','courses.id')
-                          ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
-                          ->join('users as u', 'u.id', 'routine_head.user_id')
+                         
                           ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location');
 
 
@@ -118,47 +137,49 @@ class RoutineController extends Controller
 
 
 
-     $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
-    ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
-    ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
-    ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
-    ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
-    ->selectRaw("
-      adm_tran_examination.examination_id AS id,
-      adm_tran_examination.name AS title,
-      CONCAT(DATE_FORMAT(adm_tran_examination.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.start_time, '%H:%i:%s')) AS start,
-      CONCAT(DATE_FORMAT(adm_tran_examination.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.end_at, '%H:%i:%s')) AS end,
-      GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
-      GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
-      adm_tran_examination.exam_method AS routine_type,
-      'exam' AS routine_categories,
-      'N/A' AS location,
-      '' AS is_conducted,
-      GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
-      GROUP_CONCAT(DISTINCT courses.title) AS course_name,
-      NULL AS section_name
-    ");
-    $exam_event = $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id)
-                             ->where('adm_tran_examination.exam_type', 'e')
-                             ->groupBy('adm_tran_examination.examination_id')
-                             ->get();                      
-    $calendar_events = $class_event->merge($exam_event);                       
+         $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+
+        ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
+        
+        ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
+        ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
+        ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
+        ->selectRaw("
+          adm_tran_examination.examination_id AS id,
+          adm_tran_examination.name AS title,
+          CONCAT(DATE_FORMAT(adm_tran_examination.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.start_time, '%H:%i:%s')) AS start,
+          CONCAT(DATE_FORMAT(adm_tran_examination.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.end_at, '%H:%i:%s')) AS end,
+          GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
+          GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
+          adm_tran_examination.exam_method AS routine_type,
+          'exam' AS routine_categories,
+          'N/A' AS location,
+          '' AS is_conducted,
+          GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
+          GROUP_CONCAT(DISTINCT courses.title) AS course_name,
+          NULL AS section_name
+        ");
+        $exam_event = $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id)
+                                 ->where('adm_tran_examination.exam_type', 'e')
+                                 ->groupBy('adm_tran_examination.examination_id')
+                                 ->get();                      
+        $calendar_events = $class_event->merge($exam_event);                       
 
 
-   //dd($calendar_events);                       
-  $calendar_events = $calendar_events->map(function($calendar_event){
-    if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
-      $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
-      $calendar_event->extendedProps = $array;
-    }
-    if($calendar_event->routine_categories=='exam') {
-      $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
-    } else {
-      $calendar_event->joinLink = route('routine.join_online_class',$calendar_event->id); 
-    }
-    return $calendar_event;
-  });
-    return \Response::json(['events' => $calendar_events]);
+       //dd($calendar_events);                       
+      $calendar_events = $calendar_events->map(function($calendar_event){
+        if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
+          $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
+          $calendar_event->extendedProps = $array;
+        }
+        if($calendar_event->routine_categories=='exam') {
+          $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
+        } else {
+          $calendar_event->joinLink = route('routine.join_online_class',$calendar_event->id); 
+        }
+        return $calendar_event;
+      });
+        return \Response::json(['events' => $calendar_events]);
   }
 
 
@@ -559,18 +580,36 @@ class RoutineController extends Controller
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
 
+
+    
+
+
     if ($request->ajax()) {
 
       try
       {
         sleep(1);
 
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
 
 
       $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->join('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
-                          ->join('adm_mst_section as s','s.section_id','adm_tran_routine_header.section_id')
+                       
+
+                          ->join('adm_mst_section as s',function($join) use($parentChildAccount){
+                              $join->on('s.section_id','adm_tran_routine_header.section_id');
+                              if(!empty($parentChildAccount))
+                              {
+                              $join->where(function($con) use($parentChildAccount){
+                              $con->whereIn('s.academic_struct_id',$parentChildAccount)
+                              ->orWhereNull('s.academic_struct_id');
+                              });
+                              }  
+                          })
+
                           ->join('users','users.id','adm_tran_routine_header.user_id');
 
           if($request->term_id)

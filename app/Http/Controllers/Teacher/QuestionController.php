@@ -152,6 +152,7 @@ class QuestionController extends Controller
                         ->join('users as u','cu.user_id','u.id')
                         ->where('cu.user_id', Auth::User()->id)
                         ->select(['courses.id', 'courses.title'])
+                        ->groupBy('courses.id', 'courses.title')
                         ->get();
 
       $this->data['course_difficulty_count'] = 1;
