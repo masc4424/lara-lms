@@ -1393,8 +1393,11 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('faq')->group(function (){
             Route::any('/details/{faq_id}','FaqController@faq_details')->name('faq.details');
             Route::any('/create','FaqController@create')->name('faq.create');
-            Route::any('/edit/{faq_id}','FaqController@edit')->name('faq.edit');
+            Route::any('/edit/{faq_id}','FaqController@edit')->name('faq.editfaq');
             Route::any('/list','FaqController@faq_list')->name('faq.list');
+
+            Route::any('/update_history/{faq_id}','FaqController@update_history')->name('faq.update_history');
+
 
             Route::any('/list1','FaqController@faq_list1')->name('faq.list1');
             Route::any('/list2','FaqController@faq_list2')->name('faq.list2');

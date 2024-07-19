@@ -22,6 +22,7 @@ use App\QuestionDifficultyModel;
 use App\QuestionCategoriesModel;
 use App\SectionModel;
 use App\AcademicStructModel;
+use App\FaqModel;
 
 class MasterSetupController extends Controller
 {
@@ -54,6 +55,25 @@ class MasterSetupController extends Controller
       else if($header_code=='master_setup_section'){
         $results = app("App\\".$model_name)::leftJoin('adm_tran_academic_struct','adm_tran_academic_struct.academic_struct_id','adm_mst_section.academic_struct_id')->where('adm_mst_section.is_program_section','n')->where('adm_mst_section.client_id', Auth::user()->client_id)->get(['adm_mst_section.*','adm_tran_academic_struct.name as struct_name']);
       }
+
+      /////////////////////////////// Start For FAQ Section ////////////////////////////////
+      else if($header_code=='master_setup_faq'){
+        $results = DB::table('adm_tran_faq AS atf')->join('adm_mst_faq_categories as amfc','amfc.faq_categories_id','=','atf.faq_categories_id')->select(
+
+           'amfc.name AS category_name'
+          ,'atf.faq_id AS faq_id'
+          ,'atf.question AS question'
+          ,'atf.answer AS answer'
+          ,'atf.platforms_website AS platforms_website'
+          ,'atf.platforms_mobile AS platforms_mobile'
+          ,'atf.users_support_staff AS users_support_staff'
+          ,'atf.users_support_teacher AS users_support_teacher'
+          ,'atf.users_support_students AS users_support_students'
+          ,'atf.is_active AS is_active'
+
+        )->where('atf.client_id', Auth::user()->client_id)->get();
+      }
+      /////////////////////////////// End For FAQ Section ////////////////////////////////
        else {
         $results = [];
         if(permissionCheck([$header_code,'All Permission'])) {
