@@ -1080,9 +1080,23 @@ class CourseController extends Controller
 
   public function student(Request $request, $id)
   {
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
     $this->data['row'] = Course::find($id);
     $course_sections = DB::table('adm_trn_course_user as cu')
-                                    ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                                   
+
+                                  ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+                                  $join->on('cu.section_id','sec.section_id');
+                                  if(!empty($parentChildAccount))
+                                  {
+                                  $join->where(function($con) use($parentChildAccount){
+                                  $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                                  ->orWhereNull('sec.academic_struct_id');
+                                  });
+                                  }  
+                                  })
+
                                     ->leftJoin('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
                                     ->where('cu.course_id',$id)
