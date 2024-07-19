@@ -1,6 +1,6 @@
 @component('mail::message')
 
-  @component('mail::subcopy')
+  {{-- Header Message --}}
   <table align="center" border="0" cellpadding="0" cellspacing="0" class="row row-2" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
     <tbody>
       <tr>
@@ -39,8 +39,37 @@
       </tr>
     </tbody>
   </table>
-  @endcomponent
 
+  {{-- Top Background --}}
+  <table align="center" border="0" cellpadding="0" cellspacing="0" class="row row-3" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
+    <tbody>
+      <tr>
+        <td>
+          <table align="center" border="0" cellpadding="0" cellspacing="0" class="row-content stack" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; color: #000000; width: 650px; margin: 0 auto;" width="650">
+            <tbody>
+              <tr>
+                <td class="column column-1" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;" width="100%">
+                  <table border="0" cellpadding="0" cellspacing="0" class="image_block block-1" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
+                    <tr>
+                      <td class="pad" style="width:100%;">
+                        <div align="center" class="alignment" style="line-height:10px">
+                          <div style="max-width: 650px;">
+                            <img alt="Image" height="auto" src="{{ url('/images/mail/Top_blu.png') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="650" />
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  {{-- Body --}}
   <table align="center" border="0" cellpadding="0" cellspacing="0" class="row row-4" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-image: url('images/Background_icons_animated.gif'); background-position: top center; background-repeat: no-repeat;" width="100%">
     <tbody>
       <tr>
@@ -65,7 +94,15 @@
                           <p style="margin: 0; word-break: break-word;"></p>
                           <p style="margin: 0; word-break: break-word;">You have been invited to Adamas University's Learning Management System Platform!</p>
                           <p style="margin: 0; word-break: break-word;">____________________________</p>
-                          <p style="margin: 0; word-break: break-word;">To get started, please activate your account by setting up your password. Click the link below to activate your account and enter your personal password.</p>
+                          <p style="margin: 0; word-break: break-word;">
+                            Your default Login Credential : 
+                          </p>
+                          <p style="margin: 0; word-break: break-word;">
+                            Email : {{$user['email']}} 
+                          </p>
+                          <p style="margin: 0; word-break: break-word;">
+                            Password : {{$user['password']}} 
+                          </p>
                         </div>
                       </td>
                     </tr>
@@ -82,13 +119,13 @@
                             <v:textbox inset="0px,0px,0px,0px">
                               <center dir="false" style="color:#ffffff;font-family:Tahoma, Verdana, sans-serif;font-size:16px">
                                 <![endif]-->
-                          <a href="#" style="background-color:#C362FF;border-bottom:0px solid transparent;border-left:0px solid transparent;border-radius:50px;border-right:0px solid transparent;border-top:0px solid transparent;color:#ffffff;display:inline-block;font-family:'Roboto', Tahoma, Verdana, Segoe, sans-serif;font-size:16px;font-weight:undefined;mso-border-alt:none;padding-bottom:5px;padding-top:5px;text-align:center;text-decoration:none;width:auto;word-break:keep-all;" target="_blank">
-                            <span style="word-break: break-word; padding-left: 50px; padding-right: 50px; font-size: 16px; display: inline-block; letter-spacing: normal;">
-                              <span style="word-break: break-word; line-height: 32px;">
-                                <strong>Account activation</strong>
-                              </span>
-                            </span>
-                          </a>
+                              <a href="{{ url('/login') }}" style="background-color:#C362FF;border-bottom:0px solid transparent;border-left:0px solid transparent;border-radius:50px;border-right:0px solid transparent;border-top:0px solid transparent;color:#ffffff;display:inline-block;font-family:'Roboto', Tahoma, Verdana, Segoe, sans-serif;font-size:16px;font-weight:undefined;mso-border-alt:none;padding-bottom:5px;padding-top:5px;text-align:center;text-decoration:none;width:auto;word-break:keep-all;" target="_blank">
+                                <span style="word-break: break-word; padding-left: 50px; padding-right: 50px; font-size: 16px; display: inline-block; letter-spacing: normal;">
+                                  <span style="word-break: break-word; line-height: 32px;">
+                                    <strong>Login</strong>
+                                  </span>
+                                </span>
+                              </a>
                           <!--[if mso]>
                               </center>
                             </v:textbox>
@@ -111,6 +148,36 @@
                       </td>
                     </tr>
                   </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  {{-- Bottom Background --}}
+  <table align="center" border="0" cellpadding="0" cellspacing="0" class="row row-5" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
+    <tbody>
+      <tr>
+        <td>
+          <table align="center" border="0" cellpadding="0" cellspacing="0" class="row-content stack" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; color: #000000; width: 650px; margin: 0 auto;" width="650">
+            <tbody>
+              <tr>
+                <td class="column column-1" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;" width="100%">
+                  <table border="0" cellpadding="0" cellspacing="0" class="image_block block-1" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
+                    <tr>
+                      <td class="pad" style="width:100%;">
+                        <div align="center" class="alignment" style="line-height:10px">
+                          <div style="max-width: 650px;">
+                            <img alt="Image" height="auto" src="{{ url('/images/mail/Btm_blu.png') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="650" />
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                  <div class="spacer_block block-2" style="height:35px;line-height:35px;font-size:1px;"></div>
                 </td>
               </tr>
             </tbody>

@@ -1676,6 +1676,7 @@ class UserController extends Controller
     $recipients = ['avik1.basak@adamastech.in', 'avikbasak5@gmail.com'];
     $mail_data = [
       'fname' => 'Avik',
+      'email' => 'avik1.basak@adamastech.in',
       'password' => 'Test@123'
     ];
     try{

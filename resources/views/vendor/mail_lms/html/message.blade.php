@@ -5,25 +5,8 @@
     @endcomponent
   @endslot
 
-  {{-- Subcopy --}}
-  @slot('subcopy')
-    @component('mail::subcopy')
-    @endcomponent
-  @endslot
-
-  {{-- Top Header --}}
-  @slot('top')
-    @component('mail::top')
-    @endcomponent
-  @endslot
-
   {{-- Body --}}
   {{ $slot }}
-
-  @slot('bottom')
-    @component('mail::bottom')
-    @endcomponent
-  @endslot
 
   {{-- Footer --}}
   @slot('footer')
