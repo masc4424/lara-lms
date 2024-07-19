@@ -21,6 +21,8 @@ use App\ExaminationNameModel;
 use App\QuestionDifficultyModel;
 use App\QuestionCategoriesModel;
 use App\SectionModel;
+use App\AcademicStructModel;
+use App\FaqModel;
 
 class MasterSetupController extends Controller
 {
@@ -51,8 +53,27 @@ class MasterSetupController extends Controller
         $results = app("App\\".$model_name)::get();
       }
       else if($header_code=='master_setup_section'){
-        $results = app("App\\".$model_name)::where('is_program_section','n')->where('client_id', Auth::user()->client_id)->get();
+        $results = app("App\\".$model_name)::leftJoin('adm_tran_academic_struct','adm_tran_academic_struct.academic_struct_id','adm_mst_section.academic_struct_id')->where('adm_mst_section.is_program_section','n')->where('adm_mst_section.client_id', Auth::user()->client_id)->get(['adm_mst_section.*','adm_tran_academic_struct.name as struct_name']);
       }
+
+      /////////////////////////////// Start For FAQ Section ////////////////////////////////
+      else if($header_code=='master_setup_faq'){
+        $results = DB::table('adm_tran_faq AS atf')->join('adm_mst_faq_categories as amfc','amfc.faq_categories_id','=','atf.faq_categories_id')->select(
+
+           'amfc.name AS category_name'
+          ,'atf.faq_id AS faq_id'
+          ,'atf.question AS question'
+          ,'atf.answer AS answer'
+          ,'atf.platforms_website AS platforms_website'
+          ,'atf.platforms_mobile AS platforms_mobile'
+          ,'atf.users_support_staff AS users_support_staff'
+          ,'atf.users_support_teacher AS users_support_teacher'
+          ,'atf.users_support_students AS users_support_students'
+          ,'atf.is_active AS is_active'
+
+        )->where('atf.client_id', Auth::user()->client_id)->get();
+      }
+      /////////////////////////////// End For FAQ Section ////////////////////////////////
        else {
         $results = [];
         if(permissionCheck([$header_code,'All Permission'])) {
@@ -63,7 +84,7 @@ class MasterSetupController extends Controller
         ->addIndexColumn()
         ->addColumn('name', function($row) use($primary_key, $master_setup, $header_code) {
           if($header_code=='master_setup_section') {
-            return $row->name.(($row->is_default=='y') ? ' (Default)' : '');
+            return '<div class="d-flex flex-column">'.$row->name.(($row->is_default=='y') ? ' (Default)' : '').'<small class="emp_post text-truncate text-muted">'.$row->struct_name.'</small></div>';
           } else {
             return $row->name;
           }
@@ -89,7 +110,7 @@ class MasterSetupController extends Controller
           $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
           return $btn;
         })
-        ->rawColumns(['action'])
+        ->rawColumns(['name','action'])
         ->make(true);
     } else {
       $headers = DB::table('master_setup_header')->where('is_active','y')->get();
@@ -135,12 +156,15 @@ class MasterSetupController extends Controller
             $input['menual_order'] = 11;
             $input['is_numeric_or_single_word'] = $request->is_numeric_or_single_word;
           }
+          if($request->header_code == 'master_setup_section')
+          {
+            $input['academic_struct_id'] = $request->academic_struct_id;
+          }
           $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
           $model_name = $master_setup->model_name;
 					$data = app("App\\".$model_name)::create($input);
 					$data->save();
 					DB::commit();
-
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$master_setup->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
 				}
 				catch(Exception $e) {
@@ -153,6 +177,7 @@ class MasterSetupController extends Controller
       if($request->header_code == 'master_setup_question_type') {
         $this->data['mst_question_type'] = DB::table('adm_mst_question_type')->where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
       }
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create')]);
 		}
@@ -167,13 +192,10 @@ class MasterSetupController extends Controller
 
 	public function update(Request $request, $id)
 	{
-    
     $header_code = $request->header_code;
     $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
     $model_name = $master_setup->model_name;
 		if($request->isMethod('post')) { 
-      
-      
 			$rule  =  array(
 				'name' => 'required',
         'header_code' => 'required'
@@ -194,6 +216,10 @@ class MasterSetupController extends Controller
             $input['question_type_id'] = !empty($request->question_type_id) ? $request->question_type_id : 5;
             $input['menual_order'] = 11;
             $input['is_numeric_or_single_word'] = $request->is_numeric_or_single_word;
+          }
+          if($request->header_code == 'master_setup_section')
+          {
+            $input['academic_struct_id'] = $request->academic_struct_id;
           }        
 					$data->update($input);
 					DB::commit();
@@ -210,6 +236,7 @@ class MasterSetupController extends Controller
       if($request->header_code == 'master_setup_question_type') {
         $this->data['mst_question_type'] = DB::table('adm_mst_question_type')->where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
       }
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
 		}

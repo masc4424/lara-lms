@@ -304,6 +304,24 @@
 
         <tr>
           <td>{{$sl += 1}}.</td>
+          <td>{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Curriculum')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
+          <td>
+            @if($courses)
+            <span class="badge  bg-label-success">Data added</span>
+            @else
+            <span class="badge  bg-label-danger">Data not yet add</span>
+            @endif
+          </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('course.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+          @endif
+        </tr>
+
+        <tr>
+          <td>{{$sl += 1}}.</td>
+
           <td>{{ __('adminstaticword.Student') }}  </td>
           <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Users')}} <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Student')}}  </td>
 
@@ -319,24 +337,6 @@
 
           <td class="text-center"> <a href="{{route('student.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
             @endif
-        </tr>
-
-        <tr>
-          <td>{{$sl += 1}}.</td>
-          <td>{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
-          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Curriculum')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
-          <td>
-            @if($courses)
-            <span class="badge  bg-label-success">Data added</span>
-            @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
-            @endif
-          </td>
-          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
-          <td class="text-center"> <a href="{{route('course.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
-
-
-          @endif
         </tr>
 
 

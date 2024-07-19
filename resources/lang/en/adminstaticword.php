@@ -1390,6 +1390,10 @@ return [
     'WOW' => 'WOW!',
     'nopendingtasks' => 'No pending tasks.',
     'assigned' => 'Assign',
+    'Task' => 'Task',
+    'Due' => 'Due',
+    'Persona' => 'Persona',
+    'Platform' => 'Platform'
     
 
 ];
