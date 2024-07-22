@@ -49,17 +49,17 @@ class CourseContentController extends Controller
                                         ->join('adm_tran_course_template as ct1', 'adm_tran_course_structure.course_template_id', 'ct1.course_template_id')
                                         ->leftJoin('adm_tran_course_template as ct2','ct2.parent_course_template_id','ct1.course_template_id')
                                         ->where('course_id', $course->id)
-                                        ->where(function($query) use ($userId) {
-                                          $query->where('c.contain_seperation', 'n')
-                                                ->orWhere('adm_tran_course_structure.created_by', $userId)
-                                                ->orWhere(function($query) use ($userId) {
-                                                    $query->where('adm_tran_course_structure.created_by', '!=', $userId)
-                                                          ->where('users.user_type', 'op');
-                                                });
-                                        })
+                                        // ->where(function($query) use ($userId) {
+                                        //   $query->where('c.contain_seperation', 'n')
+                                        //         ->orWhere('adm_tran_course_structure.created_by', $userId)
+                                        //         ->orWhere(function($query) use ($userId) {
+                                        //             $query->where('adm_tran_course_structure.created_by', '!=', $userId)
+                                        //                   ->where('users.user_type', 'op');
+                                        //         });
+                                        // })
                                         ->leftJoin('users', 'adm_tran_course_structure.created_by', '=', 'users.id'); // Assuming you have a users table
       if($section_id) {
-        $structures = $structures->where('section_id',$section_id);
+        $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
       }
       $structures = $structures->get([
         'adm_tran_course_structure.course_structure_id',
