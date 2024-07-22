@@ -86,7 +86,7 @@ class LibraryController extends Controller
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">';
+                            <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
                             if(permissionCheck(['library.edit'])){  
                             $btn .= '<a href="'.route('library.integrated-question',$row->library_id).'" class="dropdown-item change-status">Assign Questions</a>
                               <div class="dropdown-divider"></div>';
