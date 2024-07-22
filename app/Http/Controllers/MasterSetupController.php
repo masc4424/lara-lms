@@ -62,7 +62,7 @@ class MasterSetupController extends Controller
 
            'amfc.name AS category_name'
           ,'atf.faq_id AS faq_id'
-          ,'atf.question AS question'
+          ,'atf.question AS name'
           ,'atf.answer AS answer'
           ,'atf.platforms_website AS platforms_website'
           ,'atf.platforms_mobile AS platforms_mobile'
@@ -85,6 +85,9 @@ class MasterSetupController extends Controller
         ->addColumn('name', function($row) use($primary_key, $master_setup, $header_code) {
           if($header_code=='master_setup_section') {
             return '<div class="d-flex flex-column">'.$row->name.(($row->is_default=='y') ? ' (Default)' : '').'<small class="emp_post text-truncate text-muted">'.$row->struct_name.'</small></div>';
+          }
+          else if($header_code=='master_setup_faq') {
+            return $row->name;
           } else {
             return $row->name;
           }
@@ -93,21 +96,42 @@ class MasterSetupController extends Controller
           $btn = '<div class="d-inline-block">
             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
             <div class="dropdown-menu dropdown-menu-end m-0">';
-            if($master_setup->has_details=='y') {
-              $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
+
+            if($header_code=='master_setup_faq') {
+              $btn .='<a href="'.route("faq.editfaq",[$row->faq_id]).'" class="dropdown-item">Edit</a>';
+
+              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->faq_id.'" data-action="'.route('faq.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+              $btn .='<form class="form-delete" id="form_delete_'.$row->faq_id.'" data-title="'.$row->name.'" action="'.route("faq.delete",$row->faq_id).'" method="post">
+                  '.csrf_field().'
+                  <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                  </form>
+                </div>';
+
             }
-            $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
-              if($header_code!='omp'){
-                $btn .='<div class="dropdown-divider"></div>
-              <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
-              '.csrf_field().'
-              <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-              <button type="submit" class="dropdown-item text-danger">Delete</button>
-              </form>
-            </div>';
+            else
+            {
+              if($master_setup->has_details=='y') {
+                $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
               }
+
+              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+              if($header_code!='omp')
+              {
+                $btn .='<div class="dropdown-divider"></div>
+                  <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                  '.csrf_field().'
+                  <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                  </form>
+                </div>';
+              }
+            }
             $btn .='</div>';
-          $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+            if($header_code!='master_setup_faq')
+            {
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+            }
           return $btn;
         })
         ->rawColumns(['name','action'])
