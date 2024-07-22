@@ -77,13 +77,13 @@ class CourseContentController extends Controller
       $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
           ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
           ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
-          ->where(function ($query) {
-              $query->where('adm_tran_course_content.created_by', Auth::user()->id)
-                    ->orWhere(function ($subQuery) {
-                        $subQuery->where('adm_tran_course_content.created_by', '!=', Auth::user()->id)
-                                ->where('users.user_type', 'op');
-                    });
-          })
+          // ->where(function ($query) {
+          //     $query->where('adm_tran_course_content.created_by', Auth::user()->id)
+          //           ->orWhere(function ($subQuery) {
+          //               $subQuery->where('adm_tran_course_content.created_by', '!=', Auth::user()->id)
+          //                       ->where('users.user_type', 'op');
+          //           });
+          // })
           ->get([
               'adm_tran_course_structure_content_session.*',
               'adm_tran_course_content.media_type_id',
@@ -139,13 +139,13 @@ class CourseContentController extends Controller
       $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
           ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
           ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
-          ->where(function ($query) {
-              $query->where('adm_tran_course_content.created_by', Auth::user()->id)
-                    ->orWhere(function ($subQuery) {
-                        $subQuery->where('adm_tran_course_content.created_by', '!=', Auth::user()->id)
-                                ->where('users.user_type', 'op');
-                    });
-          })
+          // ->where(function ($query) {
+          //     $query->where('adm_tran_course_content.created_by', Auth::user()->id)
+          //           ->orWhere(function ($subQuery) {
+          //               $subQuery->where('adm_tran_course_content.created_by', '!=', Auth::user()->id)
+          //                       ->where('users.user_type', 'op');
+          //           });
+          // })
           ->get([
               'adm_tran_course_structure_content_session.*',
               'adm_tran_course_content.media_type_id',
