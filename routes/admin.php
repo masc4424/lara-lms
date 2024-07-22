@@ -1063,6 +1063,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/blukImportStudentCourse','BulkImportContoller@blukImportStudentCourse')->name('bulkimport.blukImportStudentCourse');
 
+
+            Route::any('/blukImportShowimportlogdata/{type}/{id}','BulkImportContoller@showimportlogdata')->name('bulkimport.showimportlogdata');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
