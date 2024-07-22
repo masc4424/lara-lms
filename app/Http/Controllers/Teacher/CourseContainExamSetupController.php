@@ -393,6 +393,7 @@ class CourseContainExamSetupController extends Controller
     			'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
     		];
+        //dd($examConfigurationData);
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
 
@@ -841,7 +842,7 @@ class CourseContainExamSetupController extends Controller
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
           'client_id'=>Auth::User()->client_id,
-                'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id
         ];
       
         //Insert exam data and return insert id
@@ -957,6 +958,8 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_config_ajax_url'] = route('teacher.course_contain_exam_setup.examConfiguationAjax');
     $this->data['cid'] = $cid;
     $this->data['lid'] = $lid;
+
+    
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
