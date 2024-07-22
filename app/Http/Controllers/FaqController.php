@@ -150,10 +150,63 @@ class FaqController extends Controller
           return view(view_admin.'.faq.faq_list',$this->data);
      }
 
+    public function change_status(Request $request)
+    {
+            // if(!(Gate::check('All Permission') || Gate::check('term.update')))
+            // {
+            //  return response()->json(['error' => trans('flash.NoPermission')]);
+            // }
+        if($request->ajax()) {
+          $validator = Validator::make($request->all(), [
+              'id' => 'required',
+              'status' => 'required',
+              'header_code' => 'required'
+          ]);
+          if($validator->fails()) {
+              return response()->json(['error' => trans('flash.UpdateError')]);
+          } else {
+              DB::beginTransaction();
+              try {
 
-     public function update_history(Request $request)
+                  $data = FaqModel::findOrFail($request->id);
+                  $data->is_active = $request->status;
+                  $data->save();
+                  DB::commit();
+                                $status_change = ['module'=>'FAQs','title'=>$data->question];
+                  return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              }   
+              catch(Exception $e) {   
+                  DB::rollback(); 
+                  return back();
+              }
+          }
+        }
+    }
+
+    public function delete(Request $request, $id)
+    {
+        if($request->ajax()) {
+          DB::beginTransaction();
+                try {
+            $header_code = $request->header_code;
+            
+            $data = FaqModel::findOrFail($request->id);
+            $old_data = $data;
+            $data->delete();
+            DB::commit();
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'FAQs']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->question])]);
+                }   
+                catch(Exception $e) {   
+                        DB::rollback(); 
+                        return back();
+                }
+        }
+    }
+
+
+     public function update_history(Request $request,$faq_id)
      {
-        dd($request);
+        return redirect()->route('faq.details',$faq_id);
      }
      public function faq_list1()
      {
@@ -231,16 +284,18 @@ class FaqController extends Controller
                                    {
                                         list($faq_id, $question) = explode('::', $pair);
 
-                              $html .= '<tr class="card mb-1">
-                                     <td>
-                                       <div  class="">
-                                         <div class="accordion-header align-items-center d-flex justify-content-between">
-                                           <div class="d-flex">'.$question.'</div>
-                                           <div class="d-flex"> 
-                                             <a class="list-details" data-faqid="'.$faq_id.'" data-url="'.route('faq.update_history', $faq_id).'"><i class="ti ti-chevron-right me-1"></i></a> 
-                                           </div>
-                                         </div>
-                                       </div>
+                              $html .= '<tr>
+                                     <td class="p-0">
+                                        <a href="'.route('faq.update_history', $faq_id).'">
+                                            <div  class="card mb-1">                                       
+                                             <div class="accordion-header align-items-center d-flex justify-content-between m-2">
+                                               <div class="d-flex">'.$question.'</div>
+                                               <div class="d-flex"> 
+                                                 <i class="ti ti-chevron-right me-1"></i>
+                                               </div>
+                                             </div>                                        
+                                            </div>
+                                        </a> 
                                      </td>
                                    </tr>';
                                   

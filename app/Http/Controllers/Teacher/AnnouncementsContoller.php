@@ -98,9 +98,9 @@ class AnnouncementsContoller extends Controller
                           <div class="dropdown-divider"></div>
                             <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('teacher.course.change_status_active').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
                             <div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->announcements_id).'" method="post">
-                            '.csrf_field().'
-                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            <form class="form-delete" id="form_delete_' . $row->announcements_id . '" data-title="' . $row->title . '" action="' . route("teacher.course.delete", ['id' => $row->announcements_id, 'pid' => $row->announcements_id]) . '" method="post">
+                              ' . csrf_field() . '
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
                             </form>
                         </div>
                         </div>';

@@ -1398,6 +1398,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/update_history/{faq_id}','FaqController@update_history')->name('faq.update_history');
 
+            Route::post('/change-status','FaqController@change_status')->name('faq.change_status');
+
+            Route::any('/delete/{id}','FaqController@delete')->name('faq.delete');
+
 
             Route::any('/list1','FaqController@faq_list1')->name('faq.list1');
             Route::any('/list2','FaqController@faq_list2')->name('faq.list2');

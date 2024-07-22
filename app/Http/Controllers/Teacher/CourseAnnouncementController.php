@@ -299,29 +299,35 @@ class CourseAnnouncementController extends Controller
 
   public function delete(Request $request, $id, $pid) 
   {
-    if($request->ajax()) 
-    {
-      DB::beginTransaction();
-			try {
-					$data = AnnouncementModel::findOrFail($pid);
-          // Remove if file exist
-          $announcement_file = $data->announcement_file;
-          if(!empty($announcement_file)){
-            if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
-                unlink(AWS_PATH.'/announcements/'.$announcement_file);
-            }
+      if ($request->ajax()) {
+          DB::beginTransaction();
+          try {
+              $data = AnnouncementModel::findOrFail($pid);
+  
+              // Check if the authenticated user is the creator of the announcement
+              if ($data->created_by != Auth::user()->id) {
+                  return \Response::json(['status' => 'false', 'error' => trans('flash.NoPermission')]);
+              }
+  
+              // Remove the file if it exists
+              $announcement_file = $data->announcement_file;
+              if (!empty($announcement_file)) {
+                  if (file_exists(AWS_PATH . '/announcements/' . $announcement_file)) {
+                      unlink(AWS_PATH . '/announcements/' . $announcement_file);
+                  }
+              }
+  
+              $old_data = $data;
+              $data->delete();
+              DB::commit();
+              return \Response::json(['status' => 'true', 'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Announcements')]), 'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->name])]);
+          } catch (Exception $e) {
+              DB::rollback();
+              return \Response::json(['status' => 'false', 'error' => trans('flash.ErrorOccurred')]);
           }
-					$old_data = $data;
-					$data->delete();
-					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
-			}   
-			catch(Exception $e) {   
-					DB::rollback(); 
-					return back();
-			}
-    }
+      }
   }
+  
 
   /**
    * Change Status : Active / Inactive
