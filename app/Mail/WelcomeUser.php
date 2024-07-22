@@ -30,7 +30,7 @@ class WelcomeUser extends Mailable
      */
     public function build()
     {
-        return $this->markdown('email.welcomeuser')
+        return $this->markdown('email.useronboardingsingle')
         ->with('user',$this->user);
     }
 }

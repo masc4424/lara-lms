@@ -110,13 +110,29 @@ class CourseStructureHelper
                                                         </a>
                                                       </div>
                                                       <div class="d-flex align-items-center">';
-                                                      if($content['code'] =='quiz' || $content['code'] == 'assignment') {
+                                                      if($content['code'] =='quiz') {
                                                         $exam_status = getexaminationState($content['media_content'],Auth::User()->id);
-                                                        if($exam_status && $exam_status->exam_scheduled_status=='resume_exam') {
-                                                          CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume '.ucfirst($content['code']).'</button></form>';
-                                                        } else {
-                                                          CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start '.ucfirst($content['code']).'</button></form>';
+                                                        if($content['code'] =='quiz') {
+                                                          if($exam_status && $exam_status->exam_scheduled_status=='resume_exam') {
+                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume '.ucfirst($content['code']).'</button></form>';
+                                                          } else {
+                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start '.ucfirst($content['code']).'</button></form>';
+                                                          }
                                                         }
+                                                        if($content['code'] =='assignment') {
+                                                          if($exam_status && $exam_status->exam_scheduled_status=='completed') {
+                                                            CourseStructureHelper::$html .= '<a href="'.route($route_check_paper,$content['media_content']).'" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a>';
+                                                          }
+                                                        }                                                                
+                                                      }
+                                                      else if($content['code'] == 'assignment') {
+                                                        $exam_status = getexaminationState($content['media_content'],Auth::User()->id);
+                                                        // if($exam_status && $exam_status->exam_scheduled_status=='resume_exam') {
+                                                        //   CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume '.ucfirst($content['code']).'</button></form>';
+                                                        // } 
+                                                        // else {
+                                                        //   CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start '.ucfirst($content['code']).'</button></form>';
+                                                        // }
                                                         if($exam_status && $exam_status->exam_scheduled_status=='completed' && $exam_status->exam_type=='a') {
                                                           CourseStructureHelper::$html .= '<a href="'.route($route_check_paper,$content['media_content']).'" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a>';
                                                         }                                                                  

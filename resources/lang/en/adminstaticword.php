@@ -1392,6 +1392,8 @@ return [
     'assigned' => 'Assign',
     'Task' => 'Task',
     'Due' => 'Due',
+    'Persona' => 'Persona',
+    'Platform' => 'Platform'
     
 
 ];

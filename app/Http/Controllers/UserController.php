@@ -43,6 +43,7 @@ use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 use DataTables;
 
 class UserController extends Controller
@@ -196,6 +197,117 @@ class UserController extends Controller
       return view(view_admin.'.user.index',$this->data);
     }
   }
+
+  public function pending_request(Request $request)
+  {
+      if ($request->ajax()) {
+          $query = User::select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
+              ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
+              ->where('users.has_onboarding_mail_sent', 'n');
+  
+          // Filter based on user_type if provided
+          if ($request->has('user_type') && !empty($request->user_type)) {
+              $requestedUserType = strtolower($request->user_type);
+  
+              Log::info("Requested User Type: " . $requestedUserType);
+  
+              switch ($requestedUserType) {
+                  case 'staff':
+                      Log::info("Filtering for staff...");
+                      // Apply the custom query for staff
+                      $query->where('users.user_type', 'op')
+                            ->where(function ($subQuery) {
+                                $subQuery->where('users.suppot_user_type', '<>', 'c')
+                                         ->orWhereNull('users.suppot_user_type');
+                            });
+                      break;
+                  case 'teacher':
+                      $query->where('users.user_type', 't');
+                      break;
+                  case 'student':
+                      $query->where('users.user_type', 's');
+                      break;
+                  default:
+                      $query->where('users.user_type', $requestedUserType);
+                      break;
+              }
+          }
+  
+          // Log the SQL query and bindings
+          Log::info("SQL Query: " . $query->toSql());
+          Log::info("Bindings: " . implode(", ", $query->getBindings()));
+  
+          $users = $query->get();
+  
+          // Log the number of users fetched
+          Log::info("Users fetched: " . $users->count());
+  
+          $users = $users->filter(function ($user) {
+              if ($user->user_type === 'op' && $user->suppot_user_type === 'c') {
+                  return false;
+              }
+              return true;
+          })->transform(function ($user) {
+              switch ($user->user_type) {
+                  case 's':
+                      $user->user_type = 'Student';
+                      break;
+                  case 't':
+                      $user->user_type = 'Teacher';
+                      break;
+                  case 'op':
+                      $user->user_type = $user->suppot_user_type === 'c' ? null : 'Staff';
+                      break;
+                  default:
+                      $user->user_type = ucfirst($user->user_type);
+                      break;
+              }
+              return $user;
+          })->filter();
+  
+          return datatables()->of($users)
+              ->addColumn('full_name', function ($row) {
+                  return $row->full_name;
+              })
+              ->addColumn('user_type', function ($row) {
+                  return $row->user_type;
+              })
+              ->addColumn('suppot_user_type', function ($row) {
+                  return $row->suppot_user_type;
+              })
+              ->addColumn('has_onboarding_mail_sent', function ($row) {
+                  return $row->has_onboarding_mail_sent;
+              })
+              ->addColumn('action', function ($row) {
+                  $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm"><i class="ti ti-mail me-1"></i>Send Email</a>';
+                  return $btn;
+              })
+              ->rawColumns(['action'])
+              ->make(true);
+      }
+  
+      $userTypes = User::select('user_type')
+          ->distinct()
+          ->get()
+          ->map(function ($user) {
+              switch ($user->user_type) {
+                  case 's':
+                      return 'Student';
+                  case 't':
+                      return 'Teacher';
+                  case 'op':
+                      return 'Staff';
+                  default:
+                      return ucfirst($user->user_type);
+                      break;
+              }
+          });
+  
+      $title = 'User Pending Requests';
+      return view(view_admin . '.user.user_pending_request', compact('userTypes', 'title'));
+  }
+  
+  
 
   /**
    * Show the form for creating a new resource.
@@ -1558,6 +1670,21 @@ class UserController extends Controller
     /* =========================== */
     return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     
+  }
+
+  public function testMail(Request $request) {
+    $bcc_recipients = ['avikbasak5@gmail.com','avikbasak1988@gmail.com'];
+    $mail_data = [
+      'fname' => 'Avik',
+      'email' => 'avik1.basak@adamastech.in',
+      'password' => 'Test@123'
+    ];
+    try{
+      Mail::to('avik1.basak@adamastech.in')->bcc($bcc_recipients)->send(new WelcomeUser($mail_data));
+    }
+    catch(\Swift_TransportException $e){
+
+    }
   }
 
 }

@@ -11,7 +11,7 @@ class SectionModel extends Model
 
     protected $table = 'adm_mst_section';
     protected $primaryKey = 'section_id';
-    protected $fillable = ['name','description', 'client_id', 'is_active', 'created_by', 'updated_by','is_default']; 
+    protected $fillable = ['name','description', 'client_id', 'academic_struct_id', 'is_active', 'created_by', 'updated_by','is_default']; 
 
 
 
