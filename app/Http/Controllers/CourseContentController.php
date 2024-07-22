@@ -24,7 +24,130 @@ use App\ExaminationModel;
 
 class CourseContentController extends Controller
 {
+
   public function content(Request $request, $id)
+  {
+
+    $userId = Auth::User()->id;
+    if ($request->ajax()) {
+      $course = Course::find($id);
+      $course_template_id = $request->input('template_id');
+      $course_structure_id = $request->input('struct_id');
+      $section_id = $request->input('section_id');
+      $structure_details = CourseStructureModel::join('adm_tran_course_template as ct', 'adm_tran_course_structure.course_template_id', 'ct.course_template_id')
+                                               ->where('adm_tran_course_structure.course_structure_id',$course_structure_id);
+      $is_leaf_node = 'n';
+      if($structure_details->exists())
+      {
+        $is_leaf_node = $structure_details->first(['ct.is_leaf_node'])->is_leaf_node;
+      }
+      $structures = CourseStructureModel::join('courses as c', 'c.id', '=', 'adm_tran_course_structure.course_id')
+                                        ->join('adm_tran_course_template as ct1', 'adm_tran_course_structure.course_template_id', 'ct1.course_template_id')
+                                        ->leftJoin('adm_tran_course_template as ct2','ct2.parent_course_template_id','ct1.course_template_id')
+                                        ->where('course_id', $course->id);
+      if($section_id) {
+        $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
+      }
+      $structures = $structures->get([
+        'adm_tran_course_structure.course_structure_id',
+        'adm_tran_course_structure.course_template_id',
+        'ct1.parent_course_template_id',
+        'ct1.name as template_name',
+        'adm_tran_course_structure.course_id',
+        'adm_tran_course_structure.parent_course_structure_id',
+        'adm_tran_course_structure.title',
+        'adm_tran_course_structure.is_active',
+        'ct1.is_leaf_node',
+        'ct2.course_template_id as child_template_id',
+        'ct2.name as child_template_name',
+      ]);
+      $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure','adm_tran_course_structure.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
+                                                    ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                    ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                    ->where('adm_tran_course_structure.course_id',$course->id);
+                                                    if($section_id) {
+                                                      $contents = $contents->where('adm_tran_course_structure.section_id',$section_id);
+                                                    }
+      $contents = $contents->get([
+          'adm_tran_course_structure_content_session.*',
+          'adm_tran_course_content.media_type_id',
+          'adm_tran_course_content.media_title',
+          'adm_tran_course_content.media_content',
+          'adm_tran_course_content.media_path',
+          'adm_mst_media_type.name',
+          'adm_mst_media_type.code',
+          'adm_mst_media_type.icon'
+      ]);
+      $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 't', $course_structure_id, $course_template_id, $is_leaf_node);
+      return \Response::json(['html'=>$structure_hierarchy]);
+    } else {
+      $course = Course::find($id);
+      $sections_list = SectionModel::courseSection($id);
+      $parent_id = 0;
+      $section_id = NULL;
+      if(count($sections_list)>0 && $course->contain_seperation == 'n') {
+        $section_id = $sections_list[0]->section_id;
+      }
+      $this->data['row'] = $course;
+      $this->data['sections_list'] = $sections_list;
+      $this->data['title'] = __('adminstaticword.Contents');
+      $structures = CourseStructureModel::join('courses as c', 'c.id', '=', 'adm_tran_course_structure.course_id')
+                                        ->join('adm_tran_course_template as ct1', 'adm_tran_course_structure.course_template_id', 'ct1.course_template_id')
+                                        ->leftJoin('adm_tran_course_template as ct2','ct2.parent_course_template_id','ct1.course_template_id')
+                                        ->where('course_id', $course->id);
+                                        
+      if($section_id) {
+        $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
+      }
+      $structures = $structures->get([
+        'adm_tran_course_structure.course_structure_id',
+        'adm_tran_course_structure.course_template_id',
+        'ct1.parent_course_template_id',
+        'ct1.name as template_name',
+        'adm_tran_course_structure.course_id',
+        'adm_tran_course_structure.parent_course_structure_id',
+        'adm_tran_course_structure.title',
+        'adm_tran_course_structure.is_active',
+        'ct1.is_leaf_node',
+        'ct2.course_template_id as child_template_id',
+        'ct2.name as child_template_name',
+      ]);
+      $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure','adm_tran_course_structure.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
+                                                    ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                    ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                    ->where('adm_tran_course_structure.course_id',$course->id);
+                                                    if($section_id) {
+                                                      $contents = $contents->where('adm_tran_course_structure.section_id',$section_id);
+                                                    }
+          
+      $contents = $contents->get([
+          'adm_tran_course_structure_content_session.*',
+          'adm_tran_course_content.media_type_id',
+          'adm_tran_course_content.media_title',
+          'adm_tran_course_content.media_content',
+          'adm_tran_course_content.media_path',
+          'adm_mst_media_type.name',
+          'adm_mst_media_type.code',
+          'adm_mst_media_type.icon'
+      ]);
+      //dd($structures->toArray());
+      $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $parent_id);
+      //dd($this->data['structure_hierarchy']);
+      $templates = CourseTemplateModel::where('course_template_header_id',$this->data['row']->course_template_header_id)->orderBy("parent_course_template_id");
+      $this->data['template_names'] = '';
+      if($templates->count()>0)
+      { 
+        $template_names = $templates->pluck('name')->toArray();
+        $this->data['template_names'] = implode(', ',$template_names);
+      }
+      $this->data['templates'] = $templates->get();
+      $this->data['custom_js'] = 'course_contents.js';
+      $this->data['tab_content'] = view(view_admin.'.course.tabs.contents', $this->data)->render();
+      return view(view_admin.'.course.form', $this->data);
+    }
+  }
+
+  public function content_bkp(Request $request, $id)
   {
 
 
@@ -877,7 +1000,7 @@ class CourseContentController extends Controller
               $content = CourseContentModel::where('course_content_id', '=' ,$data->course_content_id)->first();
               DB::commit();
               $status_change = ['module'=> 'Content','title'=> $content->media_title];
-              return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
           }   
           catch(Exception $e) {   
               DB::rollback(); 
