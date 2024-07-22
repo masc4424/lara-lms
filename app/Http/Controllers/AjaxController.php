@@ -1365,14 +1365,14 @@ class AjaxController extends Controller
     public function content_search(Request $request, $id)
     {
         $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                                                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
-                                                        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
-                                                        [
-                                                            'course_structure_content_session_id',
-                                                            'adm_tran_course_content.media_title',
-                                                            'adm_mst_media_type.icon'
-                                                        ]);
+        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
+        [
+        'course_structure_content_session_id',
+        'adm_tran_course_content.media_title',
+        'adm_mst_media_type.icon'
+        ]);
         $content_array = [];
         foreach($contents as $content) {
             $content_array[] = array(

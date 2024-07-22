@@ -223,7 +223,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::any('my-security','UserController@my_security')->name('user.my_security');
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
-      
+        Route::any('user-pending-request','UserController@pending_request')->name('user.user-pending-request');
 
         Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');
@@ -1393,13 +1393,22 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('faq')->group(function (){
             Route::any('/details/{faq_id}','FaqController@faq_details')->name('faq.details');
             Route::any('/create','FaqController@create')->name('faq.create');
-            Route::any('/edit/{faq_id}','FaqController@edit')->name('faq.edit');
+            Route::any('/edit/{faq_id}','FaqController@edit')->name('faq.editfaq');
             Route::any('/list','FaqController@faq_list')->name('faq.list');
+
+            Route::any('/update_history/{faq_id}','FaqController@update_history')->name('faq.update_history');
+
+            Route::post('/change-status','FaqController@change_status')->name('faq.change_status');
+
+            Route::any('/delete/{id}','FaqController@delete')->name('faq.delete');
+
 
             Route::any('/list1','FaqController@faq_list1')->name('faq.list1');
             Route::any('/list2','FaqController@faq_list2')->name('faq.list2');
             Route::any('/list3','FaqController@faq_list3')->name('faq.list3');
         });
+
+        Route::any('/test-email','UserController@testMail')->name('user.test_mail');
         
 
         require_once('admin_main.php');
