@@ -31,6 +31,7 @@ class CourseContentController extends Controller
 
   public function content(Request $request, $id)
   {
+
     $userId = Auth::User()->id;
     if ($request->ajax()) {
       $course = Course::find($id);
