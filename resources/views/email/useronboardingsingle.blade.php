@@ -95,9 +95,9 @@
                           <p style="margin: 0; word-break: break-word;">You have been invited to Adamas University's Learning Management System Platform!</p>
                           <p style="margin: 0; word-break: break-word;">____________________________</p>
                           <p style="margin: 0; word-break: break-word;">
-                            Your default Login Credential : 
+                            Your Login Credential : 
                           </p>
-                          <p style="margin: 0; word-break: break-word;">
+                          <p style="margin: 0; word-break: break-word; color:#ffffff">
                             Email : {{$user['email']}} 
                           </p>
                           <p style="margin: 0; word-break: break-word;">

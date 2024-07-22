@@ -1673,14 +1673,14 @@ class UserController extends Controller
   }
 
   public function testMail(Request $request) {
-    $recipients = ['avik1.basak@adamastech.in', 'avikbasak5@gmail.com'];
+    $bcc_recipients = ['avikbasak5@gmail.com','avikbasak1988@gmail.com'];
     $mail_data = [
       'fname' => 'Avik',
       'email' => 'avik1.basak@adamastech.in',
       'password' => 'Test@123'
     ];
     try{
-      Mail::to($recipients)->send(new WelcomeUser($mail_data));
+      Mail::to('avik1.basak@adamastech.in')->bcc($bcc_recipients)->send(new WelcomeUser($mail_data));
     }
     catch(\Swift_TransportException $e){
 
