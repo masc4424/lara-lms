@@ -33,7 +33,7 @@ class ResetPasswordController extends Controller
     public function index(Request $request)
     {
 
-
+    
 
         if($request->input('submit'))
         {

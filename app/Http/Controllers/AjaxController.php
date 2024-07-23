@@ -1365,14 +1365,14 @@ class AjaxController extends Controller
     public function content_search(Request $request, $id)
     {
         $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                                                        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
-                                                        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
-                                                        [
-                                                            'course_structure_content_session_id',
-                                                            'adm_tran_course_content.media_title',
-                                                            'adm_mst_media_type.icon'
-                                                        ]);
+        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
+        [
+        'course_structure_content_session_id',
+        'adm_tran_course_content.media_title',
+        'adm_mst_media_type.icon'
+        ]);
         $content_array = [];
         foreach($contents as $content) {
             $content_array[] = array(
@@ -1668,10 +1668,17 @@ class AjaxController extends Controller
     public function getCoursesByProgram(Request $request)
     {
         $program_id = $request->input('Program_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $courses = DB::table('courses')
             ->join('adm_mst_program as amp', 'amp.program_id', '=', 'courses.program_id')
+            ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+            ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
             ->where('amp.program_id', $program_id);
+        if(!empty($parentChildAccount))
+        {
+        $courses = $courses->whereIn('up.academic_struct_id',$parentChildAccount);
+        }   
         $courses = $courses->pluck('courses.title');
 
         return response()->json($courses);

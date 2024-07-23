@@ -24,6 +24,8 @@ class RedirectIfAuthenticated
             return redirect()->route('admin.index');;
         }
 
+  
+
         return $next($request);
     }
 }
