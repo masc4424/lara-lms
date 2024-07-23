@@ -1395,6 +1395,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::get('/sent', 'NotificationPanelController@sent')->name('notification.sent');
         Route::get('/default', 'NotificationPanelController@default')->name('notification.default');
         Route::post('/send', 'NotificationPanelController@sendNotification')->name('notification.send');
+        Route::get('/getCourseForm', 'NotificationPanelController@getCourseForm')->name('notification.getCourseForm');
+        Route::get('/getProgramForm', 'NotificationPanelController@getProgramForm')->name('notification.getProgramForm');
+        Route::get('/getAccountForm', 'NotificationPanelController@getAccountForm')->name('notification.getAccountForm');
     });
 
 });
