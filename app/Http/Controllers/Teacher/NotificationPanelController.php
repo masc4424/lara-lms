@@ -35,7 +35,7 @@ class NotificationPanelController extends Controller
     $select2CourseId = 'select2Course_' . $counter;
 
     $addCourse = "
-        <li class=\"list-group-item d-flex justify-content-between flex-column border-top-2 mt-2\">
+        <li class=\"list-group-item d-flex justify-content-between flex-column border-top mt-2\">
             <div class=\"row\">
                 <div class=\"col-md-12 text-end\">
                     <i class=\"ti ti-x me-1 remove-course\" style=\"cursor: pointer;\"></i>
