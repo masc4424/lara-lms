@@ -354,6 +354,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::get('/sent','NotificationPanelController@sent')->name('teacher.NotificationPanelController.sent');
 		Route::get('/create_notification','NotificationPanelController@create_notification')->name('teacher.NotificationPanelController.create_notification');
+		Route::get('/addCourse', 'NotificationPanelController@addCourse')->name('notification.addCourse');
 
 
 	});

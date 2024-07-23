@@ -45,27 +45,7 @@
         <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="course_select">
             <div class="col-md-12 mb-3">
                 <ul class="list-group">
-                    <li class="list-group-item d-flex justify-content-between flex-column">
-                        <div class="row">
-                           
-                            <div class="col-md-6 mb-2">
-                                <label for="dobBackdrop" class="form-label">Course <span class="text-danger">*</span></label>
-                                <div class="form-group">
-                                    <select id="course_select_id" name="course_select_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
-                                        <option value="">Select a Course</option>
-                                    </select>typeDropdown
-                                </div>
-                            </div>
-                            <div class="col-md-6 mb-2">
-                                <label for="select2course" class="form-label">Section(s)</label>
-                                <div class="select2-secondary">
-                                    <select id="select2Course" class="select2 form-select" multiple disabled>
-                                        <option value="all" selected>All</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
+                    
                 </ul>
             </div>
             <a href="#" target="" class="fw-medium">Add Course</a>
@@ -203,6 +183,9 @@
 
 @endsection
 @section('scripts')
+<script>
+    var courseFormUrl = "{{ route('notification.addCourse') }}";
+</script>
 
 <script src='{{asset(theme."assets/page/teacher/notificationpanel.js")}}'></script>
 <script src='{{asset(theme."assets/js/forms-file-upload.js")}}'></script>`

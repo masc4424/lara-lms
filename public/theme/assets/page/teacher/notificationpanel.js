@@ -1,4 +1,6 @@
 $(function () {
+    let counter = 1;
+
     loadSelect2();
     loadDatePicker();
 
@@ -81,4 +83,44 @@ $(function () {
             }
         });
     });    
+   
+    // Load the default form on page load
+    $.ajax({
+        url: courseFormUrl,
+        type: 'GET',
+        data: { counter: counter },
+        success: function(response) {
+            $('#course_select .col-md-12 .list-group').append(response.html);
+            loadSelect2();
+            counter = response.counter; // Update the counter
+        },
+        error: function(xhr) {
+            console.error(xhr.responseText);
+        }
+    });
+ 
+    // Add more forms on click
+    $('a.fw-medium').on('click', function(event) {
+        event.preventDefault();
+ 
+        // Make an AJAX request to fetch the course selection form
+        $.ajax({
+            url: courseFormUrl,
+            type: 'GET',
+            data: { counter: counter },
+            success: function(response) {
+                $('#course_select .col-md-12 .list-group').append(response.html);
+                loadSelect2();
+                counter = response.counter; // Update the counter
+            },
+            error: function(xhr) {
+                console.error(xhr.responseText);
+            }
+        });
+    });
+    $(document).on('click', '.remove-course', function() {
+        $(this).closest('li').remove();
+    });
+
+   
 })
