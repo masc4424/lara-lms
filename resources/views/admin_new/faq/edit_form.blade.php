@@ -30,7 +30,7 @@
   </div>
 </div>
 
-<form class="submit-no-disable" id="validation-form" action="{{route('faq.edit',$faq_id)}}" method="POST" enctype="multipart/form-data">
+<form class="submit-no-disable" id="validation-form" action="{{route('faq.editfaq',$faq_id)}}" method="POST" enctype="multipart/form-data">
       {{ csrf_field() }}
 
 
@@ -145,7 +145,7 @@
 
 @section('scripts')
 <script>
-   // initCkeditor('answer');
+    initCkeditor('answer');
 </script>
 <script type="text/javascript">
 $(document).ready(function() {

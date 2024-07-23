@@ -11,7 +11,7 @@ class SectionModel extends Model
 
     protected $table = 'adm_mst_section';
     protected $primaryKey = 'section_id';
-    protected $fillable = ['name','description', 'client_id', 'is_active', 'created_by', 'updated_by','is_default']; 
+    protected $fillable = ['name','description', 'client_id', 'academic_struct_id', 'is_active', 'created_by', 'updated_by','is_default']; 
 
 
 
@@ -39,6 +39,7 @@ class SectionModel extends Model
                                       }
                                       $course_section =$course_section->groupBy('cu.section_id')
                                       ->select(['cu.section_id','s.name'])
+                                      ->orderBy('cu.section_id')
                                       ->get();
 
         return  $course_section;                             

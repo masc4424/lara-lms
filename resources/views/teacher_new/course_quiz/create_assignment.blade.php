@@ -113,7 +113,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
-									<input value="" name="pass_marks[0]" type="text" class="form-control" placeholder="" required />
+									<input value="" name="pass_marks[0]" type="text" class="form-control" placeholder="" required oninput="this.value = this.value.match(/^\d*\.?\d{0,2}$/) ? this.value : this.value.slice(0, -1)" />
 									
 								</div>
 							</div>							
