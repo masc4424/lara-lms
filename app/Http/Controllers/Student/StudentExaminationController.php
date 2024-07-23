@@ -977,7 +977,8 @@ class StudentExaminationController extends Controller
 
         $exam_session = [        
         // 'exam_name' => $current_exam->name
-        'exam_name' => $exam_name
+        'exam_name' => $exam_name,
+        'route_exam' => route('myexams.show')
         ];
 
      

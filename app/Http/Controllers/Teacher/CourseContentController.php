@@ -48,16 +48,18 @@ class CourseContentController extends Controller
       $structures = CourseStructureModel::join('courses as c', 'c.id', '=', 'adm_tran_course_structure.course_id')
                                         ->join('adm_tran_course_template as ct1', 'adm_tran_course_structure.course_template_id', 'ct1.course_template_id')
                                         ->leftJoin('adm_tran_course_template as ct2','ct2.parent_course_template_id','ct1.course_template_id')
+                                        ->leftJoin('users', 'adm_tran_course_structure.created_by', '=', 'users.id') // Assuming you have a users table
                                         ->where('course_id', $course->id)
-                                        // ->where(function($query) use ($userId) {
-                                        //   $query->where('c.contain_seperation', 'n')
-                                        //         ->orWhere('adm_tran_course_structure.created_by', $userId)
-                                        //         ->orWhere(function($query) use ($userId) {
-                                        //             $query->where('adm_tran_course_structure.created_by', '!=', $userId)
-                                        //                   ->where('users.user_type', 'op');
-                                        //         });
-                                        // })
-                                        ->leftJoin('users', 'adm_tran_course_structure.created_by', '=', 'users.id'); // Assuming you have a users table
+                                        ->where(function($query) use ($userId) {
+                                          $query->where('c.contain_seperation', 'y')
+                                                ->orWhere(function($query) use ($userId) {
+                                                    $query->where('adm_tran_course_structure.created_by', $userId)
+                                                          ->orWhere(function($query) {
+                                                              $query->where('adm_tran_course_structure.created_by', '!=', 25)
+                                                                    ->where('users.user_type', 'op');
+                                                          });
+                                                });
+                                        }); // Assuming you have a users table
       if($section_id) {
         $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
       }
@@ -74,26 +76,24 @@ class CourseContentController extends Controller
         'ct2.course_template_id as child_template_id',
         'ct2.name as child_template_name'
       ]);
-      $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-          ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
-          ->where(function ($query) {
-              $query->where('adm_tran_course_content.created_by', Auth::user()->id)
-                    ->orWhere(function ($subQuery) {
-                        $subQuery->where('adm_tran_course_content.created_by', '!=', Auth::user()->id)
-                                ->where('users.user_type', 'op');
-                    });
-          })
-          ->get([
-              'adm_tran_course_structure_content_session.*',
-              'adm_tran_course_content.media_type_id',
-              'adm_tran_course_content.media_title',
-              'adm_tran_course_content.media_content',
-              'adm_tran_course_content.media_path',
-              'adm_mst_media_type.name',
-              'adm_mst_media_type.code',
-              'adm_mst_media_type.icon'
-          ]);
+      $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure','adm_tran_course_structure.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
+                                                    ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                    ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                    ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
+                                                    ->where('adm_tran_course_structure.course_id',$course->id);
+                                                    if($section_id) {
+                                                      $contents = $contents->where('adm_tran_course_structure.section_id',$section_id);
+                                                    }
+      $contents = $contents->get([
+          'adm_tran_course_structure_content_session.*',
+          'adm_tran_course_content.media_type_id',
+          'adm_tran_course_content.media_title',
+          'adm_tran_course_content.media_content',
+          'adm_tran_course_content.media_path',
+          'adm_mst_media_type.name',
+          'adm_mst_media_type.code',
+          'adm_mst_media_type.icon'
+      ]);
       $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 't', $course_structure_id, $course_template_id, $is_leaf_node);
       return \Response::json(['html'=>$structure_hierarchy]);
     } else {
@@ -110,16 +110,19 @@ class CourseContentController extends Controller
       $structures = CourseStructureModel::join('courses as c', 'c.id', '=', 'adm_tran_course_structure.course_id')
                                         ->join('adm_tran_course_template as ct1', 'adm_tran_course_structure.course_template_id', 'ct1.course_template_id')
                                         ->leftJoin('adm_tran_course_template as ct2','ct2.parent_course_template_id','ct1.course_template_id')
+                                        ->leftJoin('users', 'adm_tran_course_structure.created_by', '=', 'users.id') // Assuming you have a users table
                                         ->where('course_id', $course->id)
-                                        // ->where(function($query) use ($userId) {
-                                        //   $query->where('c.contain_seperation', 'n')
-                                        //         ->orWhere('adm_tran_course_structure.created_by', $userId)
-                                        //         ->orWhere(function($query) use ($userId) {
-                                        //             $query->where('adm_tran_course_structure.created_by', '!=', $userId)
-                                        //                   ->where('users.user_type', 'op');
-                                        //         });
-                                        // })
-                                        ->leftJoin('users', 'adm_tran_course_structure.created_by', '=', 'users.id'); // Assuming you have a users table
+                                        ->where(function($query) use ($userId) {
+                                          $query->where('c.contain_seperation', 'y')
+                                                ->orWhere(function($query) use ($userId) {
+                                                    $query->where('adm_tran_course_structure.created_by', $userId)
+                                                          ->orWhere(function($query) {
+                                                              $query->where('adm_tran_course_structure.created_by', '!=', 25)
+                                                                    ->where('users.user_type', 'op');
+                                                          });
+                                                });
+                                        });
+                                        
       if($section_id) {
         $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
       }
@@ -136,26 +139,24 @@ class CourseContentController extends Controller
         'ct2.course_template_id as child_template_id',
         'ct2.name as child_template_name',
       ]);
-      $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-          ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
-          ->where(function ($query) {
-              $query->where('adm_tran_course_content.created_by', Auth::user()->id)
-                    ->orWhere(function ($subQuery) {
-                        $subQuery->where('adm_tran_course_content.created_by', '!=', Auth::user()->id)
-                                ->where('users.user_type', 'op');
-                    });
-          })
-          ->get([
-              'adm_tran_course_structure_content_session.*',
-              'adm_tran_course_content.media_type_id',
-              'adm_tran_course_content.media_title',
-              'adm_tran_course_content.media_content',
-              'adm_tran_course_content.media_path',
-              'adm_mst_media_type.name',
-              'adm_mst_media_type.code',
-              'adm_mst_media_type.icon'
-          ]);
+      $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure','adm_tran_course_structure.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
+                                                    ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                    ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                    ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
+                                                    ->where('adm_tran_course_structure.course_id',$course->id);
+                                                    if($section_id) {
+                                                      $contents = $contents->where('adm_tran_course_structure.section_id',$section_id);
+                                                    }
+      $contents = $contents->get([
+        'adm_tran_course_structure_content_session.*',
+        'adm_tran_course_content.media_type_id',
+        'adm_tran_course_content.media_title',
+        'adm_tran_course_content.media_content',
+        'adm_tran_course_content.media_path',
+        'adm_mst_media_type.name',
+        'adm_mst_media_type.code',
+        'adm_mst_media_type.icon'
+      ]);
       //dd($structures->toArray());
       $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 't', $parent_id);
       //dd($this->data['structure_hierarchy']);
