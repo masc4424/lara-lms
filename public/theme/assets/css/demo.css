@@ -291,6 +291,7 @@ div.dataTables_wrapper div.dataTables_filter input {
   max-height: 123px;
 }
 
-input[disabled], textarea[disabled], select[disabled] {
-  cursor: not-allowed;
+input[disabled], textarea[disabled], select[disabled], button[disabled] {
+  cursor: not-allowed !important;
+  pointer-events: auto !important;
 }
