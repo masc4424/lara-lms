@@ -3,14 +3,15 @@ var globalCourseId, globalTemplateId=0, globalStructId=0;
 
 $(function () {
   loadSelect2();
-  globalCourseId = $('#courseStructure0').data('course-id');
-  var templateId = $('#courseStructure0').data('template-id');
-  var structId = $('#courseStructure0').data('struct-id');
-  initDataList(globalCourseId, templateId, structId).then(
-    function(resHtml) {
-      $('#courseStructure'+structId).html(resHtml);
-    }
-  );
+  // globalCourseId = $('#courseStructure0').data('course-id');
+  // var templateId = $('#courseStructure0').data('template-id');
+  // var structId = $('#courseStructure0').data('struct-id');
+  // initDataList(globalCourseId, templateId, structId).then(
+  //   function(resHtml) {
+  //     $('#courseStructure'+structId).html(resHtml);
+  //   }
+  // );
+  globalCourseId = $('#courseId').val();
 
   // Update CKEditor instances before form validation
   $.validator.addMethod('ckrequired', function (value, element) {
@@ -55,7 +56,11 @@ $(function () {
           } else {
             initDataList(globalCourseId, globalTemplateId, globalStructId).then(
               function(resHtml) {
-                $('#courseStructure'+globalStructId).html(resHtml);
+                if(globalStructId) {
+                  $('#course_structure'+globalStructId).html(resHtml);
+                } else {
+                  $('#structure_hierarchy').html(resHtml);
+                }
               }
             );
             Swal.fire({
@@ -358,14 +363,14 @@ $(document).on('change', 'input[name="media_path_mode"]', function(e) {
 
 // Change Status
 $(document).on('click', '.change-status', function() {
-  var id = $(this).data('id'),
-      status = $(this).data('inverse-status'),
-      ajaxUpdateStatusUrl = $(this).data('action');
-      // if($(this).data('parent-template-id') && $(this).data('parent-structure'))
-      // {
-      //   globalTemplateId = $(this).data('parent-template-id');
-      //   globalStructId = $(this).data('parent-structure');
-      // }
+  var btn = $(this);
+  var id = $(this).data('id');
+  if(btn.hasClass('btn-label-success')) {
+    var status = 'n';
+  } else {
+    var status = 'y';
+  }
+  var ajaxUpdateStatusUrl = $(this).data('action');
   if(id && status)
   {
     $.ajax({
@@ -381,11 +386,13 @@ $(document).on('click', '.change-status', function() {
           toastr.error(response.error);
         } else { 
           toastr.success(response.success);
-          initDataList(globalCourseId, globalTemplateId, globalStructId).then(
-            function(resHtml) {
-              $('#courseStructure'+globalStructId).html(resHtml);
-            }
-          );
+          if(status == 'y') {
+            btn.attr('data-inverse-status','n');
+          } else {
+            btn.attr('data-inverse-status','y');
+          }
+          btn.toggleClass('btn-label-success btn-label-danger')
+          btn.find('i').toggleClass('ti-check ti-ban')
         }
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -425,7 +432,11 @@ $(document).on('submit', '.form-delete', function(event) {
           } else {
             initDataList(globalCourseId, globalTemplateId, globalStructId).then(
               function(resHtml) {
-                $('#courseStructure'+globalStructId).html(resHtml);
+                if(globalStructId) {
+                  $('#course_structure'+globalStructId).html(resHtml);
+                } else {
+                  $('#structure_hierarchy').html(resHtml);
+                }
               }
             );
             Swal.fire({
@@ -447,7 +458,7 @@ $(document).on('submit', '.form-delete', function(event) {
   });    
 });
 
-$(document).on('click', '.radio-course-structure', function() {
+$(document).on('click', '.radio-course-structure5', function() {
   var thisObj = $(this);
   var courseId = $(this).data('course-id');
   var templateId = $(this).data('template-id');
@@ -461,9 +472,9 @@ $(document).on('click', '.radio-course-structure', function() {
 });
 
 $(document).on('change', '#section_id', function() {
-  initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+  initDataList(globalCourseId, globalTemplateId, '0').then(
     function(resHtml) {
-      $('#courseStructure'+globalStructId).html(resHtml);
+      $('#structure_hierarchy').html(resHtml);
     }
   );
 })

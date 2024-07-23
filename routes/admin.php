@@ -1063,6 +1063,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/blukImportStudentCourse','BulkImportContoller@blukImportStudentCourse')->name('bulkimport.blukImportStudentCourse');
 
+
+            Route::any('/blukImportShowimportlogdata/{type}/{id}','BulkImportContoller@showimportlogdata')->name('bulkimport.showimportlogdata');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
@@ -1397,6 +1400,10 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/list','FaqController@faq_list')->name('faq.list');
 
             Route::any('/update_history/{faq_id}','FaqController@update_history')->name('faq.update_history');
+
+            Route::post('/change-status','FaqController@change_status')->name('faq.change_status');
+
+            Route::any('/delete/{id}','FaqController@delete')->name('faq.delete');
 
 
             Route::any('/list1','FaqController@faq_list1')->name('faq.list1');
