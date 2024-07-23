@@ -1393,7 +1393,13 @@ return [
     'Task' => 'Task',
     'Due' => 'Due',
     'Persona' => 'Persona',
-    'Platform' => 'Platform'
+    'Platform' => 'Platform',
+    'Inbox' => 'Inbox',
+    'inbox' => 'inbox',
+    'sent' => 'sent',
+    'Sent' => 'Sent',
+    'Default' => 'Default',
+    'default' => 'default'
     
 
 ];

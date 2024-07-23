@@ -1419,7 +1419,15 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
        
     });
 
-
+    // =========Notification Panel=================
+    Route::prefix('notification')->group(function () {
+        Route::get('/inbox', 'NotificationPanelController@inbox')->name('notification.inbox');
+        Route::get('/inbox_view', 'NotificationPanelController@inbox_view')->name('notification.inbox_view');
+        Route::get('/create_notification', 'NotificationPanelController@create_notification')->name('notification.create_notification');
+        Route::get('/sent', 'NotificationPanelController@sent')->name('notification.sent');
+        Route::get('/default', 'NotificationPanelController@default')->name('notification.default');
+        Route::post('/send', 'NotificationPanelController@sendNotification')->name('notification.send');
+    });
 
 });
 
