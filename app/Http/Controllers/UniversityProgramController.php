@@ -185,8 +185,11 @@ class UniversityProgramController extends Controller
                 return $row->duration . ' ( ' . $row->total_credits . ' credits)'; // Added line
               })
               ->addColumn('action', function($row){  
+                // if(permissionCheck(['program_update','All Permission'])){
+                //   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-sm btn-icon " data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
+                // }
                 if(permissionCheck(['program_update','All Permission'])){
-                  $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-sm btn-icon " data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
+                  $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-primary btn-sm" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Courses').'">'. __("View courses") .'</a>';
                 }
                 return $btn;
               })
