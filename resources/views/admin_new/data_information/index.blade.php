@@ -62,7 +62,7 @@
             @if($examination_name)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -79,7 +79,7 @@
             @if($question_difficulty)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -97,7 +97,7 @@
             @if($question_categories)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -115,7 +115,7 @@
             @if($question_gender)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -133,7 +133,7 @@
             @if($section)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -151,7 +151,7 @@
             @if($academic_structure)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -171,7 +171,7 @@
             @if($terms)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -192,7 +192,7 @@
             @if($program)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -212,7 +212,7 @@
             @if($course_template)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -233,7 +233,7 @@
             @if($course_master)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
 
@@ -292,7 +292,7 @@
             @if($teacher)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -310,7 +310,7 @@
             @if($courses)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -330,7 +330,7 @@
             @if($student)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -350,7 +350,7 @@
             @if($omp)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -368,7 +368,7 @@
             @if($routine_shedule)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -392,7 +392,7 @@
             @if($question_back)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -410,7 +410,7 @@
             @if($libraries)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -429,7 +429,7 @@
             @if($exam_template)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -448,7 +448,7 @@
             @if($exam_center)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 

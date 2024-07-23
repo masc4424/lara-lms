@@ -78,7 +78,7 @@ class CourseContentController extends Controller
           'adm_mst_media_type.code',
           'adm_mst_media_type.icon'
       ]);
-      $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 't', $course_structure_id, $course_template_id, $is_leaf_node);
+      $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 'op', $course_structure_id, $course_template_id, $is_leaf_node);
       return \Response::json(['html'=>$structure_hierarchy]);
     } else {
       $course = Course::find($id);
