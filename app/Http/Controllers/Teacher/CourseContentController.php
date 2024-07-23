@@ -54,8 +54,8 @@ class CourseContentController extends Controller
                                           $query->where('c.contain_seperation', 'y')
                                                 ->orWhere(function($query) use ($userId) {
                                                     $query->where('adm_tran_course_structure.created_by', $userId)
-                                                          ->orWhere(function($query) {
-                                                              $query->where('adm_tran_course_structure.created_by', '!=', 25)
+                                                          ->orWhere(function($query) use ($userId) {
+                                                              $query->where('adm_tran_course_structure.created_by', '!=', $userId)
                                                                     ->where('users.user_type', 'op');
                                                           });
                                                 });
@@ -76,24 +76,26 @@ class CourseContentController extends Controller
         'ct2.course_template_id as child_template_id',
         'ct2.name as child_template_name'
       ]);
-      $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure','adm_tran_course_structure.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
-                                                    ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                                                    ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                    ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
-                                                    ->where('adm_tran_course_structure.course_id',$course->id);
-                                                    if($section_id) {
-                                                      $contents = $contents->where('adm_tran_course_structure.section_id',$section_id);
-                                                    }
-      $contents = $contents->get([
-          'adm_tran_course_structure_content_session.*',
-          'adm_tran_course_content.media_type_id',
-          'adm_tran_course_content.media_title',
-          'adm_tran_course_content.media_content',
-          'adm_tran_course_content.media_path',
-          'adm_mst_media_type.name',
-          'adm_mst_media_type.code',
-          'adm_mst_media_type.icon'
-      ]);
+      $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+          ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
+          // ->where(function ($query) {
+          //     $query->where('adm_tran_course_content.created_by', Auth::user()->id)
+          //           ->orWhere(function ($subQuery) {
+          //               $subQuery->where('adm_tran_course_content.created_by', '!=', Auth::user()->id)
+          //                       ->where('users.user_type', 'op');
+          //           });
+          // })
+          ->get([
+              'adm_tran_course_structure_content_session.*',
+              'adm_tran_course_content.media_type_id',
+              'adm_tran_course_content.media_title',
+              'adm_tran_course_content.media_content',
+              'adm_tran_course_content.media_path',
+              'adm_mst_media_type.name',
+              'adm_mst_media_type.code',
+              'adm_mst_media_type.icon'
+          ]);
       $structure_hierarchy = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 't', $course_structure_id, $course_template_id, $is_leaf_node);
       return \Response::json(['html'=>$structure_hierarchy]);
     } else {
@@ -116,8 +118,8 @@ class CourseContentController extends Controller
                                           $query->where('c.contain_seperation', 'y')
                                                 ->orWhere(function($query) use ($userId) {
                                                     $query->where('adm_tran_course_structure.created_by', $userId)
-                                                          ->orWhere(function($query) {
-                                                              $query->where('adm_tran_course_structure.created_by', '!=', 25)
+                                                          ->orWhere(function($query) use ($userId) {
+                                                              $query->where('adm_tran_course_structure.created_by', '!=', $userId)
                                                                     ->where('users.user_type', 'op');
                                                           });
                                                 });
@@ -139,24 +141,26 @@ class CourseContentController extends Controller
         'ct2.course_template_id as child_template_id',
         'ct2.name as child_template_name',
       ]);
-      $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure','adm_tran_course_structure.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
-                                                    ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                                                    ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                    ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
-                                                    ->where('adm_tran_course_structure.course_id',$course->id);
-                                                    if($section_id) {
-                                                      $contents = $contents->where('adm_tran_course_structure.section_id',$section_id);
-                                                    }
-      $contents = $contents->get([
-        'adm_tran_course_structure_content_session.*',
-        'adm_tran_course_content.media_type_id',
-        'adm_tran_course_content.media_title',
-        'adm_tran_course_content.media_content',
-        'adm_tran_course_content.media_path',
-        'adm_mst_media_type.name',
-        'adm_mst_media_type.code',
-        'adm_mst_media_type.icon'
-      ]);
+      $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+          ->leftJoin('users', 'adm_tran_course_content.created_by', '=', 'users.id') // Join with users table
+          // ->where(function ($query) {
+          //     $query->where('adm_tran_course_content.created_by', Auth::user()->id)
+          //           ->orWhere(function ($subQuery) {
+          //               $subQuery->where('adm_tran_course_content.created_by', '!=', Auth::user()->id)
+          //                       ->where('users.user_type', 'op');
+          //           });
+          // })
+          ->get([
+              'adm_tran_course_structure_content_session.*',
+              'adm_tran_course_content.media_type_id',
+              'adm_tran_course_content.media_title',
+              'adm_tran_course_content.media_content',
+              'adm_tran_course_content.media_path',
+              'adm_mst_media_type.name',
+              'adm_mst_media_type.code',
+              'adm_mst_media_type.icon'
+          ]);
       //dd($structures->toArray());
       $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 't', $parent_id);
       //dd($this->data['structure_hierarchy']);
