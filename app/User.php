@@ -170,7 +170,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       
-                      ->where('users.is_deleted','n');
+                      ->where('users.is_deleted','n')
+                      ->where('users.client_id', Auth::User()->client_id);
 
                         if(!empty($parentChildAccount))
                         {
