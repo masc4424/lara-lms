@@ -7,13 +7,12 @@ use Illuminate\Http\Request;
 
 class NotificationPanelController extends Controller
 {
-    // Method to render the inbox view
     public function inbox()
     {
-        return view(view_student.'.notification.inbox');
+        $inbox_list = 0; // Set the value of inbox_list as required
+        return view(view_student.'.notification.inbox', compact('inbox_list'));
     }
-
-
+  
     public function inbox_view()
     {
         return view(view_student.'.notification.inbox_view');

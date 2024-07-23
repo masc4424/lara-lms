@@ -10,19 +10,7 @@
 @section('title', 'View')
 
 @section('body')
-@if ($inbox_list == 0)
-<div class="card d-flex align-items-center justify-content-center">
-    <div class="text-center">
-        <img class="w-75" src="{{ asset('images/notificationpanel/Inbox (zero).png') }}" alt="No Message Inbox">
-    </div>
-    <h4 class="text-center mb-2">
-        Looks like you're in the notification-free zone. Enjoy the peace!
-    </h4>
-    <p class="text-center">
-        No new notification as of now
-    </p>
-</div>
-@else
+
 
 <div class="row">
   <div class="col-12">
@@ -46,7 +34,7 @@
         <p class="mt-2 mb-2">Notification content Here</p>
     </div>
 </div>
-@endif
+
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/notificationpanel.js")}}'></script>
