@@ -214,7 +214,7 @@
           <th>{{ __('adminstaticword.YourScore') }}</th>
           <th>{{ __('adminstaticword.Correct') }}</th>
           <th class="border-bottom">{{ __('adminstaticword.Partially') }} {{ __('adminstaticword.Correct') }}</th>
-          <th>{{ __('adminstaticword.In') }} {{ __('adminstaticword.Correct') }}</th>
+          <th>{{ __('adminstaticword.InCorrect') }}</th>
           <th>{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Attempted') }}</th>
           {{-- <th>{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Taken') }}</th> !--}}
           {{-- <th class="text-center">{{ __('adminstaticword.Result') }}</th> !--}}

@@ -46,7 +46,12 @@ $(function () {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
-            });
+            }).then((result) => {
+
+    // Redirect to your desired URL
+    window.location.href = response.returnurl;
+  
+});
           }
            
         },

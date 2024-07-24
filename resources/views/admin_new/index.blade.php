@@ -252,8 +252,8 @@ use Carbon\Carbon;
           {{-- <div>No announcements found.</div> --}}
           <div class="card-body text-center">
             <img src="{{ url('/images/default/announcement_icon.png') }}" alt="Announcement icon" class="img-fluid w-45 mt-4">
-            <h4>Ready to share an announcement?</h4>
-            <h5 class="text-muted">Inform the organization about anything. Click on the button below to create your first announcement.</h5>
+            <h5 class="card-title">Ready to share an announcement?</h5>
+            <p class="card-text">Inform the organization about anything. Click on the button below to create your first announcement.</p>
             <a href="{{url('/announcement/create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{url('/announcement/create')}}" data-title="New Announcement">
               <i class="ti ti-plus me-1"></i>Announcement
             </a>

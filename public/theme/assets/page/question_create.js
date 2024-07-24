@@ -2,6 +2,7 @@
 $(function () {
   loadSelect2();
 
+
   $('.categories').on('click',function(){
     var cat = $(this).val();
     if(cat == 'gq') {
@@ -381,6 +382,17 @@ $(function () {
 });
 
 (function () {
+
+    var save_more = false;
+
+    $('.btn-submit').on('click',function(){
+      if($(this).data('id') == 1) {
+        save_more = false;
+      } else {
+        save_more = true;
+      }
+      
+    });
   // Wizard Validation
   // --------------------------------------------------------------------
   const wizardValidation = document.querySelector('#wizard-validation');
@@ -602,6 +614,13 @@ $(function () {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
+              }).then(function (result) {
+                if (result.value) {
+                  console.log(save_more);
+                  if(save_more) {
+                    window.location.href = question_list_url;
+                  }
+                }
               });
             }
             else
