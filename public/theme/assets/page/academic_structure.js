@@ -1,60 +1,9 @@
 'use strict';
-
-//Datatable
+var globalGrandParentStructId=0;
+var globalParentStructId=0;
+var globalStructId=0;
+var edit = false;
 $(function () {
-  
-  // var dt_ajax_table = '.datatables-ajax';
-
-  // if (dt_ajax_table.length>0) {
-  //   loadDT(dt_ajax_table, config_2);
-  // }
-
-  // Change Status
-  $(document).on('click', '.change-status', function() {
-    var id = $(this).attr('data-id'),
-        status = $(this).attr('data-inverse-status'),
-        ajaxUpdateStatusUrl = $(this).data('action');
-    if(id && status)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: ajaxUpdateStatusUrl,
-        dataType : "json",
-        context: this,
-        data: {id:id,status:status},
-        success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-            toastr.success(response.success);
-            //loadDT(dt_ajax_table, config_2);
-            var nstatus = ($(this).attr('data-inverse-status')=='y'?'n':'y');
-            var ntext = ($(this).attr('data-inverse-status')=='y'?'Inactive':'Active');
-            $(this).attr('data-inverse-status',nstatus);
-            $(this).text(ntext);
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }   
-  })
-
-  // on key up from input field
-  $('input.dt-input').on('keyup', function () {
-    filterColumn($(this).attr('data-column'), $(this).val());
-  });
-
-  // Filter form control to default size
-  // ? setTimeout used for multilingual table initialization
-  setTimeout(() => {
-    $('.dataTables_filter .form-control').removeClass('form-control-sm');
-    $('.dataTables_length .form-select').removeClass('form-select-sm');
-  }, 200);
 
   // validation
   $.validator.setDefaults({
@@ -80,26 +29,34 @@ $(function () {
               buttonsStyling: false
             });
           } else {
-            loadAccount(response.data);
-            //loadDT(dt_ajax_table, config_2);
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-           }).then(function (result) {
-            if(result.value) {
-
-              //console.log(response);
-              if($("#is_redirect").length>0 && $("#is_redirect").val()=='y') {
-                window.location.href = response.readnotification_url;
+            $('#addAccountButton').removeClass('d-none');
+            initDataList(globalParentStructId).then(
+              function(resHtml) {
+                if(globalParentStructId) {
+                  $('#account_structure'+globalParentStructId).html(resHtml);
+                  $('#collapse'+globalStructId).collapse('show');
+                } else {
+                  $('#account_hierarchy').html(resHtml);
+                  $('#collapse'+globalStructId).collapse('show');
+                }
+                loadTooltip();
               }
-              
-            }
-           });
+            );
+          //   Swal.fire({
+          //     title: response.success,
+          //     text:  response.success_details,
+          //     icon: 'success',
+          //     customClass: {
+          //       confirmButton: 'btn btn-primary'
+          //     },
+          //     buttonsStyling: false
+          //  }).then(function (result) {
+          //   if(result.value) {
+          //     if($("#is_redirect").length>0 && $("#is_redirect").val()=='y') {
+          //       window.location.href = response.readnotification_url;
+          //     }
+          //   }
+          //  });
           } 
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -108,29 +65,29 @@ $(function () {
       });
     }
   });
-  $('#validation-form-2').validate({
-    rules: {
-      name: {
-        required: true,
-      }
-    },
-    messages: {
-      name: {
-        required: "Please enter name",
-      }
-    },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
-    }
-  });
+  // $('#validation-form-2').validate({
+  //   rules: {
+  //     name: {
+  //       required: true,
+  //     }
+  //   },
+  //   messages: {
+  //     name: {
+  //       required: "Please enter name",
+  //     }
+  //   },
+  //   errorElement: 'span',
+  //   errorPlacement: function (error, element) {
+  //     error.addClass('invalid-feedback');
+  //     element.closest('.form-group').append(error);
+  //   },
+  //   highlight: function (element, errorClass, validClass) {
+  //     $(element).addClass('is-invalid');
+  //   },
+  //   unhighlight: function (element, errorClass, validClass) {
+  //     $(element).removeClass('is-invalid');
+  //   }
+  // });
   $('#validation-form').validate({
     rules: {
       name: {
@@ -227,15 +184,16 @@ $(function () {
   // Get Form
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
-        parentId = $(this).data('parent'),
         ajaxFormUrl = $(this).data('action');
+    globalStructId = $(this).data('structure');  
+    globalParentStructId = $(this).data('parent-structure');
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },
       type:"get",
       url: ajaxFormUrl,
-      data:{parent_academic_struct_id:parentId},
+      data:{academic_struct_id:globalStructId,parent_academic_struct_id:globalParentStructId},
       dataType : "json",
       beforeSend:function(){ 
         $('.modal[data-id="commonModal"] .modal-title').html(title);
@@ -273,7 +231,10 @@ $(function () {
     event.preventDefault();
     var termText = $(this).data('title'),
         data = $(this).serialize(),
-        action = $(this).attr('action');
+        action = $(this).attr('action'),
+        globalStructId = $(this).data('structure');
+        globalParentStructId = $(this).data('parent-structure');
+        globalGrandParentStructId = $(this).data('grand-parent-structure');
     Swal.fire({
       title: 'Are you sure you want to delete '+termText+' ?',
       icon: 'warning',
@@ -292,11 +253,22 @@ $(function () {
           data: data,
           type: 'POST',
           success: function(response) {
-            if(response.error) {
-              toastr.error(response.error);
+            if(response.errors) {
+              toastr.error(response.errors);
             } else {
-              $('#item_'+response.group_id+'_'+response.struct_id).remove();
-              //loadDT(dt_ajax_table, config_2);
+              initDataList(globalGrandParentStructId).then(
+                function(resHtml) {
+                  if(globalGrandParentStructId) {
+                    $('#account_structure'+globalGrandParentStructId).html(resHtml);
+                    $('#collapse'+globalGrandParentStructId).collapse('show');
+                    $('#collapse'+globalParentStructId).collapse('show');
+                  } else {
+                    $('#account_hierarchy').html(resHtml);
+                    $('#collapse'+globalGrandParentStructId).collapse('show');
+                  }
+                  loadTooltip();
+                }
+              );
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,
@@ -319,13 +291,6 @@ $(function () {
 
   //Aivie Ladge 20.02.2024
 
-  
-  initDataList().then(
-    function(resHtml) {
-      $('#account0').html(resHtml);
-    }
-  );
-
   $(document).on('click', '.radio-course-structure', function() {
     var thisObj = $(this);
     var groupId = parseInt($(this).data('group-id'));
@@ -339,13 +304,9 @@ $(function () {
     );
   });
 
-  async function initDataList(groupId='', clientId='', structId='')
+  async function initDataList(structId)
   {
-    if((groupId!='' && clientId!='')){
-      var ajaxUrl = accountURL+"?group_id="+groupId+"&client_id="+clientId+"&struct_id="+structId;
-    }else{
-      var ajaxUrl = accountURL;
-    }
+    var ajaxUrl = accountURL+"?academic_struct_id="+structId;
     return new Promise(function(resolve, reject) {
       $.ajax({
         headers: {
@@ -354,6 +315,12 @@ $(function () {
         type:"get",
         url: ajaxUrl,
         success:function(data){
+          if(data.total_parent_account) {
+            $('#totalparentAccount').html('('+data.total_parent_account+')');
+          } else {
+            $('#addAccountButton').addClass('d-none');
+            $('#totalparentAccount').html('');
+          }
           resolve(data.html);
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {

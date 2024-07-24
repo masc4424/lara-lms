@@ -91,7 +91,7 @@
     <ul class="menu-sub">
       @if(permissionCheck(['academic_structure_list','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('accounts', 2, 'active open') }}">
-        <a href="{{route('academic_structure.group.index')}}" class="menu-link">
+        <a href="{{route('academic_structure.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-click"></i>
           <div data-i18n="{{ __('adminstaticword.Accounts') }}">{{ __('adminstaticword.Accounts') }} </div>
         </a>
