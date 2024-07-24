@@ -299,7 +299,9 @@ use Carbon\Carbon;
       @else
         <div class="card mt-2 text-center"> 
           <div class="card-body">
-            <h5 class="card-title"><i class="ti-lg ti ti-mood-suprised text-warning"></i></h5>
+            <h5 class="card-title">
+              <img src="{{ url('/images/logo/Rectangle.png') }}" />
+            </h5>
             <p class="card-text">Whoa! It seems that all the teachers are free today</p>
             @if(permissionCheck(['routine.create','All Permission']))
             <a href="{{route('routine.create')}}" class="btn btn-primary btn-sm waves-effect waves-light"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Add')}} {{ __('adminstaticword.Routine')}}</a>

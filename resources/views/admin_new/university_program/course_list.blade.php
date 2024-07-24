@@ -9,6 +9,9 @@
 <li class="breadcrumb-item">
   <a href={{route('universityprogram.index')}}>{{__('adminstaticword.university_program')}}</a>
 </li>
+<li class="breadcrumb-item">
+  <a href={{route('universityprogram.index')}}>{{$university_program_name}}</a>
+</li>
 @endsection
 @section('title', __('adminstaticword.Courses'))
 @section('body')
@@ -152,7 +155,7 @@
         <div class="d-flex flex-column align-items-center justify-content-center vh-50">
           <img src="{{ asset('images/default/no_course.png') }}" alt="No Courses Assigned" class="img-fluid w-20 mb-4">
       </div>
-        <h5 class="card-title">No courses assigned in programs.</h5>
+        <h5 class="card-title">No courses assigned in {{$university_program_name}}.</h5>
         <p class="card-text">Click on the button below to assign courses.</p>
         <a href="{{route('universityprogram.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
            

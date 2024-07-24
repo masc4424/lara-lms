@@ -9,7 +9,7 @@ $(function () {
       url: ajaxUrl,
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
-        emptyTable: "Please select a program" 
+        emptyTable: "No results found" 
       },
       data: {
         term_id : $('#term_id').val()

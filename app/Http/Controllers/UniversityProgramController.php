@@ -88,7 +88,7 @@ class UniversityProgramController extends Controller
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">';
+                            <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
                               
                               if(permissionCheck(['program_update','All Permission'])){
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->university_program_id.'" data-action="'.route('universityprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
@@ -185,8 +185,11 @@ class UniversityProgramController extends Controller
                 return $row->duration . ' ( ' . $row->total_credits . ' credits)'; // Added line
               })
               ->addColumn('action', function($row){  
+                // if(permissionCheck(['program_update','All Permission'])){
+                //   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-sm btn-icon " data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
+                // }
                 if(permissionCheck(['program_update','All Permission'])){
-                  $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-sm btn-icon " data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
+                  $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-primary btn-sm" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Courses').'">'. __("View courses") .'</a>';
                 }
                 return $btn;
               })
@@ -481,6 +484,7 @@ class UniversityProgramController extends Controller
         }
         $sql = 'SELECT
                 up.*
+                ,up.name as university_program_name
                 ,mc.mst_courses_id
                 ,mc.title
                 ,mc.course_name
@@ -501,6 +505,7 @@ class UniversityProgramController extends Controller
 
         $this->data['course_list'] = $result;
         $this->data['program_id'] = $program_id;
+        $this->data['university_program_name'] = UniversityProgramModel::where('university_program_id', $program_id)->value('name'); // Added line to get the program name
       }
       catch(Exception $e)
       {
