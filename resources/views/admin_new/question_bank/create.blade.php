@@ -191,7 +191,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
       routeCourseByProgramTerm = "{{route('ajax.program_term_course')}}",
       routeCourseStructChildOpt = "{{route('ajax.getCourseStructChildOpt')}}",
       routeDownloadTemplate = "{{route('question.export')}}?",
-      question_list_url = "{{route('question.index')}}?",
+      question_list_url = "{{route('question.index')}}",
       routeStoreQuestion = "{{route('question.store')}}";
 </script>
 <script src='{{asset(theme."assets/page/question_create.js?v=".time())}}'></script>
