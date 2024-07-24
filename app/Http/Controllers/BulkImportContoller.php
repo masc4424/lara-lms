@@ -1586,6 +1586,7 @@ class BulkImportContoller extends Controller
             ->Join('adm_mst_bulk_import_validation_rule as ambivr','ambivr.rule_id','=','atbiv.rule_id')
             ->select('atbiv.*','ambivr.rule_name','ambivr.rule_id as rid')
             ->where('atbiv.module_name', '=' , $slug)
+            ->where('atbiv.client_id', Auth::User()->client_id)
             ->get();
 
       /*End Fetch validation rule selected for particular field */
@@ -1811,7 +1812,8 @@ class BulkImportContoller extends Controller
                             'rule_id'      => $field_type,
                             'module_name'  => $slug,
                             'field_name'   => $field_name,
-                            'status'       => $decidetorecord
+                            'status'       => $decidetorecord,
+                            'client_id'       => Auth::User()->client_id
                           );
             DB::table('adm_trn_bulk_import_validation')->insert($input);
           }
@@ -1826,7 +1828,8 @@ class BulkImportContoller extends Controller
                             'rule_id'      => $field_type,
                             'module_name'  => $slug,
                             'field_name'   => $field_name,
-                            'status'       => $decidetorecord
+                            'status'       => $decidetorecord,
+                            'client_id'       => Auth::User()->client_id
                           );
             DB::table('adm_trn_bulk_import_validation')
           ->where('fieldvalidation_id', $validation_id)

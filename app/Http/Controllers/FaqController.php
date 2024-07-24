@@ -10,15 +10,19 @@ use App\FaqCategoryModel;
 use App\FaqModel;
 use Auth;
 use Session;
+use App\CourseStructureContentSessionModel;
 
 class FaqController extends Controller
 {
      public function faq_details(Request $request, $faq_id)
      {
-        $this->data['faq_details'] = FaqModel::find($faq_id);
+        $this->data['faq_details'] =  DB::table('adm_tran_faq as f')
+                            ->join('adm_mst_faq_categories as fc','fc.faq_categories_id','=','f.faq_categories_id')
+                            ->where('f.faq_id',$faq_id)
+                            ->first();
         $this->data['title'] = 'Details';
-        //$this->data['parent_title'] = __('adminstaticword.Staff');
-        //$this->data['route_list'] = route('user.index');
+        $this->data['parent_title'] = __('adminstaticword.Faq');
+        $this->data['route_list'] = route('faq.list');
         return view(view_admin.'.faq.faq_details',$this->data);
      }
      public function create(Request $request)
@@ -55,7 +59,9 @@ class FaqController extends Controller
                     $data->save();
                     DB::commit();
 
-                    return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->question])]);
+                    $returnurl = route('master_setup.index').'?code=master_setup_faq';
+
+                    return \Response::json(['status' => 'true', 'returnurl' => $returnurl, 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->question])]);
                     
                }
                catch(Exception $e)
@@ -70,7 +76,7 @@ class FaqController extends Controller
              $this->data['faq_category'] = FaqCategoryModel::all();
              $this->data['title'] = 'New FAQ';
              //$this->data['parent_title'] = __('adminstaticword.Staff');
-             $this->data['route_list'] = route('user.index');
+             $this->data['route_list'] = route('master_setup.index').'?code=master_setup_faq';
              return view(view_admin.'.faq.create_form',$this->data);
           }        
      }
@@ -110,7 +116,9 @@ class FaqController extends Controller
                    // $data->save();
                     DB::commit();
 
-                    return \Response::json(['status' => 'true', 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->question])]);
+                    $returnurl = route('master_setup.index').'?code=master_setup_faq';
+
+                    return \Response::json(['status' => 'true', 'returnurl' => $returnurl, 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->question])]);
                     
                }
                catch(Exception $e)
@@ -126,12 +134,13 @@ class FaqController extends Controller
              $this->data['faq_category'] = FaqCategoryModel::all();
              $this->data['title'] = 'Edit FAQ';
              $this->data['faq_id'] = $faq_id;
-             $this->data['route_list'] = route('user.index');
+             $this->data['route_list'] = route('master_setup.index').'?code=master_setup_faq';
              return view(view_admin.'.faq.edit_form',$this->data);
           }        
      }
      public function faq_list()
      {
+        //dd(Auth::User());
           $faqCategories = FaqCategoryModel::select([
              'adm_mst_faq_categories.faq_categories_id',
              'adm_mst_faq_categories.name AS category_name',
@@ -140,6 +149,17 @@ class FaqController extends Controller
           ->Join('adm_tran_faq AS faqs', 'adm_mst_faq_categories.faq_categories_id', '=', 'faqs.faq_categories_id')
           ->groupBy('adm_mst_faq_categories.name')
           ->orderBy('adm_mst_faq_categories.faq_categories_id')
+          ->orderBy('faqs.faq_id')
+          ->where('faqs.platforms_website','y')
+
+          ->when(Auth::user()->user_type === 'op', function ($query) {
+                // Only include faq entries where users_support_staff is 'y'
+                return $query->where('faqs.users_support_staff', 'y');
+            })
+
+          ->where('faqs.client_id', Auth::User()->client_id)
+          ->where('faqs.is_active','y')
+
           ->get();
 
           $this->data['category_html'] = $this->makeHtml($faqCategories);
@@ -203,36 +223,44 @@ class FaqController extends Controller
         }
     }
 
-
      public function update_history(Request $request,$faq_id)
      {
         return redirect()->route('faq.details',$faq_id);
      }
-     public function faq_list1()
-     {
-        $this->data['title'] = 'New List';
-        //$this->data['parent_title'] = __('adminstaticword.Staff');
-        $this->data['route_list'] = route('user.index');
-        return view(view_admin.'.faq.faq_list1',$this->data);
-     }
-     public function faq_list2()
-     {
-        $this->data['title'] = 'New List';
-        //$this->data['parent_title'] = __('adminstaticword.Staff');
-        $this->data['route_list'] = route('user.index');
-        return view(view_admin.'.faq.faq_list2',$this->data);
-     }
-     public function faq_list3()
-     {
-        $this->data['title'] = 'New List';
-        //$this->data['parent_title'] = __('adminstaticword.Staff');
-        $this->data['route_list'] = route('user.index');
-        return view(view_admin.'.faq.faq_list3',$this->data);
-     }
+
+    public function faq_search()
+    {
+
+        $contents = FaqModel::where('client_id',Auth::User()->client_id)->where('adm_tran_faq.platforms_website','y')
+
+        ->when(Auth::user()->user_type === 'op', function ($query) {
+                // Only include faq entries where users_support_staff is 'y'
+                return $query->where('adm_tran_faq.users_support_staff', 'y');
+            })
+
+        ->where('adm_tran_faq.client_id', Auth::User()->client_id)
+        ->where('faqs.is_active','y')
+
+        ->orderBy('adm_tran_faq.faq_id')->get();
+        
+        $content_array = [];
+        foreach($contents as $content) {
+            $content_array[] = array(
+                'name' => $content->question,
+                'url'  => route('faq.details',[$content->faq_id])
+            ); 
+        }
+        $search_data = [
+        "content" => $content_array 
+        ];
+        return response()->json($search_data);
+    }
+     
      public function makeHtml($faqCategories)
      {
+
      $html = '';
-     $html .= '<div class="">
+     $html .= '<div class="question-tab">
             <ul class="nav nav-tabs mx-0" role="tablist">';
           if(isset($faqCategories))
           {
@@ -285,9 +313,9 @@ class FaqController extends Controller
                                         list($faq_id, $question) = explode('::', $pair);
 
                               $html .= '<tr>
-                                     <td class="p-0">
+                                     <td class="p-0 border-bottom-0">
                                         <a href="'.route('faq.update_history', $faq_id).'">
-                                            <div  class="card mb-1">                                       
+                                            <div  class="card mb-2">                                       
                                              <div class="accordion-header align-items-center d-flex justify-content-between m-2">
                                                <div class="d-flex">'.$question.'</div>
                                                <div class="d-flex"> 
