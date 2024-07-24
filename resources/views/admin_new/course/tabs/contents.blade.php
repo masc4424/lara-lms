@@ -33,6 +33,12 @@
     <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('course.move_content')}}"><i class="ti ti-arrow-right me-1"></i>Move</button> -->
   </div>
   <div class="d-flex right-button-groups">
+
+    @if(permissionCheck(['bulkimport_Question','All Permission']))
+    {{--<button type="button" class="btn btn-label-primary waves-effect waves-light me-2 form-open" data-action="{{route('bulkimport.blukImportForm','question')}}" data-title="Bulk Import - Question"><i class="ti ti-upload ti-sm"></i>Bulk Upload Question</button>--}}
+    @endif
+
+
     @if($row->contain_seperation == 'n' && count($sections_list))
     <div class="me-2 w-px-250">
       <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="false" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}">

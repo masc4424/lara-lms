@@ -158,63 +158,7 @@
 @endforeach
 
 @endif
-<!-- 
-<div class="accordion mt-2" id="accordionExample2">
-  <div class="card accordion-item">
 
-    <div class="accordion-header d-flex align-items-center" id="headingTwo">
-        <div class="form-check ms-3">
-            <input class="form-check-input content-checkbox" type="checkbox" name="multi_content_id[]" value="1" id="content_checkbox_1">
-            </div>
-        <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo2" aria-expanded="true" aria-controls="accordionTwo2"> B.Tech Mechanical Engineering | Semester 5
-        </button>
-    </div>
-
-    <hr/>
-    <div id="accordionTwo2" class="accordion-collapse collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample2">
-      <div class="accordion-body">        
-            
-            <div class="row">
-                <div class="mb-3 col-md-2">
-                    <label class="form-check m-0">
-                        <input type="checkbox" class="form-check-input">
-                        <span class="form-check-label">Remember me</span>
-                    </label>
-                </div>
-
-                <div class="mb-3 col-md-2">
-                    <label class="form-check m-0">
-                        <input type="checkbox" class="form-check-input">
-                        <span class="form-check-label">Remember me</span>
-                    </label>
-                </div>
-
-                <div class="mb-3 col-md-2">
-                    <label class="form-check m-0">
-                        <input type="checkbox" class="form-check-input">
-                        <span class="form-check-label">Remember me</span>
-                    </label>
-                </div>
-
-
-                <div class="mb-3 col-md-2">
-                    <label class="form-check m-0">
-                        <input type="checkbox" class="form-check-input">
-                        <span class="form-check-label">Remember me</span>
-                    </label>
-                </div>
-
-                <div class="mb-3 col-md-2">
-                    <label class="form-check m-0">
-                        <input type="checkbox" class="form-check-input">
-                        <span class="form-check-label">Remember me</span>
-                    </label>
-                </div>
-            </div>
-      </div>
-    </div>
-  </div>
-</div> -->
 
 
 
