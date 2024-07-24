@@ -31,7 +31,7 @@
   <ul class="nav nav-pills me-2" role="tablist" style="width:20%">
     @foreach($headers as $key => $header)
       <li class="nav-item" role="presentation">     
-        <button type="button" class="nav-link text-wrap @if($key==0) active @endif" role="tab" data-bs-toggle="tab" data-header="{{$header->code}}" data-bs-target="#{{$header->code}}" aria-controls="{{$header->code}}" aria-selected="{{($key==0)?'true':'false'}}" @if($key>0) tabindex="-1" @endif>
+        <button type="button" class="nav-link text-wrap @if($key==0) active @endif {{$header->code}}" role="tab" data-bs-toggle="tab" data-header="{{$header->code}}" data-bs-target="#{{$header->code}}" aria-controls="{{$header->code}}" aria-selected="{{($key==0)?'true':'false'}}" @if($key>0) tabindex="-1" @endif>
         {{$header->name}}
         </button>   
       </li>
@@ -51,7 +51,7 @@
               </a>--}}
             @elseif($header->code == 'master_setup_faq')
               <a href="{{route('faq.create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                <i class="ti ti-plus me-1"></i>{{$header->name}}
+                <i class="ti ti-plus me-1"></i>Question
               </a>
             @else
               <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
@@ -117,4 +117,12 @@
 @section('scripts')
 <script src='{{asset(theme."assets/page/master_setup.js?v=".time())}}'></script>
 {{--<script src='{{asset(theme."assets/page/master_setup_faq_list.js?v=".time())}}'></script>!--}}
+
+@if(isset($code))
+<script type="text/javascript">
+  window.onload = function() {
+  $('.{{$code}}').trigger('click');
+};
+</script>
+@endif
 @endsection

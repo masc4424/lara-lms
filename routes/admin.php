@@ -1400,15 +1400,12 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/list','FaqController@faq_list')->name('faq.list');
 
             Route::any('/update_history/{faq_id}','FaqController@update_history')->name('faq.update_history');
-
             Route::post('/change-status','FaqController@change_status')->name('faq.change_status');
-
             Route::any('/delete/{id}','FaqController@delete')->name('faq.delete');
+            Route::any('/faq_search','FaqController@faq_search')->name('faq.faq_search');
 
 
-            Route::any('/list1','FaqController@faq_list1')->name('faq.list1');
-            Route::any('/list2','FaqController@faq_list2')->name('faq.list2');
-            Route::any('/list3','FaqController@faq_list3')->name('faq.list3');
+            
         });
 
         Route::any('/test-email','UserController@testMail')->name('user.test_mail');
