@@ -1344,5 +1344,6 @@ return [
     'Examination_Enrollment' => 'Exam Enrollment',
     's' => '(s)',
     'assigned' => 'Assign',
+    'Save_addmore' => 'Save & Add more',
 
 ];

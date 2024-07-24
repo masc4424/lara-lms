@@ -163,7 +163,12 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
               <i class="ti ti-arrow-left me-sm-1 me-0"></i>
               <span class="align-middle d-sm-inline-block d-none">Previous</span>
             </button>
-            <button class="btn btn-primary waves-effect waves-light float-end btn-next btn-submit"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save') }}</button>
+            <div>
+              <button class="btn btn-primary waves-effect waves-light float-end btn-next btn-submit" data-id="1"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save_addmore') }}</button>
+
+              <button class="btn btn-next btn-primary btn-submit float-end me-2 waves-effect waves-light" data-id="2"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save') }}</button>
+            </div>
+            
             <!-- <button class="btn btn-success btn-next btn-submit waves-effect waves-light">Submit</button> -->
           </div>
         </div>
@@ -186,6 +191,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
       routeCourseByProgramTerm = "{{route('ajax.program_term_course')}}",
       routeCourseStructChildOpt = "{{route('ajax.getCourseStructChildOpt')}}",
       routeDownloadTemplate = "{{route('question.export')}}?",
+      question_list_url = "{{route('question.index')}}?",
       routeStoreQuestion = "{{route('question.store')}}";
 </script>
 <script src='{{asset(theme."assets/page/question_create.js?v=".time())}}'></script>
