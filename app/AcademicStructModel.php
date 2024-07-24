@@ -99,4 +99,30 @@ class AcademicStructModel extends Model
         
         return $code;
     }
+
+    public Static function get_acccount_structure()
+    {
+        $maximum_depth = AcademicStructModel::where('client_id',Auth::User()->client_id);
+        if(Auth::User()->access_to_academic_struct_id) {
+            $maximum_depth = $maximum_depth->whereIn('academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+        }
+        $maximum_depth = $maximum_depth->max('depth');
+        $sql_obj = "SELECT as1.*, concat( ";
+        for($i=$maximum_depth; $i>1; $i--)
+        {
+            $sql_obj .= "if(as".$i.".name is not null,concat(as".$i.".name,' / '),''), ";
+        }
+        $sql_obj .= "as1.name) as struct_name ";
+        $sql_obj .= "FROM `adm_tran_academic_struct` AS as1 ";
+        for($i=2; $i<=$maximum_depth; $i++)
+        {
+            $sql_obj .= "LEFT JOIN adm_tran_academic_struct AS as".$i." ON (as".$i.".`academic_struct_id` = as".($i-1).".`parent_academic_struct_id`) ";
+        }
+        $sql_obj .= "WHERE as1.`client_id` = '".Auth::User()->client_id."' ";
+        if(Auth::User()->access_to_academic_struct_id) {
+            $sql_obj .= "AND as1.academic_struct_id IN(".Auth::User()->access_to_academic_struct_id.")";
+        }
+        $sql_obj .= "ORDER BY struct_name, as1.parent_academic_struct_id";
+        return  DB::select($sql_obj);
+    }
 }

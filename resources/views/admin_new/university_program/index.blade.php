@@ -46,6 +46,9 @@
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.university_program") }}
         </a>
         @endif
+        @if($bulk_import)
+        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
+        @endif
       </div>
     </div>
   </div>
@@ -80,7 +83,7 @@
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
             <div class="col-md-6 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
                 <option value="">Status</option>
                 <option value="y">Active</option>
                 <option value="n">Inactive</option>
@@ -98,7 +101,7 @@
     </div>
   </div>
 </div>
-<div class="card pr-g-list">
+<div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('universityprogram.index')}}" data-page="{{__('adminstaticword.university_program')}}">
     <table class="datatables-ajax table">
       <thead>

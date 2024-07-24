@@ -18,8 +18,10 @@ use App\common\Utils;
 use App\QuestionModel;
 use App\QuestionOptionModel;
 use App\ParagraphContainModel;
+use App\SectionModel;
 use App\SemesterTypeModel;
 use Session;
+use App\UniversityProgramModel;
 
 class TermsController extends Controller
 {
@@ -39,7 +41,9 @@ class TermsController extends Controller
 					return DataTables::of($terms)
 						->addIndexColumn()
 						->addColumn('term_name', function($row){
-							$title = '<a href="'.route('course.create_active_course',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
+							//$title = '<a href="'.route('course.create_active_course',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
+
+							$title = '<a href="'.route('terms.program_by_term',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
 							return $title;
 						})
 						->addColumn('action', function($row){
@@ -57,6 +61,14 @@ class TermsController extends Controller
 													$btn .= '<div class="dropdown-divider"></div>';
 													$btn .= '<a href="'.route('terms.autoAssignActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.autoAssignActiveCourse',$row->term_id).'">Auto Assign Active Course</a>';
 													//$btn .= '<div class="dropdown-divider"></div>';
+
+                          if(permissionCheck(['student_enroll','All Permission'])) {
+                            $btn.= '<div class="dropdown-divider"></div>';
+                          }
+                          if(permissionCheck(['student_enroll','All Permission'])) {
+                            $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['term',$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                          }
+                          
 
 
 													if(permissionCheck(['terms_delete','All Permission'])){
@@ -116,7 +128,13 @@ class TermsController extends Controller
 		if(!permissionCheck(['terms_create','All Permission'])) {
       return response()->json(['error' => trans('flash.NoPermission')]);
     }
-		if($request->isMethod('post')) { 
+		if($request->isMethod('post')) {
+
+      $sections = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('is_default','y')->count();
+      if($sections <= 0) {
+        return response()->json(['error' => trans('flash.NoSection')]);
+      }
+
 			
 			$rule  =  array(
 				'term_name' => 'required',
@@ -143,107 +161,16 @@ class TermsController extends Controller
 						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
 						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
 						'client_id'						=> Auth::User()->client_id,
-						'created_by'					=> Auth::User()->id	
+						'created_by'					=> Auth::User()->id,
+            'ordering_key'        => Terms::where('client_id', '=' , Auth::User()->client_id)->max('ordering_key')+1
 					);
 					$insertId = Terms::insertGetId($input);
 			
 					//$data->save();
 					DB::commit();
 
-
-					DB::statement("
-
-						INSERT INTO `courses`(
-    `mst_courses_id`,
-    `is_elective_course`,
-    `course_type_id`,
-    `award_id`,
-    `term_id`,
-    `program_id`,
-    `client_id`,
-    `academic_group_id`,
-    `academic_struct_id`,
-    `course_template_header_id`,
-    `language_id`,
-    `course_code`,
-    `title`,
-    `short_detail`,
-    `detail`,
-    `course_credits`,
-    `featured`,
-    `slug`,
-    `type`,
-    `duration`,
-    `created_by`,
-    `duration_type`,
-    `have_theory_marks`,
-    `theory_marks`,
-    `have_practical_marks`,
-    `practical_marks`,
-    `have_viva_marks`,
-    `viva_marks`,
-    `have_internal_marks`,
-    `internal_marks`,
-    `l`,
-    `p`,
-    `t`,
-    `is_active`
-)
-SELECT
-    c.`mst_courses_id`,
-    c.`is_elective_course`,
-    c.`course_type_id`,
-    c.`award_id`,
-    t.`term_id`,
-    p.`program_id`,
-    c.`client_id`,
-    c.`academic_group_id`,
-    c.`academic_struct_id`,
-    c.`course_template_header_id`,
-    c.`language_id`,
-    c.`course_code`,
-    c.`name`,
-    c.`short_detail`,
-    c.`detail`,
-    c.`course_credits`,
-    c.`featured`,
-    c.`slug`,
-    c.`type`,
-    c.`duration`,
-   " .Auth::user()->id." as created_by,
-    
-    c.`duration_type`,
-    c.`have_theory_marks`,
-    c.`theory_marks`,
-    c.`have_practical_marks`,
-    c.`practical_marks`,
-    c.`have_viva_marks`,
-    c.`viva_marks`,
-    c.`have_internal_marks`,
-    c.`internal_marks`,
-    c.`l`,
-    c.`p`,
-    c.`t`,
-    c.`is_active`
-FROM
-    `adm_trn_term` AS t
-JOIN adm_mst_program AS p
-ON
-    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
-JOIN adm_mst_university_program_course AS upc
-ON
-    upc.program_id = p.program_id AND upc.is_active = 'y'
-JOIN adm_mst_courses AS c
-ON
-    c.mst_courses_id = upc.mst_courses_id
-    left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and cc.program_id = p.program_id and t.term_id = cc.term_id
-WHERE
-    t.`term_id` = ".$insertId." and cc.id is  null
-GROUP BY
-    upc.mst_courses_id;
-
-
-						");
+					$result = DB::select('call 	termCreateActiveCourse('.$insertId.')');
+					
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->term_name])]);
 				}
 				catch(Exception $e) {
@@ -276,13 +203,12 @@ GROUP BY
 	public function autoAssignActiveCourse(Request $request,$term_id)
 	{
 		try {
-				$return_auto_assign_active_course = Terms::autoAssignActiveCourse($term_id,Auth::user()->client_id,Auth::user()->id);
+				//$return_auto_assign_active_course = Terms::autoAssignActiveCourse($term_id,Auth::user()->client_id,Auth::user()->id);
 
-				if(isset($return_auto_assign_active_course))
-				{
-					Session::flash('success',__('adminstaticword.all_assign_courses_are_active'));
-		            return redirect()->route('course.index');
-				}
+        $result = DB::select('call 	termCreateActiveCourse('.$term_id.')');
+				
+        Session::flash('success',__('adminstaticword.all_assign_courses_are_active'));
+        return redirect()->route('course.index');
 			}
 			catch(Exception $e) {
 				DB::rollback(); 
@@ -581,4 +507,297 @@ GROUP BY
 		return view(view_admin.'.terms.test', $this->data);
 
     }
+
+
+  public function program_by_term(Request $request,$term_id = null)
+  {
+
+    if(is_null($term_id)){
+      
+      $active_term = Terms::getActiveTerms();
+      if($active_term){
+        $term_id = $active_term->term_id;
+      }
+      
+      $this->data['term_id'] = $term_id;
+      
+    } else {
+      $this->data['term_id'] = $term_id;
+    }
+
+    $this->data['terms'] = Terms::where('term_id',$term_id)->first();
+  	
+
+    if(!permissionCheck(['program_list', 'All Permission'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
+
+
+    if ($request->ajax())
+    {
+      try
+      {
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+        ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')
+
+        
+
+        ->leftJoin('adm_tran_program_student as ps',function($join) use($term_id) { $join->on('ps.university_program_id', 'adm_mst_university_program.university_program_id')->where('ps.term_id', $term_id);} )
+        ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
+        ->LeftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
+        
+
+          ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
+          ->where('c.term_id', '=' , $term_id)
+          ->groupBy('adm_mst_university_program.university_program_id');
+
+          if($request->name)
+          {
+            $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
+          }
+          if($request->status!='')
+          {
+            $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
+          }
+          $programs = $programs ->select([
+        'adm_mst_university_program.university_program_id',
+        'adm_mst_university_program.name',
+        'as.name as department',
+        'adm_mst_university_program.is_active',
+        'a.name as award_name',
+        'amp.name as duration',
+        'c.term_id',
+        DB::raw('count(DISTINCT ps.user_id) as number_student')
+      ]);
+          //->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration,DB::raw(count("ps.user_id") as number_student)']);
+
+                //  dd($programs->get());
+        return DataTables::of($programs)
+              ->addIndexColumn()
+              ->addColumn('name', function($row){
+                $name = '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
+                return $name;
+              })
+               ->addColumn('no_of_student', function($row){
+                $name = $row->number_student;
+                return $name;
+              })
+              ->addColumn('action', function($row){
+                  $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                            
+
+                              if(permissionCheck(['student_enroll','All Permission'])) {
+                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term',$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                              }
+
+                              if(permissionCheck(['student_enroll','All Permission'])) {
+                                $btn.= '<div class="dropdown-divider"></div>';
+                              }
+
+                              $btn.= '<a href="'.route('terms.programbytermSemester',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Semester wise student</a>'; 
+
+
+                              $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Course wise student</a>';
+
+                              
+
+
+                            $btn.= '</div>
+                          </div>';
+               
+
+
+                  return $btn;
+              })
+              ->rawColumns(['action','name','no_of_student'])
+              ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+      return view(view_admin.'.terms.program_by_term', $this->data);
+    }
+  }
+
+
+
+  public function programbytermSemester(Request $request, $unv_program_id = null, $term_id = null)
+  {
+
+    $this->data['term_id'] = $term_id;
+    $this->data['unv_program_id']=$unv_program_id;
+    $this->data['university_program'] = UniversityProgramModel::where('university_program_id', $unv_program_id)->first();
+    
+
+
+    if ($request->ajax())
+    {
+      try
+      {
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+        ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')
+
+        
+
+        ->Join('adm_tran_program_student as ps',function($join) use($term_id) { 
+        	$join->on('ps.university_program_id', 'adm_mst_university_program.university_program_id')
+        	->where('ps.term_id', $term_id);
+        	} )
+        
+        ->Join('adm_mst_program as amp', 'amp.program_id', 'ps.program_id')
+        
+
+        ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
+        ->where('c.term_id', '=' , $term_id)
+        ->where('adm_mst_university_program.university_program_id', '=' , $unv_program_id)
+        ->groupBy('ps.program_id');
+
+
+
+
+
+          if($request->name)
+          {
+            $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
+          }
+          if($request->status!='')
+          {
+            $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
+          }
+          $programs = $programs ->select([
+        'adm_mst_university_program.university_program_id',
+        //'adm_mst_university_program.name',
+        'amp.program_id',
+        'amp.name',
+        'as.name as department',
+        'adm_mst_university_program.is_active',
+        'amp.name as duration',
+        'c.term_id',
+        DB::raw('count(DISTINCT ps.user_id) as number_student')
+      ]);
+          
+        return DataTables::of($programs)
+              ->addIndexColumn()
+              ->addColumn('name', function($row){
+                $name = '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
+                return $name;
+              })
+               ->addColumn('no_of_student', function($row){
+                $name = $row->number_student;
+                return $name;
+              })
+              ->addColumn('action', function($row){
+                  $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
+
+
+                              if(permissionCheck(['student_enroll','All Permission'])) {
+                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term_semester',$row->university_program_id,$row->program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                              }
+
+
+
+
+
+                              $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id,$row->program_id]).'" class="dropdown-item change-status">Course wise student</a>';
+
+                              
+
+
+                            $btn.= '</div>
+                          </div>';
+               
+
+
+                  return $btn;
+              })
+              ->rawColumns(['action','name','no_of_student'])
+              ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+      return view(view_admin.'.terms.program_by_term_course', $this->data);
+    }
+
+  }
+
+
+  public function course_wise_students(Request $request, $program_id = null, $term_id = null, $sem_id = null)
+  {
+
+  	try
+  	{
+
+      $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
+      if(empty($term)){
+        $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
+      }
+        
+
+
+      $subQueryCourses = DB::table('courses as c')
+      ->leftJoin('adm_tran_course_student as cs', 'c.id', '=', 'cs.course_id')
+      ->select('c.id', 'c.term_id', 'c.mst_courses_id', 'c.title', DB::raw('COUNT(DISTINCT cs.user_id) AS course_n_student'))
+      ->groupBy('c.id');
+
+      $query = DB::table('adm_mst_university_program')
+      ->join('adm_tran_academic_struct as as', 'as.academic_struct_id', '=', 'adm_mst_university_program.academic_struct_id')
+      ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'adm_mst_university_program.university_program_id')
+      ->joinSub($subQueryCourses, 'c', function ($join) {
+          $join->on('c.mst_courses_id', '=', 'upc.mst_courses_id');
+      })
+      ->join('adm_tran_program_student as ps', function ($join) use($term_id) {
+          $join->on('ps.university_program_id', '=', 'adm_mst_university_program.university_program_id')
+              ->where('ps.term_id', '=', $term_id);
+      })
+      ->leftJoin('adm_mst_award as a', 'a.award_id', '=', 'adm_mst_university_program.award_id')
+      ->leftJoin('adm_mst_program as amp', 'amp.program_id', '=', 'adm_mst_university_program.duration')
+      ->where('adm_mst_university_program.client_id', Auth::user()->client_id);
+
+      // if(!is_null($sem_id)){
+      //   $query = $query->where('amp.program_id', $sem_id);
+      // }
+      $query = $query->where('c.term_id', $term_id)
+      ->groupBy('c.id')
+      ->select(
+          'adm_mst_university_program.university_program_id',
+          'c.id as course_id',
+          'c.term_id',
+          'adm_mst_university_program.name',
+          'as.name as department',
+          'adm_mst_university_program.is_active',
+          'a.name as award_name',
+          'amp.name as duration',
+          DB::raw('COUNT(DISTINCT ps.user_id) AS number_student'),
+          'c.course_n_student',
+          DB::raw('COALESCE(COUNT(DISTINCT ps.user_id), 0) - COALESCE(c.course_n_student, 0) AS unallocated_student'),
+          'c.title'
+      )
+      ->get();
+
+      $this->data['course_list'] = $query;
+      $this->data['program_id'] = $program_id;
+    }
+    catch(Exception $e)
+    {
+
+      return null;
+    } 
+
+    return view(view_admin.'.terms.course_wise_students', $this->data);
+  }
+
 }

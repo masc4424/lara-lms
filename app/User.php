@@ -31,7 +31,7 @@ class User extends Authenticatable implements MustVerifyEmail
      * @var array
      */
     protected $fillable = [
-        'fname', 'mname', 'email', 'password', 'lname','full_name', 'dob', 'doa', 'mobile', 'address', 'city_id',
+        'identification_number','fname', 'mname', 'email', 'password', 'lname','full_name', 'dob', 'doa', 'mobile', 'address', 'city_id',
         'state_id', 'country_id', 'gender_id', 'pin_code', 'status', 'verified', 'role', 'married_status','user_img', 
         'detail', 'braintree_id', 'fb_url', 'twitter_url', 'youtube_url', 'linkedin_url', 'email_verified_at', 'code', 
         'google_id', 'facebook_id', 'amazon_id', 'gitlab_id', 'linkedin_id', 'twitter_id', 'jwt_token', 'zoom_email', 
@@ -158,6 +158,7 @@ class User extends Authenticatable implements MustVerifyEmail
             ->where('users.client_id',$client_id)
             ->where('users.user_type','!=','c')
             ->where('users.user_type','!=','s')
+            ->where('users.suppot_user_type','!=','c')
             ->groupBy('users.id')
             ->select('users.*')
             ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")

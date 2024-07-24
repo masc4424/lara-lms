@@ -621,15 +621,22 @@ class StudentExaminationController extends Controller
 
     public function exam_result(Request $request, $assign_exam_student_id)
     {
-
+        
         $chartData = array();
 
         $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
 
         $this->data['exam_per_info'] = AssignExamStudentModel::join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_student.examination_id')
+        ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
+
         ->join('users as u','u.id','adm_tran_assign_exam_student.student_id')
-         ->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish','e.result_publish_type','e.result_process_status','e.end_at','e.examination_id')->first();
+         ->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish','e.result_publish_type','e.result_process_status','e.end_at','e.examination_id','ec.exam_review_by_student')->first();
+
+        //dd($this->data['exam_per_info']); 
+
+
+
 
 
 
@@ -829,7 +836,7 @@ class StudentExaminationController extends Controller
 
                     );
 
-                $this->data['my_rank'] = $my_rank = $my_rank_sql[0];
+                    $this->data['my_rank'] = $my_rank = !empty($my_rank_sql) ? $my_rank_sql[0] : (object) ['total_marks' => 0, 'get_marks' => 0, 'attempted' => 0, 'get_correct' => 0, 'get_incorrect' => 0, 'student_rank' => 0];
 
 
 
@@ -866,7 +873,12 @@ class StudentExaminationController extends Controller
 
                 $not_atm_persentage = ($exam_info[0]->max_attempt_question - $my_rank->attempted)*100/$exam_info[0]->max_attempt_question;
 
-                $not_atm_persentage = round($not_atm_persentage); 
+                $not_atm_persentage = round($not_atm_persentage);
+
+
+                /*percentile cal*/
+                $percentile_cal = round((((count($this->data['Rank_list'])-$my_rank->student_rank)+1)/count($this->data['Rank_list']))*100,2);
+
 
                 $chartData = array(
                   'analysisChart' => array(
@@ -881,7 +893,7 @@ class StudentExaminationController extends Controller
                   
                 
                   'percentileChart' => array(
-                    'series' => [$get_persentage],
+                    'series' => [$percentile_cal],
                   )
                 );
 

@@ -77,8 +77,8 @@
             </div>
 
             <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id"  data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="All Programme">
-                <option value="">All Programme</option>
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id"  data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="All Semester">
+                <option value="">All Semester</option>
                 @foreach($programs as $value)
                   <option value="{{$value->program_id}}">{{$value->name}}</option>
                 @endforeach

@@ -4,6 +4,9 @@
 @section('title',$per_info->name)
 @section('body')
 
+
+
+
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems with your input.<br><br>
@@ -68,6 +71,7 @@
                         <th>{{ __('adminstaticword.Name') }}</th>
                         <th>{{ __('adminstaticword.EmailId') }} </th>
                         <th>{{ __('adminstaticword.Mobile') }}</th>
+                        <th>{{ __('adminstaticword.Action') }}</th>
                       </tr>
                     </thead>
                   </table>
@@ -78,26 +82,38 @@
               <div class="row">
                 <div class="col-12">
                   <div class="d-flex  gap-2 mb-3">
+                
                     <div class="col-md-2">
-                      <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-                        <option value="">Semester</option>
+                      <select id="course_id" name="course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}">
+                        <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
+                        @foreach($course_list as $key=>$value)
+
+
+                        <option value="{{$value->id}}">{{$value->course_name}}</option>
+
+
+                        @endforeach
+                      
                       </select>
                     </div>
                     <div class="col-md-2">
-                      <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-                        <option value="">Programme</option>
+                      <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}">
+                        <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}</option>
+
+                        @foreach($section_list as $key=>$value)
+
+                          <option value="{{$value->section_id}}">{{$value->name}}</option>
+
+
+                        @endforeach
+                       
                       </select>
                     </div>
                     <div class="col-md-2">
-                      <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-                        <option value="">Course</option>
-                      </select>
+                      <label  name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</label>
                     </div>
-                    <div class="col-md-2">
-                      <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-                        <option value="">Section</option>
-                      </select>
-                    </div>
+
+                   
                   </div>
                 </div>
               </div>

@@ -17,7 +17,7 @@ $met = App\Setting::first();
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/icon" href="{{ asset('images/favicon/'.$gsetting->favicon) }}"> <!-- favicon-icon -->
+    <link rel="icon" type="image/icon" href="{{ asset('images/logo/'.$gsetting->favicon) }}"> <!-- favicon-icon -->
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -130,7 +130,7 @@ $met = App\Setting::first();
                         name="email"
                         placeholder="Enter your email"
                         value="{{old('email')}}"
-                        maxlength="65"
+                       
                         autofocus />
                     </div>
                     <div class="mb-3 form-password-toggle">
@@ -142,7 +142,7 @@ $met = App\Setting::first();
                           class="form-control"
                           name="password"
                           placeholder="Enter your password"
-                          maxlength="13"
+                         
                           aria-describedby="password" />
                         <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
                       </div>
@@ -192,8 +192,8 @@ $met = App\Setting::first();
               <!-- /Login card -->
 
               <div class="d-flex mt-5 justify-content-center log-app-icon">
-                <img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" />
-                <img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/>
+                <a target="_blank" href="https://play.google.com/store/apps/details?id=com.app.arivoolms&pli=1"><img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" /></a>
+                <a target="_blank" href="https://apps.apple.com/sa/app/arivoo-lms/id6478858129"><img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/></a>
               </div>
 
               <div class="d-flex mt-5">
@@ -249,6 +249,15 @@ $met = App\Setting::first();
 
     <!-- Page JS -->
     <script src='{{asset(theme."assets/js/pages-auth.js?v=".time())}}'></script>
+
+    <script>
+    window.onload = function() {
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href);
+        }
+    }
+</script>
+
 
   </body>
 </html>

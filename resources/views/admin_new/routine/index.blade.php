@@ -39,8 +39,8 @@
 <div class="row g-2">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Program">
-        <option value="">Program</option>
+      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Semester">
+        <option value="">Semester</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}">{{$program->name}}</option>
         @endforeach
@@ -49,7 +49,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course">
+      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Courses">
 
         <option value="">Course</option>
 
@@ -63,7 +63,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="section" name="section" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Section" >
+      <select id="section" name="section" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Sections" >
         <option value="">Section</option>
 
         @foreach($sections as $key=>$value)
@@ -77,7 +77,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Teacher">
+      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Teachers">
         <option value="">Teacher</option>
         @foreach($teachers as $teacher)
         <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>

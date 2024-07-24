@@ -17,7 +17,7 @@ $(function () {
         {data: 'id', width: '5%'},
         {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'title_link', name: 'title_link', width: '15%'},
-        {data: 'p_name', name: 'p_name', width: '15%'},
+        {data: 'name', name: 'name', width: '15%'},
         {data: 'instructors', name: 'instructors', width: '17%'},
         {data: 'is_active', name: 'is_active', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
@@ -288,6 +288,25 @@ $(function () {
         });
       }
     });    
+  });
+
+  $(document).on('change','.form-check-input', function() {
+    if($('input.dt-checkboxes:checked').length>0) {
+      
+      $('.bulk-assign').prop('disabled', false);
+    } else{
+      $('.bulk-assign').prop('disabled', true);
+    }
+
+  });
+
+
+  $('.bulk-assign').on('click', function(){
+    var val = [];
+    $('.dt-checkboxes:checkbox:checked').each(function(i){
+      val[i] = $(this).val();
+    });
+    window.location.href = response.action;
   });
 
 });

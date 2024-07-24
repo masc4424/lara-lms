@@ -108,7 +108,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="total_capacity" class="form-control" placeholder="{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}" name="total_capacity"
+                <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="total_capacity" class="form-control" placeholder="{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}" name="total_capacity"
 
                 @if(!empty($row->total_capacity)) value="{{$row->total_capacity}}" @else value="{{old('total_capacity')}}" @endif
                  required />
@@ -125,7 +125,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Phone') }} <span class="text-danger">*</span></label>
-                <input type="text" id="phone" class="form-control" placeholder="{{ __('adminstaticword.Phone') }}" name="phone"
+                <input type="text" id="phone" class="form-control" placeholder="{{ __('adminstaticword.Phone') }}" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 10)" maxlength="10" name="phone"
 
                 @if(!empty($row->phone)) value="{{$row->phone}}" @else value="{{old('phone')}}" @endif
                  required />
@@ -134,7 +134,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Phone') }}</label>
-                <input type="text" id="altenative_phone" class="form-control" placeholder="{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Phone') }}" name="altenative_phone"
+                <input type="text" id="altenative_phone" class="form-control" placeholder="{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Phone') }}" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 10)" maxlength="10" name="altenative_phone"
                 @if(!empty($row->altenative_phone)) value="{{$row->altenative_phone}}" @else value="{{old('altenative_phone')}}" @endif
                  />
               </div>
@@ -142,7 +142,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }} <span class="text-danger">*</span></label>
-                <input type="text" id="email" class="form-control" placeholder="{{ __('adminstaticword.Email') }} " name="email"
+                <input type="email" id="email" class="form-control" placeholder="{{ __('adminstaticword.Email') }} " name="email"
 
                 @if(!empty($row->email)) value="{{$row->email}}" @else value="{{old('email')}}" @endif
                  required />
@@ -151,7 +151,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Email') }}</label>
-                <input type="text" id="alternative_email" class="form-control" placeholder="{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Email') }}" name="alternative_email"
+                <input type="email" id="alternative_email" class="form-control" placeholder="{{ __('adminstaticword.Altenative') }} {{ __('adminstaticword.Email') }}" name="alternative_email"
 
                 @if(!empty($row->alternative_email)) value="{{$row->alternative_email}}" @else value="{{old('alternative_email')}}" @endif
                  />
@@ -202,7 +202,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pin') }}<span class="text-danger">*</span></label>
-                <input type="text" id="pin" class="form-control" placeholder="{{ __('adminstaticword.Pin') }}" name="pin"
+                <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="pin" class="form-control" placeholder="{{ __('adminstaticword.Pin') }}" name="pin"
 
                  @if(!empty($row->pincode)) value="{{$row->pincode}}" @else value="{{old('pincode')}}" @endif
                  required />
@@ -217,7 +217,7 @@
             </div>
 
             
-            <label class="form-check-label">Is Active</label>
+            <label class="form-check-label">{{ __('adminstaticword.Is') }} {{ __('adminstaticword.Active') }}</label>
 
             <div class="col mt-2">
               <div class="form-check form-check-inline">
@@ -225,7 +225,7 @@
 
                 {{ ($row->is_active=="y")? "checked" : "" }}
                  >
-                <label class="form-check-label" for="collapsible-address-type-home">Yes</label>
+                <label class="form-check-label" for="collapsible-address-type-home">{{ __('adminstaticword.Yes') }}</label>
               </div>
               <div class="form-check form-check-inline">
                 <input name="is_active" class="form-check-input" type="radio" value="n"
@@ -233,7 +233,7 @@
                 {{ ($row->is_active=="n")? "checked" : "" }}
                 >
                 <label class="form-check-label" for="collapsible-address-type-office">
-                  No
+                  {{ __('adminstaticword.No') }}
                 </label>
               </div>
             </div>
@@ -245,9 +245,9 @@
 
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
-          @if(!empty($row)) Save Changes @else Save @endif
+          @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

@@ -70,10 +70,10 @@
 		</div>
 		<div class="bs-stepper-content">
 			<div class="row">
-			<div class="col-md-6 col-xs-12">
+			<div class="col-md-6 col-xs-12 ">
 				<div class="card card-hover-border-gray mb-3">
 					<div class="card-body">
-						<div class="col-md-12">
+						<div class="col-md-12 d-none">
 							<div class="form-group mb-3" id="exam_config_type_container">
 								<div class="form-check form-check-inline">
 									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="M" checked>
@@ -104,7 +104,7 @@
 						</div>
 
 
-						<div class="row">
+						<div class="row d-none">
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}}<span class="text-danger">*</span></label>
@@ -123,11 +123,11 @@
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
-								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="">
+								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
 							</div>
 						</div>
 
-						<div class="col-md-12">
+						<div class="col-md-12 d-none">
 							<div class="form-group mb-3">
 								<div class="form-check form-check-inline">
 									<input class="form-check-input online_off_line_exam" type="radio" name="exam_method" id="online_exam" value="on" {{$per_info->exam_method == 'on' ? 'checked' : ''}}>
@@ -149,7 +149,7 @@
 							</div>
 						</div>
 
-						<div class="row">
+						<div class="row d-none">
 
 							<div class="col-md-6">
 								<div class="form-group mb-2">

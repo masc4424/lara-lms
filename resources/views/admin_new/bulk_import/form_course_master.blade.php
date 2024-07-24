@@ -37,7 +37,7 @@
         @if(isset($row))
         <div class="card-body pb-0">
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
           
@@ -47,7 +47,7 @@
         <div class="card-body">
           @if(!isset($row))
           <div class="col-12">
-            <h6>Basic Information</h6>
+            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
           @endif
@@ -71,48 +71,16 @@
               </div>
             </div>
 
-            <div class="col-md-12">
-              <div class="form-group mb-3">
-                <label for="account" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</label>
-                <ul class="list-group">
-                  <li class="list-group-item d-flex justify-content-between flex-column">
-                    <div class="row">
-                      <div class="col-md-6 mb-2">
-                        <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}</label>
-                        <div class="form-group">
-                          <select id="academic_group_id_new" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}" >
-                            <option value="">Select a {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }} </option>
-                            @foreach($academic_structure_group as $group)
-                            <option value="{{$group->name}}" academic_g_id="{{$group->academic_group_id}}" {{(isset($row) && ($group->name==$row->c4)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
-                            @endforeach
-                          </select>
-                        </div>
-                      </div>
-                      <div class="col-md-6 mb-2">
-                        <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} </label>
-                        <div class="form-group">
-                          <select id="academic_struct_id_new" name="c5" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level" >
-                            <option value="">Select a level</option>
-                                @foreach($academic_structure as $struct)
-                                  <option value="{{$struct->name}}" {{($row->c5 == $struct->name) ? 'selected="selected"' : ''}}>{{$struct->name}}</option>
-                                @endforeach
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            </div>
+           
 
             <div class="col-md-12">
               <div class="form-group mb-3">
-                <label for="emailBackdrop" class="form-label">Template </label>
+                <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Template') }} </label>
                 <div class="form-group mb-2">
-                  <select id="c6" name="c6" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" >
+                  <select id="c4" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" >
                     <option value="">Select a template</option>
                     @foreach($templates as $template)
-                    <option value="{{$template->name}}" {{(isset($row) && ($template->name==$row->c6)) ? 'selected="selected"' : ''}}>{{$template->name}}</option>
+                    <option value="{{$template->name}}" {{(isset($row) && ($template->name==$row->c4)) ? 'selected="selected"' : ''}}>{{$template->name}}</option>
                     @endforeach
                   </select>
                 </div>
@@ -139,7 +107,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) Save Changes @else Save @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

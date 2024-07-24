@@ -150,7 +150,9 @@ class DepartmentController extends Controller
           LEFT JOIN  adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_id ='.$program_id.'
           LEFT JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id and up.university_program_id ='.$program_id.'
       WHERE
-          upc.mst_courses_id is null AND mc.client_id = '.Auth::user()->client_id.'';
+          upc.mst_courses_id is null AND mc.client_id = '.Auth::user()->client_id.' AND mc.is_deleted != "y"
+        GROUP BY
+              mc.mst_courses_id';
 
         $result = DB::select($sql);
         
@@ -340,20 +342,23 @@ class DepartmentController extends Controller
         if($result){
           DB::commit();
           Session::flash('success','Course has been asssigned successfully');
+          return redirect()->route('department.courseList', ['program_id' => $university_program_id]);
         } else {
           Session::flash('error','Some error occurred. Please try again');
+          return redirect()->back();
         }
       } else {
         Session::flash('error','Some error occurred. Please try again');
+        return redirect()->back();
       }
 
     }
     catch(Exception $e) {
       DB::rollback(); 
-      return back();
+      Session::flash('error', 'An error occurred: ' . $e->getMessage());
+      //return back();
+      return redirect()->back();
     }
-
-    return redirect()->back();
   }
 
 

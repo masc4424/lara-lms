@@ -29,7 +29,7 @@ class ExaminationModel extends Model
         })
         ->where('adm_tran_examination.examination_id',$examination_id)
         ->groupBy('c.id')
-        ->select('c.*')
+        ->select('c.*','c.title as course_name')
         ->get();
         return $sql;
     } 

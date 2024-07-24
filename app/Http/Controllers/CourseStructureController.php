@@ -179,9 +179,11 @@ class CourseStructureController extends Controller
       DB::beginTransaction();
       try {
         $input = $request->all();
+
         $template = CourseTemplateModel::where('course_template_id', '=' ,$request->course_template_id)->first();
         $course_template_name = $template->name;
         if($input['course_structure_id']) {
+          $input['updated_by'] = Auth::user()->id;
           $course_structure_id = $input['course_structure_id'];
           $course_structure = CourseStructureModel::findOrFail($course_structure_id);
           $course_structure->update($input);
@@ -189,6 +191,8 @@ class CourseStructureController extends Controller
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$course_template_name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->title])]);
         } else {
           unset($input['course_structure_id']);
+          $input['section_id'] = (isset($input['section_id']) && $input['section_id']) ? $input['section_id'] : NULL;
+          $input['created_by'] = Auth::user()->id;
           $data = CourseStructureModel::create($input);
           $data->save();
           DB::commit();

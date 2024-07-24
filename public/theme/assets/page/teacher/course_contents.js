@@ -2,6 +2,7 @@
 var globalCourseId, globalTemplateId=0, globalStructId=0;
 
 $(function () {
+  loadSelect2();
   globalCourseId = $('#courseStructure0').data('course-id');
   var templateId = $('#courseStructure0').data('template-id');
   var structId = $('#courseStructure0').data('struct-id');
@@ -10,6 +11,14 @@ $(function () {
       $('#courseStructure'+structId).html(resHtml);
     }
   );
+
+  // Update CKEditor instances before form validation
+  $.validator.addMethod('ckrequired', function (value, element) {
+    for (var instanceName in CKEDITOR.instances) {
+      CKEDITOR.instances[instanceName].updateElement();
+    }
+    return value.trim().length > 0;
+  }, 'Please enter content');
 
   // validation
   $.validator.setDefaults({
@@ -245,6 +254,42 @@ $(function () {
       psSearch.update();
     });
   }
+  $('.copy_move_multiple_content').on('click', function() {
+    var copy_content_url = $(this).data('action');
+    var content_id = [];
+    $("input[name='multi_content_id[]']:checked").each(function ()
+    {
+      content_id.push(parseInt($(this).val()));
+    });
+    if(content_id.length>0) {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: copy_content_url,
+        data:{content_id:content_id},
+        dataType : "json",
+        beforeSend:function(){ 
+        },
+        success:function(data){
+          if(data.errors) {
+            toastr.error(data.errors);
+          } else {
+            window.location.href=data.redirect_url;
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    } else {
+      toastr.error("Please choose atleast one content");
+    }
+  });
+  $('#move_multiple_content').on('click', function() {
+    alert('move');
+  })
 });
 
 $(document).on('click', '.form-open', function() {
@@ -253,6 +298,7 @@ $(document).on('click', '.form-open', function() {
       parent_course_structure_id = $(this).data('parent-structure'),
       course_template_id = $(this).data('template-id'),
       course_structure_id = $(this).data('course-structure'),
+      section_id = $('#section_id').val(),
       ajaxFormUrl = $(this).data('action');
       globalTemplateId = $(this).data('parent-template-id');
       globalStructId = $(this).data('parent-structure');
@@ -284,6 +330,7 @@ $(document).on('click', '.form-open', function() {
         $('input[name="course_structure_id"]').val(course_structure_id);
         $('input[name="parent_course_structure_id"]').val(parent_course_structure_id);
         $('input[name="course_template_id"]').val(course_template_id);
+        $('input[name="section_id"]').val(section_id);
         if($('#detail').length>0) initCkeditor('detail')
         loadPlayer();
       }
@@ -404,9 +451,18 @@ $(document).on('click', '.radio-course-structure', function() {
   );
 });
 
+$('#section_id').on('change', function() {
+  initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+    function(resHtml) {
+      $('#courseStructure'+globalStructId).html(resHtml);
+    }
+  );
+})
+
 async function initDataList(courseId, templateId, structId)
 {
-  var ajaxUrl = APP_URL+"/teacher/course-mgt/contents/"+courseId+"?template_id="+templateId+"&struct_id="+structId;
+  var section_id = ($('#section_id').length>0 && $('#section_id').val()) ? $('#section_id').val() : '';
+  var ajaxUrl = APP_URL+"/teacher/course-mgt/contents/"+courseId+"?template_id="+templateId+"&struct_id="+structId+"&section_id="+section_id;
   return new Promise(function(resolve, reject) {
     $.ajax({
       headers: {

@@ -48,7 +48,8 @@
         @endif
 
         @if(permissionCheck(['bulkimport','All Permission']))
-          <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','program')}}" data-title='Bulk Import - {{ __("adminstaticword.Semester") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
+          <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> Bulk Upload</a>
+          <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','program')}}" data-title='Bulk Import - {{ __("adminstaticword.Semester") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button> -->
         @endif
       </div>
     </div>
@@ -87,7 +88,7 @@
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
             <div class="col-md-6 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
                 <option value="">Status</option>
                 <option value="y">Active</option>
                 <option value="n">Inactive</option>
@@ -116,6 +117,7 @@
           <th>{{ __('adminstaticword.Semester') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Account') }}</th>
           <th>{{ __('adminstaticword.Semester') }} {{__('Type')}}</th>
+          <th>{{ __('adminstaticword.Promote') }} {{ __('adminstaticword.From') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

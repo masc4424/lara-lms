@@ -17,7 +17,7 @@ $met = App\Setting::first();
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/icon" href="{{ asset('images/favicon/'.$gsetting->favicon) }}"> <!-- favicon-icon -->
+    <link rel="icon" type="image/icon" href="{{ asset('images/logo/'.$gsetting->favicon) }}"> <!-- favicon-icon -->
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -179,8 +179,8 @@ $met = App\Setting::first();
                 </div>
 
               <div class="d-flex mt-5 justify-content-center log-app-icon">
-                <img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" />
-                <img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/>
+              <a target="_blank" href="https://play.google.com/store/apps/details?id=com.app.arivoolms&pli=1"><img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" /></a>
+                <a target="_blank" href="https://apps.apple.com/sa/app/arivoo-lms/id6478858129"><img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/></a>
               </div>
 
               <div class="d-flex mt-5">

@@ -1,37 +1,3 @@
-
-
-<div class="row">
-
-  <div class="col-md-6">
-    <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Award') }} <span class="text-danger">*</span></label>
-      <div class="form-group">
-        <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Award') }}" required>
-          <option value="">Select {{ __('adminstaticword.Award') }}</option>
-          @foreach($award as $value)
-          <option value="{{$value->award_id}}" {{(isset($row) && ($value->award_id==$row->award_id)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
-          @endforeach
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-6">
-    <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Degree_Type') }} </label>
-      <div class="form-group">
-        <select id="degree_type_id" name="degree_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Degree_Type') }}" >
-          <option value="">Select {{ __('adminstaticword.Degree_Type') }}</option>
-          @foreach($degree_types as $value)
-          <option value="{{$value->degree_type_id}}" {{(isset($row) && ($value->degree_type_id==$row->degree_type_id)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
-          @endforeach
-        </select>
-      </div>
-    </div>
-  </div>
-
-</div>
-
 <div class="row">
   <div class="col-md-12">
     <div class="form-group mb-3">
@@ -42,58 +8,40 @@
 </div>
 
 
+
+
+
+
 <div class="row">
+  <div class="col-md-6 mb-2">
+    <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Department') }} <span class="text-danger">*</span></label>
+    <div class="form-group">
+      <select id="department_id" name="department_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Department') }}">
+        <option value="">Select {{ __('adminstaticword.Department') }}</option>
+        @if(isset($department))
+        @foreach($department as $value)
+          <option value="{{$value->department_id}}"{{(isset($row) && ($value->department_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$value->department_name}}</option>
+        @endforeach
+        @endif
+      </select>
+    </div>
+  </div>
+  
   <div class="col-md-6">
     <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Code') }}  <span class="text-danger">*</span></label>
-      <input type="text" id="code" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.code') }}" name="code" @if(!empty($row->code)) value="{{$row->code}}" @endif />
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} {{ __('adminstaticword.ID') }} <span class="text-danger">*</span></label>
+      <input type="text" id="code" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Program') }} {{ __('adminstaticword.ID') }}" name="code" @if(!empty($row->code)) value="{{$row->code}}" @endif />
     </div>
   </div>
 
-  <div class="col-md-6">
-    <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Duration') }}  <span class="text-danger">*</span></label>
-      <input type="text" id="duration" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Duration') }}" name="duration" @if(!empty($row->duration)) value="{{$row->duration}}" @endif />
-    </div>
-  </div>
+ 
 </div>
 
 
 
 <div class="row">
-  <div class="col mb-3">
-    <label for="account" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</label>
-    <ul class="list-group">
-      <li class="list-group-item d-flex justify-content-between flex-column">
-        <div class="row">
-          <div class="col-md-6 mb-2">
-            <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Group') }} <span class="text-danger">*</span></label>
-            <div class="form-group">
-              <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group" >
-                <option value="">Select a group</option>
-                @foreach($academic_structure_group as $group)
-                <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
-                @endforeach
-              </select>
-            </div>
-          </div>
-          <div class="col-md-6 mb-2">
-            <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
-            <div class="form-group">
-              <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
-                <option value="">Select a level</option>
-                @if(isset($row) && $row->academic_struct_id)
-                @foreach($academic_structure as $struct)
-                  <option value="{{$struct->academic_struct_id}}" {{($row->academic_struct_id == $struct->academic_struct_id) ? 'selected="selected"' : ''}}>{{$struct->struct_name}}</option>
-                @endforeach
-                @endif
-              </select>
-            </div>
-          </div>
-        </div>
-      </li>
-    </ul>
-  </div>
+
+  
 </div>
 
 @if($setting->number_of_specialization_course)
@@ -123,6 +71,57 @@
   </div>
 </div>
 @endif
+
+
+<div class="row">
+
+  <div class="col-md-6">
+    <div class="form-group mb-3">
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Award') }} <span class="text-danger">*</span></label>
+      <div class="form-group">
+        <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Award') }}" required>
+          <option value="">Select {{ __('adminstaticword.Award') }}</option>
+          @foreach($award as $value)
+          <option value="{{$value->award_id}}" {{(isset($row) && ($value->award_id==$row->award_id)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+          @endforeach
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="form-group mb-3">
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Degree') }}  <span class="text-danger">*</span></label>
+      <div class="form-group">
+        <select id="degree_type_id" name="degree_type_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Degree') }}" >
+          <option value="">Select {{ __('adminstaticword.Degree') }}</option>
+          @foreach($degree_types as $value)
+          <option value="{{$value->degree_type_id}}" {{(isset($row) && ($value->degree_type_id==$row->degree_type_id)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+          @endforeach
+        </select>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="row">
+   <div class="col-md-6">
+    <div class="form-group mb-3">
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Duration') }}  <span class="text-danger">*</span></label>
+
+        <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Duration') }}" >
+          <option value="">Select {{ __('adminstaticword.Duration') }}</option>
+          @foreach($duration as $value)
+          <option value="{{$value->program_id}}" {{(isset($row) && ($value->program_id==$row->duration)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+          @endforeach
+        </select>
+
+
+    </div>
+  </div>
+</div>
+
 <div class="col-md-12">
   <div class="form-group mb-3">
     <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>

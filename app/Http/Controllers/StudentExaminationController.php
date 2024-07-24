@@ -1189,6 +1189,7 @@ class StudentExaminationController extends Controller
 
 
 
+
         $this->data['examination_info'] = $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
         ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
         ->where('examination_id',$examination_id)

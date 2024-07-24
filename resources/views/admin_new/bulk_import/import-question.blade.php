@@ -11,7 +11,7 @@
                 <option value="">Select Question Type</option>
                 
                 @foreach($question_type_option as $raw)
-                  <option value="{{$raw->question_type_id}}" >{{$raw->name}}</option>
+                  <option value="{{$raw->question_type_id}}" >{{ str_limit($raw->name, 45, '...') }}</option>
                 @endforeach
               </select>
             </div>
@@ -30,7 +30,7 @@
           </div>
 
           <div class="col-md-6 mb-2">
-             <label class="form-label" for="formValidationName"> Program <span class="text-danger">*</span> </label>
+             <label class="form-label" for="formValidationName"> Semester <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="Program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" required>
                 <option value="">{{ __('adminstaticword.Examination') }}</option>
@@ -89,8 +89,8 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">             
                 <div class="mb-3">
-                  <label for="formFile" class="form-label">Download Template</label>
-                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['question','question'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+                  <label for="formFile" class="form-label">{{ __('adminstaticword.DownloadTemplate') }}</label>
+                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['question','question'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
                 </div>
               </div>
             </div>
@@ -101,7 +101,7 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">
                 <div class="mb-3">
-                    <label for="formFile" class="form-label">Upload file</label>
+                    <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.file') }}</label>
                     <input class="form-control btn btn-outline-info waves-effect"  type="file" id="formFile" name="formFile" required>
                 </div>
               </div>

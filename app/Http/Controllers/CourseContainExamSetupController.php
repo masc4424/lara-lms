@@ -3833,5 +3833,11 @@ class CourseContainExamSetupController extends Controller
     echo 'Question Paper';
   }
 
+  public function assignStudentQuizAssignment(Request $request, $exam_id = null, $course_content_session = null)
+  {
+    $result = DB::select('call assignStudentQuizAssignment('.$exam_id.','.$course_content_session.')');
+    return redirect()->back();
+  }
+
 }
 

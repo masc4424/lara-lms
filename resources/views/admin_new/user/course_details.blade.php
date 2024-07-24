@@ -45,96 +45,109 @@
 @endif
 
 <div class="row">
-  <div class="col-12">
-    <ul class="nav nav-pills" role="tablist">
-      <li class="nav-item" role="presentation">
-        <a class="nav-link" 
-          href="{{$route_profile}}" 
-          aria-selected="true">
-          <i class="tf-icons ti ti-users ti-xs me-1"></i>
-          {{ __('adminstaticword.Account') }}
-        </a>
-      </li>
-      <li class="nav-item me-2" role="presentation">
-        <a class="nav-link active" 
-          href="{{$course_details}}" 
-          aria-selected="true" 
-          tabindex="-1">
-          <i class="tf-icons ti ti-book ti-xs me-1"></i>
-          {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}
-        </a>
-      </li>
-      <li class="nav-item" role="presentation">
-        <a class="nav-link" 
-          href="{{$route_security}}" 
-          aria-selected="true" 
-          tabindex="-1">
-          <i class="tf-icons ti ti-lock ti-xs me-1"></i>
-          {{ __('adminstaticword.Security') }}
-        </a>
-      </li>
-    </ul>
+  <!-- User-detail Sidebar -->
+  <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
+    {!! $profile_leftbar !!}
   </div>
-</div>
+  <!--/ User Sidebar -->
 
-<div class="row">
-  <div class="col-12">
-    <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
-      {{ csrf_field() }}
-      <div class="card mt-3">
-        <div class="card-body">
-          <div class="col-12">
-            <h6 class="mt-2 mb-4">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}</h6>
-            <hr class="mt-2" />
-          </div>
-          <div class="row">
-            <div class="col-12 mb-4">
+  <!-- User Content -->
+  <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
+    <div class="row">
+      <div class="col-12">
+        <ul class="nav nav-pills" role="tablist">
+          <li class="nav-item" role="presentation">
+            <a class="nav-link" 
+              href="{{$route_profile}}" 
+              aria-selected="true">
+              <i class="tf-icons ti ti-users ti-xs me-1"></i>
+              {{ __('adminstaticword.Account') }}
+            </a>
+          </li>
+          @if($course_details)
+          <li class="nav-item me-2" role="presentation">
+            <a class="nav-link active" 
+              href="javascript:void(0);" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti ti-book ti-xs me-1"></i>
+              {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}
+            </a>
+          </li>
+          @endif
+          <li class="nav-item" role="presentation">
+            <a class="nav-link" 
+              href="{{$route_security}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti ti-lock ti-xs me-1"></i>
+              {{ __('adminstaticword.Security') }}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
+          {{ csrf_field() }}
+          <div class="card mt-3">
+            <div class="card-body">
+              <div class="col-12">
+                <h6 class="mt-2 mb-4">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}</h6>
+                <hr class="mt-2" />
+              </div>
+              <div class="row">
+                <div class="col-12 mb-4">
 
 
-                <table class="table newtab">
-                    <thead>
-                        <tr>
-                            <th class="text-truncate">Terms</th>
-                            <th class="text-truncate">Programs</th>
-                            <th class="text-truncate">Courses</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                       
-                        @foreach ($data as $key=>$row)
+                    <table class="table newtab">
+                        <thead>
+                            <tr>
+                                <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
+                                <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
+                                <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                          
+                            @foreach ($data as $key=>$row)
 
-                            @foreach($row as $key1=>$value1)
+                                @foreach($row as $key1=>$value1)
 
-                               
+                                  
 
-                                @foreach($value1 as $key2=>$value2)
-                                 
-
-
-                                <tr class="examsem_2">
-                                 
-                                    <td class="text-truncate" rowspan="">{{$key}}
-                                        
-                                    </td>
-                        
-                                    <td class="text-truncate prog_class">{{$key1}}</td>
+                                    @foreach($value1 as $key2=>$value2)
                                     
-                                    <td class="text-truncate">{{$value2}}</td>
-                                </tr>
-                                @endforeach
 
 
-                           @endforeach
-                        @endforeach
-                    </tbody>
-                </table>
+                                    <tr class="examsem_2">
+                                    
+                                        <td class="text-truncate" rowspan="">{{$key}}
+                                            
+                                        </td>
+                            
+                                        <td class="text-truncate prog_class">{{$key1}}</td>
+                                        
+                                        <td class="text-truncate">{{$value2}}</td>
+                                    </tr>
+                                    @endforeach
 
+
+                              @endforeach
+                            @endforeach
+                        </tbody>
+                    </table>
+
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        </form>
       </div>
-    </form>
+    </div>
   </div>
+  <!--/ User Content -->
 </div>
 @endsection
 

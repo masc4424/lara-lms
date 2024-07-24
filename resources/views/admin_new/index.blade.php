@@ -47,7 +47,7 @@ use Carbon\Carbon;
             <a href="{{route('student.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$student}}</h4>
-                <p class="mb-0 fw-medium text-body">Students</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Student') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
@@ -66,7 +66,7 @@ use Carbon\Carbon;
             <a href="{{route('adminteacher.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$teachers}}</h4>
-                <p class="mb-0 fw-medium text-body">Teachers</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Teachers') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
@@ -101,10 +101,10 @@ use Carbon\Carbon;
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('courseprogram.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+            <a href="{{route('universityprogram.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$active_programmes}}</h4>
-                <p class="mb-0 fw-medium text-body">Active Programmes</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Programs') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-success rounded-pill">
@@ -123,7 +123,7 @@ use Carbon\Carbon;
             <a href="{{route('course.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$active_courses}}</h4>
-                <p class="mb-0 fw-medium text-body">Active Courses</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Courses') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-danger rounded-pill">
@@ -187,58 +187,6 @@ use Carbon\Carbon;
     </div>
     <div class="card mb-2">
       <div class="card-datatable table-responsive">
-
-        {{-- 
-        <table class="datatables-ajax table">
-          <thead>
-            <tr>
-              <th>{{ __('adminstaticword.Announcement') }}</th>
-              <th>{{ __('adminstaticword.CreatedBy') }}</th>
-              <th>Program</th>
-              <th>Course</th>
-              <th>{{ __('adminstaticword.Status') }}</th>
-             
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Min Attendance Policy</td>
-              <td>
-                <div>You</div>
-                <small class="text-muted">Publish on 17-Jul-2023</small>
-              </td>
-              <td>All</td>
-              <td>All</td>
-              <td><span class="badge  bg-label-success">Active</span></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Min Attendance Policy</td>
-              <td>
-                <div>You</div>
-                <small class="text-muted">Publish on 17-Jul-2023</small>
-              </td>
-              <td>Class 6 +1 more</td>
-              <td>All</td>
-              <td><span class="badge  bg-label-success">Active</span></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Min Attendance Policy</td>
-              <td>
-                <div>You</div>
-                <small class="text-muted">Publish on 17-Jul-2023</small>
-              </td>
-              <td>Class 6</td>
-              <td>Class 6 Math</td>
-              <td><span class="badge  bg-label-warning">Upcoming</span></td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
-        !--}}
-
-
         <table class="datatables-ajax table">
           <thead>
             <tr>
@@ -401,6 +349,9 @@ use Carbon\Carbon;
             }*/
           }
         ],
+        language: {
+          searchPlaceholder: "Search announcement"
+        }
       });
     }
 
@@ -619,7 +570,4 @@ use Carbon\Carbon;
     }   
   });
 </script>
-
-
-<script src='{{asset(theme."assets/page/announcements.js")}}'></script>
 @endsection

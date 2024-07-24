@@ -34,6 +34,59 @@ function getConfigurationData() {
 	}); // ajax call closing
 }
 
+$('#exam_configuration_form').validate({
+	rules: {
+		total_marks: {
+			required: true,
+		},
+		'duration[0]': {
+			required: true,
+			number: true,
+			min: 1
+		},
+		'total_number_question[{{$i}}]': {
+			required: true,
+		},
+		'pass_marks[{{$i}}]': {
+			required: true,
+		},
+		'max_attempt_question[{{$i}}]': {
+			required: true,
+		},
+	},
+	
+	messages: {
+		total_marks: {
+			required: "Please enter Full Marks",
+		},
+		'duration[0]': {
+			required: "Please enter the duration",
+			number: "Please enter a valid number",
+			min: "Duration must be at least 1"
+		},
+		'total_number_question[{{$i}}]': {
+			required: "Please enter the total number of questions",
+		},
+		'pass_marks[{{$i}}]': {
+			required: "Please enter the pass marks",
+		},
+		'max_attempt_question[{{$i}}]': {
+			required: "Please enter the maximum number of attemptable questions",
+		},
+	},
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+});
+
 function initConfigurationJS() 
 	{
 		/*Select2 JS*/
@@ -48,7 +101,11 @@ function initConfigurationJS()
 		/*duration*/
 		$('input[name="is_fixed_end_time"]').on('change', function(e) {
 			var is_fixed_end_time = $("input[name='is_fixed_end_time']:checked").val();
-			"off"==is_fixed_end_time?$("#duration").attr("disabled",!1):$("#duration").attr("disabled",!0)
+			if (is_fixed_end_time == "off") {
+				$("#duration").attr("disabled", false).attr("required", true);
+			} else {
+				$("#duration").attr("disabled", true).removeAttr("required");
+			}
 		});
 
 		/*Same Marks*/

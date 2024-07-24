@@ -40,9 +40,7 @@ $client_info = App\ClientModel::getPerInfo();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/node-waves/node-waves.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.css")}}' />
-
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.css")}}' />
-
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/fullcalendar/fullcalendar.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/animate-css/animate.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.css")}}' />
@@ -50,14 +48,17 @@ $client_info = App\ClientModel::getPerInfo();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/swiper/swiper.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/plyr/plyr.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
 
     <!-- CSS FOR EXPORT TAB -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css")}}' />
@@ -101,9 +102,22 @@ $client_info = App\ClientModel::getPerInfo();
 
     <style type="text/css">
       .app-brand-logo.demo img {
-  width: 40px;
+  width: 55px;
   height: auto;
 }
+
+    .logo-img-container {
+      width: 180px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-img-container img {
+      max-width: 100%;
+      max-height: 100%;
+    }
     </style>
     
     @yield('stylesheets')
@@ -116,19 +130,12 @@ $client_info = App\ClientModel::getPerInfo();
         <!-- Menu -->
 
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-          <div class="app-brand demo">
+          <div class="app-brand demo mt-4 mb-4">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
-                @if($client_info->logo_2)
-
-                <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
-
-                @else
-                <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
-
-                @endif
+                <img title="{{ $project_title }}" src="@if($client_info->logomark) {{ url('lms_media/client_logo/'.$client_info->logomark) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
               </span>
-              <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
+              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
 
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -431,7 +438,10 @@ $client_info = App\ClientModel::getPerInfo();
                       @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
                       <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                       @else
-                      <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                   {{--   <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" /> !--}}
+
+                      {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
+
                       @endif
                     </div>
                   </a>
@@ -444,7 +454,9 @@ $client_info = App\ClientModel::getPerInfo();
                               @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
                               <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                               @else
-                              <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                          {{--    <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />  !--}}
+                              {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
+
                               @endif
                             </div>
                           </div>
@@ -485,7 +497,8 @@ $client_info = App\ClientModel::getPerInfo();
                   </ul>
                 </li>
                 <li>
-                    <a class="dropdown-item" href="{{route('chat')}}">
+                    {{--<a class="dropdown-item" href="{{route('chat')}}">!--}}
+                      <a class="dropdown-item" href="#">
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>
@@ -566,10 +579,12 @@ $client_info = App\ClientModel::getPerInfo();
                 <div
                   class="footer-container d-flex align-items-center justify-content-between py-2 flex-md-row flex-column">
                   <div>
-                    {{ $cpy_txt }}
+                    {{$cpy_txt}}
                   </div>
-                  <div class="d-none d-lg-inline-block">
-                    {{ $project_title }} @if(Auth::user()->role != 2) (version {{ env('APP_VERSION') }}) @endif
+                  <div class="d-none d-lg-inline-block app-brand-img footer">
+                    <a href="https://arivoo.in/" target="__blank">
+                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
+                    </a>
                   </div>
                 </div>
               </div>
@@ -607,26 +622,38 @@ $client_info = App\ClientModel::getPerInfo();
     <!-- endbuild -->
 
     <!-- Vendors JS -->
+    <script src='{{asset(theme."assets/vendor/libs/block-ui/block-ui.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/apex-charts/apexcharts.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/chartjs/chartjs.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/swiper/swiper.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/moment/moment.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/pickr/pickr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/select2/select2.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/fullcalendar/fullcalendar.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/jquery.validate.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/bundle/popular.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-auto-focus/index.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/moment/moment.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
-    <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
+    <script>
+      var APP_URL = {!! json_encode(url('/')) !!};
+      var APP_ROUTES = {
+        'accountLevel': '{{ route("academic_structure.level.index","id") }}',
+      };
+    </script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     @yield('scripts')
   </body>

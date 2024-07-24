@@ -57,7 +57,7 @@
         <div class="accordion-body">
           <div class="row justify-content-center1">
             <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select Term">
                 <option value="">Term</option>
                 @foreach($terms as $term)
                 <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
@@ -65,20 +65,20 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Programme">
-                <option value="">Programme</option>
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select Semester">
+                <option value="">Semester</option>
                 @foreach($programs as $program)
                 <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
                 @endforeach
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
+              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Course" style="width:100%">
                 <option value="">Course</option>
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="exam_type" name="exam_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Exam Type">
+              <select id="exam_type" name="exam_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Exam Type">
                 <option value="">Exam Type</option>
                 @foreach($exam_types as $exam_type)
                 <option value="{{$exam_type->examination_name_id}}" {{($exam_type->examination_name_id==$exam_type_id) ? 'selected' : ''}}>{{$exam_type->name}}</option>
@@ -86,7 +86,7 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Select Status">
                 <option value="">Status</option>
                 <option value="1">Running</option>
                 <option value="2">Upcoming</option>
@@ -124,7 +124,7 @@
 
         @foreach($running_exam_list as $key=>$value)
         <tr>
-          <td>{{$value->name}}</td>
+          <td>{{ \Illuminate\Support\Str::limit($value->name, 50, '...') }}</td>
           <td>{{$value->exam_type}}</td>
           <td><span class="badge bg-label-{{$value->status == 'Running' ? 'danger' : ($value->status== 'Upcoming' ? 'warning' : 'success')}}">{{$value->status}}</span></td>
           <td><div class="d-flex flex-column"><span class="emp_name text-truncate">{{ (new DateTime($value->start_time))->format('H:i:s')

@@ -7,6 +7,7 @@ use App\Allstate;
 use App\Allcity;
 use App\Allcountry;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Str;
@@ -50,7 +51,6 @@ class ClientController extends Controller
 
   public function index(Request $request)
   {
-
     // if(!(Gate::check('All Permission') || Gate::check('client.index')))
     // {
 
@@ -263,11 +263,10 @@ class ClientController extends Controller
   public function create(Request $request)
   {
 
-    // $this->data['cities'] = Allcity::all();
-    // $this->data['states'] = Allstate::all();
-    // $this->data['countries'] = Allcountry::all();
+
 
     if($request->isMethod('post')) {
+
 
       $rules = [
         'name' => 'required|max:30',
@@ -319,7 +318,9 @@ class ClientController extends Controller
 
         // dd($request->input());
 
-
+        if(!File::exists(AWS_PATH.'/client_logo/')){
+          File::makeDirectory(AWS_PATH.'/client_logo/', 0777, true, true);
+        }
 
         $getCode = $this->getCode(Auth::User()->client_id);
 
@@ -408,7 +409,8 @@ class ClientController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully',['title'=>$request->input('name')]));
+            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Client')]));
+            Session::flash('success_details', trans('flash.AddedSuccessfully', ['title' => $saveData['name']]));
             if(Auth::User()->client_id ==1)
             {
               //return redirect(Route('client.package',$insertId));
@@ -613,7 +615,8 @@ class ClientController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')]));
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
+            Session::flash('success_details', trans('flash.UpdatedSuccessfullyClientInfo', ['title' => $saveData['name']]));
             if(Auth::User()->role ==1)
             {
               return redirect(Route('client.package',$client_id));
@@ -632,6 +635,8 @@ class ClientController extends Controller
         }
       }
       catch(\Throwable  $e){ //dd($e->getMessage());
+
+       
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('client.index'));
@@ -644,10 +649,6 @@ class ClientController extends Controller
 
   public function user(Request $request,$client_id)
   {
-
-
-
-
     // $this->data['cities'] = Allcity::all();
     // $this->data['states'] = Allstate::all();
     $this->data['countries'] = Allcountry::all();
@@ -762,7 +763,9 @@ class ClientController extends Controller
             }
             else
             {
-              Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>$this->data['client_per_info']->name]));
+              Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
+              Session::flash('success_details',trans('flash.UpdatedSuccessfullyAccessCred',['title'=>$this->data['client_per_info']->name]));
+              
               return redirect(Route('client.package',$client_id));
             }
           }
@@ -831,7 +834,8 @@ class ClientController extends Controller
             }
             else
             {
-              Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>$this->data['client_per_info']->name]));
+              Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
+              Session::flash('success_details',trans('flash.UpdatedSuccessfullyAccessCred',['title'=>$this->data['client_per_info']->name]));
               return redirect(Route('client.package',$client_id));
             }
           }
@@ -937,11 +941,13 @@ class ClientController extends Controller
           else
           {
             if($request->package_option ==3){
-              Session::flash('success',trans('flash.AddedSuccessfully'));
+              Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
+              Session::flash('success_details',trans('flash.UpdatedSuccessfullyPackage',['title'=>$this->data['client_per_info']->name]));
               return redirect(Route('client.accessPermission',$client_id));
             }else{
               
-              Session::flash('success',trans('flash.AddedSuccessfully'));
+              Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
+              Session::flash('success_details',trans('flash.UpdatedSuccessfullyPackage',['title'=>$this->data['client_per_info']->name]));
               return redirect(Route('client.view',$client_id));
             }
             
@@ -1003,7 +1009,22 @@ class ClientController extends Controller
 
     if($request->isMethod('post')) {
 
+      $validator = Validator::make($request->all(), [
+        'permission' => 'required|array|min:1',
+    ], [
+        'permission.required' => 'Please select at least one permission.',
+        'permission.min' => 'Please select at least one permission.',
+    ]);
 
+    if ($validator->fails()) {
+        if ($request->ajax()) {
+            return response()->json([
+                'error' => $validator->errors()->all()
+            ]);
+        } else {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+    }
 
       // $validator = Validator::make($request->all(), [
       //   'fname' => 'required|max:20|min:2',
@@ -1082,7 +1103,8 @@ class ClientController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>$this->data['client_per_info']->name]));
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfullyAccessPermission',['title'=>$this->data['client_per_info']->name]));
             return redirect(Route('client.view',$client_id));
           }
         }

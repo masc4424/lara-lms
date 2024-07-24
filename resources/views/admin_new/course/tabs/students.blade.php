@@ -23,7 +23,7 @@
   </div>
 
   @if(!empty($active_section->section_id))
-  <form id="validation-form" method="post" action="{{route('course.remove_students_by_section',[$row->id, $active_section->section_id])}}">
+  <form id="validation-form1" method="post" action="{{route('course.remove_students_by_section',[$row->id, $active_section->section_id])}}">
   {{ csrf_field() }}
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
     <a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="{{$active_section->teachers}}" data-bs-original-title="Teachers" aria-describedby="popover841226">
@@ -35,9 +35,15 @@
         <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ __("adminstaticword.Students") }}
       </button>
       @endif
-      <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-primary waves-effect waves-light">
+      <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-label-primary waves-effect waves-light">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
       </a>
+
+      <a href="javascript:void(0);" data-action="{{ route('course.bulk_upload_by_section',[$row->id, $active_section->section_id]) }}" class="btn btn-primary waves-effect waves-light form-open">
+        <i class="ti ti-upload ti-sm"></i> {{ __("adminstaticword.bulk_upload") }} {{ __("adminstaticword.Students") }}
+      </a>
+
+
     </div>
   </div>
   <div class="card">

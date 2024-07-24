@@ -26,6 +26,9 @@ Route::prefix('arivoo')->group(function (){
 	/* App Version */
 	Route::get('getAppVersion','Api\Auth\LoginController@getAppVersion');
 
+	/* Microsoft Authendication */
+	Route::post('mslogin', 'Api\Auth\MicrosoftAuthController@mslogin');
+
 	Route::group(['middleware' => ['oauth:api']], function (){
 		/* Spash Screen */
 		Route::get('validateAuthToken','Api\HomeController@validateAuthToken');
@@ -72,6 +75,12 @@ Route::prefix('arivoo')->group(function (){
 	});
 
 });
+
+Route::prefix('arivoo-ai')->group(function () {
+	Route::post('proctoringResponse', 'Api\Auth\ProctoringController@proctoringResponse');
+});
+
+
 
 
 

@@ -33,7 +33,7 @@ class Course extends Model
     protected $table = 'courses';  
 
     protected $fillable = [
-        'category_id','childcategory_id','subcategory_id', 'language_id', 'client_id', 'academic_group_id', 'academic_struct_id', 'course_template_header_id', 'user_id', 'title', 'course_code', 'short_detail', 'detail', 'course_credits', 'price', 'discount_price','day','video', 'video_url', 'featured','requirement','url','slug','is_active','preview_image', 'type', 'preview_type', 'duration', 'duration_type', 'instructor_revenue', 'involvement_request', 'refund_policy_id', 'assignment_enable', 'appointment_enable', 'certificate_enable', 'course_tags', 'level_tags', 'reject_txt','have_theory_marks','theory_marks','have_practical_marks','practical_marks','have_viva_marks','viva_marks','have_internal_marks','internal_marks','course_type_id','award_id','l','t','p'
+        'category_id','childcategory_id','subcategory_id', 'language_id', 'client_id', 'academic_group_id', 'academic_struct_id', 'course_template_header_id', 'is_teacher_specific_content','user_id', 'title', 'course_code', 'short_detail', 'detail', 'course_credits', 'price', 'discount_price','day','video', 'video_url', 'featured','requirement','url','slug','is_active','preview_image', 'type', 'preview_type', 'duration', 'duration_type', 'instructor_revenue', 'involvement_request', 'refund_policy_id', 'assignment_enable', 'appointment_enable', 'certificate_enable', 'course_tags', 'level_tags', 'reject_txt','have_theory_marks','theory_marks','have_practical_marks','practical_marks','have_viva_marks','viva_marks','have_internal_marks','internal_marks','course_type_id','award_id','l','t','p','contain_seperation'
     ];
 
     protected $casts = [
@@ -74,8 +74,6 @@ class Course extends Model
         {
           $result = $result->where('courses.id',$course_id);  
         }
-        
-
         $result =$result->select('courses.id','courses.title')
         ->groupBy('courses.id')
         ->get();
@@ -84,11 +82,13 @@ class Course extends Model
 
     public Static function getInfo($id=null)
     {
-        $result =  Course::where('is_active','y')->where('client_id',Auth::User()->client_id);
+
+        $result =  Course::join('adm_trn_term as t','t.term_id','courses.term_id')->where('courses.is_active','y')->where('courses.client_id',Auth::User()->client_id)->where('t.is_active','y');
+
         if($id != null)
         {
-          $result = $result->where('id',$id);  
-          $result = $result->select('id as id','title')->first(); 
+          $result = $result->where('courses.id',$id);  
+          $result = $result->select('courses.id as id','courses.title')->first(); 
         }
         else
         {
@@ -264,4 +264,71 @@ class Course extends Model
 
 
     }
+
+
+    public static function autoStudentCourseAssign($module = null, $params = array()){
+        $status = false;
+        $term_id = 0; $program_id = 0; $course_id = 0; $student_id = 0; $semester_id = 0; //(Sequence) //
+
+        if($module == "student"){
+            $student_id = $params['id'];
+            $fetcterm = DB::table('adm_tran_program_student')->where(['user_id' => $student_id, 'is_active' => 'y'])->first('term_id');
+            if($fetcterm){
+                $term_id = $fetcterm->term_id;
+                $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+              $status = true;
+            } 
+
+        } 
+        else if($module == "term"){
+            $term_id = $params['id'];
+            $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+            $status = true;
+        }
+        else if($module == "program"){
+            $fetchTerm = DB::table('adm_mst_university_program as up')
+                        ->join('adm_mst_university_program_course as upc','upc.university_program_id','up.university_program_id')
+                        ->join('courses as c','c.mst_courses_id','upc.mst_courses_id')
+                        ->join('adm_trn_term as t','t.term_id','c.term_id')
+                        ->where(['up.university_program_id' => $params['id'], 't.is_active' => 'y'])->first('t.term_id');
+            if($fetchTerm){
+                $term_id = $fetchTerm->term_id;
+                $program_id = $params['id'];
+                $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+                $status = true;
+            } 
+        }
+
+        else if($module == "program_term"){
+            
+            $term_id = $params['id2'];
+            $program_id = $params['id'];
+            $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+            $status = true;
+        }
+
+        else if($module == "program_term_course"){  
+            //dd($params);          
+            $term_id = $params['id3'];
+            $program_id = $params['id'];
+            $course_id = $params['id2'];
+            $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+            $status = true;
+        }
+
+        else if($module == "program_term_semester"){ 
+            $term_id = $params['id3'];
+            $program_id = $params['id'];
+            $semester_id = $params['id2'];
+            $result = DB::select('call AutoStudentCourseAssign('.$term_id.', '.$program_id.', '.$course_id.','.$student_id.','.$semester_id.')');
+            $status = true;
+        }
+
+        return $status;
+    }
+
+
+
+
+
 }

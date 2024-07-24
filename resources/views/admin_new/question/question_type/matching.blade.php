@@ -196,7 +196,7 @@
 <br>
 <!-- Question Hint -->
 <div class="col-md-12">
-  <div class="form-group mb-3">
+  <div class="form-group mt-3 mb-3">
     <label class="form-label" for="detail">{{ __('adminstaticword.Question') }}  {{ __('adminstaticword.Hint') }} </label>
     <textarea id="editor2" name="question_hint" rows="2"  class="form-control text-editor clear_txt height-34" placeholder="{{__('adminstaticword.Enter')}} {{__('adminstaticword.question')}} {{__('adminstaticword.hint')}}">@if(isset($question_header->question_hint_txt)) {{$question_header->question_hint_txt}} @endif</textarea>
   </div>

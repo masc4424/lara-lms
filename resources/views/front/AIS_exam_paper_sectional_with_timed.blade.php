@@ -10,7 +10,7 @@
 }
 </style>
 <?php $nagative_marks = $exam_settings->negative_marks; ?>
-<section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="st" data-paused="{{$exam_session['is_paused']}}">
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="st" data-paused="{{$exam_session['is_paused']}}" data-proctoring="{{$exam_session['is_proctoring_exam']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
@@ -70,6 +70,7 @@
 								</li>
 							</ul>
 							<div class="tab-content">
+								@php $sequence_number = 1; $sn = 1; @endphp
 								@foreach($examination_question_groups as $group_key => $examination_question_group)
 								<div class="tab-pane @if($group_key==0) active @endif" id="subject-group-{{$examination_question_group->examination_configuration_details_id}}" role="tabpanel">
 									<div class="sv-tab-panel">
@@ -104,8 +105,9 @@
 														<div class="row question-navigation">
 															@foreach($examination_question_group->examination_questions as $question)
 															<div class="col-sm-2">
-																<button type="button" data-question-btn-id="{{$question->sequence_number}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$question->sequence_number}}</button>
+																<button type="button" data-question-btn-id="{{$sn}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$sn}}</button>
 															</div>
+															@php $sn++; @endphp
 															@endforeach
 														</div>
 														{{-- @endif --}}   
@@ -126,9 +128,10 @@
 													<div class="clearfix"></div>
 												</div>
 												@foreach($examination_question_group->examination_questions as $question)
-												<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}" data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}">
-													@include('front.exam_paper_question', [$question, $nagative_marks])
+												<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}" data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}">
+													@include('front.exam_paper_question', [$question, $sequence_number, $nagative_marks])
 												</div>
+												@php $sequence_number++; @endphp
 												@endforeach
 											</div>
 										</div>

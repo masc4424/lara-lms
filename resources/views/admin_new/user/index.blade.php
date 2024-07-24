@@ -40,7 +40,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{ $title }} List</h5>
+      <h5 class="card-header">{{ $title }} {{ __('adminstaticword.list') }}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         @if($route_delete != null)
           <form method="post" class="form-delete-all d-none" action="{{route('user.delete_all')}}" data-title="{{ $title }}">
@@ -61,7 +61,8 @@
         @endif
 
         @if($bulk_import)
-        <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm',strtolower($title))}}" data-title="Bulk Import - {{$title}}"><i class="ti ti-upload me-1"></i> Bulk Upload</button>
+        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
+        <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm',strtolower($title))}}" data-title="Bulk Import - {{$title}}"><i class="ti ti-upload me-1"></i> Bulk Upload</button> -->
         @endif
       </div>
     </div>
@@ -84,7 +85,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search
+          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
         </button>
       </h2>
       <div
@@ -96,16 +97,16 @@
           <div class="row justify-content-center1">
 
             <div class="col-md-3 mb-4">
-              <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="Mobile No" class="form-control" maxlength="10">
+              <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="{{ __('adminstaticword.Mobile') }}" class="form-control" maxlength="10">
             </div>
 
             <div class="col-md-3 mb-4">
-              <input type="text" name="email" id="email" value="" placeholder="Email" class="form-control" maxlength="30">
+              <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control" maxlength="30">
             </div>
 
             <div class="col-md-3 mb-4">
-              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="Role">
-                <option value="">role</option>
+              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
+                <option value="">{{ __('adminstaticword.Role') }}</option>
                 @foreach($role as $key=>$value)
                 <option value="{{$value->id}}">{{$value->name}}</option>
                 @endforeach
@@ -113,10 +114,10 @@
             </div>
 
             <div class="col-md-3 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
-                <option value="">Status</option>
-                <option value="1">Active</option>
-                <option value="0">Inactive</option>
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
+                <option value="">{{ __('adminstaticword.Status') }}</option>
+                <option value="1">{{ __('adminstaticword.Active') }}</option>
+                <option value="0">{{ __('adminstaticword.Deactive') }}</option>
               </select>
             </div>
            
@@ -125,7 +126,7 @@
             <a href="" class="btn btn-label-primary waves-effect">
               Reset
             </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
           </div>
         </div>
       </div>
@@ -135,7 +136,7 @@
 
 <div class="card">
   <div class="card-datatable table-responsive">
-    <table class="datatables-ajax table">
+    <table class="datatables-ajax table display nowrap">
       <thead>
         <tr>
           <th></th>

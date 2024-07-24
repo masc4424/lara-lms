@@ -113,11 +113,31 @@ $client_info = App\ClientModel::getPerInfo();
     </style>
     <style type="text/css">
       .app-brand-logo.demo img {
-  width: 40px;
+  width: 55px;
   height: auto;
 }
 .pr-g-list .card-datatable.table-responsive {
     min-height: 751px;
+}
+
+    .logo-img-container {
+      width: 180px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-img-container img {
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .bulk-errors-show li{
+          list-style: none;
+          margin-right: 29px;
+    }
+    ul.bulk-errors-show {
+    margin-top: 14px;
 }
     </style>
     @yield('stylesheets')
@@ -129,12 +149,12 @@ $client_info = App\ClientModel::getPerInfo();
         <!-- Menu -->
 
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-          <div class="app-brand demo">
+          <div class="app-brand demo mt-4 mb-4">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
                 <img title="{{ $project_title }}" src="@if($client_info->logomark) {{ url('lms_media/client_logo/'.$client_info->logomark) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
               </span>
-              <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
+              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
 
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -516,6 +536,7 @@ $client_info = App\ClientModel::getPerInfo();
                     </ul>
                   </li>
                   <li>
+                   {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
                     <a class="dropdown-item" href="{{route('chat')}}">
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
@@ -593,10 +614,12 @@ $client_info = App\ClientModel::getPerInfo();
                 <div
                   class="footer-container d-flex align-items-center justify-content-between py-2 flex-md-row flex-column">
                   <div>
-                    Copyright © {{date('Y')}} {{$project_title}}
+                    {{$cpy_txt}}
                   </div>
                   <div class="d-none d-lg-inline-block app-brand-img footer">
-                    <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
+                    <a href="https://arivoo.in/" target="__blank">
+                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
+                    </a>
                   </div>
                 </div>
               </div>
@@ -649,6 +672,10 @@ $client_info = App\ClientModel::getPerInfo();
     <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/jquery.validate.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/bundle/popular.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-auto-focus/index.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>

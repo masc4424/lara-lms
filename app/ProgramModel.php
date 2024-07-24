@@ -6,13 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 use Auth;
 
 use App\Course;
+use App\Models\UniversityProgramCourseModel;
 
 class ProgramModel extends Model
 {
 
     protected $table = 'adm_mst_program';
     protected $primaryKey = 'program_id';
-    protected $fillable = ['name','semester_type_id','description', 'client_id', 'academic_group_id', 'academic_struct_id', 'degree_type_id', 'specialization_id_1', 'specialization_id_2', 'specialization_id_3', 'specialization_id_4', 'specialization_id_5', 'specialization_id_6', 'specialization_id_7', 'is_active', 'created_by', 'updated_by']; 
+    protected $fillable = ['name','semester_type_id','description', 'client_id', 'academic_group_id', 'academic_struct_id', 'degree_type_id', 'specialization_id_1', 'specialization_id_2', 'specialization_id_3', 'specialization_id_4', 'specialization_id_5', 'specialization_id_6', 'specialization_id_7', 'is_active', 'created_by', 'updated_by','promote_from_id']; 
 
 
     public Static function getActiveTermProgram($term_id = null)
@@ -37,6 +38,31 @@ class ProgramModel extends Model
         $client_id = Auth::User()->client_id;
         $result = ProgramModel::where('client_id',$client_id)->where('is_active','y')->get();
         return $result;
+    }
+
+    public static function getClientProgramWithTermProgram($term_id,$programId=null)
+    {
+        $client_id = Auth::User()->client_id;
+
+        $result = UniversityProgramCourseModel::join('courses as c','c.mst_courses_id','adm_mst_university_program_course.mst_courses_id')
+        ->join('adm_mst_program as p','p.program_id','c.program_id')
+        ->where('p.client_id',$client_id)
+        ->where('p.is_active','y')
+        ->where('c.term_id',$term_id);
+        /*if($programId=='reg')
+        {
+            $result = $result->join('adm_trn_temp_student_registrations','adm_trn_temp_student_registrations.university_program_id','adm_mst_university_program_course.university_program_id');
+        }*/
+        if($programId!='reg' && $programId!= null)
+        {
+            $result = $result->where('adm_mst_university_program_course.university_program_id',$programId);
+        }
+        $result = $result->select('p.*');
+
+
+        $result = $result->groupBy('p.program_id')->orderBy('p.program_id')->get();
+        return $result; 
+
     }
 
     public static function getStudentPrograms()

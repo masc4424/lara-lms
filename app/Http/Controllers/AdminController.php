@@ -17,12 +17,14 @@ use Illuminate\Support\Facades\Http;
 use Session;
 use Illuminate\Support\Facades\Gate;
 use App\ProgramModel;
+use App\UniversityProgramModel;
 use App\Course;
 use App\CourseUser;
 use App\Terms;
 use App\RoutineModel;
 use App\RoutineHeaderModel;
 use App\ExaminationModel;
+use App\AccountWiseDataFetchModel;
 
 
 
@@ -41,6 +43,12 @@ class AdminController extends Controller
         return $this->middleware('auth');
        
     }
+    //  For showing error for new features 
+    // public function __construct()
+    // {
+    //     // Apply the middleware to all methods in this controller
+    //     $this->middleware('launch.page');
+    // }
     /**
      * Display a listing of the resource.
      *
@@ -128,15 +136,31 @@ class AdminController extends Controller
 
 
 
-            ->where('adm_tran_routine.user_id',Auth::User()->id)
+         //   ->where('adm_tran_routine.user_id',Auth::User()->id)
 
-            ->where('adm_tran_routine.date',date('Y-m-d'))
+        //    ->where('adm_tran_routine.date',date('Y-m-d'))
             ->groupBy('adm_tran_routine.routine_id')
             ->get();
 
             //dd($this->data['today_class']);
 
 
+            $this->data['upcoming_task_count'] = DB::table('adm_tran_examination as e')
+            ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
+            ->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id')
+            ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
+            ->join('courses as c','c.id','ecd.course_id')
+
+            ->select('e.*','ec.configuration_name')
+            ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
+            ->where('aet.teacher_id',Auth::User()->id)
+           
+
+            ->where('e.start_time','>=',date('Y-m-d H:m:d'))
+            ->groupBy('e.examination_id')
+
+    
+            ->get()->count();
 
 
             $upcoming_task = DB::table('adm_tran_examination as e')
@@ -152,6 +176,11 @@ class AdminController extends Controller
 
             ->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
+
+
+            ->skip(0)
+            ->take(3)
+            
             ->get();
 
 
@@ -179,6 +208,26 @@ class AdminController extends Controller
         elseif(Auth::User()->user_type == 's' || Auth::User()->is_student_view == 'y' )
         {
            
+            $id = Auth::user()->id;
+            $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+                ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+                ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+                ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+                ->where('users.id',$id);
+            if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+            {
+              $user = $user->where('ps.is_active','y');
+            }  
+            $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                          ->first();
+
+                         // echo "<pre>";print_r($user);dd();
+
+            $this->data['user_details'] = $user;
+
+
             $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
@@ -240,6 +289,21 @@ class AdminController extends Controller
 
 
 
+            $this->data['upcoming_task_count'] = DB::table('adm_tran_examination as e')
+            ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
+            ->join('adm_tran_assign_exam_student as aet','aet.examination_id','e.examination_id')
+            ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
+            ->join('courses as c','c.id','ecd.course_id')
+
+            ->select('e.*','ec.configuration_name')
+            ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
+            ->where('aet.student_id',$userId)
+           
+
+            ->where('e.start_time','>=',date('Y-m-d H:m:d'))
+            ->groupBy('e.examination_id')
+        
+            ->get()->count();
 
             $upcoming_task = DB::table('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
@@ -254,6 +318,10 @@ class AdminController extends Controller
 
             ->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
+
+            ->skip(0)
+            ->take(3)
+            
             ->get();
 
 
@@ -309,16 +377,16 @@ class AdminController extends Controller
                
 
 
-
+            $this->data['title'] = __('adminstaticword.Dashboard');
             return view(view_student.'.index',$this->data);
         }
         else
         {
-
             $this->data['student'] = count(User::getStudent(Auth::User()->client_id));
             $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id));
             $this->data['admin'] = count(User::getUser(Auth::User()->client_id));
-            $this->data['active_programmes'] = count(ProgramModel::getClientProgram());
+            // $this->data['active_programmes'] = count(ProgramModel::getClientProgram());
+            $this->data['active_programmes'] = count(UniversityProgramModel::getClientProgram());
             $this->data['active_courses'] = count(Course::getClientCourse());
             $this->data['active_terms'] = Terms::getClientTermsCount();
             $this->data['active_examination'] = ExaminationModel::getClientExaminationCount(Auth::User()->client_id);
@@ -363,12 +431,16 @@ class AdminController extends Controller
         while($start_date != $end_date)
         {
             $categories[] = Carbon::createFromFormat('Y-m-d',$start_date)->format('d/m');
-            $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->count();
+            $series[] = RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
+                                    ->where('adm_tran_routine.date',$start_date)
+                                    ->where('sa.attendence_type','1')
+                                    ->where('sa.client_id',Auth::User()->client_id)->count();
             $start_date = Carbon::createFromFormat('Y-m-d', $start_date)->addDays(1)->format('Y-m-d');
         }
-        $series[] =  RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-            ->where('adm_tran_routine.date',$start_date)->where('sa.attendence_type','1')->count();
+        $series[] = RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
+                                ->where('adm_tran_routine.date',$start_date)
+                                ->where('sa.attendence_type','1')
+                                ->where('sa.client_id', Auth::User()->client_id)->count();
         $categories[] = Carbon::createFromFormat('Y-m-d',$end_date)->format('d/m');
 
         $this->data['lineChart'] = array(

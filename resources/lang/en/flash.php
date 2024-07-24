@@ -10,11 +10,18 @@ return [
     'Assigned' => ':module Assigned',
     'Successfully' => ':module Successfully',
     'Done' => ':module Done',
+    'Copied' => ':module Copied',
+    'Moved' => ':module Moved',
 
     'AddedSuccessfully' => 'You have successfully added :title',
     'AddedOneOrMoreSuccessfully' => 'You have successfully added one or more :title',
     'AssignedSuccessfully'    => 'You have successfully assigned :nos student(s)',
     'UpdatedSuccessfully' => 'You have successfully updated :title',
+    'UpdatedSuccessfullyClientInfo' => 'You have successfully updated Client Information for :title',
+    'UpdatedSuccessfullyAccessCred' => 'You have successfully updated Access Credentials for :title',
+    'UpdatedSuccessfullyPackage' => 'You have successfully updated Client Package for :title',
+    'UpdatedSuccessfullyAccessPermission' => 'You have successfully updated Access Permissions for :title',
+
     'DeletedSuccessfully' => 'You have successfully deleted :title',
     'DeletedOneOrMoreSuccessfully' => 'You have successfully deleted one or more :title',
     'CompletedSuccessfully' => 'You have successfully completed :title',
@@ -84,6 +91,9 @@ return [
     'AddErorr'=>'Your Information not save, Please try again',
     'NoPermission' => 'You Have No Permission to Access',
     'AttendanceRequired' => 'Attendance Required into the centre',
+    'NoSection' => "No Section Found, Please Add Section",
+
+    'ActiveCourseCannotDelete' => ':title is a Active Course',
 
 
 

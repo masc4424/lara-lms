@@ -25,6 +25,73 @@
       </div>
     </div>
   </div>
+
+  <div class="row g-2 mb-2">
+  <!-- <div class="col-md-2 mb-2">
+    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+      <i class="ti ti-eye me-1"></i>Show Report
+    </button>
+  </div> -->
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+         
+            <div class="col-md-3 mb-3">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}</option>
+                @foreach($program_list as $key=>$value)
+
+                <option value="{{$value->university_program_id}}">{{$value->name}}</option>
+
+
+                @endforeach
+              
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}</option>
+
+                @foreach($section_list as $key=>$value)
+
+                  <option value="{{$value->section_id}}">{{$value->name}}</option>
+
+
+                @endforeach
+               
+              </select>
+            </div>
+           
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
   <form id="validation-form" class="g-3" method="post" action="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" success-url="{{route('course.section_student',[$row->id, $active_section->section_id])}}">
     {{ csrf_field() }}
     <div class="card">
@@ -35,6 +102,8 @@
               <th></th>
               <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
               <th>{{ __('adminstaticword.Email') }}</th>
+              <th>{{ __('adminstaticword.Program') }}</th>
+              <th>{{ __('adminstaticword.Sections') }}</th>
               <th>Unique id</th>
             </tr>
           </thead>

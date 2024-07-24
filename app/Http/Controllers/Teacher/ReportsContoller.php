@@ -1661,6 +1661,8 @@ class ReportsContoller extends Controller
         /*Get persentage*/
         $get_persentage = $my_rank->total_marks ? ($my_rank->get_marks / $my_rank->total_marks * 100) : 0; 
 
+        $get_persentage = round($get_persentage);
+
         /*Get Accuracy*/
         $get_accuracy = ($my_rank->total_question - $my_rank->not_attempted) ? ($my_rank->get_correct * 100) / ($my_rank->total_question - $my_rank->not_attempted)  : 0; 
 

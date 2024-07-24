@@ -28,7 +28,7 @@ $email = old('email') ? old('email') : ($user_info ? $user_info->email : null);
 $mobile = old('mobile') ? old('mobile') : ($user_info ? $user_info->mobile : null);
 $username = old('username') ? old('username') : ($user_info ? $user_info->username : null);
 $address = old('address') ? old('address') : ($user_info ? $user_info->address : null);
-$country_id = old('country_id') ? old('country_id') : ($user_info ? $user_info->country_id : null);
+$country_id = old('country_id') ? old('country_id') : ($user_info ? $user_info->country_id : 101);
 $pin_code = old('pin_code') ? old('pin_code') : ($user_info ? $user_info->pin_code : null);
 
 $states = \App\Allstate::where('country_id',$country_id)->get();
@@ -60,18 +60,18 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
           <div class="row g-4">
                     
             <!-- Store Details Tab -->
-            <form id="msform" action="{{ route('client.user',$client_per_info->client_id) }}" method="POST" enctype="multipart/form-data" autocomplete="off">
+            <form id="validation-form" action="{{ route('client.user',$client_per_info->client_id) }}" method="POST" enctype="multipart/form-data" autocomplete="off">
               {{ csrf_field() }}
                               
                 <div class="row mb-3 g-3">
                   <div class="col-12 col-md-6">
                     <label class="form-label mb-0" for="fname">{{ __('adminstaticword.FirstName') }}:<sup class="redstar">*</sup></label>
-                    <input value="{{$fname}}" autofocus required name="fname" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.FirstName') }}"/>
+                    <input value="{{$fname}}" autofocus required name="fname" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.FirstName') }}" maxlength="20" pattern="[A-Za-z.]+" oninput="this.value = this.value.replace(/[^A-Za-z.]/g, '')"/>
                   </div>
 
                   <div class="col-12 col-md-6">
                     <label class="form-label mb-0" for="lname">{{ __('adminstaticword.LastName') }}:<sup class="redstar">*</sup></label>
-                    <input value="{{$lname}}" required name="lname" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}"/>
+                    <input value="{{$lname}}" required name="lname" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}" maxlength="20" pattern="[A-Za-z.]+" oninput="this.value = this.value.replace(/[^A-Za-z.]/g, '')"/>
                   </div>
 
                   <div class="col-md-6">
@@ -81,7 +81,7 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
 
                   <div class="col-md-6">
                     <label  class="form-label mb-0" for="mobile">{{ __('adminstaticword.Mobile') }}: <sup class="redstar">*</sup></label>
-                    <input value="{{$mobile}}" required type="text" name="mobile" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" class="form-control">
+                    <input value="{{$mobile}}" required type="text" name="mobile" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" class="form-control" pattern="^\+?[0-9]{10,15}$" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 10)">
                   </div>
 
                   <div class="col-12 col-md-6">
@@ -90,9 +90,12 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                     <input value="{{$username}}" required name="username" type="text" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.username') }}" autocomplete="false"/>
                   </div>
 
-                  <div class="col-12 col-md-6">
+                  <div class="col-12 col-md-6 form-password-toggle">
                     <label  class="form-label mb-0" for="password">{{ __('adminstaticword.Password') }}: @if(is_null($user_info)) <sup class="redstar">*</sup> @endif </label>
-                    <input type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control" autocomplete="new-password" @if(is_null($user_info)) required @endif>
+                    <div class="input-group input-group-merge">
+                      <input type="password" name="password" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Password') }}" class="form-control" autocomplete="new-password" @if(is_null($user_info)) required @endif>
+                      <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                    </div>
                   </div> 
 
                   <div class="col-12 col-md-6">
@@ -138,7 +141,7 @@ $city_id = old('city_id') ? old('city_id') : ($user_info ? $user_info->city_id :
                   </div>
                   <div class="col-12 col-md-6"> 
                     <label  class="form-label mb-0" for="pin_code">{{ __('adminstaticword.Pincode') }}:<sup class="redstar">*</sup></label>
-                    <input value="{{$pin_code}}" placeholder="{{ __('adminstaticword.Enter') }} pincode" type="text" name="pin_code" class="form-control" required>
+                    <input value="{{$pin_code}}" placeholder="{{ __('adminstaticword.Enter') }} pincode" type="text" name="pin_code" class="form-control" required pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6">
                   </div>
 
                   <div class="col-12 col-md-12">

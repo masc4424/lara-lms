@@ -5,6 +5,10 @@
     use App\ExaminationModel;
 
 
+    use App\ClientSettingsValueModel;
+    use Illuminate\Support\Facades\Auth;
+
+
 
     function permissionCheck($array_value=[])
     {
@@ -174,4 +178,55 @@
 
         return $examinations;
 
+    }
+
+    function default_user_profile_image($short_name,$external_class = 'w-px-100 h-px-100 rounded', $id="showAvatar")
+    {
+        try
+        {
+            $html = '';
+            $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
+            if(!empty($settings) && !empty($settings->user_profile_default_image))
+            {
+                $img = AWS_PATH_SHOW . '/user_profile_default_image/' . $settings->user_profile_default_image;
+                $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
+            }
+            else
+            {
+                // $img = Avatar::create($short_name)->toBase64();
+                // $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="uploadedAvatar">';
+               // $img = AWS_PATH_SHOW . '/default_image/user.png';
+
+                $img = url('images/default/user.png');
+
+                $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
+            }
+            return $html;
+        }catch(\Exception $e){
+
+        }
+    }
+
+
+    function default_course_image($external_class = 'w-px-100 h-px-100 rounded', $id="uploadedAvatar2")
+    {
+        try
+        {
+            $html = '';
+            $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
+            if(!empty($settings) && !empty($settings->course_default_image))
+            {
+                $img = AWS_PATH_SHOW . '/course_default_image/' . $settings->course_default_image;
+                $html .= '<img src="'.$img.'" alt="course-avatar" class="'.$external_class.' rounded" id="'.$id.'">';
+            }
+            else
+            {
+                //$img = AWS_PATH_SHOW . '/default_image/default_cover_image.png';
+                $img = url('images/default/default_cover_image.png');
+                $html .= '<img src="'.$img.'" alt="user-avatar" class="'.$external_class.' rounded" id="'.$id.'">';
+            }
+            return $html;
+        }catch(\Exception $e){
+
+        }
     }

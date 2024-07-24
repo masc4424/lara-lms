@@ -1,7 +1,7 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{ route('bulkimport.index') }}">Bulk Action</a> 
+  <a href="{{ route('bulkimport.index') }}"> {{ __('adminstaticword.BulkAction') }}</a> 
 </li>
 @endsection
 @section('title', $title)
@@ -47,8 +47,8 @@
     <input type="text" id="slug" name="slug" value="{{$slug}}" hidden>
    
     <div class="demo-inline-spacing">
-     {{-- <button type="button" name="btn_rem" id="rem_qua" class="btn btn-warning waves-effect waves-light float-end mt-2" data-repeater-create=""><i class="ti ti-x ti-xs"></i><span class="align-middle">Remove</span></button> !--}}
-      <button type="button" name="btn_add" id="add_qua" class="btn btn-primary waves-effect waves-light float-end mt-2" data-repeater-create=""><i class="ti ti-plus me-1"></i><span class="align-middle">More</span></button>    
+     {{-- <button type="button" name="btn_rem" id="rem_qua" class="btn btn-warning waves-effect waves-light float-end mt-2" data-repeater-create=""><i class="ti ti-x ti-xs"></i><span class="align-middle">{{ __('adminstaticword.remove') }}</span></button> !--}}
+      <button type="button" name="btn_add" id="add_qua" class="btn btn-primary waves-effect waves-light float-end mt-2" data-repeater-create=""><i class="ti ti-plus me-1"></i><span class="align-middle">{{ __('adminstaticword.More') }}</span></button>    
     </div>
     
 
@@ -90,8 +90,8 @@
             </td>
             <td class="text-center">
                 <select id="decidetorecord_{{$sl}}" name="decidetorecord[]" class="form-select"  data-placeholder="{{ __('adminstaticword.Select') }}">
-                    <option value="n" {{(isset($val_select_data) && ($val_select_data->status=='n')) ? 'selected="selected"' : ''}}>No</option>                 
-                    <option value="y" {{(isset($val_select_data) && ($val_select_data->status=='y')) ? 'selected="selected"' : ''}}>Yes</option>                    
+                    <option value="n" {{(isset($val_select_data) && ($val_select_data->status=='n')) ? 'selected="selected"' : ''}}>{{ __('adminstaticword.No') }}</option>                 
+                    <option value="y" {{(isset($val_select_data) && ($val_select_data->status=='y')) ? 'selected="selected"' : ''}}>{{ __('adminstaticword.Yes') }}</option>                    
                 </select>
             </td>
             <td class="text-center">
@@ -123,8 +123,8 @@
             </td>
             <td class="text-center">
                 <select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="{{ __('adminstaticword.Select') }}">
-                    <option value="n">No</option>
-                    <option value="y">Yes</option>
+                    <option value="n">{{ __('adminstaticword.No') }}</option>
+                    <option value="y">{{ __('adminstaticword.Yes') }}</option>
                 </select>
             </td>
             <td></td>
@@ -144,7 +144,7 @@
 <div class="col-12">
              
               <div class="demo-inline-spacing"> 
-              <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit"> Save</button>&nbsp;
+              <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit"> {{ __('adminstaticword.Save') }}</button>&nbsp;
 
                 
               </div>

@@ -3,6 +3,7 @@
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
+  var validateForm = false;
 
   if ($(dt_ajax_table).length>0) {
     var config = {
@@ -12,7 +13,7 @@ $(function () {
       },
       columns: [
         {data: 'id', name: 'id', width: '5%', searchable: false, orderable: false},
-        {data: 'full_name', name: 'users.full_name', width: '15%'},
+        {data: 'full_name', name: 'users.full_name', width: '20%'},
         {data: 'role_name', name: 'role_name', width: '10%', searchable: false},
         {data: 'email', name: 'users.email', width: '20%'},
         {data: 'dob', name: 'dob', width: '10%'},
@@ -177,37 +178,35 @@ $(function () {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
-      return true;
+      if($(form).attr('id') == 'validation-form-2' && validateForm == false)
+      {
+        Swal.fire({
+          title: "Are you sure you want to delete your account?",
+          text: 'Once you delete your account, there is no going back. Please be certain.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes',
+          cancelButtonText: 'No',
+          customClass: {
+            confirmButton: 'btn btn-primary me-3',
+            cancelButton: 'btn btn-label-secondary'
+          },
+          buttonsStyling: false
+        }).then(function (result) {
+          if (result.value) {
+            validateForm = true;
+            $(form).submit();
+          } else {
+            $('button[type="submit"]').prop('disabled', false);
+          }
+        });
+      }
+      else
+      {
+        return true;
+      }
     }
   });
-
-   // validation
-  // $.validator.setDefaults({
-  //   submitHandler: function(form){
-  //     var data = $(form).serialize();
-  //     $.ajax({
-  //       url: $(form).attr('action'),
-  //       data: data,
-  //       type: 'POST',
-  //       success: function(response) {
-  //         $('.modal[data-id="commonModal"]').modal('hide');
-  //         loadDT(dt_ajax_table, config);
-  //         Swal.fire({
-  //           title: response.success,
-  //           text:  response.success_details,
-  //           icon: 'success',
-  //           customClass: {
-  //             confirmButton: 'btn btn-primary'
-  //           },
-  //           buttonsStyling: false
-  //         }); 
-  //       },
-  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
-  //         toastr.error("Something went wrong! Please try again");
-  //       }
-  //     });
-  //   }
-  // });
 
 
   $('#validation-form-1').validate({
@@ -223,6 +222,9 @@ $(function () {
         required: true,
         lettersonly: true
       },
+      gender: {
+        required: true,
+      },
       email: {
         required: true,
         email: true,
@@ -237,8 +239,20 @@ $(function () {
       dob: {
         required: true,
       },
-      "role": {
+      roll_no: {
+        required: (isStudent) ? true : false,
+      },
+      role: {
         required: (requiredRole) ? true : false,
+      },
+      academic_struct_id: {
+        required: true,
+      },
+      term_id: {
+        required: (isStudent) ? true : false,
+      },
+      university_program_id: {
+        required: (isStudent) ? true : false,
       },
       program_id: {
         required: (isStudent) ? true : false,
@@ -251,11 +265,14 @@ $(function () {
       },
       rpin_code: {
         number: true
+      },
+      identification_number:{
+        required: true
       }
     },
     messages: {
       fname: {
-        required: "Please enter last name",
+        required: "Please enter first name",
         lettersonly: "Name field should allow only charecters"
       },
       mname: {
@@ -264,6 +281,9 @@ $(function () {
       lname: {
         required: "Please enter last name",
         lettersonly: "Name field should allow only charecters"
+      },
+      gender: {
+        required: "Please choose gender",
       },
       email: {
         required: "Please enter email id",
@@ -279,11 +299,23 @@ $(function () {
       dob: {
         required: "Please enter date of birth",
       },
-      "role[]": {
-        required: "Please select atleast one role",
+      roll_no: {
+        required: "Please enter student id",
+      },
+      role: {
+        required: "Please select a role",
+      },
+      academic_struct_id: {
+        required: "Please select an account",
+      },
+      term_id: {
+        required: "Please select a term",
+      },
+      university_program_id: {
+        required: "Please select a program",
       },
       program_id: {
-        required: "Please select a program",
+        required: "Please select a semester",
       },
       // employee_id: {
       //   required: "Please enter an employee id",
@@ -294,6 +326,9 @@ $(function () {
       rpin_code: {
         number: "Pincode should allow only number"
       },
+      identification_number:{
+        required: "Please enter Student Identification Number"
+      }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -332,6 +367,48 @@ $(function () {
     }
   });
 
+  $('#validation-form-3').validate({
+    rules: {
+      new_password: {
+          required: true,
+          minlength: 8,
+          pattern: /(?=.*[a-z])(?=.*[0-9!@#$%^&*(),.?":{}|<>])/
+      },
+      confirm_password: {
+          required: true,
+          equalTo: "#newPassword"
+      },
+      current_password: {
+        required: true,
+      },
+    },
+    
+    messages: {
+      new_password: {
+          required: "Please enter new password",
+          minlength: "Password must be at least 8 characters long.",
+          pattern: "Password must contain at least one lowercase character and one number or special character."
+      },
+      confirm_password: {
+          required: "Please confirm your new password.",
+          equalTo: "The new password and its confirm are not the same"
+      },
+      current_password: {
+        required: "Please enter your current password",
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
 
   $('#validation-form').validate({
     rules: {

@@ -46,17 +46,17 @@ function validateForm(id)
       section_id: {
         required: true,
       },
-      "teacher_id[]": {
-        required: true,
-      }
+      // "teacher_id[]": {
+      //   required: true,
+      // }
     },
     messages: {
       section_id: {
         required: "Please choose one section",
       },
-      "teacher_id[]": {
-        required: "Please choose atleast one teacher",
-      }
+      // "teacher_id[]": {
+      //   required: "Please choose atleast one teacher",
+      // }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
