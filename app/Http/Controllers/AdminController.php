@@ -137,11 +137,16 @@ class AdminController extends Controller
             ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
             ->join('adm_mst_program as p','p.program_id','c.program_id')
             ->join('adm_trn_term as t','t.term_id','c.term_id')
-            ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+            //->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+            ->join('adm_mst_section as se', function($join){ // Updated (AMIT)
+                $join->on('se.section_id','adm_tran_routine.section_id');
+                $join->on('cu.section_id', 'se.section_id');
+            })
             ->leftJoin('adm_trn_student_attendence as sa',function($join){
                 $join->on('sa.routine_id','adm_tran_routine.routine_id');
             })
             ->where('adm_tran_routine.date',$todayDate)
+            ->where('cu.user_id',Auth::User()->id)
             ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
 
 

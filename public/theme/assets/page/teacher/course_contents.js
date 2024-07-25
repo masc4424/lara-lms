@@ -60,25 +60,48 @@ $(function () {
               },
               buttonsStyling: false
             });
-          } else {
-            initDataList(globalCourseId, globalTemplateId, globalStructId).then(
-              function(resHtml) {
-                if(globalStructId) {
-                  $('#course_structure'+globalStructId).html(resHtml);
-                } else {
-                  $('#structure_hierarchy').html(resHtml);
+          } 
+          else 
+          {
+
+            if(response.bulk_upload)
+            {
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(function() {
+                if(response.bulk_upload)
+                {
+                  window.location = response.redirect;
+                }              
+              });
+            } 
+            else
+            {
+              initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+                function(resHtml) {
+                  if(globalStructId) {
+                    $('#course_structure'+globalStructId).html(resHtml);
+                  } else {
+                    $('#structure_hierarchy').html(resHtml);
+                  }
                 }
-              }
-            );
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
+              );
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              });
+            }
           } 
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
