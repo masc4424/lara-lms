@@ -33,7 +33,7 @@
              <label class="form-label" for="formValidationName"> Semester <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="Program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" data-next-id="course_id" data-next-url="{{route('ajax.getCoursesByProgram')}}" data-next-value="course_id" required >
-                <option value="">{{ __('adminstaticword.Examination') }}</option>
+                <option value="">{{ __('adminstaticword.Semester') }}</option>
                 @foreach($program_list as $row)
                   <option value="{{$row->program_id}}" >{{$row->name}}</option>
                 @endforeach
