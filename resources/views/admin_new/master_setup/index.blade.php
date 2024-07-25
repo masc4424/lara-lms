@@ -43,7 +43,7 @@
       <div class="row">
         <div class="col-12">
           <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-            <h5 class="card-header">{{$header->name}}</h5>
+            <h5 class="card-header mt-2">{{$header->name}}</h5>
             @if($header->code == 'client_setting' || $header->code =='omp')
               {{--<a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open-setting" data-action="{{route('client_setting.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>{{$header->name}}
