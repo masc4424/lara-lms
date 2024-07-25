@@ -58,7 +58,7 @@
 @endsection
 @section('scripts')
 <script>
-  var accountURL = '{{route("academic_structure.index")}}';
+  var accountURL = '{{route("academic_structure.group.index")}}';
 </script>
 <script src='{{asset(theme."assets/page/academic_structure.js?v=".time())}}'></script>
 @endsection

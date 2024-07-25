@@ -123,7 +123,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
         Route::prefix('account-management')->group(function () {
             /*==== Accounts ===*/
             Route::prefix('accounts')->group(function (){
-                Route::get('/','AcademicStructureController@index')->name('academic_structure.index');
+                Route::get('/','AcademicStructureController@index')->name('academic_structure.group.index');
                 Route::any('/create','AcademicStructureController@create')->name('academic_structure.create');
                 Route::any('/update/{id}','AcademicStructureController@update')->name('academic_structure.update');
                 Route::post('/delete/{id}','AcademicStructureController@delete')->name('academic_structure.delete');
