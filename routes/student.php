@@ -104,6 +104,13 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
     Route::get('/mytask','MytaskController@index')->name('student.mytask.index');
 
+
+    Route::prefix('faq')->group(function (){        
+        Route::any('/list','FaqController@faq_list')->name('student.faq.list');
+        Route::any('/faq_search','FaqController@faq_search')->name('student.faq.faq_search');
+        Route::any('/details/{faq_id}','FaqController@faq_details')->name('student.faq.details');
+    });
+
 });
 
 

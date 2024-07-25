@@ -32,6 +32,7 @@ use App\PermissionsModel;
 use App\ModuleModel;
 use Carbon\Carbon;
 use App\RoleModel;
+use App\AcademicGroupModel;
 use DataTables;
 
 
@@ -259,394 +260,6 @@ class ClientController extends Controller
       }
   }
 
-
-  // public function create(Request $request)
-  // {
-
-
-
-  //   if($request->isMethod('post')) {
-
-
-  //     $rules = [
-  //       'name' => 'required|max:30',
-  //       'active_from' => 'required',    
-  //       'active_to' => 'required',  
-  //       // 'primary_color' => 'max:25',
-  //       // 'secondary_color' => 'max:25'   
-  //     ];
-
-  //     if($request->file('logomark')){
-  //       $rules = [
-  //         'logomark' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-  //       ];
-  //     }
-
-  //     if($request->file('logo_2')){
-  //       $rules = [
-  //         'logo_2' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-  //       ];
-  //     }
-
-  //     if($request->file('full_logo')){
-  //       $rules = [
-  //         'full_logo' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-  //       ];
-  //     }
-
-  //     if($request->file('fav_icon')){
-  //       $rules = [
-  //         'fav_icon' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-  //       ];
-  //     }
-
-  //     $validator = Validator::make($request->all(), $rules);
-  //     if ($validator->fails()) {
-  //       if($request->ajax())
-  //       {
-  //         return response()->json([
-  //           'error' => $validator->errors()->all()
-  //         ]);
-  //       }
-  //       else
-  //       {
-  //         return redirect()->back()->withErrors($validator)->withInput();
-  //       }
-  //     }
-  //     DB::beginTransaction();
-  //     try {
-
-  //       // dd($request->input());
-
-  //       if(!File::exists(AWS_PATH.'/client_logo/')){
-  //         File::makeDirectory(AWS_PATH.'/client_logo/', 0777, true, true);
-  //       }
-
-  //       $getCode = $this->getCode(Auth::User()->client_id);
-
-  //       $filename1 = $filename2 = $filename3 = $filename4 = '';
-  //       if($request->file('logomark')){
-  //           $file = $request->file('logomark');
-  //           // File extension
-  //           $extension = $file->getClientOriginalExtension();
-  //           // File Name
-  //           $filename1 = time().'l1'.rand(1,99).'.'.$extension;
-  //           // File upload location
-  //           $location = AWS_PATH.'/client_logo/';
-  //           // Upload file
-  //           $file->move($location,$filename1);
-  //       }
-
-  //       if($request->file('logo_2')){
-  //         $file = $request->file('logo_2');
-  //         // File extension
-  //         $extension = $file->getClientOriginalExtension();
-  //         // File Name
-  //         $filename2 = time().'l2'.rand(1,99).'.'.$extension;
-  //         // File upload location
-  //         $location = AWS_PATH.'/client_logo/';
-  //         // Upload file
-  //         $file->move($location,$filename2);
-  //       }
-
-  //       if($request->file('full_logo')){
-  //         $file = $request->file('full_logo');
-  //         // File extension
-  //         $extension = $file->getClientOriginalExtension();
-  //         // File Name
-  //         $filename3 = time().'l3'.rand(1,99).'.'.$extension;
-  //         // File upload location
-  //         $location = AWS_PATH.'/client_logo/';
-  //         // Upload file
-  //         $file->move($location,$filename3);
-  //       }
-
-  //       if($request->file('fav_icon')){
-  //         $file = $request->file('fav_icon');
-  //         // File extension
-  //         $extension = $file->getClientOriginalExtension();
-  //         // File Name
-  //         $filename4 = time().'l4'.rand(1,99).'.'.$extension;
-  //         // File upload location
-  //         $location = AWS_PATH.'/client_logo/';
-  //         // Upload file
-  //         $file->move($location,$filename4);
-  //       }
-
-  //       $saveData = [
-  //         'parent_client_id'=>Auth::User()->client_id,
-  //         'code'=>$getCode,
-  //         'name'=>$request->input('name'),
-
-  //         'is_active'=>$request->input('status') == 1 ? 'y' : 'n',
-
-  //         'active_from'=>$request->active_from ? Carbon::createFromFormat('d-m-Y H:i',$request->active_from)->format('Y-m-d H:i:0') : null,
-
-  //         'active_to'=>$request->active_to ? Carbon::createFromFormat('d-m-Y H:i',$request->active_to)->format('Y-m-d H:i:0') : null,
-
-  //         'details'=>$request->input('detail'),
-
-  //         // 'primary_color'=>$request->input('primary_color'),
-  //         // 'secondary_color'=>$request->input('secondary_color'),
-  //         'logomark'=>$filename1,
-  //         'logo_2'=>$filename2,
-  //         'full_logo'=>$filename3,
-  //         'fav_icon'=>$filename4,
-  //         'copyright'=>$request->input('copyright'),
-  //         'completed_step' =>1,
-  //         'created_by'=>Auth::User()->id
-  //       ];
-  //       //Insert exam configuration data and return insert id
-  //       $insertId = ClientModel::insertGetId($saveData);
-
-             
-  //       if($insertId)
-  //       {
-  //         DB::commit();
-  //         if($request->ajax())
-  //         {
-  //           return true;
-  //         }
-  //         else
-  //         {
-  //           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Client')]));
-  //           Session::flash('success_details', trans('flash.AddedSuccessfully', ['title' => $saveData['name']]));
-  //           if(Auth::User()->client_id ==1)
-  //           {
-  //             //return redirect(Route('client.package',$insertId));
-  //             return redirect(Route('client.user',$insertId));
-  //           }
-  //           else
-  //           {
-  //             return redirect(Route('client.user',$insertId));
-  //           }
-            
-  //         }
-  //       }
-  //       else
-  //       {
-  //         Session::flash('error',trans('flash.AddErorr'));
-  //         return redirect(Route('client.created'));
-  //       }
-  //     }
-  //     catch(\Throwable  $e){ 
-  //       dd($e);
-  //       DB::rollback(); 
-  //       Session::flash('error',trans('flash.AddErorr'));
-  //       return redirect(Route('client.index'));
-  //     }
-  //   }
-
-   
-
-  //   return view('admin_new.client.add');//->with($this->data);
-  // }
-
-  // public function edit(Request $request,$client_id)
-  // {
-  //   $this->data['cities'] = Allcity::all();
-  //   $this->data['states'] = Allstate::all();
-  //   $this->data['countries'] = Allcountry::all();
-
-  //   $this->data['client_per_info'] = ClientModel::find($client_id);
-  //   $this->data['active_tab'] = 1;
-
-  //   if($request->isMethod('post')) {
-
-
-
-  //     $validator = Validator::make($request->all(), [
-  //       'name' => 'required|max:30',
-  //       'active_from' => 'required',
-  //       // 'primary_color' => 'max:25',
-  //       // 'secondary_color' => 'max:25'  
-  //     ]);
-
-  //     if($request->file('logomark')){
-  //       $rules = [
-  //         'logomark' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-  //       ];
-  //     }
-
-  //     if($request->file('logo_2')){
-  //       $rules = [
-  //         'logo_2' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-  //       ];
-  //     }
-
-  //     if($request->file('full_logo')){
-  //       $rules = [
-  //         'full_logo' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-  //       ];
-  //     }
-
-  //     if($request->file('fav_icon')){
-  //       $rules = [
-  //         'fav_icon' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-  //       ];
-  //     }
-
-
-  //     if ($validator->fails()) {
-  //       if($request->ajax())
-  //       {
-  //         return response()->json([
-  //           'error' => $validator->errors()->all()
-  //         ]);
-  //       }
-  //       else
-  //       {
-  //         return redirect()->back()->withErrors($validator)->withInput();
-  //       }
-  //     }
-  //     DB::beginTransaction();
-  //     try {
-
-  //       //dd($request->input());
-
-  //       $getCode = $this->getCode(Auth::User()->client_id);
-
-  //       $filename1 = $filename2 = $filename3 = $filename4 = '';
-  //       if($request->file('logomark')){
-  //           $file = $request->file('logomark');
-  //           // File extension
-  //           $extension = $file->getClientOriginalExtension();
-  //           // File Name
-  //           $filename1 = time().'l1'.$client_id.'.'.$extension;
-  //           // File upload location
-  //           $location = AWS_PATH.'/client_logo/';
-  //           // Upload file
-  //           $file->move($location,$filename1);
-  //       }
-
-  //       if($request->file('logo_2')){
-  //         $file = $request->file('logo_2');
-  //         // File extension
-  //         $extension = $file->getClientOriginalExtension();
-  //         // File Name
-  //         $filename2 = time().'l2'.$client_id.'.'.$extension;
-  //         // File upload location
-  //         $location = AWS_PATH.'/client_logo/';
-  //         // Upload file
-  //         $file->move($location,$filename2);
-  //       }
-
-  //       if($request->file('full_logo')){
-  //         $file = $request->file('full_logo');
-  //         // File extension
-  //         $extension = $file->getClientOriginalExtension();
-  //         // File Name
-  //         $filename3 = time().'l3'.$client_id.'.'.$extension;
-  //         // File upload location
-  //         $location = AWS_PATH.'/client_logo/';
-  //         // Upload file
-  //         $file->move($location,$filename3);
-  //       }
-
-  //       if($request->file('fav_icon')){
-  //         $file = $request->file('fav_icon');
-  //         // File extension
-  //         $extension = $file->getClientOriginalExtension();
-  //         // File Name
-  //         $filename4 = time().'l4'.$client_id.'.'.$extension;
-  //         // File upload location
-  //         $location = AWS_PATH.'/client_logo/';
-  //         // Upload file
-  //         $file->move($location,$filename4);
-  //       }
-
-
-  //       $saveData = [
-  //         'parent_client_id'=>Auth::User()->client_id,
-  //         //'code'=>$getCode,
-  //         'name'=>$request->input('name'),
-
-  //         'is_active'=>$request->input('status') == 1 ? 'y' : 'n',
-
-  //         'active_from'=>$request->active_from ? Carbon::createFromFormat('d-m-Y H:i',$request->active_from)->format('Y-m-d H:i:0') : null,
-
-  //         'active_to'=>$request->active_to ? Carbon::createFromFormat('d-m-Y H:i',$request->active_to)->format('Y-m-d H:i:0') : null,
-
-  //         'details'=>$request->input('detail'),
-  //         'completed_step' =>1,
-  //         'created_by'=>Auth::User()->id,
-  //         'copyright'=>$request->input('copyright'),
-
-
-  //         'width_demo_data'=>$request->input('width_demo_data') == 1 ? 'y' : 'n',
-
-  //         'release_status'=>$request->input('release_status') == 1 ? 'y' : 'n',
-
-  //         // 'primary_color'=>$request->input('primary_color'),
-  //         // 'secondary_color'=>$request->input('secondary_color'),
-          
-  //       ];
-
-  //       if($filename1!=''){
-  //         $saveData['logomark']=$filename1;
-  //       }
-
-  //       if($filename2!=''){
-  //         $saveData['logo_2']=$filename2;
-  //       }
-
-  //       if($filename3!=''){
-  //         $saveData['full_logo']=$filename3;
-  //       }
-
-  //       if($filename4!=''){
-  //         $saveData['fav_icon']=$filename4;
-  //       }
-        
-
-  //       //Insert exam configuration data and return insert id
-  //       $insertId = ClientModel::where('client_id',$client_id)->update($saveData);
-
-
-
-       
-       
-  //       if($insertId)
-  //       {
-  //         DB::commit();
-  //         if($request->ajax())
-  //         {
-  //           return true;
-  //         }
-  //         else
-  //         {
-  //           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
-  //           Session::flash('success_details', trans('flash.UpdatedSuccessfullyClientInfo', ['title' => $saveData['name']]));
-  //           if(Auth::User()->role ==1)
-  //           {
-  //             return redirect(Route('client.package',$client_id));
-  //           }
-  //           else
-  //           {
-  //             return redirect(Route('client.user',$client_id));
-  //           }
-            
-  //         }
-  //       }
-  //       else
-  //       {
-  //         Session::flash('error',trans('flash.AddErorr'));
-  //         return redirect(Route('client.created'));
-  //       }
-  //     }
-  //     catch(\Throwable  $e){ //dd($e->getMessage());
-
-       
-  //       DB::rollback(); 
-  //       Session::flash('error',trans('flash.AddErorr'));
-  //       return redirect(Route('client.index'));
-  //     }
-  //   }
-    
-  //   return view('admin_new.client.edit',$this->data);
-
-  // }
-
   public function create(Request $request)
   {
       if ($request->isMethod('post')) {
@@ -781,6 +394,15 @@ class ClientController extends Controller
              
         if($insertId)
         {
+          //Create Account Structure Group by Client ID
+          $input = [
+            'client_id'   =>  $insertId,
+            'name'        =>  $request->input('name'),
+            'description' =>  $request->input('name'),  
+            'created_by'  =>  Auth::User()->id,
+          ];
+          AcademicGroupModel::insertGetId($input);
+
           DB::commit();
           if($request->ajax())
           {
@@ -979,6 +601,15 @@ class ClientController extends Controller
        
         if($insertId)
         {
+          //Create Account Structure Group by Client ID
+          $update = [
+            'client_id'   =>  $client_id,
+            'name'        =>  $request->input('name'),
+            'description' =>  $request->input('name'),  
+            'updated_by'  =>  Auth::User()->id
+          ];
+          AcademicGroupModel::where('client_id',$client_id)->update($update);
+
           DB::commit();
           if($request->ajax())
           {

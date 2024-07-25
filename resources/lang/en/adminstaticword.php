@@ -1393,7 +1393,9 @@ return [
     'Task' => 'Task',
     'Due' => 'Due',
     'Persona' => 'Persona',
-    'Platform' => 'Platform'
+    'Platform' => 'Platform',
+    'InCorrect' => 'InCorrect',
+    'Save_addmore' => 'Save & Add more',
     
 
 ];
