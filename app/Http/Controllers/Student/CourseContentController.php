@@ -95,6 +95,7 @@ class CourseContentController extends Controller
   {
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
     if ($request->ajax()) {
+
       $course = Course::find($id);
       $section_id = NULL;
       if($course->contain_seperation == 'n')
@@ -414,6 +415,7 @@ class CourseContentController extends Controller
       $this->data['pollQuestions'] = PollContentModel::getPollVoting($course_structure_content_session->media_content,$userId);
       //dd($this->data['pollQuestions']);
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
+      $this->data['peer_response'] = $pollSettings->peer_response;
       $this->data['custom_js'] = 'poll_response.js';
       $this->data['tab_content'] = view(view_student.'.course.tabs.view_poll', $this->data)->render();
     }

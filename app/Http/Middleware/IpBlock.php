@@ -18,10 +18,16 @@ class IpBlock
     public function handle($request, Closure $next)
     {
 
+        //$setting['ipblock'] = array('103.93.248.219');
+
         $ip = $request->ip();
+
+
 
         $setting = Setting::first();
 
+
+        
 
         $ip_address = array();
 
@@ -44,11 +50,12 @@ class IpBlock
             {
                 if(isset($ip_address) && in_array($ip, $ip_address))
                 {
-                    return redirect()->route('ip.block');
+                    return $next($request);
+                    
                 }
                 else
                 {
-                    return $next($request);
+                    return redirect()->route('ip.block');
                 }
                 
             }

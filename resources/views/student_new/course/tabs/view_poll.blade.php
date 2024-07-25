@@ -39,18 +39,25 @@
                             @foreach($voteUsers as $key => $value)
                               @php
                               $counter++;
-                              $user = explode('-',$value);
-                              if(!empty($user[1]) && file_exists(AWS_PATH.'/profile_img/'.$user[1])) {
+                              // Split the string by '|' and take the first part
+                              $user = explode('|', $value);
+                              // Extract and trim the name part
+                              $name = trim($user[0]);
+                              
+                              // Determine the image path
+                              if (!empty($user[1]) && file_exists(AWS_PATH.'/profile_img/'.$user[1])) {
                                 $image_path = AWS_PATH_SHOW.'/profile_img/'.$user[1];
                               } else {
-                                $shortname = strtoupper(substr($user[0], 0, 1));
+                                $shortname = strtoupper(substr($name, 0, 1));
                                 $image_path = Avatar::create($shortname)->toBase64();
                               }
                               @endphp
                               <div class="avatar">
-                                <img src="{{$image_path}}" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="{{$user[0]}}">
+                              @if($peer_response == 'y')
+                                <img src="{{$image_path}}" alt="Avatar" class="rounded-circle pull-up" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="{{$name}}">
+                              @endif
                               </div>
-                              @if($counter>2) @break @endif
+                              @if($counter > 2) @break @endif
                             @endforeach
                             @if($countVoteUsers>3)
                             <div class="avatar">
@@ -58,7 +65,9 @@
                             </div>
                             @elseif($countVoteUsers==0)
                             <div class="avatar">
-                              <span class="avatar-initial rounded-circle pull-up" data-bs-toggle="tooltip1" data-bs-placement="top" data-bs-original-title="0">0</span>
+                              @if($peer_response == 'y')
+                                <span class="avatar-initial rounded-circle pull-up" data-bs-toggle="tooltip1" data-bs-placement="top" data-bs-original-title="0">0</span>
+                              @endif
                             </div>
                             @endif
                           </div>
@@ -66,13 +75,17 @@
                       </div>
                       @if($total_students_by_course>0 && $question->$option_total)
                         @php $votePercentage = round(($question->$option_total*100)/$total_students_by_course); @endphp
-                        <div class="progress">
-                          <div class="progress-bar" role="progressbar" aria-valuenow="{{$votePercentage}}" aria-valuemin="0" aria-valuemax="100" style="width:{{$votePercentage}}%"></div>
-                        </div>
+                        @if($peer_response == 'y')
+                          <div class="progress">
+                            <div class="progress-bar" role="progressbar" aria-valuenow="{{$votePercentage}}" aria-valuemin="0" aria-valuemax="100" style="width:{{$votePercentage}}%"></div>
+                          </div>
+                        @endif
                       @else
-                        <div class="progress">
-                          <div class="progress-bar w-0" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
+                        @if($peer_response == 'y')
+                          <div class="progress">
+                            <div class="progress-bar w-0" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                          </div>
+                        @endif
                       @endif              
                     </div>
                     @endfor
