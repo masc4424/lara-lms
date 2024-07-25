@@ -490,6 +490,7 @@ class AdminController extends Controller
 
             //dd($this->data['today_list']);
             $this->data['chart_date'] = [];
+           
             return view(view_admin.'.index',$this->data);
         }
 
