@@ -185,7 +185,7 @@ class TermsController extends Controller
 					//$data->save();
 					DB::commit();
 
-					$result = DB::select('call 	termCreateActiveCourse('.$insertId.', 0)');
+					//$result = DB::select('call 	termCreateActiveCourse('.$insertId.', 0)');
 					
 					return \Response::json(['status' => 'true', 'redirect_url' => route('terms.createTermActiveCourse',$insertId), 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->term_name])]);
 				}

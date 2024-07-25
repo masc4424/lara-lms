@@ -99,6 +99,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/', 'VenueController@index')->name('venue.index');
                 Route::any('/add_venue', 'VenueController@add_venue')->name('venue.add_venue');
                 Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
+
+                Route::post('/delete/{venue_id}','VenueController@delete')->name('venue.delete');
+                
             });
             /*==== Configuration Checklist ===*/
             Route::prefix('configuration-checklist')->group(function (){
@@ -1011,6 +1014,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
             Route::any('/blukImportShowimportdata/{type}/{id}','BulkImportContoller@showimportdata')->name('bulkimport.showimportdata');
 
             Route::any('/blukImportIndividualData','BulkImportContoller@blukImportIndividualData')->name('bulkimport.blukImportIndividualData');
+
+            Route::any('/question-bulk-import/{course_id?}','BulkImportContoller@bulkImportQuestionFromCourse')->name('bulkimport.bulkImportQuestionFromCourse');
 
             //Route::any('/bulkimport', ['BulkImportContoller@bulkimport'])->name('bulkimport.import');
 

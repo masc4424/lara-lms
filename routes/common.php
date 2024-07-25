@@ -15,35 +15,6 @@ use App\Course;
     Route::view('/accessdenied','accessdenied')->name('inactive');
     Route::get('/offline','GuestController@offlineview');
 
-    /*Teacher Student View*/
-
-
-    Route::group(['namespace' => 'Student_View', 'prefix' => 'teacher_student_view'], function()
-    {
-
-        Route::prefix('course')->group(function (){
-
-        Route::any('/','CourseController@index')->name('teacher_student_view.course.index');
-        Route::prefix('contents')->group(function (){
-            Route::any('/{id}','CourseContentController@content')->name('teacher_student_view.course.content')->where('id', '[0-9]+');
-            Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('teacher_student_view.course.view_content');
-        });
-
-        Route::prefix('pages')->group(function (){
-            Route::any('/{id}','CourseController@page')->name('teacher_student_view.course.page')->where('id', '[0-9]+');
-            Route::any('/viewpage/{id}/{course_id}','CourseController@viewpage')->name('teacher_student_view.pages.viewpage');
-        });
-
-        Route::prefix('announcement')->group(function (){
-            Route::any('/{id}','CourseAnnouncementController@index')->name('teacher_student_view.course.announcement')->where('id', '[0-9]+');
-            Route::any('/view/{id}','CourseAnnouncementController@view')->name('teacher_student_view.announcement.view');
-            Route::any('/download-file/{id}','CourseAnnouncementController@download_file')->name('teacher_student_view.announcement.download');
-        });
-      });
-
-
-    });
-
     //Installer Routes
     Route::get('/install/proceed/Eula','InstallerController@eula')->name('installer');
     Route::post('/install/proceed/Eula','InstallerController@storeeula')->name('store.eula');
@@ -64,51 +35,7 @@ use App\Course;
     Route::post('store/step5','InstallerController@storeStep5')->name('store.step5');
     Route::get('bigblue/api/callback','BigBlueController@logout');
 
-
-    /*Question Paper*/
-        Route::prefix('question_paper')->group(function (){
-
-            Route::get('/','QuestionPaperController@index')->name('question_paper');
-            Route::any('/create','QuestionPaperController@create')->name('question_paper.create');
-            Route::any('/edit/{id}','QuestionPaperController@edit')->name('question_paper.edit');
-            Route::any('/delete/{id}','QuestionPaperController@delete')->name('question_paper.delete');
-
-            Route::any('/integrated-question/{id}','QuestionPaperController@integratedQuestion')->name('question_paper.integrated-question');
-
-            Route::any('/integratedQuestionGetAjax/{id}','QuestionPaperController@integratedQuestionGetAjax')->name('question_paper.integratedQuestionGetAjax');
-
-            Route::any('/remove-integrated-question/{id}','QuestionPaperController@removeIntegratedQuestion')->name('question_paper.remove-integrated-question');
-
-            Route::any('/integrated-formate/{id}','QuestionPaperController@integratedFormate')->name('question_paper.integrated-formate');
-
-            Route::any('/removeQuestionPaperQuestion/{id}','QuestionPaperController@removeQuestionPaperQuestion')->name('question_paper.removeQuestionPaperQuestion');
-
-            Route::any('/generate-question-paper/{id}','QuestionPaperController@generateQuestionPaper')->name('question_paper.generate-question-paper');
-        });
-
-
-
-    //Updater Routes
-    Route::get('/ota/update', 'OtaUpdateController@getotaview')->name('ota.update');
-    Route::post('/ota/proccess', 'OtaUpdateController@update')->name('update.proccess');
-    Route::get('update/process', 'OtaUpdateController@updateprocess')->name('update.process');
-    Route::post('/change-domain','AdminController@changedomain');
-
-    Route::view('/ipblock','ipblock')->name('ip.block');
-
-
-    Route::get('show/comingsoon','ComingSoonController@comingsoonpage')
-        ->name('comingsoon.show');
-
-    Route::get('getsecretkey', 'GenerateApiController@getkey')->name('get.api.key')->middleware('is_admin');
-    Route::post('createkey', 'GenerateApiController@createKey')->middleware('is_admin')->name('apikey.create');
-
-    Route::post('/verify-2fa','TwoFactorAuthController@verify')->middleware('auth');
-
-
-
-
-    Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(function () {
+    Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         // Auth Routes
         Route::get('auth/{provider}', 'Auth\AuthController@redirectToProvider');
@@ -422,94 +349,179 @@ use App\Course;
     });
 
 
-/* Global Search */
-Route::any('/search-global','AjaxController@global_search')->name('ajax.global_search');
+    Route::view('/ipblock','ipblock')->name('ip.block');
 
-/*Ajax Controller*/
-Route::any('/getQuestionTemplate', 'AjaxController@getQuestionTemplate')->name('ajax.getQuestionTemplate');
+    /*Teacher Student View*/
 
-Route::any('/getQuestionEditTemplate/{id}', 'AjaxController@getQuestionEditTemplate')->name('ajax.getQuestionEditTemplate');
+    Route::middleware(['ip_block'])->group(function () {
 
-Route::any('/getQuestionRowTemplate', 'AjaxController@getQuestionRowTemplate')->name('ajax.getQuestionRowTemplate');
+        Route::group(['namespace' => 'Student_View', 'prefix' => 'teacher_student_view'], function()
+        {
 
-Route::any('/getMatchingQuestionRowTemplateAnswerOption', 'AjaxController@getMatchingQuestionRowTemplateAnswerOption')->name('ajax.getMatchingQuestionRowTemplateAnswerOption');
+            Route::prefix('course')->group(function (){
 
-Route::any('/getMatchingOptionRowTemplate', 'AjaxController@getMatchingOptionRowTemplate')->name('ajax.getMatchingOptionRowTemplate');
+            Route::any('/','CourseController@index')->name('teacher_student_view.course.index');
+            Route::prefix('contents')->group(function (){
+                Route::any('/{id}','CourseContentController@content')->name('teacher_student_view.course.content')->where('id', '[0-9]+');
+                Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('teacher_student_view.course.view_content');
+            });
 
+            Route::prefix('pages')->group(function (){
+                Route::any('/{id}','CourseController@page')->name('teacher_student_view.course.page')->where('id', '[0-9]+');
+                Route::any('/viewpage/{id}/{course_id}','CourseController@viewpage')->name('teacher_student_view.pages.viewpage');
+            });
 
-
-
-
-Route::any('/todayAddQuestion', 'AjaxController@todayAddQuestion')->name('ajax.todayAddQuestion');
-Route::any('/get-Question/{id}', 'AjaxController@getQuestion')->name('ajax.getQuestion');
-Route::any('/viewQuestion/{id}', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
-
-Route::any('/passageView', 'AjaxController@passageView')->name('ajax.passageView');
-
-Route::any('/pragraphContain', 'AjaxController@pragraphContain')->name('ajax.pragraphContain');
-
-Route::any('/viewIntegratedQuestionPaper', 'AjaxController@viewIntegratedQuestionPaper')->name('ajax.viewIntegratedQuestionPaper');
-
-Route::any('/getDefficultyRow', 'AjaxController@getDefficultyRow')->name('ajax.getDefficultyRow');
-
-Route::any('/imgConvertWord', 'AjaxController@imgConvertWord')->name('ajax.imgConvertWord');
-
-Route::any('/getDefaultQuestionPaperFormate', 'AjaxController@getDefaultQuestionPaperFormate')->name('ajax.getDefaultQuestionPaperFormate');
+            Route::prefix('announcement')->group(function (){
+                Route::any('/{id}','CourseAnnouncementController@index')->name('teacher_student_view.course.announcement')->where('id', '[0-9]+');
+                Route::any('/view/{id}','CourseAnnouncementController@view')->name('teacher_student_view.announcement.view');
+                Route::any('/download-file/{id}','CourseAnnouncementController@download_file')->name('teacher_student_view.announcement.download');
+            });
+          });
 
 
-Route::any('/getHierarchTagging', 'AjaxController@getHierarchTagging')->name('ajax.getHierarchTagging');
-
-Route::any('/getCourseQuestionType', 'AjaxController@getCourseQuestionType')->name('ajax.getCourseQuestionType');
-
-Route::any('/getCourseStructChildOpt', 'AjaxController@getCourseStructChildOpt')->name('ajax.getCourseStructChildOpt');
-
-Route::any('/getGroupStructure', 'AjaxController@getGroupStructure')->name('ajax.getGroupStructure');
-
-Route::any('/getCourseSubject', 'AjaxController@getCourseSubject')->name('ajax.getCourseSubject');
-Route::any('/getCourseSubjectEdit', 'AjaxController@getCourseSubjectEdit')->name('ajax.getCourseSubjectEdit');
-
-Route::any('/viewExamTemplate', 'AjaxController@viewExamTemplate')->name('ajax.viewExamTemplate');
-
-Route::any('/ckeditor-upload', 'AjaxController@ckeditor_upload')->name('ckeditor.upload');
-Route::any('/image-uploader', 'AjaxController@image_uploader')->name('ckeditor.image_uploader');
-
-Route::any('/program_term_course', 'AjaxController@programTearmCourse')->name('ajax.program_term_course');
-
-Route::any('/courseSection', 'AjaxController@courseSection')->name('ajax.courseSection');
-
-Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm')->name('ajax.course_by_programterm');
-
-Route::get('/get-new-assign-course-by-program-term','AjaxController@getNewAssignCourseByProgramTerm')->name('ajax.new_assign_course_by_programterm');
+        });
 
 
-Route::get('/get-course-by-program-term-user','AjaxController@getCourseByProgramTermUser')->name('ajax.course_by_programterm_user');
-Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('ajax.exam_by_course');
+        /*Question Paper*/
+        Route::prefix('question_paper')->group(function (){
 
-Route::get('/get-exam-program-term-course-user','AjaxController@getExamByProgramTermCourseUser')->name('ajax.get_exam_program_term_course_user');
+            Route::get('/','QuestionPaperController@index')->name('question_paper');
+            Route::any('/create','QuestionPaperController@create')->name('question_paper.create');
+            Route::any('/edit/{id}','QuestionPaperController@edit')->name('question_paper.edit');
+            Route::any('/delete/{id}','QuestionPaperController@delete')->name('question_paper.delete');
 
-Route::get('/get-course-by-term','AjaxController@getCourseByTerm')->name('teacher.course_by_term');
-Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('teacher.section_by_course');
+            Route::any('/integrated-question/{id}','QuestionPaperController@integratedQuestion')->name('question_paper.integrated-question');
 
-Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectionTeacher');
-Route::any('/search-content/{id}','AjaxController@content_search')->name('ajax.content_search')->where('id', '[0-9]+');
+            Route::any('/integratedQuestionGetAjax/{id}','QuestionPaperController@integratedQuestionGetAjax')->name('question_paper.integratedQuestionGetAjax');
+
+            Route::any('/remove-integrated-question/{id}','QuestionPaperController@removeIntegratedQuestion')->name('question_paper.remove-integrated-question');
+
+            Route::any('/integrated-formate/{id}','QuestionPaperController@integratedFormate')->name('question_paper.integrated-formate');
+
+            Route::any('/removeQuestionPaperQuestion/{id}','QuestionPaperController@removeQuestionPaperQuestion')->name('question_paper.removeQuestionPaperQuestion');
+
+            Route::any('/generate-question-paper/{id}','QuestionPaperController@generateQuestionPaper')->name('question_paper.generate-question-paper');
+        });
 
 
-Route::get('/get_teacher_bysection','AjaxController@get_teacher_bysection')->name('ajax.get_teacher_bysection');
+        
+        Route::get('/feature-launch-soon', 'ErrorStateController@featurelaunchsoon')->name('errors.featurelaunchsoon');
+        Route::get('/lms-maintanance', 'ErrorStateController@lmsmaintanance')->name('errors.lmsmaintanance');
+        Route::get('/internet-connection-error', 'ErrorStateController@internetconnectionerror')->name('errors.internetconnectionerror');
+        Route::get('/session-timeout', 'ErrorStateController@sessiontimeout')->name('errors.sessiontimeout');
+        Route::get('/login-limit-reached', 'ErrorStateController@loginlimitreached')->name('errors.loginlimitreached');
+        Route::get('/internal-server-error', 'ErrorStateController@internalservererror')->name('errors.internalservererror');
+        Route::get('/404-error', 'ErrorStateController@error404')->name('errors.404error');
 
 
-Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name('ajax.getCourseListByTerm');
-Route::get('/getSectionListByCourse','AjaxController@getSectionListByCourse')->name('ajax.getSectionListByCourse');
-Route::get('/getProgramListByTerm','AjaxController@getProgramListByTerm')->name('ajax.getProgramListByTerm');
-Route::get('/getAcademicStructureByProgram','AjaxController@getAcademicStructureByProgram')->name('ajax.getAcademicStructureByProgram');
-Route::get('/examScheduleDetailsByexamSchedule','AjaxController@examScheduleDetailsByexamSchedule')->name('ajax.examScheduleDetailsByexamSchedule');
-Route::get('/examScheduleVenueByexamScheduleDetails','AjaxController@examScheduleVenueByexamScheduleDetails')->name('ajax.examScheduleVenueByexamScheduleDetails');
+        //Updater Routes
+        Route::get('/ota/update', 'OtaUpdateController@getotaview')->name('ota.update');
+        Route::post('/ota/proccess', 'OtaUpdateController@update')->name('update.proccess');
+        Route::get('update/process', 'OtaUpdateController@updateprocess')->name('update.process');
+        Route::post('/change-domain','AdminController@changedomain');
 
-Route::any('/get-course-by-program','AjaxController@getCourseByProgram')->name('ajax.getCourseByProgram');
-Route::any('/get-sectionList-by-course','AjaxController@getSectionsListByCourse')->name('ajax.getSectionsListByCourse');
-Route::any('/get-courses-by-program','AjaxController@getCoursesByProgram')->name('ajax.getCoursesByProgram');
-Route::any('/get-teacher-by-course','AjaxController@getTeacherByCourse')->name('ajax.getTeacherByCourse');
+        Route::get('show/comingsoon','ComingSoonController@comingsoonpage')
+        ->name('comingsoon.show');
 
-Route::middleware(['is_active', 'auth'])->group(function () {
+        Route::get('getsecretkey', 'GenerateApiController@getkey')->name('get.api.key')->middleware('is_admin');
+        Route::post('createkey', 'GenerateApiController@createKey')->middleware('is_admin')->name('apikey.create');
+
+        Route::post('/verify-2fa','TwoFactorAuthController@verify')->middleware('auth');
+
+        /* Global Search */
+        Route::any('/search-global','AjaxController@global_search')->name('ajax.global_search');
+
+        /*Ajax Controller*/
+        Route::any('/getQuestionTemplate', 'AjaxController@getQuestionTemplate')->name('ajax.getQuestionTemplate');
+
+        Route::any('/getQuestionEditTemplate/{id}', 'AjaxController@getQuestionEditTemplate')->name('ajax.getQuestionEditTemplate');
+
+        Route::any('/getQuestionRowTemplate', 'AjaxController@getQuestionRowTemplate')->name('ajax.getQuestionRowTemplate');
+
+        Route::any('/getMatchingQuestionRowTemplateAnswerOption', 'AjaxController@getMatchingQuestionRowTemplateAnswerOption')->name('ajax.getMatchingQuestionRowTemplateAnswerOption');
+
+        Route::any('/getMatchingOptionRowTemplate', 'AjaxController@getMatchingOptionRowTemplate')->name('ajax.getMatchingOptionRowTemplate');
+
+        Route::any('/todayAddQuestion', 'AjaxController@todayAddQuestion')->name('ajax.todayAddQuestion');
+        Route::any('/get-Question/{id}', 'AjaxController@getQuestion')->name('ajax.getQuestion');
+        Route::any('/viewQuestion/{id}', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
+
+        Route::any('/passageView', 'AjaxController@passageView')->name('ajax.passageView');
+
+        Route::any('/pragraphContain', 'AjaxController@pragraphContain')->name('ajax.pragraphContain');
+
+        Route::any('/viewIntegratedQuestionPaper', 'AjaxController@viewIntegratedQuestionPaper')->name('ajax.viewIntegratedQuestionPaper');
+
+        Route::any('/getDefficultyRow', 'AjaxController@getDefficultyRow')->name('ajax.getDefficultyRow');
+
+        Route::any('/imgConvertWord', 'AjaxController@imgConvertWord')->name('ajax.imgConvertWord');
+
+        Route::any('/getDefaultQuestionPaperFormate', 'AjaxController@getDefaultQuestionPaperFormate')->name('ajax.getDefaultQuestionPaperFormate');
+
+
+        Route::any('/getHierarchTagging', 'AjaxController@getHierarchTagging')->name('ajax.getHierarchTagging');
+
+        Route::any('/getCourseQuestionType', 'AjaxController@getCourseQuestionType')->name('ajax.getCourseQuestionType');
+
+        Route::any('/getCourseStructChildOpt', 'AjaxController@getCourseStructChildOpt')->name('ajax.getCourseStructChildOpt');
+
+        Route::any('/getGroupStructure', 'AjaxController@getGroupStructure')->name('ajax.getGroupStructure');
+
+        Route::any('/getCourseSubject', 'AjaxController@getCourseSubject')->name('ajax.getCourseSubject');
+        Route::any('/getCourseSubjectEdit', 'AjaxController@getCourseSubjectEdit')->name('ajax.getCourseSubjectEdit');
+
+        Route::any('/viewExamTemplate', 'AjaxController@viewExamTemplate')->name('ajax.viewExamTemplate');
+
+        Route::any('/ckeditor-upload', 'AjaxController@ckeditor_upload')->name('ckeditor.upload');
+        Route::any('/image-uploader', 'AjaxController@image_uploader')->name('ckeditor.image_uploader');
+
+        Route::any('/program_term_course', 'AjaxController@programTearmCourse')->name('ajax.program_term_course');
+
+        Route::any('/courseSection', 'AjaxController@courseSection')->name('ajax.courseSection');
+
+        Route::get('/get-course-by-program-term','AjaxController@getCourseByProgramTerm')->name('ajax.course_by_programterm');
+
+        Route::get('/get-new-assign-course-by-program-term','AjaxController@getNewAssignCourseByProgramTerm')->name('ajax.new_assign_course_by_programterm');
+
+
+        Route::get('/get-course-by-program-term-user','AjaxController@getCourseByProgramTermUser')->name('ajax.course_by_programterm_user');
+        Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('ajax.exam_by_course');
+
+        Route::get('/get-exam-program-term-course-user','AjaxController@getExamByProgramTermCourseUser')->name('ajax.get_exam_program_term_course_user');
+
+        Route::get('/get-course-by-term','AjaxController@getCourseByTerm')->name('teacher.course_by_term');
+        Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('teacher.section_by_course');
+
+        Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectionTeacher');
+        Route::any('/search-content/{id}','AjaxController@content_search')->name('ajax.content_search')->where('id', '[0-9]+');
+
+
+        Route::get('/get_teacher_bysection','AjaxController@get_teacher_bysection')->name('ajax.get_teacher_bysection');
+
+
+        Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name('ajax.getCourseListByTerm');
+        Route::get('/getSectionListByCourse','AjaxController@getSectionListByCourse')->name('ajax.getSectionListByCourse');
+        Route::get('/getProgramListByTerm','AjaxController@getProgramListByTerm')->name('ajax.getProgramListByTerm');
+        Route::get('/getAcademicStructureByProgram','AjaxController@getAcademicStructureByProgram')->name('ajax.getAcademicStructureByProgram');
+        Route::get('/examScheduleDetailsByexamSchedule','AjaxController@examScheduleDetailsByexamSchedule')->name('ajax.examScheduleDetailsByexamSchedule');
+        Route::get('/examScheduleVenueByexamScheduleDetails','AjaxController@examScheduleVenueByexamScheduleDetails')->name('ajax.examScheduleVenueByexamScheduleDetails');
+
+        Route::any('/get-course-by-program','AjaxController@getCourseByProgram')->name('ajax.getCourseByProgram');
+        Route::any('/get-sectionList-by-course','AjaxController@getSectionsListByCourse')->name('ajax.getSectionsListByCourse');
+        Route::any('/get-courses-by-program','AjaxController@getCoursesByProgram')->name('ajax.getCoursesByProgram');
+        Route::any('/get-teacher-by-course','AjaxController@getTeacherByCourse')->name('ajax.getTeacherByCourse');
+    
+
+    });
+
+
+
+
+
+
+
+   
+Route::middleware(['is_active', 'auth','ip_block'])->group(function () {
     Route::any('/pre-processing-exam/{slug}/{id}', 'OnlineExaminationController@pre_processing_exam')->name('myexams.preprocessing');
     Route::get('/exam-instruction', 'OnlineExaminationController@instruction')->name('myexams.instruction');
     Route::post('/processing-exam', 'OnlineExaminationController@processing_exam')->name('myexams.processing');
@@ -529,11 +541,3 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/upload-evaluation-annotation','ExaminationMarkingController@upload_annotation')->name('examination.upload_annotation');
 });
 
-
-Route::get('/feature-launch-soon', 'ErrorStateController@featurelaunchsoon')->name('errors.featurelaunchsoon');
-Route::get('/lms-maintanance', 'ErrorStateController@lmsmaintanance')->name('errors.lmsmaintanance');
-Route::get('/internet-connection-error', 'ErrorStateController@internetconnectionerror')->name('errors.internetconnectionerror');
-Route::get('/session-timeout', 'ErrorStateController@sessiontimeout')->name('errors.sessiontimeout');
-Route::get('/login-limit-reached', 'ErrorStateController@loginlimitreached')->name('errors.loginlimitreached');
-Route::get('/internal-server-error', 'ErrorStateController@internalservererror')->name('errors.internalservererror');
-Route::get('/404-error', 'ErrorStateController@error404')->name('errors.404error');

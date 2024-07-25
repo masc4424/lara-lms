@@ -119,72 +119,74 @@ $examinations = DB::select($sql);
 
       ->addColumn('action', function($row){
 
-        /*
-        if($row->is_active == 'n')
-        {
+        
+        $action = 'N/A';
+                    if($row->exam_scheduled_status == 'yet_to_start'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
+                    }
+                    else if($row->exam_scheduled_status == 'resume_exam'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume Exam</button></div></form>';
+                    }
+                    else if($row->exam_scheduled_status == 'expired'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light btn-sm">Expired</button></div></form>';
+                    }
+                    else if($row->exam_scheduled_status == 'upcoming'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-info waves-effect waves-light btn-sm">Upcoming</button></div></form>';
+                    }
+                    else if($row->exam_scheduled_status == 'completed'){
+                        if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
+                            if($row->exam_review_by_student=='y')
+                            {
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+                                $action = '<div class="text-right mt-0 d-flex gap-2">
+                                <a href="'.route("myexams.result", $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                                <a id="view-exam-paper" href="'.route('myexams.view_exam_paper', $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">View Exam Paper</a>
+                            </div>';
 
-          <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
+                            }
+                            else
+                            {
 
-          </a>';
+                                $action = '<div class="text-right mt-0 ">
+                                <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                            </div>';
 
-        }
-        elseif($row->is_active == 'p')
-        {
+                            }
+                            
+                        } else {
+                            $action = '<div class="text-right mt-0 ">
+                                <button type="button" class="btn btn-warning waves-effect waves-light btn-sm">Not yet published</button>
+                            </div>';
+                        }
+                    } else {
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
+                    }
 
-
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
-
-          <button type="button" class="btn rounded-pill btn-primary  waves-effect waves-light">Check Now</button>
-
-          </a>';
-
-
-        }
-        else
-        {
-
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
-
-          <button type="button" class="btn rounded-pill btn-info waves-effect waves-light">View Result</button>
-
-          </a>';
-        }*/
-
-
-         $btn = ' <a class="btn btn-primary waves-effect waves-light form-open" href="#">
-
-          Mark Now
-
-          </a>';
+                    return $action;
           
           return $btn;
       })
 
-      ->addColumn('status', function($row){
+      // ->addColumn('status', function($row){
 
-         $btn = ' <a class="badge  bg-label-success" href="#">Done</a>';
-         //$btn = ' <a class="badge  bg-label-danger" href="#">Not done</a>';
+      //    $btn = ' <a class="badge  bg-label-success" href="#">Done</a>';
+      //    //$btn = ' <a class="badge  bg-label-danger" href="#">Not done</a>';
           
-          return $btn;
-      })
+      //     return $btn;
+      // })
 
       ->addColumn('exam_type', function($row){
-        if($row->exam_type == 'e')
-        {
-          $btn = 'Exam';
-        }
-        elseif($row->exam_type == 'q')
-        {
-          $btn = 'Quiz';
-        }
-        elseif($row->exam_type == 'a')
-        {
-          $btn = 'Assignment';
-        }
+        $exam_type = 'N/A';
+                    if($row->exam_type == 'e'){
+                        $exam_type = 'Examination';
+                    } else if($row->exam_type == 'q'){
+                        $exam_type = 'Quiz';
+                    } else if($row->exam_type == 'a'){
+                        $exam_type = 'Assignment';
+                    }
+                    
 
-        return $btn;
+                    return $exam_type;
       })
       ->addColumn('start_time', function($row){
 

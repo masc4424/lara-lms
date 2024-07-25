@@ -95,6 +95,7 @@ class CourseContentController extends Controller
   {
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
     if ($request->ajax()) {
+
       $course = Course::find($id);
       $section_id = NULL;
       if($course->contain_seperation == 'n')
