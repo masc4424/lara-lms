@@ -1865,7 +1865,7 @@ class BulkImportContoller extends Controller
   public function getexporturl()
   {
 
-    
+  
     $slug=$_REQUEST['slug'];
 
     if($slug == 'staff')
@@ -1943,7 +1943,7 @@ class BulkImportContoller extends Controller
 
   public function export($slug,$role = null,$id1 = null,$id2 = null)
   {
-   
+ 
       ob_end_clean(); 
       ob_start();
   
