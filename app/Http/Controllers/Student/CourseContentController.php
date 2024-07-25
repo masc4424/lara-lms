@@ -414,6 +414,7 @@ class CourseContentController extends Controller
       $this->data['pollQuestions'] = PollContentModel::getPollVoting($course_structure_content_session->media_content,$userId);
       //dd($this->data['pollQuestions']);
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
+      $this->data['peer_response'] = $pollSettings->peer_response;
       $this->data['custom_js'] = 'poll_response.js';
       $this->data['tab_content'] = view(view_student.'.course.tabs.view_poll', $this->data)->render();
     }
