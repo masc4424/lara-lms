@@ -6,7 +6,7 @@ class AcademicStructureHelper
   static $html = '';
   static $array = [];
 
-  public static function get_structure_hierarchy(array $structures, array $branch, $parentId=0, $grandParentID=0) 
+  public static function get_structure_hierarchy(array $structures, array $branch, $parentId=0, $grandParentId=0) 
   {
     try{
         if (empty($branch)) {
@@ -60,7 +60,7 @@ class AcademicStructureHelper
                                                             Edit
                                                           </a>
                                                           <div class="dropdown-divider"></div>
-                                                          <form class="form-delete submit-no-disable" id="form_delete_'.$itemBranch['academic_struct_id'].'" data-title="'.$itemBranch['name'].'" data-parent-structure="'.$itemBranch['parent_academic_struct_id'].'" data-grand-parent-structure="'.$grandParentID.'" action="'.route('academic_structure.delete',$itemBranch['academic_struct_id']).'" method="post">
+                                                          <form class="form-delete submit-no-disable" id="form_delete_'.$itemBranch['academic_struct_id'].'" data-title="'.$itemBranch['name'].'" data-structure="'.$itemBranch['academic_struct_id'].'" data-parent-structure="'.$itemBranch['parent_academic_struct_id'].'" data-grand-parent-structure="'.$grandParentId.'" action="'.route('academic_structure.delete',$itemBranch['academic_struct_id']).'" method="post">
                                                             '.csrf_field().'
                                                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                                                           </form>

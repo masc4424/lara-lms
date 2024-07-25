@@ -151,6 +151,7 @@ $(function () {
     var termText = $(this).data('title'),
         data = $(this).serialize(),
         action = $(this).attr('action'),
+        globalStructId = $(this).data('structure'),
         globalParentStructId = $(this).data('parent-structure'),
         globalGrandParentStructId = $(this).data('grand-parent-structure');
     Swal.fire({
@@ -178,10 +179,16 @@ $(function () {
                 function(resHtml) {
                   if(globalGrandParentStructId) {
                     $('#account_structure'+globalGrandParentStructId).html(resHtml);
-                    $('#collapse'+globalParentStructId).collapse('show');
+                    $('#collapse'+globalGrandParentStructId).collapse('show');
+                    if(globalParentStructId) {
+                      $('#collapse'+globalParentStructId).collapse('show');
+                    }
                   } else {
                     $('#account_hierarchy').html(resHtml);
-                    $('#collapse'+globalGrandParentStructId).collapse('show');
+                    $('#collapse'+globalParentStructId).collapse('show');
+                    if(globalStructId) {
+                      $('#collapse'+globalStructId).collapse('show');
+                    }
                   }
                   loadTooltip();
                 }

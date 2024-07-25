@@ -52,10 +52,15 @@ class AcademicStructureController extends Controller
     $account_hierarchy .=   '</div>
                           </div>';
     if($request->ajax()) {
-      $academic_struct_id = $request->input('academic_struct_id');
+      $grandParentId = 0;
+      $parentId = $request->input('academic_struct_id');
+      $grant_parent = AcademicStructModel::where('academic_struct_id',$parentId)->where('client_id',Auth::user()->client_id);
+      if($grant_parent->exists()) {
+        $grandParentId = $grant_parent->first()->parent_academic_struct_id;
+      }
       if($total_parent_account>0) {
         $structures = AcademicStructModel::get_structure_hierarchy(Auth::user()->client_id);
-        $account_hierarchy = AcademicStructureHelper::get_structure_hierarchy($structures->toArray(), array(), $academic_struct_id);
+        $account_hierarchy = AcademicStructureHelper::get_structure_hierarchy($structures->toArray(), array(), $parentId, $grandParentId);
       }
       return \Response::json(['html'=>$account_hierarchy,'total_parent_account'=>$total_parent_account]);
     } else {
