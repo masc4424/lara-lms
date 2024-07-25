@@ -211,6 +211,7 @@ class BulkImportContoller extends Controller
       $formHtml = view(view_admin.'.bulk_import.import-question', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question')]);
     }
+    
     elseif($slug == 'schedule_student')
     {
       $client_id = Auth::User()->client_id; 
@@ -1061,7 +1062,7 @@ class BulkImportContoller extends Controller
     }
     elseif($slug == 'question' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true','bulk_upload' => true, 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
     elseif($slug == 'question_wise_marks_entry' )
     {
@@ -3772,6 +3773,29 @@ class BulkImportContoller extends Controller
     }
     
   }
+
+
+
+  public function bulkImportQuestionFromCourse(Request $request, $course_id){  
+      
+      $client_id = Auth::User()->client_id;
+      $course = Course::find($course_id);
+      $this->data['course'] = $course;
+      $this->data['question_difficulty_option'] = QuestionDifficultyModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
+      $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+      $this->data['question_type_option'] = DB::table('adm_mst_question_type_label')->where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->where('client_id',Auth::User()->client_id)->select('name','question_type_label_id as question_type_id')->get();
+
+      $this->data['course_list'] = Course::getClientCourse(); //getInfo();
+      $this->data['program_list'] = ProgramModel::getClientProgram();      
+      $this->data['slug'] = 'question';
+
+      //dd($this->data['course_list']);
+
+      $formHtml = view(view_admin.'.bulk_import.import-question-course', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question')]);
+
+    }
 
 }
 
