@@ -99,6 +99,9 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
                 Route::any('/', 'VenueController@index')->name('venue.index');
                 Route::any('/add_venue', 'VenueController@add_venue')->name('venue.add_venue');
                 Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
+
+                Route::post('/delete/{venue_id}','VenueController@delete')->name('venue.delete');
+                
             });
             /*==== Configuration Checklist ===*/
             Route::prefix('configuration-checklist')->group(function (){

@@ -57,6 +57,9 @@
         <div class="accordion-body">
           
           <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
+
+
+            
             
             <div class="col-md-2 mb-3">
               <div class="form-group">
@@ -69,6 +72,16 @@
               </div>
             </div>
 
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi"     data-allow-clear="true" data-placeholder="{{__('adminstaticword.Semester')}}">
+                  <option value="">{{__('adminstaticword.Semester')}}</option>
+                  @foreach($programs as $program)
+                  <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
 
             {{--
             <div class="col-md-2 mb-3">
