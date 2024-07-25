@@ -116,14 +116,14 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
-									<input  required name="total_number_question[0]" type="number" value="{{$total_number_question}}" data-index="0" class="form-control total-number-question clear_txt" placeholder=""/>
+									<input  required name="total_number_question[0]" type="number" value="{{$total_number_question}}" data-index="0" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 								</div>
 							</div>
 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
-									<input value="{{$pass_marks}}" name="pass_marks[0]" type="text" class="form-control" placeholder="" required />
+									<input value="{{$pass_marks}}" name="pass_marks[0]" type="text" class="form-control" placeholder="" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 									
 								</div>
 							</div>							
@@ -133,7 +133,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">Total Marks<span class="text-danger">*</span></label>
-								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="">
+								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 							</div>
 						</div>
 
