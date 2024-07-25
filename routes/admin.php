@@ -1012,6 +1012,8 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
             Route::any('/blukImportIndividualData','BulkImportContoller@blukImportIndividualData')->name('bulkimport.blukImportIndividualData');
 
+            Route::any('/question-bulk-import/{course_id?}','BulkImportContoller@bulkImportQuestionFromCourse')->name('bulkimport.bulkImportQuestionFromCourse');
+
             //Route::any('/bulkimport', ['BulkImportContoller@bulkimport'])->name('bulkimport.import');
 
 

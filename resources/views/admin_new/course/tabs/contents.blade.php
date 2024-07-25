@@ -34,9 +34,7 @@
   </div>
   <div class="d-flex right-button-groups">
 
-    @if(permissionCheck(['bulkimport_Question','All Permission']))
-    {{--<button type="button" class="btn btn-label-primary waves-effect waves-light me-2 form-open" data-action="{{route('bulkimport.blukImportForm','question')}}" data-title="Bulk Import - Question"><i class="ti ti-upload ti-sm"></i>Bulk Upload Question</button>--}}
-    @endif
+    
 
 
     @if($row->contain_seperation == 'n' && count($sections_list))
@@ -49,6 +47,12 @@
       </select>
     </div>
     @endif
+
+    @if(permissionCheck(['bulkimport_Question','All Permission']))
+    <button type="button" class="btn btn-label-primary waves-effect waves-light me-2 form-open" data-action="{{route('bulkimport.bulkImportQuestionFromCourse', $row->id)}}" data-title="Bulk Import - Question"><i class="ti ti-upload ti-sm"></i>Bulk Upload Question</button>
+    @endif
+
+
     @foreach($templates as $key => $template)
     @if($template->parent_course_template_id == 0)
     <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.content_structure',$row->id)}}" data-template-id="{{$template->course_template_id}}" data-template-name="{{$template->name}}" data-parent-structure="0" data-parent-template-id="0" data-course-structure="" data-title="{{ __('adminstaticword.New') }} {{ $template->name }}">
