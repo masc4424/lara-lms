@@ -42,6 +42,7 @@ $(function () {
           $(form).find('button[type="submit"]').html('<span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Submitting...')
         },
         success: function(response) {
+          console.log(response);
           $('.modal[data-id="commonModal"]').modal('hide');
           if(response.errors) {
             Swal.fire({
@@ -54,24 +55,45 @@ $(function () {
               buttonsStyling: false
             });
           } else {
-            initDataList(globalCourseId, globalTemplateId, globalStructId).then(
-              function(resHtml) {
-                if(globalStructId) {
-                  $('#course_structure'+globalStructId).html(resHtml);
-                } else {
-                  $('#structure_hierarchy').html(resHtml);
+
+            if(response.bulk_upload)
+            {
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(function() {
+                if(response.bulk_upload)
+                {
+                  window.location = response.redirect;
+                }              
+              });
+            } 
+            else 
+            {
+              initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+                function(resHtml) {
+                  if(globalStructId) {
+                    $('#course_structure'+globalStructId).html(resHtml);
+                  } else {
+                    $('#structure_hierarchy').html(resHtml);
+                  }
                 }
-              }
-            );
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
+              );
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              });
+            }
           } 
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -296,6 +318,36 @@ $(function () {
   $('#move_multiple_content').on('click', function() {
     alert('move');
   })
+
+
+  $(document).on('change', '#question_type_id', function() {
+    //var role=$(this).val();
+    $("#exporttemplate").addClass('disablehref');
+   
+    var question_type_id=$(this).find(":selected").val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    if(question_type_id)
+    {    
+      $.ajax({
+        url: ajaxurl,
+        data: {
+          question_type_id : question_type_id,
+         
+          slug:'question'
+        },
+        type: 'get',
+        success: function(response) {
+          $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").attr('href', response);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
+
+
 });
 
 $(document).on('click', '.form-open', function() {

@@ -106,13 +106,13 @@ $examinations = DB::select($sql);
 
       ->addColumn('action', function($row){
 
-        /*
+        
         if($row->is_active == 'n')
         {
 
           $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-          <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
+          <button type="button" class="badge btn btn-warning waves-effect waves-light">Resume</button>
 
           </a>';
 
@@ -123,7 +123,7 @@ $examinations = DB::select($sql);
 
           $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-          <button type="button" class="btn rounded-pill btn-primary  waves-effect waves-light">Check Now</button>
+          <button type="button" class="badge btn btn-primary  waves-effect waves-light">Check Now</button>
 
           </a>';
 
@@ -134,28 +134,28 @@ $examinations = DB::select($sql);
 
           $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-          <button type="button" class="btn rounded-pill btn-info waves-effect waves-light">View Result</button>
+          <button type="button" class="badge btn btn-info waves-effect waves-light">View Result</button>
 
           </a>';
-        }*/
+        }
 
 
-         $btn = ' <a class="btn btn-primary waves-effect waves-light form-open" href="#">
+      /*   $btn = ' <a class="btn btn-primary waves-effect waves-light form-open" href="#">
 
           Mark Now
 
-          </a>';
+          </a>'; */
           
           return $btn;
       })
 
-      ->addColumn('status', function($row){
+      // ->addColumn('status', function($row){
 
-         $btn = ' <a class="badge  bg-label-success" href="#">Done</a>';
-         //$btn = ' <a class="badge  bg-label-danger" href="#">Not done</a>';
+      //    $btn = ' <a class="badge  bg-label-success" href="#">Done</a>';
+      //    //$btn = ' <a class="badge  bg-label-danger" href="#">Not done</a>';
           
-          return $btn;
-      })
+      //     return $btn;
+      // })
 
       ->addColumn('exam_type', function($row){
         if($row->exam_type == 'e')
