@@ -15,34 +15,59 @@ class ClientSettingsValueController extends Controller
   {
     if($request->isMethod('post'))
     {
-      $rules = [];
-      if($request->file('course_default_image'))
-      {
-        $rules = [
-          'course_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
-        ];
-      }
-      if($request->file('user_profile_default_image'))
-      {
-        $rules = [
-          'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
-        ];
-      }
+    //   $rules = [];
 
-      $validator = Validator::make($request->all(),$rules);
-      if($validator->fails())
-      {
-        if($request->ajax())
-        {
-          return response()->json([
-            'error' => $validator->errors()->all()
-          ]);
+    //   if($request->file('course_default_image'))
+    //   {
+    //     $rules = [
+    //       'course_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
+    //     ];
+    //   }
+    //   if($request->file('user_profile_default_image'))
+    //   {
+    //     $rules = [
+    //       'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
+    //     ];
+    //   }
+
+    $rules = [
+        'course_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000',
+        'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
+    ];
+
+    $validator = Validator::make($request->all(), $rules);
+
+    if ($validator->fails()) {
+        if ($request->ajax()) {
+            return response()->json([
+                'error' => $validator->errors()->all()
+            ]);
+        } else {
+            return redirect()->back()->withErrors($validator)->withInput();
         }
-        else
-        {
-          return redirect()->back()->withErrors($validator)->withInput();
-        }
-      }
+    }
+
+    $validator = Validator::make($request->all(),$rules);
+    if($validator->fails())
+    {
+    if($request->ajax())
+    {
+        return response()->json([
+        'error' => $validator->errors()->all()
+        ]);
+    }
+    else
+    {
+        return redirect()->back()->withErrors($validator)->withInput();
+    }
+    }
+
+    // Check if at least one image file is uploaded
+    if (!$request->file('course_default_image') && !$request->file('user_profile_default_image')) {
+        Session::flash('error', trans('flash.AddError'));
+        return redirect()->back();
+    }
+
       DB::beginTransaction();
       try
       {
@@ -112,7 +137,7 @@ class ClientSettingsValueController extends Controller
         }
         else
         {
-          Session::flash('error',trans('flash.AddErorr'));
+          Session::flash('error',trans('flash.AddError'));
           return redirect(Route('client.created'));
         }
 
@@ -120,7 +145,7 @@ class ClientSettingsValueController extends Controller
       catch(\Throwable $e)
       {
         DB::rollback();
-        Session::flash('error',trans('flash.AddErorr'));
+        Session::flash('error',trans('flash.AddError'));
         return redirect()->back();
       }
 
