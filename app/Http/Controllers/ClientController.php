@@ -391,14 +391,13 @@ class ClientController extends Controller
         //Insert exam configuration data and return insert id
         $insertId = ClientModel::insertGetId($saveData);
 
-             
         if($insertId)
         {
           //Create Account Structure Group by Client ID
           $input = [
             'client_id'   =>  $insertId,
             'name'        =>  $request->input('name'),
-            'description' =>  $request->input('name'),  
+            'description' =>  $request->input('name'),
             'created_by'  =>  Auth::User()->id,
           ];
           AcademicGroupModel::insertGetId($input);

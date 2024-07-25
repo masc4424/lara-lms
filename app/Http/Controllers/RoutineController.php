@@ -41,17 +41,24 @@ class RoutineController extends Controller
     if(!permissionCheck(['routine','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-
-
-    $this->data['holidays'] = array();
+    $this->data['holidays'] = json_encode(
+                                [
+                                  [
+                                    'hdate' => '2025-01-01', 
+                                    'hname' => 'Independence Day'
+                                  ],
+                                  [
+                                    'hdate' => '2025-01-15', 
+                                    'hname' => 'State Day'
+                                  ]
+                                ] 
+                              );
+    //$this->data['holidays'] = json_encode(['2025-01-01','2025-01-15']);
     $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
     $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
     $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
-
-
     return view(view_admin.'.routine.index',$this->data);
 
   }
