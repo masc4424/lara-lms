@@ -192,16 +192,7 @@ $(function () {
                   }
                   loadTooltip();
                 }
-              );
-              Swal.fire({
-                title: response.success,
-                text:  response.success_details,
-                icon: 'success',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              }); 
+              ); 
             }
           },
           error: function(XMLHttpRequest, textStatus, errorThrown) {
