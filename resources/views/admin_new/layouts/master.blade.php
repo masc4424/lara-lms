@@ -7,6 +7,7 @@ $met = App\Setting::first();
 
 $client_info = App\ClientModel::getPerInfo();
 
+
 @endphp
 
 <html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
@@ -522,7 +523,7 @@ $client_info = App\ClientModel::getPerInfo();
                         </a>
                       </li>
                       <li>
-                        <a class="dropdown-item" href="#">
+                        <a class="dropdown-item" href="{{route('faq.list')}}">
                           <i class="ti ti-help me-2"></i>
                           <span class="align-middle">Support & FAQs</span>
                         </a>

@@ -365,6 +365,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	});
 
+	Route::prefix('faq')->group(function (){        
+        Route::any('/list','FaqController@faq_list')->name('teacher.faq.list');
+        Route::any('/faq_search','FaqController@faq_search')->name('teacher.faq.faq_search');
+        Route::any('/details/{faq_id}','FaqController@faq_details')->name('teacher.faq.details');
+    });
+
 
 });
 

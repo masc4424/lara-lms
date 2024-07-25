@@ -21,15 +21,21 @@ use App\Course;
 
 
 Route::middleware(['web'])->group(function () {
+
+    
     
 
     require_once('common.php');
 
     require_once('admin.php');
 
+    Route::middleware(['ip_block'])->group(function () {
+
     require_once('student.php');
 
     require_once('teacher.php');
+
+    });
 
 
 });

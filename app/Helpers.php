@@ -235,3 +235,12 @@
         END AS exam_scheduled_status");
         return  $sql->first();
     }
+
+    function buildConcatPart($maximumDepth)
+    {
+      $concatParts = [];
+      for ($i = $maximumDepth; $i > 1; $i--) {
+          $concatParts[] = "IF(as{$i}.name IS NOT NULL, CONCAT(as{$i}.name, ' / '), '')";
+      }
+      return ($concatParts) ? implode(', ', $concatParts) : "' '";
+    }
