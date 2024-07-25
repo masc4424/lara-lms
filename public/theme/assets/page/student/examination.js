@@ -128,11 +128,13 @@ $(function () {
     examination_id = $('#exam_id').find(":selected").val();
     exam_type = $('#exam_type').find(":selected").val();
     exam_status = $('#exam_status').find(":selected").val();
+    program_id = $('#program_id').find(":selected").val();
 
     config.data = {
       examination_id: examination_id,
       exam_type: exam_type,
       exam_status:exam_status,
+      program_id:program_id,
       datatable:true
     };
     loadDT(dt_ajax_table, config);

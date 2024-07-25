@@ -327,6 +327,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 			Route::any('/blukImportIndividualData','BulkImportContoller@blukImportIndividualData')->name('teacher.bulkimport.blukImportIndividualData');
 
+			Route::any('/question-bulk-import/{course_id?}','BulkImportContoller@bulkImportQuestionFromCourse')->name('teacher.bulkimport.bulkImportQuestionFromCourse');
+
 			//Route::any('/bulkimport', ['BulkImportContoller@bulkimport'])->name('teacher.bulkimport.import');
 
 
