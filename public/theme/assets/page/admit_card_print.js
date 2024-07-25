@@ -55,6 +55,7 @@ $(function () {
       order: [],
       select:{
         style:"multi",
+        selector: 'td:first-child .dt-checkboxes'
       }
     };
     
