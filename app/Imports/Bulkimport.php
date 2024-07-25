@@ -3,16 +3,16 @@ namespace App\Imports;
 
 use DB;
 use App\Bulkimportdetail;
-use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\BeforeSheet;
 use Maatwebsite\Excel\Events\AfterSheet;
-use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
-class Bulkimport implements ToModel,WithHeadingRow
+class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEvents
 {
+
     public function model(array $row)
     { 
         $per_info=DB::table('adm_tran_bulk_import_header')->orderBy('bulk_import_header_id','DESC')->first();
@@ -289,19 +289,7 @@ class Bulkimport implements ToModel,WithHeadingRow
 
 
         }
-        // else if($per_info->module_name == 'exam_attendance_upload')
-        // {
-
-        //     return new Bulkimportdetail([
-        //     'bulk_import_header_id'=>$bulk_import_header_id,
-        //     'c1' => trim($row['student_roll_number']),
-        //     'c2' => trim($row['student_mail_id']),
-        //     'c3' => trim($row['student_name']),
-        //     'c4' => trim($row['absent_status']),
-            
-        //     ]);
-
-        // }
+    
         else if($per_info->module_name == 'question_wise_marks_entry')
         {
 
@@ -442,13 +430,36 @@ class Bulkimport implements ToModel,WithHeadingRow
             ]);
         }
 
-
-        
-
-        
-        
     }
 
+   // To handle the multiple sheets
+    public function sheets(): array
+    {
+        return [
+            0 => new class implements ToModel, WithHeadingRow {
+                public function model(array $row)
+                {
+                    return (new Bulkimport)->model($row);
+                }
+            }
+        ];
+    }
 
-
+    // Register events for before sheet import
+    public function registerEvents(): array
+    {
+        return [
+            BeforeSheet::class => function (BeforeSheet $event) {
+                // Check if it's not the first sheet
+                if ($event->sheet->getIndex() > 0) {
+                    // Skip processing this sheet
+                    $event->sheet->getDelegate()->setActiveSheetIndex(0);
+                }
+            },
+            // Optionally handle after sheet events if needed
+            AfterSheet::class => function (AfterSheet $event) {
+                // Any post-import logic can be placed here
+            }
+        ];
+    }
 }
