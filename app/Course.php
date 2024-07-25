@@ -151,21 +151,28 @@ class Course extends Model
 
     public static function programTearmCourse($program_id = null,$term_id=null)
     {
-        
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $sql = new Course();
+        $sql = $sql->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id');
+        $sql = $sql->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id');
+
+        if(!empty($parentChildAccount))
+        {
+        $sql = $sql->whereIn('up.academic_struct_id',$parentChildAccount);
+        }  
         if($program_id)
         {
-            $sql = $sql->where('program_id',$program_id);
+            $sql = $sql->where('courses.program_id',$program_id);
 
         }
         if($term_id)
         {
-            $sql = $sql->where('term_id',$term_id);
+            $sql = $sql->where('courses.term_id',$term_id);
         }
-        $sql = $sql->where('client_id',Auth::User()->client_id);
+        $sql = $sql->where('courses.client_id',Auth::User()->client_id);
         $sql = $sql->where('courses.is_active','y');
 
-        $sql= $sql->pluck('title','id');
+        $sql= $sql->pluck('courses.title','courses.id');
         $result = $sql->all();
 
         

@@ -185,7 +185,7 @@ class TermsController extends Controller
 					//$data->save();
 					DB::commit();
 
-					$result = DB::select('call 	termCreateActiveCourse('.$insertId.')');
+					$result = DB::select('call 	termCreateActiveCourse('.$insertId.', 0)');
 					
 					return \Response::json(['status' => 'true', 'redirect_url' => route('terms.createTermActiveCourse',$insertId), 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->term_name])]);
 				}
@@ -821,9 +821,6 @@ class TermsController extends Controller
     $this->data['term_id'] = $term_id;
 
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
-
-
     if($request->isMethod('post')) {
 
     	TermUpProgramSemesterModel::where('created_by',Auth::user()->id)->delete();
@@ -860,7 +857,9 @@ class TermsController extends Controller
         }
       }
       return redirect()->route('terms.index')->with('error', 'Some error occurred! Please try again.');
-    } else {
+    } 
+    else 
+    {
 
       $this->data['term_details'] = DB::table('adm_trn_term')->select('term_name','term_id','start_date','end_date')->where(['client_id' => Auth::User()->client_id, 'term_id' => $term_id])->first();
 
@@ -880,7 +879,7 @@ class TermsController extends Controller
       ->groupBy('up.university_program_id', 'upc.program_id')
       ->select('up.university_program_id', 'up.name as uv_program', 'p.program_id', 'p.name as semester_name')
       ->get();
-		*/
+		  */
 
       $sub_con = '';
 
@@ -890,60 +889,48 @@ class TermsController extends Controller
 			}
 			//dd($sub_con);
 
-
-
-
-    $results = DB::select("
+      $results = DB::select("
 
     	SELECT
-    t1.*,
-    COUNT(c.id) AS have_active_course
-FROM
-    (
-    SELECT
-        `up`.`university_program_id`,
-        `up`.`name` AS `uv_program`,
-        COUNT(
-            upc.university_program_course_id
-        ) AS number_of_have_course,
-        `p`.`program_id`,
-        `p`.`name` AS `semester_name`
-    FROM
-        `adm_mst_university_program` AS `up`
-    INNER JOIN `adm_mst_university_program_course` AS `upc`
-    ON
-        `up`.`university_program_id` = `upc`.`university_program_id`
-    INNER JOIN `adm_mst_program` AS `p`
-    ON
-        `p`.`program_id` = `upc`.`program_id`
-    INNER JOIN `adm_trn_term` AS `t`
-    ON
-        `t`.`semester_type_id` = `p`.`semester_type_id` AND `t`.`term_id` = $term_id
-    WHERE
-         `up`.`client_id` = ".Auth::user()->client_id ."  ".$sub_con."  
-    GROUP BY
-        `up`.`university_program_id`,
-        `upc`.`program_id`
-) AS t1
-JOIN adm_mst_university_program_course AS upc
-ON
-    upc.university_program_id = t1.university_program_id AND upc.program_id = t1.program_id
-LEFT JOIN courses AS c
-ON
-    c.mst_courses_id = upc.mst_courses_id AND c.program_id = upc.program_id AND c.term_id = ".$term_id."
-GROUP BY
-    t1.university_program_id,
-    t1.program_id;
+            t1.*,
+            COUNT(c.id) AS have_active_course
+        FROM
+            (
+            SELECT
+                `up`.`university_program_id`,
+                `up`.`name` AS `uv_program`,
+                COUNT(
+                    upc.university_program_course_id
+                ) AS number_of_have_course,
+                `p`.`program_id`,
+                `p`.`name` AS `semester_name`
+            FROM
+                `adm_mst_university_program` AS `up`
+            INNER JOIN `adm_mst_university_program_course` AS `upc`
+            ON
+                `up`.`university_program_id` = `upc`.`university_program_id`
+            INNER JOIN `adm_mst_program` AS `p`
+            ON
+                `p`.`program_id` = `upc`.`program_id`
+            INNER JOIN `adm_trn_term` AS `t`
+            ON
+                `t`.`semester_type_id` = `p`.`semester_type_id` AND `t`.`term_id` = $term_id
+            WHERE
+                `up`.`client_id` = ".Auth::user()->client_id ."  ".$sub_con."  
+            GROUP BY
+                `up`.`university_program_id`,
+                `upc`.`program_id`
+        ) AS t1
+        JOIN adm_mst_university_program_course AS upc
+        ON
+            upc.university_program_id = t1.university_program_id AND upc.program_id = t1.program_id
+        LEFT JOIN courses AS c
+        ON
+            c.mst_courses_id = upc.mst_courses_id AND c.program_id = upc.program_id AND c.term_id = ".$term_id."
+        GROUP BY
+            t1.university_program_id,
+            t1.program_id;
     	");
-
-
-
-
-
-
-
-
-
 
       $program_result = [];
       foreach ($results as $result) {

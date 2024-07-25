@@ -523,7 +523,7 @@ $client_info = App\ClientModel::getPerInfo();
                         </a>
                       </li>
                       <li>
-                        <a class="dropdown-item" href="#">
+                        <a class="dropdown-item" href="{{route('faq.list')}}">
                           <i class="ti ti-help me-2"></i>
                           <span class="align-middle">Support & FAQs</span>
                         </a>

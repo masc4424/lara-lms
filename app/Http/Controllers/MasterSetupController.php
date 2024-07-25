@@ -71,7 +71,7 @@ class MasterSetupController extends Controller
           ,'atf.users_support_students AS users_support_students'
           ,'atf.is_active AS is_active'
 
-        )->where('atf.client_id', Auth::user()->client_id)->get();
+        )->where('atf.client_id', Auth::user()->client_id)->orderBy('atf.faq_id', 'desc')->get();
       }
       /////////////////////////////// End For FAQ Section ////////////////////////////////
        else {
@@ -87,7 +87,7 @@ class MasterSetupController extends Controller
             return '<div class="d-flex flex-column">'.$row->name.(($row->is_default=='y') ? ' (Default)' : '').'<small class="emp_post text-truncate text-muted">'.$row->struct_name.'</small></div>';
           }
           else if($header_code=='master_setup_faq') {
-            return $row->name;
+            return '<a href="'.route("faq.details",[$row->faq_id]).'">'.$row->name.'</a>';
           } else {
             return $row->name;
           }
@@ -145,7 +145,7 @@ class MasterSetupController extends Controller
           $this->data['headers'][] = $header;
         }
       }
-      
+      $this->data['code'] = request('code');
       return view(view_admin.'.master_setup.index',$this->data);
     }
   }

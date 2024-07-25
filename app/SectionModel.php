@@ -39,6 +39,7 @@ class SectionModel extends Model
                                       }
                                       $course_section =$course_section->groupBy('cu.section_id')
                                       ->select(['cu.section_id','s.name'])
+                                      ->orderBy('cu.section_id')
                                       ->get();
 
         return  $course_section;                             
