@@ -5,7 +5,7 @@
         <div class="row">
 
 
-          <div class="col-md-12 mb-2">
+     {{--     <div class="col-md-12 mb-2">
              <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
             <div class="form-group">
               
@@ -16,14 +16,14 @@
                   @endforeach
                 </select>
             </div>
-          </div>
+          </div>  !--}}
 
           <div class="col-md-6">
             <div class="form-group">
               <div class="col-md-12 mb-2">             
                  <div class="mb-3">
                      <label for="formFile" class="form-label">{{ __('adminstaticword.DownloadTemplate') }}</label>
-                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
+                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect " data-ajax-url="{{route('blukexport.getexporturl')}}"  href="{{route('blukexport.export',['student','student'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
                 </div>
               </div>
             </div>
