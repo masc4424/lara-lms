@@ -321,7 +321,7 @@ update adm_user_generate_id  as t1
     JOIN adm_mst_university_program as p on p.client_id = bih.client_id AND p.name = bid.c8
     JOIN adm_trn_term t on t.client_id = bih.client_id and t.term_name = bid.c9
     JOIN adm_mst_program as mp on mp.name = bid.c10 and mp.client_id = bih.client_id
-    JOIN adm_mst_section as ms on ms.name=bid.c11 and ms.client_id = bih.client_id
+    Left JOIN adm_mst_section as ms on ms.name=bid.c11 and ms.client_id = bih.client_id
     WHERE bid.rand_upload_lock = var_rand_upload_lock    
     ) as t1
     LEFT JOIN adm_tran_program_student as ps on ps.university_program_id=t1.university_program_id and ps.user_id = t1.user_id and ps.term_id = t1.term_id
@@ -705,7 +705,7 @@ WHERE
      and p.academic_group_id = t1.academic_group_id
      and p.academic_struct_id = t1.academic_struct_id
      and p.course_template_header_id = t1.course_template_header_id
-     and p.course_name = t1.slug_1 
+     and p.title = t1.title 
     WHERE p.mst_courses_id is null; 
 
       

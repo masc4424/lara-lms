@@ -67,6 +67,12 @@ class AnnouncementsContoller extends Controller
           ->addColumn('title', function($row){
             return '<a href="'.route('announcement.view',$row->announcements_id).'">'.$row->title.'</a>';
           })
+          ->addColumn('program', function ($row) {
+            return !empty($row->program) ? $row->program : '-';
+          })
+          ->addColumn('course', function ($row) {
+              return !empty($row->course) ? $row->course : '-';
+          })
           ->addColumn('action', function($row){
               $btn = '';
               if(permissionCheck(['announcement_update','announcement_delete','All Permission'])) {

@@ -50,6 +50,9 @@ class ExamScheduleController extends Controller
                 $btn = '<div>'.date("d-M-Y",strtotime($row->publish_date)).' at '.date("h:i A",strtotime($row->publish_date)).'</div>';
                 return $btn;
               })
+              ->addColumn('degree_type_id', function($row) {
+                return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
+              })
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
