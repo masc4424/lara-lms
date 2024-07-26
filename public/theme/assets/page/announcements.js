@@ -57,7 +57,8 @@ $(function () {
       ],
       order: [],
       select: {
-        style: 'multi'
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       },
       fnDrawCallback: function (settings) {
         if($(dt_ajax_table).find('.dataTables_empty').length==0) {

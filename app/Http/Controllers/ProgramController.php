@@ -65,6 +65,9 @@ class ProgramController extends Controller
                 $name = '<a href="'.route('courseprogram.assign_course_list',$row->program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
                 return $name;
               })
+              ->addColumn('promote_from', function ($row) {
+                return !empty($row->promote_from) ? $row->promote_from : '-';
+              })
               ->addColumn('action', function($row){
                 $btn = '';
                 if(permissionCheck(['semester_update','semester_delete','semester_assign_students','All Permission'])) {

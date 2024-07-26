@@ -51,7 +51,8 @@ $(function () {
       dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"table-responsive"t><"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       order: [],
       select: {
-        style: 'multi'
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       }
     };
     loadDT(dt_ajax_table, config);

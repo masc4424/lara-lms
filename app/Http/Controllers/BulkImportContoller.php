@@ -1019,8 +1019,19 @@ class BulkImportContoller extends Controller
   })->delete();
 
   $validation_exicution = DB::select('call bulkUploadFromValidation(0,'.$header_id.')');
+
+
+
+
+  $rand_number_is_unique = rand();
+
+  $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+
+  $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+
   
   $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $header_id)->first();
+
   if(is_null($details_data)){
 
 
@@ -1154,6 +1165,10 @@ class BulkImportContoller extends Controller
           $insertData['updated_at'] = date('Y-m-d H:i:s');
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
+          $header_details = BulkImportDetailsModel::join('adm_tran_bulk_import_header','adm_tran_bulk_import_header.bulk_import_header_id','adm_tran_bulk_import_details.bulk_import_header_id')->where('bulk_import_details_id',$id)->first();
+          $slug = $header_details->module_name;
+          $bulk_import_header_id = $header_details->bulk_import_header_id;
+
         //  $isUpdate = DB::table('adm_tran_bulk_import_details')->where('bulk_import_details_id',$id)->update($insertData);
 
           //dd('123');
@@ -1164,7 +1179,17 @@ class BulkImportContoller extends Controller
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
+
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+
+
+
+            $rand_number_is_unique = rand();
+
+            $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+
+            $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+
             return redirect()->route('bulkimport.showimportdata', ['staff', $user->bulk_import_header_id]);
           }
           else

@@ -14,6 +14,7 @@ $(function () {
       columns: [
         {data: 'department_id', width: '5%'},
         {data: 'name', name: 'name', width: '25%'},
+        {data: 'is_active', name: 'is_active', width: '15%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -32,11 +33,19 @@ $(function () {
         { 
           targets: 2 , 
           orderable:  false,
+          render: function(data, type, full, meta) {
+            if (full['is_active'] === 'y') {
+                return '<span id="status_' + full['department_id'] + '" class="badge bg-label-success">Active</span>';
+            } else {
+                return '<span id="status_' + full['department_id'] + '" class="badge bg-label-danger">Inactive</span>';
+            }
+          }
         }
       ],
       order: [],
       select: {
-        style: 'multi'
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       }
     };
     loadDT(dt_ajax_table, config);
