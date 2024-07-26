@@ -97,5 +97,5 @@ return [
     'ActiveCourseCannotDelete' => ':title is a Active Course',
     'NoPermissionToDelete' => 'You have no permission to delete this :module',
 
-
+    'AddError' => 'Please add data before saving',
 ];

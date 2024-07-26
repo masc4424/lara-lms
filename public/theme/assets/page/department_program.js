@@ -20,18 +20,18 @@ $(function () {
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
-        {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
-          },
-          checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
+        // {
+        //   targets: 0,
+        //   searchable: false,
+        //   orderable: false,
+        //   render: function (data, type, full, meta) {
+        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+        //   },
+        //   checkboxes: {
+        //     selectRow: true,
+        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
+        //   }
+        // },
         {
           targets: 4,
           render: function (data, type, full, meta) {
@@ -54,9 +54,7 @@ $(function () {
         }
       ],
       order: [],
-      select: {
-        style: 'multi'
-      }
+      select: false
     };
     loadDT(dt_ajax_table, config);
   }

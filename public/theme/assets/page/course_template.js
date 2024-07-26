@@ -54,7 +54,8 @@ $(function () {
       ],
       order: [],
       select:{
-        style:"milti",
+        style:"multi",
+        selector: 'td:first-child .dt-checkboxes'
       },
     };
     loadDT(dt_ajax_table, config);

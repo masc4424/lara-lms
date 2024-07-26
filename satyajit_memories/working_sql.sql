@@ -321,7 +321,7 @@ update adm_user_generate_id  as t1
     JOIN adm_mst_university_program as p on p.client_id = bih.client_id AND p.name = bid.c8
     JOIN adm_trn_term t on t.client_id = bih.client_id and t.term_name = bid.c9
     JOIN adm_mst_program as mp on mp.name = bid.c10 and mp.client_id = bih.client_id
-    JOIN adm_mst_section as ms on ms.name=bid.c11 and ms.client_id = bih.client_id
+    Left JOIN adm_mst_section as ms on ms.name=bid.c11 and ms.client_id = bih.client_id
     WHERE bid.rand_upload_lock = var_rand_upload_lock    
     ) as t1
     LEFT JOIN adm_tran_program_student as ps on ps.university_program_id=t1.university_program_id and ps.user_id = t1.user_id and ps.term_id = t1.term_id
@@ -341,8 +341,9 @@ SELECT
         t1.c1,
         t1.award_id,
         t1.degree_type_id,
+        
         t1.c4,
-        t1.c5,
+        t1.program_id,
         t1.c6,
         t1.academic_group_id,
         t1.academic_struct_id,
@@ -356,8 +357,9 @@ SELECT
         bid.c1,
         aw.award_id,
         dt.degree_type_id,
+        
         bid.c4,
-        bid.c5,
+        ppp.program_id,
         bid.c6,
         bih.academic_group_id,
         if(tas.academic_struct_id,tas.academic_struct_id,bih.academic_struct_id) as academic_struct_id,
@@ -370,7 +372,9 @@ SELECT
     JOIN adm_tran_bulk_import_header AS bih
     ON
         bih.bulk_import_header_id = bid.bulk_import_header_id
-    JOIN users as u on bih.created_by = u.id    
+
+    JOIN users as u on bih.created_by = u.id
+    JOIN adm_mst_program as ppp on ppp.name=bid.c5 and ppp.client_id =u.client_id   
         
     LEFT JOIN adm_mst_award as aw on aw.name = bid.c2 and u.client_id = aw.client_id
     LEFT JOIN adm_mst_degree_type as dt on dt.name = bid.c3 and u.client_id = dt.client_id
@@ -692,7 +696,7 @@ JOIN adm_tran_bulk_import_header AS bih
 ON
     bih.bulk_import_header_id = bid.bulk_import_header_id
 JOIN adm_tran_course_template_header as th on th.name =bid.c4 and bih.client_id = th.client_id 
-left JOIN adm_tran_academic_struct as acs on acs.academic_struct_id = bid.c15 and acs.client_id = bih.client_id
+left JOIN adm_tran_academic_struct as acs on acs.name = bid.c15 and acs.client_id = bih.client_id
 LEFT JOIN adm_mst_award as aw on aw.name = bid.c5 and aw.client_id = bih.client_id
 LEFT JOIN adm_mst_course_type as ct on ct.name = bid.c6 and ct.client_id = bih.client_id    
 

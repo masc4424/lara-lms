@@ -95,6 +95,6 @@ return [
     'NoPermission' => 'You Have No Permission to Access',
     'AttendanceRequired' => 'Attendance Required into the centre',
 
-
+    'AddError' => 'Please add data before saving',
 
 ];

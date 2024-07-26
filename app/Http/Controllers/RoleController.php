@@ -61,6 +61,9 @@ class RoleController extends Controller
                           ->get();
       return DataTables::of($programs)
               ->addIndexColumn()
+              ->addColumn('dependency', function ($row) {
+                return !empty($row->dependency) ? $row->dependency : '-';
+              })
               ->addColumn('action', function($row){
                 $btn = '';
                 if($row->system_create=='n' && permissionCheck(['role_update','role_delete','All Permission']))
