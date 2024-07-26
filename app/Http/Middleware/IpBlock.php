@@ -25,7 +25,7 @@ class IpBlock
         $setting = Setting::first();
 
 
-        
+   
 
         $ip_address = array();
 
@@ -53,6 +53,7 @@ class IpBlock
                 }
                 else
                 {
+                    dd($request->ip());
                     return redirect()->route('ip.block');
                 }
                 
