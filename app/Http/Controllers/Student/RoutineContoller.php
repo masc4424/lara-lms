@@ -128,7 +128,16 @@ class RoutineContoller extends Controller
           $calendar_event->extendedProps = $array;
         }
         if($calendar_event->routine_categories=='exam') {
-          $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
+          $exam_status = getexaminationStateForStudent($calendar_event->id);
+          if($exam_status->exam_scheduled_status == 'yet_to_start'){
+            $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
+          }
+          else if($exam_status->exam_scheduled_status == 'resume_exam'){
+            $calendar_event->joinLink = route('myexams.resume_exam',['join-online-exam',$calendar_event->id]);
+          }
+          else{
+            $calendar_event->joinLink = NULL;
+          }
         } else {
           $calendar_event->joinLink = route('student.routine.join_online_class',$calendar_event->id); 
         }
