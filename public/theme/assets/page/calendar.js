@@ -352,12 +352,12 @@ $( document ).ready(function() {
         return ['fc-event-' + colorName];
       },
       dateClick: function (info) {
-        let date = moment(info.date).format('YYYY-MM-DD');
-        let createURL = APP_URL+'/routine/create?start-date='+date;
-        if (createURL) {
-          info.jsEvent.preventDefault();
-          window.open(createURL, '_blank');
-        }
+        // let date = moment(info.date).format('YYYY-MM-DD');
+        // let createURL = APP_URL+'/routine/create?start-date='+date;
+        // if (createURL) {
+        //   info.jsEvent.preventDefault();
+        //   window.open(createURL, '_blank');
+        // }
         // resetValues();
         // bsAddEventSidebar.show();
 
@@ -381,6 +381,18 @@ $( document ).ready(function() {
       viewDidMount: function () {
         modifyToggler();
       },
+      dayCellDidMount: function(info) {
+        if(holidays.find(item => item.hdate === info.el.getAttribute('data-date')))
+        {
+          var item = holidays.find(item => item.hdate === info.el.getAttribute('data-date'));
+          info.el.style.backgroundColor = '#FFDDDD';
+          info.el.style.cursor = 'not-allowed';
+          var hname = document.createElement('div');
+            hname.classList.add('fc-event-holiday', 'text-center');
+            hname.textContent = item.hname;
+            info.el.querySelector('.fc-daygrid-day-events').appendChild(hname);
+        }
+      },
       eventDidMount: function (info) {
         var eventElement = info.el;
         while(eventElement.childNodes.length>0)
@@ -397,7 +409,7 @@ $( document ).ready(function() {
           }
           eventElement = eventElement.childNodes[0];
         }
-      }
+      },
     });
 
     // Render calendar

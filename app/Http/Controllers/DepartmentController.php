@@ -50,7 +50,7 @@ class DepartmentController extends Controller
           $department = $department->whereIn('academic_struct_id',$childAccount);
         }
         
-        $department = $department->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+        $department = $department->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'is_active']);
         //dd($department);
         return DataTables::of($department)
               ->addIndexColumn()

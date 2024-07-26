@@ -165,7 +165,7 @@ class StudentRegistrationController extends Controller
             ->addColumn('promoted_to', function($row){
                 if($row->lest_term_id != $row->term_id) 
                 {
-                   $btn = '--';                
+                   $btn = '-';                
                 
                 }
                 else
