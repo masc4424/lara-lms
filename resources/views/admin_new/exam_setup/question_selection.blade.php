@@ -233,7 +233,7 @@
                                       <option value="">Question Type</option>
 
                                       @foreach($question_type_option as $key=>$value)
-                                      <option value="{{$value->id}}">{{$value->name}}</option>
+                                      <option value="{{$value->type_id}}">{{$value->name}}</option>
                                       @endforeach
                                     
                                     </select>
@@ -250,7 +250,7 @@
 
                                   <div class="col-md-3 question">
                                     <select name="remark_search_key_id" id="remark_search_key_id" class="select2 form-select" data-allow-clear="true" >
-                                      <option value="none" selected> 
+                                      <option value="" selected> 
                                       Select Your Remark Word
                                       </option>
                                       @foreach($remark_search_key_list as $key=>$value)
