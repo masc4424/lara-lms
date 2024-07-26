@@ -249,8 +249,8 @@
                                   </div>
 
                                   <div class="col-md-3 question">
-                                    <select name="remark_search_key_id" id="remark_search_key_id" class="select2 form-select" data-allow-clear="true" >
-                                      <option value="" selected> 
+                                    <select name="remark_search_key_id" id="remark_search_key_id" class="select2 form-select" data-allow-clear="true"  data-placeholder="Your Remark Word">
+                                      <option value=""> 
                                       Select Your Remark Word
                                       </option>
                                       @foreach($remark_search_key_list as $key=>$value)
