@@ -3376,7 +3376,7 @@ class CourseContainExamSetupController extends Controller
         if($is_delete)
         {
           DB::commit();
-          $success_message = 'You have successfully deleted the question: ' . $question->question_txt;
+          $success_message = 'You have successfully deleted the question: ' . strip_tags($question->question_txt);
 
           if($request->ajax())
           {
