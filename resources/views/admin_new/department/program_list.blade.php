@@ -94,7 +94,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <th>{{ __('adminstaticword.SlNo') }}</th>
           <th>{{ __('adminstaticword.university_program') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Award') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>        

@@ -202,21 +202,21 @@ use Carbon\Carbon;
               </thead>
               <tbody>
 
-                @foreach($announcement_list as $key=>$value)
-                <tr>
-                  <td>{{$value->name}}</td>
-                  <!-- <td>
-                  <div>{{$value->created_by}}</div>
-                  <small class="text-muted">Publish on 
-                  @if($value->publish_on)
-                  {{Carbon::createFromFormat('Y-m-d',$value->publish_on)->format('d-M-Y');}}
-                  @endif
-                  </small>
-                  </td> -->
-                  <td>{{$value->p_name}}</td>
-                  <td>{{$value->c_title}}</td>
-                  <td class="text-center">{{ $value->section_name ?? '-' }}</td>
-                  <td>
+            @foreach($announcement_list as $key=>$value)
+            <tr>
+              <td>{{$value->name}}</td>
+              <!-- <td>
+              <div>{{$value->created_by}}</div>
+              <small class="text-muted">Publish on 
+              @if($value->publish_on)
+              {{Carbon::createFromFormat('Y-m-d',$value->publish_on)->format('d-M-Y');}}
+              @endif
+              </small>
+              </td> -->
+              <td>{{$value->p_name ?? '-' }}</td>
+              <td>{{$value->c_title ?? '-' }}</td>
+              <td>{{ $value->section_name ?? '-' }}</td>
+              <td>
 
                     @if($value->is_active == 'y')
                       <span id="status_{{$value->announcements_id}}" class="badge  bg-label-success">Active</span>
