@@ -3,7 +3,7 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
-
+use DB;
 use Auth;
 
 class HolyDayCalendar extends Model
@@ -12,6 +12,17 @@ class HolyDayCalendar extends Model
   protected $primaryKey = 'holy_day_calendar_id';
   protected $fillable = [ 'client_id', 'name', 'holy_type_id', 'start_day', 'end_day' ];
   protected $appends = ['expires_on'];
+
+  public Static function getHolidaysForRoutine($client_id)
+  {
+    return DB::table('adm_tran_holy_day_calendar as t1')
+                ->join('adm_incr as t2', function($join) {
+                    $join->whereRaw('t2.id <= DATEDIFF(t1.end_day, t1.start_day) + 1');
+                })
+                ->where('t1.client_id', $client_id)
+                ->select(DB::raw('DATE_ADD(t1.start_day, INTERVAL (t2.id - 1) DAY) as hdate'), 't1.name as hname')
+                ->get()->toArray();
+  }
 
   
 
