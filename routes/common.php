@@ -10,7 +10,7 @@ use App\Course;
 
 
    
-
+    Route::view('/ipblock','ipblock')->name('ip.block');
 
     Route::view('/accessdenied','accessdenied')->name('inactive');
     Route::get('/offline','GuestController@offlineview');
@@ -349,11 +349,11 @@ use App\Course;
     });
 
 
-    Route::view('/ipblock','ipblock')->name('ip.block');
+    
 
     /*Teacher Student View*/
 
-    Route::middleware(['ip_block'])->group(function () {
+   
 
         Route::group(['namespace' => 'Student_View', 'prefix' => 'teacher_student_view'], function()
         {
@@ -512,7 +512,7 @@ use App\Course;
         Route::any('/get-teacher-by-course','AjaxController@getTeacherByCourse')->name('ajax.getTeacherByCourse');
     
 
-    });
+    
 
 
 
@@ -521,7 +521,7 @@ use App\Course;
 
 
    
-Route::middleware(['is_active', 'auth','ip_block'])->group(function () {
+Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/pre-processing-exam/{slug}/{id}', 'OnlineExaminationController@pre_processing_exam')->name('myexams.preprocessing');
     Route::get('/exam-instruction', 'OnlineExaminationController@instruction')->name('myexams.instruction');
     Route::post('/processing-exam', 'OnlineExaminationController@processing_exam')->name('myexams.processing');
