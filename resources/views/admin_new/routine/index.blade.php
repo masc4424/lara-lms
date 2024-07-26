@@ -163,6 +163,15 @@
               checked />
             <label class="form-check-label" for="select-classes">Examination</label>
           </div>
+          <div class="form-check form-check-danger mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-holiday"
+              data-value="holiday"
+              checked />
+            <label class="form-check-label" for="select-classes">Holiday</label>
+          </div>
         </div>
       </div>
     </div>

@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use App\RoutineHeaderModel;
 use App\RoutineModel;
 use App\OMPRoutineModel;
+use App\HolyDayCalendar;
 
 
 
@@ -34,6 +35,7 @@ class RoutineContoller extends Controller
     public function index()
     {
       $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+      $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       $this->data['courses'] = DB::table('adm_tran_course_student as course_students')
                         ->join('courses', 'course_students.course_id', '=', 'courses.id')
