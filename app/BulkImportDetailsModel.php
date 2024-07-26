@@ -121,6 +121,8 @@ class BulkImportDetailsModel extends Model
                     }
                     
                 }
+
+           
             
                 $result_sql = DB::select($sql);      
                
@@ -140,7 +142,7 @@ class BulkImportDetailsModel extends Model
 
 
 
-                    DB::select("DELETE biv.* FROM `adm_tran_bulk_import_details` as t1 JOIN adm_trn_bulk_import_validation_ind_status as ivis on ivis.bulk_import_details_id = t1.bulk_import_details_id JOIN adm_trn_bulk_import_validation as biv on biv.fieldvalidation_id = ivis.fieldvalidation_id WHERE t1.`bulk_import_details_id` = $qu_val->bulk_import_details_id");
+                    DB::select("DELETE ivis.* FROM `adm_tran_bulk_import_details` as t1 JOIN adm_trn_bulk_import_validation_ind_status as ivis on ivis.bulk_import_details_id = t1.bulk_import_details_id JOIN adm_trn_bulk_import_validation as biv on biv.fieldvalidation_id = ivis.fieldvalidation_id WHERE t1.`bulk_import_details_id` = $qu_val->bulk_import_details_id");
                 }
                 
             }

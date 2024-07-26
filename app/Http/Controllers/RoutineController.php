@@ -304,9 +304,6 @@ class RoutineController extends Controller
 
             $validator = Validator::make($request->all(),[], []);
 
-            
-
-              //dd(43645646);
 
               $validator->after(function ($validator){
               $validator->errors()->add('OMP', 'Your Routine shedule is confict');
