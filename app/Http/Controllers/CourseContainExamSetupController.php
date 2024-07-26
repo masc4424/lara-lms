@@ -625,7 +625,7 @@ class CourseContainExamSetupController extends Controller
     		//Set exam data
     		$examData = [
           'examination_name_id'=>$request->input('examination_name_id'),
-          'publish_time'=>$request->input('publish_time') ? $request->input('publish_time') : null,
+          //'publish_time'=>$request->input('publish_time') ? $request->input('publish_time') : null,
     			'exam_configuration_id'=>$examConfigurationId,
     			'exam_type'=>$request->input('exam_type'),
     			'name'=>$request->input('name'),
@@ -822,6 +822,9 @@ class CourseContainExamSetupController extends Controller
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+
           //'is_template'=>'y',
           'total_marks'=>$request->input('total_marks'),          
           //'map_template_id'=>$request->input('template_name'),
@@ -856,7 +859,8 @@ class CourseContainExamSetupController extends Controller
           'instruction'=>$request->input('instruction'),
           'result_publish_type'=>'i',
 
-          'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
+          //'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
+          'publish_time'=> !empty($request->input('publish_time')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_time'))) : null,
 
           'client_id'=>Auth::User()->client_id,
            'created_by'=>Auth::User()->id
@@ -937,14 +941,14 @@ class CourseContainExamSetupController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup'));
+           return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$request->input('cid'),$request->input('lid')]));
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup'));
+         return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$request->input('cid'),$request->input('lid')]));
       }
     }
 
@@ -1064,6 +1068,8 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
           //'is_template'=>'y',
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
 
 
           'total_marks'=>$request->input('total_marks'),
@@ -1101,7 +1107,8 @@ class CourseContainExamSetupController extends Controller
 
           'result_publish_type'=>'ba',
 
-          'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
+          //'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
+          'publish_time'=> !empty($request->input('publish_time')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_time'))) : null,
 
           'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
@@ -1182,14 +1189,14 @@ class CourseContainExamSetupController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup'));
+          return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$request->input('cid'),$request->input('lid')]));
         }
       }
       catch(\Throwable  $e){ 
-
+        //dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup'));
+        return redirect(Route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$request->input('cid'),$request->input('lid')]));
       }
     }
   }
@@ -2593,16 +2600,16 @@ class CourseContainExamSetupController extends Controller
 				{
 
 				  $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
-				  $join->on('ecd.course_id','tqt.courses_id')
-				  ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-				});
+            $join->on('ecd.course_id','tqt.courses_id')
+            ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
+				  });
 
 				}
 
 				$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
 
 				$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
-				$join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
+				  $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
 				});
 
 
@@ -2640,9 +2647,9 @@ class CourseContainExamSetupController extends Controller
           $questions = $questions->where('adm_tran_question.question_type_id', 6);
         }
 
-        $lebel_result_arr = DB::select('call Child_to_parent_course_structure('.$lid.')');
+        // $lebel_result_arr = DB::select('call Child_to_parent_course_structure('.$lid.')'); // As discussed with QA this checking is stopped  
 				/*question label checking*/
-				if(!empty($lebel_result_arr[0]->course_structure_id))
+				/*if(!empty($lebel_result_arr[0]->course_structure_id))
 				{
 				  $questions =$questions->where('tqt.label-0', $lebel_result_arr[0]->course_structure_id);
 				}
@@ -2673,7 +2680,7 @@ class CourseContainExamSetupController extends Controller
 				if(!empty($lebel_result_arr[7]->course_structure_id))
 				{
 				  $questions =$questions->where('tqt.label-7',$lebel_result_arr[7]->course_structure_id);
-				}
+				}*/
 
 
 				//$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks')->get();	
@@ -2714,149 +2721,149 @@ class CourseContainExamSetupController extends Controller
       }
       else
       {
-			$examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
+        $examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
 
 
 
 
-			$questions = new QuestionModel;
-			if($request->input('library_id'))
-			{
-			  $library_id = $request->input('library_id');
-			  $questions = $questions->join('adm_trn_library_integrate_question as liq',function($join) use ($library_id){
-			    $join->on('liq.question_id','adm_tran_question.question_id')->where('liq.library_id',$library_id);
+        $questions = new QuestionModel;
+        if($request->input('library_id'))
+        {
+          $library_id = $request->input('library_id');
+          $questions = $questions->join('adm_trn_library_integrate_question as liq',function($join) use ($library_id){
+            $join->on('liq.question_id','adm_tran_question.question_id')->where('liq.library_id',$library_id);
 
-			  });
-			}
-			$questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+          });
+        }
+        $questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
 
-			$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
-			/*
-			$questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
-			  $join->on('ec.examination_name_id','tqt.examination_name_id')
-			  ->where('ec.examination_configuration_id',$examination_configuration_id);
-			});
-			*/
-
-		
-
-			$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
-
-
-
-			$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
-			$join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
-			});
-
-
-
-
-
-			$questions = $questions->whereNotNull('eq.question_id');
-
-			$questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
-
-
-			if($request->input('question_difficulty_id'))
-			{
-			  $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
-			}
-
-			if($request->input('course_id'))
-			{
-
-			  $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
-			}
-
-
-
-			if($request->input('question_type_id'))
-			{
-			  $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
-			}
-
-
-			/*question label checking*/
-			if($request->input('label0'))
-			{
-			  $questions =$questions->where('tqt.label-0',$request->input('label0'));
-			}
-			if($request->input('label1'))
-			{
-			  $questions =$questions->where('tqt.label-1',$request->input('label1'));
-			}
-			if($request->input('label2'))
-			{
-			  $questions =$questions->where('tqt.label-2',$request->input('label2'));
-			}
-			if($request->input('label3'))
-			{
-			  $questions =$questions->where('tqt.label-3',$request->input('label3'));
-			}
-			if($request->input('label4'))
-			{
-			  $questions =$questions->where('tqt.label-4',$request->input('label4'));
-			}
-			if($request->input('label5'))
-			{
-			  $questions =$questions->where('tqt.label-5',$request->input('label5'));
-			}
-			if($request->input('label6'))
-			{
-			  $questions =$questions->where('tqt.label-6',$request->input('label6'));
-			}
-			if($request->input('label7'))
-			{
-			  $questions =$questions->where('tqt.label-7',$request->input('label7'));
-			}
-
-
-			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,eq.examination_question_id,eq.weightage as marks')->get(); //tqt.marks,
-
-
+        $examination_configuration_id = $examination_configuration_details->examination_configuration_id;
+        /*
+        $questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
+          $join->on('ec.examination_name_id','tqt.examination_name_id')
+          ->where('ec.examination_configuration_id',$examination_configuration_id);
+        });
+        */
 
       
 
-      return DataTables::of($programs)
-	              ->addIndexColumn()
-	              ->addColumn('checkbox', function($row){
-	                    $btn = '<input type="checkbox" class="form-check-input all_select" name="question_id['.$row->question_id.']" value="'.$row->question_id.'">';
+        $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
 
 
-	                    
-	                    return $btn;
-	                })
 
-	              
-	               ->addColumn('question', function($row){
-	                    $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
-	                    
-	                    return $btn;
-	                })
-	              ->addColumn('action', function($row){
-	                  $btn = '<div class="d-inline-block">
-	                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-	                            <div class="dropdown-menu dropdown-menu-end m-0">
-	                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
-	                              <div class="dropdown-divider"></div>
-	                              <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
-	                              '.csrf_field().'
-	                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-	                              </form>
-	                            </div>
-	                          </div>';
+        $questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
+        $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
+        });
 
-	                  
-	                  return $btn;
-	              })
-	              ->rawColumns(['action','checkbox','question'])
-	              ->make(true);
+
+
+
+
+        $questions = $questions->whereNotNull('eq.question_id');
+
+        $questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
+
+
+        if($request->input('question_difficulty_id'))
+        {
+          $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
+        }
+
+        if($request->input('course_id'))
+        {
+
+          $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+        }
+
+
+
+        if($request->input('question_type_id'))
+        {
+          $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
+        }
+
+
+        /*question label checking*/
+        if($request->input('label0'))
+        {
+          $questions =$questions->where('tqt.label-0',$request->input('label0'));
+        }
+        if($request->input('label1'))
+        {
+          $questions =$questions->where('tqt.label-1',$request->input('label1'));
+        }
+        if($request->input('label2'))
+        {
+          $questions =$questions->where('tqt.label-2',$request->input('label2'));
+        }
+        if($request->input('label3'))
+        {
+          $questions =$questions->where('tqt.label-3',$request->input('label3'));
+        }
+        if($request->input('label4'))
+        {
+          $questions =$questions->where('tqt.label-4',$request->input('label4'));
+        }
+        if($request->input('label5'))
+        {
+          $questions =$questions->where('tqt.label-5',$request->input('label5'));
+        }
+        if($request->input('label6'))
+        {
+          $questions =$questions->where('tqt.label-6',$request->input('label6'));
+        }
+        if($request->input('label7'))
+        {
+          $questions =$questions->where('tqt.label-7',$request->input('label7'));
+        }
+
+
+        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,eq.examination_question_id,eq.weightage as marks')->get(); //tqt.marks,
+
+
+
+        
+
+        return DataTables::of($programs)
+                  ->addIndexColumn()
+                  ->addColumn('checkbox', function($row){
+                        $btn = '<input type="checkbox" class="form-check-input all_select" name="question_id['.$row->question_id.']" value="'.$row->question_id.'">';
+
+
+                        
+                        return $btn;
+                    })
+
+                  
+                  ->addColumn('question', function($row){
+                        $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
+                        
+                        return $btn;
+                    })
+                  ->addColumn('action', function($row){
+                      $btn = '<div class="d-inline-block">
+                                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                                <div class="dropdown-menu dropdown-menu-end m-0">
+                                  <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
+                                  <div class="dropdown-divider"></div>
+                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                  </form>
+                                </div>
+                              </div>';
+
+                      
+                      return $btn;
+                  })
+                  ->rawColumns(['action','checkbox','question'])
+                  ->make(true);
 
 
       }        
 
 
-     return response()->json($records);
+      return response()->json($records);
     }
 
 
