@@ -200,7 +200,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
 									<div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{$per_info->publish_date}}" autocomplete="off" data-input>
+										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y', strtotime($per_info->publish_date))}}" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
 								</div>
@@ -210,7 +210,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 								<div class="form-group mb-2">
 									<label class="form-label" for="name">Last Date to Submit<span class="text-danger">*</span></label>
 									<div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{$per_info->end_date}}" autocomplete="off" data-input>
+										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y', strtotime($per_info->end_date))}}" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
 									
@@ -244,12 +244,12 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 							</div>
 						</div>
 
-						<div class="col-md-12">
+						{{--<div class="col-md-12">
 							<div class="form-group mb-3 {{$per_info->result_publish_type == 'i' ? 'd-none' : ''}}" id="publish_time">
 								<label class="form-label" for="publish_time">{{__('adminstaticword.Publish')}} Date & Time <span class="text-danger">*</span></label>
-								<input type="text" name="publish_time" id="publish_time_val" class="form-control datetimepicker" placeholder="">
+								<input type="text" name="publish_time" value="{{date('d-m-Y H:i', strtotime($per_info->publish_time))}}" id="publish_time_val" class="form-control datetimepickerDesablePreviousDay" placeholder="">
 							</div>
-						</div>
+						</div>--}}
 						
 					</div>
 				</div>
