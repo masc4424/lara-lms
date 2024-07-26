@@ -99,5 +99,113 @@ $(function () {
                 alert('An error occurred. Please try again.');
             }
         });
-    });    
+    });
+
+    $(document).on('click', '.remove-course', function() {
+        $(this).closest('li').remove();
+    });
+    
+    let counter = 1;
+    // Load the default form on page load
+    $.ajax({
+        url: courseFormUrl,
+        type: 'GET',
+        data: { counter: counter },
+        success: function(response) {
+            $('#course_select .col-md-12 .list-group').append(response.html);
+            loadSelect2();
+            counter = response.counter; // Update the counter
+        },
+        error: function(xhr) {
+            console.error(xhr.responseText);
+        }
+    });
+
+    // Add more forms on click
+    $('#addnew_course').on('click', function(event) {
+        event.preventDefault();
+
+        // Make an AJAX request to fetch the course selection form
+        $.ajax({
+            url: courseFormUrl,
+            type: 'GET',
+            data: { counter: counter },
+            success: function(response) {
+                $('#course_select .col-md-12 .list-group').append(response.html);
+                loadSelect2();
+                counter = response.counter; // Update the counter
+            },
+            error: function(xhr) {
+                console.error(xhr.responseText);
+            }
+        });
+    });
+
+    // Load the default form on page load
+    $.ajax({
+        url: programFormUrl,
+        type: 'GET',
+        data: { counter: counter },
+        success: function(response) {
+            $('#program_select .col-md-12 .list-group').append(response.html);
+            loadSelect2();
+            counter = response.counter; // Update the counter
+        },
+        error: function(xhr) {
+            console.error(xhr.responseText);
+        }
+    });
+
+    // Add more forms on click
+    $('#addnew_program').on('click', function(event) {
+        event.preventDefault();
+
+        $.ajax({
+            url: programFormUrl,
+            type: 'GET',
+            data: { counter: counter },
+            success: function(response) {
+                $('#program_select .col-md-12 .list-group').append(response.html);
+                loadSelect2();
+                counter = response.counter; // Update the counter
+            },
+            error: function(xhr) {
+                console.error(xhr.responseText);
+            }
+        });
+    });
+
+    // Load the default form on page load
+    $.ajax({
+        url: accountFormUrl,
+        type: 'GET',
+        data: { counter: counter },
+        success: function(response) {
+            $('#account_select .col-md-12 .list-group').append(response.html);
+            loadSelect2();
+            counter = response.counter; // Update the counter
+        },
+        error: function(xhr) {
+            console.error(xhr.responseText);
+        }
+    });
+
+    // Add more forms on click
+    $('#addnew_account').on('click', function(event) {
+        event.preventDefault();
+
+        $.ajax({
+            url: accountFormUrl,
+            type: 'GET',
+            data: { counter: counter },
+            success: function(response) {
+                $('#account_select .col-md-12 .list-group').append(response.html);
+                loadSelect2();
+                counter = response.counter; // Update the counter
+            },
+            error: function(xhr) {
+                console.error(xhr.responseText);
+            }
+        });
+    });
 })
