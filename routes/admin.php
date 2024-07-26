@@ -30,6 +30,53 @@ Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
 
 
+/* Question Bank */
+
+
+Route::prefix('question')->group(function (){
+
+    Route::get('/','QuestionController@index')->name('question.index');
+
+    Route::get('/getAjax','QuestionController@getAjax')->name('question.getAjax');
+
+    Route::any('/create','QuestionController@create')->name('question.create');
+
+    Route::any('/store','QuestionController@store')->name('question.store');
+
+    Route::any('/previous_contain','QuestionController@previousContain')->name('question.previous_contain');
+
+    Route::any('/containAjax','QuestionController@containAjax')->name('question.containAjax');
+
+    Route::post('/contain_change-status','QuestionController@contain_change_status')->name('question.contain_change_status');
+
+    Route::post('/contain_delete/{id}','QuestionController@contain_delete')->name('question.contain_delete');
+
+    Route::any('/contain_update/{id}','QuestionController@contain_update')->name('question.contain_update');
+     
+
+
+
+    Route::any('/edit/{id}/{sourse_from_id?}','QuestionController@edit')->name('question.edit');
+
+    Route::any('/move/{id}','QuestionController@move')->name('question.move');
+
+    Route::any('/updatestore/{id}/{sourse_from_id?}','QuestionController@updatestore')->name('question.updatestore');
+
+
+
+    Route::any('/export','QuestionController@export')->name('question.export');
+
+    Route::any('/delete/{id}','QuestionController@delete')->name('question.delete');
+
+    Route::post('/change-status','QuestionController@change_status')->name('question.change_status');
+});
+
+
+Route::middleware(['ip_block'])->group(function () {
+
+
+
+
 Route::any('/question-paper/{id}/{type}/{question_set?}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
 
 Route::any('/question-paper_sl/{off_line_question_sl_id}','StudentExaminationController@questionPaperTemplateSlEdit')->name('myexams.questionPaperTemplateSlEdit');
@@ -44,7 +91,7 @@ Route::any('/export_doex','StudentExaminationController@export_doex')->name('mye
 
 Route::any('/admin-result/{examination_id}/{type?}','StudentExaminationController@adminResult')->name('myexams.adminResult');
 
-Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(function () {
+Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
     Route::middleware(['is_active', 'auth'])->group(function () {
         Route::get('/clear-cache',function(){
             \Artisan::call('cache:clear');
@@ -338,46 +385,7 @@ Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(functi
 
        
 
-        /* Question Bank */
-
-
-        Route::prefix('question')->group(function (){
-
-            Route::get('/','QuestionController@index')->name('question.index');
-
-            Route::get('/getAjax','QuestionController@getAjax')->name('question.getAjax');
-
-            Route::any('/create','QuestionController@create')->name('question.create');
-
-            Route::any('/store','QuestionController@store')->name('question.store');
-
-            Route::any('/previous_contain','QuestionController@previousContain')->name('question.previous_contain');
-
-            Route::any('/containAjax','QuestionController@containAjax')->name('question.containAjax');
-
-            Route::post('/contain_change-status','QuestionController@contain_change_status')->name('question.contain_change_status');
-
-            Route::post('/contain_delete/{id}','QuestionController@contain_delete')->name('question.contain_delete');
-
-            Route::any('/contain_update/{id}','QuestionController@contain_update')->name('question.contain_update');
-             
-
-
-
-            Route::any('/edit/{id}/{sourse_from_id?}','QuestionController@edit')->name('question.edit');
-
-            Route::any('/move/{id}','QuestionController@move')->name('question.move');
-
-            Route::any('/updatestore/{id}/{sourse_from_id?}','QuestionController@updatestore')->name('question.updatestore');
-
-
-
-            Route::any('/export','QuestionController@export')->name('question.export');
-
-            Route::any('/delete/{id}','QuestionController@delete')->name('question.delete');
-
-            Route::post('/change-status','QuestionController@change_status')->name('question.change_status');
-        });
+   
 
 
          /*=== Library ===*/
@@ -1428,3 +1436,6 @@ Route::any('/about_us','PrivacyController@about_us')->name('about_us');
 
 
 Route::any('/autoAssignActiveCourse/{term_id}','TermsController@autoAssignActiveCourse')->name('terms.autoAssignActiveCourse');
+
+
+});

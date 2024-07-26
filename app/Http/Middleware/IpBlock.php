@@ -22,8 +22,6 @@ class IpBlock
 
         $ip = $request->ip();
 
-
-
         $setting = Setting::first();
 
 
