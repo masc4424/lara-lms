@@ -59,6 +59,8 @@ $client_info = App\ClientModel::getPerInfo();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/plyr/plyr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/dropzone/dropzone.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
 
     <!-- CSS FOR EXPORT TAB -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css")}}' />
@@ -188,7 +190,7 @@ $client_info = App\ClientModel::getPerInfo();
                 <!-- Master Setup -->
 
                 <!-- Notification -->
-                <!-- <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+                <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                   <a
                     class="nav-link dropdown-toggle hide-arrow"
                     href="javascript:void(0);"
@@ -201,6 +203,7 @@ $client_info = App\ClientModel::getPerInfo();
                   <ul class="dropdown-menu dropdown-menu-end py-0">
                     <li class="dropdown-menu-header border-bottom">
                       <div class="dropdown-header d-flex align-items-center py-3">
+                      <i class="ti ti-notification fs-3"></i>&nbsp;
                         <h5 class="text-body mb-0 me-auto">Notification</h5>
                         <a
                           href="javascript:void(0)"
@@ -208,8 +211,10 @@ $client_info = App\ClientModel::getPerInfo();
                           data-bs-toggle="tooltip"
                           data-bs-placement="top"
                           title="Mark all as read"
-                          ><i class="ti ti-mail-opened fs-4"></i
-                        ></a>
+                          >
+                          <!-- <i class="ti ti-mail-opened fs-4"></i> -->
+                           <span class="badge bg-label-primary fs-6">8 New</span>
+                        </a>
                       </div>
                     </li>
                     <li class="dropdown-notifications-list scrollable-container">
@@ -421,14 +426,20 @@ $client_info = App\ClientModel::getPerInfo();
                       </ul>
                     </li>
                     <li class="dropdown-menu-footer border-top">
-                      <a
+                    <button
+                        class="btn btn-primary dropdown-item d-flex justify-content-center text-white p-2 h-px-40 mb-1 align-items-center"
+                        onclick="javascript:void(0);">
+                        View all notifications
+                    </button>
+
+                      <!-- <a
                         href="javascript:void(0);"
                         class="dropdown-item d-flex justify-content-center text-primary p-2 h-px-40 mb-1 align-items-center">
                         View all notifications
-                      </a>
+                      </a> -->
                     </li>
                   </ul>
-                </li> -->
+                </li>
                 <!--/ Notification -->
 
                 <!-- User -->
@@ -641,7 +652,8 @@ $client_info = App\ClientModel::getPerInfo();
     <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
+    <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.js")}}'></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
     <script>
@@ -651,6 +663,7 @@ $client_info = App\ClientModel::getPerInfo();
       };
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
     @yield('scripts')
   </body>
 </html>
