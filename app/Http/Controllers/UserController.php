@@ -43,6 +43,7 @@ use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 use DataTables;
 
 class UserController extends Controller
@@ -62,11 +63,16 @@ class UserController extends Controller
     if ($request->ajax()) {
       try {
         sleep(1);
-        $users = User::join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
-                      //->join('adm_trn_employee_details as ed','ed.user_id','users.id')
-                      // ->join('roles as r','r.id','mhr.role_id')
-                      // ->join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
-                      ->join('roles as r','r.id','asur.role_id')
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                ->join('roles as r',function($join){
+                $join->on('r.id','mhr.role_id')
+                ->where('is_teacher_spacific','!=','y')
+                ->where('student_specific','!=','y');
+                })
+                ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                $join->on('asur.user_id','users.id')
+                ->on('r.id','asur.role_id');
+                })
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id)
@@ -74,12 +80,11 @@ class UserController extends Controller
                       ->where(function($con){
                         $con->where('users.suppot_user_type','<>','c')
                         ->orWhereNull('users.suppot_user_type');
-                      })
-                      ->where('users.user_type','!=','s');
-        if(Auth::User()->access_to_academic_struct_id)
-        {
-          $users = $users->whereIn('asur.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
-        }              
+                      });
+                    
+        
+          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+                 
         if($request->mobile_no)
         {
           $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
@@ -178,6 +183,12 @@ class UserController extends Controller
         $this->data['bulk_import'] = false;
       }
       
+      if(permissionCheck(['staff_update','staff_delete','All Permission'])){
+        $this->data['action_column'] = true;
+      } else{
+        $this->data['action_column'] = false;
+      }
+
       $this->data['route_change_status'] = route('user.change_status');
       $this->data['is_student'] = false;
       $this->data['required_role'] = true;
@@ -186,6 +197,117 @@ class UserController extends Controller
       return view(view_admin.'.user.index',$this->data);
     }
   }
+
+  public function pending_request(Request $request)
+  {
+      if ($request->ajax()) {
+          $query = User::select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
+              ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
+              ->where('users.has_onboarding_mail_sent', 'n');
+  
+          // Filter based on user_type if provided
+          if ($request->has('user_type') && !empty($request->user_type)) {
+              $requestedUserType = strtolower($request->user_type);
+  
+              Log::info("Requested User Type: " . $requestedUserType);
+  
+              switch ($requestedUserType) {
+                  case 'staff':
+                      Log::info("Filtering for staff...");
+                      // Apply the custom query for staff
+                      $query->where('users.user_type', 'op')
+                            ->where(function ($subQuery) {
+                                $subQuery->where('users.suppot_user_type', '<>', 'c')
+                                         ->orWhereNull('users.suppot_user_type');
+                            });
+                      break;
+                  case 'teacher':
+                      $query->where('users.user_type', 't');
+                      break;
+                  case 'student':
+                      $query->where('users.user_type', 's');
+                      break;
+                  default:
+                      $query->where('users.user_type', $requestedUserType);
+                      break;
+              }
+          }
+  
+          // Log the SQL query and bindings
+          Log::info("SQL Query: " . $query->toSql());
+          Log::info("Bindings: " . implode(", ", $query->getBindings()));
+  
+          $users = $query->get();
+  
+          // Log the number of users fetched
+          Log::info("Users fetched: " . $users->count());
+  
+          $users = $users->filter(function ($user) {
+              if ($user->user_type === 'op' && $user->suppot_user_type === 'c') {
+                  return false;
+              }
+              return true;
+          })->transform(function ($user) {
+              switch ($user->user_type) {
+                  case 's':
+                      $user->user_type = 'Student';
+                      break;
+                  case 't':
+                      $user->user_type = 'Teacher';
+                      break;
+                  case 'op':
+                      $user->user_type = $user->suppot_user_type === 'c' ? null : 'Staff';
+                      break;
+                  default:
+                      $user->user_type = ucfirst($user->user_type);
+                      break;
+              }
+              return $user;
+          })->filter();
+  
+          return datatables()->of($users)
+              ->addColumn('full_name', function ($row) {
+                  return $row->full_name;
+              })
+              ->addColumn('user_type', function ($row) {
+                  return $row->user_type;
+              })
+              ->addColumn('suppot_user_type', function ($row) {
+                  return $row->suppot_user_type;
+              })
+              ->addColumn('has_onboarding_mail_sent', function ($row) {
+                  return $row->has_onboarding_mail_sent;
+              })
+              ->addColumn('action', function ($row) {
+                  $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm"><i class="ti ti-mail me-1"></i>Send Email</a>';
+                  return $btn;
+              })
+              ->rawColumns(['action'])
+              ->make(true);
+      }
+  
+      $userTypes = User::select('user_type')
+          ->distinct()
+          ->get()
+          ->map(function ($user) {
+              switch ($user->user_type) {
+                  case 's':
+                      return 'Student';
+                  case 't':
+                      return 'Teacher';
+                  case 'op':
+                      return 'Staff';
+                  default:
+                      return ucfirst($user->user_type);
+                      break;
+              }
+          });
+  
+      $title = 'User Pending Requests';
+      return view(view_admin . '.user.user_pending_request', compact('userTypes', 'title'));
+  }
+  
+  
 
   /**
    * Show the form for creating a new resource.
@@ -208,6 +330,7 @@ class UserController extends Controller
         'mobile' => 'required|regex:/[0-9]{9}/',
         'role'=>'required',
         'dob'=>'required',
+        'employee_id' => 'required',
         'academic_struct_id' => 'required',
       ];
       $validator = Validator::make($request->all(),$data, []);
@@ -226,6 +349,7 @@ class UserController extends Controller
         $insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+        $insertData['employee_id'] = $request->employee_id;
         $insertData['gender_id'] = $request->gender;
         $insertData['address'] = $request->address;
         $insertData['country_id'] = $request->country_id;
@@ -248,6 +372,7 @@ class UserController extends Controller
         $insertData['verified'] = isset($request->verified) ? 1 : 0;
         $insertData['detail'] = $request->detail;
         $insertData['availability'] = $request->availability;
+        // dd($insertData);
         $data = User::create($insertData);
         $data->save();
         $insertId = $data->id;
@@ -278,6 +403,7 @@ class UserController extends Controller
           $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
           $academic_stc_user_role->save();
           DB::select('call parent_to_child_account_structure('.$insertId.')');
+          User::sendSingleOnboardEmail($mail_data);
           $setting = Setting::first();
           if($setting->w_email_enable == 1){
             try{
@@ -351,6 +477,7 @@ class UserController extends Controller
         'gender' => 'required',
         'mobile' => 'required|regex:/[0-9]{9}/',
         'dob'=>'required',
+        'employee_id' => 'required',
       ];
       $validator = Validator::make($request->all(),$data, []);
       if($validator->fails()) { 
@@ -366,6 +493,7 @@ class UserController extends Controller
         //$insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+        $insertData['employee_id'] = $request->employee_id;
         $insertData['gender_id'] = $request->gender;
         $insertData['address'] = $request->address;
         $insertData['country_id'] = $request->country_id;
@@ -1542,6 +1670,21 @@ class UserController extends Controller
     /* =========================== */
     return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     
+  }
+
+  public function testMail(Request $request) {
+    $bcc_recipients = ['avikbasak5@gmail.com','avikbasak1988@gmail.com'];
+    $mail_data = [
+      'fname' => 'Avik',
+      'email' => 'avik1.basak@adamastech.in',
+      'password' => 'Test@123'
+    ];
+    try{
+      Mail::to('avik1.basak@adamastech.in')->bcc($bcc_recipients)->send(new WelcomeUser($mail_data));
+    }
+    catch(\Swift_TransportException $e){
+
+    }
   }
 
 }

@@ -50,10 +50,7 @@
             @if(!empty($row->user_img))
               <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
-          {{--  <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">  !--}}
-            {!! default_user_profile_image(Auth::User()["short_name"],'w-px-100 h-px-100') !!}
-
-
+            {!! default_user_profile_image(Auth::User()["short_name"],'w-px-100 h-px-100', 'uploadedAvatar') !!}
             @endif
             <div class="button-wrapper">
               <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
@@ -335,25 +332,6 @@ var page = "{{ $title }}",
     ajaxUrl = "{{ $route_list }}",
     isStudent = "{{ $is_student }}",
     requiredRole = "{{ $required_role }}";
-</script>
-
-<script type="text/javascript">
-  $(document).ready(function(){
-    $('#validation-form-1').on('submit', function(e) {
-      e.preventDefault();
-      var form = $(this);
-      $.ajax({
-        type: form.attr('method'),
-        url: form.attr('action'),
-        data: form.serialize(),
-        success: function(response) {
-          window.location.href = "{{ $route_list }}";
-        },
-        error: function(response) {
-        }
-      });
-    });
-  });
 </script>
 <script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
 @endsection

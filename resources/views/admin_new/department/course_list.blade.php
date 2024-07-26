@@ -1,4 +1,19 @@
 @extends(view_admin.'/layouts.master')
+{{-- @section('grandparent_title','Department')
+@section('grandparent_url', route('department.index'))
+@section('parent_title',__('adminstaticword.university_program'))
+@section('parent_url', route('universityprogram.index')) --}}
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Account Management</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('department.index')}}>Department</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('universityprogram.index')}}>{{__('adminstaticword.university_program')}}</a>
+</li>
+@endsection
 @section('title', __('adminstaticword.Courses'))
 @section('body')
 
@@ -24,24 +39,27 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Courses')}}
+      @if(!empty($course_list))
+        <h5 class="card-header">{{__('adminstaticword.Courses')}}
 
-        {{$program_name}}
+          {{$program_name}}
 
-      </h5>
+        </h5>
+      @endif
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
 
         @if(!empty($course_list))
-        <a href="javascript:void(0)" class="btn btn-primary waves-effect waves-light" id="printsection"> 
+          <a href="javascript:void(0)" class="btn btn-primary waves-effect waves-light" id="printsection"> 
             <i class="ti ti-file-description me-1"></i> {{ __('adminstaticword.Print') }} 
           </a>
         @endif
 
-         <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
-           
-          data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
-            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
+        @if(!empty($course_list))
+          <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light"     
+            data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
+            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.assigned') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
           </a>
+        @endif
               
       </div>
     </div>
@@ -55,11 +73,13 @@
     @if(!empty($course_list))
     @php $i = 1; @endphp
     @foreach($course_list as $key => $value)
-     @php $j = 1; @endphp
+     @php $j = 1; 
+     $total_credit = array_sum(array_column(json_decode(json_encode($value), true), 'course_credits'));
+    @endphp
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle<?=$i?>">      
       <div class="accordion-item card active accordion-inner">
         <h2 class="accordion-header">
-          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false"> <!-- collapsed -->
+          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false" data-total-credit="(Credits: {{ $total_credit }})"> <!-- collapsed -->
             {{$key}}
           </button>
         </h2>
@@ -76,6 +96,7 @@
                   <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
                   <td class="text-center" colspan="4"><b>Periods per week</b></td>
                   <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
+                  <td width="10%" class="text-center" rowspan="2"><b>Action</b></td>
                 </tr>
                 <tr>
                   <td class="text-center"><b>L</b></td>
@@ -98,15 +119,24 @@
                   <td class="text-center">{{$course->course_type_name}}</td>
                   <td class="text-center">{{$course->course_code}}</td>
                   <td class="text-center">{{$course->course_name}}</td>
-                  <td class="text-center">{{$course->l}}</td>
-                  <td class="text-center">{{$course->p}}</td>
-                  <td class="text-center">{{$course->t}}</td>
+                  <td class="text-center">{{ intval($course->l) }}</td>
+                  <td class="text-center">{{ intval($course->p) }}</td>
+                  <td class="text-center">{{ intval($course->t) }}</td>
+
                   @php
                   $t = $t+$course->l+$course->p+$course->t;
                   $ct = $ct+$course->course_credits;
                   @endphp
-                  <td class="text-center">{{$course->l+$course->p+$course->t}}</td>
-                  <td class="text-center">{{$course->course_credits}}</td>
+                  <td class="text-center">{{ intval($course->l+$course->p+$course->t) }}</td>
+                  <td class="text-center">{{ intval($course->course_credits) }}</td>
+                  <td class="text-center">
+                      <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
+                          {!! csrf_field() !!}
+                        <small>
+                          <button type="submit" class="btn btn-label-danger m-1 waves-effect delete-button"><i class="ti ti-trash me-1"></i></button>
+                        </small>
+                      </form>
+                  </td>
                 </tr>
                 <?php $j++ ?>
                 @endforeach
@@ -117,8 +147,8 @@
 
                 <tr>
                   <td class="text-center"  colspan="7"><b>TOTAL</b></td>
-                  <td class="text-center"><b>{{$t}}</b></td>
-                  <td class="text-center"><b>{{$ct}}</b></td>
+                  <td class="text-center"><b>{{intval($t)}}</b></td>
+                  <td class="text-center"><b>{{intval($ct)}}</b></td>
                 </tr> 
               </tbody>
             </table>
@@ -131,8 +161,22 @@
     @endforeach
 
     @else
-    <div class="accordion mt-3 accordion-bordered">      
-      Curses are not added yet!
+    {{-- <div class="accordion mt-3 accordion-bordered">      
+      Courses are not added yet!
+    </div> --}}
+    <div class="card text-center mb-3">
+      <div class="card-body">
+        <div class="d-flex flex-column align-items-center justify-content-center vh-50">
+          <img src="{{ asset('images/default/no_course.png') }}" alt="No Courses Assigned" class="img-fluid w-20 mb-4">
+      </div>
+        <h5 class="card-title">No courses assigned in programs.</h5>
+        <p class="card-text">Click on the button below to assign courses.</p>
+        <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
+           
+          data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
+            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.assigned') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
+          </a>
+      </div>
     </div>
 
     @endif

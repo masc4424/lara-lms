@@ -1,6 +1,14 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('library'))
-@section('parent_title', __('adminstaticword.Libraries'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('library')}}>{{  __('adminstaticword.Libraries') }}</a>
+</li>
+@endsection
+{{-- @section('parent_url', route('library'))
+@section('parent_title', __('adminstaticword.Libraries')) --}}
 @section('title',$per_info->name)
 @section('body')
 

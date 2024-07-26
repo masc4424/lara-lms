@@ -48,6 +48,7 @@ use App\GenderModel;
 use App\ProgramModel;
 use App\Terms;
 use DataTables;
+use App\CommonModel;
 
 
 class StudentController extends Controller
@@ -66,23 +67,30 @@ class StudentController extends Controller
   public function index(Request $request)
   { 
 
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
     if ($request->ajax()) {
       try
       {
         sleep(1);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-        ->join('adm_tran_program_student as ps','ps.user_id','users.id')
-
+        
 
         ->join('roles as r','r.id','mhr.role_id')
+        ->join('adm_tran_program_student as ps',function($join){
+          $join->on('ps.user_id','users.id')
+          ->where('ps.is_active','y');
+        })
+        ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
         ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
 
-        ->where('users.user_type','s')->where('users.client_id',Auth::User()->client_id)
         ->where('users.is_deleted','n');
-        if(Auth::User()->access_to_academic_struct_id)
+        if(!empty($parentChildAccount))
         {
-          $users = $users->whereIn('ps.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+          $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
         }
+        
+
 
         if($request->mobile_no)
         {
@@ -187,6 +195,12 @@ class StudentController extends Controller
         $this->data['bulk_import'] = true;
       } else {
         $this->data['bulk_import'] = false;
+      }
+
+      if(permissionCheck(['student_update','student_delete','All Permission'])){
+        $this->data['action_column'] = true;
+      } else{
+        $this->data['action_column'] = false;
       }
 
       $this->data['route_change_status'] = route('student.change_status');      
@@ -320,7 +334,12 @@ class StudentController extends Controller
             $academic_stc_user_role->save();
 
             DB::select('call parent_to_child_account_structure('.$insertId.')');
-        
+            $mail_data = [
+              'fname' => $insertData['fname'],
+              'email' => $insertData['email'],
+              'password' => $password
+            ];
+            User::sendSingleOnboardEmail($mail_data);
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
             return redirect()->route('student.index');
@@ -686,6 +705,7 @@ class StudentController extends Controller
       if($account_role) {
         $this->data['roles'] = implode(', ', $account_role->toArray());
       }    
+      $this->data['is_student'] = true;
       $this->data['title'] = $this->data['row']->full_name;
       $this->data['parent_title'] = __('adminstaticword.Student');
       $this->data['route_list'] = route('student.index');

@@ -7,6 +7,7 @@ $met = App\Setting::first();
 
 $client_info = App\ClientModel::getPerInfo();
 
+
 @endphp
 
 <html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
@@ -522,6 +523,12 @@ $client_info = App\ClientModel::getPerInfo();
                         </a>
                       </li>
                       <li>
+                        <a class="dropdown-item" href="{{route('faq.list')}}">
+                          <i class="ti ti-help me-2"></i>
+                          <span class="align-middle">Support & FAQs</span>
+                        </a>
+                      </li>
+                      <li>
                         <div class="dropdown-divider"></div>
                       </li>
                       <li>
@@ -598,7 +605,7 @@ $client_info = App\ClientModel::getPerInfo();
                     </div>
                     <div class="modal-footer justify-content-center">
                       <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
-                      <button type="button" class="btn btn-label-secondary waves-effect" data-bs-dismiss="modal">
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
                         {{ __('adminstaticword.cancel') }}
                       </button>
                     </div>

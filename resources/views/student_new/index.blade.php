@@ -2,7 +2,7 @@
 @php
 use Carbon\Carbon;
 @endphp
-
+@section('d_title', __('adminstaticword.Dashboard'))
 @section('body')
 @section('stylesheets')
 <style type="text">
@@ -18,6 +18,14 @@ use Carbon\Carbon;
 }
 .your-class-table-height {
   height: 330px;
+}
+.course-height-user-name
+{
+  height: 25px;
+}
+.course-img-height
+{
+  height: 140px !important;
 }
 </style>
 @if(Session::has('success'))
@@ -133,10 +141,8 @@ use Carbon\Carbon;
                       <td><span class="badge bg-label-warning me-1">{{ __('adminstaticword.NoStarted') }}</span></t9d>
                       @else
                       <td><span class="badge bg-label-info me-1">--</span></td>
-
-
                     @endif
-                    <td>{{$value->start_time}} </td>
+                    <td>{{date("h:i A", strtotime($value->start_time))}}</td>
 
                     <td><div>{{$value->se_name}}</div><small class="text-muted">{{ __('adminstaticword.Teacher') }} : {{$value->instructor_full_name}}</small></td>
                     <td>
@@ -228,7 +234,7 @@ use Carbon\Carbon;
     @endif
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
-    <a href="" class="float-end link-info">View all</a>
+    <a href="{{ route('student.mytask.index') }}" class="float-end link-info">View all</a>
     @endif
   </h5>
 
@@ -239,13 +245,55 @@ use Carbon\Carbon;
     <div class="card mt-2">   <!--text-center -->
       <div class="card-body">
         <h5 class="card-title">{{$value->name}}</h5>
-        <h6 class="card-subtitle text-muted mb-2">{{$value->title}}</h6>
+        <h6 class="card-subtitle text-muted mb-3">{{$value->title}}</h6>
         @if($value->start_time)
-          <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>
+
+          @php
+            $start_time = new DateTime($value->start_time);
+
+            // Current time
+            $currentTime = new DateTime();
+
+            // Check if the target time is in the past
+            if ($start_time < $currentTime) {
+                $message = "Task already started.";
+            } 
+            else
+            {
+              // Calculate the remaining time
+              $diff = $currentTime->diff($start_time);
+
+              // Calculate total remaining minutes
+              $totalRemainingMinutes = $diff->h * 60 + $diff->i;
+
+              // Convert total remaining minutes to hours and minutes
+              $hours = floor($totalRemainingMinutes / 60);
+              $minutes = $totalRemainingMinutes % 60;
+
+              // Format the remaining time message
+              $message = "Task starts in: ";
+              if ($hours > 0) {
+                  $message .= "$hours hours and ";
+              }
+              $message .= "$minutes minutes";
+            }
+            @endphp
+
+            
+
+              <p>Due Date : {{date('d-m-Y',strtotime($value->start_time))}} / 
+
+                {{$message}}
+
+              </p>
+
+
+
+       {{--   <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>  !--}}
         @else
           <p>Due Date : </p>
         @endif
-        <a class="pull-right mt-2" href="javascript:void(0);" style="float: right;">{{ __('adminstaticword.Check') }} </a>
+     {{--   <a class="pull-right mt-2" href="javascript:void(0);" style="float: right;">{{ __('adminstaticword.Check') }} </a>  !--}}
       </div>
     </div>
     @endforeach
@@ -274,19 +322,17 @@ use Carbon\Carbon;
       @foreach($upcoming_course as $key=>$value)
       <div class="col-sm-6 col-lg-3">
         <div class="card h-100 shadow">
-          <div class="rounded-2 text-center mb-3 h-px-180">
-            <div class="image-wrapper">
+          <div class="rounded-2 text-center mb-3 h-px-180 course-img-height">
               <a href="{{route('student.course.content',$value->id)}}">
                 @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-                <img class="img-fluid h-100 w-100  rounded-top " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+                <img class="img-fluid h-100 rounded-top " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
                 @else
                
 
-                {!! default_course_image('img-fluid h-100 w-100 rounded-top rounded-0') !!}
+                {!! default_course_image('img-fluid h-100 rounded-top rounded-0') !!}
 
                 @endif
               </a>
-            </div>
           </div>
           <div class="card-body p-3 pb-0 pt-2">
             <a href="{{route('student.course.content',$value->id)}}" class="h6 mb-1" style="width: 100%;display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
@@ -334,7 +380,7 @@ $new_array = explode(',',$value->instructors);
               @elseif(count($new_array) == 1)
               <div class="h-px-25"><small class="mb-1">By - {{ str_limit($new_array[0], 15, '...') }} </small></div>
               @else
-              <div class="h-px-25"></div>
+              <div class="h-px-25 course-height-user-name"><small class="mb-1"></small></div>
               @endif
 
 

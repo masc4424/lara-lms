@@ -15,9 +15,9 @@ $(function () {
         {data: 'term_serial_id', name: 'term_serial_id', width: '13%'},
         {data: 'term_name', name: 'term_name', width: '20%'},
         {data: 'expires_on', name: 'expires_on', width: '15%'},
-        {data: 'semester_type', name: 'semester_type', width: '15%'},
-        {data: 'is_admission', name: 'is_admission', width: '25%'},
-        {data: 'is_active', name: 'is_active', width: '10%'},
+        {data: 'semester_type', name: 'semester_type', width: '10%'},
+        {data: 'is_admission', name: 'is_admission', width: '20%'},
+        {data: 'is_active', name: 'is_active', width: '15%'},
 
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -77,7 +77,8 @@ $(function () {
       ],
       order: [],
       select: {
-        style: 'multi'
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       }
     };
     loadDT(dt_ajax_table, config);
@@ -216,6 +217,12 @@ $(function () {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
+            }).then(function() {
+              if(response.success)
+              {
+                window.location = response.redirect_url;
+              }
+              
             });
           }
            

@@ -1,6 +1,14 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', $route_list)
-@section('parent_title', $parent_title)
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{$route_list}}>{{$parent_title}}</a>
+</li>
+@endsection
+{{-- @section('parent_url', $route_list)
+@section('parent_title', $parent_title) --}}
 @section('title', $title)
 @section('body')
 
@@ -127,12 +135,12 @@
             </div>
             @endif
             @if(!$is_student)
-            {{-- <div class="col-md-4">
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }} </label>
-                <input type="text" id="employee_id" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="employee_id" maxlength="16" @if(!empty($employeeDetails->employee_id)) value="{{$employeeDetails->employee_id}}" @else value="{{old('employee_id')}}" @endif />
+                <input type="text" id="employee_id" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="employee_id" maxlength="16" @if(!empty($row->employee_id)) value="{{$row->employee_id}}" @else value="{{old('employee_id')}}" @endif />
               </div>
-            </div> --}}
+            </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Availability') }} </label>
@@ -419,7 +427,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
+        <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

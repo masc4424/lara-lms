@@ -67,12 +67,18 @@ class AnnouncementsContoller extends Controller
           ->addColumn('title', function($row){
             return '<a href="'.route('announcement.view',$row->announcements_id).'">'.$row->title.'</a>';
           })
+          ->addColumn('program', function ($row) {
+            return !empty($row->program) ? $row->program : '-';
+          })
+          ->addColumn('course', function ($row) {
+              return !empty($row->course) ? $row->course : '-';
+          })
           ->addColumn('action', function($row){
               $btn = '';
               if(permissionCheck(['announcement_update','announcement_delete','All Permission'])) {
                 $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                      <div class="dropdown-menu dropdown-menu-end m-0">';
+                      <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
                   $btn.= '<a href="'.route('announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>';
 
                   if(permissionCheck(['announcement_update'])){ 

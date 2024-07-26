@@ -1,7 +1,7 @@
 
 
 <div class="row">
-  <div class="col-md-6">
+  <div class="col-md-12">
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Title') }}  <span class="text-danger">*</span></label>
       <input type="text" id="name" class="form-control" maxlength="128" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Title') }}" name="name" @if(!empty($row->name)) value="{{$row->name}}" @endif />
@@ -26,7 +26,7 @@
   </div>
 
 
-  <div class="col-md-6">
+  {{-- <div class="col-md-6">
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
       <div class="form-group">
@@ -40,7 +40,7 @@
         </select>
       </div>
     </div>
-  </div>
+  </div> --}}
 
   <div class="col-md-6">
     <div class="form-group mb-3">

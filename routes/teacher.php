@@ -50,6 +50,14 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	Route::get('/announcement','AnnouncementsContoller@index')->name('teacher.announcement.index');
 	Route::any('/announcement/view/{id}','AnnouncementsContoller@view')->name('teacher.announcement.view');
 
+	Route::any('/get_all_course_teacher','CourseController@get_all_course_teacher')->name('teacher.get_all_course_teacher');
+
+
+	//Route::prefix('mytask')->group(function (){
+		Route::get('/mytask','MytaskController@index')->name('teacher.mytask.index');
+	//});
+
+
 	/* Course Management */
 	Route::prefix('course-mgt')->group(function (){
 		Route::any('/','CourseController@index')->name('teacher.course.index');
@@ -101,6 +109,9 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				Route::any('/update/{id}/{pid}','CourseAnnouncementController@update_page')->name('teacher.course.update_page2');
 				Route::any('/delete/{id}/{pid}','CourseAnnouncementController@delete_page')->name('teacher.course.delete_page3');
 				Route::post('/change-status','CourseAnnouncementController@page_change_status')->name('teacher.course.page_change_status4');
+				Route::post('/change_status_active','CourseAnnouncementController@change_status_active')->name('teacher.course.change_status_active');
+				Route::post('/delete/{id}/{pid}', 'CourseAnnouncementController@delete')->name('teacher.course.delete');
+
 		});
 
 
@@ -122,15 +133,23 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/settings_course_import_export/{id}','CourseController@settings_course_import_export')->name('teacher.settings_course_import_export');
 
 
-		Route::any('/settings_get_term_by_program','CourseController@settings_get_term_by_program')->name('teacher.settings_get_term_by_program');
+		
 
-        Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('teacher.settings_get_course_by_terms_id');
+        
 
-        Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('teacher.get_section_course_id');
+        
 
+		Route::any('/image_upload','CourseController@image_upload')->name('teacher.course.image_upload');
+		Route::any('/image_upload_save/{course_id}','CourseController@image_upload_save')->name('teacher.course.image_upload_save');
 
 		
 	});
+
+	Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('teacher.settings_get_course_by_terms_id');
+
+	Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('teacher.get_section_course_id');
+
+	Route::any('/settings_get_term_by_program','CourseController@settings_get_term_by_program')->name('teacher.settings_get_term_by_program');
 
 	Route::prefix('examination')->group(function (){
 		Route::get('/','ExaminationContoller@index')->name('teacher.examination.index');
@@ -290,8 +309,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	/*//////////////////// Poll //////////////////////*/
 	Route::prefix('poll')->group(function (){
 			Route::any('/create/{cid?}/{sid?}', 'PollController@create')->name('teacher.poll.create');
-			Route::any('/update/{pid}/{cid?}/{sid?}', 'PollController@update')->name('teacher.poll.update');
-			Route::any('/settings/{pid}/{cid?}/{sid?}', 'PollController@settings')->name('teacher.poll.settings');
+			Route::any('/update/{pid}/{cid?}/{sid?}/{ccid?}', 'PollController@update')->name('teacher.poll.update');
+			Route::any('/settings/{pid}/{cid?}/{sid?}/{ccid?}', 'PollController@settings')->name('teacher.poll.settings');
 			Route::post('/delete', 'PollController@delete')->name('teacher.poll.delete');
 			Route::post('/delete-question', 'PollController@delete_question')->name('teacher.poll.delete_question');
 			Route::post('/delete-question-option', 'PollController@delete_question_option')->name('teacher.poll.delete_question_option');
@@ -307,6 +326,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/blukImportShowimportdata/{type}/{id}','BulkImportContoller@showimportdata')->name('teacher.bulkimport.showimportdata');
 
 			Route::any('/blukImportIndividualData','BulkImportContoller@blukImportIndividualData')->name('teacher.bulkimport.blukImportIndividualData');
+
+			Route::any('/question-bulk-import/{course_id?}','BulkImportContoller@bulkImportQuestionFromCourse')->name('teacher.bulkimport.bulkImportQuestionFromCourse');
 
 			//Route::any('/bulkimport', ['BulkImportContoller@bulkimport'])->name('teacher.bulkimport.import');
 
@@ -345,6 +366,14 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/bulkEdit_holiday/{id}', 'BulkImportContoller@bulkEdit_holiday')->name('teacher.bulkimport.bulkEdit_holiday');
 
 	});
+
+	Route::prefix('faq')->group(function (){        
+        Route::any('/list','FaqController@faq_list')->name('teacher.faq.list');
+        Route::any('/faq_search','FaqController@faq_search')->name('teacher.faq.faq_search');
+        Route::any('/details/{faq_id}','FaqController@faq_details')->name('teacher.faq.details');
+    });
+
+
 });
 
     Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');

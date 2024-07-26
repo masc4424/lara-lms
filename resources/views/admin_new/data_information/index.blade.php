@@ -1,6 +1,11 @@
 @extends(view_admin.'/layouts.master')
 
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Setup</a>
+</li>
 
+@endsection
 
 
 @section('title', __('adminstaticword.data_information'))
@@ -57,7 +62,7 @@
             @if($examination_name)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -74,7 +79,7 @@
             @if($question_difficulty)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -92,7 +97,7 @@
             @if($question_categories)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -110,7 +115,7 @@
             @if($question_gender)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -128,7 +133,7 @@
             @if($section)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -146,7 +151,7 @@
             @if($academic_structure)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -166,7 +171,7 @@
             @if($terms)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -187,7 +192,7 @@
             @if($program)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -207,7 +212,7 @@
             @if($course_template)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -228,7 +233,7 @@
             @if($course_master)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
 
@@ -287,7 +292,7 @@
             @if($teacher)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -299,6 +304,24 @@
 
         <tr>
           <td>{{$sl += 1}}.</td>
+          <td>{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
+          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Curriculum')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
+          <td>
+            @if($courses)
+            <span class="badge  bg-label-success">Data added</span>
+            @else
+            <span class="badge  bg-label-danger">Data Missing</span>
+            @endif
+          </td>
+          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
+          <td class="text-center"> <a href="{{route('course.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
+
+          @endif
+        </tr>
+
+        <tr>
+          <td>{{$sl += 1}}.</td>
+
           <td>{{ __('adminstaticword.Student') }}  </td>
           <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Users')}} <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Student')}}  </td>
 
@@ -307,31 +330,13 @@
             @if($student)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
 
           <td class="text-center"> <a href="{{route('student.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>
             @endif
-        </tr>
-
-        <tr>
-          <td>{{$sl += 1}}.</td>
-          <td>{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
-          <td>Home <i class="ti ti-chevron-right ti-xs"></i> {{__('adminstaticword.Curriculum')}} <i class="ti ti-chevron-right ti-xs"></i> {{ __('adminstaticword.Active') }} {{ __('adminstaticword.Course') }} </td>
-          <td>
-            @if($courses)
-            <span class="badge  bg-label-success">Data added</span>
-            @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
-            @endif
-          </td>
-          @if(permissionCheck(['step_of_lms_action','All Permission'])) 
-          <td class="text-center"> <a href="{{route('course.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
-
-
-          @endif
         </tr>
 
 
@@ -345,7 +350,7 @@
             @if($omp)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -363,7 +368,7 @@
             @if($routine_shedule)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -387,7 +392,7 @@
             @if($question_back)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -405,7 +410,7 @@
             @if($libraries)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -424,7 +429,7 @@
             @if($exam_template)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
@@ -443,7 +448,7 @@
             @if($exam_center)
             <span class="badge  bg-label-success">Data added</span>
             @else
-            <span class="badge  bg-label-danger">Data not yet add</span>
+            <span class="badge  bg-label-danger">Data Missing</span>
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 

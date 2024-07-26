@@ -30,7 +30,7 @@
           </div>
 
           <div class="col-md-6 mb-2">
-             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Program') }} <span class="text-danger">*</span> </label>
+             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Examination') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="Program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" required>
                 <option value="">{{ __('adminstaticword.Examination') }}</option>

@@ -18,7 +18,7 @@
         </div>
         <div class="col mb-3">
           <label for="course_code" class="form-label">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Teachers') }}</label>
-          <div class="form-group">
+          <div class="form-group select2-primary">
             <select id="teacher_id{{$row}}" name="teacher_id[]" class="form-select select2" data-allow-clear="true" multiple>
               @foreach($teachers as $teacher)
               <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>
@@ -31,7 +31,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
           Save
         </button>
-        <a href="{{route('course.section', $id)}}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{route('course.section', $id)}}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
       </div>
     </div>
   </div>

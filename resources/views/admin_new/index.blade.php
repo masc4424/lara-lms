@@ -186,20 +186,21 @@ use Carbon\Carbon;
       </div>
     </div>
     <div class="card mb-2">
-      <div class="card-datatable table-responsive">
-        <table class="datatables-ajax table">
-          <thead>
-            <tr>
-              <th>{{ __('adminstaticword.Title') }}</th>
-              <!-- <th>{{ __('adminstaticword.CreatedBy') }}</th> -->
-              <th>{{ __('adminstaticword.Program') }}</th>
-              <th>{{ __('adminstaticword.Course') }}</th>
-              <th>{{ __('adminstaticword.Section') }}</th>
-              <th>{{ __('adminstaticword.Status') }}</th>
-              <th>{{ __('adminstaticword.Action') }}</th>
-            </tr>
-          </thead>
-          <tbody>
+      @if($announcement_list->isNotEmpty())
+        <div class="card-datatable table-responsive">
+            <table class="datatables-ajax table">
+              <thead>
+                <tr>
+                  <th>{{ __('adminstaticword.Title') }}</th>
+                  <!-- <th>{{ __('adminstaticword.CreatedBy') }}</th> -->
+                  <th>{{ __('adminstaticword.Program') }}</th>
+                  <th>{{ __('adminstaticword.Course') }}</th>
+                  <th>{{ __('adminstaticword.Section') }}</th>
+                  <th>{{ __('adminstaticword.Status') }}</th>
+                  <th>{{ __('adminstaticword.Action') }}</th>
+                </tr>
+              </thead>
+              <tbody>
 
             @foreach($announcement_list as $key=>$value)
             <tr>
@@ -212,43 +213,52 @@ use Carbon\Carbon;
               @endif
               </small>
               </td> -->
-              <td>{{$value->p_name}}</td>
-              <td>{{$value->c_title}}</td>
-              <td>{{$value->section_name}}</td>
+              <td>{{$value->p_name ?? '-' }}</td>
+              <td>{{$value->c_title ?? '-' }}</td>
+              <td>{{ $value->section_name ?? '-' }}</td>
               <td>
 
-                @if($value->is_active == 'y')
-                  <span id="status_{{$value->announcements_id}}" class="badge  bg-label-success">Active</span>
-                @else
-                  <span id="status_{{$value->announcements_id}}" class="badge  bg-label-danger">Inactive</span>
-                @endif
-              </td>
-              <td class="text-center">
+                    @if($value->is_active == 'y')
+                      <span id="status_{{$value->announcements_id}}" class="badge  bg-label-success">Active</span>
+                    @else
+                      <span id="status_{{$value->announcements_id}}" class="badge  bg-label-danger">Inactive</span>
+                    @endif
+                  </td>
+                  <td class="text-center">
 
 
-                <div class="d-inline-block"> 
-                  <a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown"><i class="text-primary ti ti-dots-vertical"></i></a> 
-                  <div class="dropdown-menu dropdown-menu-end m-0"> 
-                    <a class="dropdown-item change-status" href="{{route('announcement.update',$value->announcements_id)}}">Edit</a>
-                    <div class="dropdown-divider"></div>
-                    <a class="dropdown-item change-status" href="{{route('announcement.view',$value->announcements_id)}}">View</a>
-                    <div class="dropdown-divider"></div>
-                    <a href="javascript:;" class="dropdown-item change-status status_dd_{{$value->announcements_id}}" data-id="{{$value->announcements_id}}" data-action="{{ route('announcement.change_status') }}" inverse-status="{{ ($value->is_active=='n' ? 'y' : 'n') }}">{{ ($value->is_active=='n' ? "Active" : "Inactive") }}</a>
-                  </div> 
-                </div>
+                    <div class="d-inline-block"> 
+                      <a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown"><i class="text-primary ti ti-dots-vertical"></i></a> 
+                      <div class="dropdown-menu dropdown-menu-end m-0"> 
+                        <a class="dropdown-item change-status" href="{{route('announcement.update',$value->announcements_id)}}">Edit</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item change-status" href="{{route('announcement.view',$value->announcements_id)}}">View</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="javascript:;" class="dropdown-item change-status status_dd_{{$value->announcements_id}}" data-id="{{$value->announcements_id}}" data-action="{{ route('announcement.change_status') }}" inverse-status="{{ ($value->is_active=='n' ? 'y' : 'n') }}">{{ ($value->is_active=='n' ? "Active" : "Inactive") }}</a>
+                      </div> 
+                    </div>
 
 
-              </td>
-              
-            </tr>
-            @endforeach
-          </tbody>
+                  </td>
+                  
+                </tr>
+                @endforeach
+              </tbody>
 
 
-        </table>
-
-
-      </div>
+            </table>
+        </div>
+      @else
+          {{-- <div>No announcements found.</div> --}}
+          <div class="card-body text-center">
+            <img src="{{ url('/images/default/announcement_icon.png') }}" alt="Announcement icon" class="img-fluid w-45 mt-4">
+            <h5 class="card-title">Ready to share an announcement?</h5>
+            <p class="card-text">Inform the organization about anything. Click on the button below to create your first announcement.</p>
+            <a href="{{url('/announcement/create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{url('/announcement/create')}}" data-title="New Announcement">
+              <i class="ti ti-plus me-1"></i>Announcement
+            </a>
+          </div>
+      @endif
     </div>
     @endif
   </div>
@@ -289,7 +299,9 @@ use Carbon\Carbon;
       @else
         <div class="card mt-2 text-center"> 
           <div class="card-body">
-            <h5 class="card-title"><i class="ti-lg ti ti-mood-suprised text-warning"></i></h5>
+            <h5 class="card-title">
+              <img src="{{ url('/images/logo/Rectangle.png') }}" />
+            </h5>
             <p class="card-text">Whoa! It seems that all the teachers are free today</p>
             @if(permissionCheck(['routine.create','All Permission']))
             <a href="{{route('routine.create')}}" class="btn btn-primary btn-sm waves-effect waves-light"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Add')}} {{ __('adminstaticword.Routine')}}</a>

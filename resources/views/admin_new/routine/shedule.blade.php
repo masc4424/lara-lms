@@ -1,5 +1,10 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.Schedule'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Routine Management</a>
+</li>
+@endsection
+@section('title','Routine Schedule')
 @section('body')
 
 @if(Session::has('success'))

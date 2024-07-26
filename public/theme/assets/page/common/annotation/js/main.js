@@ -71,7 +71,7 @@ function delte_obj()
     anotationObj.deleteSelectedObject();
 }
 
-function eraser()
+function anotation_eraser()
 {
     $("#pdf-container").removeClass('markercur');
     $("#pdf-container").removeClass('pencilcur');
@@ -80,7 +80,7 @@ function eraser()
     anotationObj.enableEraser();
 }
 
-function clearall()
+function annotation_clearall()
 {
     anotationObj.clearPages();
 }
@@ -142,7 +142,7 @@ $('html').keyup(function(e){
     }
 });
 
-function undo()
+function annotation_undo()
 {
     anotationObj.EnableUndo();
 }

@@ -501,6 +501,10 @@ if (document.getElementById('layout-menu')) {
     return $(element).val().length > 0;  
   }, "This field is required");
 
+  $.validator.addMethod('youtubeUrl', function(value, element) {
+    return this.optional(element) || /^(https?:\/\/)?(www\.)?(youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})$/.test(value);
+  }, 'Please enter a valid YouTube URL.');
+
   $(document).on('change', 'select#academic_group_id', function() {
     $("#exporttemplate").addClass('disablehref');
     var levelSelector = $('select#academic_struct_id');
@@ -596,9 +600,11 @@ if (document.getElementById('layout-menu')) {
   })
 
   $(document).on('change', 'select.filter_data', function() {
+    var data = {};
     var nextElement = $('select#'+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),
         ajaxUrl = $(this).data('next-url');
+        data[$(this).attr('id')] = $(this).val();
     if(nextElement.length>0 && $(this).val()) 
     {
       $.ajax({
@@ -607,7 +613,7 @@ if (document.getElementById('layout-menu')) {
         },
         url: ajaxUrl,
         dataType: "json",
-        data: {id: $(this).val()},
+        data: data,
         success:function(data){
           var html = "<option value=''>Select</option>";
           $.each(data, function(id, value) {
@@ -625,6 +631,7 @@ if (document.getElementById('layout-menu')) {
     else
     {
       nextElement.empty();
+      nextElement.val('').change();
     }
   })
 

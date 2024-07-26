@@ -1,4 +1,9 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Account Management</a>
+</li>
+@endsection
 @section('title', __('adminstaticword.Department'))
 @section('body')
 
@@ -109,6 +114,7 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Department') }} {{ __('adminstaticword.Name') }}</th>
+          <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

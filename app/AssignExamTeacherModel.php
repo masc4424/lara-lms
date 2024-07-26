@@ -22,7 +22,7 @@ class AssignExamTeacherModel extends Model
     	$sql = AssignExamTeacherModel::join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_teacher.examination_id')
     	->join('users as u','u.id','adm_tran_assign_exam_teacher.teacher_id')
 
-        ->join('roles', 'roles.id','adm_tran_assign_exam_teacher.role_id')
+        ->leftjoin('roles', 'roles.id','adm_tran_assign_exam_teacher.role_id')
 
     	->leftJoin('adm_tran_assign_exam_teacher_student as aets','aets.assign_exam_teacher__id','adm_tran_assign_exam_teacher.assign_exam_teacher_id')
     	->where('e.examination_id',$examination_id);

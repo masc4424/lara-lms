@@ -1,6 +1,15 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', $route_list)
-@section('parent_title', $parent_title)
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Post-Examination</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('result_template')}}>Result Templates</a>
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 
@@ -68,7 +77,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           Save
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
       </div>
     </form>
   </div>

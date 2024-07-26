@@ -290,3 +290,8 @@ div.dataTables_wrapper div.dataTables_filter input {
 .image-wrapper img{
   max-height: 123px;
 }
+
+input[disabled], textarea[disabled], select[disabled], button[disabled] {
+  cursor: not-allowed !important;
+  pointer-events: auto !important;
+}

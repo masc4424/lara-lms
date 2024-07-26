@@ -1,5 +1,10 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.Settings'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Setup</a>
+</li>
+@endsection
+@section('title','Settings Variable')
 @section('body')
 
 @if(Session::has('success'))
@@ -19,6 +24,22 @@
   </div>
 </div>
 @php Session::forget('success'); @endphp
+@endif
+
+@if(Session::has('error'))
+<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-danger me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">Error</h5>    
+    <p class="mb-0 text-black-50">
+      {{Session::get('error')}}
+    </p>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('error'); @endphp
 @endif
 
 <div class="row">
@@ -86,7 +107,7 @@
                 <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
                   @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
                 </button>
-                <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+                <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
               </div>
 
             </form>   

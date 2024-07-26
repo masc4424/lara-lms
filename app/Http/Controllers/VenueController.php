@@ -34,6 +34,8 @@ use App\City;
 use App\Country;
 
 use App\Models\VenueModel;
+use App\CameraModel;
+use App\RfidModel;
 
 class VenueController extends Controller
 {
@@ -53,6 +55,14 @@ class VenueController extends Controller
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">
                         <a href="'.route('venue.edit_venue',$row['venue_id']).'" class="dropdown-item change-status" data-action=>'."Edit Venue".'</a>
+
+
+
+                        <div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row['venue_id'].'" data-title="'.$row->name.'" action="'.route("venue.delete",$row['venue_id']).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
                       </div>
                     </div>';
             }
@@ -74,6 +84,32 @@ class VenueController extends Controller
     }
   }
 
+  /**
+   * Delete
+   * @param Request
+   * @return JSON [success]
+   */
+  public function delete(Request $request, $venue_id)
+  {
+    // if(!permissionCheck(['venue_delete','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+          $data = VenueModel::findOrFail($venue_id);
+          $old_data = $data;
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Venue')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
+
   public function add_venue(Request $request)
   {
     if(!permissionCheck(['venue_create', 'All Permission'])){
@@ -87,6 +123,8 @@ class VenueController extends Controller
           'phone' => 'required|regex:/^[0-9]{10}$/',
           'email' => 'required|email',
           'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
+          'camera_id' => 'nullable',
+          'rfid_id' => 'nullable',
         ];
         $validator = Validator::make($request->all(),$data, [
           'pin.required' => 'The pin code is required.',
@@ -129,6 +167,10 @@ class VenueController extends Controller
             $data->pincode = $request['pin'];
             $data->address_1 = $request['address'];
             $data->is_active = $request['is_active'];
+
+            $data->camera_id = $request['camera_id'];
+            $data->rfid_id = $request['rfid_id'];
+
             $data->created_by = Auth::User()->id;
             $data->save();
 
@@ -163,6 +205,8 @@ class VenueController extends Controller
       }
       else
       {
+          $this->data['camera_data'] = CameraModel::where('client_id',Auth::User()->client_id)->get();
+          $this->data['rfid_data'] = RfidModel::where('client_id',Auth::User()->client_id)->get();
           $this->data['cities'] = City::all();
           $this->data['states'] = State::all();
           $this->data['countries'] = Country::all();
@@ -234,6 +278,9 @@ class VenueController extends Controller
           $insertData['is_active'] = $request->is_active;
           $insertData['updated_by'] = Auth::User()->id;
 
+          $insertData['camera_id'] = $request->camera_id;
+          $insertData['rfid_id'] = $request->rfid_id;
+
           /*$insertData['c11'] = $request->c11;
           $insertData['c12'] = $request->c12;
           $insertData['c13'] = $request->c13;
@@ -294,6 +341,9 @@ class VenueController extends Controller
         ->select('*')
         ->where('ven.venue_id',$id)
         ->first();
+
+        $this->data['camera_data'] = CameraModel::where('client_id',Auth::User()->client_id)->get();
+        $this->data['rfid_data'] = RfidModel::where('client_id',Auth::User()->client_id)->get();
 
         $this->data['cities'] = City::all();
         $this->data['states'] = State::all();

@@ -148,6 +148,7 @@ class ExaminationContoller extends Controller
           ) AS t_s_status
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id
+      WHERE adm_tran_examination.exam_type = 'e'
       GROUP BY
           adm_tran_examination.examination_id;
 
@@ -442,7 +443,7 @@ class ExaminationContoller extends Controller
           }
           else
           {
-            $btn = '<span class="badge  bg-label-danger">No submit</span>';
+            $btn = '<span class="badge  bg-label-danger">Not submitted</span>';
 
           }
 

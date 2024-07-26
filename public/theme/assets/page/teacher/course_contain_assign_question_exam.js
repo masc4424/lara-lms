@@ -31,7 +31,7 @@ $(function () {
           },
           checkboxes: {
             selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
+            selectAllRender: '<input type="checkbox" class="all-checkboxes form-check-input">'
           }
         },
         
@@ -72,7 +72,7 @@ $(function () {
           },
           checkboxes: {
             selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
+            selectAllRender: '<input type="checkbox" class="all-checkboxes form-check-input">'
           }
         },
 
@@ -340,8 +340,20 @@ $(function () {
     }
   }
 
+  //AllCheckboxCheck
+  $(document).on('change','.all-checkboxes', function() {
+    updateSaveButtonStatus();
+  })
+
   // Event listener for checkbox changes
   $(document).on('change', '.dt-checkboxes', function() {
+    updateSaveButtonStatus();
+  });
+
+  // Event listener for select-all checkbox
+  $(document).on('change', '.select-all-checkbox', function () {
+    var isChecked = $(this).is(':checked');
+    $('.dt-checkboxes').prop('checked', isChecked);
     updateSaveButtonStatus();
   });
 

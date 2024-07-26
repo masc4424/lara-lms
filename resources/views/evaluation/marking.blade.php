@@ -87,8 +87,8 @@
             <input type="hidden" id="assignExamStudentId" name="assignExamStudentId" value="{{$assignExamStudentId}}"/>
             <div class="annotation-header bg-label-success px-2 py-2 d-flex">
               <button class="btn btn-icon btn-label-dark waves-effect me-1" id="savepdf" onclick="saveme()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Save Document"><i class="fa-solid fa-floppy-disk"></i></button>
-              <button class="btn btn-icon btn-label-dark waves-effect me-1" id="undo" onclick="undo()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
-              <button class="btn btn-icon btn-label-dark waves-effect me-1" id="clearall" onclick="clearall()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Clear all"><i class="fa-solid fa-broom"></i></button>
+              <button class="btn btn-icon btn-label-dark waves-effect me-1" id="undo" onclick="annotation_undo()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+              <button class="btn btn-icon btn-label-dark waves-effect me-1" id="clearall" onclick="annotation_clearall()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Clear all"><i class="fa-solid fa-broom"></i></button>
               <select class="tool me-1" name="brushsize" id="brushsize"  onchange="changeFontSize(this.value)">
                 <option value="1">Font Size</option>
                 <option value="11">11</option>
@@ -142,7 +142,7 @@
                 <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="pencil" onclick="setDrawMode()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Pencil"><i class="fa fa-pencil-alt"></i></button>
                 <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="txtbox" onclick="add_text_box_control()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Text"><i class="fa-solid fa-font"></i></button>
                 <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="marker" onclick="setmarker()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Brush"><i class="fa-solid fa-highlighter"></i></button>
-                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="eraser" onclick="eraser()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Eraser"><i class="fas fa-eraser"></i></button>
+                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="eraser" onclick="anotation_eraser()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Eraser"><i class="fas fa-eraser"></i></button>
                 <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="delete" onclick="delte_obj()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Remove Shape"><i class="fa-regular fa-trash-can"></i></button>
               </div>
               <div class="mainContener">
@@ -209,11 +209,7 @@
         <div class="accordion accordian-marking mt-2" id="accordionExample">
           @php $bc = 0; $qc = 0; @endphp
           @foreach($question_groups as $key => $value)
-
-    
-
-@if(isset($value->questions))
-
+          @if(isset($value->questions))
           <div class="card accordion-item border-bottom @if($key==0) active @endif">
             <h2 class="accordion-header" id="headingOne">
               <button type="button" class="accordion-button @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="true" aria-controls="accordion{{$value->examination_configuration_details_id}}">

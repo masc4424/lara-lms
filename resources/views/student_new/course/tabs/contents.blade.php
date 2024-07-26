@@ -33,10 +33,6 @@
         <!-- <i class="ti ti-search ti-md me-2"></i> -->
         <input type="search" id="html5-search-input" class="form-control search-content" placeholder="{{ __('adminstaticword.Searchbycontent') }}" aria-label="Search..." aria-describedby="basic-addon-search31">
       </div>
-      <!-- <div class="input-group input-group-merge">
-        <span class="input-group-text" id="basic-addon-search31"><i class="ti ti-search"></i></span>
-        <input type="text" class="form-control" placeholder="Search by {{strtolower($template_names)}} or content" aria-label="Search..." aria-describedby="basic-addon-search31">
-      </div> -->
       @endif
       @endforeach
     </div>
@@ -45,7 +41,12 @@
 
 @foreach($templates as $key => $template)
 @if($template->parent_course_template_id == 0)
-<div class="accordion mt-3" id="courseStructure0" data-course-id="{{$row->id}}" data-template-id="0" data-struct-id="0">
-</div>
+<!-- <div class="accordion mt-3" id="courseStructure0" data-course-id="{{$row->id}}" data-template-id="0" data-struct-id="0">
+</div> -->
 @endif
 @endforeach
+
+<input type="hidden" id="courseId" value="{{$row->id}}">
+<div id="structure_hierarchy">
+{!! $structure_hierarchy !!}
+</div>

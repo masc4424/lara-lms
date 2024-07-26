@@ -1,6 +1,17 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('venue.index'))
-@section('parent_title', __('adminstaticword.Venue'))
+{{-- @section('parent_url', route('venue.index'))
+@section('parent_title', __('adminstaticword.Venue')) --}}
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Pre-Examination</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('venue.index')}}>{{__('adminstaticword.Venue')}}</a>
+</li>
+@endsection
 @section('title', $title)
 @section('stylesheets')
 <style>
@@ -158,6 +169,37 @@
               </div>
             </div>
 
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Camera</label>
+                <select id="camera_id" name="camera_id" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }} Camera">
+                  <option value="">{{ __('adminstaticword.Select') }} Camera</option>
+
+                  @foreach ($camera_data as $val)
+                  <option value="{{ $val->camera_id }}" {{(isset($row) && ($row->camera_id==$val->camera_id)) ? 'selected="selected"' : ''}}>{{ $val->name }}</option>
+                  @endforeach
+
+
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">RFID</label>
+                <select id="rfid_id" name="rfid_id" class="form-select select2 " data-placeholder="{{ __('adminstaticword.Select') }} RFID">
+                  <option value="">{{ __('adminstaticword.Select') }} RFID</option>
+
+
+                  @foreach ($rfid_data as $rf_val)
+                    <option value="{{ $rf_val->rfid_id }}" {{(isset($row) && ($row->rfid_id==$rf_val->rfid_id)) ? 'selected="selected"' : ''}}>{{ $rf_val->name }}</option>
+                  @endforeach
+
+                </select>
+              </div>
+            </div>
+
             <hr class="mt-0" />
             <div class="col-md-6">
               <div class="form-group mb-3">
@@ -247,7 +289,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.cancel') }}</a>
+        <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>

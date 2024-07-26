@@ -279,7 +279,7 @@ $client_info = App\ClientModel::getPerInfo();
                     </ul>
                   </li>
                   <li>
-                    <a class="dropdown-item disabled" href="{{route('chat')}}">
+                    <a class="dropdown-item disabled" href="">
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>
@@ -340,7 +340,7 @@ $client_info = App\ClientModel::getPerInfo();
                     </div>
                     <div class="modal-footer justify-content-center">
                       <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
-                      <button type="button" class="btn btn-label-secondary waves-effect" data-bs-dismiss="modal">
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
                         {{ __('adminstaticword.cancel') }}
                       </button>
                     </div>

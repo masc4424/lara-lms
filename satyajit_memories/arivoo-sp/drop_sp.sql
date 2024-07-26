@@ -1,0 +1,56 @@
+DROP PROCEDURE AdmitNoGererate	;
+
+DROP PROCEDURE assignStudentQuizAssignment	;
+
+DROP PROCEDURE AutoApplicationScheduleExam	;
+
+DROP PROCEDURE AutoPaperChakerAllocation	;
+
+DROP PROCEDURE AutoStudentCourseAssign	;
+
+DROP PROCEDURE bulkUploadFromValidation	;
+
+DROP PROCEDURE bullkUploadDataInTable	;
+
+DROP PROCEDURE Child_to_parent_account_structure_by_id	;
+
+DROP PROCEDURE Child_to_parent_course_structure	;
+
+DROP PROCEDURE course_contain_import_export	;
+
+DROP PROCEDURE cour_exam_examascontain	;
+
+DROP PROCEDURE createExamSheduleDetails	;
+
+DROP PROCEDURE FoilNoGenerate	;
+
+DROP PROCEDURE off_line_saffal_question	;
+
+DROP PROCEDURE OtherTypeMarksToTab2	;
+
+DROP PROCEDURE parent_to_child_account_structure	;
+
+DROP PROCEDURE parent_to_child_account_structure_by_id	;
+
+DROP PROCEDURE parent_to_child_course_structure	;
+
+DROP PROCEDURE preExamAutomationTask	;
+
+DROP PROCEDURE proctoring_feedback	;
+
+DROP PROCEDURE proctoring_response_opt	;
+
+DROP PROCEDURE schedulTotalMarksCal	;
+
+DROP PROCEDURE sheduleStudentIntrigration	;
+
+DROP PROCEDURE sp_DefaultDataSetClient	;
+
+DROP PROCEDURE sp_getAllexamResultByStudentID	;
+
+DROP PROCEDURE sp_venu_selection	;
+
+DROP PROCEDURE termCreateActiveCourse	;
+
+DROP PROCEDURE test_student_course_performance	;
+

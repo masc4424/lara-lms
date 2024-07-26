@@ -40,12 +40,14 @@
       <h5 class="card-header">Poll Settings</h5>
     </div>
   </div>
+  @if($ccid)
   <div class="col-2">
-    <a class="btn btn-outline-primary badge bg-label-primary float-end" href="#">
+    <a class="btn btn-outline-primary badge bg-label-primary float-end" href="{{route('teacher.course.view_content',[$cid,$ccid])}}">
       <i class="ti ti-sunglasses me-1"></i>
       Preview
     </a>
   </div>
+  @endif
 </div>
 
 <div class="col-md-12">
@@ -55,7 +57,7 @@
     <div class="card-header pt-1">
       <ul class="nav nav-tabs card-header-tabs" role="tablist">
         <li class="nav-item" role="presentation">          
-          <a href="{{route('teacher.poll.update',[$pid,$cid,$lid])}}" class="nav-link" role="tab">
+          <a href="{{route('teacher.poll.update',[$pid,$cid,$sid,$ccid])}}" class="nav-link" role="tab">
           Update Poll
           </a>
         </li>
@@ -101,7 +103,8 @@
       <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
         Save
       </button>
-      <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+      {{-- <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button> --}}
+      <a href="{{ route('teacher.course.content', ['id' => $cid]) }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
     </div>
 </form>
 

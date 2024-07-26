@@ -173,19 +173,26 @@ $( document ).ready(function() {
       // btnDeleteEvent.classList.remove('d-none');
       eventTitleHtml.innerHTML = eventToUpdate.title;
       var routineCategory = eventToUpdate.extendedProps.routine_categories=='exam' ? 'Exam' : 'Class';
-      eventType.innerHTML = eventToUpdate.extendedProps.routine_type=='on' ? '<small class="badge bg-label-success">Online '+routineCategory+'</small>' : '<small class="badge bg-label-secondary">Offline '+routineCategory+'</small>';
+      eventType.innerHTML = eventToUpdate.extendedProps.routine_type=='on' ? '<small class="badge bg-label-warning">Online '+routineCategory+'</small>' : '<small class="badge bg-label-primary">Offline '+routineCategory+'</small>';
       btnJoin.innerHTML = '';
       let startDiff = moment().diff(eventToUpdate.start, 'minutes');
       let endDiff = moment().diff(eventToUpdate.end, 'minutes');
-      if(eventToUpdate.extendedProps.routine_type=='on' && startDiff>=0 && endDiff<=0) {
-        if(eventToUpdate.extendedProps.routine_categories=='exam') {
-          var joinLink = APP_URL+"/pre-processing-exam/join-online-exam/"+eventToUpdate.id;
-        } else {
-          var joinLink = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
-        } 
-        btnJoin.innerHTML = '<a href="'+joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" target="_blank">Join</a>';
+      if(eventToUpdate.extendedProps.routine_type=='on') {
+        if(startDiff>=0 && endDiff<=0) {
+          btnJoin.innerHTML = '<a href="'+eventToUpdate.extendedProps.joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" target="_blank">Join</a>';
+        } else if(endDiff>0 && routineCategory=='Class') {
+          if(eventToUpdate.extendedProps.is_conducted=='n') {
+            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
+          } else {
+            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-view-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'">View Recording</button>';
+          }
+        }
       }
-      eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' '+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')
+      if(moment(eventToUpdate.start).format('DD MMMM YYYY') == moment(eventToUpdate.end).format('DD MMMM YYYY')) {
+        eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
+      } else {
+        eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' - '+moment(eventToUpdate.end).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
+      }
       eventCenter.innerHTML = '';
       if(eventToUpdate.extendedProps.location) {
         eventCenter.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-map-pin me-1"></i> '+eventToUpdate.extendedProps.location+'</h6>';
@@ -331,6 +338,11 @@ $( document ).ready(function() {
         start: 'sidebarToggle, prev,next, title',
         end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
       },
+      eventTimeFormat: { // For event rendering
+        hour: 'numeric',
+        minute: '2-digit',
+        meridiem: 'short'
+      },
       direction: direction,
       initialDate: new Date(),
       navLinks: true, // can click day/week names to navigate views
@@ -340,12 +352,12 @@ $( document ).ready(function() {
         return ['fc-event-' + colorName];
       },
       dateClick: function (info) {
-        let date = moment(info.date).format('YYYY-MM-DD');
-        let createURL = APP_URL+'/routine/create?start-date='+date;
-        if (createURL) {
-          info.jsEvent.preventDefault();
-          window.open(createURL, '_blank');
-        }
+        // let date = moment(info.date).format('YYYY-MM-DD');
+        // let createURL = APP_URL+'/routine/create?start-date='+date;
+        // if (createURL) {
+        //   info.jsEvent.preventDefault();
+        //   window.open(createURL, '_blank');
+        // }
         // resetValues();
         // bsAddEventSidebar.show();
 
@@ -369,6 +381,18 @@ $( document ).ready(function() {
       viewDidMount: function () {
         modifyToggler();
       },
+      dayCellDidMount: function(info) {
+        if(holidays.find(item => item.hdate === info.el.getAttribute('data-date')))
+        {
+          var item = holidays.find(item => item.hdate === info.el.getAttribute('data-date'));
+          info.el.style.backgroundColor = '#FFDDDD';
+          info.el.style.cursor = 'not-allowed';
+          var hname = document.createElement('div');
+            hname.classList.add('fc-event-holiday', 'text-center');
+            hname.textContent = item.hname;
+            info.el.querySelector('.fc-daygrid-day-events').appendChild(hname);
+        }
+      },
       eventDidMount: function (info) {
         var eventElement = info.el;
         while(eventElement.childNodes.length>0)
@@ -385,7 +409,7 @@ $( document ).ready(function() {
           }
           eventElement = eventElement.childNodes[0];
         }
-      }
+      },
     });
 
     // Render calendar
@@ -587,13 +611,13 @@ $( document ).ready(function() {
     // ------------------------------------------------
     function resetValues() {
       // eventEndDate.value = '';
-      eventUrl.value = '';
-      eventStartDate.value = '';
-      eventTitle.value = '';
-      eventLocation.value = '';
-      allDaySwitch.checked = false;
-      eventGuests.val('').trigger('change');
-      eventDescription.value = '';
+      // eventUrl.value = '';
+      // eventStartDate.value = '';
+      // eventTitle.value = '';
+      // eventLocation.value = '';
+      // allDaySwitch.checked = false;
+      // eventGuests.val('').trigger('change');
+      // eventDescription.value = '';
     }
 
     // When modal hides reset input values
@@ -650,8 +674,14 @@ $( document ).ready(function() {
       calendar.refetchEvents();
     })
 
-
   })();
+
+  // View Recording
+  // ------------------------------------------------
+  $(document).on('click','.btn-view-recording-event', function() {
+    console.log($(this).data('id'));
+    toastr.error("Sorry! Recorded video does not exists");
+  })
 
   $(function () {
     loadSelect2()

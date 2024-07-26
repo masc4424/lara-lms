@@ -15,7 +15,7 @@ $client_info = App\ClientModel::getPerInfo();
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
-    <title>@yield('title') | {{ $project_title }}</title>
+      <title>@if(View::hasSection('title')) @yield('title') @elseif(View::hasSection('d_title')) @yield('d_title') @endif | {{ $project_title }}</title>
     <meta name="description" content="{{ $met->meta_data_desc }}">
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 
@@ -486,6 +486,12 @@ $client_info = App\ClientModel::getPerInfo();
                       </a>
                     </li>
                     <li>
+                        <a class="dropdown-item" href="{{route('student.faq.list')}}">
+                          <i class="ti ti-help me-2"></i>
+                          <span class="align-middle">Support & FAQs</span>
+                        </a>
+                      </li>
+                    <li>
                       <div class="dropdown-divider"></div>
                     </li>
                     <li>
@@ -559,7 +565,7 @@ $client_info = App\ClientModel::getPerInfo();
                     </div>
                     <div class="modal-footer justify-content-center">
                       <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
-                      <button type="button" class="btn btn-label-secondary waves-effect" data-bs-dismiss="modal">
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
                         {{ __('adminstaticword.cancel') }}
                       </button>
                     </div>

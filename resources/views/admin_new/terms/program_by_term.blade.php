@@ -1,5 +1,10 @@
 @extends(view_admin.'/layouts.master')
-@section('title', __('adminstaticword.university_program'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Curriculum</a>
+</li>
+@endsection
+@section('title','Course Enrolment')
 @section('body')
 
 @if(Session::has('success'))
@@ -79,7 +84,7 @@
     </div>
   </div>
 </div>
-<div class="card pr-g-list">
+<div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('terms.program_by_term',$term_id)}}" data-page="{{__('adminstaticword.university_program')}}">
     <table class="datatables-ajax table">
       <thead>

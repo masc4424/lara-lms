@@ -1,17 +1,18 @@
 'use strict';
 var globalCourseId, globalTemplateId, globalStructId;
 $(function () {
+  initProgressChart();
   if($('#courseStructure0').length>0)
   {
-    globalCourseId = $('#courseStructure0').data('course-id');
-    var templateId = $('#courseStructure0').data('template-id');
-    var structId = $('#courseStructure0').data('struct-id');
-    initDataList(globalCourseId, templateId, structId).then(
-      function(resHtml) {
-        $('#courseStructure'+structId).html(resHtml);
-        initProgressChart();
-      }
-    );
+    // globalCourseId = $('#courseStructure0').data('course-id');
+    // var templateId = $('#courseStructure0').data('template-id');
+    // var structId = $('#courseStructure0').data('struct-id');
+    // initDataList(globalCourseId, templateId, structId).then(
+    //   function(resHtml) {
+    //     $('#courseStructure'+structId).html(resHtml);
+    //     initProgressChart();
+    //   }
+    // );
   }
   
 
@@ -265,7 +266,7 @@ $(document).on('click', '.form-open', function() {
   });   
 })
 
-$(document).on('click', '.radio-course-structure', function() {
+$(document).on('click', '.radio-course-structure5', function() {
   var thisObj = $(this);
   var courseId = $(this).data('course-id');
   var templateId = $(this).data('template-id');

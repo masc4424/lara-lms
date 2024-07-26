@@ -32,6 +32,7 @@ use App\PermissionsModel;
 use App\ModuleModel;
 use Carbon\Carbon;
 use App\RoleModel;
+use App\AcademicGroupModel;
 use DataTables;
 
 
@@ -259,133 +260,139 @@ class ClientController extends Controller
       }
   }
 
-
   public function create(Request $request)
   {
-
-
-
-    if($request->isMethod('post')) {
-
-
-      $rules = [
-        'name' => 'required|max:30',
-        'active_from' => 'required',    
-        'active_to' => 'required',  
-        // 'primary_color' => 'max:25',
-        // 'secondary_color' => 'max:25'   
-      ];
-
-      if($request->file('logomark')){
-        $rules = [
-          'logomark' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-        ];
-      }
-
-      if($request->file('logo_2')){
-        $rules = [
-          'logo_2' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-        ];
-      }
-
-      if($request->file('full_logo')){
-        $rules = [
-          'full_logo' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-        ];
-      }
-
-      if($request->file('fav_icon')){
-        $rules = [
-          'fav_icon' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-        ];
-      }
-
-      $validator = Validator::make($request->all(), $rules);
-      if ($validator->fails()) {
-        if($request->ajax())
-        {
-          return response()->json([
-            'error' => $validator->errors()->all()
-          ]);
-        }
-        else
-        {
-          return redirect()->back()->withErrors($validator)->withInput();
-        }
-      }
-      DB::beginTransaction();
+      if ($request->isMethod('post')) {
+          $rules = [
+              'name' => 'required|max:30',
+              'active_from' => 'required',
+              'active_to' => 'required',
+              // 'primary_color' => 'max:25',
+              // 'secondary_color' => 'max:25'   
+          ];
+ 
+          // Define image validation rules
+          $imageRules = [
+              'image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
+          ];
+ 
+          // Check each file upload and merge validation rules
+          if ($request->file('logomark')) {
+              $rules = array_merge($rules, ['logomark' => $imageRules['image']]);
+          }
+ 
+          if ($request->file('logo_2')) {
+              $rules = array_merge($rules, ['logo_2' => $imageRules['image']]);
+          }
+ 
+          if ($request->file('full_logo')) {
+              $rules = array_merge($rules, ['full_logo' => $imageRules['image']]);
+          }
+ 
+          if ($request->file('fav_icon')) {
+              $rules = array_merge($rules, ['fav_icon' => $imageRules['image']]);
+          }
+ 
+          $validator = Validator::make($request->all(), $rules);
+ 
+          if ($validator->fails()) {
+              if ($request->ajax()) {
+                  return response()->json([
+                      'error' => $validator->errors()->all()
+                  ]);
+              } else {
+                  return redirect()->back()->withErrors($validator)->withInput();
+              }
+          }
+ 
+          DB::beginTransaction();
       try {
-
+ 
         // dd($request->input());
-
+ 
         if(!File::exists(AWS_PATH.'/client_logo/')){
           File::makeDirectory(AWS_PATH.'/client_logo/', 0777, true, true);
         }
-
+ 
         $getCode = $this->getCode(Auth::User()->client_id);
 
-        $filename1 = $filename2 = $filename3 = $filename4 = '';
-        if($request->file('logomark')){
-            $file = $request->file('logomark');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename1 = time().'l1'.rand(1,99).'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/client_logo/';
-            // Upload file
-            $file->move($location,$filename1);
-        }
+        // Default file path
+        $defaultFile = public_path('images/logo/Frame_15.png');
 
-        if($request->file('logo_2')){
-          $file = $request->file('logo_2');
-          // File extension
-          $extension = $file->getClientOriginalExtension();
-          // File Name
-          $filename2 = time().'l2'.rand(1,99).'.'.$extension;
-          // File upload location
-          $location = AWS_PATH.'/client_logo/';
-          // Upload file
-          $file->move($location,$filename2);
-        }
+        // Process logomark
+        $filename1 = $request->file('logomark') ? $this->processFile($request->file('logomark'), 'l1') : $this->copyDefaultFile($defaultFile, 'l1');
 
-        if($request->file('full_logo')){
-          $file = $request->file('full_logo');
-          // File extension
-          $extension = $file->getClientOriginalExtension();
-          // File Name
-          $filename3 = time().'l3'.rand(1,99).'.'.$extension;
-          // File upload location
-          $location = AWS_PATH.'/client_logo/';
-          // Upload file
-          $file->move($location,$filename3);
-        }
+        // Process logo_2
+        $filename2 = $request->file('logo_2') ? $this->processFile($request->file('logo_2'), 'l2') : $this->copyDefaultFile($defaultFile, 'l2');
 
-        if($request->file('fav_icon')){
-          $file = $request->file('fav_icon');
-          // File extension
-          $extension = $file->getClientOriginalExtension();
-          // File Name
-          $filename4 = time().'l4'.rand(1,99).'.'.$extension;
-          // File upload location
-          $location = AWS_PATH.'/client_logo/';
-          // Upload file
-          $file->move($location,$filename4);
-        }
+        // Process full_logo
+        $filename3 = $request->file('full_logo') ? $this->processFile($request->file('full_logo'), 'l3') : $this->copyDefaultFile($defaultFile, 'l3');
 
+        // Process fav_icon
+        $filename4 = $request->file('fav_icon') ? $this->processFile($request->file('fav_icon'), 'l4') : $this->copyDefaultFile($defaultFile, 'l4');
+ 
+        // $filename1 = $filename2 = $filename3 = $filename4 = '';
+        // if($request->file('logomark')){
+        //     $file = $request->file('logomark');
+        //     // File extension
+        //     $extension = $file->getClientOriginalExtension();
+        //     // File Name
+        //     $filename1 = time().'l1'.rand(1,99).'.'.$extension;
+        //     // File upload location
+        //     $location = AWS_PATH.'/client_logo/';
+        //     // Upload file
+        //     $file->move($location,$filename1);
+        // }
+ 
+        // if($request->file('logo_2')){
+        //   $file = $request->file('logo_2');
+        //   // File extension
+        //   $extension = $file->getClientOriginalExtension();
+        //   // File Name
+        //   $filename2 = time().'l2'.rand(1,99).'.'.$extension;
+        //   // File upload location
+        //   $location = AWS_PATH.'/client_logo/';
+        //   // Upload file
+        //   $file->move($location,$filename2);
+        // }
+ 
+        // if($request->file('full_logo')){
+        //   $file = $request->file('full_logo');
+        //   // File extension
+        //   $extension = $file->getClientOriginalExtension();
+        //   // File Name
+        //   $filename3 = time().'l3'.rand(1,99).'.'.$extension;
+        //   // File upload location
+        //   $location = AWS_PATH.'/client_logo/';
+        //   // Upload file
+        //   $file->move($location,$filename3);
+        // }
+ 
+        // if($request->file('fav_icon')){
+        //   $file = $request->file('fav_icon');
+        //   // File extension
+        //   $extension = $file->getClientOriginalExtension();
+        //   // File Name
+        //   $filename4 = time().'l4'.rand(1,99).'.'.$extension;
+        //   // File upload location
+        //   $location = AWS_PATH.'/client_logo/';
+        //   // Upload file
+        //   $file->move($location,$filename4);
+        // }
+ 
         $saveData = [
           'parent_client_id'=>Auth::User()->client_id,
           'code'=>$getCode,
           'name'=>$request->input('name'),
-
+ 
           'is_active'=>$request->input('status') == 1 ? 'y' : 'n',
-
+ 
           'active_from'=>$request->active_from ? Carbon::createFromFormat('d-m-Y H:i',$request->active_from)->format('Y-m-d H:i:0') : null,
-
+ 
           'active_to'=>$request->active_to ? Carbon::createFromFormat('d-m-Y H:i',$request->active_to)->format('Y-m-d H:i:0') : null,
-
+ 
           'details'=>$request->input('detail'),
-
+ 
           // 'primary_color'=>$request->input('primary_color'),
           // 'secondary_color'=>$request->input('secondary_color'),
           'logomark'=>$filename1,
@@ -398,10 +405,18 @@ class ClientController extends Controller
         ];
         //Insert exam configuration data and return insert id
         $insertId = ClientModel::insertGetId($saveData);
-
-             
+ 
         if($insertId)
         {
+          //Create Account Structure Group by Client ID
+          $input = [
+            'client_id'   =>  $insertId,
+            'name'        =>  $request->input('name'),
+            'description' =>  $request->input('name'),
+            'created_by'  =>  Auth::User()->id,
+          ];
+          AcademicGroupModel::insertGetId($input);
+ 
           DB::commit();
           if($request->ajax())
           {
@@ -429,77 +444,93 @@ class ClientController extends Controller
           return redirect(Route('client.created'));
         }
       }
-      catch(\Throwable  $e){ 
+      catch(\Throwable  $e){
         dd($e);
-        DB::rollback(); 
+        DB::rollback();
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('client.index'));
       }
     }
+ 
+      return view('admin_new.client.add');
+  } 
 
-   
+private function processFile($file, $prefix)
+{
+    // File extension
+    $extension = $file->getClientOriginalExtension();
+    // File Name
+    $filename = time() . $prefix . rand(1, 99) . '.' . $extension;
+    // File upload location
+    $location = AWS_PATH . '/client_logo/';
+    // Upload file
+    $file->move($location, $filename);
 
-    return view('admin_new.client.add');//->with($this->data);
-  }
+    return $filename;
+}
 
-  public function edit(Request $request,$client_id)
+private function copyDefaultFile($defaultFile, $prefix)
+{
+    $filename = time() . $prefix . rand(1, 99) . '.png';
+    $location = AWS_PATH . '/client_logo/';
+    File::copy($defaultFile, $location . $filename);
+
+    return $filename;
+}
+
+
+  public function edit(Request $request, $client_id)
   {
-    $this->data['cities'] = Allcity::all();
-    $this->data['states'] = Allstate::all();
-    $this->data['countries'] = Allcountry::all();
+        $this->data['cities'] = Allcity::all();
+        $this->data['states'] = Allstate::all();
+        $this->data['countries'] = Allcountry::all();
 
-    $this->data['client_per_info'] = ClientModel::find($client_id);
-    $this->data['active_tab'] = 1;
+        $this->data['client_per_info'] = ClientModel::find($client_id);
+        $this->data['active_tab'] = 1;
 
-    if($request->isMethod('post')) {
+        if ($request->isMethod('post')) {
+          $rules = [
+              'name' => 'required|max:30',
+              'active_from' => 'required',
+              // 'primary_color' => 'max:25',
+              // 'secondary_color' => 'max:25'  
+          ];
 
+          // Define image validation rules
+          $imageRules = [
+              'image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
+          ];
 
+          // Check each file upload and merge validation rules
+          if ($request->file('logomark')) {
+              $rules = array_merge($rules, ['logomark' => $imageRules['image']]);
+          }
 
-      $validator = Validator::make($request->all(), [
-        'name' => 'required|max:30',
-        'active_from' => 'required',
-        // 'primary_color' => 'max:25',
-        // 'secondary_color' => 'max:25'  
-      ]);
+          if ($request->file('logo_2')) {
+              $rules = array_merge($rules, ['logo_2' => $imageRules['image']]);
+          }
 
-      if($request->file('logomark')){
-        $rules = [
-          'logomark' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-        ];
-      }
+          if ($request->file('full_logo')) {
+              $rules = array_merge($rules, ['full_logo' => $imageRules['image']]);
+          }
 
-      if($request->file('logo_2')){
-        $rules = [
-          'logo_2' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-        ];
-      }
+          if ($request->file('fav_icon')) {
+              $rules = array_merge($rules, ['fav_icon' => $imageRules['image']]);
+          }
 
-      if($request->file('full_logo')){
-        $rules = [
-          'full_logo' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-        ];
-      }
+          $validator = Validator::make($request->all(), $rules);
 
-      if($request->file('fav_icon')){
-        $rules = [
-          'fav_icon' => 'image|mimes:jpeg,jpg,png,gif|max:2000'     
-        ];
-      }
+          if ($validator->fails()) {
+              if ($request->ajax()) {
+                  return response()->json([
+                      'error' => $validator->errors()->all()
+                  ]);
+              } else {
+                  return redirect()->back()->withErrors($validator)->withInput();
+              }
+          }
 
-
-      if ($validator->fails()) {
-        if($request->ajax())
-        {
-          return response()->json([
-            'error' => $validator->errors()->all()
-          ]);
-        }
-        else
-        {
-          return redirect()->back()->withErrors($validator)->withInput();
-        }
-      }
-      DB::beginTransaction();
+                DB::beginTransaction();
       try {
 
         //dd($request->input());
@@ -608,6 +639,15 @@ class ClientController extends Controller
        
         if($insertId)
         {
+          //Create Account Structure Group by Client ID
+          $update = [
+            'client_id'   =>  $client_id,
+            'name'        =>  $request->input('name'),
+            'description' =>  $request->input('name'),  
+            'updated_by'  =>  Auth::User()->id
+          ];
+          AcademicGroupModel::where('client_id',$client_id)->update($update);
+
           DB::commit();
           if($request->ajax())
           {
@@ -642,9 +682,8 @@ class ClientController extends Controller
         return redirect(Route('client.index'));
       }
     }
-    
-    return view('admin_new.client.edit',$this->data);
 
+      return view('admin_new.client.edit', $this->data);
   }
 
   public function user(Request $request,$client_id)

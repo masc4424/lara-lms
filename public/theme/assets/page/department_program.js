@@ -20,18 +20,18 @@ $(function () {
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
-        {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
-          },
-          checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
+        // {
+        //   targets: 0,
+        //   searchable: false,
+        //   orderable: false,
+        //   render: function (data, type, full, meta) {
+        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+        //   },
+        //   checkboxes: {
+        //     selectRow: true,
+        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
+        //   }
+        // },
         {
           targets: 4,
           render: function (data, type, full, meta) {
@@ -54,9 +54,7 @@ $(function () {
         }
       ],
       order: [],
-      select: {
-        style: 'multi'
-      }
+      select: false
     };
     loadDT(dt_ajax_table, config);
   }
@@ -284,6 +282,23 @@ $(function () {
         });
       }
     });    
+  });
+});
+
+$(function () {
+  $(document).on('click', '.accordion-button', function () {
+    var target = $(this).attr('data-bs-target');
+    var button = $(this);
+    var key = button.text().split(' : ')[0]; // Get the key text without the total credit part
+
+    $(target).on('shown.bs.collapse', function () {
+      button.html(key); // Only show the key text when expanded
+    });
+
+    $(target).on('hidden.bs.collapse', function () {
+      var totalCredit = button.data('total-credit'); // Get the total credit from the data attribute
+      button.html(key + ' : ' + totalCredit); // Add the colon and total credit to the key text when collapsed
+    });
   });
 });
 

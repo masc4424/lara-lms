@@ -1,6 +1,12 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Pre-Examination</a>
+</li>
+<li class="breadcrumb-item">
   <a href="{{route('exam_schedule')}}">{{__('adminstaticword.Exam')}} {{__('adminstaticword.Schedule')}}</a>
 </li>
 @endsection
@@ -215,7 +221,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           Next <i class="ti ti-arrow-right"></i>
         </button>
-        <a href="{{route('exam_schedule')}}" class="btn btn-label-secondary me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{route('exam_schedule')}}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
       </div>
     </form>
   </div>

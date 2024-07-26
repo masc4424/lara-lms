@@ -11,7 +11,7 @@ class SectionModel extends Model
 
     protected $table = 'adm_mst_section';
     protected $primaryKey = 'section_id';
-    protected $fillable = ['name','description', 'client_id', 'is_active', 'created_by', 'updated_by','is_default']; 
+    protected $fillable = ['name','description', 'client_id', 'academic_struct_id', 'is_active', 'created_by', 'updated_by','is_default']; 
 
 
 
@@ -39,6 +39,7 @@ class SectionModel extends Model
                                       }
                                       $course_section =$course_section->groupBy('cu.section_id')
                                       ->select(['cu.section_id','s.name'])
+                                      ->orderBy('cu.section_id')
                                       ->get();
 
         return  $course_section;                             
@@ -53,8 +54,7 @@ class SectionModel extends Model
         ->where('cu.course_id',$course_id)
         ->where('cu.section_id',$section_id)
         ->groupBy('users.id')
-       
-        ->select('users.id')->selectRaw("concat(users.fname,' ',if(users.mname,users.mname,''),if(users.lname,users.lname,'')) as name")->get();
+        ->select(['users.id','users.full_name'])->selectRaw("concat(users.fname,' ',if(users.mname,users.mname,''),if(users.lname,users.lname,'')) as name")->get();
 
         return $course_users;
 

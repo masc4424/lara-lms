@@ -20,7 +20,7 @@ $(function () {
         {data: 'mobile', name: 'users.mobile', width: '10%'},
         {data: 'verified', width: '10%', searchable: false},
         {data: 'status', width: '10%', searchable: false},
-        {data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'action', width: '10%', visible:isActionVisible, orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
@@ -79,7 +79,8 @@ $(function () {
       ],
       order: [],
       select: {
-        style: 'multi'
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       }
     };
     loadDT(dt_ajax_table, config);
@@ -91,6 +92,19 @@ $(function () {
     var dt_ajax_table_role = '.datatables-ajax-a';
 
   if ($(dt_ajax_table_role).length>0) {
+    var columnsConfig = [
+      { data: 'account_name', name: 'account_name', width: '13%' },
+      { data: 'role_name', name: 'role_name', width: '5%' }
+    ];
+    if (!isStudent) {
+      columnsConfig.push({
+        data: 'action',
+        width: '10%',
+        orderable: false,
+        searchable: false,
+        className: "text-center"
+      });
+    }
     var config_role = {
       searching: false,
       paging: false,
@@ -98,11 +112,8 @@ $(function () {
       info:false,
       lengthChange:false,
       url: ajaxUrlAccountRole,
-      columns: [
-        {data: 'account_name', name: 'account_name', width: '13%'},
-        {data: 'role_name', name: 'role_name', width: '5%'},
-        {data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
-      ],
+      columns: columnsConfig,
+        
       columnDefs: [
       ],
     };
@@ -181,8 +192,8 @@ $(function () {
       if($(form).attr('id') == 'validation-form-2' && validateForm == false)
       {
         Swal.fire({
-          title: "Are you sure you want to delete your account?",
-          text: 'Once you delete your account, there is no going back. Please be certain.',
+          title: "Are you sure you want to deactivate your account?",
+          text: 'Once you deactivate your account, there is no going back. Please be certain.',
           icon: 'warning',
           showCancelButton: true,
           confirmButtonText: 'Yes',
@@ -351,7 +362,7 @@ $(function () {
     },
     messages: {
       accountActivation: {
-        required: "Please confirm you want to delete account",
+        required: "Please confirm you want to deactivate account",
       }
     },
     errorElement: 'span',

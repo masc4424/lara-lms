@@ -1306,4 +1306,6 @@ return [
     'Attendence' => 'Attendence',
     'Examination_Enrollment' => 'Exam Enrollment',
     's' => '(s)',
+    'assigned' => 'Assign',
+    'InCorrect' => 'InCorrect',
 ];

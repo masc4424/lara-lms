@@ -1,7 +1,13 @@
 
 @extends(view_admin.'/layouts.master')
-@section('parent_title', __('adminstaticword.Examinations'))
-@section('parent_url',route('question.index'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('question.index')}}>{{ __('adminstaticword.Question') . ' ' . __('adminstaticword.Bank') }}</a>
+</li>
+@endsection
 @section('title',  __('adminstaticword.Add').' '. __('adminstaticword.Question'))
 @section('body')
 @if ($errors->any())
@@ -103,7 +109,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
               <div class="form-group">
                 <div><a href="{{Route('teacher.question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click here to show all added questions </a></div>
                 <div class="clearfix"></div>
-                <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
+                <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled="disabled" @endif>{{$contain}}</textarea>
               </div>
             </div>
           </div>
@@ -119,7 +125,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
             </div>
           </div>
           <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-label-secondary btn-prev waves-effect" type="button" disabled="">
+            <button class="btn btn-label-secondary btn-prev waves-effect" type="button" disabled="disabled">
               <i class="ti ti-arrow-left me-sm-1 me-0"></i>
               <span class="align-middle d-sm-inline-block d-none">Previous</span>
             </button>
@@ -157,7 +163,12 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
               <i class="ti ti-arrow-left me-sm-1 me-0"></i>
               <span class="align-middle d-sm-inline-block d-none">Previous</span>
             </button>
-            <button class="btn btn-primary waves-effect waves-light float-end btn-next btn-submit"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save') }}</button>
+            <div>
+              <button class="btn btn-primary waves-effect waves-light float-end btn-next btn-submit" data-id="1"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save_addmore') }}</button>
+
+              <button class="btn btn-next btn-primary btn-submit float-end me-2 waves-effect waves-light" data-id="2"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save') }}</button>
+            </div>
+            
             <!-- <button class="btn btn-success btn-next btn-submit waves-effect waves-light">Submit</button> -->
           </div>
         </div>
@@ -180,7 +191,13 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
       routeCourseByProgramTerm = "{{route('ajax.program_term_course')}}",
       routeCourseStructChildOpt = "{{route('ajax.getCourseStructChildOpt')}}",
       routeDownloadTemplate = "{{route('question.export')}}?",
+      question_list_url = "{{route('question.index')}}",
       routeStoreQuestion = "{{route('question.store')}}";
 </script>
 <script src='{{asset(theme."assets/page/question_create.js?v=".time())}}'></script>
+<style>
+  input[disabled], textarea[disabled], select[disabled], button[disabled] {
+    cursor: not-allowed;
+  }
+</style>
 @endsection
