@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
-use App\Mail\WelcomeUser;
+use App\Mail\WelcomeOnboard;
 use App\Setting;
 use Hash;
 use Session;
@@ -380,7 +380,8 @@ class UserController extends Controller
         $mail_data = [
           'fname' => $insertData['fname'],
           'email' => $insertData['email'],
-          'password' => $password
+          'password' => $password,
+          'action' => 'single'
         ];
         if($request->input('role'))
         {
@@ -404,15 +405,6 @@ class UserController extends Controller
           $academic_stc_user_role->save();
           DB::select('call parent_to_child_account_structure('.$insertId.')');
           User::sendSingleOnboardEmail($mail_data);
-          $setting = Setting::first();
-          if($setting->w_email_enable == 1){
-            try{
-                Mail::to($insertData['email'])->send(new WelcomeUser($mail_data));
-            }
-            catch(\Swift_TransportException $e){
-
-            }
-          }
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
           Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
           return redirect()->route('user.index');
@@ -1676,11 +1668,10 @@ class UserController extends Controller
     $bcc_recipients = ['avikbasak5@gmail.com','avikbasak1988@gmail.com'];
     $mail_data = [
       'fname' => 'Avik',
-      'email' => 'avik1.basak@adamastech.in',
-      'password' => 'Test@123'
+      'action' => 'bulk'
     ];
     try{
-      Mail::to('avik1.basak@adamastech.in')->bcc($bcc_recipients)->send(new WelcomeUser($mail_data));
+      Mail::to('avik1.basak@adamastech.in')->bcc($bcc_recipients)->send(new WelcomeOnboard($mail_data));
     }
     catch(\Swift_TransportException $e){
 
