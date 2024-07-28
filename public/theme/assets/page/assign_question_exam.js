@@ -104,19 +104,40 @@ $(function () {
 
 
   $(document).on('click', '#search', function() {
-    config2.data = {
- 
-      course_id : $('#course_id').val(),
-      question_difficulty_id : $('#question_difficulty_id').val(),
-      question_type_id : $('#question_type_id').val(),
-      marks : $('#marks').val(),
-      library_id : $('#library_id').val(),
-      examination_name_id : $('#examination_name_id').val(),
 
-      remark_search_key_id : $('#remark_search_key_id').val(),
+    if ($('#inlineRadio1').is(':checked')) {
+        config2.data = { 
+          course_id : $('#course_id').val(),
+          question_difficulty_id : $('#question_difficulty_id').val(),
+          question_type_id : $('#question_type_id').val(),
+          marks : $('#marks').val(),
+        //  library_id : $('#library_id').val(),
+          examination_name_id : $('#examination_name_id').val(),
+
+          remark_search_key_id : $('#remark_search_key_id').val(),
+        
+          datatable:true
+        };
+    }
+    // Check if the second radio button is selected
+    else if ($('#inlineRadio2').is(':checked')) {
+        config2.data = {
+ 
+        //  course_id : $('#course_id').val(),
+        //  question_difficulty_id : $('#question_difficulty_id').val(),
+        //  question_type_id : $('#question_type_id').val(),
+        //  marks : $('#marks').val(),
+          library_id : $('#library_id').val(),
+        //  examination_name_id : $('#examination_name_id').val(),
+
+        //  remark_search_key_id : $('#remark_search_key_id').val(),
+        
+          datatable:true
+        };
+    }
+
+
     
-      datatable:true
-    };
     loadDT(dt_ajax_table2, config2);
   });
 
