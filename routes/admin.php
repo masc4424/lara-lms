@@ -22,13 +22,15 @@ Route::prefix('dashboard')->group(function (){
     Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
 });
 
+// Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
+Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email');
 
 
 Route::any('/reset_password', 'ResetPasswordController@index')->name('reset_password');
 Route::any('/logout', 'ResetPasswordController@logout')->name('logout');
 Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
-
+  
 
 /* Question Bank */
 
