@@ -7,7 +7,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
-class WelcomeUser extends Mailable
+class WelcomeOnboard extends Mailable
 {
     use Queueable, SerializesModels;
 
@@ -30,7 +30,7 @@ class WelcomeUser extends Mailable
      */
     public function build()
     {
-        return $this->markdown('email.useronboardingsingle')
+        return $this->markdown($this->user['action']=='bulk' ? 'email.UserOnboardBulk' : 'email.UserOnboardSingle')
         ->with('user',$this->user);
     }
 }

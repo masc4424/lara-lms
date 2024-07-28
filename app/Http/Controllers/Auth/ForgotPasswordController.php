@@ -46,9 +46,9 @@ class ForgotPasswordController extends Controller
      * Forget Password View Page
      */
 
-    public function showLinkRequestForm()
+    public function showLinkActivationForm()
     {
-      return view('auth.passwords.email');
+      return view('auth.passwords.activation');
     }
     
     public function sendResetLinkEmail(Request $request)
@@ -73,7 +73,7 @@ class ForgotPasswordController extends Controller
           try{
             Mail::to($user->email)->send(new ResetPasswordNotification($mail_data));
             Session::flash('status',trans('passwords.sent'));
-            return redirect()->route('password.request');
+            return redirect()->back();
           }
           catch(\Swift_TransportException $e){
             DB::rollback();

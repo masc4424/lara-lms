@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use Modules\Wallet\Models\Wallet;
 use Modules\Wallet\Models\Affiliate;
 use Spatie\Translatable\HasTranslations;
-use App\Mail\WelcomeUser;
+use App\Mail\WelcomeOnboard;
 use App\Setting;
 
 
@@ -255,7 +255,7 @@ class User extends Authenticatable implements MustVerifyEmail
       $setting = Setting::first();
       if($setting->w_email_enable == 5){
         try{
-            Mail::to($mail_data['email'])->send(new WelcomeUser($mail_data));
+            Mail::to($mail_data['email'])->send(new WelcomeOnboard($mail_data));
         }
         catch(\Swift_TransportException $e){
 

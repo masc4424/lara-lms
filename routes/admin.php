@@ -23,6 +23,7 @@ Route::prefix('dashboard')->group(function (){
 });
 
 // Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
+Route::get('/account-activation', 'Auth\ForgotPasswordController@showLinkActivationForm')->name('account.activation');
 Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email');
 
 
