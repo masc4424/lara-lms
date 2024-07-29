@@ -374,17 +374,27 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
     });
 
 
+	// Notification
+	Route::prefix('notification')->group(function (){
+
+		Route::get('/inbox','NotificationPanelController@inbox')->name('teacher.NotificationPanelController.inbox');
+		Route::get('/inbox_view','NotificationPanelController@inbox_view')->name('teacher.NotificationPanelController.inbox_view');
+
+		Route::get('/sent','NotificationPanelController@sent')->name('teacher.NotificationPanelController.sent');
+		Route::get('/create_notification','NotificationPanelController@create_notification')->name('teacher.NotificationPanelController.create_notification');
+		Route::get('/addCourse', 'NotificationPanelController@addCourse')->name('notification.addCourse');
+
+
+	});    
+
 });
-
-    Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
-    Route::any('teacher/getExamAjax', 'TeacherController@getExamAjax')->name('teacher.getExamAjax');
-    Route::post('teacher/search-papers','TeacherController@search_papers')->name('teacher.searchpapers');
-    Route::get('teacher/assessment/{id}','TeacherController@assessment')->name('teacher.assessment');
-    Route::any('teacher/assessment/add_feedback/{assign_exam_teacher_student_id}/{id}','TeacherController@addFeedback')->name('teacher.add_feedback');
-    Route::any('teacher/assessment-store/{id}','TeacherController@assessmentStore')->name('teacher.assessment-store');
-    Route::get('teacher/reports-analytics', 'TeacherController@reports_analytics')->name('teacher.reportsandanalytics');
-
-
+Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
+Route::any('teacher/getExamAjax', 'TeacherController@getExamAjax')->name('teacher.getExamAjax');
+Route::post('teacher/search-papers','TeacherController@search_papers')->name('teacher.searchpapers');
+Route::get('teacher/assessment/{id}','TeacherController@assessment')->name('teacher.assessment');
+Route::any('teacher/assessment/add_feedback/{assign_exam_teacher_student_id}/{id}','TeacherController@addFeedback')->name('teacher.add_feedback');
+Route::any('teacher/assessment-store/{id}','TeacherController@assessmentStore')->name('teacher.assessment-store');
+Route::get('teacher/reports-analytics', 'TeacherController@reports_analytics')->name('teacher.reportsandanalytics');
 
 
 

@@ -39,8 +39,8 @@
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
-                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="All">
-                  <option value="">All</option>
+                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Semester">
+                  <option value="">Select Semester</option>
                   @foreach ($programs as $program)
                   <option value="{{ $program->program_id }}" {{ (!empty($row->program_id) && $program->program_id==$row->program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
                   @endforeach
@@ -50,14 +50,17 @@
             <div class="col-md-4 col-sm-12 mb-2">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Account') }} </label>
               <div class="form-group">
-                <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="All">
-                  <option value="">All</option>
-                  @foreach($academic_structure_group as $group)
-                  <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
-                  @endforeach
+                <select id="academic_group_id_new" name="academic_group_id" class="form-select filter_multi select2 select2-hidden-accessible" data-next-url="{{route('announcement.getProgramByAcademicGroup')}}" data-allow-clear="true" data-next-id="university_program_id" data-allow-clear="true" data-placeholder="Select Account">
+                  <option value="">Select Account</option>
+                   @if(isset($academic_structure) && !empty($academic_structure))
+                    @foreach($academic_structure as $strc)
+                    <option value="{{$strc->academic_struct_id}}" {{ (!empty($row->academic_group_id) && $strc->academic_struct_id==$row->academic_group_id) ? 'selected' : ''}}>{{$strc->name}}</option>
+                    @endforeach
+                  @endif
                 </select>
               </div>
             </div>
+       {{--     
             <div class="col-md-4 col-sm-12 mb-2">
               <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.SubAccount') }} </label>
               <div class="form-group">
@@ -71,11 +74,32 @@
                 </select>
               </div>
             </div>
+        !--}}
+
+            <div class="col-md-4 col-sm-12 mb-3">
+              <div class="form-group">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
+                <select id="university_program_id" name="university_program_id" class="form-select filter_multi select2 select2-hidden-accessible" data-next-url="{{route('announcement.getCourseByProgramNew')}}" data-allow-clear="true" data-next-id="course_id" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" >
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
+                  @if(isset($row) && $row->university_program_id)
+                  @foreach($university_program as $prog)
+                    <option value="{{$prog->university_program_id}}" {{ (!empty($row->university_program_id) && $prog->university_program_id==$row->university_program_id) ? 'selected' : ''}}>{{$prog->name}}</option>
+                  @endforeach
+                  @endif
+                </select>
+              </div>
+            </div>
+
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} </label>
-                <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="All" data-next-id="section_id" data-next-url="{{route('course.section_by_course')}}" data-next-value="{{isset($row) ? $row->section_id : ''}}">
-                  <option value="">All</option>
+                <select id="course_id" name="course_id" class="form-select filter_multi select2 select2-hidden-accessible" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-allow-clear="true" data-next-id="section_id" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}" data-next-value="{{isset($row) ? $row->section_id : ''}}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
+                  @if(isset($row) && $row->course_id)
+                  @foreach($university_program_course as $uni_prog)
+                    <option value="{{$uni_prog->course_id}}" {{ (!empty($row->course_id) && $uni_prog->course_id==$row->course_id) ? 'selected' : ''}}>{{$uni_prog->course_name}}</option>
+                  @endforeach
+                  @endif
                 </select>
               </div>
             </div>
@@ -83,11 +107,13 @@
               <div class="form-group">
                 <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }} </label>
                 <div class="form-group">
-                  <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="All">
-                    <option value="">Select a section</option>
-                    @foreach($course_sections as $section)
-                    <option value="{{$section->section_id}}" {{(isset($row) && $row->section_id == $section->section_id) ? 'selected' : ''}}>{{$section->name}}</option>
+                  <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Section') }}">
+                    <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Section') }}</option>
+                    @if(isset($row) && $row->section_id)
+                    @foreach($section_bycourse as $sbc)
+                      <option value="{{$sbc->section_id}}" {{ (!empty($row->section_id) && $sbc->section_id==$row->section_id) ? 'selected' : ''}}>{{$sbc->name}}</option>
                     @endforeach
+                    @endif
                   </select>
                 </div>
               </div>

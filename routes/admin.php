@@ -946,6 +946,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/view/{id}','AnnouncementsContoller@view')->name('announcement.view');
             Route::any('/download-attachment/{id}','AnnouncementsContoller@download')->name('announcement.download');
             Route::post('/change-status','AnnouncementsContoller@change_status')->name('announcement.change_status');
+
+
+
+            Route::any('/get-program-by-academic_group_id','AnnouncementsContoller@getProgramByAcademicGroup')->name('announcement.getProgramByAcademicGroup');
+
+            Route::any('/get-course-by-program','AnnouncementsContoller@getCourseByProgramNew')->name('announcement.getCourseByProgramNew');
+
+
         });
         /* Report Management */
         Route::prefix('report')->group(function (){
@@ -1436,7 +1444,18 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
        
     });
 
-
+    // =========Notification Panel=================
+    Route::prefix('notification')->group(function () {
+        Route::get('/inbox', 'NotificationPanelController@inbox')->name('notification.inbox');
+        Route::get('/inbox_view', 'NotificationPanelController@inbox_view')->name('notification.inbox_view');
+        Route::get('/create_notification', 'NotificationPanelController@create_notification')->name('notification.create_notification');
+        Route::get('/sent', 'NotificationPanelController@sent')->name('notification.sent');
+        Route::get('/default', 'NotificationPanelController@default')->name('notification.default');
+        Route::post('/send', 'NotificationPanelController@sendNotification')->name('notification.send');
+        Route::get('/getCourseForm', 'NotificationPanelController@getCourseForm')->name('notification.getCourseForm');
+        Route::get('/getProgramForm', 'NotificationPanelController@getProgramForm')->name('notification.getProgramForm');
+        Route::get('/getAccountForm', 'NotificationPanelController@getAccountForm')->name('notification.getAccountForm');
+    });
 
 });
 

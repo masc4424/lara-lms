@@ -201,6 +201,19 @@ class Course extends Model
         return $sql_result[0]->user_id;
     }
 
+    public static function getAssignedTeacherCourse(){
+        $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->join('users as u','cu.user_id','u.id')
+                    ->where('cu.user_id',Auth::User()->id);
+                    
+        $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                    ->selectRaw("'' as instructors")
+                    ->groupBy('courses.id')
+                    ->get();
+        return $courses;
+        
+    }
  
      
 
