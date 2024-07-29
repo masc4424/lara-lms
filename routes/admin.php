@@ -281,6 +281,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
         Route::any('user-pending-request','UserController@pending_request')->name('user.user-pending-request');
+        Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');
 
         Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');
