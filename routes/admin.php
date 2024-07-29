@@ -180,11 +180,19 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/create','AcademicStructureController@create')->name('academic_structure.create');
                 Route::any('/update/{id}','AcademicStructureController@update')->name('academic_structure.update');
                 Route::post('/delete/{id}','AcademicStructureController@delete')->name('academic_structure.delete');
+
+
+
+
                 // Route::get('/id','AcademicStructureController@group_list')->name('academic_structure.group.index');
-                // Route::any('/create2','AcademicStructureController@group_create')->name('academic_structure.group.create');
-                // Route::any('/edit/{id}','AcademicStructureController@group_update')->name('academic_structure.group.update');
-                // Route::post('/delete2/{id}','AcademicStructureController@group_delete')->name('academic_structure.group.delete');
-                // Route::post('/change-status','AcademicStructureController@group_change_status')->name('academic_structure.group.change_status');
+
+                Route::any('/create21234','AcademicStructureController@group_create1234')->name('academic_structure.group.create');
+                Route::any('/edit1234/{id}','AcademicStructureController@group_update1234')->name('academic_structure.group.update');
+                Route::post('/delete21234/{id}','AcademicStructureController@group_delete1234')->name('academic_structure.group.delete');
+                Route::post('/change-status123','AcademicStructureController@group_change_status1234')->name('academic_structure.group.change_status');
+
+
+
                 Route::prefix('level')->group(function (){
                     Route::any('/{id}','AcademicStructureController@level_list')->name('academic_structure.level.index')->where('id', '[0-9]+');
                     // Route::any('/create/{id}','AcademicStructureController@level_create')->name('academic_structure.level.create');
