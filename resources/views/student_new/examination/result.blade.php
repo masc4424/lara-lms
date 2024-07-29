@@ -51,7 +51,7 @@
                 </div>
 
               
-                <a href="javascript:void(0);" id="exam_result_show" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <a href="javascript:void(0);" id="exam_result_show" class="btn btn-primary waves-effect waves-light form-open" data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                 <i class="ti ti-download me-1"></i>{{ __('frontstaticword.Download') }} {{ __('frontstaticword.Report') }}
                 </a> 
 
@@ -154,7 +154,7 @@
                     <h5 class="mb-0"> {{ __('adminstaticword.HighestScore') }} <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
-                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                   <i class="ti ti-download me-1"></i>{{ __('frontstaticword.Download') }} {{ __('frontstaticword.Report') }}
                 </a>
               </div>
