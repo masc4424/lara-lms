@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
-use App\Mail\WelcomeUser;
+use App\Mail\WelcomeOnboard;
 use App\Setting;
 use Hash;
 use Session;
@@ -198,6 +198,29 @@ class UserController extends Controller
     }
   }
 
+  public function send_onboarding_mail(Request $request)
+  {
+    if($request->isMethod('post')) {
+      $bcc_recipients = isset($request->email) ? $request->email : array($request->email_ind);
+      if(!$bcc_recipients || $bcc_recipients[0] == null) {
+        return back()->withErrors('Please choose atleast one user')->withInput();
+      }
+      try{
+        $mail_status = User::sendBulkOnboardEmail($bcc_recipients);
+        if($mail_status) {
+          Session::flash('success','Mail Sent Successfully');
+          Session::flash('success_details','Mail sent successfully to '.count($bcc_recipients).' user(s)');
+          return redirect()->route('user.user-pending-request');
+        } else {
+          return redirect()->back()->withErrors('Mail has not sent due to wrong configuration. Please contact to the Administrator');
+        }
+      }
+      catch(\Swift_TransportException $e){
+        return redirect()->back()->withErrors('Mail has not sent due to wrong configuration. Please contact to the Administrator');
+      }
+    }
+  }
+
   public function pending_request(Request $request)
   {
       if ($request->ajax()) {
@@ -279,7 +302,11 @@ class UserController extends Controller
                   return $row->has_onboarding_mail_sent;
               })
               ->addColumn('action', function ($row) {
-                  $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm"><i class="ti ti-mail me-1"></i>Send Email</a>';
+                  $btn = '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" action="'.route("user.send_onboarding_mail").'" method="post">
+                            <input type="hidden" name="email_ind" value="'.$row->email.'">
+                            '.csrf_field().'
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="ti ti-mail me-1"></i>Send Email</button>
+                          </form>';
                   return $btn;
               })
               ->rawColumns(['action'])
@@ -380,7 +407,8 @@ class UserController extends Controller
         $mail_data = [
           'fname' => $insertData['fname'],
           'email' => $insertData['email'],
-          'password' => $password
+          'password' => $password,
+          'action' => 'single'
         ];
         if($request->input('role'))
         {
@@ -404,15 +432,6 @@ class UserController extends Controller
           $academic_stc_user_role->save();
           DB::select('call parent_to_child_account_structure('.$insertId.')');
           User::sendSingleOnboardEmail($mail_data);
-          $setting = Setting::first();
-          if($setting->w_email_enable == 1){
-            try{
-                Mail::to($insertData['email'])->send(new WelcomeUser($mail_data));
-            }
-            catch(\Swift_TransportException $e){
-
-            }
-          }
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
           Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
           return redirect()->route('user.index');
@@ -1673,14 +1692,13 @@ class UserController extends Controller
   }
 
   public function testMail(Request $request) {
-    $bcc_recipients = ['avikbasak5@gmail.com','avikbasak1988@gmail.com'];
+    $bcc_recipients = ['avikbasak5@gmail.com','avikbasak1988@gmail.com','avik1.basak@adamastech.in'];
     $mail_data = [
       'fname' => 'Avik',
-      'email' => 'avik1.basak@adamastech.in',
-      'password' => 'Test@123'
+      'action' => 'bulk'
     ];
     try{
-      Mail::to('avik1.basak@adamastech.in')->bcc($bcc_recipients)->send(new WelcomeUser($mail_data));
+      $mail_status = Mail::bcc($bcc_recipients)->send(new WelcomeOnboard($mail_data));
     }
     catch(\Swift_TransportException $e){
 

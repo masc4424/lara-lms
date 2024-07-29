@@ -22,13 +22,16 @@ Route::prefix('dashboard')->group(function (){
     Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
 });
 
+// Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
+Route::get('/account-activation', 'Auth\ForgotPasswordController@showLinkActivationForm')->name('account.activation');
+Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email');
 
 
 Route::any('/reset_password', 'ResetPasswordController@index')->name('reset_password');
 Route::any('/logout', 'ResetPasswordController@logout')->name('logout');
 Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
-
+  
 
 /* Question Bank */
 
@@ -177,11 +180,19 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/create','AcademicStructureController@create')->name('academic_structure.create');
                 Route::any('/update/{id}','AcademicStructureController@update')->name('academic_structure.update');
                 Route::post('/delete/{id}','AcademicStructureController@delete')->name('academic_structure.delete');
+
+
+
+
                 // Route::get('/id','AcademicStructureController@group_list')->name('academic_structure.group.index');
-                // Route::any('/create2','AcademicStructureController@group_create')->name('academic_structure.group.create');
-                // Route::any('/edit/{id}','AcademicStructureController@group_update')->name('academic_structure.group.update');
-                // Route::post('/delete2/{id}','AcademicStructureController@group_delete')->name('academic_structure.group.delete');
-                // Route::post('/change-status','AcademicStructureController@group_change_status')->name('academic_structure.group.change_status');
+
+                Route::any('/create21234','AcademicStructureController@group_create1234')->name('academic_structure.group.create');
+                Route::any('/edit1234/{id}','AcademicStructureController@group_update1234')->name('academic_structure.group.update');
+                Route::post('/delete21234/{id}','AcademicStructureController@group_delete1234')->name('academic_structure.group.delete');
+                Route::post('/change-status123','AcademicStructureController@group_change_status1234')->name('academic_structure.group.change_status');
+
+
+
                 Route::prefix('level')->group(function (){
                     Route::any('/{id}','AcademicStructureController@level_list')->name('academic_structure.level.index')->where('id', '[0-9]+');
                     // Route::any('/create/{id}','AcademicStructureController@level_create')->name('academic_structure.level.create');
@@ -278,6 +289,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
         Route::any('user-pending-request','UserController@pending_request')->name('user.user-pending-request');
+        Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');
 
         Route::prefix('user-staff')->group(function (){
             Route::get('/','UserController@index')->name('user.index');
@@ -943,6 +955,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/view/{id}','AnnouncementsContoller@view')->name('announcement.view');
             Route::any('/download-attachment/{id}','AnnouncementsContoller@download')->name('announcement.download');
             Route::post('/change-status','AnnouncementsContoller@change_status')->name('announcement.change_status');
+
+
+
+            Route::any('/get-program-by-academic_group_id','AnnouncementsContoller@getProgramByAcademicGroup')->name('announcement.getProgramByAcademicGroup');
+
+            Route::any('/get-course-by-program','AnnouncementsContoller@getCourseByProgramNew')->name('announcement.getCourseByProgramNew');
+
+
         });
         /* Report Management */
         Route::prefix('report')->group(function (){
@@ -1433,7 +1453,18 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
        
     });
 
-
+    // =========Notification Panel=================
+    Route::prefix('notification')->group(function () {
+        Route::get('/inbox', 'NotificationPanelController@inbox')->name('notification.inbox');
+        Route::get('/inbox_view', 'NotificationPanelController@inbox_view')->name('notification.inbox_view');
+        Route::get('/create_notification', 'NotificationPanelController@create_notification')->name('notification.create_notification');
+        Route::get('/sent', 'NotificationPanelController@sent')->name('notification.sent');
+        Route::get('/default', 'NotificationPanelController@default')->name('notification.default');
+        Route::post('/send', 'NotificationPanelController@sendNotification')->name('notification.send');
+        Route::get('/getCourseForm', 'NotificationPanelController@getCourseForm')->name('notification.getCourseForm');
+        Route::get('/getProgramForm', 'NotificationPanelController@getProgramForm')->name('notification.getProgramForm');
+        Route::get('/getAccountForm', 'NotificationPanelController@getAccountForm')->name('notification.getAccountForm');
+    });
 
 });
 

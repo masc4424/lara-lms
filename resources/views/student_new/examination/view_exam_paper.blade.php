@@ -174,7 +174,7 @@
                   <!-- <button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2" id="instruction"><i class="fa fa-info-circle"></i></button> -->
                 </div>
                 <div class="col-md-5 px-2">
-                    <a href="{{ $exam_session['route_exam'] }}" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" id="leave_exam">
+                    <a href="{{ $exam_session['route_exam'] }}" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" id="leave_exam" style="display: none;">
                         <i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}
                     </a>
                 </div>

@@ -20,6 +20,7 @@ use App\RoutineHeaderModel;
 use App\Terms;
 use App\RoutineModel;
 use App\OMPRoutineModel;
+use App\HolyDayCalendar;
 
 
 
@@ -37,7 +38,7 @@ class RoutineController extends Controller
       if(!permissionCheck(['routine','All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
-      $this->data['holidays'] = array();
+      $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
       $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
       $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
