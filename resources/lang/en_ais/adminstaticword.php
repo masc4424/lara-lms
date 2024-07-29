@@ -1308,4 +1308,10 @@ return [
     's' => '(s)',
     'assigned' => 'Assign',
     'InCorrect' => 'InCorrect',
+    'Inbox' => 'Inbox',
+    'inbox' => 'inbox',
+    'sent' => 'sent',
+    'Sent' => 'Sent',
+    'Default' => 'Default',
+    'default' => 'default'
 ];
