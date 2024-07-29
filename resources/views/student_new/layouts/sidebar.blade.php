@@ -86,6 +86,7 @@
     </ul>
   </li>
   <!-- Notification -->
+  {{-- 
   <li class="menu-item">
     <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
       <i class="ti ti-mail-opened fs-4"></i>
@@ -100,5 +101,7 @@
      
     
     </ul>
-  </li>
+  </li>--}}
+
+
 </ul>

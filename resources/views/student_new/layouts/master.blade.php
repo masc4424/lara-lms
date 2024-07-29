@@ -174,6 +174,7 @@ $client_info = App\ClientModel::getPerInfo();
 
               <ul class="navbar-nav flex-row align-items-center ms-auto">
                 <!-- Notification -->
+                {{-- 
                 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                   <a
                     class="nav-link dropdown-toggle hide-arrow"
@@ -423,6 +424,7 @@ $client_info = App\ClientModel::getPerInfo();
                     </li>
                   </ul>
                 </li>
+                --}}
                 <!--/ Notification -->
 
                 <!-- User -->

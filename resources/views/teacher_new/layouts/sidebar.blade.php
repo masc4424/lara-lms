@@ -225,8 +225,9 @@
     </ul>
   </li>
   @endif
+  
   <!-- Notification -->
-  <li class="menu-item">
+  {{--<li class="menu-item">
     <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
       <i class="ti ti-mail-opened fs-4"></i>
       <div data-i18n="{{ __('adminstaticword.Notification') }}">{{ __('adminstaticword.Notification') }}</div>
@@ -244,5 +245,7 @@
       </li>
     
     </ul>
-  </li>
+  </li>--}}
+
+
 </ul>
