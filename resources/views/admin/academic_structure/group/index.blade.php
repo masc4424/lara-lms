@@ -89,7 +89,7 @@
       <div class="box box-primary">
         <div class="panel panel-sum">
           <div class="modal-body">
-            <form id="academic_group_create" method="post" action="{{ route('academic_structure.group.create') }}" data-parsley-validate class="form-horizontal form-label-left">
+            <form id="academic_group_create" method="post" action="{{ route('academic_structure.create') }}" data-parsley-validate class="form-horizontal form-label-left">
               {{ csrf_field() }}
               <div class="row">
                 <div class="col-md-12">

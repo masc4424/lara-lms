@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use Modules\Wallet\Models\Wallet;
 use Modules\Wallet\Models\Affiliate;
 use Spatie\Translatable\HasTranslations;
-use App\Mail\WelcomeUser;
+use App\Mail\WelcomeOnboard;
 use App\Setting;
 
 
@@ -255,14 +255,35 @@ class User extends Authenticatable implements MustVerifyEmail
       $setting = Setting::first();
       if($setting->w_email_enable == 5){
         try{
-            Mail::to($mail_data['email'])->send(new WelcomeUser($mail_data));
+          $mail_status = Mail::to($mail_data['email'])->send(new WelcomeOnboard($mail_data));
+          if($mail_status) {
+            User::where('email',$mail_data['email'])->update(['has_onboarding_mail_sent' => 'y']);
+            return true;
+          } else {
+            return false;
+          }
         }
         catch(\Swift_TransportException $e){
-
+          return false;
         }
       }
     }
 
+    public static function sendBulkOnboardEmail($mail_users)
+    {
+      $setting = Setting::first();
+      if($setting->w_email_enable == 5){
+        try{
+          $mail_data = ['fname' => 'User','action' => 'bulk'];
+          $mail_status = Mail::bcc($mail_users)->send(new WelcomeOnboard($mail_data));
+          User::where('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
+          return true;
+        }
+        catch(\Swift_TransportException $e){
+          return false;
+        }
+      }
+    }
 
     public function country()
     {

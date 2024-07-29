@@ -295,3 +295,20 @@ input[disabled], textarea[disabled], select[disabled], button[disabled] {
   cursor: not-allowed !important;
   pointer-events: auto !important;
 }
+
+.fc-day-holiday.fc-holiday {
+  background-color: #FFDDDD;
+  cursor: not-allowed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.fc-day-holiday.fc-holiday .fc-day-holiday-name {
+  display: block;
+}
+
+.fc-day-holiday .fc-day-holiday-name {
+  display: none;
+}

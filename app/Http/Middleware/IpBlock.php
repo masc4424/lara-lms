@@ -53,7 +53,7 @@ class IpBlock
                 }
                 else
                 {
-                    dd($request->ip());
+                  
                     return redirect()->route('ip.block');
                 }
                 
