@@ -1709,6 +1709,16 @@ class AjaxController extends Controller
     
         return response()->json($teachers);
     }
+    // public function getCourseByAcademicGroupId(Request $request)
+    // {
+    //     $academic_group_id = $request['academic_group_id'];
+    //     $course = Course::where('academic_group_id', $academic_group_id);
+    //     $course = $course->pluck('courses.title','courses.id')->all();
+    //     return response()->json($course);
+    // }
+
+
+    
 } 
 
  
