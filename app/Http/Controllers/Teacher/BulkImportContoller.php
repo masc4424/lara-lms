@@ -176,7 +176,7 @@ class BulkImportContoller extends Controller
       $this->data['question_type_option'] = DB::table('adm_mst_question_type_label')->where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->where('client_id',Auth::User()->client_id)->select('name','question_type_label_id as question_type_id')->get();
 
 
-      $this->data['course_list'] = Course::getInfo();
+      $this->data['course_list'] = Course::getAssignedTeacherCourse();
       //dd($this->data['course_list']);
       $this->data['program_list'] = ProgramModel::getClientProgram();
 

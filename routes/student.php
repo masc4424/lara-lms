@@ -81,6 +81,13 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
       Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
 
       
+	// Notification
+	Route::prefix('notification')->group(function (){
+
+		Route::get('/inbox','NotificationPanelController@inbox')->name('student.NotificationPanelController.inbox');
+		Route::get('/inbox_view','NotificationPanelController@inbox_view')->name('student.NotificationPanelController.inbox_view');
+
+	});
 
      
 

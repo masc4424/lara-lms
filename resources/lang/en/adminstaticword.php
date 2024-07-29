@@ -1396,6 +1396,12 @@ return [
     'Platform' => 'Platform',
     'InCorrect' => 'InCorrect',
     'Save_addmore' => 'Save & Add more',
+    'Inbox' => 'Inbox',
+    'inbox' => 'inbox',
+    'sent' => 'sent',
+    'Sent' => 'Sent',
+    'Default' => 'Default',
+    'default' => 'default'
     
 
 ];
