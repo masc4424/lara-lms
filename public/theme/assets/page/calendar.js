@@ -28,7 +28,7 @@ $( document ).ready(function() {
         on_classes: 'warning',
         off_classes: 'primary',
         on_exam: 'success',
-        //Holiday: 'success',
+        holiday: 'danger',
       },
       offcanvasTitle = document.querySelector('.offcanvas-title'),
       btnToggleSidebar = document.querySelector('.btn-toggle-sidebar'),
@@ -262,7 +262,6 @@ $( document ).ready(function() {
       filterInputChecked.forEach(item => {
         selected.push(item.getAttribute('data-value'));
       });
-
       return selected;
     }
 
@@ -287,6 +286,7 @@ $( document ).ready(function() {
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
+          calendars.includes("holiday")?$(".fc-day-holiday").addClass("fc-holiday"):$(".fc-day-holiday").removeClass("fc-holiday");
           // We are reading event object from app-calendar-events.js file directly by including that file above app-calendar file.
           // You should make an API call, look into above commented API call for reference
           var selectedEvents = result.events.filter(function (event) {
@@ -385,12 +385,14 @@ $( document ).ready(function() {
         if(holidays.find(item => item.hdate === info.el.getAttribute('data-date')))
         {
           var item = holidays.find(item => item.hdate === info.el.getAttribute('data-date'));
-          info.el.style.backgroundColor = '#FFDDDD';
-          info.el.style.cursor = 'not-allowed';
-          var hname = document.createElement('div');
-            hname.classList.add('fc-event-holiday', 'text-center');
+          var dayFrame = info.el.querySelector('.fc-daygrid-day-frame');
+          if(dayFrame) {
+            dayFrame.classList.add('fc-day-holiday','fc-holiday');
+            var hname = document.createElement('div');
+            hname.classList.add('fc-day-holiday-name', 'text-center');
             hname.textContent = item.hname;
-            info.el.querySelector('.fc-daygrid-day-events').appendChild(hname);
+            dayFrame.append(hname);
+          }
         }
       },
       eventDidMount: function (info) {

@@ -510,6 +510,12 @@ use App\Course;
         Route::any('/get-sectionList-by-course','AjaxController@getSectionsListByCourse')->name('ajax.getSectionsListByCourse');
         Route::any('/get-courses-by-program','AjaxController@getCoursesByProgram')->name('ajax.getCoursesByProgram');
         Route::any('/get-teacher-by-course','AjaxController@getTeacherByCourse')->name('ajax.getTeacherByCourse');
+
+
+        // Route::any('/get-course-by-academic_group_id','AjaxController@getCourseByAcademicGroupId')->name('ajax.getCourseByAcademicGroupId');
+
+
+        
     
 
     

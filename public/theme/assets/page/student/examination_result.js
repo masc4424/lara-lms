@@ -521,9 +521,10 @@ onlineExam.htmlElement.qtnNavigation.find('button').on('click',function() {
 
 //Skip any question to Previous
 onlineExam.htmlElement.btnPrev.on('click',function() {
-  onlineExam.saveAnswer().then(
-    function(value) {onlineExam.shiftPreviousQuestion()}
-  );
+  onlineExam.shiftPreviousQuestion();
+  // onlineExam.saveAnswer().then(
+  //   function(value) {onlineExam.shiftPreviousQuestion()}
+  // );
 });
 
 //Mark current question for review
@@ -543,9 +544,10 @@ onlineExam.htmlElement.btnClearReview.on('click', function() {
 
 //Skip any question to next
 onlineExam.htmlElement.btnNext.on('click',function() {
-  onlineExam.saveAnswer().then(
-    function(value) {onlineExam.shiftNextQuestion()}
-  );
+  onlineExam.shiftNextQuestion();
+  // onlineExam.saveAnswer().then(
+  //   function(value) {onlineExam.shiftNextQuestion()}
+  // );
 });
 
 //Action when answered
