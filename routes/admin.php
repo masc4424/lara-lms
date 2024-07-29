@@ -943,6 +943,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/view/{id}','AnnouncementsContoller@view')->name('announcement.view');
             Route::any('/download-attachment/{id}','AnnouncementsContoller@download')->name('announcement.download');
             Route::post('/change-status','AnnouncementsContoller@change_status')->name('announcement.change_status');
+
+
+
+            Route::any('/get-program-by-academic_group_id','AnnouncementsContoller@getProgramByAcademicGroup')->name('announcement.getProgramByAcademicGroup');
+
+            Route::any('/get-course-by-program','AnnouncementsContoller@getCourseByProgramNew')->name('announcement.getCourseByProgramNew');
+
+
         });
         /* Report Management */
         Route::prefix('report')->group(function (){
