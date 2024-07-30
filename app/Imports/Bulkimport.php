@@ -157,8 +157,8 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'bulk_import_header_id'=>$bulk_import_header_id,
             'c1' => trim($row['title']),
             'c2' => trim($row['holiday_type']),
-            'c3' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['starts_on']),'Y-m-d'),
-            'c4' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['ends_on']),'Y-m-d'),
+            'c3' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['starts_on_dd_mm_yyyy']),'Y-m-d'),
+            'c4' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['ends_on_dd_mm_yyyy']),'Y-m-d'),
             'c5' => trim($row['term_id']),
             'c6' => trim($row['is_multiple_days']),
             
