@@ -207,7 +207,7 @@ class UserController extends Controller
       }
       try{
         $mail_status = User::sendBulkOnboardEmail($bcc_recipients);
-        if($mail_status) {
+        if($mail_status==1) {
           Session::flash('success','Mail Sent Successfully');
           Session::flash('success_details','Mail sent successfully to '.count($bcc_recipients).' user(s)');
           return redirect()->route('user.user-pending-request');
@@ -1693,6 +1693,7 @@ class UserController extends Controller
 
   public function testMail(Request $request) {
     $bcc_recipients = ['avikbasak5@gmail.com','avikbasak1988@gmail.com','avik1.basak@adamastech.in'];
+    dd($bcc_recipients);
     $mail_data = [
       'fname' => 'Avik',
       'action' => 'bulk'
