@@ -1396,6 +1396,7 @@ return [
     'Platform' => 'Platform',
     'InCorrect' => 'InCorrect',
     'Save_addmore' => 'Save & Add more',
+    'SupportFAQ' => 'Support & FAQs',
     
 
 ];

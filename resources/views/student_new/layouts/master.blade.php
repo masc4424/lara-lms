@@ -488,7 +488,7 @@ $client_info = App\ClientModel::getPerInfo();
                     <li>
                         <a class="dropdown-item" href="{{route('student.faq.list')}}">
                           <i class="ti ti-help me-2"></i>
-                          <span class="align-middle">Support & FAQs</span>
+                          <span class="align-middle">{{ __('adminstaticword.SupportFAQ') }}</span>
                         </a>
                       </li>
                     <li>

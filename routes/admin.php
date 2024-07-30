@@ -1422,10 +1422,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
         Route::prefix('faq')->group(function (){
-            Route::any('/details/{faq_id}','FaqController@faq_details')->name('faq.details');
-            Route::any('/create','FaqController@create')->name('faq.create');
-            Route::any('/edit/{faq_id}','FaqController@edit')->name('faq.editfaq');
+            Route::any('/faq_details/{faq_id}','FaqController@faq_details')->name('faq.details');
+            Route::any('/faq_create','FaqController@create')->name('faq.faq_create');
+            Route::any('/faq_edit/{faq_id}','FaqController@edit')->name('faq.editfaq');
             Route::any('/list','FaqController@faq_list')->name('faq.list');
+
+            Route::any('/master_setupfaq_details/{faq_id}','FaqController@master_setupfaq_details')->name('faq.master_setupfaq_details');
 
             Route::any('/update_history/{faq_id}','FaqController@update_history')->name('faq.update_history');
             Route::post('/change-status','FaqController@change_status')->name('faq.change_status');
