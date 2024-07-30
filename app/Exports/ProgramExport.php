@@ -22,6 +22,7 @@ class ProgramExport implements FromCollection, WithHeadings, WithEvents
     protected $row_count;
     protected $column_count;
     protected $department_array;
+    protected $degree_types_arr;
 
     public function __construct($program_id)
     {
@@ -39,12 +40,13 @@ class ProgramExport implements FromCollection, WithHeadings, WithEvents
         $this->department_array = $department->pluck('name')->toArray();
       
         $award_arr = Award::where('client_id', $client_id)->where('is_active', 'y')->pluck('name')->toArray();
-        $degree_types_arr = DegreeType::where('client_id', $client_id)->where('is_active', 'y')->pluck('name')->toArray();
+        $this->degree_types_arr = DegreeType::where('client_id', $client_id)->where('is_active', 'y')->pluck('name')->toArray();
+
         $semester_details_arr = DB::table('adm_mst_program')->where('client_id', $client_id)->pluck('name')->toArray();
 
         $this->selects = [
             ['columns_name' => 'C', 'options' => $award_arr],
-            ['columns_name' => 'D', 'options' => $degree_types_arr],
+            ['columns_name' => 'D', 'options' => 'DereeType'],
             ['columns_name' => 'F', 'options' => $semester_details_arr],
             ['columns_name' => 'A', 'options' => 'DepartmentList'] // Using named range
         ];
@@ -80,6 +82,8 @@ class ProgramExport implements FromCollection, WithHeadings, WithEvents
 
                 // Add department list to a new sheet and create named range
                 $this->addNamedRange($event->sheet->getDelegate(), 'DepartmentList', $this->department_array);
+
+                $this->addNamedRange($event->sheet->getDelegate(), 'DereeType', $this->degree_types_arr);
 
                 foreach ($this->selects as $select) {
                     $drop_column = $select['columns_name'];

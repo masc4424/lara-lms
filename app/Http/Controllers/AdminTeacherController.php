@@ -102,8 +102,8 @@ class AdminTeacherController extends Controller
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")
                     ->groupBy('users.id')
-                      ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
-                    ->get();
+                      ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name");
+                    //->get();
 
 
 
