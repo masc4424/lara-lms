@@ -1693,7 +1693,7 @@ class UserController extends Controller
 
   public function testMail(Request $request) {
     $bcc_recipients = ['avikbasak5@gmail.com','avikbasak1988@gmail.com','avik1.basak@adamastech.in'];
-    dd($bcc_recipients);
+    //dd($bcc_recipients);
     $mail_data = [
       'fname' => 'Avik',
       'action' => 'bulk'

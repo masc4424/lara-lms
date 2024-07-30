@@ -863,7 +863,7 @@ class BulkImportContoller extends Controller
             if(ucfirst($slug) == 'Staff' || ucfirst($slug) == 'Teacher' || ucfirst($slug) == 'Student')
             {
               $bcc_recipients = DB::table('adm_tran_bulk_import_details as bid')
-                ->join('users as u', 'u.id', 'bid.c5')
+                ->join('users as u', 'u.email', 'bid.c5')
                 ->where('bid.bulk_import_header_id',$bulk_import_header_id)
                 ->pluck('bid.c5')->toArray();
               User::sendBulkOnboardEmail($bcc_recipients);
