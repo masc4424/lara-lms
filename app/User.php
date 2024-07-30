@@ -253,18 +253,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public static function sendSingleOnboardEmail($mail_data)
     {
       $setting = Setting::first();
-      if($setting->w_email_enable == 5){
+      if($setting->w_email_enable == 1){
         try{
           $mail_status = Mail::to($mail_data['email'])->send(new WelcomeOnboard($mail_data));
-          if($mail_status) {
-            User::where('email',$mail_data['email'])->update(['has_onboarding_mail_sent' => 'y']);
-            return true;
-          } else {
-            return false;
-          }
+          User::where('email',$mail_data['email'])->update(['has_onboarding_mail_sent' => 'y']);
+          return 1;
         }
         catch(\Swift_TransportException $e){
-          return false;
+          return 2;
         }
       }
     }
@@ -272,15 +268,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public static function sendBulkOnboardEmail($mail_users)
     {
       $setting = Setting::first();
-      if($setting->w_email_enable == 5){
+      if($setting->w_email_enable == 1){
         try{
           $mail_data = ['fname' => 'User','action' => 'bulk'];
           $mail_status = Mail::bcc($mail_users)->send(new WelcomeOnboard($mail_data));
           User::where('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
-          return true;
+          return 1;
         }
         catch(\Swift_TransportException $e){
-          return false;
+          return 2;
         }
       }
     }
