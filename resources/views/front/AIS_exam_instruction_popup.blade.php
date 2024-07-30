@@ -55,7 +55,7 @@
 	<tr>
 		
 		<td colspan="2">
-			 {!! $general_instruction !!} 
+			{{-- {!! $general_instruction !!} !--}}
 		{{-- 	{{$exam_session->instruction}} !--}}
 		</td>
 		
