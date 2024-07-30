@@ -78,7 +78,7 @@ class TeacherExport implements FromCollection,WithHeadings,WithEvents
             'Gender',
             'Email',
             'Mobile',          
-            'Date of birth',
+            'Date of birth (DD-MM-YYYY)',
             'Role',
             'Employee id'
         ];
