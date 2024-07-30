@@ -5,6 +5,7 @@
 'use strict';
 
 (function () {
+  //Dropzone.autoDiscover = false;
   // previewTemplate: Updated Dropzone default previewTemplate
   // ! Don't change it unless you really know what you are doing
   const previewTemplate = `<div class="dz-preview dz-file-preview">
@@ -41,13 +42,28 @@
 
   // Multiple Dropzone
   // --------------------------------------------------------------------
-  const dropzoneMulti = document.querySelector('#dropzone-multi');
-  if (dropzoneMulti) {
-    const myDropzoneMulti = new Dropzone(dropzoneMulti, {
+   //const dropzoneMulti = document.querySelector('#dropzone-multi');
+  // if (dropzoneMulti) {
+  //   const myDropzoneMulti = new Dropzone(dropzoneMulti, {
+  //     previewTemplate: previewTemplate,
+  //     parallelUploads: 1,
+  //     maxFilesize: 5,
+  //     addRemoveLinks: true
+  //   });
+  // }
+
+
+    
+
+    var myDropzone = new Dropzone("#dropzone-multi", {
+      url: "/upload",
+      //autoProcessQueue: false, // Prevents automatic upload
+      // Add other Dropzone configurations as needed
       previewTemplate: previewTemplate,
       parallelUploads: 1,
       maxFilesize: 5,
       addRemoveLinks: true
+
     });
-  }
+      
 })();
