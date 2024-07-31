@@ -154,7 +154,7 @@ class TermsController extends Controller
 			
 			$rule  =  array(
 				'term_name' => 'required',
-				'academic_group_id' => 'required',
+				//'academic_group_id' => 'required',
 				'academic_struct_id' => 'required',
 				'start_date' => 'required',
 				'end_date' => 'required',
@@ -171,7 +171,7 @@ class TermsController extends Controller
 					$input = array(
 						'term_name'        		=> $request->term_name,
 						'semester_type_id'=>$request->semester_type_id,
-						'academic_group_id' 	=> $request->academic_group_id,
+						'academic_group_id' 	=> AcademicStructModel::where('academic_struct_id',$request->academic_struct_id)->first()->academic_group_id,
 						'academic_struct_id' 	=> $request->academic_struct_id,
 						'term_serial_id'			=> ($term_serial_id+1),	
 						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
@@ -198,14 +198,7 @@ class TermsController extends Controller
 			//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
 
-			  if(Auth::user()->academic_group_id)
-        {
-           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        }
-        else
-        {
-          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        }
+			$this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 
         $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
@@ -249,7 +242,7 @@ class TermsController extends Controller
 		if($request->isMethod('post')) {
 			$rule  =  array(
 				'term_name' => 'required',
-				'academic_group_id' => 'required',
+				//'academic_group_id' => 'required',
 				'academic_struct_id' => 'required',
 				'start_date' => 'required',
 				'end_date' => 'required',
@@ -264,7 +257,7 @@ class TermsController extends Controller
 					$data = Terms::findOrFail($id);
 					$input = array(
 						'term_name'        		=> $request->term_name,
-						'academic_group_id' 	=> $request->academic_group_id,
+						'academic_group_id' 	=> AcademicStructModel::where('academic_struct_id',$request->academic_struct_id)->first()->academic_group_id,
 						'academic_struct_id' 	=> $request->academic_struct_id,
 						'semester_type_id'=>$request->semester_type_id,
 						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
@@ -285,21 +278,11 @@ class TermsController extends Controller
 		} else {
 			$this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->findOrFail($id);
 			//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
-
-			 if(Auth::user()->academic_group_id)
-        {
-           $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        }
-        else
-        {
-          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        }
-
         $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
 
-			$this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
+        $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
 			$formHtml = view(view_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);
 		}
