@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
-use App\Mail\WelcomeOnboard;
 use App\Setting;
 use Hash;
 use Session;
@@ -395,8 +394,8 @@ class UserController extends Controller
         $insertData['role']=null;
         $insertData['last_login_auth_struct'] = $request->academic_struct_id;
         $insertData['academic_struct_id'] = $request->academic_struct_id;
-        $insertData['status'] = isset($request->status) ? 1 : 0; 
-        $insertData['verified'] = isset($request->verified) ? 1 : 0;
+        $insertData['status'] = 1; 
+        $insertData['verified'] = 0;
         $insertData['detail'] = $request->detail;
         $insertData['availability'] = $request->availability;
         // dd($insertData);
@@ -405,10 +404,9 @@ class UserController extends Controller
         $insertId = $data->id;
         //$role_array = $request->input('role');
         $mail_data = [
-          'fname' => $insertData['fname'],
-          'email' => $insertData['email'],
-          'password' => $password,
-          'action' => 'single'
+          'fname'     => $insertData['fname'],
+          'email'     => $insertData['email'],
+          'user_type' => $insertData['user_type'],
         ];
         if($request->input('role'))
         {
@@ -532,8 +530,8 @@ class UserController extends Controller
         $insertData['academic_struct_id'] = $request->academic_struct_id;
         $insertData['academic_group_id'] = $request->academic_group_id;*/
 
-        $insertData['status'] = isset($request->status) ? 1 : 0;
-        $insertData['verified'] = isset($request->verified) ? 1 : 0;
+        $insertData['status'] = $user->status;
+        $insertData['verified'] = $user->verified;
         $insertData['detail'] = $request->detail;
         $insertData['updated_at'] = date('Y-m-d H:i:s');
         $insertData['availability'] = $request->availability;
@@ -1689,21 +1687,6 @@ class UserController extends Controller
     /* =========================== */
     return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     
-  }
-
-  public function testMail(Request $request) {
-    $bcc_recipients = ['avikbasak5@gmail.com','avikbasak1988@gmail.com','avik1.basak@adamastech.in'];
-    //dd($bcc_recipients);
-    $mail_data = [
-      'fname' => 'Avik',
-      'action' => 'bulk'
-    ];
-    try{
-      $mail_status = Mail::bcc($bcc_recipients)->send(new WelcomeOnboard($mail_data));
-    }
-    catch(\Swift_TransportException $e){
-
-    }
   }
 
 }

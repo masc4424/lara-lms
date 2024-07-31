@@ -12,7 +12,7 @@ $met = App\Setting::first();
     <meta name="csrf-token" content="{{csrf_token()}}">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
-    <title>Account Activation | {{ $project_title }}</title>
+    <title>{{ __('email.account_activation_btn') }} | {{ $project_title }}</title>
     <meta name="description" content="{{ $met->meta_data_desc }}">
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 
@@ -63,7 +63,7 @@ $met = App\Setting::first();
       <div class="authentication-wrapper authentication-cover authentication-bg">
         <div class="authentication-inner row">
 
-          <!-- /Left Text -->
+           <!-- /Left Text -->
           <div class="d-none d-lg-flex col-lg-6 p-0 left-bg-img">
             <div class="auth-cover-bg d-flex justify-content-center login-text-title">
               <!-- <img src="/images/logo/Typo_animation Login_Screen.png"> -->
@@ -86,61 +86,91 @@ $met = App\Setting::first();
             </div>
           </div>
         <!-- /Left Text -->
+
           <div class="d-flex col-12 col-lg-6 p-4  pb-sm-2 p-sm-5 align-self-center">
             <div class="w-px-500 mx-auto pt-5">
-              <!-- Login -->
-              <div class="card">
-                <div class="card-body">
-                  <!-- Logo -->
-                  <div class="justify-content-center text-center">
-                    <a href="{{ route('admin.index') }}" class="gap-2">
-                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
-                      <div class="text-lms fw-bold mt-2">{{ $project_title }}</div>
-                    </a>
-                  </div>
-    							<h5 class="mb-3 pt-2 text-center">Account Activation 🔒</h5>
-    							<!-- <p class="mb-4 text-center">Enter your email and we'll send you instructions to reset your password</p> -->
-                  @if (session('status'))
-                  <div class="alert alert-success align-items-center text-center" role="alert">
-                    {{ session('status') }}
-                  </div>
-                  @endif
-                  <!-- /Logo -->
-    							@if($errors->first('email'))
-                  <div class="alert alert-danger align-items-center text-center" role="alert">
-    								{{$errors->first('email')}}
-    							</div>
-    							@endif
 
-                  @if(!session('status'))
-                  <form id="formAuthentication" class="mb-3" action="{{ route('password.email') }}" method="POST">
-                    @csrf
-                    <div class="mb-3">
-                      <label for="email" class="form-label">{{ __('frontstaticword.Email') }}</label>
-                      <input
-                        type="text"
-                        class="form-control"
-                        id="email"
-                        name="email"
-                        placeholder="Enter your email"
-                        value="{{old('email')}}"
-                        maxlength="65"
-                        autofocus />
+                <!-- Login -->
+                <div class="card">
+                  <div class="card-body">
+                    <!-- Logo -->
+                    <div class="justify-content-center text-center">
+                      <a href="{{ route('admin.index') }}" class="gap-2">
+                        <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
+                        <div class="text-lms fw-bold mt-2">{{ $project_title }}</div>
+                      </a>
                     </div>
-                    <div class="mb-4 mt-4">
-                      <button class="btn btn-primary d-grid w-100" type="submit">{{ __('frontstaticword.SendPasswordResetLink') }}</button>
+      							<h5 class="mb-3 pt-2 text-center">{{ __('email.account_activation_btn') }} 🔒</h5>
+      							<!-- <p class="mb-4 text-center">Enter your email and we'll send you instructions to reset your password</p> -->
+                    @if (session('status'))
+                    <div class="alert alert-success align-items-center text-center" role="alert">
+                      {{ session('status') }}
                     </div>
-                  </form>
-                  @endif
-    							<div class="text-center">
-    								<a href="{{ route('admin.index') }}">
-    									<i class="ti ti-chevron-left scaleX-n1-rtl"></i>
-    									Back to login
-    								</a>
-    							</div>
+                    @endif
+                    <!-- /Logo -->
+                    @if ($errors->has('email'))
+                    <div class="alert alert-danger align-items-center text-center" role="alert">
+                      {{$errors->first('email')}}
+      							</div>
+      							@endif
+
+      							@if ($errors->has('password'))
+      								<span class="invalid-feedback" role="alert">
+      										<strong>{{ $errors->first('password') }}</strong>
+      								</span>
+      							@endif
+
+                    @if(!session('status'))
+                    <form id="formAuthentication" class="mb-3" action="{{ route('password.update') }}" method="POST">
+                      @csrf
+      								<input type="hidden" name="token" value="{{ $token }}">
+                      <div class="mb-3">
+                        <!-- <label for="email" class="form-label">{{ __('frontstaticword.Email') }}</label> -->
+                        <input
+                          type="hidden"
+                          class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}"
+                          id="email"
+                          name="email"
+                          placeholder="Enter your email"
+                          value="{{ $email ?? old('email') }}"
+                          maxlength="65"
+                          autofocus />
+                      </div>
+      								<div class="mb-3 form-password-toggle">
+      									<label class="form-label" for="password">{{ __('frontstaticword.Password') }}</label>
+                        <div class="input-group input-group-merge">
+                          <input
+                            type="password"
+                            id="password"
+                            class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}"
+                            name="password"
+                            placeholder="Enter your password"
+                            maxlength="13"
+                            aria-describedby="password" />
+                          <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                        </div>
+                      </div>
+      								<div class="mb-3 form-password-toggle">
+      									<label class="form-label" for="password_confirmation">{{ __('frontstaticword.ConfirmPassword') }}</label>
+                        <div class="input-group input-group-merge">
+                          <input
+                            type="password"
+                            id="confirm-password"
+                            class="form-control"
+                            name="password_confirmation"
+                            placeholder="Enter confirm password"
+                            maxlength="13"
+                            aria-describedby="password" />
+                          <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                        </div>
+                      </div>
+                      <div class="mb-4 mt-4">
+                        <button class="btn btn-primary d-grid w-100" type="submit">Submit & Activate</button>
+                      </div>
+                    </form>
+                    @endif
+                  </div>
                 </div>
-              </div>
-
 
               <div class="d-flex mt-5 justify-content-center log-app-icon">
               <a target="_blank" href="https://play.google.com/store/apps/details?id=com.app.arivoolms&pli=1"><img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" /></a>
@@ -165,6 +195,8 @@ $met = App\Setting::first();
 
             </div>
           </div>
+
+
           <!-- /Register -->
         </div>
       </div>

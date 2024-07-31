@@ -23,7 +23,10 @@ Route::prefix('dashboard')->group(function (){
 });
 
 // Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
-Route::get('/account-activation', 'Auth\ForgotPasswordController@showLinkActivationForm')->name('account.activation');
+Route::any('/test-email','Auth\ForgotPasswordController@testMail')->name('user.test_mail');
+Route::get('/new-password/email', 'Auth\ForgotPasswordController@getStarted')->name('new_password.email');
+Route::post('new-password/email', 'Auth\ForgotPasswordController@sendActvationLinkEmail')->name('new_password.email');
+Route::get('/account-activation/{token}', 'Auth\ForgotPasswordController@showActivationForm')->name('account.activation');
 Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email');
 
 
@@ -1447,7 +1450,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             
         });
 
-        Route::any('/test-email','UserController@testMail')->name('user.test_mail');
+        
         
 
         require_once('admin_main.php');
