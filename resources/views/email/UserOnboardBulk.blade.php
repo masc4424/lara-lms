@@ -14,7 +14,7 @@
                       <tr>
                         <td class="pad" style="padding-bottom:5px;padding-left:10px;padding-right:10px;padding-top:10px;">
                           <div style="color:#B1AED1;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:20px;line-height:120%;text-align:center;mso-line-height-alt:24px;">
-                            <p style="margin: 0; word-break: break-word;">Welcome to Arivoo LMS&nbsp;</p>
+                            <p style="margin: 0; word-break: break-word;">{{ __('email.welcome_header') }}</p>
                           </div>
                         </td>
                       </tr>
@@ -82,7 +82,13 @@
                     <tr>
                       <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
                         <div style="color:#FFFFFF;font-family:'Roboto',Tahoma,Verdana,Segoe,sans-serif;font-size:34px;line-height:120%;text-align:left;mso-line-height-alt:40.8px;">
-                          <p style="margin: 0; word-break: break-word;">Learn, Grow and connect with LMS</p>
+                          <p style="margin: 0; word-break: break-word;">
+                            <?php 
+                              if($user['user_type']=='s') echo __('email.student_welcome_text');
+                              elseif($user['user_type']=='t') echo __('email.teacher_welcome_text');
+                              else echo __('email.staff_welcome_text');
+                            ?>
+                          </p>
                         </div>
                       </td>
                     </tr>
@@ -92,9 +98,9 @@
                       <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
                         <div style="color:#FFFFFF;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:14px;line-height:150%;text-align:left;mso-line-height-alt:21px;">
                           <p style="margin: 0; word-break: break-word;"></p>
-                          <p style="margin: 0; word-break: break-word;">You have been invited to Adamas University's Learning Management System Platform!</p>
+                          <p style="margin: 0; word-break: break-word;">{{ __('email.invitation_text',['client_name'=>$user['client_name']]) }}</p>
                           <p style="margin: 0; word-break: break-word;">____________________________</p>
-                          <p style="margin: 0; word-break: break-word;">To get started, please activate your account by setting up your password. Click the link below to activate your account and enter your personal password.</p>
+                          <p style="margin: 0; word-break: break-word;">{{ __('email.get_started_text') }}</p>
                         </div>
                       </td>
                     </tr>
@@ -111,13 +117,13 @@
                             <v:textbox inset="0px,0px,0px,0px">
                               <center dir="false" style="color:#ffffff;font-family:Tahoma, Verdana, sans-serif;font-size:16px">
                                 <![endif]-->
-                          <a href="{{ url('/account-activation') }}" style="background-color:#C362FF;border-bottom:0px solid transparent;border-left:0px solid transparent;border-radius:50px;border-right:0px solid transparent;border-top:0px solid transparent;color:#ffffff;display:inline-block;font-family:'Roboto', Tahoma, Verdana, Segoe, sans-serif;font-size:16px;font-weight:undefined;mso-border-alt:none;padding-bottom:5px;padding-top:5px;text-align:center;text-decoration:none;width:auto;word-break:keep-all;" target="_blank">
-                            <span style="word-break: break-word; padding-left: 50px; padding-right: 50px; font-size: 16px; display: inline-block; letter-spacing: normal;">
-                              <span style="word-break: break-word; line-height: 32px;">
-                                <strong>Account activation</strong>
-                              </span>
-                            </span>
-                          </a>
+                              <a href="{{ route('new_password.email') }}" style="background-color:#C362FF;border-bottom:0px solid transparent;border-left:0px solid transparent;border-radius:50px;border-right:0px solid transparent;border-top:0px solid transparent;color:#ffffff;display:inline-block;font-family:'Roboto', Tahoma, Verdana, Segoe, sans-serif;font-size:16px;font-weight:undefined;mso-border-alt:none;padding-bottom:5px;padding-top:5px;text-align:center;text-decoration:none;width:auto;word-break:keep-all;" target="_blank">
+                                <span style="word-break: break-word; padding-left: 50px; padding-right: 50px; font-size: 16px; display: inline-block; letter-spacing: normal;">
+                                  <span style="word-break: break-word; line-height: 32px;">
+                                    <strong>{{ __('email.get_started_btn') }}</strong>
+                                  </span>
+                                </span>
+                              </a>
                           <!--[if mso]>
                               </center>
                             </v:textbox>
@@ -134,7 +140,7 @@
                       <td class="pad" style="padding-bottom:5px;padding-left:10px;padding-right:15px;padding-top:5px;width:100%;">
                         <div align="center" class="alignment" style="line-height:10px">
                           <div style="max-width: 300px;">
-                            <img alt="Image" height="auto" src="{{ url('/images/mail/webinar_bg.jpg') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="300" />
+                            <img alt="Image" height="auto" src="{{ url('/images/mail/webinar_bg_'.$user['user_type'].'.jpg') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="300" />
                           </div>
                         </div>
                       </td>

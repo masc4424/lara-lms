@@ -31,6 +31,7 @@ class ResetPasswordNotification extends Mailable
     public function build()
     {
         return $this->markdown('email.ResetPasswordNotification')
+        ->subject('Reset your password')
         ->with('user',$this->user);
     }
 }
