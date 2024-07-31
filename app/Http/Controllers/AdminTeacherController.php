@@ -300,9 +300,9 @@ class AdminTeacherController extends Controller
          $academic_stc_user_role->save();
          DB::select('call parent_to_child_account_structure('.$insertId.')');
          $mail_data = [
-          'fname' => $insertData['fname'],
-          'user_type' => 'teacher',
-          'action' => 'single'
+          'fname'     => $insertData['fname'],
+          'email'     => $insertData['email'],
+          'user_type' => $insertData['user_type'],
         ];
         User::sendSingleOnboardEmail($mail_data);
         Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
