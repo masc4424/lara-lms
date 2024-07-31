@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Database\Query\Builder;
 
 use DB;
 use DataTables;
@@ -14,6 +15,7 @@ use Avatar;
 use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\Models\UniversityProgramCourseModel;
+
 
 
 
@@ -448,6 +450,37 @@ class CourseController extends Controller
     ->where('adm_mst_university_program_course.university_program_id', $request->university_program_id)
     ->groupBy('amc.mst_courses_id')
     ->get();
+    return response()->json($courses);
+  }
+
+  /**
+     * Get Semester by program for examination advance search
+     * return array using pluck function
+     * @return array                                                                                        
+     */
+  public function get_semester_by_program(Request $request)
+  {
+    $programName = DB::table('adm_mst_university_program_course as upc')->join('adm_mst_program as amp', 'amp.program_id', '=', 'upc.program_id')
+    ->join('adm_mst_university_program as amup', 'amup.university_program_id', '=', 'upc.university_program_id')    
+    ->where('upc.university_program_id', $request->university_program_id)
+    ->groupBy('amp.program_id')
+    ->pluck('amp.name as title', 'amp.program_id')->all();
+    return response()->json($programName);
+  }
+
+  /**
+     * Get Course by Semester for examination advance search
+     * return array using pluck function
+     * @return array                                                                                        
+     */
+  public function get_course_by_semester(Request $request)
+  {
+    $courses = DB::table('adm_mst_university_program_course as upc')->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'upc.mst_courses_id')    
+    ->where('upc.program_id', $request->program_id)
+    ->where('upc.university_program_id', $request->university_program_id)
+    ->groupBy('amc.mst_courses_id')
+    ->pluck('amc.name as course_name','amc.mst_courses_id as course_id')
+    ->all();
     return response()->json($courses);
   }
 

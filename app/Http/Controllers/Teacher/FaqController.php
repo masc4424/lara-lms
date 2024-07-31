@@ -22,7 +22,7 @@ class FaqController extends Controller
                             ->where('f.faq_id',$faq_id)
                             ->first();
         $this->data['title'] = 'Details';
-        $this->data['parent_title'] = __('adminstaticword.Faq');
+        $this->data['parent_title'] = __('adminstaticword.SupportFAQ');
         $this->data['route_list'] = route('teacher.faq.list');
         return view(view_teacher.'.faq.faq_details',$this->data);
      }
@@ -50,7 +50,7 @@ class FaqController extends Controller
 
           $this->data['category_html'] = $this->makeHtml($faqCategories);
 
-          $this->data['title'] = 'New List';
+          $this->data['title'] = 'Faq List';
           $this->data['route_list'] = route('user.index');
           return view(view_teacher.'.faq.faq_list',$this->data);
      }

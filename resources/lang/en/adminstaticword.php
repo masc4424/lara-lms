@@ -1401,7 +1401,8 @@ return [
     'sent' => 'sent',
     'Sent' => 'Sent',
     'Default' => 'Default',
-    'default' => 'default'
+    'default' => 'default',
+    'SupportFAQ' => 'Support & FAQs'
     
 
 ];

@@ -1,4 +1,6 @@
 @extends(view_teacher.'/layouts.master')
+@section('parent_url', '#')
+@section('parent_title', __('adminstaticword.SupportFAQ'))
 @section('title', $title)
 @section('body')
 
@@ -47,7 +49,7 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
       <h5 class="card-header">Support</h5>
     </div>
   </div>
@@ -85,8 +87,8 @@
 </div>
 
 <div class="row">
-  <div class="col-12 mt-4">
-    <p>Find your question here -</p>
+  <div class="col-12 mt-4 mt-2 mb-2">
+    <h6 class="card-header">Find your question here -</h6>
   </div>
 </div>
 
