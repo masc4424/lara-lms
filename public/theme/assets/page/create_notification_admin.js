@@ -5,6 +5,34 @@ $(function () {
 
   loadSelect2();
 
+    const previewTemplate = `<div class="dz-preview dz-file-preview">
+      <div class="dz-details">
+        <div class="dz-thumbnail">
+          <img data-dz-thumbnail>
+          <span class="dz-nopreview">No preview</span>
+          <div class="dz-success-mark"></div>
+          <div class="dz-error-mark"></div>
+          <div class="dz-error-message"><span data-dz-errormessage></span></div>
+          <div class="progress">
+            <div class="progress-bar progress-bar-primary" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-dz-uploadprogress></div>
+          </div>
+        </div>
+        <div class="dz-filename" data-dz-name></div>
+        <div class="dz-size" data-dz-size></div>
+      </div>
+      </div>`;
+
+      var myDropzone = new Dropzone("#dropzone-multi", {
+      url: "/upload",
+      //autoProcessQueue: false, // Prevents automatic upload
+      // Add other Dropzone configurations as needed
+      previewTemplate: previewTemplate,
+      parallelUploads: 1,
+      maxFilesize: 5,
+      addRemoveLinks: true
+
+    });
+
   // validation
   $.validator.setDefaults({
     submitHandler: function(form, event){
@@ -12,7 +40,11 @@ $(function () {
       for(var instanceName in CKEDITOR.instances) {
         CKEDITOR.instances[ instanceName ].updateElement();
       }
-      var formData = new FormData(document.getElementById("validation-form"));
+      //var formData = new FormData(document.getElementById("notification-form"));
+      var formData = new FormData(form);
+      myDropzone.files.forEach((file, index) => {
+          formData.append('attachment[' + index + ']', file);
+      });
       $.ajax({
         url: $(form).attr('action'),
         data: formData,
@@ -22,17 +54,23 @@ $(function () {
         success: function(response) {
           
           if(response.errors) {
+            $('#publish-button').prop('disabled', false);
             Swal.fire({
-              title: 'Warning',
+              title: 'Error',
               html:  ajaxError(response.errors),
-              icon: 'warning',
+              icon: 'error',
               customClass: {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
             });
           } else {
-            loadDT(dt_ajax_table, config);
+            $('#notification-form')[0].reset();
+            for (var instance in CKEDITOR.instances) {
+              CKEDITOR.instances[instance].setData('');
+            }
+            myDropzone.removeAllFiles(true);
+            $('#publish-button').prop('disabled', false);
             Swal.fire({
               title: response.success,
               text:  response.success_details,
@@ -50,26 +88,26 @@ $(function () {
       });
     }
   });
-  $('#validation-form').validate({
+  $('#notification-form').validate({
     rules: {
-      name: {
+      msg_title: {
         required: true,
       },
-      // section_id: {
-      //   required: true,
-      // },
-      publish_on: {
+      msg_body: {
+        required: true,
+      },
+      send_date_time: {
         required: true,
       },
     },
     messages: {
-      name: {
+      msg_title: {
         required: "Please enter title",
       },
-      section_id: {
+      msg_body: {
         required: "Please select a section",
       },
-      publish_on: {
+      send_date_time: {
         required: "Please choose publish date",
       },
     },
@@ -171,13 +209,6 @@ $(function () {
     });    
   });
 
-  $(document).on('change', '.announcement_search', function() {
-    config.data = {
-      sortby: $('#sort_by').val(),
-      section_id: $('#section_id').val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
-  })
+
 
 });

@@ -25,7 +25,8 @@
 
 <!-- Form Open -->
 
-<form action="/uploads" method="post" enctype="multipart/form-data">
+<form action="{{route('notification.create_notification')}}" id="notification-form" name="notification-form" method="post" enctype="multipart/form-data">
+    @csrf
     <div class="col-md-12">
         <h6>Select User</h6>
         <div class="card h-100">
@@ -89,14 +90,41 @@
                 </div>
                 <a href="#" target="" id="addnew_account" class="fw-medium">Add Account</a>
             </div>
+            
             <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="email_select">
-                <div class="col-md-12 mb-3">
-                    <div>
-                        <label for="multiemailtextarea" class="form-label">Email</label>
-                        <input id="TagifyBasic" class="form-control" name="TagifyBasic" value="" />
+                
+                
+                <div class="col-md-3">
+                    <label class="form-label" for="role_id">Role</label>
+                    <select name="role_id" id="role_id" class="form-select color-dropdown select2 filter_data" data-next-id="specific_role_user_email" data-next-url="{{route('ajax.getUserByRole')}}" data-id="role_id">
+                        <option value="" selected>Select Role</option>
+                        @if (isset($role) && !empty($role))
+                            @foreach ($role as $key => $value)
+                                <option value="{{$value->id}}">{{$value->name}}</option>
+                            @endforeach                        
+                        @endif                       
+                    </select>
+                </div>
+
+                <div class="mt-4 d-flex align-items-center gap-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="is_specific_role" name="is_specific_role">
+                        <label class="form-check-label" for="is_specific_role"> Specific User </label>
                     </div>
                 </div>
+
+                <div class="col-md-12 mb-3 mt-4 d-none" id="specific_role_user">
+                    <div>
+                        <label class="form-label" for="specific_role_user_email">Email(s)</label>
+                        <select name="specific_role_user_email[]" id="specific_role_user_email" class="form-select color-dropdown select2" multiple>
+                            
+                        </select>
+                    </div>
+                </div>
+
             </div>
+
+
         </div>
     </div>
 
@@ -156,11 +184,11 @@
                         <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
                             <div class="mb-3">
                                 <label class="form-label" for="basic-default-subject">Subject</label>
-                                <input type="text" class="form-control" id="basic-default-subject" name="subject" placeholder="Subject" />
+                                <input type="text" class="form-control" id="basic-default-subject" name="msg_title" placeholder="Subject" />
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="basic-default-message">Message</label>
-                                <textarea name="message" class="form-control" id="basic-default-message" rows="10" placeholder="Message"></textarea>
+                                <textarea name="msg_body" class="form-control" id="basic-default-message" rows="10" placeholder="Message"></textarea>
                             </div>
                         </div>
                         <div class="tab-pane fade" id="navs-top-profile" role="tabpanel">
@@ -173,7 +201,8 @@
                                                 <span class="note needsclick">(This is just a demo dropzone. Selected files are <span class="fw-medium">not</span> actually uploaded.)</span>
                                             </div>
                                             <div class="fallback">
-                                                <input name="file" type="file" />
+                                                <!-- <input name="attachment" type="file" /> -->
+                                                <input name="file" type="file" multiple />
                                             </div>
                                         </div>
                                     </div>
@@ -200,7 +229,7 @@
             </div>
             <div class="form-check mt-2 pb-4 pe-4">
                 <label class="form-check-label" for="schedule_date_time"> Schedule Date & Time </label>
-                <input class="form-control" type="datetime-local" value="2021-06-18T12:30:00" name="send_date_time" id="schedule_date_time">
+                <input class="form-control" type="datetime-local" name="send_date_time" id="schedule_date_time">
             </div>
         </div>
     </div>
@@ -227,7 +256,10 @@
     var programFormUrl = "{{ route('notification.getProgramForm') }}";
     var accountFormUrl = "{{ route('notification.getAccountForm') }}";
 </script>
+
+
+<script src='{{asset(theme."assets/page/create_notification_admin.js")}}'></script>
 <script src='{{asset(theme."assets/page/notificationpanel.js")}}'></script>
-<script src='{{asset(theme."assets/js/forms-file-upload.js")}}'></script>
+{{--<script src='{{asset(theme."assets/js/forms-file-upload.js")}}'></script>--}}
 <script src='{{asset(theme."assets/js/forms-tagify.js")}}'></script>
 @endsection
