@@ -334,7 +334,7 @@ class UserController extends Controller
         $mail_data = [
           'fname'     => $insertData['fname'],
           'email'     => $insertData['email'],
-          'user_type' => $insertData['user_type'],
+          'user_type' => 'staff',
         ];
         if($request->input('role'))
         {

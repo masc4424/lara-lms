@@ -303,7 +303,7 @@ class AdminTeacherController extends Controller
          $mail_data = [
           'fname'     => $insertData['fname'],
           'email'     => $insertData['email'],
-          'user_type' => $insertData['user_type'],
+          'user_type' => 'teacher',
         ];
         User::sendSingleOnboardEmail($mail_data);
         Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
