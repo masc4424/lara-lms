@@ -239,7 +239,7 @@ class FaqController extends Controller
             })
 
         ->where('adm_tran_faq.client_id', Auth::User()->client_id)
-        ->where('faqs.is_active','y')
+        ->where('adm_tran_faq.is_active','y')
 
         ->orderBy('adm_tran_faq.faq_id')->get();
         
@@ -255,6 +255,19 @@ class FaqController extends Controller
         ];
         return response()->json($search_data);
     }
+
+
+     public function master_setupfaq_details(Request $request, $faq_id)
+     {
+        $this->data['faq_details'] =  DB::table('adm_tran_faq as f')
+                            ->join('adm_mst_faq_categories as fc','fc.faq_categories_id','=','f.faq_categories_id')
+                            ->where('f.faq_id',$faq_id)
+                            ->first();
+        $this->data['title'] = 'Details';
+        $this->data['parent_title'] = __('adminstaticword.Faq');
+        $this->data['route_list'] = route('master_setup.index').'?code=master_setup_faq';
+        return view(view_admin.'.faq.master_setupfaq_details',$this->data);
+     }
      
      public function makeHtml($faqCategories)
      {

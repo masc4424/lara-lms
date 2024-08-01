@@ -28,6 +28,7 @@ Use App\StudentExaminationOptionModel;
 Use App\StudentExaminationMatchingOptionModel;
 use DataTables;
 use App\ProgramModel;
+use App\UniversityProgramModel;
 
 
 use App\Terms;
@@ -75,9 +76,15 @@ class StudentExaminationController extends Controller
             if(isset($request->exam_status) && !empty($request->exam_status)) {
                 $search_param['exam_status'] = $request->exam_status;
             }
+            if(isset($request->university_program_id) && !empty($request->university_program_id)) {
+                $search_param['university_program_id'] = $request->university_program_id;
+            }
             if(isset($request->program_id) && !empty($request->program_id)) {
                 $search_param['program_id'] = $request->program_id;
-            }       
+            }
+            if(isset($request->course_id) && !empty($request->course_id)) {
+                $search_param['course_id'] = $request->course_id;
+            }      
             $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'e');
             
             //dd($student_exams);
@@ -164,8 +171,8 @@ class StudentExaminationController extends Controller
         } else {
             $program_id = isset($request->program_id) ? $request->program_id : NULL;
             $programs = ProgramModel::getStudentPrograms();
-
-            return view(view_student.'.examination.index',compact('programs','program_id'));
+            $university_program = UniversityProgramModel::getClientProgram();
+            return view(view_student.'.examination.index',compact('programs','program_id','university_program'));
         }
     }
 

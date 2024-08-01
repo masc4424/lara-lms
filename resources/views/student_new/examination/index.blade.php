@@ -59,26 +59,31 @@
           <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
 
 
-            
-            
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.category') }}">
-                  {{--<option value="">Category</option>!--}}
-                  <option value="e">{{ __('adminstaticword.Examination') }}</option>
-                  <option value="q">{{ __('adminstaticword.Quiz') }}</option>
-                  <option value="a">{{ __('adminstaticword.Assignment') }}</option>
+                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('student.course.get_semester_by_program')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
+                  @foreach ($university_program as $program)
+                    <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+                    @endforeach
+                </select>
+              </div>
+            </div>
+            
+            
+
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-next-id="course_id" data-next-url="{{route('student.course.get_course_by_semester')}}" data-success-next-id="exam_id">
+                  <option value="">Select Semester</option>
                 </select>
               </div>
             </div>
 
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <select id="program_id" name="program_id" class="form-select select2 filter_multi"     data-allow-clear="true" data-placeholder="{{__('adminstaticword.Semester')}}">
-                  <option value="">{{__('adminstaticword.Semester')}}</option>
-                  @foreach($programs as $program)
-                  <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
-                  @endforeach
+                <select id="course_id" name="course_id" class="form-select select2 filter_multi"data-placeholder="{{__('adminstaticword.Course')}}">
+                  <option value="">All Courses</option>
                 </select>
               </div>
             </div>
@@ -97,6 +102,17 @@
               </div>
             </div>
             !--}}
+
+            <div class="col-md-2 mb-3">
+              <div class="form-group">
+                <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.category') }}">
+                  {{--<option value="">Category</option>!--}}
+                  <option value="e">{{ __('adminstaticword.Examination') }}</option>
+                  <option value="q">{{ __('adminstaticword.Quiz') }}</option>
+                  <option value="a">{{ __('adminstaticword.Assignment') }}</option>
+                </select>
+              </div>
+            </div>
 
             <div class="col-md-2 mb-3">
               <div class="form-group">

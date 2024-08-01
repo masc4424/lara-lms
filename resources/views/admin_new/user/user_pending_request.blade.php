@@ -40,15 +40,9 @@
 
 <form class="form-send-onboarding-mail" id="form_send_onboarding_mail" action="{{route('user.send_onboarding_mail')}}" method="post">
   {{ csrf_field() }}
+  <input type="hidden" name="user_type" value="{{$user_type}}"/>
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-    <div class="col-md-3">
-    <select id="user_type" name="user_type" class="form-select select2" data-allow-clear="true" data-placeholder="User Type">
-      <option value="">User Type</option>
-      @foreach($userTypes as $type)
-        <option value="{{ strtolower($type) }}">{{ $type }}</option>
-      @endforeach
-    </select>
-    </div>
+    <h5 class="card-header">{{ $title }}</h5>
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
       <button type="submit" class="btn btn-primary"><i class="ti ti-mail me-1"></i>Send Email</button>
     </div>
@@ -60,10 +54,8 @@
           <tr>
             <th></th>
             <th>{{ __('adminstaticword.Name') }}</th>
-            <th>User Type</th>
             <th>{{ __('adminstaticword.Email') }}</th>
             <th>{{ __('adminstaticword.Mobile') }}</th>
-            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>
         </thead>
       </table>
@@ -77,17 +69,15 @@
 $(document).ready(function() {
     var dt_ajax_table = '.datatables-ajax';
     var config = {
-        url: "{{ route('user.user-pending-request') }}",
+        url: "{{ route('user.user-pending-request',$user_type) }}",
         language: {
             searchPlaceholder: "Search users here",
         },
         columns: [
             { data: 'id', name: 'id', width: '5%', searchable: false, orderable: false },
             { data: 'full_name', name: 'full_name', width: '20%' },
-            { data: 'user_type', name: 'user_type', width: '20%' },
             { data: 'email', name: 'email', width: '20%' },
             { data: 'mobile', name: 'mobile', width: '10%' },
-            { data: 'action', width: '10%', orderable: false, searchable: false, className: "text-center" }
         ],
         columnDefs: [
             {

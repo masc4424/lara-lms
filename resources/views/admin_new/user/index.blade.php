@@ -65,7 +65,7 @@
         <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm',strtolower($title))}}" data-title="Bulk Import - {{$title}}"><i class="ti ti-upload me-1"></i> Bulk Upload</button> -->
         @endif
        
-        <a href="{{ route('user.user-pending-request') }}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
+        <a href="{{ route('user.user-pending-request', $user_type) }}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
       </div>
     </div>
   </div>

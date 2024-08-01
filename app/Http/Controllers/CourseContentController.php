@@ -19,6 +19,7 @@ use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use App\SectionModel;
+use App\CommonModel;
 
 use App\ExaminationModel;
 
@@ -27,6 +28,7 @@ class CourseContentController extends Controller
 
   public function content(Request $request, $id)
   {
+
 
     $userId = Auth::User()->id;
     if ($request->ajax()) {
@@ -82,7 +84,13 @@ class CourseContentController extends Controller
       return \Response::json(['html'=>$structure_hierarchy]);
     } else {
       $course = Course::find($id);
-      $sections_list = SectionModel::courseSection($id);
+
+      $parentChildAccountwithnull = CommonModel::parentChildAccountStructureWithNull(Auth::User()->last_login_auth_struct);
+
+      
+
+
+      $sections_list = SectionModel::courseSection($id,null,$parentChildAccountwithnull);
       $parent_id = 0;
       $section_id = NULL;
       if(count($sections_list)>0 && $course->contain_seperation == 'n') {

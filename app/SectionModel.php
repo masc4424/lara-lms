@@ -25,8 +25,10 @@ class SectionModel extends Model
 
     }
 
-    public static function courseSection($course_id = null,$teacher_id=null)
+    public static function courseSection($course_id = null,$teacher_id=null,$parentChildAccountwithnull=[])
     {
+
+        //dd($course_id,$teacher_id,$parentChildAccountwithnull);
 
         $course_section = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as s','s.section_id','cu.section_id')
@@ -36,6 +38,10 @@ class SectionModel extends Model
                                       {
                                       $course_section = $course_section->where('cu.user_id',$teacher_id
                                         ); 
+                                      }
+                                      if(!empty($parentChildAccountwithnull))
+                                      {
+                                        $course_section = $course_section->whereIn('s.academic_struct_id',$parentChildAccountwithnull);
                                       }
                                       $course_section =$course_section->groupBy('cu.section_id')
                                       ->select(['cu.section_id','s.name'])
