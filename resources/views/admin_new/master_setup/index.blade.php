@@ -50,7 +50,7 @@
                 <i class="ti ti-plus me-1"></i>{{$header->name}}
               </a>--}}
             @elseif($header->code == 'master_setup_faq')
-              <a href="{{route('faq.create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+              <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>Question
               </a>
             @else

@@ -166,6 +166,7 @@ class AdminTeacherController extends Controller
       }
   
       $this->data['title'] = __('adminstaticword.Teacher');
+      $this->data['user_type'] = 'teacher';
       $this->data['route_list'] = route('adminteacher.index');
 
       if(permissionCheck(['teacher_create','All Permission'])){
@@ -269,8 +270,8 @@ class AdminTeacherController extends Controller
        $insertData['client_id'] = Auth::user()->client_id;
        $insertData['user_type'] = 't'; 
        $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
-       $insertData['status'] = isset($request->status) ? 1 : 0; 
-       $insertData['verified'] = isset($request->verified) ? 1 : 0;
+       $insertData['status'] = 1; 
+       $insertData['verified'] = 0;
        $insertData['detail'] = $request->detail;
        $insertData['last_login_auth_struct'] = $request->academic_struct_id;
        $insertData['academic_group_id'] = $request->academic_group_id;
@@ -300,9 +301,9 @@ class AdminTeacherController extends Controller
          $academic_stc_user_role->save();
          DB::select('call parent_to_child_account_structure('.$insertId.')');
          $mail_data = [
-          'fname' => $insertData['fname'],
-          'email' => $insertData['email'],
-          'password' => $password
+          'fname'     => $insertData['fname'],
+          'email'     => $insertData['email'],
+          'user_type' => $insertData['user_type'],
         ];
         User::sendSingleOnboardEmail($mail_data);
         Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
@@ -402,8 +403,8 @@ class AdminTeacherController extends Controller
          $insertData['rpin_code'] = $request->rpin_code;
          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
          $insertData['client_id'] = Auth::user()->client_id;
-         $insertData['status'] = isset($request->status) ? 1 : 0;
-         $insertData['verified'] = isset($request->verified) ? 1 : 0;
+         $insertData['status'] = $user->status;
+         $insertData['verified'] = $user->verified;
          $insertData['detail'] = $request->detail;
          $insertData['availability'] = $request->availability;
  

@@ -30,7 +30,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c4' => trim($row['gender']),
                 'c5' => trim($row['email']),
                 'c6' => trim($row['mobile']),
-                'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
+                'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d'),
                 'c8' => trim($row['role']),
                 'c9' => trim($row['employee_id']),
                 //'rand_upload_lock'=> rand()
@@ -49,7 +49,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c4' => trim($row['gender']),
             'c5' => trim($row['email']),
             'c6' => trim($row['mobile']),
-            'c7' =>  date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
+            'c7' =>  date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d'),
             'c8' => trim($row['employee_id']),
             'c9' => trim($row['role']),
             //'rand_upload_lock'=> rand()
@@ -61,7 +61,6 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
         else if($per_info->module_name == 'student')
         {
-
             return new Bulkimportdetail([
             'bulk_import_header_id'=>$bulk_import_header_id,
             'c1' => trim($row['first_name']),
@@ -70,7 +69,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c4' => trim($row['gender']),
             'c5' => trim($row['email']),
             'c6' => trim($row['mobile']),
-            'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
+            'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d'),
             
             'c8' => trim($row['program']),
             'c9' => trim($row['admission_term']),
@@ -158,8 +157,8 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'bulk_import_header_id'=>$bulk_import_header_id,
             'c1' => trim($row['title']),
             'c2' => trim($row['holiday_type']),
-            'c3' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['starts_on']),'Y-m-d'),
-            'c4' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['ends_on']),'Y-m-d'),
+            'c3' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['starts_on_dd_mm_yyyy']),'Y-m-d'),
+            'c4' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['ends_on_dd_mm_yyyy']),'Y-m-d'),
             'c5' => trim($row['term_id']),
             'c6' => trim($row['is_multiple_days']),
             
