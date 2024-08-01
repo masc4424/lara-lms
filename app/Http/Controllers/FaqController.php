@@ -239,7 +239,7 @@ class FaqController extends Controller
             })
 
         ->where('adm_tran_faq.client_id', Auth::User()->client_id)
-        ->where('faqs.is_active','y')
+        ->where('adm_tran_faq.is_active','y')
 
         ->orderBy('adm_tran_faq.faq_id')->get();
         

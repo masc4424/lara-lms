@@ -77,7 +77,7 @@
                     <i class="ti ti-info-circle text-muted ti-xs"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
-                                    title="Only the selected users will recieve the notifications."></i>
+                                    title="Only the selected users will see the FAQs."></i>
                   </div>
                   <div class="mt-2 pl-1">
                     <input class="form-check-input" type="checkbox" value="y" name="users_support_staff" id="users_support_staff" checked=""> Staff &nbsp; 
@@ -96,7 +96,7 @@
                     <i class="ti ti-info-circle text-muted ti-xs"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
-                                    title="Notifications will be sent to the selected platform."></i>
+                                    title="FAQs will be visible only on the selected platform."></i>
                   </div>
                   <div class="mt-2 pl-1">
                     <input class="form-check-input" name="platforms_website" type="checkbox" value="y" id="platforms_website" checked> Website &nbsp;

@@ -1,6 +1,4 @@
 @extends(view_teacher.'/layouts.master')
-@section('parent_url', '#')
-@section('parent_title', __('adminstaticword.SupportFAQ'))
 @section('title', $title)
 @section('body')
 
