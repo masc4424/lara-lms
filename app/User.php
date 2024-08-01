@@ -279,19 +279,22 @@ class User extends Authenticatable implements MustVerifyEmail
       }
     }
 
-    public static function sendBulkOnboardEmail($mail_users, $user_type='op')
+    public static function sendBulkOnboardEmail($mail_users, $user_type='staff')
     {
       $setting = Setting::first();
       if($setting->w_email_enable == 1){
         try{
+          if($user_type=='teacher') $fname = 'Professor';
+          elseif($user_type=='student') $fname = 'Student';
+          else $fname = 'Admin';
           $mail_data = [
-            'fname' => 'Admin',
+            'fname' => $fname,
             'user_type' => $user_type,
             'client_name'=> "Adamas University's",
             'action' => 'bulk'
           ];
           $mail_status = Mail::bcc($mail_users)->send(new WelcomeOnboard($mail_data));
-          User::where('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
+          //User::where('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
           return 1;
         }
         catch(\Swift_TransportException $e){

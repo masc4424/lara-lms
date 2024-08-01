@@ -162,28 +162,28 @@
 
   <!-- Users -->
   @if(permissionCheck(['staff_list','teacher_list','student_list','role_list','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['user-staff','user-teacher','user-student','role'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['user-staff','user-teacher','user-student','role','user-pending-request'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-users"></i>
       <div data-i18n="{{ __('adminstaticword.Users') }}">{{ __('adminstaticword.Users') }}</div>
     </a>
     <ul class="menu-sub">
       @if(permissionCheck(['staff_list','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment('user-staff') }}">
+        <li class="menu-item {{ Nav::hasSegment('user-staff') }} {{ Nav::hasSegment('staff', 2, 'active open') }}">
           <a href="{{route('user.index')}}" class="menu-link">
             <div data-i18n="{{ __('adminstaticword.Staff') }}">{{ __('adminstaticword.Staff') }}</div>
           </a>
         </li>
       @endif  
       @if(permissionCheck(['teacher_list','All Permission']))  
-      <li class="menu-item {{ Nav::hasSegment('user-teacher') }}">
+      <li class="menu-item {{ Nav::hasSegment('user-teacher') }} {{ Nav::hasSegment('teacher', 2, 'active open') }}">
         <a href="{{route('adminteacher.index')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Teacher') }}">{{ __('adminstaticword.Teacher') }}</div>
         </a>
       </li>
       @endif
       @if(permissionCheck(['student_list','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment('user-student') }}">
+        <li class="menu-item {{ Nav::hasSegment('user-student') }} {{ Nav::hasSegment('student', 2, 'active open') }}">
           <a href="{{route('student.index')}}" class="menu-link">
             <div data-i18n="{{ __('adminstaticword.Student') }}">{{ __('adminstaticword.Student') }}</div>
           </a>

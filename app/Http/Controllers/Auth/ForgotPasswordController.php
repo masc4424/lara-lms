@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Password\PasswordBroker;
 use Illuminate\Http\Request;
@@ -99,8 +101,6 @@ class ForgotPasswordController extends Controller
       }
     }
 
-
-
     /**
      * Account Activation
      */
@@ -108,6 +108,22 @@ class ForgotPasswordController extends Controller
     public function showActivationForm(Request $request, $token)
     {
       $data = array('token' => $token, 'email' => $request->email);
+      $passwordReset = DB::table('password_resets')->where('email', $request->email)->first();
+
+      if (!$passwordReset) {
+        return redirect()->route('new_password.email')->withErrors(['email'=> 'Email id does not exists in the System. Please enter your registered mail and try again']);
+      }
+
+      if (!Hash::check($token, $passwordReset->token)) {
+        // Handle the case where the token is invalid
+        return redirect()->route('new_password.email')->withErrors(['email'=> 'Token is invalid. Please enter your registered mail and try again']);
+      }
+
+      if (Carbon::parse($passwordReset->created_at)->addMinutes(config('auth.passwords.users.expire'))->isPast()) {
+        // Handle the case where the token has expired
+        return redirect()->route('new_password.email')->withErrors(['email'=> 'Token has expired. Please enter your registered mail and try again']);
+      }
+      User::where('email', $request->email)->update(['verified' => 1]);
       return view('auth.passwords.activation', $data);
     }
     

@@ -177,6 +177,7 @@ class StudentController extends Controller
       }
       
       $this->data['title'] = __('adminstaticword.Student');
+      $this->data['user_type'] = 'student';
       $this->data['route_list'] = route('student.index');
 
       if(permissionCheck(['student_create','All Permission'])){
