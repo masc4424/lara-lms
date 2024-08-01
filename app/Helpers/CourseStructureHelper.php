@@ -108,6 +108,9 @@ class CourseStructureHelper
         {
             CourseStructureHelper::$html .= '<div class="accordion my-2 accordion-without-arrow">';
             foreach($contents as $content) {
+              if($user_type == 's' && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
+                continue;
+              }
                 if($content['course_structure_id'] == $parentId)
                 {
                   $content_route = ($content['code']=='link' && $user_type !== 's') ? $content['media_content'] : route($route_view_content,[$course_id,$content['course_structure_content_session_id']]);
@@ -130,19 +133,20 @@ class CourseStructureHelper
                                                       if($content['code'] =='quiz' || $content['code'] == 'assignment') {
                                                         if($user_type == 's') {
                                                           $exam_status = getexaminationStateForStudent($content['media_content']);
-                                                          if($exam_status->exam_scheduled_status == 'yet_to_start'){
+                                                          // dd($exam_status);
+                                                          if($exam_status && $exam_status->exam_scheduled_status == 'yet_to_start'){
                                                             CourseStructureHelper::$html .= '<form class="pre-process-examination me-1" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start '.ucfirst($content['code']).'</button></form>';
                                                           }
-                                                          else if($exam_status->exam_scheduled_status == 'resume_exam'){
+                                                          else if($exam_status && $exam_status->exam_scheduled_status == 'resume_exam'){
                                                             CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume '.ucfirst($content['code']).'</button></form>';
                                                           }
-                                                          else if($exam_status->exam_scheduled_status == 'expired'){
+                                                          else if($exam_status && $exam_status->exam_scheduled_status == 'expired'){
                                                             CourseStructureHelper::$html .= '<button type="button" name="processed_examination" class="btn btn-label-danger btn-sm me-1 d-inline-flex px-4 waves-effect" disabled="disabled"><i class="ti ti-device-watch-off ti-sm me-1"></i> Expired</button>';
                                                           }
-                                                          else if($exam_status->exam_scheduled_status == 'upcoming'){
+                                                          else if($exam_status && $exam_status->exam_scheduled_status == 'upcoming'){
                                                             CourseStructureHelper::$html .= '<button type="button" name="processed_examination" class="btn btn-label-info btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-calendar ti-sm me-1"></i> Upcoming</button>';
                                                           }
-                                                          else if($exam_status->exam_scheduled_status == 'completed'){
+                                                          else if($exam_status && $exam_status->exam_scheduled_status == 'completed'){
                                                             if($exam_status->result_publish_type == 'i' || $exam_status->result_process_status == 'c')
                                                             {
                                                               if($exam_status->exam_review_by_student=='y') 
@@ -156,9 +160,6 @@ class CourseStructureHelper
                                                             {
                                                               CourseStructureHelper::$html .= '<button type="button" name="processed_examination" class="btn btn-label-warning btn-sm me-1 d-inline-flex px-4 waves-effect" disabled="disabled"><i class="ti ti-report-analytics ti-sm me-1"></i> Result not yet published</button>';
                                                             }
-                                                          }
-                                                          else {
-                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination me-1" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start '.ucfirst($content['code']).'</button></form>';
                                                           }
                                                         }
                                                         else {

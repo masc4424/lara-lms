@@ -866,7 +866,7 @@ class BulkImportContoller extends Controller
                 ->join('users as u', 'u.email', 'bid.c5')
                 ->where('bid.bulk_import_header_id',$bulk_import_header_id)
                 ->pluck('bid.c5')->toArray();
-              User::sendBulkOnboardEmail($bcc_recipients);
+              User::sendBulkOnboardEmail($bcc_recipients,$slug);
             }
             //dd(123);
 

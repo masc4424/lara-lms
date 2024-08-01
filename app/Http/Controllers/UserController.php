@@ -162,6 +162,7 @@ class UserController extends Controller
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       $this->data['title'] = __('adminstaticword.Staff');
+      $this->data['user_type'] = 'staff';
       $this->data['route_list'] = route('user.index');
     
       if(permissionCheck(['staff_create','All Permission'])){
@@ -200,16 +201,21 @@ class UserController extends Controller
   public function send_onboarding_mail(Request $request)
   {
     if($request->isMethod('post')) {
-      $bcc_recipients = isset($request->email) ? $request->email : array($request->email_ind);
-      if(!$bcc_recipients || $bcc_recipients[0] == null) {
+      $data = [
+        'email'=>'required|array',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
         return back()->withErrors('Please choose atleast one user')->withInput();
       }
+      $bcc_recipients = $request->email;
+      $user_type = $request->user_type;
       try{
-        $mail_status = User::sendBulkOnboardEmail($bcc_recipients);
+        $mail_status = User::sendBulkOnboardEmail($bcc_recipients,$user_type);
         if($mail_status==1) {
           Session::flash('success','Mail Sent Successfully');
           Session::flash('success_details','Mail sent successfully to '.count($bcc_recipients).' user(s)');
-          return redirect()->route('user.user-pending-request');
+          return redirect()->route('user.user-pending-request',$user_type);
         } else {
           return redirect()->back()->withErrors('Mail has not sent due to wrong configuration. Please contact to the Administrator');
         }
@@ -220,117 +226,39 @@ class UserController extends Controller
     }
   }
 
-  public function pending_request(Request $request)
+  public function pending_request(Request $request, $user_type)
   {
-      if ($request->ajax()) {
+    if ($request->ajax()) {
           $query = User::select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
               ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
               ->where('users.has_onboarding_mail_sent', 'n');
-  
-          // Filter based on user_type if provided
-          if ($request->has('user_type') && !empty($request->user_type)) {
-              $requestedUserType = strtolower($request->user_type);
-  
-              Log::info("Requested User Type: " . $requestedUserType);
-  
-              switch ($requestedUserType) {
-                  case 'staff':
-                      Log::info("Filtering for staff...");
-                      // Apply the custom query for staff
-                      $query->where('users.user_type', 'op')
-                            ->where(function ($subQuery) {
-                                $subQuery->where('users.suppot_user_type', '<>', 'c')
-                                         ->orWhereNull('users.suppot_user_type');
-                            });
-                      break;
-                  case 'teacher':
-                      $query->where('users.user_type', 't');
-                      break;
-                  case 'student':
-                      $query->where('users.user_type', 's');
-                      break;
-                  default:
-                      $query->where('users.user_type', $requestedUserType);
-                      break;
-              }
+          switch ($user_type) {
+              case 'staff':
+                  // Apply the custom query for staff
+                  $query->where('users.user_type', 'op')
+                        ->where(function ($subQuery) {
+                            $subQuery->where('users.suppot_user_type', '<>', 'c')
+                                      ->orWhereNull('users.suppot_user_type');
+                        });
+                  break;
+              case 'teacher':
+                  $query->where('users.user_type', 't');
+                  break;
+              case 'student':
+                  $query->where('users.user_type', 's');
+                  break;
+              default:
+                  $query->where('users.user_type', $requestedUserType);
+                  break;
           }
-  
           // Log the SQL query and bindings
           Log::info("SQL Query: " . $query->toSql());
           Log::info("Bindings: " . implode(", ", $query->getBindings()));
-  
           $users = $query->get();
-  
-          // Log the number of users fetched
-          Log::info("Users fetched: " . $users->count());
-  
-          $users = $users->filter(function ($user) {
-              if ($user->user_type === 'op' && $user->suppot_user_type === 'c') {
-                  return false;
-              }
-              return true;
-          })->transform(function ($user) {
-              switch ($user->user_type) {
-                  case 's':
-                      $user->user_type = 'Student';
-                      break;
-                  case 't':
-                      $user->user_type = 'Teacher';
-                      break;
-                  case 'op':
-                      $user->user_type = $user->suppot_user_type === 'c' ? null : 'Staff';
-                      break;
-                  default:
-                      $user->user_type = ucfirst($user->user_type);
-                      break;
-              }
-              return $user;
-          })->filter();
-  
-          return datatables()->of($users)
-              ->addColumn('full_name', function ($row) {
-                  return $row->full_name;
-              })
-              ->addColumn('user_type', function ($row) {
-                  return $row->user_type;
-              })
-              ->addColumn('suppot_user_type', function ($row) {
-                  return $row->suppot_user_type;
-              })
-              ->addColumn('has_onboarding_mail_sent', function ($row) {
-                  return $row->has_onboarding_mail_sent;
-              })
-              ->addColumn('action', function ($row) {
-                  $btn = '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" action="'.route("user.send_onboarding_mail").'" method="post">
-                            <input type="hidden" name="email_ind" value="'.$row->email.'">
-                            '.csrf_field().'
-                            <button type="submit" class="btn btn-primary btn-sm"><i class="ti ti-mail me-1"></i>Send Email</button>
-                          </form>';
-                  return $btn;
-              })
-              ->rawColumns(['action'])
-              ->make(true);
-      }
-  
-      $userTypes = User::select('user_type')
-          ->distinct()
-          ->get()
-          ->map(function ($user) {
-              switch ($user->user_type) {
-                  case 's':
-                      return 'Student';
-                  case 't':
-                      return 'Teacher';
-                  case 'op':
-                      return 'Staff';
-                  default:
-                      return ucfirst($user->user_type);
-                      break;
-              }
-          });
-  
-      $title = 'User Pending Requests';
-      return view(view_admin . '.user.user_pending_request', compact('userTypes', 'title'));
+          return datatables()->of($users)->make(true);
+    }
+    $title = Ucfirst($user_type).' Pending Requests';
+    return view(view_admin . '.user.user_pending_request', compact('title','user_type'));
   }
   
   

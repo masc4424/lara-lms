@@ -177,6 +177,7 @@ class StudentController extends Controller
       }
       
       $this->data['title'] = __('adminstaticword.Student');
+      $this->data['user_type'] = 'student';
       $this->data['route_list'] = route('student.index');
 
       if(permissionCheck(['student_create','All Permission'])){
@@ -335,9 +336,9 @@ class StudentController extends Controller
 
             DB::select('call parent_to_child_account_structure('.$insertId.')');
             $mail_data = [
-              'fname' => $insertData['fname'],
-              'user_type' => 'student',
-              'action' => 'single'
+              'fname'     => $insertData['fname'],
+              'email'     => $insertData['email'],
+              'user_type' => $insertData['user_type'],
             ];
             User::sendSingleOnboardEmail($mail_data);
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));

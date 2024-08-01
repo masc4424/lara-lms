@@ -166,6 +166,7 @@ class AdminTeacherController extends Controller
       }
   
       $this->data['title'] = __('adminstaticword.Teacher');
+      $this->data['user_type'] = 'teacher';
       $this->data['route_list'] = route('adminteacher.index');
 
       if(permissionCheck(['teacher_create','All Permission'])){
@@ -300,9 +301,9 @@ class AdminTeacherController extends Controller
          $academic_stc_user_role->save();
          DB::select('call parent_to_child_account_structure('.$insertId.')');
          $mail_data = [
-          'fname' => $insertData['fname'],
-          'user_type' => 'teacher',
-          'action' => 'single'
+          'fname'     => $insertData['fname'],
+          'email'     => $insertData['email'],
+          'user_type' => $insertData['user_type'],
         ];
         User::sendSingleOnboardEmail($mail_data);
         Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
