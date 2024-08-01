@@ -85,8 +85,8 @@ class HolidayExport implements FromCollection,WithHeadings,WithEvents
         return [
             'Title',
             'Holiday Type',
-            'Starts On',
-            'Ends On',
+            'Starts On (DD-MM-YYYY)',
+            'Ends On (DD-MM-YYYY)',
             'Term Id',
             'Is Multiple Days',
            

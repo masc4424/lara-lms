@@ -161,29 +161,6 @@
               <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="detail" maxlength="150">@if(!empty($row->detail)) {{$row->detail}} @endif</textarea>
             </div>
           </div>
-
-          <div class="row">
-            <div class="col-md-2">
-              <label class="switch">
-                <input type="checkbox" class="switch-input" name="status" value="1"  {{ !empty($row->status) && $row->status == '1' ? 'checked' : ''}}>
-                <span class="switch-label px-0">{{ __('adminstaticword.Status') }}</span>
-                <span class="switch-toggle-slider mx-1">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-              </label>
-            </div>
-            <div class="col-md-2">
-              <label class="switch">
-                <input type="checkbox" class="switch-input" name="verified" value="1" {{ !empty($row->verified) && $row->verified == '1' ? 'checked' : ''}}>
-                <span class="switch-label px-0">{{ __('adminstaticword.Verified') }}</span>
-                <span class="switch-toggle-slider mx-1">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-              </label>
-            </div>
-          </div>
         </div>
       </div>
       @if(isset($is_edit) && $is_edit != "y")

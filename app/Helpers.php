@@ -116,6 +116,8 @@
 
 		$sql_obj = $sql_obj->orderBy('adm_tran_examination.start_time', 'ASC');
 
+        // Print the query and bindings
+        // dd($sql_obj->toSql(), $sql_obj->getBindings());
 		
 		return  $sql_obj->first();
 	}
