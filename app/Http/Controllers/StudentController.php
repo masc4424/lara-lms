@@ -177,6 +177,7 @@ class StudentController extends Controller
       }
       
       $this->data['title'] = __('adminstaticword.Student');
+      $this->data['user_type'] = 'student';
       $this->data['route_list'] = route('student.index');
 
       if(permissionCheck(['student_create','All Permission'])){
@@ -280,8 +281,8 @@ class StudentController extends Controller
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 's'; 
           $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
-          $insertData['status'] = isset($request->status) ? 1 : 0; 
-          $insertData['verified'] = isset($request->verified) ? 1 : 0;
+          $insertData['status'] = 1; 
+          $insertData['verified'] = 0;
           $insertData['detail'] = $request->detail;
           $data = User::create($insertData);
           $data->save();
@@ -335,9 +336,9 @@ class StudentController extends Controller
 
             DB::select('call parent_to_child_account_structure('.$insertId.')');
             $mail_data = [
-              'fname' => $insertData['fname'],
-              'email' => $insertData['email'],
-              'password' => $password
+              'fname'     => $insertData['fname'],
+              'email'     => $insertData['email'],
+              'user_type' => $insertData['user_type'],
             ];
             User::sendSingleOnboardEmail($mail_data);
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
@@ -611,8 +612,8 @@ class StudentController extends Controller
           $insertData['rpin_code'] = $request->rpin_code;
           $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
-          $insertData['status'] = isset($request->status) ? 1 : 0;
-          $insertData['verified'] = isset($request->verified) ? 1 : 0;
+          $insertData['status'] = $user->status;
+          $insertData['verified'] = $user->verified;
           $insertData['detail'] = $request->detail;
           //$insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $isUpdate = $user->where('id',$id)->update($insertData);

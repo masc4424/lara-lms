@@ -1,4 +1,15 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Setup</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{route('master_setup.index')}}">Master Setup</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{ $route_list }}">FAQs</a>
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 
@@ -24,8 +35,8 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">Settings</h5>
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
+      <h6 class="card-header">{{$faq_details->question}}</h6>
     </div>
   </div>
 </div>
@@ -66,11 +77,11 @@
                     <i class="ti ti-info-circle text-muted ti-xs"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
-                                    title="Only the selected users will recieve the notifications."></i>
+                                    title="Only the selected users will see the FAQs."></i>
                   </div>
                   <div class="mt-2 pl-1">
-                    <input class="form-check-input" type="checkbox" value="y" name="users_support_staff" id="users_support_staff" {{$faq_details->users_support_staff == 'y' ? 'checked' : '' }}> Staff
-                    <input class="form-check-input" type="checkbox" value="y" name="users_support_teacher" id="users_support_teacher" {{$faq_details->users_support_teacher == 'y' ? 'checked' : '' }}> Teacher
+                    <input class="form-check-input" type="checkbox" value="y" name="users_support_staff" id="users_support_staff" {{$faq_details->users_support_staff == 'y' ? 'checked' : '' }}> Staff &nbsp;
+                    <input class="form-check-input" type="checkbox" value="y" name="users_support_teacher" id="users_support_teacher" {{$faq_details->users_support_teacher == 'y' ? 'checked' : '' }}> Teacher &nbsp;
                     <input class="form-check-input" type="checkbox" value="y" name="users_support_students" id="users_support_students" {{$faq_details->users_support_students == 'y' ? 'checked' : '' }}> Students
                   </div>
                 </div>
@@ -85,10 +96,10 @@
                     <i class="ti ti-info-circle text-muted ti-xs"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
-                                    title="Notifications will be sent to the selected platform."></i>
+                                    title="FAQs will be visible only on the selected platform."></i>
                   </div>
                   <div class="mt-2 pl-1">
-                    <input class="form-check-input" name="platforms_website" type="checkbox" value="y" id="platforms_website" {{$faq_details->platforms_website == 'y' ? 'checked' : '' }}> Website
+                    <input class="form-check-input" name="platforms_website" type="checkbox" value="y" id="platforms_website" {{$faq_details->platforms_website == 'y' ? 'checked' : '' }}> Website &nbsp;
                     <input class="form-check-input" name="platforms_mobile" type="checkbox" value="y" id="platforms_mobile" {{$faq_details->platforms_mobile == 'y' ? 'checked' : '' }}> Mobile
                   </div>
                 </div>
@@ -101,9 +112,9 @@
   </div>
 </div>
 
-<div class="row">
-  <div class="col-12 mt-4">
-    <p>Provide your question and answer here -</p>
+<div class="row mt-2">
+  <div class="col-12 mt-4 mb-2">
+    <h6 class="card-header">Provide your question and answer here -</h6>
   </div>
 </div>
  

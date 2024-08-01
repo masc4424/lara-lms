@@ -109,7 +109,7 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             'Gender',
             'Email',
             'Mobile',          
-            'Date of birth',
+            'Date of birth (DD-MM-YYYY)',
             'Program',
             'Admission Term',
             'Semester',
