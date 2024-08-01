@@ -140,7 +140,7 @@
                       <td class="pad" style="padding-bottom:5px;padding-left:10px;padding-right:15px;padding-top:5px;width:100%;">
                         <div align="center" class="alignment" style="line-height:10px">
                           <div style="max-width: 300px;">
-                            <img alt="Image" height="auto" src="{{ url('/images/mail/webinar_bg_'.$user['user_type'].'.jpg') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="300" />
+                            <img alt="Image" height="auto" src="{{ url('/images/mail/webinar_bg_'.strtolower($user['user_type']).'.jpg') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="300" />
                           </div>
                         </div>
                       </td>
