@@ -112,26 +112,33 @@
     </div>
 </div>
 
-<div>
-    <div class="card">
-    <div class="card-datatable table-responsive">
-        <table class="datatables-static table display nowrap">
-        <thead>
-            <tr>
-            <th>SENDER</th>
-            <th>SUBJECT</th>
-            <th>STATUS</th>
-            <th>SEEN</th>
-            <th>ACTION</th>
-            </tr>
-        </thead>
-        </table>
-    </div>
-    </div>
+
+<div class="card">
+  <div class="card-datatable table-responsive">
+    <table class="datatables-ajax table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Title</th>  
+          <th>Subject</th>        
+          <th>{{ __('adminstaticword.Status') }}</th>
+          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
 </div>
+
+
 @endif
 
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/notificationpanel.js")}}'></script>
+
+<script>
+var page = "{{__('adminstaticword.Notification')}}",
+    ajaxUrl = "{{route('notification.sent')}}";
+</script>
+
+<script src='{{asset(theme."assets/page/notification_sent.js")}}'></script>
 @endsection

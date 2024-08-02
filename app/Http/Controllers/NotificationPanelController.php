@@ -17,6 +17,7 @@ use App\Models\NotificationSelectiveMail;
 use App\AcademicStructModel;
 use App\RoleModel;
 use DateTime;
+use DataTables;
 
 class NotificationPanelController extends Controller
 {
@@ -420,10 +421,57 @@ class NotificationPanelController extends Controller
     }    
     
 
-    public function sent()
+    public function sent(Request $request)
     {
-        $send_list = 0;
-        return view(view_admin.'.notification.sent', compact('send_list'));
+        $send_list = 1;
+        if ($request->ajax()) 
+        {
+            try 
+            {
+                
+               $notification = NotificationHeader::join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+                ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'nm.notification_message_id')
+                ->where('adm_trn_notification_headers.client_id', Auth::user()->client_id)
+                ->where('adm_trn_notification_headers.created_by', Auth::user()->id)
+                ->where('adm_trn_notification_headers.is_active', 1)
+                ->select('adm_trn_notification_headers.is_sent', 'nm.msg_title', 'nm.msg_body', 'nm.notification_message_id', 'nm.notification_header_id')
+                ->orderBy('adm_trn_notification_headers.created_at', 'desc'); //->get();
+                                
+                           
+                return DataTables::of($notification)
+                ->addIndexColumn()               
+               
+                ->addColumn('action', function($row){
+                $btn = '';
+               
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';                            
+                            
+                        $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->notification_message_id).'" method="post">
+                        '.csrf_field().'
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>';
+                            
+                    $btn.= '</div>
+                        </div>';
+                   
+                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("course-mst.edit",$row->notification_message_id).'" data-title="'. __("adminstaticword.edit") .' '. __('adminstaticword.Course').'">
+                    <i class="text-primary fa-solid fa-paperclip"></i></a>';
+                return $btn;
+                })
+                ->rawColumns(['action','title'])
+                ->make(true);
+            }
+            catch(Exception $e)
+            {
+                return null;
+            }     
+        } 
+        else 
+        {
+            return view(view_admin.'.notification.sent', compact('send_list'));
+        }        
     }
 
     public function default()
