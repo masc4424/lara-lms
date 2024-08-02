@@ -202,7 +202,7 @@
                                             </div>
                                             <div class="fallback">
                                                 <!-- <input name="attachment" type="file" /> -->
-                                                <input name="file" type="file" multiple />
+                                                <input name="file" type="file" />
                                             </div>
                                         </div>
                                     </div>
@@ -229,7 +229,7 @@
             </div>
             <div class="form-check mt-2 pb-4 pe-4">
                 <label class="form-check-label" for="schedule_date_time"> Schedule Date & Time </label>
-                <input class="form-control" type="datetime-local" name="send_date_time" id="schedule_date_time">
+                <input class="form-control" type="datetime-local" name="send_date_time" id="schedule_date_time" required="required">
             </div>
         </div>
     </div>
@@ -251,7 +251,7 @@
 @endsection
 @section('scripts')
 <script>
-    var notificationUrl = "{{ route('notification.send') }}";
+    var notificationUrl = "{{ route('notification.sent') }}";
     var courseFormUrl = "{{ route('notification.getCourseForm') }}";
     var programFormUrl = "{{ route('notification.getProgramForm') }}";
     var accountFormUrl = "{{ route('notification.getAccountForm') }}";

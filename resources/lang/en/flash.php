@@ -98,4 +98,6 @@ return [
     'NoPermissionToDelete' => 'You have no permission to delete this :module',
 
     'AddError' => 'Please add data before saving',
+    'read'        => ':module - :title Read',
+    'unread'        => ':module - :title Unread',
 ];

@@ -29,7 +29,14 @@ $(function () {
       previewTemplate: previewTemplate,
       parallelUploads: 1,
       maxFilesize: 5,
-      addRemoveLinks: true
+      maxFiles: 1,
+      addRemoveLinks: true,
+      init: function() {
+        this.on("maxfilesexceeded", function(file) {
+          this.removeFile(file);
+          toastr.error("You can only upload one file.");          
+        });
+      }
 
     });
 
@@ -79,6 +86,12 @@ $(function () {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
+            }).then(function() {
+              if(response.success)
+              {
+                window.location = notificationUrl;
+              }
+              
             });
           } 
         },

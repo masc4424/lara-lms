@@ -2,6 +2,10 @@
 
 //Datatable
 $(function () {
+  loadDateTimePickerDisablePreviousDay();
+  loadDateTimePicker();
+  loadDatePicker();
+
   var dt_ajax_table = '.datatables-ajax';
   console.log(dt_ajax_table);
   if (dt_ajax_table.length>0) {
@@ -23,7 +27,7 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="notification_header_id[]" value="'+full.id+'">';
           },
           checkboxes: {
             selectRow: true,
@@ -65,10 +69,9 @@ $(function () {
 
   $(document).on('click', '#search', function() {
     config.data = {
-      name: $('#name').val(),
-      code: $('#code').val(),
-      course_type : $('#course_type').val(),
-    
+      is_sent: $('#is_sent').val(),
+      start_date: $('#start_date').val(),
+      end_date: $('#end_date').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);

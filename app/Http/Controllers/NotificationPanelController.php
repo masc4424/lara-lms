@@ -16,15 +16,96 @@ use App\Models\NotificationAttachment;
 use App\Models\NotificationSelectiveMail;
 use App\AcademicStructModel;
 use App\RoleModel;
+use App\Models\NotificationUser;
 use DateTime;
 use DataTables;
+use Mail;
 
 class NotificationPanelController extends Controller
 {
-    public function inbox()
+    public function inbox(Request $request)
     {
-        $inbox_list = 0; // Set the value of inbox_list as required
-        return view(view_admin.'.notification.inbox', compact('inbox_list'));
+        if ($request->ajax()) 
+        {
+            try 
+            {
+                
+               $notification = NotificationUser::join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_users.notification_header_id')
+                ->join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'nh.notification_header_id')
+                ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'nm.notification_message_id')
+                ->where('adm_trn_notification_users.client_id', Auth::user()->client_id)
+                ->where('adm_trn_notification_users.user_id', Auth::user()->id);
+
+                if($request->is_sent){
+                    $notification = $notification->where('nh.is_sent','like','%'.$request->is_sent.'%');
+                }
+                if(($request->start_date) && ($request->end_date)){
+
+                    $startDate = $request->start_date ? Carbon::parse($request->start_date)->format('Y-m-d H:i:s') : null;
+                    $endDate = $request->end_date ? Carbon::parse($request->end_date)->format('Y-m-d H:i:s') : null;
+                    $notification =$notification->whereBetween('nh.send_date_time', [$startDate, $endDate]);
+                }                
+
+
+                $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', 'adm_trn_notification_users.notification_user_id', 'na.attachment')
+                ->orderBy('nh.created_at', 'desc');//->get();
+
+                
+                
+                if($request->input('search.value')){
+                    $notification = $notification->get();
+                }
+                                
+                           
+                return DataTables::of($notification)
+                ->addIndexColumn()
+
+                ->addColumn('msg_body', function($row){
+                    $msg_body = strip_tags($row->msg_body);
+                    return $this->truncateText($msg_body, 50);
+                })             
+               
+                ->addColumn('action', function($row){
+                $btn = '';               
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                        
+                        $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->notification_user_id.'" data-inverse-status="'.($row->is_seen=='n' ? "y" : "n").'">'.($row->is_seen=='n' ? "Read" : "Unread").'</a>
+                        <div class="dropdown-divider"></div>';
+                            
+                        $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_user_id.'" data-title="'.$row->title.'" action="" method="post">
+                        '.csrf_field().'
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>';
+
+                        
+                            
+                    $btn.= '</div>
+                        </div>';
+                    $file_path = '#';
+                    if($row->attachment != null){
+                        $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
+                    }
+                   
+                    $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
+                    <i class="text-primary fa-solid fa-paperclip"></i></a>';
+                    return $btn;
+                })
+                ->rawColumns(['action','msg_body'])
+                ->make(true);
+            }
+            catch(Exception $e)
+            {
+                return null;
+            }     
+        } 
+        else 
+        {
+            $this->data['notification_count'] = NotificationHeader::where(['client_id' => Auth::user()->client_id, 'created_by' => Auth::user()->id])->count();
+            return view(view_admin.'.notification.inbox', $this->data);
+        }   
     }
 
     public function inbox_view()
@@ -36,6 +117,7 @@ class NotificationPanelController extends Controller
     {
         if($request->isMethod('post')) 
         {  
+            $filename = '';
             try {
                 DB::beginTransaction();
 
@@ -101,7 +183,7 @@ class NotificationPanelController extends Controller
 
                 if($request->user_type == "a") // a = all users, s = specific users 
                 { 
-
+                    
                     if($header_id){
                         $entity_data['notification_header_id'] = $header_id;
                         $entity_data['client_id'] = Auth::User()->client_id;
@@ -118,6 +200,24 @@ class NotificationPanelController extends Controller
 
                         // Send email notification here //
 
+                        /*if(checkMailConfiguration('notification_mail') == 'y') {
+                            
+                        }*/
+
+                        //$this->sendNotificationEmail($request->msg_title, $request->msg_body, $request->attachment); //AWS_PATH_SHOW
+
+                        $email = ['amit1.shee@adamastech.in']; //,'avik1.basak@adamastech.in','satyajit1.jana@adamastech.in'
+                        $template_subject = $request->msg_title;
+                        $values['message_body'] = $request->msg_body;
+                        Mail::send('email.notification-template', $values, function ($message) use ($email, $template_subject,$filename){
+                            $message->from("info@adamastech.in", "Adamastech");
+                            $message->bcc($email);
+                            $message->subject("$template_subject");
+                            if($filename != ''){
+                                $message->attach(AWS_PATH.'/notification_file/'.$filename);
+                            }
+                            
+                        });
                 
                         // redirect after mail sent // 
                         return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
@@ -423,7 +523,7 @@ class NotificationPanelController extends Controller
 
     public function sent(Request $request)
     {
-        $send_list = 1;
+        
         if ($request->ajax()) 
         {
             try 
@@ -432,35 +532,60 @@ class NotificationPanelController extends Controller
                $notification = NotificationHeader::join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
                 ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'nm.notification_message_id')
                 ->where('adm_trn_notification_headers.client_id', Auth::user()->client_id)
-                ->where('adm_trn_notification_headers.created_by', Auth::user()->id)
-                ->where('adm_trn_notification_headers.is_active', 1)
-                ->select('adm_trn_notification_headers.is_sent', 'nm.msg_title', 'nm.msg_body', 'nm.notification_message_id', 'nm.notification_header_id')
-                ->orderBy('adm_trn_notification_headers.created_at', 'desc'); //->get();
+                ->where('adm_trn_notification_headers.created_by', Auth::user()->id);
+
+                if($request->is_sent){
+                    $notification =$notification->where('adm_trn_notification_headers.is_sent','like','%'.$request->is_sent.'%');
+                }
+                if(($request->start_date) && ($request->end_date)){
+
+                    $startDate = $request->start_date ? Carbon::parse($request->start_date)->format('Y-m-d H:i:s') : null;
+                    $endDate = $request->end_date ? Carbon::parse($request->end_date)->format('Y-m-d H:i:s') : null;
+                    $notification =$notification->whereBetween('adm_trn_notification_headers.send_date_time', [$startDate, $endDate]);
+                }                
+
+
+                $notification = $notification->select('adm_trn_notification_headers.is_sent', 'nm.msg_title', 'nm.msg_body', 'nm.notification_message_id', 'nm.notification_header_id','na.attachment')
+                ->orderBy('adm_trn_notification_headers.created_at', 'desc');//->get();
+
+                
+                
+                if($request->input('search.value')){
+                    $notification = $notification->get();
+                }
                                 
                            
                 return DataTables::of($notification)
-                ->addIndexColumn()               
+                ->addIndexColumn()
+
+                ->addColumn('msg_body', function($row){
+                    $msg_body = strip_tags($row->msg_body);
+                    return $this->truncateText($msg_body, 50);
+                })             
                
                 ->addColumn('action', function($row){
-                $btn = '';
-               
+                $btn = '';               
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';                            
                             
-                        $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->notification_message_id).'" method="post">
+                        $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="" method="post">
                         '.csrf_field().'
                         <button type="submit" class="dropdown-item text-danger">Delete</button>
                         </form>';
                             
                     $btn.= '</div>
                         </div>';
+                    $file_path = '#';
+                    if($row->attachment != null){
+                        $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
+                    }
                    
-                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("course-mst.edit",$row->notification_message_id).'" data-title="'. __("adminstaticword.edit") .' '. __('adminstaticword.Course').'">
+                    $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
                     <i class="text-primary fa-solid fa-paperclip"></i></a>';
-                return $btn;
+                    return $btn;
                 })
-                ->rawColumns(['action','title'])
+                ->rawColumns(['action','msg_body'])
                 ->make(true);
             }
             catch(Exception $e)
@@ -470,8 +595,17 @@ class NotificationPanelController extends Controller
         } 
         else 
         {
-            return view(view_admin.'.notification.sent', compact('send_list'));
+            $this->data['notification_count'] = NotificationHeader::where(['client_id' => Auth::user()->client_id, 'created_by' => Auth::user()->id])->count();
+            return view(view_admin.'.notification.sent', $this->data);
         }        
+    }
+
+    private function truncateText($text, $limit = 100)
+    {
+        if (strlen($text) > $limit) {
+            return substr($text, 0, $limit) . '...';
+        }
+        return $text;
     }
 
     public function default()
@@ -479,41 +613,37 @@ class NotificationPanelController extends Controller
         return view(view_admin.'.notification.default');
     }
 
-    public function sendNotification(Request $request)
+
+    public function change_status(Request $request)
     {
-        $validatedData = $request->validate([
-            'subject' => 'required|string|max:255',
-            'message' => 'required|string',
-            'file' => 'nullable|file|mimes:jpg,jpeg,png,gif|max:2048',
-        ], [
-            'subject.required' => 'The subject field is required.',
-            'message.required' => 'The message field is required.',
-        ]);
-    
-        $filePath = null;
-        // Handle file upload if a file is attached
-        if ($request->hasFile('file')) {
-            $file = $request->file('file');
-            $filePath = $file->store('uploads', 'public');
-            // Save the file path or process it as needed
-        }
-    
-        // Process the rest of the form data
-        $subject = $validatedData['subject'];
-        $message = $validatedData['message'];
-    
-        // Store the notification data in the database or perform other actions
-    
-        // Return a JSON response with the subject, message, and uploaded file path
-        return response()->json([
-            'success' => true,
-            'message' => 'Notification sent successfully!',
-            'data' => [
-                'subject' => $subject,
-                'message' => $message,
-                'file_path' => $filePath
-            ]
-        ]);
-    }    
-    
+    // if(!permissionCheck(['course_master_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = NotificationUser::findOrFail($request->id);
+              $data->is_seen = $request->status;
+              $data->save();
+              DB::commit();
+			
+            $status_change = ['module'=>__('adminstaticword.Notification'),'title'=>"Notification"];
+            return response()->json(['success' => ($data->is_seen == 'y') ? trans('flash.read', $status_change) : trans('flash.unread', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+
 }
