@@ -131,7 +131,7 @@ class StudentController extends Controller
                         <div class="dropdown-menu dropdown-menu-end m-0">';
 
                         if(permissionCheck(['student_update','All Permission'])) {
-                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>';
+                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
                         }
                         if(permissionCheck(['student_update','All Permission']) && permissionCheck(['student_delete','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';

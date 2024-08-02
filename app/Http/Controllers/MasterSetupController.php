@@ -100,7 +100,7 @@ class MasterSetupController extends Controller
             if($header_code=='master_setup_faq') {
               $btn .='<a href="'.route("faq.editfaq",[$row->faq_id]).'" class="dropdown-item">Edit</a>';
 
-              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->faq_id.'" data-action="'.route('faq.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->faq_id.'" data-action="'.route('faq.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
               $btn .='<form class="form-delete" id="form_delete_'.$row->faq_id.'" data-title="'.$row->name.'" action="'.route("faq.delete",$row->faq_id).'" method="post">
                   '.csrf_field().'
                   <input type="hidden" name="header_code" value="'.$master_setup->code.'">
@@ -115,7 +115,7 @@ class MasterSetupController extends Controller
                 $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
               }
 
-              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
               if($header_code!='omp')
               {
                 $btn .='<div class="dropdown-divider"></div>

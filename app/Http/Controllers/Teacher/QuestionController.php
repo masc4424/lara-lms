@@ -94,9 +94,9 @@ class QuestionController extends Controller
                               <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">
 
 
-                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>
+                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'">view<i class="text-primary ti ti-eye"></i></a>
 
-                                <a href="javascript:;" class="dropdown-item change-status"  data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                                <a href="javascript:;" class="dropdown-item change-status"  data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                                 <div class="dropdown-divider"></div>
                                 <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.str_replace(['<p>', '</p>'], '', $row->question_db).'" action="'.route("teacher.question.delete",$row->question_id).'" method="post">
                                 '.csrf_field().'

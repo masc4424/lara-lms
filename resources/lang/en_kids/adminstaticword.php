@@ -737,7 +737,7 @@ return [
     'Examination'=>'Examination',
     'Examination_FORM'=>'Examination Form',
     'Examination_SCHEDULE'=>'Examination Schedule',
-    'Examination_ENROLMENT'=>'Exam Enrolment',
+    'Examination_ENROLMENT'=>'Exam Enrollment',
     'assign'=>'Assigned',
     'Assign'=>'Assigned',
     'Assigned'=>'Assigned',
@@ -853,7 +853,7 @@ return [
     'Template' => 'Template',
     'Templates' => 'Templates',
     'For' => 'For',
-    'Hiearchy' => 'Hiearchy',
+    'Hiearchy' => 'Hierarchy',
     'Program' => 'Program',   
     'Programs' => 'Programs',
     'university_program' => 'Program',
@@ -949,7 +949,7 @@ return [
     'AttendanceSoFar' => 'Attendance so far',
     'OMP'=>'Online Meeting Platforms',
     'O.M.P'=>'O.M.P',
-    'AccountId'=>'Account Id',
+    'AccountId'=>'Account ID',
     'ClientID'=>'Client ID',
     'ClientSecret'=>'Client Secret',
     'OnlineClass'=>'Online Class',
@@ -1165,6 +1165,11 @@ return [
     'bulk_user_onboarding_mail' => 'Bulk User Onboarding Mail',
     'course_activation_mail' => 'Course Activation Mail',
     'notification_mail' => 'Notification Mail',
+    'Staffs' => 'Staffs',
+    'Subjects' => 'Subjects',
+    'exam' => 'exam',
+    'Venues' => 'Venues',
+    'Schedules' => 'Schedules',
 
 
 ];
