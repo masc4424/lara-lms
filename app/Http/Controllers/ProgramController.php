@@ -76,7 +76,7 @@ class ProgramController extends Controller
                           <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
                             
                             if(permissionCheck(['semester_update','All Permission'])){
-                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-action="'.route('courseprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-action="'.route('courseprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>';
                             }
                             if(permissionCheck(['semester_assign_students','All Permission'])){

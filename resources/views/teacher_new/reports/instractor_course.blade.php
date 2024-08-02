@@ -1,4 +1,8 @@
 @extends(view_teacher.'/layouts.master')
+@section('parent_url', 'javascript:void(0);')
+@section('parent_title', 'Reports & Analytics')
+@section('child_url', 'javascript:void(0);')
+@section('child_title', 'Course')
 @section('title', $title)
 @section('body')
 

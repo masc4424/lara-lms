@@ -90,7 +90,7 @@
 <div class="card-body">
     <div class="form-floating">    
     <div id="floatingInputHelp" class="form-text">
-        <i class="fa-solid fa-circle-info"></i> Only selected semester courses will become active courses for their respective program. 
+        <i class="fa-solid fa-circle-info"></i> Only selected semester courses will become active courses for their respective programs. 
     </div>
     </div>
 </div>

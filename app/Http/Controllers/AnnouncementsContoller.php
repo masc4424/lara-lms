@@ -85,7 +85,7 @@ class AnnouncementsContoller extends Controller
 
                   if(permissionCheck(['announcement_update'])){ 
                     $btn.= '<div class="dropdown-divider"></div>
-                        <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                        <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                   }
 
                   if(permissionCheck(['announcement_delete'])){ 

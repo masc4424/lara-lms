@@ -127,7 +127,7 @@ $arravar = [0,1,2,3,4,5];
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
     <h5 class="card-title">No Course Progress report lined up!</h5>
-    <p class="card-text">Please select a Term & Course to view your exam reports !</p>
+    <p class="card-text">Please select a Term & Course to view your course progress reports !</p>
   </div>
 </div>
 @endif

@@ -65,7 +65,7 @@ class ResultTemplateController extends Controller
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
                             
-                          $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='y' ? "n" : "y").'">'.($row->status=='y' ? "Inactive" : "Active").'</a>
+                          $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='y' ? "n" : "y").'">'.($row->status=='y' ? "Inactivate" : "Activate").'</a>
                             <div class="dropdown-divider"></div>
                             
                             <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">

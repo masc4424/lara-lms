@@ -44,7 +44,7 @@
 
       <div class="form-check mt-3">
         <input class="form-check-input" name="is_elective_course" type="checkbox" value="y" id="is_elective_course" {{$per_info->is_elective_course == 'y' ? 'checked' : '' }} >
-        <label class="form-check-label" for="is_elective_course"> This is an elective Course </label>
+        <label class="form-check-label" for="is_elective_course"> This is an elective course </label>
       </div>
 
      

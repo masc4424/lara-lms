@@ -788,7 +788,7 @@ class ExamSetupController extends Controller
     $this->data['course_list'] = Course::getInfo();
     $this->data['exam_type'] = $request->type;
   	$this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
-  	$this->data['exam_type_text'] = __('adminstaticword.Exam');
+  	$this->data['exam_type_text'] = __('adminstaticword.exam');
   	if($request->type == 'quiz') {
   		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
   	} else if($request->type == 'assignment') {
@@ -826,7 +826,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type ? $this->data['per_info']->exam_type :  'e';
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -1068,7 +1068,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
 
@@ -1164,7 +1164,7 @@ class ExamSetupController extends Controller
 
    
   	$this->data['exam_type'] = $request->exam_type;
-  	$this->data['exam_type_text'] = __('adminstaticword.Exam');
+  	$this->data['exam_type_text'] = __('adminstaticword.exam');
   	if($request->exam_type == 'quiz') {
   		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
   	} else if($request->exam_type == 'assignment') {
@@ -2425,7 +2425,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -2877,7 +2877,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -4165,7 +4165,7 @@ class ExamSetupController extends Controller
       $this->data['exam_type'] = $this->data['per_info']->exam_type;
       $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-      $this->data['exam_type_text'] = __('adminstaticword.Exam');
+      $this->data['exam_type_text'] = __('adminstaticword.exam');
 
       if($this->data['per_info']->exam_type == 'q') {
         $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -4762,7 +4762,7 @@ class ExamSetupController extends Controller
                        //   if(permissionCheck(['terms_update','All Permission'])){
                          //   $btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
                          //   $btn .= '<div class="dropdown-divider"></div>';
-                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->action_id.'" data-action="'.route('proctoring.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->action_id.'" data-action="'.route('proctoring.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
 
                            $btn .= '<div class="dropdown-divider"></div>';
                             $btn .= '<a href="javascript:;" class="dropdown-item change-status-need-to-process" data-id="'.$row->action_id.'" data-action="'.route('proctoring.change_status_need_to_process').'" data-inverse-status="'.($row->is_need_to_process=='n' ? "y" : "n").'">'.($row->is_need_to_process=='n' ? "Set as need to process" : "Cancel need to process").'</a>';
@@ -4981,7 +4981,7 @@ class ExamSetupController extends Controller
                        //   if(permissionCheck(['terms_update','All Permission'])){
                          //   $btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
                          //   $btn .= '<div class="dropdown-divider"></div>';
-                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->respone_value_id.'" data-action="'.route('proctoring.response_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->respone_value_id.'" data-action="'.route('proctoring.response_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
 
 
                             $btn .= '<div class="dropdown-divider"></div>';
