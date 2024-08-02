@@ -1402,7 +1402,11 @@ return [
     'Sent' => 'Sent',
     'Default' => 'Default',
     'default' => 'default',
-    'SupportFAQ' => 'Support & FAQs'
+    'SupportFAQ' => 'Support & FAQs',
+    'single_user_onboarding_mail' => 'Single User Onboarding Mail',
+    'bulk_user_onboarding_mail' => 'Bulk User Onboarding Mail',
+    'course_activation_mail' => 'Course Activation Mail',
+    'notification_mail' => 'Notification Mail',
     
 
 ];
