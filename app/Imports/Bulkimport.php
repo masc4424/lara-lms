@@ -9,6 +9,7 @@ use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\BeforeSheet;
 use Maatwebsite\Excel\Events\AfterSheet;
+use Carbon\Carbon;
 
 class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEvents
 {
@@ -30,7 +31,8 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c4' => trim($row['gender']),
                 'c5' => trim($row['email']),
                 'c6' => trim($row['mobile']),
-                'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d'),
+                'c7' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
+                
                 'c8' => trim($row['role']),
                 'c9' => trim($row['employee_id']),
                 //'rand_upload_lock'=> rand()
@@ -49,7 +51,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c4' => trim($row['gender']),
             'c5' => trim($row['email']),
             'c6' => trim($row['mobile']),
-            'c7' =>  date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d'),
+            'c7' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
             'c8' => trim($row['employee_id']),
             'c9' => trim($row['role']),
             //'rand_upload_lock'=> rand()
@@ -69,7 +71,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c4' => trim($row['gender']),
             'c5' => trim($row['email']),
             'c6' => trim($row['mobile']),
-            'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d'),
+            'c7' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
             
             'c8' => trim($row['program']),
             'c9' => trim($row['admission_term']),
