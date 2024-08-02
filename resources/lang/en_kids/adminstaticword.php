@@ -1160,7 +1160,11 @@ return [
     'Elective' => 'Elective',
     'Major' => 'Major',
     'all_assign_courses_are_active' => 'All assign courses are active.',
-    'teacher_specific_content' => 'Teacher Specific Content'
+    'teacher_specific_content' => 'Teacher Specific Content',
+    'single_user_onboarding_mail' => 'Single User Onboarding Mail',
+    'bulk_user_onboarding_mail' => 'Bulk User Onboarding Mail',
+    'course_activation_mail' => 'Course Activation Mail',
+    'notification_mail' => 'Notification Mail',
 
 
 ];
