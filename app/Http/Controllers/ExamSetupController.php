@@ -5428,7 +5428,7 @@ class ExamSetupController extends Controller
         {
           //return \Response::json(['errors'=>'Please check atleast one student']);
 
-          Session::flash('error',trans('Please uncheck atleast one student'));
+          Session::flash('error',trans('Please check atleast one student'));
           return redirect()->route('exam_setup.AttendanceInCenterNew',$examination_id);
         }
       }
