@@ -4350,7 +4350,7 @@ class ExamSetupController extends Controller
         return back();
       }
     } else {
-      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'i');
+      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'i',$section_id='',$section_id_two='',$section_id_three='');
       $formHtml = view(view_admin.'.exam_setup.student_attendance_in_center', $this->data)->render();;
       return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.AttendanceInCenter',$examination_id)]);
     }
@@ -4359,7 +4359,7 @@ class ExamSetupController extends Controller
 
   public function remove_attendance_in_centre(Request $request,$examination_id)
   {
-    $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p');
+    $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p',$section_id='',$section_id_two='',$section_id_three='');
     if($request->isMethod('post')) {
       try {
         DB::beginTransaction();
@@ -4384,7 +4384,7 @@ class ExamSetupController extends Controller
         return back();
       }
     } else {
-      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p');
+      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p',$section_id='',$section_id_two='',$section_id_three='');
       $formHtml = view(view_admin.'.exam_setup.student_attendance_in_center', $this->data)->render();;
       return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.RemoveAttendanceInCenter',$examination_id)]);
     }
@@ -5283,8 +5283,11 @@ class ExamSetupController extends Controller
 
   public function remove_attendance_in_centre_new(Request $request,$examination_id)
   {
-    $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p');
-    if($request->isMethod('post')) {dd($request->assign_exam_student_id);
+    
+    if($request->isMethod('post')) {
+      $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p',$section_id='',$section_id_two='',$section_id_three='');
+      
+      
       try {
         DB::beginTransaction();
         $counter = 0;
@@ -5325,8 +5328,36 @@ class ExamSetupController extends Controller
     {
       try
       {
-      // dd($request->section_id);
-      $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p');
+       //dd($request->all());
+
+        if(isset($request->section_id))
+        {
+          $section_id = $request->section_id;
+        }
+        else
+        {
+          $section_id = '';
+        }
+        if(isset($request->section_id2))
+        {
+          $section_id_two = $request->section_id2;
+        }
+        else
+        {
+          $section_id_two = '';
+        }
+        if(isset($request->section_id3))
+        {
+          $section_id_three = $request->section_id3;
+        }
+        else
+        {
+          $section_id_three = '';
+        }
+        
+      
+
+      $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p',$section_id,$section_id_two,$section_id_three);
       return DataTables::of($assigned_students)
             ->addIndexColumn()
             ->addColumn('action', function($row){
@@ -5349,7 +5380,6 @@ class ExamSetupController extends Controller
 
     } else {
       $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
 
       $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
       if(!empty($parentChildAccount))
@@ -5413,8 +5443,37 @@ class ExamSetupController extends Controller
       try
       {
       // dd('123');
-      $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'i');
-      return DataTables::of($assigned_students)
+
+        if(isset($request->section_id))
+        {
+          $section_id = $request->section_id;
+        }
+        else
+        {
+          $section_id = '';
+        }
+        if(isset($request->section_id2))
+        {
+          $section_id_two = $request->section_id2;
+        }
+        else
+        {
+          $section_id_two = '';
+        }
+        if(isset($request->section_id3))
+        {
+          $section_id_three = $request->section_id3;
+        }
+        else
+        {
+          $section_id_three = '';
+        }
+        //$section_id = !empty($request->section_id) ? $request->section_id : '';
+        //$section_id_two = !empty($request->section_id2) ? $request->section_id2 : '';
+        //$section_id_three = !empty($request->section_id3) ? $request->section_id3 : '';
+
+        $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'i',$section_id,$section_id_two,$section_id_three);
+        return DataTables::of($assigned_students)
             ->addIndexColumn()
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
@@ -5435,6 +5494,19 @@ class ExamSetupController extends Controller
       }
 
     } else {
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+        if(!empty($parentChildAccount))
+        {
+          $section_list = $section_list->where(function($con) use($parentChildAccount){
+          $con->whereIn('academic_struct_id',$parentChildAccount)
+          ->orWhereNull('academic_struct_id');
+          });
+        }
+        $section_list = $section_list->get();
+        $this->data['sections'] = $section_list;
+
         $this->data['examination_id'] = $examination_id;
         $this->data['title'] = __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre");
 

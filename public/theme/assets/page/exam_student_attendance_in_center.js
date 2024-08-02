@@ -50,11 +50,9 @@ $(function () {
 
   $(document).on('click', '#search', function() {
     config.data = {
-      name : $('#name').val(),
-      code : $('#code').val(),
-      term_id : $('#term_id').val(),
-      program_id : $('#program_id').val(),
-      course_type : $('#course_type').val(),
+      section_id : $('#section_id').val(),
+      section_id2 : $('#section_id2').val(),
+      section_id3 : $('#section_id3').val(),
     
       datatable:true
     };

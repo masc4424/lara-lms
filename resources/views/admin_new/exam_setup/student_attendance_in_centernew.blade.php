@@ -78,6 +78,9 @@
                   <div class="col-md-3">
                     <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Section" style="width:100%">
                       <option value="">Select Section</option>
+                      @foreach($sections as $section)
+                      <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                      @endforeach
                     </select>
                   </div>
 
@@ -85,13 +88,19 @@
                     <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="Section Two" style="width:100%">
                     
                       <option value="">Select Section Two</option>
+                      @foreach($sections as $section)
+                      <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                      @endforeach
                     </select>
                   </div>
 
                   <div class="col-md-3">
-                    <select id="section_id" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="Section Three" style="width:100%">
+                    <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="Section Three" style="width:100%">
                     
                       <option value="">Select Section Three</option>
+                      @foreach($sections as $section)
+                      <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                      @endforeach
                     </select>
                   </div>
 
