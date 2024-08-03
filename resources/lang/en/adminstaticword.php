@@ -1407,6 +1407,7 @@ return [
     'bulk_user_onboarding_mail' => 'Bulk User Onboarding Mail',
     'course_activation_mail' => 'Course Activation Mail',
     'notification_mail' => 'Notification Mail',
+    'has_manual_submit' => 'Manual Submit Required in Exam Center'
     
 
 ];
