@@ -54,6 +54,17 @@
               {{ __('adminstaticword.Account') }}
             </a>
           </li>
+          @if(isset($row->user_type) && $row->user_type=='s')
+          <li class="nav-item me-2" role="presentation">
+            <a class="nav-link" 
+              href="{{route('user.student_program_details')}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti ti-circle ti-xs me-1"></i>
+              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}
+            </a>
+          </li>
+          @endif
           <li class="nav-item" role="presentation">
             <a class="nav-link" 
               href="{{route('user.my_security')}}" 

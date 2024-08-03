@@ -1408,6 +1408,9 @@ return [
     'course_activation_mail' => 'Course Activation Mail',
     'notification_mail' => 'Notification Mail',
     'has_manual_submit' => 'Manual Submit Required in Exam Center'
+    'SchoolType' => 'School Type',
+    'Stream' => 'Stream'
+
     
 
 ];

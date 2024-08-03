@@ -1478,7 +1478,18 @@ class ExamSetupController extends Controller
     $this->data['is_new'] = AssignExamStudentModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
 
 
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      }
+      $section_list = $section_list->get();
+      $this->data['sections'] = $section_list;
 
 
 
@@ -1502,6 +1513,31 @@ class ExamSetupController extends Controller
 
       $questions = $questions->Join('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id');
       $questions = $questions->Join('users as u','u.id','aes.student_id');
+
+      if(Auth::user()->client_id=='29')
+      {
+        $questions = $questions->Join('adm_tran_program_student as ps',function($join)
+
+          {
+            $join->on('aes.student_id','ps.user_id')
+            ->where('ps.is_active','y');
+          });
+
+
+          if($request->input('section_id'))
+          {
+            $questions = $questions->where('ps.section_id',$request->input('section_id'));
+          }
+          if($request->input('section_id2'))
+          {
+              $questions =  $questions->where('ps.section_id_2',$request->input('section_id2'));
+          }
+          if($request->input('section_id3'))
+          {
+              $questions =  $questions->where('ps.section_id_3',$request->input('section_id3'));
+          } 
+      }
+      
 
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
       $questions = $questions->where('u.user_type','s');
@@ -1576,6 +1612,11 @@ class ExamSetupController extends Controller
         $join->on('aes.student_id','u.id')
         ->where('aes.examination_id',$examination_id);
       });
+
+
+      $questions = $questions->join('adm_tran_program_student as tps','tps.user_id','u.id');
+
+
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
 
       $questions = $questions->where('u.client_id',Auth::User()->client_id);
@@ -1588,6 +1629,20 @@ class ExamSetupController extends Controller
       {
         $questions = $questions->where('cst.section_id',$request->input('section_id'));
       }
+
+
+
+          if($request->input('section_id2'))
+          {
+              $questions =  $questions->where('tps.section_id_2',$request->input('section_id2'));
+          }
+          if($request->input('section_id3'))
+          {
+              $questions =  $questions->where('tps.section_id_3',$request->input('section_id3'));
+          }
+
+
+
 
       $questions = $questions->whereNull('aes.student_id');
       $questions = $questions->groupBy('u.id');
