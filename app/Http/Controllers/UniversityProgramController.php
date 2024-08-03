@@ -89,7 +89,7 @@ class UniversityProgramController extends Controller
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
                               
                               if(permissionCheck(['program_update','All Permission'])){
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->university_program_id.'" data-action="'.route('universityprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
