@@ -1170,7 +1170,7 @@ return [
     'exam' => 'exam',
     'Venues' => 'Venues',
     'Schedules' => 'Schedules',
-    'has_manual_submit' => 'Manual Submit Required in Exam Center'
+    'has_manual_submit' => 'Manual Submit Required in Exam Center',
 
 
 ];
