@@ -25,7 +25,7 @@
 
   <div class="col-md-6">
     <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.SchoolType') }} <span class="text-danger">*</span></label>
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.SchoolType') }}</label>
       <div class="form-group">
         <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.School') }} {{__('Type')}}" >
           <option value="">Select {{ __('adminstaticword.School') }} {{__('Type')}}</option>
@@ -41,7 +41,7 @@
 
   <div class="col-md-6">
     <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }}</label>
       <div class="form-group">
         <select id="section_id_2" name="section_id_2" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Section') }}" >
           <option value="">Select {{ __('adminstaticword.Section') }}</option>
@@ -57,7 +57,7 @@
 
   <div class="col-md-6">
     <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Stream') }} <span class="text-danger">*</span></label>
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Stream') }}</label>
       <div class="form-group">
         <select id="section_id_3" name="section_id_3" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Stream') }}" >
           <option value="">Select {{ __('adminstaticword.Stream') }}</option>
